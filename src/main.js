@@ -37,6 +37,8 @@ import '@/css/henry.css'
 
 // for cm-chessboard
 import './css/chessboard.css';
+import { installBoardColorCSS } from '@/composables/boardColors.js'
+installBoardColorCSS()    // the board color schemes (see boardColors.js)
 import './css/arrows.css';
 import './css/markers.css';
 import "./css/promotion-dialog.css"
