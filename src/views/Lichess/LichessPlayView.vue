@@ -691,15 +691,26 @@ function calculateLandscapeWidthHeights(availableSpace) {
     }
   }
 
+  // How Lichess describes a player in gameFull: a person or bot has a name
+  // (and a title such as "BOT" or "GM"); Lichess's own AI has only aiLevel;
+  // an anonymous player has neither, shown as "AI" (blurred "Name Withheld").
+  function lichessPlayerName(playerJson) {
+    if (playerJson.hasOwnProperty('aiLevel'))
+      return translateEnglishWords("Lichess AI") + " (" + translateEnglishWords("Strength") + " " + playerJson['aiLevel'] + ")"
+    if (!playerJson.hasOwnProperty('name'))
+      return "AI"
+    return (playerJson['title'] ? playerJson['title'] + " " : "") + playerJson['name']
+  }
+
   function parseGameFull(json) {
     const whiteJson = json['white']
     const blackJson = json['black']
     const stateJson = json['state']
 
 		const whiteId = whiteJson.hasOwnProperty('id') ? whiteJson['id'] : "ai";
-		const whiteName = whiteJson.hasOwnProperty('name') ? whiteJson['name'] : "AI";
+		const whiteName = lichessPlayerName(whiteJson)
     const blackId = blackJson.hasOwnProperty('id') ? blackJson['id'] : "ai";
-		const blackName = blackJson.hasOwnProperty('name') ? blackJson['name'] : "AI";
+		const blackName = lichessPlayerName(blackJson)
 
     if (whiteId == lichessUserid) {
       playingColorString = "w"
