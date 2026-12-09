@@ -1,0 +1,42 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Static Board
+</section>
+<section class="all">
+<h3>Remember a real position</h3>
+<p>A position from a real game is shown and read aloud. Take as long as you like, then ~Replicate~: the board is cleared, and you put every piece back where it was. ~Check~ shows what you got right.</p>
+<p>Choose how many ~pieces~ (1 to 32) and how spread out they are: ~eighth~ (within 3 by 3 squares), ~quarter~ (4 by 4), ~half~ the board, or the ~full~ board. Fewer pieces close together are easiest.</p>
+<h3>By voice</h3>
+<ul>
+  <li><b>"~white~ ~rook~ f ~one~"</b> - puts a white rook on f1. Several at once work: "~black~ ~pawns~ h ~seven~ g ~six~". The colour stays until you say the other one.</li>
+  <li><b>"~remove~ g ~two~"</b> - takes a piece off.</li>
+  <li><b>"~command~ ~replicate~"</b> - clears the board so you can rebuild it.</li>
+  <li><b>"~command~ ~check~"</b> - compares your board: missing pieces, wrong pieces, pieces that weren't there.</li>
+  <li><b>"~command~ ~read~"</b> - reads your board so far (or the position, before you start).</li>
+  <li><b>"~command~ ~mine~"</b> - after checking, switches between your board and the correct one.</li>
+  <li><b>"~command~ ~give~ ~up~"</b>, <b>"~command~ ~clear~"</b>, <b>"~command~ ~new~"</b>, <b>"~command~ ~repeat~"</b>.</li>
+  <li><b>"~command~ ~pieces~ ~twelve~"</b>, <b>"~command~ ~half~"</b> - change the options before you start.</li>
+</ul>
+<h3>By tapping</h3>
+<p>Choose a piece under the board, then tap squares to put it there (tap again to take it off). The &#x2715; removes whatever is on a square. After ~Check~, right pieces are framed green, missing ones yellow, wrong ones red.</p>
+<p>The positions come from real games, as in ChessVis. Your results stay on this device.</p>
+</section>
+</body>
+</html>

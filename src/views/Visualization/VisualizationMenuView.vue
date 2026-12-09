@@ -63,12 +63,14 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const wordlistMenu = "command scroll up down done explain ignore mute listen guarding guard"
+  const wordlistMenu = "command scroll up down done explain ignore mute listen guarding guard static board"
   emit("word-list", wordlistMenu)
 
   const menuItems = [
     { key : "guarding", label : translatePhrase("Who's Guarding Whom"),
       detail : translatePhrase("Four pieces, then moves you follow in your head: which pieces guard which?") },
+    { key : "static", label : translatePhrase("Static Board"),
+      detail : translatePhrase("Look at a real position, then put the pieces back from memory.") },
   ]
 
   // the last run, if any
@@ -100,6 +102,8 @@
   function open(key) {
     if (key == "guarding")
       emit("where-next", "/whoguardswhom")
+    else if (key == "static")
+      emit("where-next", "/staticboard")
   }
 
   function setMuted(muted) {
@@ -147,6 +151,7 @@
     const said = words.slice(at + 1)
     const has = (word) => said.includes(word)
     if (has("guarding") || has("guard")) open("guarding")
+    else if (has("static")) open("static")
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/")
     else if (has("mute")) setMuted(true)

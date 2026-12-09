@@ -187,7 +187,8 @@ return {
       workbox: {
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10MB
         // wasm: the in-browser Stockfish (public/stockfish/), so standalone play works offline
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm}'],
+        // static_boards/: Static Board's positions (1.8 MB in all), so it works offline
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm}', 'static_boards/*.json'],
         navigateFallback: '/index.html',
         // The fallback answers page navigations with the cached app. Server pages
         // must reach the server instead: the Lichess OAuth callback

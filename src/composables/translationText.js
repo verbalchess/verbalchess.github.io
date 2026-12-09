@@ -2067,6 +2067,182 @@ const rawJson = [
         "pt": "visualização"
     },
     {
+        "en": "kings",
+        "es": "reyes",
+        "fr": "rois",
+        "de": "Könige",
+        "it": "re",
+        "pt": "reis"
+    },
+    {
+        "en": "queens",
+        "es": "damas",
+        "fr": "dames",
+        "de": "Damen",
+        "it": "donne",
+        "pt": "damas"
+    },
+    {
+        "en": "rooks",
+        "es": "torres",
+        "fr": "tours",
+        "de": "Türme",
+        "it": "torri",
+        "pt": "torres"
+    },
+    {
+        "en": "bishops",
+        "es": "alfiles",
+        "fr": "fous",
+        "de": "Läufer",
+        "it": "alfieri",
+        "pt": "bispos"
+    },
+    {
+        "en": "knights",
+        "es": "caballos",
+        "fr": "cavaliers",
+        "de": "Springer",
+        "it": "cavalli",
+        "pt": "cavalos"
+    },
+    {
+        "en": "pawns",
+        "es": "peones",
+        "fr": "pions",
+        "de": "Bauern",
+        "it": "pedoni",
+        "pt": "peões"
+    },
+    {
+        "en": "eighth",
+        "es": "octavo",
+        "fr": "huitième",
+        "de": "Achtel",
+        "it": "ottavo",
+        "pt": "oitavo"
+    },
+    {
+        "en": "quarter",
+        "es": "cuarto",
+        "fr": "quart",
+        "de": "Viertel",
+        "it": "quarto",
+        "pt": "quarto"
+    },
+    {
+        "en": "half",
+        "es": "mitad",
+        "fr": "moitié",
+        "de": "Hälfte",
+        "it": "metà",
+        "pt": "metade"
+    },
+    {
+        "en": "full",
+        "es": "completo",
+        "fr": "entier",
+        "de": "ganz",
+        "it": "intero",
+        "pt": "inteiro"
+    },
+    {
+        "en": "mine",
+        "es": "mío",
+        "fr": "mien",
+        "de": "meins",
+        "it": "mio",
+        "pt": "meu"
+    },
+    {
+        "en": "correct",
+        "es": "correcto",
+        "fr": "correct",
+        "de": "richtig",
+        "it": "corretto",
+        "pt": "correto"
+    },
+    {
+        "en": "give",
+        "es": "rendir",
+        "fr": "abandon",
+        "de": "aufgeben",
+        "it": "arrendersi",
+        "pt": "desistir"
+    },
+    {
+        "en": "clear",
+        "es": "borrar",
+        "fr": "effacer",
+        "de": "leeren",
+        "it": "cancella",
+        "pt": "limpar"
+    },
+    {
+        "en": "read",
+        "es": "leer",
+        "fr": "lire",
+        "de": "vorlesen",
+        "it": "leggi",
+        "pt": "ler"
+    },
+    {
+        "en": "remove",
+        "es": "quitar",
+        "fr": "retirer",
+        "de": "entfernen",
+        "it": "rimuovi",
+        "pt": "remover"
+    },
+    {
+        "en": "removed",
+        "es": "quitado",
+        "fr": "retiré",
+        "de": "entfernt",
+        "it": "rimosso",
+        "pt": "removido"
+    },
+    {
+        "en": "of",
+        "es": "de",
+        "fr": "sur",
+        "de": "von",
+        "it": "su",
+        "pt": "de"
+    },
+    {
+        "en": "spread",
+        "es": "extensión",
+        "fr": "étendue",
+        "de": "Ausdehnung",
+        "it": "estensione",
+        "pt": "extensão"
+    },
+    {
+        "en": "replicate",
+        "es": "replicar",
+        "fr": "reproduire",
+        "de": "nachbauen",
+        "it": "replica",
+        "pt": "replicar"
+    },
+    {
+        "en": "ready",
+        "es": "listo",
+        "fr": "prêt",
+        "de": "bereit",
+        "it": "pronto",
+        "pt": "pronto"
+    },
+    {
+        "en": "static",
+        "es": "estático",
+        "fr": "statique",
+        "de": "statisch",
+        "it": "statico",
+        "pt": "estático"
+    },
+    {
         "en": "anonymous",
         "es": "anónimo",
         "fr": "anonyme",
@@ -3087,6 +3263,150 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Missing",
+        "es": "Falta",
+        "fr": "Manquant",
+        "de": "Fehlt",
+        "it": "Manca",
+        "pt": "Falta"
+    },
+    {
+        "en": "Choose a piece, then tap a square",
+        "es": "Elige una pieza y toca una casilla",
+        "fr": "Choisissez une pièce, puis touchez une case",
+        "de": "Wähle eine Figur, dann tippe auf ein Feld",
+        "it": "Scegli un pezzo, poi tocca una casa",
+        "pt": "Escolha uma peça e toque numa casa"
+    },
+    {
+        "en": "Static Board",
+        "es": "Tablero estático",
+        "fr": "Échiquier statique",
+        "de": "Statisches Brett",
+        "it": "Scacchiera statica",
+        "pt": "Tabuleiro estático"
+    },
+    {
+        "en": "The positions could not be loaded.",
+        "es": "No se pudieron cargar las posiciones.",
+        "fr": "Les positions n'ont pas pu être chargées.",
+        "de": "Die Stellungen konnten nicht geladen werden.",
+        "it": "Impossibile caricare le posizioni.",
+        "pt": "Não foi possível carregar as posições."
+    },
+    {
+        "en": "Positions available",
+        "es": "Posiciones disponibles",
+        "fr": "Positions disponibles",
+        "de": "Verfügbare Stellungen",
+        "it": "Posizioni disponibili",
+        "pt": "Posições disponíveis"
+    },
+    {
+        "en": "Visualize the Board",
+        "es": "Visualiza el tablero",
+        "fr": "Visualisez l'échiquier",
+        "de": "Stell dir das Brett vor",
+        "it": "Visualizza la scacchiera",
+        "pt": "Visualize o tabuleiro"
+    },
+    {
+        "en": "Say command replicate when ready.",
+        "es": "Di comando replicar cuando estés listo.",
+        "fr": "Dites commande reproduire quand vous êtes prêt.",
+        "de": "Sag Befehl nachbauen, wenn du bereit bist.",
+        "it": "Di comando replica quando sei pronto.",
+        "pt": "Diga comando replicar quando estiver pronto."
+    },
+    {
+        "en": "Put the pieces back",
+        "es": "Vuelve a colocar las piezas",
+        "fr": "Replacez les pièces",
+        "de": "Stell die Figuren zurück",
+        "it": "Rimetti i pezzi",
+        "pt": "Recoloque as peças"
+    },
+    {
+        "en": "Board cleared. Put the pieces back, for example white rook f one. Say command check when done.",
+        "es": "Tablero borrado. Vuelve a colocar las piezas, por ejemplo torre blanca f uno. Di comando comprobar al terminar.",
+        "fr": "Échiquier effacé. Replacez les pièces, par exemple tour blanche f un. Dites commande vérifier quand vous avez fini.",
+        "de": "Brett geleert. Stell die Figuren zurück, zum Beispiel weißer Turm f eins. Sag Befehl prüfen, wenn du fertig bist.",
+        "it": "Scacchiera svuotata. Rimetti i pezzi, per esempio torre bianca f uno. Di comando controlla quando hai finito.",
+        "pt": "Tabuleiro limpo. Recoloque as peças, por exemplo torre branca f um. Diga comando verificar ao terminar."
+    },
+    {
+        "en": "Board cleared.",
+        "es": "Tablero borrado.",
+        "fr": "Échiquier effacé.",
+        "de": "Brett geleert.",
+        "it": "Scacchiera svuotata.",
+        "pt": "Tabuleiro limpo."
+    },
+    {
+        "en": "Your board",
+        "es": "Tu tablero",
+        "fr": "Votre échiquier",
+        "de": "Dein Brett",
+        "it": "La tua scacchiera",
+        "pt": "O seu tabuleiro"
+    },
+    {
+        "en": "Result",
+        "es": "Resultado",
+        "fr": "Résultat",
+        "de": "Ergebnis",
+        "it": "Risultato",
+        "pt": "Resultado"
+    },
+    {
+        "en": "All pieces are right.",
+        "es": "Todas las piezas están bien.",
+        "fr": "Toutes les pièces sont justes.",
+        "de": "Alle Figuren stimmen.",
+        "it": "Tutti i pezzi sono giusti.",
+        "pt": "Todas as peças estão certas."
+    },
+    {
+        "en": "Wrong piece",
+        "es": "Pieza equivocada",
+        "fr": "Mauvaise pièce",
+        "de": "Falsche Figur",
+        "it": "Pezzo sbagliato",
+        "pt": "Peça errada"
+    },
+    {
+        "en": "should be",
+        "es": "debería ser",
+        "fr": "devrait être",
+        "de": "sollte sein",
+        "it": "dovrebbe essere",
+        "pt": "deveria ser"
+    },
+    {
+        "en": "Not there",
+        "es": "No estaba ahí",
+        "fr": "Pas là",
+        "de": "War nicht dort",
+        "it": "Non era lì",
+        "pt": "Não estava lá"
+    },
+    {
+        "en": "The correct board",
+        "es": "El tablero correcto",
+        "fr": "L'échiquier correct",
+        "de": "Das richtige Brett",
+        "it": "La scacchiera corretta",
+        "pt": "O tabuleiro correto"
+    },
+    {
+        "en": "Look at a real position, then put the pieces back from memory.",
+        "es": "Mira una posición real y luego coloca las piezas de memoria.",
+        "fr": "Regardez une position réelle, puis replacez les pièces de mémoire.",
+        "de": "Sieh dir eine echte Stellung an und stell die Figuren dann aus dem Gedächtnis zurück.",
+        "it": "Guarda una posizione reale, poi rimetti i pezzi a memoria.",
+        "pt": "Veja uma posição real e depois recoloque as peças de memória."
+    },
     {
         "en": "Who's Guarding Whom",
         "es": "Quién protege a quién",
