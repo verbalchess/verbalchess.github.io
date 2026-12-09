@@ -54,8 +54,7 @@
             </div>
           </div>
           <div  :style="styleOpponent">
-            <div v-if="opponentNameDisplay == 'AI'" class="name-text blurred-text">Name Withheld</div>
-            <div v-if="opponentNameDisplay != 'AI'" class="name-text">{{  opponentNameDisplay }}</div>
+            <div class="name-text">{{  opponentNameDisplay }}</div>
             <div class="time-text">{{ opponentTimeDisplay }}</div>      
           </div>
           <div :style="stylePlayer">
@@ -691,15 +690,26 @@ function calculateLandscapeWidthHeights(availableSpace) {
     }
   }
 
+  // How Lichess describes a player in gameFull: a person or bot has a name
+  // (and a title such as "BOT" or "GM"); Lichess's own AI has only aiLevel;
+  // an anonymous player (no account) has neither, shown as "Anonymous", as on Lichess.
+  function lichessPlayerName(playerJson) {
+    if (playerJson.hasOwnProperty('aiLevel'))
+      return translateEnglishWords("Lichess AI") + " (" + translateEnglishWords("Strength") + " " + playerJson['aiLevel'] + ")"
+    if (!playerJson.hasOwnProperty('name'))
+      return translateEnglishWords("Anonymous")
+    return (playerJson['title'] ? playerJson['title'] + " " : "") + playerJson['name']
+  }
+
   function parseGameFull(json) {
     const whiteJson = json['white']
     const blackJson = json['black']
     const stateJson = json['state']
 
 		const whiteId = whiteJson.hasOwnProperty('id') ? whiteJson['id'] : "ai";
-		const whiteName = whiteJson.hasOwnProperty('name') ? whiteJson['name'] : "AI";
+		const whiteName = lichessPlayerName(whiteJson)
     const blackId = blackJson.hasOwnProperty('id') ? blackJson['id'] : "ai";
-		const blackName = blackJson.hasOwnProperty('name') ? blackJson['name'] : "AI";
+		const blackName = lichessPlayerName(blackJson)
 
     if (whiteId == lichessUserid) {
       playingColorString = "w"
@@ -1484,8 +1494,5 @@ function calculateLandscapeWidthHeights(availableSpace) {
   text-align : right;
 }
 
-.blurred-text {
-  filter: blur(3px); /* Adjust the pixel value for desired blur intensity */
-}
 
 </style>
