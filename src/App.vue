@@ -22,6 +22,19 @@
                   >
     </MainMenuView>
   </div>
+  <div v-if="showState == SHOW_VISUALIZATION_MENU" :key="showTrigger">
+    <VisualizationMenuView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
+    </VisualizationMenuView>
+  </div>
+  <div v-if="showState == SHOW_WHO_GUARDS_WHOM" :key="showTrigger">
+    <WhoGuardsWhomView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  @string-to-speak="stringToSpeak"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
+    </WhoGuardsWhomView>
+  </div>
   <div v-if="showState == SHOW_ENGINE_MENU" :key="showTrigger">
     <EngineMenuView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
                   @where-next="whereNext"
@@ -315,6 +328,8 @@
 
   import MainMenuView from '@/views/MainMenuView.vue';
   import EngineMenuView from '@/views/Engines/EngineMenuView.vue';
+  import VisualizationMenuView from '@/views/Visualization/VisualizationMenuView.vue';
+  import WhoGuardsWhomView from '@/views/Visualization/WhoGuardsWhomView.vue';
   import VerbalPlayView from '@/views/Engines/VerbalPlayView.vue';
   import FriendPlayView from '@/views/Engines/FriendPlayView.vue';
   import GameHistoryView from '@/views/Engines/GameHistoryView.vue';
@@ -445,6 +460,8 @@
   const SHOW_LICHESS_OPEN_GAMES = 54
   const SHOW_LICHESS_PLAY = 55
   const SHOW_LICHESS_CONNECT = 56
+  const SHOW_VISUALIZATION_MENU = 70
+  const SHOW_WHO_GUARDS_WHOM = 71
 
   const showState = ref(SHOW_START_ASR)
 
@@ -1310,6 +1327,12 @@
         break
       case "/enginemenu" :
         showState.value = SHOW_ENGINE_MENU
+        break
+      case "/visualizationmenu" :
+        showState.value = SHOW_VISUALIZATION_MENU
+        break
+      case "/whoguardswhom" :
+        showState.value = SHOW_WHO_GUARDS_WHOM
         break
       case "/verbalplay" :
         showState.value = SHOW_VERBAL_PLAY

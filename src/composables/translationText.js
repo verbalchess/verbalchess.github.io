@@ -1995,6 +1995,78 @@ const rawJson = [
         "pt": "estilo"
     },
     {
+        "en": "guard",
+        "es": "proteger",
+        "fr": "protéger",
+        "de": "decken",
+        "it": "proteggere",
+        "pt": "proteger"
+    },
+    {
+        "en": "guards",
+        "es": "protege",
+        "fr": "protège",
+        "de": "deckt",
+        "it": "protegge",
+        "pt": "protege"
+    },
+    {
+        "en": "guarding",
+        "es": "protección",
+        "fr": "protection",
+        "de": "Deckung",
+        "it": "protezione",
+        "pt": "proteção"
+    },
+    {
+        "en": "hide",
+        "es": "ocultar",
+        "fr": "masquer",
+        "de": "ausblenden",
+        "it": "nascondi",
+        "pt": "ocultar"
+    },
+    {
+        "en": "nothing",
+        "es": "nada",
+        "fr": "rien",
+        "de": "nichts",
+        "it": "niente",
+        "pt": "nada"
+    },
+    {
+        "en": "position",
+        "es": "posición",
+        "fr": "position",
+        "de": "Stellung",
+        "it": "posizione",
+        "pt": "posição"
+    },
+    {
+        "en": "restart",
+        "es": "reiniciar",
+        "fr": "recommencer",
+        "de": "Neustart",
+        "it": "ricomincia",
+        "pt": "reiniciar"
+    },
+    {
+        "en": "starting",
+        "es": "inicial",
+        "fr": "initiale",
+        "de": "Anfangs",
+        "it": "iniziale",
+        "pt": "inicial"
+    },
+    {
+        "en": "visualization",
+        "es": "visualización",
+        "fr": "visualisation",
+        "de": "Visualisierung",
+        "it": "visualizzazione",
+        "pt": "visualização"
+    },
+    {
         "en": "anonymous",
         "es": "anónimo",
         "fr": "anonyme",
@@ -3015,6 +3087,134 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Who's Guarding Whom",
+        "es": "Quién protege a quién",
+        "fr": "Qui protège qui",
+        "de": "Wer deckt wen",
+        "it": "Chi protegge chi",
+        "pt": "Quem protege quem"
+    },
+    {
+        "en": "Four pieces, then moves you follow in your head: which pieces guard which?",
+        "es": "Cuatro piezas, luego jugadas que sigues mentalmente: ¿qué piezas protegen a cuáles?",
+        "fr": "Quatre pièces, puis des coups à suivre de tête : quelles pièces protègent lesquelles ?",
+        "de": "Vier Figuren, dann Züge, die du im Kopf verfolgst: Welche Figur deckt welche?",
+        "it": "Quattro pezzi, poi mosse da seguire a mente: quali pezzi proteggono quali?",
+        "pt": "Quatro peças, depois lances que segue de cabeça: que peças protegem quais?"
+    },
+    {
+        "en": "Last time",
+        "es": "La última vez",
+        "fr": "La dernière fois",
+        "de": "Letztes Mal",
+        "it": "L'ultima volta",
+        "pt": "Da última vez"
+    },
+    {
+        "en": "Positions checked",
+        "es": "Posiciones comprobadas",
+        "fr": "Positions vérifiées",
+        "de": "Geprüfte Stellungen",
+        "it": "Posizioni controllate",
+        "pt": "Posições verificadas"
+    },
+    {
+        "en": "Errors",
+        "es": "Errores",
+        "fr": "Erreurs",
+        "de": "Fehler",
+        "it": "Errori",
+        "pt": "Erros"
+    },
+    {
+        "en": "Find Initial Guardings",
+        "es": "Encuentra las protecciones iniciales",
+        "fr": "Trouvez les protections initiales",
+        "de": "Finde die anfänglichen Deckungen",
+        "it": "Trova le protezioni iniziali",
+        "pt": "Encontre as proteções iniciais"
+    },
+    {
+        "en": "Find Guardings After Move",
+        "es": "Encuentra las protecciones tras la jugada",
+        "fr": "Trouvez les protections après le coup",
+        "de": "Finde die Deckungen nach Zug",
+        "it": "Trova le protezioni dopo la mossa",
+        "pt": "Encontre as proteções após o lance"
+    },
+    {
+        "en": "Starting position",
+        "es": "Posición inicial",
+        "fr": "Position de départ",
+        "de": "Ausgangsstellung",
+        "it": "Posizione iniziale",
+        "pt": "Posição inicial"
+    },
+    {
+        "en": "Which pieces guard which?",
+        "es": "¿Qué piezas protegen a cuáles?",
+        "fr": "Quelles pièces protègent lesquelles ?",
+        "de": "Welche Figur deckt welche?",
+        "it": "Quali pezzi proteggono quali?",
+        "pt": "Que peças protegem quais?"
+    },
+    {
+        "en": "Correct!",
+        "es": "¡Correcto!",
+        "fr": "Correct !",
+        "de": "Richtig!",
+        "it": "Corretto!",
+        "pt": "Correto!"
+    },
+    {
+        "en": "Missed",
+        "es": "Faltó",
+        "fr": "Oublié",
+        "de": "Übersehen",
+        "it": "Mancato",
+        "pt": "Faltou"
+    },
+    {
+        "en": "Not a guard",
+        "es": "No protege",
+        "fr": "Ne protège pas",
+        "de": "Deckt nicht",
+        "it": "Non protegge",
+        "pt": "Não protege"
+    },
+    {
+        "en": "Say next move when ready.",
+        "es": "Di siguiente jugada cuando estés listo.",
+        "fr": "Dites coup suivant quand vous êtes prêt.",
+        "de": "Sag nächster Zug, wenn du bereit bist.",
+        "it": "Di mossa successiva quando sei pronto.",
+        "pt": "Diga próximo lance quando estiver pronto."
+    },
+    {
+        "en": "No moves yet.",
+        "es": "Aún no hay jugadas.",
+        "fr": "Pas encore de coups.",
+        "de": "Noch keine Züge.",
+        "it": "Ancora nessuna mossa.",
+        "pt": "Ainda não há lances."
+    },
+    {
+        "en": "Current position",
+        "es": "Posición actual",
+        "fr": "Position actuelle",
+        "de": "Aktuelle Stellung",
+        "it": "Posizione attuale",
+        "pt": "Posição atual"
+    },
+    {
+        "en": "New position",
+        "es": "Nueva posición",
+        "fr": "Nouvelle position",
+        "de": "Neue Stellung",
+        "it": "Nuova posizione",
+        "pt": "Nova posição"
+    },
     {
         "en": "Standalone: Stockfish plays on this device, at every skill level, with all the blindfold stepping stones. Your games are kept on this device.",
         "es": "Independiente: Stockfish juega en este dispositivo, en todos los niveles de habilidad, con todos los peldaños para jugar a ciegas. Tus partidas se guardan en este dispositivo.",

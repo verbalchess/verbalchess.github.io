@@ -101,6 +101,7 @@ VITE_ALLOWED_HOSTS=your-name.ngrok-free.dev
   | `deviceVoices.js` | the device's voices |
   | `pieceOdds.js`, `pgnExport.js` | piece odds, game export |
   | `boardColors.js`, `pieceSprites.js` | board color schemes, piece styles (both modes) |
+  | `whoGuardsWhom.js`, `visualizationProgress.js` | the Visualization exercises (both modes): Who's Guarding Whom, ported from ChessVis; progress on the device |
 
 - Server calls go through `useGetData()` in `getData.js`. In standalone mode
   each screen calls the matching `local...` function instead, which answers
