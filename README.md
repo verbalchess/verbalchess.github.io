@@ -100,6 +100,7 @@ VITE_ALLOWED_HOSTS=your-name.ngrok-free.dev
   | `localTour.js` | explanation pages from `public/assets/doc_html/` |
   | `deviceVoices.js` | the device's voices |
   | `pieceOdds.js`, `pgnExport.js` | piece odds, game export |
+  | `boardColors.js`, `pieceSprites.js` | board color schemes, piece styles (both modes) |
 
 - Server calls go through `useGetData()` in `getData.js`. In standalone mode
   each screen calls the matching `local...` function instead, which answers
@@ -107,6 +108,44 @@ VITE_ALLOWED_HOSTS=your-name.ngrok-free.dev
 - Everything said and shown is translated (English, Spanish, French, German,
   Italian, Portuguese) from `translationText.js`. Every word the app listens
   for must be in it.
+
+## Board colors and piece styles
+
+Both are chosen in Board Preferences, saved on the device, and shown with a
+preview next to each name. Their number in the list is their position in
+the list in the code, and that number is what the player says to choose
+one. Once a color scheme or style is released, keep its `pref` value: it's
+what devices have saved.
+
+**Adding a board color scheme:** one line in `BOARD_COLOR_SCHEMES` in
+`src/composables/boardColors.js`, with the light and dark square colors.
+The app writes the CSS for it, picks black or white coordinate letters, and
+draws the preview. While developing, the console warns if the two squares
+are too alike to tell apart.
+
+**Adding a piece style:**
+
+1. Get the 12 piece SVGs (`wK.svg wQ.svg wR.svg wB.svg wN.svg wP.svg`, then
+   the same with `b`). Lichess's sets are in
+   [lila/public/piece](https://github.com/lichess-org/lila/tree/master/public/piece).
+   Check the license in Lichess's
+   [COPYING.md](https://github.com/lichess-org/lila/blob/master/COPYING.md):
+   verbalchess.fun is commercial, so nothing marked NC (non-commercial).
+2. Make the sprite:
+
+   ```
+   node scripts/make-piece-sprite.mjs <folder> public/assets/pieces/<name>.svg "<Name> pieces by <author>, <license>, <link>"
+   ```
+
+   It puts all 12 in one file, with each piece's styles and ids made its
+   own so they don't clash.
+3. Add one line to `PIECE_STYLES` in `src/composables/pieceSprites.js`.
+4. Credit it under License below; if the license asks for its text (MIT,
+   Apache), put that in `public/assets/pieces/`.
+
+One-color and rotated pieces (blindfold stepping stones, playing across
+the table) are built from the style's sprite when a board is made, so a new
+style works with them automatically.
 
 ## Contributing
 
