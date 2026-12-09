@@ -5,7 +5,13 @@
      <ion-radio-group :value="selectedItem" @ionChange="onClick($event)" >
       <div v-for="(item,i) in props.displayArray" :key="item.radio">
       <ion-radio :value="item.radio" :aria-label="item.radio" label-placement="end" class="custom-radio-item">
-        <span class="ion-text-wrap">{{ item.name }}</span>
+        <!-- optional picture next to each label (e.g. board colors): the
+             screen using this passes a "preview" slot; without one, just the label -->
+        <span v-if="$slots.preview" class="option-with-preview">
+          <slot name="preview" :item="item" />
+          <span class="ion-text-wrap">{{ item.name }}</span>
+        </span>
+        <span v-else class="ion-text-wrap">{{ item.name }}</span>
       </ion-radio>
       </div>
     </ion-radio-group>
@@ -202,5 +208,11 @@ https://stackoverflow.com/questions/10980822/scrollbar-without-fixed-height-dyna
 
 .custom-radio-item {
   margin-bottom: 10px; /* Add 10px of space below each item */
+}
+
+.option-with-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
 }
 </style>

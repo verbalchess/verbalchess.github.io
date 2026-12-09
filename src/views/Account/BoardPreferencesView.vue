@@ -9,8 +9,12 @@
                         :wordsSpoken="boardColorsOptionWordsSpoken"
                         :wordsSpokenTrigger="boardColorsOptionWordsSpokenTrigger"
 
-                        @item-selected="boardColorsOptionClick" 
-                        @toolbar-click="boardColorsOptionToolbarClick"/>
+                        @item-selected="boardColorsOptionClick"
+                        @toolbar-click="boardColorsOptionToolbarClick">
+          <template #preview="{ item }">
+            <BoardSwatch :colors="item.radio" />
+          </template>
+        </SingleOption>
       </div>
 
       <div v-if="showState == SHOW_COORDINATES ">
@@ -96,6 +100,7 @@
   import { useGetData, generateErrorAlertText } from '../../composables/getData.js'
   import { parseWordsSaid , buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import SingleOption from '@/components/SingleOption.vue'
+  import BoardSwatch from '@/components/BoardSwatch.vue'
 
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
