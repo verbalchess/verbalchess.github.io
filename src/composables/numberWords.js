@@ -25,3 +25,13 @@ export function numberFromWords(words) {
   }
   return -1
 }
+
+// 23 -> "twenty three" (1 to 99)
+export function wordsForNumber(n) {
+  if (n < 10)
+    return UNITS[n]
+  if (n < 20)
+    return TEENS[n - 10]
+  const tens = Object.keys(TENS).find((word) => TENS[word] == Math.floor(n / 10) * 10)
+  return (n % 10) ? tens + " " + UNITS[n % 10] : tens
+}

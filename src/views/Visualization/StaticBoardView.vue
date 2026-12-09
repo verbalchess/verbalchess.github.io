@@ -9,6 +9,25 @@
                     @toolbar-click="explainTourToolbarClick" />
       </div>
 
+      <!-- Options, the Verbal Chess way: the list of options, then a numbered
+           list for the one chosen; both scroll and answer to voice -->
+      <div v-if="showState == SHOW_MULTI_OPTIONS">
+        <MultiOptions :displayArray="multipleOptionsArray"
+                        :wordsSpoken="optionsWordsSpoken"
+                        :wordsSpokenTrigger="optionsWordsSpokenTrigger"
+                        @item-selected="multiOptionsClick"
+                        @toolbar-click="multiOptionsToolbarClick" />
+      </div>
+      <div v-if="showState == SHOW_SINGLE_OPTION">
+        <SingleOption :displayArray="singleOptionArray"
+                        :descriptionHeading="singleOptionHeading"
+                        :initialSelected="singleOptionSelected"
+                        :wordsSpoken="optionsWordsSpoken"
+                        :wordsSpokenTrigger="optionsWordsSpokenTrigger"
+                        @item-selected="singleOptionClick"
+                        @toolbar-click="singleOptionToolbarClick"/>
+      </div>
+
       <div v-show="showState == SHOW_EXERCISE">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted"
                       @topline-click="toplineClick"/>
@@ -76,6 +95,9 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import MultiOptions from '@/components/MultiOptions.vue'
+  import SingleOption from '@/components/SingleOption.vue'
+  import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
 
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
@@ -87,7 +109,7 @@
   import { fenToPosition, positionToFen, comparePositions, positionWords, pieceWords, squareWords,
            parsePlacement, PLACE_WORD_LIST } from '@/composables/boardRebuild.js'
   import { saveRun, loadSettings, saveSettings } from '@/composables/visualizationProgress.js'
-  import { numberFromWords, NUMBER_WORD_LIST } from '@/composables/numberWords.js'
+  import { numberFromWords, wordsForNumber, NUMBER_WORD_LIST } from '@/composables/numberWords.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -101,7 +123,7 @@
   const isDark = ref(connectionStore.getDarkmode != "light")
   const fileWords = connectionStore.getFileWords
 
-  const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1
+  const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTI_OPTIONS = 2, SHOW_SINGLE_OPTION = 3
   const showState = ref(SHOW_EXERCISE)
   const topLineTitle = ref(translatePhrase("Static Board"))
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
@@ -109,7 +131,7 @@
 
   // ---- voice
   const wordlistExercise = "command replicate ready check give up show clear board read new position " +
-        "pieces piece spread eighth quarter half full repeat explain done mute listen ignore mine correct " +
+        "pieces piece spread eighth quarter half full options option repeat explain done mute listen ignore mine correct " +
         PLACE_WORD_LIST + " " + SQUARE_WORD_LIST + " " + NUMBER_WORD_LIST
   emit("word-list", wordlistExercise)
 
@@ -170,13 +192,13 @@
                             ", " + areaName(area.value).toLowerCase()
 
   // ---- toolbar, by phase
-  const T_REPLICATE = 0, T_NEW = 1, T_READ = 2, T_EXPLAIN = 3, T_CHECK = 4, T_GIVE_UP = 5, T_CLEAR = 6, T_MINE = 7
+  const T_REPLICATE = 0, T_NEW = 1, T_READ = 2, T_EXPLAIN = 3, T_CHECK = 4, T_GIVE_UP = 5, T_CLEAR = 6, T_MINE = 7, T_OPTIONS = 8
   const LABELS = { [T_REPLICATE] : "Replicate!", [T_NEW] : "New Position", [T_READ] : "Read", [T_EXPLAIN] : "Explain",
-                   [T_CHECK] : "Check", [T_GIVE_UP] : "Give Up", [T_CLEAR] : "Clear", [T_MINE] : "Mine" }
+                   [T_CHECK] : "Check", [T_GIVE_UP] : "Give Up", [T_CLEAR] : "Clear", [T_MINE] : "Mine", [T_OPTIONS] : "Options" }
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   function setToolbar() {
-    const list = (phase.value == LOOK) ? [T_REPLICATE, T_NEW, T_READ, T_EXPLAIN]
+    const list = (phase.value == LOOK) ? [T_REPLICATE, T_NEW, T_OPTIONS, T_READ, T_EXPLAIN]
                : (phase.value == REBUILD) ? [T_CHECK, T_GIVE_UP, T_CLEAR, T_READ, T_EXPLAIN]
                : [T_NEW, T_MINE, T_READ, T_EXPLAIN]
     toolbarElements.value = list.map((index) => ({ index, disabled : false,
@@ -194,23 +216,31 @@
       case T_GIVE_UP : giveUp(); break
       case T_CLEAR : clearBoard(); break
       case T_MINE : toggleMine(); break
+      case T_OPTIONS : showOptions(); break
     }
   }
 
   // ---- the steps
-  async function optionsChanged(speak) {
+  // load the file for this many pieces; as ChessVis does, a spread too small
+  // for this many pieces moves up. False if the file can't be loaded.
+  async function settleArea() {
     let file
     try {
       file = await loadPieces(pieces.value)
     } catch (error) {
       optionsNote.value = translatePhrase("The positions could not be loaded.")
-      return
+      return false
     }
     availableAreas.value = AREAS.filter((a) => file.areas[a] && file.areas[a].length)
-    // as ChessVis does: a spread too small for this many pieces moves up
     if (!availableAreas.value.includes(area.value))
       area.value = availableAreas.value.find((a) => a > area.value) || availableAreas.value.at(-1)
     boards = file.areas
+    return true
+  }
+
+  async function optionsChanged(speak) {
+    if (!await settleArea())
+      return
     saveSettings("static", { pieces : pieces.value, area : area.value })
     const count = boards[area.value].length
     optionsNote.value = (count < 50) ? translatePhrase("Positions available") + ": " + count : ""
@@ -408,6 +438,7 @@
     else if (has("read")) readBoard()
     else if (has("mine") || has("correct")) toggleMine()
     else if (has("new")) newPosition(true)
+    else if (phase.value == LOOK && (has("options") || has("option"))) showOptions()
     else if (has("repeat") && lastSpoken) say(lastSpoken)
     else if (phase.value == LOOK && (has("pieces") || has("piece"))) {
       const n = numberFromWords(words)
@@ -424,6 +455,11 @@
   }
 
   function processWords(text) {
+    if (showState.value == SHOW_MULTI_OPTIONS || showState.value == SHOW_SINGLE_OPTION) {
+      optionsWordsSpoken.value = text
+      optionsWordsSpokenTrigger.value++
+      return
+    }
     if (showState.value == SHOW_EXPLAINTOUR) {
       explainTourWordsSpoken.value = text
       explainTourWordsSpokenTrigger.value++
@@ -458,6 +494,8 @@
   const explainTourWordsSpokenTrigger = ref(0)
   const explainTourScreen = ref("")
   function explainTourInitialize(page) {
+    if (showState.value == SHOW_EXERCISE)
+      explainReturnTo = SHOW_EXERCISE
     showState.value = SHOW_EXPLAINTOUR
     explainTourScreen.value = page
     emit("word-list", connectionStore.getExplainTourWords)
@@ -466,10 +504,105 @@
     if (whatClicked == "mute") setMuted(true)
     else if (whatClicked == "listen") setMuted(false)
     else if (whatClicked == "done") {
+      if (explainReturnTo == SHOW_MULTI_OPTIONS)
+        showOptions()
+      else if (explainReturnTo == SHOW_SINGLE_OPTION)
+        multiOptionsClick(singleOptionFor)
+      else {
+        showState.value = SHOW_EXERCISE
+        emit("word-list", wordlistExercise)
+        updateWidthHeights()
+      }
+    }
+  }
+
+  // ---- Options: the list of options, then a numbered list for one of them.
+  // Changes are kept as they are made; the new position comes when the
+  // player leaves the options, so stepping through them reads nothing.
+  const multipleOptionsArray = ref([])
+  const singleOptionArray = ref([])
+  const singleOptionHeading = ref("")
+  const singleOptionSelected = ref("")
+  const optionsWordsSpoken = ref("")
+  const optionsWordsSpokenTrigger = ref(0)
+  var singleOptionFor = 0
+  var explainReturnTo = SHOW_EXERCISE
+  var optionsAtStart = ""
+
+  function optionChoices() {
+    const pieceNumbers = Array.from({ length : 32 }, (_, i) => i + 1)
+    return [
+      { heading : translateEnglishWords("Pieces"), headingWords : "pieces",
+        display : pieceNumbers.map(String), displayWords : pieceNumbers.map((n) => "pieces " + wordsForNumber(n)),
+        values : pieceNumbers, current : pieces.value, currentString : String(pieces.value) },
+      { heading : translateEnglishWords("Spread"), headingWords : "spread",
+        display : availableAreas.value.map((a) => AREA_NAMES[a]),
+        displayWords : availableAreas.value.map((a) => AREA_NAMES[a].toLowerCase()),
+        values : availableAreas.value, current : area.value, currentString : areaName(area.value) },
+    ].map((option, index) => ({ ...option, index }))
+  }
+
+  function showOptions() {
+    if (showState.value == SHOW_EXERCISE)
+      optionsAtStart = pieces.value + "-" + area.value
+    multipleOptionsArray.value = optionChoices()
+    emit("word-list", buildWordListFromChoiceList(multipleOptionsArray.value.map((o) => o.headingWords)))
+    showState.value = SHOW_MULTI_OPTIONS
+  }
+
+  function multiOptionsClick(index) {
+    singleOptionFor = index
+    const option = optionChoices()[index]
+    singleOptionHeading.value = option.heading
+    singleOptionArray.value = option.values.map((value, i) => ({ index : i,
+        name : translateEnglishWords(option.display[i]), words : option.displayWords[i], id : value, radio : "" + value }))
+    singleOptionSelected.value = "" + option.current
+    emit("word-list", buildWordListFromChoiceList(option.displayWords))
+    showState.value = SHOW_SINGLE_OPTION
+  }
+
+  async function singleOptionClick(index) {
+    const value = Number(singleOptionArray.value[index].radio)
+    singleOptionSelected.value = "" + value
+    if (singleOptionFor == 0) {
+      pieces.value = value
+      await settleArea()            // a spread too small for this many pieces moves up
+    }
+    else
+      area.value = value
+    saveSettings("static", { pieces : pieces.value, area : area.value })
+  }
+
+  function optionsToolbarClick(selected, explainPage, returnTo) {
+    switch (selected) {
+      case "mute" : setMuted(true); break
+      case "listen" : setMuted(false); break
+      case "explain" :
+        explainReturnTo = returnTo
+        explainTourInitialize(explainPage)
+        break
+    }
+  }
+
+  function multiOptionsToolbarClick(selected) {
+    if (selected == "done") {
       showState.value = SHOW_EXERCISE
       emit("word-list", wordlistExercise)
-      updateWidthHeights()
+      nextTick(updateWidthHeights)
+      // a new position only if something changed
+      if (pieces.value + "-" + area.value != optionsAtStart)
+        optionsChanged(true)
+      return
     }
+    optionsToolbarClick(selected, "options_multiple", SHOW_MULTI_OPTIONS)
+  }
+
+  function singleOptionToolbarClick(selected) {
+    if (selected == "done") {
+      showOptions()
+      return
+    }
+    optionsToolbarClick(selected, "options_single", SHOW_SINGLE_OPTION)
   }
 
   // ---- layout
