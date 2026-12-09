@@ -62,7 +62,7 @@
             <!-- rebuilding: the pieces to put on the board -->
             <div v-if="phase == REBUILD" class="sb-palette" role="group" :aria-label="translatePhrase('Choose a piece, then tap a square')">
               <button v-for="code in PALETTE" :key="code" type="button" class="sb-piece"
-                      :class="{ 'sb-on' : selected == code }" :aria-pressed="selected == code ? 'true' : 'false'"
+                      :class="{ 'sb-on' : selected == code, 'sb-erase' : code == 'erase' }" :aria-pressed="selected == code ? 'true' : 'false'"
                       :aria-label="code == 'erase' ? translateEnglishWords('Remove') : pieceWords(code)"
                       @click="selected = code">
                 <svg v-if="code != 'erase'" viewBox="0 0 40 40" class="sb-piece-image" aria-hidden="true"><use :href="'#' + code"/></svg>
@@ -661,7 +661,9 @@
 .sb-area.sb-on, .sb-piece.sb-on { background: #5470a8; color: #fff; border-style: solid; }
 .sb-area:disabled { opacity: 0.35; }
 .sb-note { font-size: 14px; opacity: 0.8; }
-.sb-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 420px; margin: 0 auto; }
+/* white pieces over black ones, 2 x 6, and the eraser beside both rows */
+.sb-palette { display: grid; grid-template-columns: repeat(6, 1fr) 0.8fr; gap: 4px; max-width: 420px; margin: 0 auto; }
+.sb-piece.sb-erase { grid-column: 7; grid-row: 1 / span 2; aspect-ratio: auto; }
 .sb-piece { aspect-ratio: 1; border: 1px dotted currentColor; border-radius: 4px; background: #c8c8c8; color: #222; padding: 2px; font-size: 20px; display: flex; align-items: center; justify-content: center; }
 .sb-piece-image { width: 100%; height: 100%; }
 .sb-feedback { margin-top: 10px; line-height: 1.35; }
