@@ -66,7 +66,7 @@
                       :aria-label="code == 'erase' ? translateEnglishWords('Remove') : pieceWords(code)"
                       @click="selected = code">
                 <svg v-if="code != 'erase'" viewBox="0 0 40 40" class="sb-piece-image" aria-hidden="true"><use :href="'#' + code"/></svg>
-                <span v-else aria-hidden="true">&#x2715;</span>
+                <span v-else class="sb-erase-label" aria-hidden="true">&#x2715;<br><small>{{ translateEnglishWords("Remove") }}</small></span>
               </button>
             </div>
 
@@ -664,6 +664,8 @@
 /* white pieces over black ones, 2 x 6, and the eraser beside both rows */
 .sb-palette { display: grid; grid-template-columns: repeat(6, 1fr) 0.8fr; gap: 4px; max-width: 420px; margin: 0 auto; }
 .sb-piece.sb-erase { grid-column: 7; grid-row: 1 / span 2; aspect-ratio: auto; }
+.sb-erase-label { line-height: 1.1; }
+.sb-erase-label small { font-size: 11px; }
 .sb-piece { aspect-ratio: 1; border: 1px dotted currentColor; border-radius: 4px; background: #c8c8c8; color: #222; padding: 2px; font-size: 20px; display: flex; align-items: center; justify-content: center; }
 .sb-piece-image { width: 100%; height: 100%; }
 .sb-feedback { margin-top: 10px; line-height: 1.35; }
