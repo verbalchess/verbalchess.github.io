@@ -193,6 +193,11 @@ const props = defineProps({
   ]
 
   const toolbarElements = ref((playType == "blindfold") ? toolbarBlindElements : toolbarComputerElements)
+  // continuing a game: Start Game and Options don't apply, and the game's own
+  // buttons are set once it's loaded (processOpenGameJsonResponse)
+  if (playType == "continue")
+    for (const element of [toolbarComputerElements, toolbarBlindElements])
+      element[TOOLBAR_START_GAME].disabled = element[TOOLBAR_TAKEBACK_OPTIONS].disabled = true
 
   const toolbarTrigger = ref(0)
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
@@ -281,10 +286,15 @@ const props = defineProps({
       varnames.push("odds")
   }
 
-  const useOptionHeadings = (playType == "computer") ? computerHeadings : blindnessHeadings
-  const useOptionHeadingWords = (playType == "computer") ? computerHeadingWords : 
-                                              blindnessHeadingWords
-  const useOptionVarnames = (playType == "computer") ? computerVarnames : blindnessVarnames
+  // the option lists for the play type ("continue" becomes "computer" or
+  // "blindfold" once the game is loaded: see processOpenGameJsonResponse)
+  var useOptionHeadings, useOptionHeadingWords, useOptionVarnames
+  function setOptionLists() {
+    useOptionHeadings = (playType == "computer") ? computerHeadings : blindnessHeadings
+    useOptionHeadingWords = (playType == "computer") ? computerHeadingWords : blindnessHeadingWords
+    useOptionVarnames = (playType == "computer") ? computerVarnames : blindnessVarnames
+  }
+  setOptionLists()
   const useOptionValueStrings = []
   
   const blindnessChoiceStrings = ["Regular Pieces","One Color Pieces","Two Color Discs","One Color Disc","Empty Board"]
@@ -1136,6 +1146,15 @@ function calculateLandscapeWidthHeights(availableSpace) {
     blindnessLevel = Math.floor(json["level"])
     setPieces(blindnessLevel) 
 
+    // A continued game is a computer game (level 0) or a blindfold one: from
+    // here on the screen behaves as that kind (its options, a new game, the
+    // toolbar), and loads the player's options for when this game ends.
+    if (playType == "continue") {
+      playType = (blindnessLevel >= 1) ? "blindfold" : "computer"
+      setOptionLists()
+      getUserInfo()
+    }
+
     playingAsWhite = json["white"]
     orientation.value = (playingAsWhite == 1) ? "white" : "black"
 
@@ -1170,6 +1189,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
       toolbarElements.value = toolbarComputerElements
 
     toolbarElements.value[TOOLBAR_START_GAME].label = translateEnglishWords("End Game")
+    toolbarElements.value[TOOLBAR_START_GAME].disabled = false
     toolbarElements.value[TOOLBAR_TAKEBACK_OPTIONS].label = translateEnglishWords("Takeback")
     toolbarElements.value[TOOLBAR_TAKEBACK_OPTIONS].disabled = true
 
@@ -1314,6 +1334,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
       skillCurrentValueString += translatePhrase("Rating Equivalent") + " " + ratingEquivalent
     }
     
+    // (loaded during a continued game: keep the game's text until it ends)
+    if (gameState != NO_GAME)
+      return
     if (playType == "computer")
       textareaMessage.value = colorCurrentValueString + "<br>" + engineString + "<br>" + skillCurrentValueString 
                     + "<br>" + playKeywordCurrentValueString
