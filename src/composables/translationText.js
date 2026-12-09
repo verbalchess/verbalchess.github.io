@@ -1987,6 +1987,14 @@ const rawJson = [
         "pt": "azul"
     },
     {
+        "en": "anonymous",
+        "es": "anónimo",
+        "fr": "anonyme",
+        "de": "anonym",
+        "it": "anonimo",
+        "pt": "anônimo"
+    },
+    {
         "en": "inside",
         "es": "dentro",
         "fr": "intérieur",
