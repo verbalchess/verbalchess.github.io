@@ -1,6 +1,6 @@
 {
   "name": "verbal",
-  "version": "3.5.19",
+  "version": "3.5.20",
   "private": true,
   "scripts": {
     "preview": "vite preview",
@@ -51,6 +51,7 @@
     "@honeybadger-io/rollup-plugin": "^5.10.1",
     "@vitejs/plugin-vue": "^6.0.7",
     "@vue/cli-plugin-router": "~5.0.0",
+    "linkedom": "^0.18.15",
     "vite": "^8.0.16",
     "vite-plugin-pwa": "^1.3.0"
   }

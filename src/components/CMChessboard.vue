@@ -157,7 +157,7 @@
    // the sprite file for this piece set; the variant itself (one color,
    // rotated) is built by installPieceSprite (composables/pieceSprites.js)
    const ASSETS_URL = import.meta.env.BASE_URL + "assets/"
-   var pieceSetSvg = pieceSpriteSpec(props.pieceSet).file
+   var pieceSetSvg = pieceSpriteSpec(props.pieceSet, connectionStore.getPieceStyle).file
    var savedPosition = ""
  
    // if "touch device", gets the touchstart & end for everything. Only mousedown & mouseup when touching
@@ -385,7 +385,7 @@
      savedPosition = chessboard.getPosition()
      chessboard.destroy()
      board_container_div.removeChild(boardDiv)
-     pieceSetSvg = pieceSpriteSpec(newVal).file
+     pieceSetSvg = pieceSpriteSpec(newVal, connectionStore.getPieceStyle).file
      makeNewBoard(true)
    })
  
@@ -454,7 +454,7 @@
      boardDiv = document.createElement("div")
      //boardDiv.setAttribute("class", "board1")
      board_container_div.appendChild(boardDiv)
-     installPieceSprite(props.pieceSet, ASSETS_URL)
+     installPieceSprite(props.pieceSet, ASSETS_URL, connectionStore.getPieceStyle)
      chessboard = new Chessboard(boardDiv, boardConfig);
      chessboard.enableMoveInput(inputHandler)
      chessboard.enableSquareSelect(eventHandler)

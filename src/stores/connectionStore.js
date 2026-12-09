@@ -23,6 +23,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     // darkmode - set by system for overall screen.
     darkmode : null,
     boardColors : null,
+    pieceStyle : null,          // piece drawing style (composables/pieceSprites.js), kept on the device
 
     email : null,
     isMe : null,
@@ -399,6 +400,13 @@ export const useConnectionStore = defineStore('connectionStore', {
         this.dummy = "1"
       return this.dummy
     },
+    getPieceStyle() {
+      if (this.pieceStyle == null)
+        this.pieceStyle = localStorage.getItem("pieceStyle")
+      if (this.pieceStyle == null)
+        this.pieceStyle = "standard"
+      return this.pieceStyle
+    },
     getBoardColors() {
       if (this.boardColors == null)
         this.boardColors = localStorage.getItem("boardColors")
@@ -635,6 +643,10 @@ export const useConnectionStore = defineStore('connectionStore', {
     setDarkMode(darkmode) {
       this.darkmode = darkmode
       localStorage.setItem("dark",darkmode)
+    },
+    setPieceStyle(pieceStyle) {
+      this.pieceStyle = pieceStyle
+      localStorage.setItem("pieceStyle",pieceStyle)
     },
     setBoardColors(boardColors) {
       this.boardColors = boardColors
