@@ -110,11 +110,7 @@ return {
         secure: true,
         rewrite: (path) => path.replace(/^\/prod/, '')
       },
-      '/vosk.js': {
-        target: 'https://www.verbalchess.fun',
-        changeOrigin: true,
-        secure: true
-      },
+      // /vosk.js is in public/, so the dev server serves it itself
       // The speech models: from public/ when `npm run get-models` has put them
       // there, otherwise from the live site.
       ...modelProxies(),

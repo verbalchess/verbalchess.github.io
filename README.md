@@ -123,6 +123,10 @@ own licenses:
   separate Web Worker; its license and source links are in
   `public/stockfish/`.
 - `src/cm-chessboard/`: cm-chessboard by Stefan Haack, MIT.
+- `public/vosk.js`: [vosk-browser](https://github.com/ccoreilly/vosk-browser)
+  0.0.8 by Ciaran O'Reilly, Apache 2.0, with one addition by Henry Feldman:
+  `KaldiRecognizer.setGrammar(grammar, sampleRate)`, which the app uses to
+  change the word list. It's served from this site so speech works offline.
 - The Vosk speech models (downloaded, not in the repository): Apache 2.0,
   from [alphacephei.com/vosk/models](https://alphacephei.com/vosk/models).
 - `public/openings.json`: the opening book, Henry Feldman's analysis of
