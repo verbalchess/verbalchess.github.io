@@ -123,6 +123,18 @@ own licenses:
   separate Web Worker; its license and source links are in
   `public/stockfish/`.
 - `src/cm-chessboard/`: cm-chessboard by Stefan Haack, MIT.
+- `public/assets/pieces/standard.svg`: the Wikimedia Commons pieces by
+  Cburnett and Rfc1394, CC BY-SA 3.0, as modified for cm-chessboard.
+- The other piece styles in `public/assets/pieces/`, from the sets
+  [Lichess](https://github.com/lichess-org/lila/blob/master/COPYING.md)
+  uses, converted by `scripts/make-piece-sprite.mjs`:
+  - `fantasy.svg`, `spatial.svg`, `celtic.svg`: Maurizio Monge,
+    [MIT](https://github.com/maurimo/chess-art) (`LICENSE-chess-art.txt`).
+  - `chessnut.svg`: Alexis Luengas,
+    [Apache 2.0](https://github.com/LexLuengas/chessnut-pieces) (`LICENSE-chessnut.txt`).
+  - `kiwen-suwi.svg`: neverRare, CC BY 4.0.
+  - `totoy.svg`: Kosal Sen, CC BY 4.0.
+  - `papercut.svg`: Nikolay Anzarov, CC BY 4.0.
 - `public/vosk.js`: [vosk-browser](https://github.com/ccoreilly/vosk-browser)
   0.0.8 by Ciaran O'Reilly, Apache 2.0, with one addition by Henry Feldman:
   `KaldiRecognizer.setGrammar(grammar, sampleRate)`, which the app uses to
