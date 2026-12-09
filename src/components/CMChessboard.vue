@@ -26,6 +26,7 @@
    import { computed } from "@vue/reactivity"
    import { useConnectionStore } from '@/stores/connectionStore';
    import { boardColorCSS as boardColorCSSFor } from '@/composables/boardColors.js'
+   import { installPieceSprite, pieceSpriteSpec } from '@/composables/pieceSprites.js'
  
    import { buildPieceLocationStrings , columnToNumber} from '@/composables/blindfoldSupport.js'
  
@@ -153,7 +154,10 @@
    var board_container_div = null
    var boardDiv = null
  
-   var pieceSetSvg = getPieceSetNameSVG(props.pieceSet)
+   // the sprite file for this piece set; the variant itself (one color,
+   // rotated) is built by installPieceSprite (composables/pieceSprites.js)
+   const ASSETS_URL = import.meta.env.BASE_URL + "assets/"
+   var pieceSetSvg = pieceSpriteSpec(props.pieceSet).file
    var savedPosition = ""
  
    // if "touch device", gets the touchstart & end for everything. Only mousedown & mouseup when touching
@@ -381,7 +385,7 @@
      savedPosition = chessboard.getPosition()
      chessboard.destroy()
      board_container_div.removeChild(boardDiv)
-     pieceSetSvg = getPieceSetNameSVG(newVal)
+     pieceSetSvg = pieceSpriteSpec(newVal).file
      makeNewBoard(true)
    })
  
@@ -427,7 +431,9 @@
        orientation: (fromPieceSetChange) ? savedOrientation : COLOR.white,
        animationDuration: 750,
        //assetsUrl: "./",
-       assetsCache: (fromPieceSetChange) ? false : true,
+       // pieces come from the hidden sprite div that installPieceSprite fills
+       assetsUrl: ASSETS_URL,
+       assetsCache: true,
        style: {
          showCoordinates: showCoordinates,
          coordinatesBothSides : coordinatesBothSides.value && borderType == BORDER_TYPE.frame,
@@ -448,6 +454,7 @@
      boardDiv = document.createElement("div")
      //boardDiv.setAttribute("class", "board1")
      board_container_div.appendChild(boardDiv)
+     installPieceSprite(props.pieceSet, ASSETS_URL)
      chessboard = new Chessboard(boardDiv, boardConfig);
      chessboard.enableMoveInput(inputHandler)
      chessboard.enableSquareSelect(eventHandler)
@@ -694,27 +701,6 @@
     }
    }
    
-   function getPieceSetNameSVG(pieceSetName) {
-     //console.log("calling getPieceSetName ",pieceSetName)
- 
-     switch (pieceSetName) {
-        case "regular_rotated" :
-         return ("standard_rotated.svg")
-        case "one_color_rotated" :
-         return ("standardwhite_rotated.svg")
-       case "regular" :
-         return ("standard.svg")
-       case "one_color" :
-         return ("standardwhite.svg")
-       case "two_disks" :
-         return ("twodisks.svg")
-       case "one_disk" :
-         return ("onedisk.svg")
-       case "invisible" :
-         return ("invisible.svg")
-     }
-     return ("standard.svg")
-   }
    
  </script>
  
