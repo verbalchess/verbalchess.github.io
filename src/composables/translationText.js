@@ -1979,6 +1979,14 @@ const rawJson = [
         "pt": "escuro"
     },
     {
+        "en": "blue",
+        "es": "azul",
+        "fr": "bleu",
+        "de": "blau",
+        "it": "blu",
+        "pt": "azul"
+    },
+    {
         "en": "inside",
         "es": "dentro",
         "fr": "intérieur",

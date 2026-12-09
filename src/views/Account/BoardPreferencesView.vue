@@ -101,6 +101,8 @@
   import { parseWordsSaid , buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import SingleOption from '@/components/SingleOption.vue'
   import BoardSwatch from '@/components/BoardSwatch.vue'
+  import { BOARD_COLOR_SCHEMES } from '@/composables/boardColors.js'
+  const NUMBER_WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
 
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
@@ -323,15 +325,14 @@ function toplineClick(whatClicked) {
     boardColorsOptionArray.value = []
     boardColorsOptionDisplayWordsArray = []
 
-    var oneDisplay = { index : 0, name : translateEnglishWords("1 - Chessvis Light"), id : "light",radio : "light", words:"one" }
-    boardColorsOptionArray.value.push(oneDisplay)
-    boardColorsOptionDisplayWordsArray.push(oneDisplay.words)
-    oneDisplay = { index : 2, name : translateEnglishWords("2 - Chessvis Night"), id : "chessvis",radio : "chessvis", words:"two" }
-    boardColorsOptionArray.value.push(oneDisplay) 
-    boardColorsOptionDisplayWordsArray.push(oneDisplay.words)
-    oneDisplay = { index : 3, name : translateEnglishWords("3 - Lichess Night"), id : "lichess",radio : "lichess" , words:"three"}
-    boardColorsOptionArray.value.push(oneDisplay)
-    boardColorsOptionDisplayWordsArray.push(oneDisplay.words)
+    // one entry per scheme in composables/boardColors.js, numbered in order;
+    // the number is what's said to choose it
+    BOARD_COLOR_SCHEMES.forEach((scheme, i) => {
+      const oneDisplay = { index : i, name : (i + 1) + " - " + translateEnglishWords(scheme.name),
+                           id : scheme.pref, radio : scheme.pref, words : NUMBER_WORDS[i] }
+      boardColorsOptionArray.value.push(oneDisplay)
+      boardColorsOptionDisplayWordsArray.push(oneDisplay.words)
+    })
 
     boardColorsOptionSelected.value = connectionStore.getBoardColors
     useboardColorsOptionDisplayWords = buildWordListFromChoiceList(boardColorsOptionDisplayWordsArray)
