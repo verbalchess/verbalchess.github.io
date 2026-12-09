@@ -915,10 +915,22 @@
     playKeywordCurrentValue = json["play_keyword"]
 
     const colorIndex = getArrayIndexFromValueMatch(colorChoiceValues,colorCurrentValue)
+    // not rated unless it says so (the first choice is "Yes")
+    if (!ratedChoiceValues.some((value) => value == ratedCurrentValue))
+      ratedCurrentValue = 0
     const ratedIndex = getArrayIndexFromValueMatch(ratedChoiceValues,ratedCurrentValue)
     const timeControlIndex = getArrayIndexFromValueMatch(timeControlChoiceValues,timeControlCurrentValue)
     const correspondenceIndex = getArrayIndexFromValueMatch(correspondenceChoiceValues,correspondenceCurrentValue)
     const playKeywordIndex = getArrayIndexFromValueMatch(playKeywordChoiceValues,playKeywordCurrentValue)
+
+    // A value that isn't one of the choices (missing, or from an older
+    // version) is shown as the first choice; send that same choice, so what's
+    // on the screen is what Lichess gets.
+    colorCurrentValue = colorChoiceValues[colorIndex]
+    ratedCurrentValue = ratedChoiceValues[ratedIndex]
+    timeControlCurrentValue = timeControlChoiceValues[timeControlIndex]
+    correspondenceCurrentValue = correspondenceChoiceValues[correspondenceIndex]
+    playKeywordCurrentValue = playKeywordChoiceValues[playKeywordIndex]
 
     colorCurrentValueString = translateEnglishWords(colorChoiceStrings[colorIndex])
     ratedCurrentValueString = translateEnglishWords(ratedChoiceStrings[ratedIndex])

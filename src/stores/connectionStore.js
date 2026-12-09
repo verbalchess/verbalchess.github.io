@@ -157,13 +157,20 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     getLichessOptions() {
       if (this.lichessOptions == null) {
-        const jsonString = localStorage.getItem("lichessOptions")
-        if (jsonString != null)
-          this.lichessOptions = JSON.parse(jsonString)
+        // the server's defaults for a new user; anything missing from the saved
+        // options (e.g. saved by an earlier version) comes from these, so a
+        // challenge never goes out without a clock
+        const defaults = { color : "r", time_control : 1005, rated : 0, correspondence : 3, bot : "ai1", coordinate : "" }
+        var saved = null
+        try {
+          saved = JSON.parse(localStorage.getItem("lichessOptions"))
+        } catch (e) {}
+        this.lichessOptions = { ...defaults }
+        if (saved != null && typeof saved == "object")
+          for (const key in saved)
+            if (saved[key] != null && !(typeof saved[key] == "number" && isNaN(saved[key])))
+              this.lichessOptions[key] = saved[key]
       }
-      if (this.lichessOptions == null)
-        // the server's defaults for a new user
-        this.lichessOptions = { color : "r", time_control : 1005, rated : 0, correspondence : 3, bot : "ai1", coordinate : "" }
       return this.lichessOptions
     },
     getEngineOpenGame() {
