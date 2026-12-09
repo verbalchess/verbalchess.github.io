@@ -25,6 +25,7 @@
    import { watch } from "vue";
    import { computed } from "@vue/reactivity"
    import { useConnectionStore } from '@/stores/connectionStore';
+   import { boardColorCSS as boardColorCSSFor } from '@/composables/boardColors.js'
  
    import { buildPieceLocationStrings , columnToNumber} from '@/composables/blindfoldSupport.js'
  
@@ -142,18 +143,8 @@
 
   //console.log("board Colors", boardColors)
 
-   var boardColorCSS = "chessvis-light"
-   switch (boardColors) {
-      // case "light" :
-      //   boardColorCSS = "chessvis-light"
-      //   break
-      case "chessvis" :
-        boardColorCSS = "chessvis-dark"
-        break
-      case "lichess" :
-        boardColorCSS = "lichess-dark"
-        break
-   }
+   // the same choice the color previews make (composables/boardColors.js)
+   var boardColorCSS = boardColorCSSFor(boardColors)
    
    // the 2x6 display of pieces
    if (props.isPiecePicker)
