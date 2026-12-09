@@ -54,7 +54,7 @@
             </div>
           </div>
           <div  :style="styleOpponent">
-            <div v-if="opponentNameDisplay == 'AI'" class="name-text blurred-text">Name Withheld</div>
+            <div v-if="opponentNameDisplay == 'AI'" class="name-text">Name Withheld</div>
             <div v-if="opponentNameDisplay != 'AI'" class="name-text">{{  opponentNameDisplay }}</div>
             <div class="time-text">{{ opponentTimeDisplay }}</div>      
           </div>
@@ -693,7 +693,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
 
   // How Lichess describes a player in gameFull: a person or bot has a name
   // (and a title such as "BOT" or "GM"); Lichess's own AI has only aiLevel;
-  // an anonymous player has neither, shown as "AI" (blurred "Name Withheld").
+  // an anonymous player has neither, shown as "AI" ("Name Withheld").
   function lichessPlayerName(playerJson) {
     if (playerJson.hasOwnProperty('aiLevel'))
       return translateEnglishWords("Lichess AI") + " (" + translateEnglishWords("Strength") + " " + playerJson['aiLevel'] + ")"
@@ -1495,8 +1495,5 @@ function calculateLandscapeWidthHeights(availableSpace) {
   text-align : right;
 }
 
-.blurred-text {
-  filter: blur(3px); /* Adjust the pixel value for desired blur intensity */
-}
 
 </style>
