@@ -200,8 +200,18 @@
      // board.resize(newVal)
    })
  
+   // a sequence still playing (Give Up in puzzles) stops when anything new is shown
+   var sequenceTimer = null
+   function stopSequence() {
+     if (sequenceTimer != null) {
+       clearInterval(sequenceTimer)
+       sequenceTimer = null
+     }
+   }
+
    watch(fen, (newVal,oldVal) => {
     //console.log('*********** fen changed',newVal)
+     stopSequence()
      chessboard.setPosition(newVal,false)
    })
  
@@ -356,6 +366,7 @@
      //console.log('*********** Animate one ply changed',newVal,oldVal)
      const currentFen = newVal[0]
      const nextFen = newVal[1]
+     stopSequence()
      chessboard.setPosition(currentFen,false)
      chessboard.setPosition(nextFen,true)
    })
@@ -364,18 +375,19 @@
     //console.log('*********** Animate Sequence changed',newVal,oldVal)
  
      var index = 1
+     stopSequence()
  
      function show_nextmove() {
        emit("move-animated",index - 1)
        chessboard.setPosition(newVal[index], true);
        if (index == newVal.length -1 )
-         clearInterval(id)
+         stopSequence()
        else
          index++;
      }
      chessboard.setPosition(newVal[0],false)
      if (newVal.length >= 2)
-       var id = setInterval(show_nextmove, 750)
+       sequenceTimer = setInterval(show_nextmove, 750)
  
    })
  

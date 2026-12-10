@@ -181,6 +181,15 @@ export function savePuzzleSettings(exercise, settings) {
   all.settings = { ...(all.settings || {}), [exercise] : settings }
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
 }
+// favorite categories: one list for every exercise
+export function loadFavorites() {
+  return readAll().favorites || []
+}
+export function saveFavorites(favorites) {
+  const all = readAll()
+  all.favorites = favorites
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
+}
 export function loadRating(exercise) {
   return ((readAll().ratings || {})[exercise]) || null
 }

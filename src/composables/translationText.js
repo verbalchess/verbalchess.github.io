@@ -2371,6 +2371,150 @@ const rawJson = [
         "pt": "dica"
     },
     {
+        "en": "categories",
+        "es": "categorías",
+        "fr": "catégories",
+        "de": "kategorien",
+        "it": "categorie",
+        "pt": "categorias"
+    },
+    {
+        "en": "favorite",
+        "es": "favorito",
+        "fr": "favori",
+        "de": "favorit",
+        "it": "preferito",
+        "pt": "favorito"
+    },
+    {
+        "en": "favorites",
+        "es": "favoritos",
+        "fr": "favoris",
+        "de": "favoriten",
+        "it": "preferiti",
+        "pt": "favoritos"
+    },
+    {
+        "en": "selected",
+        "es": "seleccionadas",
+        "fr": "sélection",
+        "de": "ausgewählt",
+        "it": "selezionate",
+        "pt": "selecionadas"
+    },
+    {
+        "en": "ticked",
+        "es": "marcada",
+        "fr": "cochée",
+        "de": "angehakt",
+        "it": "spuntata",
+        "pt": "marcada"
+    },
+    {
+        "en": "unticked",
+        "es": "desmarcada",
+        "fr": "décochée",
+        "de": "abgehakt",
+        "it": "tolta",
+        "pt": "desmarcada"
+    },
+    {
+        "en": "all",
+        "es": "todos",
+        "fr": "tous",
+        "de": "alle",
+        "it": "tutti",
+        "pt": "todos"
+    },
+    {
+        "en": "phases",
+        "es": "fases",
+        "fr": "phases",
+        "de": "phasen",
+        "it": "fasi",
+        "pt": "fases"
+    },
+    {
+        "en": "motifs",
+        "es": "motivos",
+        "fr": "motifs",
+        "de": "motive",
+        "it": "motivi",
+        "pt": "motivos"
+    },
+    {
+        "en": "advanced",
+        "es": "avanzado",
+        "fr": "avancé",
+        "de": "fortgeschritten",
+        "it": "avanzato",
+        "pt": "avançado"
+    },
+    {
+        "en": "mates",
+        "es": "mates",
+        "fr": "mats",
+        "de": "matts",
+        "it": "matti",
+        "pt": "mates"
+    },
+    {
+        "en": "special",
+        "es": "especiales",
+        "fr": "spéciaux",
+        "de": "besondere",
+        "it": "speciali",
+        "pt": "especiais"
+    },
+    {
+        "en": "goals",
+        "es": "objetivos",
+        "fr": "objectifs",
+        "de": "ziele",
+        "it": "obiettivi",
+        "pt": "objetivos"
+    },
+    {
+        "en": "lengths",
+        "es": "duración",
+        "fr": "longueurs",
+        "de": "längen",
+        "it": "lunghezze",
+        "pt": "comprimentos"
+    },
+    {
+        "en": "origin",
+        "es": "origen",
+        "fr": "origine",
+        "de": "herkunft",
+        "it": "origine",
+        "pt": "origem"
+    },
+    {
+        "en": "count",
+        "es": "número",
+        "fr": "nombre",
+        "de": "anzahl",
+        "it": "numero",
+        "pt": "número"
+    },
+    {
+        "en": "openings",
+        "es": "aperturas",
+        "fr": "ouvertures",
+        "de": "eröffnungen",
+        "it": "aperture",
+        "pt": "aberturas"
+    },
+    {
+        "en": "other",
+        "es": "otros",
+        "fr": "autres",
+        "de": "andere",
+        "it": "altri",
+        "pt": "outros"
+    },
+    {
         "en": "replicate",
         "es": "replicar",
         "fr": "reproduire",
@@ -3726,6 +3870,1190 @@ const phraseJson =
         "de": "Bei einer Wertung beginnen und wandern",
         "it": "Partire da un punteggio e variare",
         "pt": "Começar numa pontuação e variar"
+    },
+    {
+        "en": "Clear selection",
+        "es": "Borrar selección",
+        "fr": "Effacer la sélection",
+        "de": "Auswahl löschen",
+        "it": "Cancella selezione",
+        "pt": "Limpar seleção"
+    },
+    {
+        "en": "Nothing here yet.",
+        "es": "Aún no hay nada aquí.",
+        "fr": "Rien ici pour l'instant.",
+        "de": "Hier ist noch nichts.",
+        "it": "Ancora niente qui.",
+        "pt": "Ainda não há nada aqui."
+    },
+    {
+        "en": "Every puzzle.",
+        "es": "Todos los problemas.",
+        "fr": "Tous les problèmes.",
+        "de": "Alle Aufgaben.",
+        "it": "Tutti i problemi.",
+        "pt": "Todos os problemas."
+    },
+    {
+        "en": "Positions with this many pieces on the board.",
+        "es": "Posiciones con este número de piezas en el tablero.",
+        "fr": "Positions avec ce nombre de pièces sur l'échiquier.",
+        "de": "Stellungen mit so vielen Figuren auf dem Brett.",
+        "it": "Posizioni con questo numero di pezzi sulla scacchiera.",
+        "pt": "Posições com este número de peças no tabuleiro."
+    },
+    {
+        "en": "Opening",
+        "es": "Apertura",
+        "fr": "Ouverture",
+        "de": "Eröffnung",
+        "it": "Apertura",
+        "pt": "Abertura"
+    },
+    {
+        "en": "Middlegame",
+        "es": "Medio juego",
+        "fr": "Milieu de partie",
+        "de": "Mittelspiel",
+        "it": "Mediogioco",
+        "pt": "Meio-jogo"
+    },
+    {
+        "en": "Endgame",
+        "es": "Final",
+        "fr": "Finale",
+        "de": "Endspiel",
+        "it": "Finale",
+        "pt": "Final"
+    },
+    {
+        "en": "Rook endgame",
+        "es": "Final de torres",
+        "fr": "Finale de tours",
+        "de": "Turmendspiel",
+        "it": "Finale di torri",
+        "pt": "Final de torres"
+    },
+    {
+        "en": "Bishop endgame",
+        "es": "Final de alfiles",
+        "fr": "Finale de fous",
+        "de": "Läuferendspiel",
+        "it": "Finale di alfieri",
+        "pt": "Final de bispos"
+    },
+    {
+        "en": "Pawn endgame",
+        "es": "Final de peones",
+        "fr": "Finale de pions",
+        "de": "Bauernendspiel",
+        "it": "Finale di pedoni",
+        "pt": "Final de peões"
+    },
+    {
+        "en": "Knight endgame",
+        "es": "Final de caballos",
+        "fr": "Finale de cavaliers",
+        "de": "Springerendspiel",
+        "it": "Finale di cavalli",
+        "pt": "Final de cavalos"
+    },
+    {
+        "en": "Queen endgame",
+        "es": "Final de damas",
+        "fr": "Finale de dames",
+        "de": "Damenendspiel",
+        "it": "Finale di donne",
+        "pt": "Final de damas"
+    },
+    {
+        "en": "Queen and rook endgame",
+        "es": "Final de dama y torre",
+        "fr": "Finale dame et tour",
+        "de": "Damen- und Turmendspiel",
+        "it": "Finale di donna e torre",
+        "pt": "Final de dama e torre"
+    },
+    {
+        "en": "Advanced pawn",
+        "es": "Peón avanzado",
+        "fr": "Pion avancé",
+        "de": "Vorgerückter Bauer",
+        "it": "Pedone avanzato",
+        "pt": "Peão avançado"
+    },
+    {
+        "en": "Attacking f2 or f7",
+        "es": "Ataque a f2 o f7",
+        "fr": "Attaque sur f2 ou f7",
+        "de": "Angriff auf f2 oder f7",
+        "it": "Attacco a f2 o f7",
+        "pt": "Ataque a f2 ou f7"
+    },
+    {
+        "en": "Capture the defender",
+        "es": "Capturar al defensor",
+        "fr": "Capturer le défenseur",
+        "de": "Verteidiger schlagen",
+        "it": "Cattura il difensore",
+        "pt": "Capturar o defensor"
+    },
+    {
+        "en": "Discovered attack",
+        "es": "Ataque descubierto",
+        "fr": "Attaque à la découverte",
+        "de": "Abzugsangriff",
+        "it": "Attacco di scoperta",
+        "pt": "Ataque descoberto"
+    },
+    {
+        "en": "Discovered check",
+        "es": "Jaque descubierto",
+        "fr": "Échec à la découverte",
+        "de": "Abzugsschach",
+        "it": "Scacco di scoperta",
+        "pt": "Xeque descoberto"
+    },
+    {
+        "en": "Double check",
+        "es": "Jaque doble",
+        "fr": "Échec double",
+        "de": "Doppelschach",
+        "it": "Scacco doppio",
+        "pt": "Xeque duplo"
+    },
+    {
+        "en": "Exposed king",
+        "es": "Rey expuesto",
+        "fr": "Roi exposé",
+        "de": "Ungeschützter König",
+        "it": "Re esposto",
+        "pt": "Rei exposto"
+    },
+    {
+        "en": "Fork",
+        "es": "Ataque doble",
+        "fr": "Fourchette",
+        "de": "Gabel",
+        "it": "Forchetta",
+        "pt": "Garfo"
+    },
+    {
+        "en": "Hanging piece",
+        "es": "Pieza colgada",
+        "fr": "Pièce en prise",
+        "de": "Hängende Figur",
+        "it": "Pezzo in presa",
+        "pt": "Peça pendurada"
+    },
+    {
+        "en": "Kingside attack",
+        "es": "Ataque en el flanco de rey",
+        "fr": "Attaque à l'aile roi",
+        "de": "Angriff am Königsflügel",
+        "it": "Attacco sull'ala di re",
+        "pt": "Ataque na ala do rei"
+    },
+    {
+        "en": "Pin",
+        "es": "Clavada",
+        "fr": "Clouage",
+        "de": "Fesselung",
+        "it": "Inchiodatura",
+        "pt": "Cravada"
+    },
+    {
+        "en": "Queenside attack",
+        "es": "Ataque en el flanco de dama",
+        "fr": "Attaque à l'aile dame",
+        "de": "Angriff am Damenflügel",
+        "it": "Attacco sull'ala di donna",
+        "pt": "Ataque na ala da dama"
+    },
+    {
+        "en": "Sacrifice",
+        "es": "Sacrificio",
+        "fr": "Sacrifice",
+        "de": "Opfer",
+        "it": "Sacrificio",
+        "pt": "Sacrifício"
+    },
+    {
+        "en": "Skewer",
+        "es": "Enfilada",
+        "fr": "Enfilade",
+        "de": "Spieß",
+        "it": "Infilata",
+        "pt": "Espeto"
+    },
+    {
+        "en": "Trapped piece",
+        "es": "Pieza atrapada",
+        "fr": "Pièce piégée",
+        "de": "Gefangene Figur",
+        "it": "Pezzo intrappolato",
+        "pt": "Peça presa"
+    },
+    {
+        "en": "Attraction",
+        "es": "Atracción",
+        "fr": "Attraction",
+        "de": "Hinlenkung",
+        "it": "Attrazione",
+        "pt": "Atração"
+    },
+    {
+        "en": "Clearance",
+        "es": "Despeje",
+        "fr": "Dégagement",
+        "de": "Räumung",
+        "it": "Sgombero",
+        "pt": "Desobstrução"
+    },
+    {
+        "en": "Defensive move",
+        "es": "Jugada defensiva",
+        "fr": "Coup défensif",
+        "de": "Verteidigungszug",
+        "it": "Mossa difensiva",
+        "pt": "Lance defensivo"
+    },
+    {
+        "en": "Deflection",
+        "es": "Desviación",
+        "fr": "Déviation",
+        "de": "Ablenkung",
+        "it": "Deviazione",
+        "pt": "Desvio"
+    },
+    {
+        "en": "Interference",
+        "es": "Interferencia",
+        "fr": "Interception",
+        "de": "Verstellung",
+        "it": "Interferenza",
+        "pt": "Interferência"
+    },
+    {
+        "en": "Intermezzo",
+        "es": "Jugada intermedia",
+        "fr": "Coup intermédiaire",
+        "de": "Zwischenzug",
+        "it": "Mossa intermedia",
+        "pt": "Lance intermediário"
+    },
+    {
+        "en": "Quiet move",
+        "es": "Jugada tranquila",
+        "fr": "Coup tranquille",
+        "de": "Stiller Zug",
+        "it": "Mossa tranquilla",
+        "pt": "Lance tranquilo"
+    },
+    {
+        "en": "X-ray attack",
+        "es": "Ataque de rayos X",
+        "fr": "Attaque en rayons X",
+        "de": "Röntgenangriff",
+        "it": "Attacco a raggi X",
+        "pt": "Ataque de raio X"
+    },
+    {
+        "en": "Zugzwang",
+        "es": "Zugzwang",
+        "fr": "Zugzwang",
+        "de": "Zugzwang",
+        "it": "Zugzwang",
+        "pt": "Zugzwang"
+    },
+    {
+        "en": "Mate",
+        "es": "Mate",
+        "fr": "Mat",
+        "de": "Matt",
+        "it": "Matto",
+        "pt": "Mate"
+    },
+    {
+        "en": "Mate in 1",
+        "es": "Mate en 1",
+        "fr": "Mat en 1",
+        "de": "Matt in 1",
+        "it": "Matto in 1",
+        "pt": "Mate em 1"
+    },
+    {
+        "en": "Mate in 2",
+        "es": "Mate en 2",
+        "fr": "Mat en 2",
+        "de": "Matt in 2",
+        "it": "Matto in 2",
+        "pt": "Mate em 2"
+    },
+    {
+        "en": "Mate in 3",
+        "es": "Mate en 3",
+        "fr": "Mat en 3",
+        "de": "Matt in 3",
+        "it": "Matto in 3",
+        "pt": "Mate em 3"
+    },
+    {
+        "en": "Mate in 4",
+        "es": "Mate en 4",
+        "fr": "Mat en 4",
+        "de": "Matt in 4",
+        "it": "Matto in 4",
+        "pt": "Mate em 4"
+    },
+    {
+        "en": "Mate in 5 or more",
+        "es": "Mate en 5 o más",
+        "fr": "Mat en 5 ou plus",
+        "de": "Matt in 5 oder mehr",
+        "it": "Matto in 5 o più",
+        "pt": "Mate em 5 ou mais"
+    },
+    {
+        "en": "Anastasia's mate",
+        "es": "Mate de Anastasia",
+        "fr": "Mat d'Anastasia",
+        "de": "Anastasias Matt",
+        "it": "Matto di Anastasia",
+        "pt": "Mate de Anastásia"
+    },
+    {
+        "en": "Arabian mate",
+        "es": "Mate árabe",
+        "fr": "Mat arabe",
+        "de": "Arabisches Matt",
+        "it": "Matto arabo",
+        "pt": "Mate árabe"
+    },
+    {
+        "en": "Back rank mate",
+        "es": "Mate del pasillo",
+        "fr": "Mat du couloir",
+        "de": "Grundreihenmatt",
+        "it": "Matto del corridoio",
+        "pt": "Mate do corredor"
+    },
+    {
+        "en": "Balestra mate",
+        "es": "Mate Balestra",
+        "fr": "Mat Balestra",
+        "de": "Balestra-Matt",
+        "it": "Matto Balestra",
+        "pt": "Mate Balestra"
+    },
+    {
+        "en": "Blind swine mate",
+        "es": "Mate de los cerdos ciegos",
+        "fr": "Mat des cochons aveugles",
+        "de": "Blinde-Schweine-Matt",
+        "it": "Matto dei maiali ciechi",
+        "pt": "Mate dos porcos cegos"
+    },
+    {
+        "en": "Boden's mate",
+        "es": "Mate de Boden",
+        "fr": "Mat de Boden",
+        "de": "Bodens Matt",
+        "it": "Matto di Boden",
+        "pt": "Mate de Boden"
+    },
+    {
+        "en": "Corner mate",
+        "es": "Mate en la esquina",
+        "fr": "Mat dans le coin",
+        "de": "Eckmatt",
+        "it": "Matto nell'angolo",
+        "pt": "Mate no canto"
+    },
+    {
+        "en": "Double bishop mate",
+        "es": "Mate de dos alfiles",
+        "fr": "Mat des deux fous",
+        "de": "Läuferpaarmatt",
+        "it": "Matto dei due alfieri",
+        "pt": "Mate de dois bispos"
+    },
+    {
+        "en": "Dovetail mate",
+        "es": "Mate de la cola de golondrina",
+        "fr": "Mat en queue d'aronde",
+        "de": "Schwalbenschwanzmatt",
+        "it": "Matto a coda di rondine",
+        "pt": "Mate cauda de andorinha"
+    },
+    {
+        "en": "Epaulette mate",
+        "es": "Mate de las charreteras",
+        "fr": "Mat des épaulettes",
+        "de": "Epaulettenmatt",
+        "it": "Matto delle spalline",
+        "pt": "Mate das dragonas"
+    },
+    {
+        "en": "Hook mate",
+        "es": "Mate del gancho",
+        "fr": "Mat du crochet",
+        "de": "Hakenmatt",
+        "it": "Matto a uncino",
+        "pt": "Mate do gancho"
+    },
+    {
+        "en": "Kill box mate",
+        "es": "Mate de la caja",
+        "fr": "Mat de la boîte",
+        "de": "Kastenmatt",
+        "it": "Matto della scatola",
+        "pt": "Mate da caixa"
+    },
+    {
+        "en": "Morphy's mate",
+        "es": "Mate de Morphy",
+        "fr": "Mat de Morphy",
+        "de": "Morphys Matt",
+        "it": "Matto di Morphy",
+        "pt": "Mate de Morphy"
+    },
+    {
+        "en": "Opera mate",
+        "es": "Mate de la ópera",
+        "fr": "Mat de l'opéra",
+        "de": "Opernmatt",
+        "it": "Matto dell'opera",
+        "pt": "Mate da ópera"
+    },
+    {
+        "en": "Pillsbury's mate",
+        "es": "Mate de Pillsbury",
+        "fr": "Mat de Pillsbury",
+        "de": "Pillsburys Matt",
+        "it": "Matto di Pillsbury",
+        "pt": "Mate de Pillsbury"
+    },
+    {
+        "en": "Smothered mate",
+        "es": "Mate de la coz",
+        "fr": "Mat à l'étouffée",
+        "de": "Ersticktes Matt",
+        "it": "Matto affogato",
+        "pt": "Mate sufocado"
+    },
+    {
+        "en": "Swallow's tail mate",
+        "es": "Mate de la cola de golondrina invertida",
+        "fr": "Mat de la queue d'hirondelle",
+        "de": "Schwalbenschwanz-Matt",
+        "it": "Matto a coda di rondine inversa",
+        "pt": "Mate da cauda de andorinha"
+    },
+    {
+        "en": "Triangle mate",
+        "es": "Mate del triángulo",
+        "fr": "Mat du triangle",
+        "de": "Dreiecksmatt",
+        "it": "Matto del triangolo",
+        "pt": "Mate do triângulo"
+    },
+    {
+        "en": "Vukovic mate",
+        "es": "Mate de Vukovic",
+        "fr": "Mat de Vukovic",
+        "de": "Vukovic-Matt",
+        "it": "Matto di Vukovic",
+        "pt": "Mate de Vukovic"
+    },
+    {
+        "en": "Castling",
+        "es": "Enroque",
+        "fr": "Roque",
+        "de": "Rochade",
+        "it": "Arrocco",
+        "pt": "Roque"
+    },
+    {
+        "en": "En passant",
+        "es": "Al paso",
+        "fr": "En passant",
+        "de": "En passant",
+        "it": "En passant",
+        "pt": "En passant"
+    },
+    {
+        "en": "Promotion",
+        "es": "Coronación",
+        "fr": "Promotion",
+        "de": "Umwandlung",
+        "it": "Promozione",
+        "pt": "Promoção"
+    },
+    {
+        "en": "Underpromotion",
+        "es": "Subpromoción",
+        "fr": "Sous-promotion",
+        "de": "Unterverwandlung",
+        "it": "Sottopromozione",
+        "pt": "Subpromoção"
+    },
+    {
+        "en": "Equality",
+        "es": "Igualdad",
+        "fr": "Égalité",
+        "de": "Ausgleich",
+        "it": "Parità",
+        "pt": "Igualdade"
+    },
+    {
+        "en": "Advantage",
+        "es": "Ventaja",
+        "fr": "Avantage",
+        "de": "Vorteil",
+        "it": "Vantaggio",
+        "pt": "Vantagem"
+    },
+    {
+        "en": "Crushing",
+        "es": "Aplastante",
+        "fr": "Écrasant",
+        "de": "Vernichtend",
+        "it": "Schiacciante",
+        "pt": "Esmagador"
+    },
+    {
+        "en": "1 move puzzle",
+        "es": "Problema de 1 jugada",
+        "fr": "Problème en 1 coup",
+        "de": "Aufgabe mit 1 Zug",
+        "it": "Problema di 1 mossa",
+        "pt": "Problema de 1 lance"
+    },
+    {
+        "en": "2 move puzzle",
+        "es": "Problema de 2 jugadas",
+        "fr": "Problème en 2 coups",
+        "de": "Aufgabe mit 2 Zügen",
+        "it": "Problema di 2 mosse",
+        "pt": "Problema de 2 lances"
+    },
+    {
+        "en": "3 move puzzle",
+        "es": "Problema de 3 jugadas",
+        "fr": "Problème en 3 coups",
+        "de": "Aufgabe mit 3 Zügen",
+        "it": "Problema di 3 mosse",
+        "pt": "Problema de 3 lances"
+    },
+    {
+        "en": "4+ move puzzle",
+        "es": "Problema de 4+ jugadas",
+        "fr": "Problème en 4 coups ou plus",
+        "de": "Aufgabe mit 4+ Zügen",
+        "it": "Problema di 4+ mosse",
+        "pt": "Problema de 4+ lances"
+    },
+    {
+        "en": "Master games",
+        "es": "Partidas de maestros",
+        "fr": "Parties de maîtres",
+        "de": "Meisterpartien",
+        "it": "Partite di maestri",
+        "pt": "Partidas de mestres"
+    },
+    {
+        "en": "Master vs master",
+        "es": "Maestro contra maestro",
+        "fr": "Maître contre maître",
+        "de": "Meister gegen Meister",
+        "it": "Maestro contro maestro",
+        "pt": "Mestre contra mestre"
+    },
+    {
+        "en": "Super GM games",
+        "es": "Partidas de súper GM",
+        "fr": "Parties de super GM",
+        "de": "Super-GM-Partien",
+        "it": "Partite di super GM",
+        "pt": "Partidas de super GM"
+    },
+    {
+        "en": "A tactic in the first phase of the game.",
+        "es": "Una táctica en la primera fase de la partida.",
+        "fr": "Une tactique dans la première phase de la partie.",
+        "de": "Eine Taktik in der ersten Phase der Partie.",
+        "it": "Una tattica nella prima fase della partita.",
+        "pt": "Uma tática na primeira fase da partida."
+    },
+    {
+        "en": "A tactic in the middle of the game.",
+        "es": "Una táctica en el medio juego.",
+        "fr": "Une tactique en milieu de partie.",
+        "de": "Eine Taktik im Mittelspiel.",
+        "it": "Una tattica a metà partita.",
+        "pt": "Uma tática no meio da partida."
+    },
+    {
+        "en": "A tactic in the last phase of the game.",
+        "es": "Una táctica en la última fase de la partida.",
+        "fr": "Une tactique dans la dernière phase de la partie.",
+        "de": "Eine Taktik in der letzten Phase der Partie.",
+        "it": "Una tattica nell'ultima fase della partita.",
+        "pt": "Uma tática na última fase da partida."
+    },
+    {
+        "en": "Only rooks and pawns are left.",
+        "es": "Solo quedan torres y peones.",
+        "fr": "Il ne reste que des tours et des pions.",
+        "de": "Nur Türme und Bauern sind übrig.",
+        "it": "Restano solo torri e pedoni.",
+        "pt": "Restam apenas torres e peões."
+    },
+    {
+        "en": "Only bishops and pawns are left.",
+        "es": "Solo quedan alfiles y peones.",
+        "fr": "Il ne reste que des fous et des pions.",
+        "de": "Nur Läufer und Bauern sind übrig.",
+        "it": "Restano solo alfieri e pedoni.",
+        "pt": "Restam apenas bispos e peões."
+    },
+    {
+        "en": "Only kings and pawns are left.",
+        "es": "Solo quedan reyes y peones.",
+        "fr": "Il ne reste que les rois et des pions.",
+        "de": "Nur Könige und Bauern sind übrig.",
+        "it": "Restano solo re e pedoni.",
+        "pt": "Restam apenas reis e peões."
+    },
+    {
+        "en": "Only knights and pawns are left.",
+        "es": "Solo quedan caballos y peones.",
+        "fr": "Il ne reste que des cavaliers et des pions.",
+        "de": "Nur Springer und Bauern sind übrig.",
+        "it": "Restano solo cavalli e pedoni.",
+        "pt": "Restam apenas cavalos e peões."
+    },
+    {
+        "en": "Only queens and pawns are left.",
+        "es": "Solo quedan damas y peones.",
+        "fr": "Il ne reste que des dames et des pions.",
+        "de": "Nur Damen und Bauern sind übrig.",
+        "it": "Restano solo donne e pedoni.",
+        "pt": "Restam apenas damas e peões."
+    },
+    {
+        "en": "Only queens, rooks and pawns are left.",
+        "es": "Solo quedan damas, torres y peones.",
+        "fr": "Il ne reste que des dames, des tours et des pions.",
+        "de": "Nur Damen, Türme und Bauern sind übrig.",
+        "it": "Restano solo donne, torri e pedoni.",
+        "pt": "Restam apenas damas, torres e peões."
+    },
+    {
+        "en": "A pawn far up the board, often close to promoting.",
+        "es": "Un peón muy avanzado, a menudo cerca de coronar.",
+        "fr": "Un pion très avancé, souvent près de la promotion.",
+        "de": "Ein weit vorgerückter Bauer, oft kurz vor der Umwandlung.",
+        "it": "Un pedone molto avanzato, spesso vicino alla promozione.",
+        "pt": "Um peão muito avançado, muitas vezes perto de promover."
+    },
+    {
+        "en": "An attack on the weak pawn beside the king.",
+        "es": "Un ataque al peón débil junto al rey.",
+        "fr": "Une attaque sur le pion faible à côté du roi.",
+        "de": "Ein Angriff auf den schwachen Bauern neben dem König.",
+        "it": "Un attacco al pedone debole accanto al re.",
+        "pt": "Um ataque ao peão fraco ao lado do rei."
+    },
+    {
+        "en": "Take the piece that guards another, then win that one.",
+        "es": "Captura la pieza que defiende a otra y después gana esa.",
+        "fr": "Prenez la pièce qui en protège une autre, puis gagnez celle-ci.",
+        "de": "Schlag die Figur, die eine andere deckt, und gewinne dann diese.",
+        "it": "Cattura il pezzo che ne difende un altro, poi vinci quello.",
+        "pt": "Capture a peça que defende outra e depois ganhe essa."
+    },
+    {
+        "en": "Moving one piece uncovers an attack by another.",
+        "es": "Mover una pieza destapa el ataque de otra.",
+        "fr": "Déplacer une pièce démasque l'attaque d'une autre.",
+        "de": "Der Zug einer Figur gibt den Angriff einer anderen frei.",
+        "it": "Muovere un pezzo scopre l'attacco di un altro.",
+        "pt": "Mover uma peça revela o ataque de outra."
+    },
+    {
+        "en": "Moving one piece uncovers a check by another.",
+        "es": "Mover una pieza destapa el jaque de otra.",
+        "fr": "Déplacer une pièce démasque l'échec d'une autre.",
+        "de": "Der Zug einer Figur gibt das Schach einer anderen frei.",
+        "it": "Muovere un pezzo scopre lo scacco di un altro.",
+        "pt": "Mover uma peça revela o xeque de outra."
+    },
+    {
+        "en": "Check from two pieces at once.",
+        "es": "Jaque de dos piezas a la vez.",
+        "fr": "Échec de deux pièces à la fois.",
+        "de": "Schach von zwei Figuren gleichzeitig.",
+        "it": "Scacco da due pezzi insieme.",
+        "pt": "Xeque de duas peças ao mesmo tempo."
+    },
+    {
+        "en": "A king with few defenders, often heading for mate.",
+        "es": "Un rey con pocos defensores, a menudo camino del mate.",
+        "fr": "Un roi peu défendu, souvent en route vers le mat.",
+        "de": "Ein König mit wenigen Verteidigern, oft auf dem Weg ins Matt.",
+        "it": "Un re con pochi difensori, spesso verso il matto.",
+        "pt": "Um rei com poucos defensores, muitas vezes a caminho do mate."
+    },
+    {
+        "en": "One piece attacks two at once.",
+        "es": "Una pieza ataca a dos a la vez.",
+        "fr": "Une pièce en attaque deux à la fois.",
+        "de": "Eine Figur greift zwei gleichzeitig an.",
+        "it": "Un pezzo ne attacca due insieme.",
+        "pt": "Uma peça ataca duas ao mesmo tempo."
+    },
+    {
+        "en": "A piece left unguarded, free to take.",
+        "es": "Una pieza sin defensa, gratis para capturar.",
+        "fr": "Une pièce sans défense, à prendre gratuitement.",
+        "de": "Eine ungedeckte Figur, die man gratis schlagen kann.",
+        "it": "Un pezzo indifeso, da prendere gratis.",
+        "pt": "Uma peça sem defesa, livre para capturar."
+    },
+    {
+        "en": "An attack on a king that castled short.",
+        "es": "Un ataque a un rey enrocado en corto.",
+        "fr": "Une attaque contre un roi qui a fait le petit roque.",
+        "de": "Ein Angriff auf einen kurz rochierten König.",
+        "it": "Un attacco a un re arroccato corto.",
+        "pt": "Um ataque a um rei que fez o roque pequeno."
+    },
+    {
+        "en": "A piece can't move without exposing a more valuable one behind it.",
+        "es": "Una pieza no puede moverse sin dejar expuesta otra más valiosa detrás.",
+        "fr": "Une pièce ne peut bouger sans exposer une pièce plus précieuse derrière elle.",
+        "de": "Eine Figur kann nicht ziehen, ohne eine wertvollere dahinter preiszugeben.",
+        "it": "Un pezzo non può muoversi senza esporre uno più prezioso dietro.",
+        "pt": "Uma peça não pode mover-se sem expor outra mais valiosa atrás dela."
+    },
+    {
+        "en": "An attack on a king that castled long.",
+        "es": "Un ataque a un rey enrocado en largo.",
+        "fr": "Une attaque contre un roi qui a fait le grand roque.",
+        "de": "Ein Angriff auf einen lang rochierten König.",
+        "it": "Un attacco a un re arroccato lungo.",
+        "pt": "Um ataque a um rei que fez o roque grande."
+    },
+    {
+        "en": "Give up material to win more a few moves later.",
+        "es": "Entrega material para ganar más unas jugadas después.",
+        "fr": "Donnez du matériel pour en gagner davantage quelques coups plus tard.",
+        "de": "Gib Material her, um ein paar Züge später mehr zu gewinnen.",
+        "it": "Cedi materiale per vincerne di più qualche mossa dopo.",
+        "pt": "Entregue material para ganhar mais alguns lances depois."
+    },
+    {
+        "en": "A valuable piece is attacked and moves, exposing the one behind it.",
+        "es": "Se ataca una pieza valiosa; al moverse, deja expuesta la de detrás.",
+        "fr": "Une pièce précieuse est attaquée et bouge, exposant celle de derrière.",
+        "de": "Eine wertvolle Figur wird angegriffen und zieht weg; die dahinter ist dann frei.",
+        "it": "Un pezzo prezioso è attaccato e si sposta, esponendo quello dietro.",
+        "pt": "Uma peça valiosa é atacada e move-se, expondo a que está atrás."
+    },
+    {
+        "en": "A piece with nowhere safe to go.",
+        "es": "Una pieza sin ninguna casilla segura.",
+        "fr": "Une pièce sans case sûre où aller.",
+        "de": "Eine Figur ohne sicheres Feld.",
+        "it": "Un pezzo senza case sicure.",
+        "pt": "Uma peça sem casa segura para onde ir."
+    },
+    {
+        "en": "Lure an enemy piece onto a square where a tactic works.",
+        "es": "Atrae una pieza rival a una casilla donde funciona una táctica.",
+        "fr": "Attirez une pièce adverse sur une case où une tactique fonctionne.",
+        "de": "Lock eine gegnerische Figur auf ein Feld, auf dem eine Taktik funktioniert.",
+        "it": "Attira un pezzo avversario su una casa dove funziona una tattica.",
+        "pt": "Atraia uma peça adversária para uma casa onde uma tática funciona."
+    },
+    {
+        "en": "Move a piece out of the way to open a line or a square.",
+        "es": "Aparta una pieza para abrir una línea o una casilla.",
+        "fr": "Écartez une pièce pour ouvrir une ligne ou une case.",
+        "de": "Zieh eine Figur weg, um eine Linie oder ein Feld freizumachen.",
+        "it": "Sposta un pezzo per aprire una linea o una casa.",
+        "pt": "Afaste uma peça para abrir uma linha ou uma casa."
+    },
+    {
+        "en": "The one move that holds the position.",
+        "es": "La única jugada que mantiene la posición.",
+        "fr": "Le seul coup qui tient la position.",
+        "de": "Der einzige Zug, der die Stellung hält.",
+        "it": "L'unica mossa che tiene la posizione.",
+        "pt": "O único lance que mantém a posição."
+    },
+    {
+        "en": "Pull a defender away from what it guards.",
+        "es": "Aleja a un defensor de lo que protege.",
+        "fr": "Éloignez un défenseur de ce qu'il protège.",
+        "de": "Lenk einen Verteidiger von dem ab, was er deckt.",
+        "it": "Allontana un difensore da ciò che protegge.",
+        "pt": "Afaste um defensor daquilo que protege."
+    },
+    {
+        "en": "Put a piece between two enemy pieces to cut them off.",
+        "es": "Coloca una pieza entre dos rivales para cortar su conexión.",
+        "fr": "Placez une pièce entre deux pièces adverses pour les séparer.",
+        "de": "Stell eine Figur zwischen zwei gegnerische, um ihre Verbindung zu kappen.",
+        "it": "Metti un pezzo tra due avversari per separarli.",
+        "pt": "Coloque uma peça entre duas adversárias para as separar."
+    },
+    {
+        "en": "An in-between move with a threat, before the expected one.",
+        "es": "Una jugada intermedia con amenaza, antes de la esperada.",
+        "fr": "Un coup intermédiaire avec une menace, avant celui attendu.",
+        "de": "Ein Zwischenzug mit Drohung vor dem erwarteten Zug.",
+        "it": "Una mossa intermedia con minaccia, prima di quella attesa.",
+        "pt": "Um lance intermediário com ameaça, antes do esperado."
+    },
+    {
+        "en": "No check or capture, but a threat that can't be stopped.",
+        "es": "Sin jaque ni captura, pero con una amenaza imparable.",
+        "fr": "Ni échec ni prise, mais une menace imparable.",
+        "de": "Kein Schach, kein Schlagen, aber eine Drohung, die nicht zu stoppen ist.",
+        "it": "Né scacco né cattura, ma una minaccia inarrestabile.",
+        "pt": "Sem xeque nem captura, mas com uma ameaça imparável."
+    },
+    {
+        "en": "A piece attacks or defends through an enemy piece.",
+        "es": "Una pieza ataca o defiende a través de una pieza rival.",
+        "fr": "Une pièce attaque ou défend à travers une pièce adverse.",
+        "de": "Eine Figur greift durch eine gegnerische Figur hindurch an oder deckt.",
+        "it": "Un pezzo attacca o difende attraverso un pezzo avversario.",
+        "pt": "Uma peça ataca ou defende através de uma peça adversária."
+    },
+    {
+        "en": "Every move the opponent has makes things worse.",
+        "es": "Cualquier jugada del rival empeora su posición.",
+        "fr": "Chaque coup de l'adversaire aggrave sa position.",
+        "de": "Jeder Zug des Gegners verschlechtert seine Lage.",
+        "it": "Ogni mossa dell'avversario peggiora la sua posizione.",
+        "pt": "Qualquer lance do adversário piora a posição dele."
+    },
+    {
+        "en": "Every checkmate puzzle.",
+        "es": "Todos los problemas de mate.",
+        "fr": "Tous les problèmes de mat.",
+        "de": "Alle Mattaufgaben.",
+        "it": "Tutti i problemi di matto.",
+        "pt": "Todos os problemas de mate."
+    },
+    {
+        "en": "Checkmate in one move.",
+        "es": "Jaque mate en una jugada.",
+        "fr": "Échec et mat en un coup.",
+        "de": "Matt in einem Zug.",
+        "it": "Scacco matto in una mossa.",
+        "pt": "Xeque-mate num lance."
+    },
+    {
+        "en": "Checkmate in two moves.",
+        "es": "Jaque mate en dos jugadas.",
+        "fr": "Échec et mat en deux coups.",
+        "de": "Matt in zwei Zügen.",
+        "it": "Scacco matto in due mosse.",
+        "pt": "Xeque-mate em dois lances."
+    },
+    {
+        "en": "Checkmate in three moves.",
+        "es": "Jaque mate en tres jugadas.",
+        "fr": "Échec et mat en trois coups.",
+        "de": "Matt in drei Zügen.",
+        "it": "Scacco matto in tre mosse.",
+        "pt": "Xeque-mate em três lances."
+    },
+    {
+        "en": "Checkmate in four moves.",
+        "es": "Jaque mate en cuatro jugadas.",
+        "fr": "Échec et mat en quatre coups.",
+        "de": "Matt in vier Zügen.",
+        "it": "Scacco matto in quattro mosse.",
+        "pt": "Xeque-mate em quatro lances."
+    },
+    {
+        "en": "Checkmate in five moves or more.",
+        "es": "Jaque mate en cinco jugadas o más.",
+        "fr": "Échec et mat en cinq coups ou plus.",
+        "de": "Matt in fünf oder mehr Zügen.",
+        "it": "Scacco matto in cinque mosse o più.",
+        "pt": "Xeque-mate em cinco lances ou mais."
+    },
+    {
+        "en": "Knight and rook or queen trap the king on the edge.",
+        "es": "Caballo y torre o dama atrapan al rey en el borde.",
+        "fr": "Cavalier et tour ou dame piègent le roi au bord.",
+        "de": "Springer und Turm oder Dame fangen den König am Rand.",
+        "it": "Cavallo e torre o donna intrappolano il re sul bordo.",
+        "pt": "Cavalo e torre ou dama prendem o rei na borda."
+    },
+    {
+        "en": "Knight and rook mate the king in a corner.",
+        "es": "Caballo y torre dan mate al rey en una esquina.",
+        "fr": "Cavalier et tour matent le roi dans un coin.",
+        "de": "Springer und Turm setzen den König in der Ecke matt.",
+        "it": "Cavallo e torre danno matto al re in un angolo.",
+        "pt": "Cavalo e torre dão mate ao rei num canto."
+    },
+    {
+        "en": "Mate on the back rank, the king boxed in by its own pieces.",
+        "es": "Mate en la primera fila, con el rey encerrado por sus piezas.",
+        "fr": "Mat sur la dernière rangée, le roi enfermé par ses propres pièces.",
+        "de": "Matt auf der Grundreihe, der König von eigenen Figuren eingesperrt.",
+        "it": "Matto sull'ultima traversa, il re chiuso dai propri pezzi.",
+        "pt": "Mate na última fila, com o rei fechado pelas suas peças."
+    },
+    {
+        "en": "A bishop mates while the queen covers the escape squares.",
+        "es": "Un alfil da mate mientras la dama cubre las casillas de escape.",
+        "fr": "Un fou mate pendant que la dame couvre les cases de fuite.",
+        "de": "Ein Läufer setzt matt, die Dame deckt die Fluchtfelder.",
+        "it": "Un alfiere dà matto mentre la donna copre le case di fuga.",
+        "pt": "Um bispo dá mate enquanto a dama cobre as casas de fuga."
+    },
+    {
+        "en": "Two rooks on the seventh rank mate together.",
+        "es": "Dos torres en la séptima fila dan mate juntas.",
+        "fr": "Deux tours sur la septième rangée matent ensemble.",
+        "de": "Zwei Türme auf der siebten Reihe setzen gemeinsam matt.",
+        "it": "Due torri in settima traversa danno matto insieme.",
+        "pt": "Duas torres na sétima fila dão mate juntas."
+    },
+    {
+        "en": "Two bishops on crossing diagonals mate.",
+        "es": "Dos alfiles en diagonales cruzadas dan mate.",
+        "fr": "Deux fous sur des diagonales croisées matent.",
+        "de": "Zwei Läufer auf sich kreuzenden Diagonalen setzen matt.",
+        "it": "Due alfieri su diagonali incrociate danno matto.",
+        "pt": "Dois bispos em diagonais cruzadas dão mate."
+    },
+    {
+        "en": "A rook or queen and a knight mate a cornered king.",
+        "es": "Una torre o dama y un caballo dan mate a un rey arrinconado.",
+        "fr": "Une tour ou une dame et un cavalier matent un roi acculé.",
+        "de": "Turm oder Dame und Springer setzen einen König in der Ecke matt.",
+        "it": "Torre o donna e cavallo danno matto a un re nell'angolo.",
+        "pt": "Torre ou dama e cavalo dão mate a um rei encurralado."
+    },
+    {
+        "en": "Two bishops on neighbouring diagonals mate.",
+        "es": "Dos alfiles en diagonales vecinas dan mate.",
+        "fr": "Deux fous sur des diagonales voisines matent.",
+        "de": "Zwei Läufer auf benachbarten Diagonalen setzen matt.",
+        "it": "Due alfieri su diagonali vicine danno matto.",
+        "pt": "Dois bispos em diagonais vizinhas dão mate."
+    },
+    {
+        "en": "A queen beside the king mates; its own pieces block the way out.",
+        "es": "Una dama junto al rey da mate; sus propias piezas le cierran la salida.",
+        "fr": "Une dame à côté du roi mate ; ses propres pièces bloquent la sortie.",
+        "de": "Eine Dame neben dem König setzt matt; seine eigenen Figuren versperren den Ausweg.",
+        "it": "Una donna accanto al re dà matto; i suoi pezzi gli bloccano l'uscita.",
+        "pt": "Uma dama ao lado do rei dá mate; as próprias peças bloqueiam a saída."
+    },
+    {
+        "en": "A king hemmed in on both sides by its own pieces.",
+        "es": "Un rey encerrado a ambos lados por sus propias piezas.",
+        "fr": "Un roi coincé des deux côtés par ses propres pièces.",
+        "de": "Ein König, auf beiden Seiten von eigenen Figuren eingeklemmt.",
+        "it": "Un re chiuso ai due lati dai propri pezzi.",
+        "pt": "Um rei preso dos dois lados pelas suas peças."
+    },
+    {
+        "en": "Rook, knight and pawn work together to mate.",
+        "es": "Torre, caballo y peón colaboran para dar mate.",
+        "fr": "Tour, cavalier et pion collaborent pour mater.",
+        "de": "Turm, Springer und Bauer setzen gemeinsam matt.",
+        "it": "Torre, cavallo e pedone collaborano per dare matto.",
+        "pt": "Torre, cavalo e peão colaboram para dar mate."
+    },
+    {
+        "en": "Rook and queen box the king into three by three squares.",
+        "es": "Torre y dama encierran al rey en tres por tres casillas.",
+        "fr": "Tour et dame enferment le roi dans trois cases sur trois.",
+        "de": "Turm und Dame sperren den König in drei mal drei Felder.",
+        "it": "Torre e donna chiudono il re in tre per tre case.",
+        "pt": "Torre e dama fecham o rei em três por três casas."
+    },
+    {
+        "en": "A bishop mates a cornered king, helped by a rook.",
+        "es": "Un alfil da mate a un rey arrinconado con ayuda de una torre.",
+        "fr": "Un fou mate un roi acculé, aidé d'une tour.",
+        "de": "Ein Läufer setzt einen König in der Ecke matt, mit Hilfe eines Turms.",
+        "it": "Un alfiere dà matto a un re nell'angolo, aiutato da una torre.",
+        "pt": "Um bispo dá mate a um rei encurralado, com a ajuda de uma torre."
+    },
+    {
+        "en": "A rook mates on the back rank, guarded by a bishop.",
+        "es": "Una torre da mate en la última fila, protegida por un alfil.",
+        "fr": "Une tour mate sur la dernière rangée, protégée par un fou.",
+        "de": "Ein Turm setzt auf der Grundreihe matt, gedeckt von einem Läufer.",
+        "it": "Una torre dà matto sull'ultima traversa, protetta da un alfiere.",
+        "pt": "Uma torre dá mate na última fila, protegida por um bispo."
+    },
+    {
+        "en": "Rook and bishop mate a castled king.",
+        "es": "Torre y alfil dan mate a un rey enrocado.",
+        "fr": "Tour et fou matent un roi roqué.",
+        "de": "Turm und Läufer setzen einen rochierten König matt.",
+        "it": "Torre e alfiere danno matto a un re arroccato.",
+        "pt": "Torre e bispo dão mate a um rei rocado."
+    },
+    {
+        "en": "A knight mates a king surrounded by its own pieces.",
+        "es": "Un caballo da mate a un rey rodeado por sus propias piezas.",
+        "fr": "Un cavalier mate un roi entouré de ses propres pièces.",
+        "de": "Ein Springer setzt einen König matt, der von eigenen Figuren umgeben ist.",
+        "it": "Un cavallo dà matto a un re circondato dai propri pezzi.",
+        "pt": "Um cavalo dá mate a um rei cercado pelas suas peças."
+    },
+    {
+        "en": "A queen mates, the king's retreat blocked on both sides.",
+        "es": "Una dama da mate, con la retirada del rey bloqueada a ambos lados.",
+        "fr": "Une dame mate, la retraite du roi bloquée des deux côtés.",
+        "de": "Eine Dame setzt matt; der Rückzug des Königs ist auf beiden Seiten versperrt.",
+        "it": "Una donna dà matto, la ritirata del re bloccata ai due lati.",
+        "pt": "Uma dama dá mate, com a retirada do rei bloqueada dos dois lados."
+    },
+    {
+        "en": "Queen and rook form a triangle around the king.",
+        "es": "Dama y torre forman un triángulo alrededor del rey.",
+        "fr": "Dame et tour forment un triangle autour du roi.",
+        "de": "Dame und Turm bilden ein Dreieck um den König.",
+        "it": "Donna e torre formano un triangolo intorno al re.",
+        "pt": "Dama e torre formam um triângulo à volta do rei."
+    },
+    {
+        "en": "Rook and knight mate, the knight guarding the rook.",
+        "es": "Torre y caballo dan mate; el caballo protege a la torre.",
+        "fr": "Tour et cavalier matent, le cavalier protégeant la tour.",
+        "de": "Turm und Springer setzen matt, der Springer deckt den Turm.",
+        "it": "Torre e cavallo danno matto, il cavallo protegge la torre.",
+        "pt": "Torre e cavalo dão mate, com o cavalo a proteger a torre."
+    },
+    {
+        "en": "Castle to safety, or to bring a rook into play.",
+        "es": "Enroca para ponerte a salvo o para activar una torre.",
+        "fr": "Roquez pour vous mettre à l'abri ou activer une tour.",
+        "de": "Rochiere in Sicherheit oder um einen Turm ins Spiel zu bringen.",
+        "it": "Arrocca per metterti al sicuro o per attivare una torre.",
+        "pt": "Faça o roque para se proteger ou para ativar uma torre."
+    },
+    {
+        "en": "Capture a pawn that just moved two squares.",
+        "es": "Captura un peón que acaba de avanzar dos casillas.",
+        "fr": "Prenez un pion qui vient d'avancer de deux cases.",
+        "de": "Schlag einen Bauern, der gerade zwei Felder gezogen ist.",
+        "it": "Cattura un pedone che ha appena avanzato di due case.",
+        "pt": "Capture um peão que acabou de avançar duas casas."
+    },
+    {
+        "en": "Promote a pawn.",
+        "es": "Corona un peón.",
+        "fr": "Promouvez un pion.",
+        "de": "Wandle einen Bauern um.",
+        "it": "Promuovi un pedone.",
+        "pt": "Promova um peão."
+    },
+    {
+        "en": "Promote to a knight, bishop or rook.",
+        "es": "Corona en caballo, alfil o torre.",
+        "fr": "Promouvez en cavalier, fou ou tour.",
+        "de": "Wandle in einen Springer, Läufer oder Turm um.",
+        "it": "Promuovi a cavallo, alfiere o torre.",
+        "pt": "Promova a cavalo, bispo ou torre."
+    },
+    {
+        "en": "Save a lost position: hold the draw or the balance.",
+        "es": "Salva una posición perdida: consigue tablas o el equilibrio.",
+        "fr": "Sauvez une position perdue : tenez la nulle ou l'équilibre.",
+        "de": "Rette eine verlorene Stellung: halte Remis oder Ausgleich.",
+        "it": "Salva una posizione persa: tieni la patta o l'equilibrio.",
+        "pt": "Salve uma posição perdida: segure o empate ou o equilíbrio."
+    },
+    {
+        "en": "Win a clear advantage.",
+        "es": "Consigue una ventaja clara.",
+        "fr": "Obtenez un net avantage.",
+        "de": "Erziele einen klaren Vorteil.",
+        "it": "Ottieni un chiaro vantaggio.",
+        "pt": "Obtenha uma vantagem clara."
+    },
+    {
+        "en": "Punish a blunder for a crushing advantage.",
+        "es": "Castiga un error grave para lograr una ventaja aplastante.",
+        "fr": "Punissez une gaffe pour un avantage écrasant.",
+        "de": "Bestrafe einen groben Fehler für einen vernichtenden Vorteil.",
+        "it": "Punisci un grave errore per un vantaggio schiacciante.",
+        "pt": "Castigue um erro grave para obter uma vantagem esmagadora."
+    },
+    {
+        "en": "Just one move to find.",
+        "es": "Solo una jugada que encontrar.",
+        "fr": "Un seul coup à trouver.",
+        "de": "Nur ein Zug ist zu finden.",
+        "it": "Una sola mossa da trovare.",
+        "pt": "Apenas um lance para encontrar."
+    },
+    {
+        "en": "Two moves to find.",
+        "es": "Dos jugadas que encontrar.",
+        "fr": "Deux coups à trouver.",
+        "de": "Zwei Züge sind zu finden.",
+        "it": "Due mosse da trovare.",
+        "pt": "Dois lances para encontrar."
+    },
+    {
+        "en": "Three moves to find.",
+        "es": "Tres jugadas que encontrar.",
+        "fr": "Trois coups à trouver.",
+        "de": "Drei Züge sind zu finden.",
+        "it": "Tre mosse da trovare.",
+        "pt": "Três lances para encontrar."
+    },
+    {
+        "en": "Four or more moves to find.",
+        "es": "Cuatro jugadas o más que encontrar.",
+        "fr": "Quatre coups ou plus à trouver.",
+        "de": "Vier oder mehr Züge sind zu finden.",
+        "it": "Quattro o più mosse da trovare.",
+        "pt": "Quatro ou mais lances para encontrar."
+    },
+    {
+        "en": "From games played by titled players.",
+        "es": "De partidas jugadas por jugadores titulados.",
+        "fr": "Tirés de parties de joueurs titrés.",
+        "de": "Aus Partien von Titelträgern.",
+        "it": "Da partite di giocatori titolati.",
+        "pt": "De partidas de jogadores titulados."
+    },
+    {
+        "en": "From games between two titled players.",
+        "es": "De partidas entre dos jugadores titulados.",
+        "fr": "Tirés de parties entre deux joueurs titrés.",
+        "de": "Aus Partien zwischen zwei Titelträgern.",
+        "it": "Da partite tra due giocatori titolati.",
+        "pt": "De partidas entre dois jogadores titulados."
+    },
+    {
+        "en": "From games by the world's best players.",
+        "es": "De partidas de los mejores jugadores del mundo.",
+        "fr": "Tirés de parties des meilleurs joueurs du monde.",
+        "de": "Aus Partien der besten Spieler der Welt.",
+        "it": "Da partite dei migliori giocatori del mondo.",
+        "pt": "De partidas dos melhores jogadores do mundo."
     },
     {
         "en": "Move Following",

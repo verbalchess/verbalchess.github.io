@@ -26,6 +26,13 @@
                         @toolbar-click="singleOptionToolbarClick"/>
       </div>
 
+      <div v-if="showState == SHOW_CATEGORIES">
+        <PuzzleCategoryPicker :index="index" :selected="settings.categories" :favorites="favorites"
+                        :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
+                        @change="categoriesChanged" @toolbar-click="categoriesToolbarClick"
+                        @word-list="(list) => emit('word-list', list)" @string-to-speak="(a, text) => say(text)" />
+      </div>
+
       <div v-show="showState == SHOW_EXERCISE">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted"
                       @topline-click="toplineClick"/>
@@ -68,6 +75,8 @@
   import ExplainTour from '@/components/ExplainTour.vue'
   import MultiOptions from '@/components/MultiOptions.vue'
   import SingleOption from '@/components/SingleOption.vue'
+  import PuzzleCategoryPicker from '@/components/PuzzleCategoryPicker.vue'
+  import { categoryName } from '@/composables/puzzleCategories.js'
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
 
   import { useConnectionStore } from '@/stores/connectionStore'
@@ -81,7 +90,7 @@
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
   import { numbersFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
   import { loadIndex, countPuzzles, nextPuzzle, ratePuzzle, NEW_RATING, LOWEST_RATING, HIGHEST_RATING,
-           loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, addHistory, doneIds } from '@/composables/puzzleData.js'
+           loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, loadFavorites, saveFavorites, addHistory, doneIds } from '@/composables/puzzleData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -97,7 +106,7 @@
   const fileWords = connectionStore.getFileWords
   const languageInUse = connectionStore.getLanguageInUse
 
-  const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTI_OPTIONS = 2, SHOW_SINGLE_OPTION = 3
+  const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTI_OPTIONS = 2, SHOW_SINGLE_OPTION = 3, SHOW_CATEGORIES = 4
   const showState = ref(SHOW_EXERCISE)
   const exercise = props.exercise
   const topLineTitle = ref(translatePhrase("Puzzles"))
@@ -113,6 +122,7 @@
   const settings = ref(loadPuzzleSettings(exercise))
   var player = loadRating(exercise) || NEW_RATING(settings.value.ratingMode == "drift" ? settings.value.start : 1500)
   var index = null
+  const favorites = ref(loadFavorites())
   var done = null                      // ids of every puzzle in the history
 
   // ---- the puzzle
@@ -163,7 +173,7 @@
   function settingsLines() {
     const lines = []
     const categories = settings.value.categories
-    lines.push(categories.includes("all") ? translatePhrase("All puzzles") : categories.join(", "))
+    lines.push(categoriesText())
     const count = index ? countPuzzles(index, categories, low(), high()) : 0
     if (settings.value.ratingMode == "range")
       lines.push(translatePhrase("Stay within") + " " + settings.value.low + " " + translateEnglishWords("to") + " " + settings.value.high +
@@ -172,6 +182,9 @@
       lines.push(translatePhrase("Your rating") + ": " + Math.round(player.r) + ", " + translatePhrase("drifting with success"))
     return lines
   }
+
+  const categoriesText = () => settings.value.categories.includes("all") ? translatePhrase("All puzzles")
+                                                                        : settings.value.categories.map(categoryName).join(", ")
 
   // ---- toolbar, by phase
   //   READY    Start      Options   Explain
@@ -445,7 +458,7 @@
   }
 
   function processWords(text) {
-    if (showState.value == SHOW_MULTI_OPTIONS || showState.value == SHOW_SINGLE_OPTION) {
+    if (showState.value == SHOW_MULTI_OPTIONS || showState.value == SHOW_SINGLE_OPTION || showState.value == SHOW_CATEGORIES) {
       optionsWordsSpoken.value = text
       optionsWordsSpokenTrigger.value++
       return
@@ -507,6 +520,7 @@
     else if (whatClicked == "done") {
       if (explainReturnTo == SHOW_MULTI_OPTIONS) showOptions()
       else if (explainReturnTo == SHOW_SINGLE_OPTION) multiOptionsClick(singleOptionFor)
+      else if (explainReturnTo == SHOW_CATEGORIES) showState.value = SHOW_CATEGORIES
       else {
         showState.value = SHOW_EXERCISE
         emit("word-list", wordlistExercise)
@@ -532,7 +546,9 @@
   function optionChoices() {
     const s = settings.value
     const ratings = (list, word) => ({ display : list.map(String), displayWords : list.map((n) => word + " " + n), values : list })
-    const rows = [{ key : "mode", heading : translateEnglishWords("Rating"), headingWords : "rating",
+    const rows = [{ key : "category", heading : translateEnglishWords("Categories"), headingWords : "categories category",
+                    currentString : categoriesText() },
+                  { key : "mode", heading : translateEnglishWords("Rating"), headingWords : "rating",
                     display : MODES.map((m) => translatePhrase(MODE_NAMES[m])), displayWords : ["range", "drift"], values : MODES,
                     current : s.ratingMode, currentString : translatePhrase(MODE_NAMES[s.ratingMode]) }]
     if (s.ratingMode == "range") {
@@ -560,6 +576,10 @@
   function multiOptionsClick(i) {
     singleOptionFor = i
     const option = optionChoices()[i]
+    if (option.key == "category") {
+      showState.value = SHOW_CATEGORIES
+      return
+    }
     singleOptionHeading.value = option.heading
     singleOptionArray.value = option.values.map((value, j) => ({ index : j, name : option.display[j],
         words : option.displayWords[j], id : value, radio : "" + value }))
@@ -601,6 +621,18 @@
     savePuzzleSettings(exercise, s)
     if (phase.value == READY) infoLines.value = settingsLines()
     if (speak) say(infoLines.value.join(". "))
+  }
+
+  // ---- the category picker
+  function categoriesChanged(selected, favs) {
+    settings.value.categories = selected
+    savePuzzleSettings(exercise, settings.value)
+    favorites.value = favs
+    saveFavorites(favs)
+  }
+  function categoriesToolbarClick(selected) {
+    if (selected == "done") showOptions()
+    else optionsToolbarClick(selected, "puzzle_categories", SHOW_CATEGORIES)
   }
 
   function optionsToolbarClick(selected, page, returnTo) {
