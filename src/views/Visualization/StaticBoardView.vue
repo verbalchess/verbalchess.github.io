@@ -33,8 +33,8 @@
                       @topline-click="toplineClick"/>
         <div :style="styleMiddle">
           <div :style="styleBoard" aria-hidden="true">
-            <CMChessboard :fen="boardFen" :validMoves="[]" orientation="white" :boardSize="boardSize"
-                          pieceSet="regular" :sideCarPiece="boardSideCar" :doEmitEveryMove="true"
+            <CMChessboard :fen="boardFen" :validMoves="boardMoves" orientation="white" :boardSize="boardSize"
+                          pieceSet="regular" :sideCarPiece="boardSideCar" :doEmitEveryMove="true" sparePieces="static"
                           :setSquareColor="squareMarks" @move-made="boardTapped" />
           </div>
 
@@ -62,11 +62,11 @@
             <!-- rebuilding: the pieces to put on the board -->
             <div v-if="phase == REBUILD" class="sb-palette" role="group" :aria-label="translatePhrase('Choose a piece, then tap a square')">
               <button v-for="code in PALETTE" :key="code" type="button" class="sb-piece"
-                      :class="{ 'sb-on' : selected == code, 'sb-erase' : code == 'erase' }" :aria-pressed="selected == code ? 'true' : 'false'"
-                      :aria-label="code == 'erase' ? translateEnglishWords('Remove') : pieceWords(code)"
+                      :class="{ 'sb-on' : selected == code, 'sb-tool' : TOOLS.includes(code) }" :aria-pressed="selected == code ? 'true' : 'false'"
+                      :aria-label="toolLabel(code)"
                       @click="selected = code">
-                <svg v-if="code != 'erase'" viewBox="0 0 40 40" class="sb-piece-image" aria-hidden="true"><use :href="'#' + code"/></svg>
-                <span v-else class="sb-erase-label" aria-hidden="true">&#x2715;<br><small>{{ translateEnglishWords("Remove") }}</small></span>
+                <svg v-if="!TOOLS.includes(code)" viewBox="0 0 40 40" class="sb-piece-image" aria-hidden="true"><use :href="'#' + code"/></svg>
+                <span v-else class="sb-tool-label" aria-hidden="true">{{ code == "move" ? "&#x2725;" : "&#x2715;" }}<br><small>{{ toolLabel(code) }}</small></span>
               </button>
             </div>
 
@@ -165,17 +165,28 @@
   var lastColour = "w"
   var showingMine = false
   const boardFen = ref("8/8/8/8/8/8/8/8 w - - 0 1")
-  const boardSideCar = ref("")
+  const boardSideCar = ref("markup")
   const squareMarks = ref([])
   const heading = ref("")
   const feedbackHtml = ref("")
-  const PALETTE = ["wk", "wq", "wr", "wb", "wn", "wp", "bk", "bq", "br", "bb", "bn", "bp", "erase"]
+  const TOOLS = ["move", "erase"]
+  const PALETTE = ["wk", "wq", "wr", "wb", "wn", "wp", "move", "bk", "bq", "br", "bb", "bn", "bp", "erase"]
+  const toolLabel = (code) => code == "move" ? translateEnglishWords("Move") :
+                              code == "erase" ? translateEnglishWords("Remove") : pieceWords(code)
   const selected = ref("wp")
   var lastSpoken = ""
   var resultSummary = null
 
-  watch(selected, (code) => { boardSideCar.value = (phase.value == REBUILD) ? sideCarFor(code) : "" })
-  const sideCarFor = (code) => (code == "erase") ? "markup" : code
+  // Move: the board's own move input (drag a piece, or tap it then an empty
+  // square); Remove: the board reports the square tapped; a piece: the board
+  // puts it down (or takes it off). Outside rebuilding, taps do nothing.
+  const sideCarFor = (code) => (code == "move") ? "" : (code == "erase") ? "markup" : code
+  const ANY_MOVE = [{ from : "any", to : "any" }]
+  const boardMoves = ref([])
+  watch([phase, selected], () => {
+    boardMoves.value = (phase.value == REBUILD && selected.value == "move") ? ANY_MOVE : []
+    boardSideCar.value = (phase.value == REBUILD) ? sideCarFor(selected.value) : "markup"
+  })
 
   function say(text) {
     lastSpoken = text
@@ -262,7 +273,7 @@
     rebuilt = {}
     phase.value = LOOK
     showingMine = false
-    boardSideCar.value = ""
+    boardSideCar.value = "markup"
     squareMarks.value = []
     feedbackHtml.value = ""
     heading.value = translatePhrase("Visualize the Board")
@@ -327,7 +338,7 @@
                         errors : result.missing.length + result.wrong.length + result.extra.length })
     resultSummary = result
     phase.value = RESULT
-    boardSideCar.value = ""
+    boardSideCar.value = "markup"
     showingMine = false
     heading.value = translatePhrase("Result")
     showPosition(original)
@@ -391,7 +402,7 @@
     phase.value = RESULT
     resultSummary = comparePositions(original, rebuilt)
     showingMine = false
-    boardSideCar.value = ""
+    boardSideCar.value = "markup"
     heading.value = translatePhrase("The correct board")
     showPosition(original)
     markSquares()
@@ -668,11 +679,11 @@
 .sb-area.sb-on, .sb-piece.sb-on { background: #5470a8; color: #fff; border-style: solid; }
 .sb-area:disabled { opacity: 0.35; }
 .sb-note { font-size: 14px; opacity: 0.8; }
-/* white pieces over black ones, 2 x 6, and the eraser beside both rows */
-.sb-palette { display: grid; grid-template-columns: repeat(6, 1fr) 0.8fr; gap: 4px; max-width: 420px; margin: 0 auto; }
-.sb-piece.sb-erase { grid-column: 7; grid-row: 1 / span 2; aspect-ratio: auto; }
-.sb-erase-label { line-height: 1.1; }
-.sb-erase-label small { font-size: 11px; }
+/* white pieces over black ones, 2 x 6, then Move and Remove */
+.sb-palette { display: grid; grid-template-columns: repeat(6, 1fr) 0.9fr; gap: 4px; max-width: 420px; margin: 0 auto; }
+.sb-piece.sb-tool { aspect-ratio: auto; }
+.sb-tool-label { line-height: 1.1; }
+.sb-tool-label small { font-size: 11px; }
 .sb-piece { aspect-ratio: 1; border: 1px dotted currentColor; border-radius: 4px; background: #c8c8c8; color: #222; padding: 2px; font-size: 20px; display: flex; align-items: center; justify-content: center; }
 .sb-piece-image { width: 100%; height: 100%; }
 .sb-feedback { margin-top: 10px; line-height: 1.35; }
