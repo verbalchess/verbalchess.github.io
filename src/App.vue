@@ -1603,10 +1603,7 @@
     console.log("start on landing page",startOnLandingPage,runRequestFromLandingPage)
 
     // if from chessvis, android or ios, the cookie and dummy are passed
-    // ?a=touch (for the ChessVis link): start in touch only, like ChessVis
-    if (urlAction == "touch")
-      connectionStore.setUseVoice("no")
-    if (urlAction == "landing" || urlAction == "play" || urlAction == "touch" ||
+    if (urlAction == "landing" || urlAction == "play" || 
             urlAction == "android" || urlAction == "ios") {
       const url_c = localStorage.getItem("url_c")
       const url_d = localStorage.getItem("url_d")
@@ -1615,7 +1612,7 @@
         const d = decodeURIComponent(url_d)
         connectionStore.setUserCookieDummy(c,d)            
       }
-      if (urlAction == "play" || urlAction == "touch" || urlAction == "android" || urlAction == "ios")
+      if (urlAction == "play" || urlAction == "android" || urlAction == "ios")
         startOnLandingPage = "no"
     }
     
