@@ -8,7 +8,7 @@
       <ion-item v-for="group in shownGroups" :key="group.key" button @click="openAt(group.number)"
                 :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
         <ion-label class="ion-text-wrap">
-          <h2 class="pc-group">{{ group.number }} - {{ group.title }}</h2>
+          <h2 class="pc-group">{{ group.title }}</h2>
           <p v-if="group.ticked" class="pc-ticked">{{ group.ticked }}</p>
         </ion-label>
       </ion-item>
@@ -16,7 +16,7 @@
 
     <!-- level 2: one group's categories -->
     <div v-else>
-      <h2 class="pc-group pc-open">{{ openGroup.number }} - {{ openGroup.title }}</h2>
+      <h2 class="pc-group pc-open">{{ openGroup.title }}</h2>
       <div v-if="openGroup.categories.length == 0" class="pc-empty">{{ emptyText }}</div>
       <div v-for="(id, i) in openGroup.categories" :key="openGroup.key + id" class="pc-row">
         <ion-checkbox :checked="isTicked(id)" @ionChange="toggle(id)" label-placement="end" justify="start"
@@ -36,14 +36,13 @@
 
 <script setup>
   // Choosing puzzle categories, in two levels like the other option lists: a
-  // numbered list of groups (as ChessVis and Lichess group them), then that
+  // list of groups, chosen by name (as ChessVis and Lichess group them), then that
   // group's numbered categories, each with a checkbox, its count, a short
   // description, and a heart for Favorites. Several can be ticked; a puzzle
   // from any of them may come next. Selected (group 1) lists what's ticked,
   // wherever it is. Nothing ticked means all puzzles.
   //
-  // Voice, by number: "command five" opens the fifth group (and reads it);
-  // there, "command three" ticks or unticks the third category and "command
+  // Voice: "command mates" opens a group by its name (and reads it); there, "command three" ticks or unticks the third category and "command
   // favorite three" hearts it. "command selected" reads what's ticked,
   // "command clear" clears it, "command done" goes back a level.
 
@@ -185,15 +184,15 @@
 
   function readGroups() {
     say(topLineTitle.value + ". " + summaryLabel + ": " + summary.value + ". " +
-        shownGroups.value.map((g) => g.number + ", " + g.title).join(". ") + ".")
+        shownGroups.value.map((g) => g.title).join(". ") + ".")
   }
 
   function readGroup(group) {
     if (group.categories.length == 0) {
-      say(group.number + ", " + group.title + ". " + emptyText)
+      say(group.title + ". " + emptyText)
       return
     }
-    say(group.number + ", " + group.title + ". " + group.categories.map((id, i) =>
+    say(group.title + ". " + group.categories.map((id, i) =>
         (i + 1) + ", " + categoryName(id) + (isTicked(id) ? ", " + translateEnglishWords("ticked") : "")).join(". ") + ".")
   }
 
@@ -211,14 +210,25 @@
     if (has("listen")) { emit("toolbar-click", "listen"); return }
     if (has("clear")) { clearSelection(); return }
     if (has("selected")) { openAt(1); return }
+    // level 1: a group, by its name (the most words matched; English or translated)
+    if (openGroup.value == null) {
+      let best = 0, bestHits = 0
+      shownGroups.value.forEach((g, i) => {
+        const names = new Set((g.label + " " + translateEnglishWords(g.label)).toLowerCase().split(/\s+/))
+        const hits = words.filter((w) => names.has(w)).length
+        if (hits > bestHits) { best = i + 1; bestHits = hits }
+      })
+      if (bestHits == 0) {
+        const [n] = numbersFromWords(words)       // (a number still works)
+        best = n
+      }
+      if (best >= 1)
+        openAt(best)
+      return
+    }
     const [n] = numbersFromWords(words)
     if (!(n >= 1))
       return
-    // level 1: a group
-    if (openGroup.value == null) {
-      openAt(n)
-      return
-    }
     // level 2: a category in the open group
     const list = openGroup.value.categories
     if (n > list.length)

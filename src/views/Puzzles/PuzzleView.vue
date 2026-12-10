@@ -1015,7 +1015,7 @@
   function optionChoices() {
     const s = settings.value
     const ratings = (list, word) => ({ display : list.map(String), displayWords : list.map((n) => word + " " + n), values : list })
-    const rows = [{ key : "category", heading : translateEnglishWords("Categories"), headingWords : "categories category",
+    const rows = [{ key : "category", heading : translatePhrase("Category Groups"), headingWords : "category groups categories",
                     currentString : categoriesText() },
                   { key : "mode", heading : translateEnglishWords("Rating"), headingWords : "rating",
                     display : MODES.map((m) => translatePhrase(MODE_NAMES[m])), displayWords : ["range", "drift"], values : MODES,

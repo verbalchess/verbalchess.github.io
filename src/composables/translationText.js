@@ -5496,6 +5496,14 @@ const phraseJson =
         "pt": "Todas as velocidades"
     },
     {
+        "en": "Category Groups",
+        "es": "Grupos de categorías",
+        "fr": "Groupes de catégories",
+        "de": "Kategoriegruppen",
+        "it": "Gruppi di categorie",
+        "pt": "Grupos de categorias"
+    },
+    {
         "en": "Puzzle Visualization",
         "es": "Problemas de visualización",
         "fr": "Problèmes de visualisation",
