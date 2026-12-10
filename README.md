@@ -102,6 +102,7 @@ VITE_ALLOWED_HOSTS=your-name.ngrok-free.dev
   | `pieceOdds.js`, `pgnExport.js` | piece odds, game export |
   | `boardColors.js`, `pieceSprites.js` | board color schemes, piece styles (both modes) |
   | `whoGuardsWhom.js`, `visualizationProgress.js` | the Visualization exercises (both modes): Who's Guarding Whom, ported from ChessVis; progress on the device |
+  | `puzzleData.js` | Puzzles: Lichess puzzles (CC0) chosen on the device by category and rating, the player's Glicko-2 rating, and the history (IndexedDB) so none repeat. The files come from `cli_build_puzzles.php` in the server repo, published as the `verbalchess/puzzles` repo; `public/puzzles_sample` is a small sample for development |
   | `boardRebuild.js`, `moveFollowing.js` | Static Board and Move Following: putting pieces back (tap or voice), and the games to follow, including Specific Pieces made up on the device. Their data, `public/static_boards`, `public/move_games` and `public/move_random`, comes from `cli_export_visualization.php` in the server repo |
 
 - Server calls go through `useGetData()` in `getData.js`. In standalone mode

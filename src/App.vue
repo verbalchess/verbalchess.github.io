@@ -50,6 +50,14 @@
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
     </MoveFollowingView>
   </div>
+  <div v-if="showState == SHOW_PUZZLES" :key="showTrigger">
+    <PuzzleView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  @string-to-speak="stringToSpeak"
+                  :exercise="puzzleExercise"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
+    </PuzzleView>
+  </div>
   <div v-if="showState == SHOW_ENGINE_MENU" :key="showTrigger">
     <EngineMenuView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
                   @where-next="whereNext"
@@ -347,6 +355,7 @@
   import WhoGuardsWhomView from '@/views/Visualization/WhoGuardsWhomView.vue';
   import StaticBoardView from '@/views/Visualization/StaticBoardView.vue';
   import MoveFollowingView from '@/views/Visualization/MoveFollowingView.vue';
+  import PuzzleView from '@/views/Puzzles/PuzzleView.vue';
   import VerbalPlayView from '@/views/Engines/VerbalPlayView.vue';
   import FriendPlayView from '@/views/Engines/FriendPlayView.vue';
   import GameHistoryView from '@/views/Engines/GameHistoryView.vue';
@@ -482,6 +491,8 @@
   const SHOW_STATIC_BOARD = 72
   const SHOW_MOVE_FOLLOWING = 73
   const moveFollowingSource = ref("beginning")     // which Move Following: beginning, random, specific
+  const SHOW_PUZZLES = 80
+  const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
 
@@ -1363,6 +1374,10 @@
       case "/movefollowing/specific" :
         moveFollowingSource.value = destination.split("/")[2] || "beginning"
         showState.value = SHOW_MOVE_FOLLOWING
+        break
+      case "/puzzles/puzzles" :
+        puzzleExercise.value = destination.split("/")[2]
+        showState.value = SHOW_PUZZLES
         break
       case "/verbalplay" :
         showState.value = SHOW_VERBAL_PLAY

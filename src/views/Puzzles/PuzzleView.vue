@@ -1,0 +1,656 @@
+<template>
+  <ion-page id="puzzle-page">
+    <ion-content>
+
+      <div v-if="showState == SHOW_EXPLAINTOUR">
+        <ExplainTour :screen="explainTourScreen"
+                      :wordsSpoken="explainTourWordsSpoken"
+                      :wordsSpokenTrigger="explainTourWordsSpokenTrigger"
+                    @toolbar-click="explainTourToolbarClick" />
+      </div>
+
+      <div v-if="showState == SHOW_MULTI_OPTIONS">
+        <MultiOptions :displayArray="multipleOptionsArray"
+                        :wordsSpoken="optionsWordsSpoken"
+                        :wordsSpokenTrigger="optionsWordsSpokenTrigger"
+                        @item-selected="multiOptionsClick"
+                        @toolbar-click="multiOptionsToolbarClick" />
+      </div>
+      <div v-if="showState == SHOW_SINGLE_OPTION">
+        <SingleOption :displayArray="singleOptionArray"
+                        :descriptionHeading="singleOptionHeading"
+                        :initialSelected="singleOptionSelected"
+                        :wordsSpoken="optionsWordsSpoken"
+                        :wordsSpokenTrigger="optionsWordsSpokenTrigger"
+                        @item-selected="singleOptionClick"
+                        @toolbar-click="singleOptionToolbarClick"/>
+      </div>
+
+      <div v-show="showState == SHOW_EXERCISE">
+        <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted"
+                      @topline-click="toplineClick"/>
+        <div :style="styleMiddle">
+          <div :style="styleBoard" aria-hidden="true">
+            <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
+                          :animateOnePly="animateFen" :animateSequence="animateSequence" :hint="hintFens"
+                          :flagBadMove="true" :canPromoteToAnyPiece="true" @board-move="boardMove" />
+          </div>
+
+          <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+            <div class="pz-heading" aria-live="polite">{{ heading }}</div>
+            <div class="pz-line" v-for="(line, i) in infoLines" :key="i">{{ line }}</div>
+            <div v-if="movesText" class="pz-moves">{{ movesText }}</div>
+            <div class="pz-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
+          </div>
+        </div>
+        <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
+      </div>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup>
+  // Puzzles, from ChessVis: Lichess puzzles chosen on the device by category and
+  // rating (see puzzleData.js). The opponent's move is played, then the player
+  // finds the solution, by tapping or dragging on the board or by voice ("knight
+  // f three"). A wrong move, a Hint or Give Up means the puzzle isn't solved; the
+  // player's rating changes once per puzzle, and the history keeps it (so it's
+  // never served again).
+
+  import { IonPage, IonContent } from '@ionic/vue'
+  import { computed } from "@vue/reactivity"
+  import { ref, watch, onMounted, nextTick } from 'vue'
+  import { Chess } from 'chess.js'
+
+  import CMChessboard from '@/components/CMChessboard.vue'
+  import ToolBar from '@/components/ToolBar.vue'
+  import TopLine from '@/components/TopLine.vue'
+  import ExplainTour from '@/components/ExplainTour.vue'
+  import MultiOptions from '@/components/MultiOptions.vue'
+  import SingleOption from '@/components/SingleOption.vue'
+  import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
+
+  import { useConnectionStore } from '@/stores/connectionStore'
+  import { useWindowSizeStore } from '@/stores/windowSizeStore'
+  import { doStartupCheck } from '@/composables/startupCheck.js'
+  import { translateEnglishWords, translatePhrase } from '@/composables/translation'
+  import { buildStyleToolbar, buildStyleTopline, availableWidthHeight, buildStyleMiddle,
+           calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
+  import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
+  import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
+  import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
+  import { numbersFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
+  import { loadIndex, countPuzzles, nextPuzzle, ratePuzzle, NEW_RATING, LOWEST_RATING, HIGHEST_RATING,
+           loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, addHistory, doneIds } from '@/composables/puzzleData.js'
+
+  const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
+  const props = defineProps({
+    exercise : { type : String, default : "puzzles" },
+    wordsSaid : { type : String, default : "" },
+    wordsSaidTrigger : { type : Number, default : 0 }
+  })
+  const wordsSaidTrigger = computed({ get() { return props.wordsSaidTrigger } })
+
+  const connectionStore = useConnectionStore()
+  const windowSizeStore = useWindowSizeStore()
+  const isDark = ref(connectionStore.getDarkmode != "light")
+  const fileWords = connectionStore.getFileWords
+  const languageInUse = connectionStore.getLanguageInUse
+
+  const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTI_OPTIONS = 2, SHOW_SINGLE_OPTION = 3
+  const showState = ref(SHOW_EXERCISE)
+  const exercise = props.exercise
+  const topLineTitle = ref(translatePhrase("Puzzles"))
+  const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
+  emit("mic-is-muted", microphoneIsMuted.value)
+
+  // ---- voice: moves as in Play ("knight f three", "e takes d five"), describe, and commands
+  const COMMANDS = "command start options option explain give up hint next puzzle read repeat done mute listen range rating to"
+  const wordlistExercise = buildWordList("computer", languageInUse) + " " + COMMANDS + " " + RATING_WORD_LIST
+  emit("word-list", wordlistExercise)
+
+  // ---- settings and rating (per exercise)
+  const settings = ref(loadPuzzleSettings(exercise))
+  var player = loadRating(exercise) || NEW_RATING(settings.value.ratingMode == "drift" ? settings.value.start : 1500)
+  var index = null
+  var done = null                      // ids of every puzzle in the history
+
+  // ---- the puzzle
+  const READY = 0, SOLVING = 1, RESULT = 2
+  const phase = ref(READY)
+  var puzzle = null
+  var chess = null
+  var ply = 0                          // the next move of puzzle.moves to be played
+  var playerColour = "w"
+  var failed = false                   // a wrong move, a hint or giving up
+  var recorded = false                 // the result is saved (once per puzzle)
+  var lastSpoken = ""
+  const boardFen = ref("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
+  const orientation = ref("white")
+  const availableMoves = ref([])
+  const animateFen = ref(null)
+  const animateSequence = ref(null)
+  const hintFens = ref(null)
+  const boardSize = ref(100)
+  const heading = ref("")
+  const infoLines = ref([])
+  const movesText = ref("")
+  const feedback = ref("")
+  const feedbackClass = ref("")
+
+  function say(text) {
+    lastSpoken = text
+    emit('string-to-speak', true, text)
+  }
+
+  var redrawSpaces = ""
+  function showFen(fen) {
+    redrawSpaces = (redrawSpaces.length > 32) ? "" : redrawSpaces + " "
+    boardFen.value = fen + redrawSpaces
+  }
+
+  const colourName = (c) => translateEnglishWords(c == "w" ? "White" : "Black")
+  const low = () => settings.value.ratingMode == "range" ? settings.value.low : Math.round(player.r) - 100
+  const high = () => settings.value.ratingMode == "range" ? settings.value.high : Math.round(player.r) + 100
+
+  // "All puzzles", "Stay within 600 to 1100 (637,168)" or "Your rating: 1729, drifting with success"
+  function settingsLines() {
+    const lines = []
+    const categories = settings.value.categories
+    lines.push(categories.includes("all") ? translatePhrase("All puzzles") : categories.join(", "))
+    const count = index ? countPuzzles(index, categories, low(), high()) : 0
+    if (settings.value.ratingMode == "range")
+      lines.push(translatePhrase("Stay within") + " " + settings.value.low + " " + translateEnglishWords("to") + " " + settings.value.high +
+                 (index ? " (" + count.toLocaleString() + ")" : ""))
+    else
+      lines.push(translatePhrase("Your rating") + ": " + Math.round(player.r) + ", " + translatePhrase("drifting with success"))
+    return lines
+  }
+
+  // ---- toolbar, by phase
+  //   READY    Start      Options   Explain
+  //   SOLVING  Give Up    Hint      Explain
+  //   RESULT   Next Puzzle          Explain
+  const T_START = 0, T_OPTIONS = 1, T_EXPLAIN = 2, T_GIVE_UP = 3, T_HINT = 4, T_NEXT = 5
+  const LABELS = { [T_START] : "Start", [T_OPTIONS] : "Options", [T_EXPLAIN] : "Explain",
+                   [T_GIVE_UP] : "Give Up", [T_HINT] : "Hint", [T_NEXT] : "Next Puzzle" }
+  const toolbarElements = ref([])
+  const toolbarTrigger = ref(0)
+  var busy = false                     // an opponent move is on its way
+  function setToolbar() {
+    const list = (phase.value == READY) ? [T_START, T_OPTIONS, T_EXPLAIN]
+               : (phase.value == SOLVING) ? [T_GIVE_UP, T_HINT, T_EXPLAIN]
+               : [T_NEXT, T_EXPLAIN]
+    toolbarElements.value = list.map((i) => ({ index : i, label : translateEnglishWords(LABELS[i]),
+      disabled : (i == T_START && !index) || ((i == T_GIVE_UP || i == T_HINT) && busy) }))
+    toolbarTrigger.value++
+  }
+
+  function toolbarClick(i) {
+    switch (i) {
+      case T_START : case T_NEXT : startPuzzle(); break
+      case T_OPTIONS : showOptions(); break
+      case T_EXPLAIN : explainTourInitialize("puzzles"); break
+      case T_GIVE_UP : giveUp(); break
+      case T_HINT : hint(); break
+    }
+  }
+
+  // ---- the steps
+  function ready() {
+    phase.value = READY
+    heading.value = translatePhrase("Start when ready")
+    infoLines.value = settingsLines()
+    movesText.value = ""
+    feedback.value = ""
+    setToolbar()
+  }
+
+  async function startPuzzle() {
+    if (!index || busy)
+      return
+    if (!done)
+      done = await doneIds()
+    feedback.value = translatePhrase("Loading") + "..."
+    let found = null
+    try {
+      found = await nextPuzzle(settings.value.categories, low(), high(), done)
+      // drifting: look a little wider if nothing is left near the rating
+      if (!found && settings.value.ratingMode == "drift")
+        found = await nextPuzzle(settings.value.categories, low() - 300, high() + 300, done)
+    } catch (error) {
+      feedback.value = translatePhrase("The puzzles could not be loaded.")
+      say(feedback.value)
+      return
+    }
+    if (!found) {
+      feedback.value = translatePhrase("No puzzles are left for these options.")
+      say(feedback.value + " " + translatePhrase("Change the options to find more."))
+      ready()
+      return
+    }
+    puzzle = found
+    chess = new Chess(puzzle.fen)
+    playerColour = (chess.turn() == "w") ? "b" : "w"
+    orientation.value = (playerColour == "w") ? "white" : "black"
+    ply = 0
+    failed = false
+    recorded = false
+    phase.value = SOLVING
+    availableMoves.value = []
+    heading.value = translatePhrase("Puzzle rating") + ": " + puzzle.rating
+    infoLines.value = [translatePhrase("You play") + " " + colourName(playerColour) + " (" + Math.round(player.r) + ")"]
+    movesText.value = ""
+    feedback.value = ""
+    feedbackClass.value = ""
+    showFen(puzzle.fen)
+    busy = true
+    setToolbar()
+    // the opponent's move, then the player's turn
+    setTimeout(() => {
+      const move = playUci(puzzle.moves[0], true)
+      busy = false
+      yourTurn(translatePhrase("Puzzle rating") + " " + puzzle.rating + ". " + translatePhrase("You play") + " " +
+               colourName(playerColour) + ". " + colourName(move.color) + ": " + spoken(move) + ".")
+    }, 700)
+  }
+
+  const spoken = (move) => buildVerbalSan(move, fileWords).replace(/\t/g, " ")
+
+  // play a move of the solution on the board (animated) and move on
+  function playUci(uci, animate) {
+    const before = chess.fen()
+    const move = chess.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
+    ply++
+    if (animate)
+      animateFen.value = [before, chess.fen()]
+    else
+      showFen(chess.fen())
+    movesText.value = (movesText.value ? movesText.value + " " : "") + move.san
+    return move
+  }
+
+  function yourTurn(text) {
+    availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
+    setToolbar()
+    say(text + " " + translatePhrase("Your move."))
+  }
+
+  // a move by the player, from the board or by voice (an index into availableMoves)
+  function boardMove(i) {
+    if (phase.value != SOLVING || busy || i == null || i < 0 || i >= availableMoves.value.length)
+      return
+    const chosen = availableMoves.value[i].chessJS
+    const uci = chosen.from + chosen.to + (chosen.promotion || "")
+    const expected = puzzle.moves[ply]
+    // the solution's move, or (as Lichess allows) any move that mates
+    const test = new Chess(chess.fen())
+    test.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
+    if (uci != expected && !test.isCheckmate()) {
+      wrongMove(chosen)
+      return
+    }
+    const move = playUci(uci, false)
+    if (ply >= puzzle.moves.length || test.isCheckmate()) {
+      finish(!failed, spoken(move) + ". ")
+      return
+    }
+    // the opponent's reply
+    busy = true
+    availableMoves.value = []
+    setToolbar()
+    feedback.value = translatePhrase("Good move!")
+    feedbackClass.value = "pz-good"
+    setTimeout(() => {
+      const reply = playUci(puzzle.moves[ply], true)
+      busy = false
+      yourTurn(spoken(move) + ". " + translatePhrase("Good move!") + " " + colourName(reply.color) + ": " + spoken(reply) + ".")
+    }, 600)
+  }
+
+  function wrongMove(chosen) {
+    record(false)
+    failed = true
+    showFen(chess.fen())                 // the board takes the move back
+    feedback.value = translatePhrase("Not the move. Try again, or give up.")
+    feedbackClass.value = "pz-bad"
+    say(spoken(chosen) + ". " + translatePhrase("Not the move. Try again, or give up."))
+  }
+
+  function hint() {
+    if (phase.value != SOLVING || busy)
+      return
+    record(false)
+    failed = true
+    const uci = puzzle.moves[ply]
+    const test = new Chess(chess.fen())
+    const move = test.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
+    hintFens.value = [chess.fen(), test.fen()]
+    feedback.value = translatePhrase("Hint") + ": " + move.san
+    feedbackClass.value = ""
+    say(translatePhrase("Hint") + ": " + spoken(move) + ".")
+  }
+
+  // Give Up: the rest of the solution, played out
+  function giveUp() {
+    if (phase.value != SOLVING || busy)
+      return
+    record(false)
+    failed = true
+    const fens = [chess.fen()]
+    const sans = []
+    while (ply < puzzle.moves.length) {
+      const move = playUciQuiet(puzzle.moves[ply])
+      fens.push(chess.fen())
+      sans.push(move)
+    }
+    animateSequence.value = fens
+    finish(false, translatePhrase("The solution") + ": " + sans.map(spoken).join(", ") + ". ")
+  }
+  function playUciQuiet(uci) {
+    const move = chess.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
+    ply++
+    movesText.value = (movesText.value ? movesText.value + " " : "") + move.san
+    return move
+  }
+
+  // the result, once per puzzle: the rating, and the history
+  var lastChange = 0
+  function record(solved) {
+    if (recorded)
+      return
+    recorded = true
+    const before = Math.round(player.r)
+    player = ratePuzzle(player, puzzle.rating, solved)
+    saveRating(exercise, player)
+    lastChange = Math.round(player.r) - before
+    done.add(puzzle.id)
+    addHistory({ id : puzzle.id, when : Date.now(), exercise, category : settings.value.categories.join(" "),
+                 solved, rating : Math.round(player.r), change : lastChange, puzzleRating : puzzle.rating })
+  }
+
+  function finish(solved, said) {
+    record(solved)
+    phase.value = RESULT
+    availableMoves.value = []
+    const change = (lastChange >= 0 ? "+" : "") + lastChange
+    heading.value = solved ? translatePhrase("Solved!") : translatePhrase("Not solved")
+    feedbackClass.value = solved ? "pz-good" : "pz-bad"
+    feedback.value = translatePhrase("Your rating") + ": " + Math.round(player.r) + " (" + change + ")"
+    infoLines.value = [translatePhrase("Puzzle rating") + ": " + puzzle.rating]
+    setToolbar()
+    say(said + heading.value + " " + feedback.value + ". " + translatePhrase("Say command next for the next puzzle."))
+  }
+
+  function readBoard() {
+    if (!chess)
+      return
+    const position = fenToPosition(chess.fen())
+    say(positionWords(position, fileWords) + " " + colourName(chess.turn()) + " " + translatePhrase("to move") + ".")
+  }
+
+  // ---- what was said
+  function processCommand(words) {
+    const has = (word) => words.includes(word)
+    if (has("explain")) explainTourInitialize("puzzles")
+    else if (has("done")) done_()
+    else if (has("mute")) setMuted(true)
+    else if (has("listen")) setMuted(false)
+    else if (has("start") || has("next")) { if (phase.value != SOLVING) startPuzzle() }
+    else if (has("give")) giveUp()
+    else if (has("hint")) hint()
+    else if (has("read")) readBoard()
+    else if (has("repeat")) { if (lastSpoken) say(lastSpoken) }
+    else if (phase.value == READY && (has("options") || has("option"))) showOptions()
+    else if (phase.value == READY && has("range")) {
+      // "command range six hundred to eleven hundred"
+      const [a, b] = numbersFromWords(words)
+      if (a && b) setRange(Math.min(a, b), Math.max(a, b), true)
+    }
+    else if (phase.value == READY && has("rating")) {
+      // "command rating seventeen hundred": start there and drift
+      const [a] = numbersFromWords(words)
+      if (a) setStart(a, true)
+    }
+  }
+
+  function processWords(text) {
+    if (showState.value == SHOW_MULTI_OPTIONS || showState.value == SHOW_SINGLE_OPTION) {
+      optionsWordsSpoken.value = text
+      optionsWordsSpokenTrigger.value++
+      return
+    }
+    if (showState.value == SHOW_EXPLAINTOUR) {
+      explainTourWordsSpoken.value = text
+      explainTourWordsSpokenTrigger.value++
+      return
+    }
+    const words = text.toLowerCase().split(" ").filter((w) => w != "")
+    const commandAt = words.indexOf("command")
+    if (commandAt >= 0) {
+      processCommand(words.slice(commandAt + 1))
+      return
+    }
+    if (phase.value != SOLVING || busy)
+      return
+    const result = parseGameWordsSaid(words.join(" "), true, false, availableMoves, "no")
+    switch (result[0]) {
+      case "play" : boardMove(result[1]); break
+      case "ambiguous" : feedback.value = result[1]; say(result[2]); break
+      case "describe" :
+        say(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, chess.fen()))
+        break
+    }
+  }
+  watch(wordsSaidTrigger, () => processWords(props.wordsSaid))
+
+  function done_() {
+    emit("where-next", "/mainmenu")
+  }
+
+  function toplineClick(whatClicked) {
+    if (whatClicked == "done") done_()
+    else if (whatClicked == "microphone") setMuted(!microphoneIsMuted.value)
+  }
+
+  function setMuted(muted) {
+    microphoneIsMuted.value = muted
+    emit("mic-is-muted", muted)
+    connectionStore.setMicrophoneIsMuted(muted)
+  }
+
+  // ---- explanation pages
+  const explainTourWordsSpoken = ref("")
+  const explainTourWordsSpokenTrigger = ref(0)
+  const explainTourScreen = ref("")
+  var explainReturnTo = SHOW_EXERCISE
+  function explainTourInitialize(page) {
+    if (showState.value == SHOW_EXERCISE)
+      explainReturnTo = SHOW_EXERCISE
+    showState.value = SHOW_EXPLAINTOUR
+    explainTourScreen.value = page
+    emit("word-list", connectionStore.getExplainTourWords)
+  }
+  function explainTourToolbarClick(whatClicked) {
+    if (whatClicked == "mute") setMuted(true)
+    else if (whatClicked == "listen") setMuted(false)
+    else if (whatClicked == "done") {
+      if (explainReturnTo == SHOW_MULTI_OPTIONS) showOptions()
+      else if (explainReturnTo == SHOW_SINGLE_OPTION) multiOptionsClick(singleOptionFor)
+      else {
+        showState.value = SHOW_EXERCISE
+        emit("word-list", wordlistExercise)
+        nextTick(updateWidthHeights)
+      }
+    }
+  }
+
+  // ---- Options: Rating (stay within a range, or start at a rating and drift).
+  // Categories come next.
+  const multipleOptionsArray = ref([])
+  const singleOptionArray = ref([])
+  const singleOptionHeading = ref("")
+  const singleOptionSelected = ref("")
+  const optionsWordsSpoken = ref("")
+  const optionsWordsSpokenTrigger = ref(0)
+  var singleOptionFor = 0
+  var optionRows = []
+  const MODES = ["range", "drift"]
+  const MODE_NAMES = { range : "Stay within a range", drift : "Start at a rating and drift" }
+  const hundreds = (from, to) => Array.from({ length : (to - from) / 100 + 1 }, (_, i) => from + i * 100)
+
+  function optionChoices() {
+    const s = settings.value
+    const ratings = (list, word) => ({ display : list.map(String), displayWords : list.map((n) => word + " " + n), values : list })
+    const rows = [{ key : "mode", heading : translateEnglishWords("Rating"), headingWords : "rating",
+                    display : MODES.map((m) => translatePhrase(MODE_NAMES[m])), displayWords : ["range", "drift"], values : MODES,
+                    current : s.ratingMode, currentString : translatePhrase(MODE_NAMES[s.ratingMode]) }]
+    if (s.ratingMode == "range") {
+      rows.push({ key : "low", heading : translateEnglishWords("Lowest"), headingWords : "lowest",
+                  ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING - 100), "lowest"), current : s.low, currentString : String(s.low) })
+      rows.push({ key : "high", heading : translateEnglishWords("Highest"), headingWords : "highest",
+                  ...ratings(hundreds(LOWEST_RATING + 100, HIGHEST_RATING), "highest"), current : s.high, currentString : String(s.high) })
+    }
+    else
+      rows.push({ key : "start", heading : translatePhrase("Your rating"), headingWords : "start",
+                  ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING), "start"),
+                  current : Math.round(player.r / 100) * 100, currentString : String(Math.round(player.r)) })
+    optionRows = rows.map((row, i) => ({ ...row, index : i }))
+    return optionRows
+  }
+
+  function showOptions() {
+    if (phase.value != READY)
+      return
+    multipleOptionsArray.value = optionChoices()
+    emit("word-list", buildWordListFromChoiceList(multipleOptionsArray.value.map((o) => o.headingWords)))
+    showState.value = SHOW_MULTI_OPTIONS
+  }
+
+  function multiOptionsClick(i) {
+    singleOptionFor = i
+    const option = optionChoices()[i]
+    singleOptionHeading.value = option.heading
+    singleOptionArray.value = option.values.map((value, j) => ({ index : j, name : option.display[j],
+        words : option.displayWords[j], id : value, radio : "" + value }))
+    singleOptionSelected.value = "" + option.current
+    emit("word-list", buildWordListFromChoiceList(option.displayWords))
+    showState.value = SHOW_SINGLE_OPTION
+  }
+
+  function singleOptionClick(j) {
+    const option = optionRows[singleOptionFor]
+    const value = option.values[j]
+    singleOptionSelected.value = "" + value
+    const s = settings.value
+    if (option.key == "mode") { s.ratingMode = value; if (value == "drift") setStart(Math.round(player.r), false) }
+    else if (option.key == "low") setRange(value, Math.max(s.high, value + 100), false)
+    else if (option.key == "high") setRange(Math.min(s.low, value - 100), value, false)
+    else if (option.key == "start") setStart(value, false)
+    savePuzzleSettings(exercise, s)
+  }
+
+  // the range: puzzles rated from low up to (not including) high, as "600 to 1100"
+  function setRange(lowest, highest, speak) {
+    const s = settings.value
+    s.ratingMode = "range"
+    s.low = Math.max(LOWEST_RATING, Math.min(HIGHEST_RATING - 100, Math.floor(lowest / 100) * 100))
+    s.high = Math.min(HIGHEST_RATING, Math.max(s.low + 100, Math.ceil(highest / 100) * 100))
+    savePuzzleSettings(exercise, s)
+    if (phase.value == READY) infoLines.value = settingsLines()
+    if (speak) say(infoLines.value.join(". "))
+  }
+
+  // start at this rating and drift
+  function setStart(rating, speak) {
+    const s = settings.value
+    s.ratingMode = "drift"
+    s.start = Math.max(LOWEST_RATING, Math.min(HIGHEST_RATING, rating))
+    player = NEW_RATING(s.start)
+    saveRating(exercise, player)
+    savePuzzleSettings(exercise, s)
+    if (phase.value == READY) infoLines.value = settingsLines()
+    if (speak) say(infoLines.value.join(". "))
+  }
+
+  function optionsToolbarClick(selected, page, returnTo) {
+    if (selected == "mute") setMuted(true)
+    else if (selected == "listen") setMuted(false)
+    else if (selected == "explain") { explainReturnTo = returnTo; explainTourInitialize(page) }
+  }
+  function multiOptionsToolbarClick(selected) {
+    if (selected == "done") {
+      showState.value = SHOW_EXERCISE
+      emit("word-list", wordlistExercise)
+      nextTick(updateWidthHeights)
+      ready()
+      say(infoLines.value.join(". "))
+      return
+    }
+    optionsToolbarClick(selected, "options_multiple", SHOW_MULTI_OPTIONS)
+  }
+  function singleOptionToolbarClick(selected) {
+    if (selected == "done") { showOptions(); return }
+    optionsToolbarClick(selected, "options_single", SHOW_SINGLE_OPTION)
+  }
+
+  // ---- layout: the board, and the text beside it (landscape) or below it (portrait)
+  const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))
+  const styleTopline = ref(buildStyleTopline(availableWidthHeight()))
+  const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
+  const styleBoard = ref({ position : "absolute", top : "0px", left : "0px", width : "0px", height : "0px" })
+  const styleTextArea = ref({ position : "absolute", "overflow-y" : "auto", top : "0px", left : "0px",
+                              width : "0px", height : "0px", "font-size" : "16px", "text-align" : "center" })
+  const BELOW_BOARD = 150
+
+  function updateWidthHeights() {
+    const space = availableWidthHeight()
+    styleToolbar.value = buildStyleToolbar(space)
+    styleTopline.value = buildStyleTopline(space)
+    styleMiddle.value = buildStyleMiddle(space)
+    const portrait = isScreenPortraitOrientation(space)
+    const boardSpace = portrait
+      ? { width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }
+      : { width : space.width * 0.55, height : space.height - space.topIndent - 56, isPortrait : false }
+    const rect = calculateChessBoardRect(boardSpace, 1.0)
+    boardSize.value = rect.height
+    const left = rect.x + space.leftRightIndent
+    styleBoard.value = { ...styleBoard.value, top : rect.y + "px", left : left + "px",
+                         width : rect.width + "px", height : rect.height + "px" }
+    styleTextArea.value = portrait
+      ? { ...styleTextArea.value, top : (rect.y + rect.height + 8) + "px", left : space.leftRightIndent + "px",
+          width : (space.width - space.leftRightIndent * 2) + "px",
+          height : (space.height - rect.y - rect.height - 8 - 56) + "px" }
+      : { ...styleTextArea.value, top : "0px", left : (left + rect.width + space.leftRightIndent) + "px",
+          width : (space.width - left - rect.width - space.leftRightIndent * 2) + "px",
+          height : (space.height - 56) + "px" }
+  }
+  watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
+
+  ready()
+  var startupDone = false, introPending = true
+  function maybeIntro() {
+    if (!introPending || !startupDone || !index)
+      return
+    introPending = false
+    say(translatePhrase("Puzzles") + ". " + infoLines.value.join(". ") + ". " + translatePhrase("Say command start when ready."))
+  }
+  onMounted(() => nextTick(() => {
+    showFen(boardFen.value)
+    loadIndex().then((loaded) => { index = loaded; ready(); maybeIntro() })
+      .catch(() => { feedback.value = translatePhrase("The puzzles could not be loaded."); setToolbar() })
+  }))
+  doStartupCheck(false, () => {
+    updateWidthHeights()
+    setTimeout(() => { startupDone = true; maybeIntro() }, 300)
+  })
+</script>
+
+<style scoped>
+.pz-heading { font-weight: 600; font-size: 18px; margin: 6px 0 2px; }
+.pz-line { font-size: 15px; margin: 2px 0; }
+.pz-moves { font-size: 18px; font-weight: 600; margin: 10px 0; word-spacing: 3px; }
+.pz-feedback { margin-top: 8px; font-size: 16px; line-height: 1.35; }
+.pz-good { color: #2fb14f; }
+.pz-bad { color: #e05252; }
+</style>

@@ -2307,6 +2307,70 @@ const rawJson = [
         "pt": "erros"
     },
     {
+        "en": "puzzle",
+        "es": "problema",
+        "fr": "problème",
+        "de": "aufgabe",
+        "it": "problema",
+        "pt": "problema"
+    },
+    {
+        "en": "puzzles",
+        "es": "problemas",
+        "fr": "problèmes",
+        "de": "aufgaben",
+        "it": "problemi",
+        "pt": "problemas"
+    },
+    {
+        "en": "rating",
+        "es": "puntuación",
+        "fr": "classement",
+        "de": "wertung",
+        "it": "punteggio",
+        "pt": "pontuação"
+    },
+    {
+        "en": "lowest",
+        "es": "mínimo",
+        "fr": "minimum",
+        "de": "niedrigste",
+        "it": "minimo",
+        "pt": "mínimo"
+    },
+    {
+        "en": "highest",
+        "es": "máximo",
+        "fr": "maximum",
+        "de": "höchste",
+        "it": "massimo",
+        "pt": "máximo"
+    },
+    {
+        "en": "range",
+        "es": "rango",
+        "fr": "plage",
+        "de": "bereich",
+        "it": "intervallo",
+        "pt": "intervalo"
+    },
+    {
+        "en": "drift",
+        "es": "variar",
+        "fr": "évoluer",
+        "de": "wandern",
+        "it": "variare",
+        "pt": "variar"
+    },
+    {
+        "en": "hint",
+        "es": "pista",
+        "fr": "indice",
+        "de": "tipp",
+        "it": "suggerimento",
+        "pt": "dica"
+    },
+    {
         "en": "replicate",
         "es": "replicar",
         "fr": "reproduire",
@@ -3486,6 +3550,182 @@ const phraseJson =
         "de": "Sag command next für eine neue Stellung.",
         "it": "Di' command next per una nuova posizione.",
         "pt": "Diga command next para uma nova posição."
+    },
+    {
+        "en": "Puzzles",
+        "es": "Problemas",
+        "fr": "Problèmes",
+        "de": "Taktikaufgaben",
+        "it": "Problemi",
+        "pt": "Problemas"
+    },
+    {
+        "en": "All puzzles",
+        "es": "Todos los problemas",
+        "fr": "Tous les problèmes",
+        "de": "Alle Aufgaben",
+        "it": "Tutti i problemi",
+        "pt": "Todos os problemas"
+    },
+    {
+        "en": "Stay within",
+        "es": "Mantener entre",
+        "fr": "Rester entre",
+        "de": "Bleib zwischen",
+        "it": "Restare tra",
+        "pt": "Manter entre"
+    },
+    {
+        "en": "Your rating",
+        "es": "Tu puntuación",
+        "fr": "Votre classement",
+        "de": "Deine Wertung",
+        "it": "Il tuo punteggio",
+        "pt": "A sua pontuação"
+    },
+    {
+        "en": "drifting with success",
+        "es": "cambia según tus aciertos",
+        "fr": "évolue selon vos réussites",
+        "de": "ändert sich mit deinen Erfolgen",
+        "it": "cambia in base ai successi",
+        "pt": "muda conforme os acertos"
+    },
+    {
+        "en": "Loading",
+        "es": "Cargando",
+        "fr": "Chargement",
+        "de": "Wird geladen",
+        "it": "Caricamento",
+        "pt": "A carregar"
+    },
+    {
+        "en": "The puzzles could not be loaded.",
+        "es": "No se pudieron cargar los problemas.",
+        "fr": "Les problèmes n'ont pas pu être chargés.",
+        "de": "Die Aufgaben konnten nicht geladen werden.",
+        "it": "Impossibile caricare i problemi.",
+        "pt": "Não foi possível carregar os problemas."
+    },
+    {
+        "en": "No puzzles are left for these options.",
+        "es": "No quedan problemas con estas opciones.",
+        "fr": "Il ne reste aucun problème pour ces options.",
+        "de": "Für diese Optionen sind keine Aufgaben mehr übrig.",
+        "it": "Non restano problemi per queste opzioni.",
+        "pt": "Não restam problemas para estas opções."
+    },
+    {
+        "en": "Change the options to find more.",
+        "es": "Cambia las opciones para encontrar más.",
+        "fr": "Modifiez les options pour en trouver d'autres.",
+        "de": "Ändere die Optionen, um weitere zu finden.",
+        "it": "Cambia le opzioni per trovarne altri.",
+        "pt": "Altere as opções para encontrar mais."
+    },
+    {
+        "en": "Puzzle rating",
+        "es": "Puntuación del problema",
+        "fr": "Classement du problème",
+        "de": "Wertung der Aufgabe",
+        "it": "Punteggio del problema",
+        "pt": "Pontuação do problema"
+    },
+    {
+        "en": "You play",
+        "es": "Juegas con",
+        "fr": "Vous jouez les",
+        "de": "Du spielst",
+        "it": "Giochi con il",
+        "pt": "Joga com as"
+    },
+    {
+        "en": "Your move.",
+        "es": "Tu jugada.",
+        "fr": "À vous de jouer.",
+        "de": "Dein Zug.",
+        "it": "Tocca a te.",
+        "pt": "A sua jogada."
+    },
+    {
+        "en": "Good move!",
+        "es": "¡Buena jugada!",
+        "fr": "Bon coup !",
+        "de": "Guter Zug!",
+        "it": "Bella mossa!",
+        "pt": "Boa jogada!"
+    },
+    {
+        "en": "Not the move. Try again, or give up.",
+        "es": "No es la jugada. Inténtalo de nuevo o ríndete.",
+        "fr": "Ce n'est pas le coup. Réessayez ou abandonnez.",
+        "de": "Nicht der Zug. Versuch es noch einmal oder gib auf.",
+        "it": "Non è la mossa. Riprova o arrenditi.",
+        "pt": "Não é a jogada. Tente de novo ou desista."
+    },
+    {
+        "en": "Hint",
+        "es": "Pista",
+        "fr": "Indice",
+        "de": "Tipp",
+        "it": "Suggerimento",
+        "pt": "Dica"
+    },
+    {
+        "en": "The solution",
+        "es": "La solución",
+        "fr": "La solution",
+        "de": "Die Lösung",
+        "it": "La soluzione",
+        "pt": "A solução"
+    },
+    {
+        "en": "Solved!",
+        "es": "¡Resuelto!",
+        "fr": "Résolu !",
+        "de": "Gelöst!",
+        "it": "Risolto!",
+        "pt": "Resolvido!"
+    },
+    {
+        "en": "Not solved",
+        "es": "No resuelto",
+        "fr": "Non résolu",
+        "de": "Nicht gelöst",
+        "it": "Non risolto",
+        "pt": "Não resolvido"
+    },
+    {
+        "en": "Say command next for the next puzzle.",
+        "es": "Di command next para el siguiente problema.",
+        "fr": "Dites command next pour le problème suivant.",
+        "de": "Sag command next für die nächste Aufgabe.",
+        "it": "Di' command next per il problema successivo.",
+        "pt": "Diga command next para o próximo problema."
+    },
+    {
+        "en": "to move",
+        "es": "juegan",
+        "fr": "au trait",
+        "de": "am Zug",
+        "it": "al tratto",
+        "pt": "a jogar"
+    },
+    {
+        "en": "Stay within a range",
+        "es": "Mantenerse en un rango",
+        "fr": "Rester dans une plage",
+        "de": "In einem Bereich bleiben",
+        "it": "Restare in un intervallo",
+        "pt": "Manter-se num intervalo"
+    },
+    {
+        "en": "Start at a rating and drift",
+        "es": "Empezar en una puntuación y variar",
+        "fr": "Partir d'un classement et évoluer",
+        "de": "Bei einer Wertung beginnen und wandern",
+        "it": "Partire da un punteggio e variare",
+        "pt": "Começar numa pontuação e variar"
     },
     {
         "en": "Move Following",

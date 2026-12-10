@@ -57,6 +57,11 @@
             {{ visualizationString }}
           </ion-label>
         </ion-item>
+        <ion-item>
+          <ion-label @click="onClick('/puzzles/puzzles')">
+            {{ puzzlesString }}
+          </ion-label>
+        </ion-item>
         <ion-item v-if="connectionStore.getUseServer">
         <ion-label @click="onClick('/subscribe')">
           <span v-show="isSubscriberDisabledFlag">{{ subscribeText }}!</span>
@@ -190,8 +195,8 @@ const audioCanBeHeard = ref(connectionStore.audioCanBeHeard)
 const enableSpeechButton = ref(translatePhrase("For this device, you must click this button to allow program to speak"))
 
 const wordlistMainMenu = connectionStore.getUseServer ?
-  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines visualization ignore mute listen show landing return done install" :
-  "command scroll up down my account preferences explain play lee chess on line engine engines visualization ignore mute listen show landing return done install"   // standalone: no accounts or subscriptions
+  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines visualization puzzle puzzles ignore mute listen show landing return done install" :
+  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles ignore mute listen show landing return done install"   // standalone: no accounts or subscriptions
 const wordlistTrigger = ref(0)
 
 const disableAudioCanBeHeard = ref(false)
@@ -217,6 +222,7 @@ function dismissSafariTip() {
 const playLichessString = ref(translateEnglishWords("Play on line - Lichess"))
 const playEnginesString = ref(translateEnglishWords("Play Engines & Friends"))
 const visualizationString = ref(translateEnglishWords("Visualization"))
+const puzzlesString = ref(translateEnglishWords("Puzzles"))
 const showLandingPageString = ref(translateEnglishWords("Show Landing Page"))
 
 const part1ofInfoLine = ref(translatePhrase("Say"))
@@ -629,6 +635,9 @@ function mainMenuProcessWord(returnArray) {
       break
     case "visualization" :
       emit("where-next","/visualizationmenu")
+      break
+    case "puzzles" :
+      emit("where-next","/puzzles/puzzles")
       break
     case "lichess" :
       //console.log("LICHESS MENU")

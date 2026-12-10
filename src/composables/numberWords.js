@@ -35,3 +35,44 @@ export function wordsForNumber(n) {
   const tens = Object.keys(TENS).find((word) => TENS[word] == Math.floor(n / 10) * 10)
   return (n % 10) ? tens + " " + UNITS[n % 10] : tens
 }
+
+// ---- bigger numbers, for ratings: "seventeen hundred", "one thousand two
+// hundred", "eleven hundred fifty", "1700". Every number in the words, in order.
+export const RATING_WORD_LIST = [...UNITS.slice(1), ...TEENS, ...Object.keys(TENS), "hundred", "thousand"].join(" ")
+
+export function numbersFromWords(words) {
+  const found = []
+  let i = 0
+  // a number below a hundred at words[i], or -1
+  const small = () => {
+    const word = words[i]
+    if (TEENS.includes(word)) { i++; return 10 + TEENS.indexOf(word) }
+    if (TENS[word]) {
+      i++
+      const unit = UNITS.indexOf(words[i])
+      if (unit > 0) { i++; return TENS[word] + unit }
+      return TENS[word]
+    }
+    const unit = UNITS.indexOf(word)
+    if (unit > 0) { i++; return unit }
+    return -1
+  }
+  while (i < words.length) {
+    if (/^\d+$/.test(words[i])) { found.push(Number(words[i])); i++; continue }
+    let total = 0, part = small()
+    if (part < 0 && words[i] != "thousand" && words[i] != "hundred") { i++; continue }
+    if (part < 0) part = 1
+    if (words[i] == "thousand") {
+      total += part * 1000; i++
+      part = small()
+      if (part < 0 && words[i] == "hundred") part = 1
+    }
+    if (part > 0 && words[i] == "hundred") {
+      total += part * 100; i++
+      part = small()
+    }
+    if (part > 0) total += part
+    found.push(total)
+  }
+  return found
+}
