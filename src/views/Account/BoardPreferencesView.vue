@@ -56,16 +56,6 @@
                         @item-selected="fileWordsOptionClick" />
       </div>
 
-      <div v-if="showState == SHOW_USEVOICE">
-        <SingleOption :displayArray="useVoiceOptionArray"
-                        :descriptionHeading="useVoiceOptionHeading"
-                        :initialSelected="useVoiceOptionSelected"
-                        :wordsSpoken="useVoiceOptionWordsSpoken"
-                        :wordsSpokenTrigger="useVoiceOptionWordsSpokenTrigger"
-                        @item-selected="useVoiceOptionClick"
-                        @toolbar-click="fileWordsOptionToolbarClick" />
-      </div>
-
       <div v-if="showState == SHOW_EXPLAINTOUR">
           <ExplainTour :screen="explainTourScreen"
                   :wordsSpoken="explainTourWordsSpoken"
@@ -96,13 +86,6 @@
           <ion-label @click="onClick('list','coordinates')">
              {{ translateEnglishWords("Board Coordinates") }}
             <div class="indent">{{ coordinateLocationString }}</div>
-          </ion-label>
-        </ion-item>
-
-        <ion-item :key="useVoiceString">
-          <ion-label @click="onClick('list','usevoice')">
-             {{ translatePhrase("Use Voice") }}
-            <div class="indent">{{ useVoiceString }}</div>
           </ion-label>
         </ion-item>
 
@@ -172,7 +155,7 @@
   
   const wordlistTrigger = ref(0)
 
-  const wordlistMenu = "command board coordinate coordinates explain ignore done colors color piece pieces style file words use voice mute listen scroll down up";
+  const wordlistMenu = "command board coordinate coordinates explain ignore done colors color piece pieces style file words mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
@@ -194,44 +177,6 @@
   const SHOW_COORDINATES = 3
   const SHOW_FILEWORDS = 4
   const SHOW_PIECE_STYLE = 5
-  const SHOW_USEVOICE = 6
-
-  // Use Voice: "No" is touch only, like ChessVis - no speech model, no
-  // microphone, nothing said. The app restarts to change it (the speech model
-  // loads, or is let go, as it starts).
-  const useVoiceOptionHeading = ref("")
-  const useVoiceOptionArray = ref([])
-  const useVoiceOptionSelected = ref(connectionStore.getUseVoice)
-  const useVoiceOptionWordsSpoken = ref("")
-  const useVoiceOptionWordsSpokenTrigger = ref(0)
-  const useVoiceString = ref("")
-  var useVoiceWords = ""
-  function setupUseVoice() {
-    useVoiceOptionHeading.value = translatePhrase("Use Voice")
-    useVoiceOptionArray.value = [
-      { index : 0, name : translatePhrase("Yes - speech recognition and speaking"), id : "yes", radio : "yes", words : "yes" },
-      { index : 1, name : translatePhrase("No - touch only, like ChessVis"), id : "no", radio : "no", words : "no" } ]
-    useVoiceWords = buildWordListFromChoiceList(["yes", "no"])
-    useVoiceString.value = useVoiceOptionArray.value[useVoiceOptionSelected.value == "no" ? 1 : 0].name
-  }
-  function doUseVoice() {
-    wordlist.value = useVoiceWords
-    emit("word-list",wordlist.value)
-    wordlistTrigger.value++
-    toolbarTrigger.value++
-    showState.value = SHOW_USEVOICE
-  }
-  function useVoiceOptionClick(selected) {
-    const oneValue = useVoiceOptionArray.value[selected]
-    if (oneValue.radio == connectionStore.getUseVoice)
-      return
-    connectionStore.setUseVoice(oneValue.radio)
-    useVoiceOptionSelected.value = oneValue.radio
-    useVoiceString.value = oneValue.name
-    // restart, straight into the app, with the speech model loaded or not
-    connectionStore.setStartOnLandingPage("no")
-    setTimeout(() => location.reload(), 300)
-  }
   
   const showState = ref(SHOW_MENU)
 
@@ -291,7 +236,6 @@
   setupBoardColors()
   setupPieceStyle()
   setupFileWords()
-  setupUseVoice()
 
   doStartupCheck(true,afterStartupCallbackRoutine)
 
@@ -332,9 +276,6 @@
         break;
       case "filewords" :
         doFileWords();
-        break;
-      case "usevoice" :
-        doUseVoice();
         break;
     }
   }
@@ -665,10 +606,6 @@ function processWords(text) {
       fileWordsOptionWordsSpoken.value = text
       fileWordsOptionWordsSpokenTrigger.value++
       break
-    case SHOW_USEVOICE :
-      useVoiceOptionWordsSpoken.value = text
-      useVoiceOptionWordsSpokenTrigger.value++
-      break
     case SHOW_EXPLAINTOUR :
       explainTourWordsSpoken.value = text
       explainTourWordsSpokenTrigger.value++
@@ -709,9 +646,6 @@ function processWords(text) {
         case "filewords" :
           onClick("list","filewords")
           break
-        case "usevoice" :
-          onClick("list","usevoice")
-          break
       }
       break
   }
@@ -744,8 +678,6 @@ function parseMenuCommands(words,currentWordIndex) {
         return ["piecestyle",""]
       if (currentWord == "file")
         return ["filewords",""]
-      if (currentWord == "voice" || currentWord == "use")
-        return ["usevoice",""]
       currentWord = nextWord;
       nextWord = nextNextWord;
       nextNextWord = (i < words.length - 3) ? words[i + 3] : "xyz";
