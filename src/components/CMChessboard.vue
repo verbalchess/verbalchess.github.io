@@ -16,6 +16,7 @@
  
    import { Chessboard, COLOR , INPUT_EVENT_TYPE, BORDER_TYPE , PIECES_FILE_TYPE } from '@/cm-chessboard/src/Chessboard.js';
    import { FEN } from '@/cm-chessboard/src/model/Position.js';
+   import { EXTENSION_POINT } from '@/cm-chessboard/src/model/Extension.js';
    import {MARKER_TYPE, Markers} from "@/cm-chessboard/src/extensions/markers/Markers.js"
    import {ARROW_TYPE, Arrows} from "@/cm-chessboard/src/extensions/arrows/Arrows.js"
    import { PromotionDialog} from "@/cm-chessboard/src/extensions/promotion-dialog/PromotionDialog.js"
@@ -200,8 +201,32 @@
      // board.resize(newVal)
    })
  
+   // a sequence still playing (Give Up in puzzles) stops when anything new is shown
+   var sequenceTimer = null
+   function stopSequence() {
+     hintSerial++                        // and a hint still going out doesn't come back
+     if (sequenceTimer != null) {
+       clearInterval(sequenceTimer)
+       sequenceTimer = null
+     }
+   }
+
    watch(fen, (newVal,oldVal) => {
     //console.log('*********** fen changed',newVal)
+     stopSequence()
+     // a new position that also needs the board turned (a puzzle for the other
+     // colour): redraw once, turned and showing the new position, rather than
+     // showing it the wrong way up and then turning through an empty board
+     const wanted = (props.orientation && props.orientation.charAt(0) == "b") ? COLOR.black : COLOR.white
+     if (chessboard.getOrientation() != wanted) {
+       savedOrientation = wanted
+       chessboard.state.position.setFen(newVal)
+       chessboard.state.orientation = wanted
+       chessboard.view.redrawBoard()
+       chessboard.view.redrawPieces(chessboard.state.position.squares)
+       chessboard.state.invokeExtensionPoints(EXTENSION_POINT.boardChanged)
+       return
+     }
      chessboard.setPosition(newVal,false)
    })
  
@@ -340,22 +365,30 @@
    watch (orientation, () => {
      //console.log("board orientation ",orientation.value)
      savedOrientation = (orientation.value.charAt(0) == "w") ? COLOR.white : COLOR.black
-     chessboard.setOrientation(savedOrientation)
+     if (chessboard.getOrientation() != savedOrientation)      // (a new position may have turned it already)
+       chessboard.setOrientation(savedOrientation)
    })
  
-   watch(hint, (newVal,oldVal) => {
+   // a hint goes out and back; if anything new is shown meanwhile (a new
+   // position, an animation), the "back" is skipped so the old position doesn't flash
+   var hintSerial = 0
+   watch(hint, async (newVal,oldVal) => {
      //console.log('*********** HINT changed',newVal,oldVal)
+     const mine = ++hintSerial
      const currentFen = newVal[0]
      const hintFen = newVal[1]
-     chessboard.setPosition(currentFen,false)
-     chessboard.setPosition(hintFen,true)
-     chessboard.setPosition(currentFen,true)  
+     await chessboard.setPosition(currentFen,false)
+     await chessboard.setPosition(hintFen,true)
+     if (mine != hintSerial)
+       return
+     await chessboard.setPosition(currentFen,true)
    })
    
    watch(animateOnePly, (newVal,oldVal) => {
      //console.log('*********** Animate one ply changed',newVal,oldVal)
      const currentFen = newVal[0]
      const nextFen = newVal[1]
+     stopSequence()
      chessboard.setPosition(currentFen,false)
      chessboard.setPosition(nextFen,true)
    })
@@ -364,18 +397,19 @@
     //console.log('*********** Animate Sequence changed',newVal,oldVal)
  
      var index = 1
+     stopSequence()
  
      function show_nextmove() {
        emit("move-animated",index - 1)
        chessboard.setPosition(newVal[index], true);
        if (index == newVal.length -1 )
-         clearInterval(id)
+         stopSequence()
        else
          index++;
      }
      chessboard.setPosition(newVal[0],false)
      if (newVal.length >= 2)
-       var id = setInterval(show_nextmove, 750)
+       sequenceTimer = setInterval(show_nextmove, 750)
  
    })
  
@@ -502,8 +536,13 @@
          return isGoodMove
        case INPUT_EVENT_TYPE.moveInputCanceled:
          //console.log(`moveInputCanceled`)
+         if (props.sparePieces != "")
+           chessboard.removeMarkers(MARKER_TYPE.frame)
          break
       case INPUT_EVENT_TYPE.moveInputFinished :
+        // static board and move following: the frame on the square the piece came from goes
+        if (props.sparePieces != "")
+          chessboard.removeMarkers(MARKER_TYPE.frame)
         //console.log(`moveInputFinished: ${event.squareFrom}-${event.squareTo}`)
         if (props.doEmitEveryMove) {
           //const uci = event.squareFrom + "-" + event.squareTo

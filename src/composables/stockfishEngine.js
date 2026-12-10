@@ -85,3 +85,16 @@ export async function evaluatePosition(fen) {
 export function warmUpStockfish() {
   startEngine().catch(() => {})
 }
+
+// Full-strength analysis of a position, for exploring (puzzles): the best move
+// for the side to move and the score, as search() above. Searches are queued,
+// one after another, so a quick second request waits for the first.
+let queue = Promise.resolve()
+export function analysePosition(fen, milliseconds = 600) {
+  const next = queue.then(async () => {
+    await startEngine()
+    return search(fen, 20, milliseconds)
+  })
+  queue = next.catch(() => {})
+  return next
+}

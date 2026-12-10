@@ -1,0 +1,273 @@
+<template>
+  <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
+  <div id="puzzle-categories" :style="styleMiddle" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+    <div class="pc-summary" aria-live="polite">{{ summaryLabel }}: {{ summary }}</div>
+
+    <!-- level 1: the groups -->
+    <ion-list v-if="openGroup == null">
+      <ion-item v-for="group in shownGroups" :key="group.key" button @click="openAt(group.number)"
+                :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+        <ion-label class="ion-text-wrap">
+          <h2 class="pc-group">{{ group.title }}</h2>
+          <p v-if="group.ticked" class="pc-ticked">{{ group.ticked }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
+    <!-- level 2: one group's categories -->
+    <div v-else>
+      <h2 class="pc-group pc-open">{{ openGroup.title }}</h2>
+      <div v-if="openGroup.categories.length == 0" class="pc-empty">{{ emptyText }}</div>
+      <div v-for="(id, i) in openGroup.categories" :key="openGroup.key + id" class="pc-row">
+        <ion-checkbox :checked="isTicked(id)" @ionChange="toggle(id)" label-placement="end" justify="start"
+                      :aria-label="(i + 1) + '. ' + rowText(id)">
+          <span class="pc-text"><b>{{ i + 1 }} - {{ categoryName(id) }}</b> ({{ countOf(id) }})<span v-if="categoryDescription(id)"> — {{ categoryDescription(id) }}</span></span>
+        </ion-checkbox>
+        <button v-if="id != 'all'" type="button" class="pc-heart" :class="{ 'pc-fav' : favorites.includes(id) }"
+                :aria-pressed="favorites.includes(id) ? 'true' : 'false'"
+                :aria-label="favoriteLabel + ': ' + categoryName(id)" @click="toggleFavorite(id)">
+          {{ favorites.includes(id) ? "♥" : "♡" }}
+        </button>
+      </div>
+    </div>
+  </div>
+  <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
+</template>
+
+<script setup>
+  // Choosing puzzle categories, in two levels like the other option lists: a
+  // list of groups, chosen by name (as ChessVis and Lichess group them), then that
+  // group's numbered categories, each with a checkbox, its count, a short
+  // description, and a heart for Favorites. Several can be ticked; a puzzle
+  // from any of them may come next. Selected (group 1) lists what's ticked,
+  // wherever it is. Nothing ticked means all puzzles.
+  //
+  // Voice: "command mates" opens a group by its name (and reads it); there, "command three" ticks or unticks the third category and "command
+  // favorite three" hearts it. "command selected" reads what's ticked,
+  // "command clear" clears it, "command done" goes back a level.
+
+  import { IonList, IonItem, IonLabel, IonCheckbox } from '@ionic/vue'
+  import { computed } from "@vue/reactivity"
+  import { ref, watch } from 'vue'
+  import TopLine from '@/components/TopLine.vue'
+  import ToolBar from '@/components/ToolBar.vue'
+  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
+  import { translateEnglishWords, translatePhrase } from '@/composables/translation'
+  import { useConnectionStore } from '@/stores/connectionStore'
+  import { useWindowSizeStore } from '@/stores/windowSizeStore'
+  import { groupsFor, categoryName, categoryDescription } from '@/composables/puzzleCategories.js'
+  import { numbersFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
+
+  const props = defineProps({
+    index : Object,                    // the puzzle files' index.json
+    selected : Array,                  // ticked categories (["all"] = everything)
+    favorites : Array,
+    wordsSpoken : String,
+    wordsSpokenTrigger : Number
+  })
+  const emit = defineEmits(['change', 'toolbar-click', 'word-list', 'string-to-speak'])
+
+  const connectionStore = useConnectionStore()
+  const windowSizeStore = useWindowSizeStore()
+  const isDark = ref(connectionStore.getDarkmode != "light")
+  const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
+  const topLineTitle = ref(translateEnglishWords("Categories"))
+  const clearLabel = translatePhrase("Clear selection")
+  const favoriteLabel = translateEnglishWords("Favorite")
+  const summaryLabel = translateEnglishWords("Selected")
+  const emptyText = translatePhrase("Nothing here yet.")
+
+  const selected = ref((props.selected && props.selected.length) ? props.selected.slice() : ["all"])
+  const favorites = ref((props.favorites || []).slice())
+  const isAll = computed(() => selected.value.includes("all"))
+  const fileGroups = groupsFor(props.index)
+
+  const countOf = (id) => ((id == "all") ? props.index.total : (props.index.counts[id] || 0)).toLocaleString()
+  const rowText = (id) => categoryName(id) + " (" + countOf(id) + ")" + (categoryDescription(id) ? ". " + categoryDescription(id) : "")
+  const isTicked = (id) => selected.value.includes(id)
+
+  // Selected and Favorites first, then the groups, numbered
+  const shownGroups = computed(() => {
+    const groups = [{ key : "selected", label : "Selected", categories : isAll.value ? [] : selected.value },
+                    { key : "favorites", label : "Favorites", categories : favorites.value },
+                    ...fileGroups]
+    return groups.map((g, i) => {
+      const ticked = (g.key == "selected" || g.key == "favorites") ? [] : g.categories.filter((id) => id != "all" && isTicked(id))
+      return { ...g, number : i + 1,
+               title : translateEnglishWords(g.label) + (g.key == "selected" ? " (" + (isAll.value ? translatePhrase("All puzzles") : selected.value.length) + ")" : ""),
+               ticked : ticked.map(categoryName).join(", ") }
+    })
+  })
+
+  const summary = computed(() => isAll.value ? translatePhrase("All puzzles") : selected.value.map(categoryName).join(", "))
+
+  // the group open (level 2), or null (level 1)
+  const openKey = ref(null)
+  const openGroup = computed(() => shownGroups.value.find((g) => g.key == openKey.value) || null)
+
+  function openAt(number) {
+    const group = shownGroups.value[number - 1]
+    if (!group)
+      return
+    openKey.value = group.key
+    readGroup(group)
+  }
+
+  function back() {
+    if (openKey.value != null) {
+      openKey.value = null
+      readGroups()
+    }
+    else
+      emit("toolbar-click", "done")
+  }
+
+  function changed() {
+    emit("change", selected.value.slice(), favorites.value.slice())
+  }
+
+  function toggle(id) {
+    if (id == "all")
+      selected.value = ["all"]
+    else if (isTicked(id)) {
+      selected.value = selected.value.filter((c) => c != id)
+      if (selected.value.length == 0)
+        selected.value = ["all"]              // nothing ticked: all puzzles
+    }
+    else
+      selected.value = [...selected.value.filter((c) => c != "all"), id]
+    changed()
+  }
+
+  function clearSelection() {
+    selected.value = ["all"]
+    changed()
+    say(summaryLabel + ": " + translatePhrase("All puzzles"))
+  }
+
+  function toggleFavorite(id) {
+    favorites.value = favorites.value.includes(id) ? favorites.value.filter((c) => c != id) : [...favorites.value, id]
+    changed()
+  }
+
+  // ---- toolbar: Clear selection, Explain (Done is at the top)
+  const T_CLEAR = 0, T_EXPLAIN = 1
+  const toolbarElements = ref([])
+  const toolbarTrigger = ref(0)
+  function setToolbar() {
+    toolbarElements.value = [{ index : T_CLEAR, label : clearLabel, disabled : isAll.value },
+                             { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false }]
+    toolbarTrigger.value++
+  }
+  watch(isAll, setToolbar)
+  setToolbar()
+  function toolbarClick(i) {
+    if (i == T_CLEAR) clearSelection()
+    else emit("toolbar-click", "explain")
+  }
+  function toplineClick(whatClicked) {
+    if (whatClicked == "done") back()
+    else if (whatClicked == "microphone") {
+      microphoneIsMuted.value = !microphoneIsMuted.value
+      connectionStore.setMicrophoneIsMuted(microphoneIsMuted.value)
+      emit("toolbar-click", microphoneIsMuted.value ? "mute" : "listen")
+    }
+  }
+
+  // ---- voice
+  const wordList = "command done clear selected explain mute listen favorite " + RATING_WORD_LIST.replace(/ hundred| thousand/g, "")
+  emit("word-list", wordList)
+
+  function say(text) {
+    emit("string-to-speak", true, text)
+  }
+
+  function readGroups() {
+    say(topLineTitle.value + ". " + summaryLabel + ": " + summary.value + ". " +
+        shownGroups.value.map((g) => g.title).join(". ") + ".")
+  }
+
+  function readGroup(group) {
+    if (group.categories.length == 0) {
+      say(group.title + ". " + emptyText)
+      return
+    }
+    say(group.title + ". " + group.categories.map((id, i) =>
+        (i + 1) + ", " + categoryName(id) + (isTicked(id) ? ", " + translateEnglishWords("ticked") : "")).join(". ") + ".")
+  }
+
+  function sayToggled(id) {
+    say(categoryName(id) + ": " + translateEnglishWords(isTicked(id) ? "ticked" : "unticked") + ". " +
+        summaryLabel + ": " + summary.value + ".")
+  }
+
+  function processWords(text) {
+    const words = text.toLowerCase().split(" ").filter((w) => w != "")
+    const has = (w) => words.includes(w)
+    if (has("done")) { back(); return }
+    if (has("explain")) { emit("toolbar-click", "explain"); return }
+    if (has("mute")) { emit("toolbar-click", "mute"); return }
+    if (has("listen")) { emit("toolbar-click", "listen"); return }
+    if (has("clear")) { clearSelection(); return }
+    if (has("selected")) { openAt(1); return }
+    // level 1: a group, by its name (the most words matched; English or translated)
+    if (openGroup.value == null) {
+      let best = 0, bestHits = 0
+      shownGroups.value.forEach((g, i) => {
+        const names = new Set((g.label + " " + translateEnglishWords(g.label)).toLowerCase().split(/\s+/))
+        const hits = words.filter((w) => names.has(w)).length
+        if (hits > bestHits) { best = i + 1; bestHits = hits }
+      })
+      if (bestHits == 0) {
+        const [n] = numbersFromWords(words)       // (a number still works)
+        best = n
+      }
+      if (best >= 1)
+        openAt(best)
+      return
+    }
+    const [n] = numbersFromWords(words)
+    if (!(n >= 1))
+      return
+    // level 2: a category in the open group
+    const list = openGroup.value.categories
+    if (n > list.length)
+      return
+    const id = list[n - 1]
+    if (has("favorite")) {
+      if (id != "all") {
+        toggleFavorite(id)
+        say(categoryName(id) + ": " + translateEnglishWords(favorites.value.includes(id) ? "favorite" : "removed"))
+      }
+    }
+    else {
+      toggle(id)
+      sayToggled(id)
+    }
+  }
+  watch(() => props.wordsSpokenTrigger, () => processWords(props.wordsSpoken))
+
+  // ---- layout
+  const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))
+  const styleTopline = ref(buildStyleTopline(availableWidthHeight()))
+  const styleMiddle = ref({ ...buildStyleMiddle(availableWidthHeight()), "overflow-y" : "auto" })
+  watch(() => windowSizeStore.getWindowSize, () => {
+    styleToolbar.value = buildStyleToolbar(availableWidthHeight())
+    styleTopline.value = buildStyleTopline(availableWidthHeight())
+    styleMiddle.value = { ...buildStyleMiddle(availableWidthHeight()), "overflow-y" : "auto" }
+  })
+  readGroups()
+</script>
+
+<style scoped>
+.pc-summary { padding: 8px 12px; font-size: 15px; opacity: 0.85; }
+.pc-group { font-size: 18px; margin: 2px 0; }
+.pc-open { padding: 8px 12px 4px; }
+.pc-ticked { font-size: 13px; }
+.pc-empty { padding: 8px 12px; opacity: 0.8; }
+.pc-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid rgba(128, 128, 128, 0.25); }
+.pc-row ion-checkbox { flex: 1; --size: 22px; }
+.pc-text { white-space: normal; line-height: 1.3; font-size: 15px; }
+.pc-heart { background: none; border: none; font-size: 24px; color: inherit; padding: 4px 8px; cursor: pointer; }
+.pc-heart.pc-fav { color: #e05252; }
+</style>

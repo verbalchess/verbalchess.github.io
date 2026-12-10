@@ -78,6 +78,12 @@ VITE_ALLOWED_HOSTS=your-name.ngrok-free.dev
   repository's `speech-models` release, or from Alpha Cephei if that's
   missing. The *Speech models* workflow (run by hand from the Actions tab)
   refreshes the release.
+- **Preview**: features not public yet (now: Visualization and Puzzles)
+  are in the published build but hidden from the main menu. Open the app
+  once with `?preview=on` to see them on that device; `?preview=off` hides
+  them again. To make them public, remove the `v-if="preview"` from the
+  two main menu items (MainMenuView.vue) and the `if (preview)` checks
+  under them.
 - **verbalchess.fun** (server mode): `npm run build:release`, then upload
   `dist/` to the server.
 
@@ -101,6 +107,9 @@ VITE_ALLOWED_HOSTS=your-name.ngrok-free.dev
   | `deviceVoices.js` | the device's voices |
   | `pieceOdds.js`, `pgnExport.js` | piece odds, game export |
   | `boardColors.js`, `pieceSprites.js` | board color schemes, piece styles (both modes) |
+  | `whoGuardsWhom.js`, `visualizationProgress.js` | the Visualization exercises (both modes): Who's Guarding Whom, ported from ChessVis; progress on the device |
+  | `puzzleData.js` | Puzzles: Lichess puzzles (CC0) chosen on the device by category and rating, the player's Glicko-2 rating, and the history (IndexedDB) so none repeat. The files come from `cli_build_puzzles.php` in the server repo, published as the `verbalchess/puzzles` repo; `public/puzzles_sample` is a small sample for development |
+  | `boardRebuild.js`, `moveFollowing.js` | Static Board and Move Following: putting pieces back (tap or voice), and the games to follow, including Specific Pieces made up on the device. Their data, `public/static_boards`, `public/move_games` and `public/move_random`, comes from `cli_export_visualization.php` in the server repo |
 
 - Server calls go through `useGetData()` in `getData.js`. In standalone mode
   each screen calls the matching `local...` function instead, which answers

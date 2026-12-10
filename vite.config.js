@@ -187,7 +187,8 @@ return {
       workbox: {
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10MB
         // wasm: the in-browser Stockfish (public/stockfish/), so standalone play works offline
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm}'],
+        // static_boards/: Static Board's positions (1.8 MB in all), so it works offline
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm}', 'static_boards/*.json'],
         navigateFallback: '/index.html',
         // The fallback answers page navigations with the cached app. Server pages
         // must reach the server instead: the Lichess OAuth callback
@@ -204,6 +205,12 @@ return {
         // to be fetched again (model.tar.gz keeps its name, so give a new English
         // model a new name too).
         runtimeCaching: [
+          {
+            // Move Following's games (about 9 MB in all): kept once fetched (one file at a time), refreshed in the background
+            urlPattern: ({ url }) => /\/move_(games|random)\/\d+\.json$/.test(url.pathname),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'move-following', expiration: { maxEntries: 40 } }
+          },
           {
             // the opening book (standalone): from the cache, refreshed in the background
             urlPattern: ({ url }) => url.pathname == '/openings.json',

@@ -22,6 +22,18 @@ const rankValues = ["1", "2", "3", "4", "5", "6", "7", "8"];
 
 var anchorSquare = { rankNumber : 3, fileNumber : 3}
 
+// The words for files and ranks, as games hear them (letters, Nato words,
+// federation names), for other screens that take squares by voice.
+export const SQUARE_WORD_LIST = fileNames.join(" ") + " " + rankNames.join(" ")
+export function fileFromWord(word) {
+    const at = fileNames.indexOf(word)
+    return (at >= 0) ? fileValues[at] : null
+}
+export function rankFromWord(word) {
+    const at = rankNames.indexOf(word)
+    return (at >= 0) ? rankValues[at] : ((/^[1-8]$/.test(word)) ? word : null)
+}
+
 // Only English gets the file letters
 export function buildWordList(whichProgram,languageInUse) {
     const pieceWordString = pieceNames.join( " ")
