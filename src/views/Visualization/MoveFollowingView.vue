@@ -123,7 +123,7 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   // ---- voice
-  const wordlistExercise = "command start replicate update ready check work give up show get next undo new game repeat moves read " +
+  const wordlistExercise = "command start replicate update ready check work give up show get next undo new game repeat moves read actual " +
         "options option explain done mute listen ignore mine correct " +
         PLACE_WORD_LIST + " " + SQUARE_WORD_LIST + " " + NUMBER_WORD_LIST
   emit("word-list", wordlistExercise)
@@ -236,8 +236,8 @@
   //   READY   Start      Options      Explain
   //   LOOK    Give Up    Replicate    Undo (off)   Explain
   //   UPDATE  Give Up    Check Work   Undo         Explain
-  //   RESULT  Get Next   Replicate (off)  Undo (off)  Explain
-  const T_START = 0, T_OPTIONS = 1, T_EXPLAIN = 2, T_GIVE_UP = 3, T_REPLICATE = 4, T_UNDO = 5, T_CHECK = 6, T_NEXT = 7
+  //   RESULT  Get Next   Show Mine / Show Actual (off after Give Up)   Undo (off)   Explain
+  const T_START = 0, T_OPTIONS = 1, T_EXPLAIN = 2, T_GIVE_UP = 3, T_REPLICATE = 4, T_UNDO = 5, T_CHECK = 6, T_NEXT = 7, T_MINE = 8
   const LABELS = { [T_START] : "Start", [T_OPTIONS] : "Options", [T_EXPLAIN] : "Explain", [T_GIVE_UP] : "Give Up",
                    [T_REPLICATE] : "Replicate", [T_UNDO] : "Undo", [T_CHECK] : "Check Work", [T_NEXT] : "Get Next" }
   const toolbarElements = ref([])
@@ -246,10 +246,12 @@
     const list = (phase.value == READY) ? [T_START, T_OPTIONS, T_EXPLAIN]
                : (phase.value == LOOK) ? [T_GIVE_UP, T_REPLICATE, T_UNDO, T_EXPLAIN]
                : (phase.value == UPDATE) ? [T_GIVE_UP, T_CHECK, T_UNDO, T_EXPLAIN]
-               : [T_NEXT, T_REPLICATE, T_UNDO, T_EXPLAIN]
-    toolbarElements.value = list.map((index) => ({ index, label : translateEnglishWords(LABELS[index]),
+               : [T_NEXT, T_MINE, T_UNDO, T_EXPLAIN]
+    toolbarElements.value = list.map((index) => ({ index,
+      label : translateEnglishWords(index == T_MINE ? (showingMine ? "Show Actual" : "Show Mine") : LABELS[index]),
       disabled : (index == T_START && !game) ||
                  (index == T_REPLICATE && phase.value != LOOK) ||
+                 (index == T_MINE && !checked) ||
                  (index == T_UNDO && (phase.value != UPDATE || history.length == 0)) }))
     toolbarTrigger.value++
   }
@@ -264,6 +266,7 @@
       case T_UNDO : undo(); break
       case T_CHECK : check(); break
       case T_NEXT : nextMoves(); break
+      case T_MINE : toggleMine(); break
     }
   }
 
@@ -401,12 +404,6 @@
 
   const pieceOn = (piece, square, spoken) => pieceWords(piece) + " " + (spoken ? squareWords(square, fileWords) : square)
 
-  // the squares the moves changed
-  function changedSquares() {
-    const before = current(), now = after()
-    return [...new Set([...Object.keys(before), ...Object.keys(now)])].filter((s) => before[s] != now[s])
-  }
-
   function check() {
     if (phase.value != UPDATE)
       return
@@ -416,15 +413,16 @@
                        halfMoves : Math.min(chunk(), game.steps.length - at), errors })
     resultSummary = result
     checked = true
-    finish(translatePhrase("Result"))
+    finish(translatePhrase("Board Shows Actual Answer"))
     if (errors == 0) {
       feedbackHtml.value = translatePhrase("Correct!")
       say(translatePhrase("Correct!") + " " + endOrNext())
       return
     }
-    const lines = [], spoken = []
+    const count = errors + " " + translateEnglishWords(errors == 1 ? "Error" : "Errors")
+    const lines = ["<b>" + count + "</b>"], spoken = [count + "."]
     if (result.missing.length) {
-      lines.push("<span class='mf-missing'>" + translatePhrase("Missing") + ": " + result.missing.map((m) => pieceOn(m.piece, m.square, false)).join(", ") + "</span>")
+      lines.push("<span class='mf-wrong'>" + translatePhrase("Missing") + ": " + result.missing.map((m) => pieceOn(m.piece, m.square, false)).join(", ") + "</span>")
       spoken.push(translatePhrase("Missing") + ": " + result.missing.map((m) => pieceOn(m.piece, m.square, true)).join(", ") + ".")
     }
     if (result.wrong.length) {
@@ -445,7 +443,7 @@
       return
     resultSummary = null
     checked = false
-    finish(translatePhrase("After the moves"))
+    finish(translatePhrase("Board Shows Actual Answer"))
     say(translatePhrase("After the moves") + ": " + positionWords(after(), fileWords) + " " + endOrNext())
   }
 
@@ -464,27 +462,15 @@
         ? translatePhrase("That is the end of the game.") + " " + translatePhrase("Say command next for a new game.")
         : translatePhrase("Say command next for the next moves.")
 
-  // after Check: the squares the moved pieces ended on framed green when right
-  // (not the squares they left, which would look like something missing),
-  // missing yellow, wrong and extra red. After Give Up: where the pieces ended.
+  // as in ChessVis: after Check, the squares in error filled red (on either
+  // board, the actual answer or the player's); nothing else is marked
   function markSquares() {
     squareMarks.value = []
-    const now = after()
-    const changed = changedSquares().filter((square) => now[square])
     const r = resultSummary
-    nextTick(() => {
-      if (!r) {
-        squareMarks.value = changed.map((square) => ({ square, color : "green_frame" }))
-        return
-      }
-      const bad = new Set([...r.missing.map((m) => m.square), ...r.wrong.map((w) => w.square), ...r.extra.map((e) => e.square)])
-      squareMarks.value = [
-        ...changed.filter((s) => !bad.has(s)).map((square) => ({ square, color : "green_frame" })),
-        ...r.missing.map((m) => ({ square : m.square, color : "yellow_frame" })),
-        ...r.wrong.map((w) => ({ square : w.square, color : "red_frame" })),
-        ...r.extra.map((e) => ({ square : e.square, color : "red_frame" })),
-      ]
-    })
+    if (!r)
+      return
+    const bad = [...new Set([...r.missing.map((m) => m.square), ...r.wrong.map((w) => w.square), ...r.extra.map((e) => e.square)])]
+    nextTick(() => { squareMarks.value = bad.map((square) => ({ square, color : "red" })) })
   }
 
   function toggleMine() {
@@ -492,9 +478,10 @@
       return
     showingMine = !showingMine
     showPosition(showingMine ? rebuilt : after())
+    heading.value = translatePhrase(showingMine ? "Board Shows Mine" : "Board Shows Actual Answer")
     markSquares()
     setToolbar()
-    say(showingMine ? translatePhrase("Your board") : translatePhrase("The correct board"))
+    say(heading.value)
   }
 
   function nextMoves() {
@@ -560,7 +547,7 @@
     else if (has("next") || has("get")) nextMoves()
     else if (has("undo")) undo()
     else if (has("read")) readBoard()
-    else if (has("mine") || has("correct")) toggleMine()
+    else if (has("mine") || has("actual") || has("correct")) toggleMine()
     else if (has("new")) newGame(true)
     else if ((phase.value == READY || phase.value == RESULT) && (has("options") || has("option"))) showOptions()
     else if (has("moves") && phase.value != UPDATE) {
@@ -812,6 +799,5 @@
 .mf-tool-label { line-height: 1.1; }
 .mf-tool-label small { font-size: 11px; }
 .mf-feedback { margin-top: 10px; line-height: 1.35; }
-.mf-feedback :deep(.mf-missing) { color: #b07d00; }
 .mf-feedback :deep(.mf-wrong) { color: #d64545; }
 </style>

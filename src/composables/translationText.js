@@ -2283,6 +2283,30 @@ const rawJson = [
         "pt": "trabalho"
     },
     {
+        "en": "actual",
+        "es": "real",
+        "fr": "réelle",
+        "de": "tatsächlich",
+        "it": "reale",
+        "pt": "real"
+    },
+    {
+        "en": "error",
+        "es": "error",
+        "fr": "erreur",
+        "de": "Fehler",
+        "it": "errore",
+        "pt": "erro"
+    },
+    {
+        "en": "errors",
+        "es": "errores",
+        "fr": "erreurs",
+        "de": "Fehler",
+        "it": "errori",
+        "pt": "erros"
+    },
+    {
         "en": "replicate",
         "es": "replicar",
         "fr": "reproduire",
@@ -3438,6 +3462,22 @@ const phraseJson =
         "de": "Bestimmte Figuren",
         "it": "Pezzi specifici",
         "pt": "Peças específicas"
+    },
+    {
+        "en": "Board Shows Actual Answer",
+        "es": "El tablero muestra la respuesta real",
+        "fr": "L'échiquier montre la vraie réponse",
+        "de": "Das Brett zeigt die richtige Lösung",
+        "it": "La scacchiera mostra la risposta reale",
+        "pt": "O tabuleiro mostra a resposta real"
+    },
+    {
+        "en": "Board Shows Mine",
+        "es": "El tablero muestra el mío",
+        "fr": "L'échiquier montre le mien",
+        "de": "Das Brett zeigt meins",
+        "it": "La scacchiera mostra il mio",
+        "pt": "O tabuleiro mostra o meu"
     },
     {
         "en": "Move Following",
