@@ -74,10 +74,10 @@
   const menuItems = [
     { key : "puzzles", label : translatePhrase("Puzzles"),
       detail : translatePhrase("Find the best move in positions from real games.") + " " + ratingText("puzzles") },
-    { key : "timed", label : translatePhrase("Timed Puzzles"),
-      detail : translatePhrase("The same, against the clock.") + " " + ratingText("timed") },
     { key : "visualized", label : translatePhrase("Puzzle Visualization"),
       detail : translatePhrase("The board is shown some moves earlier: follow them in your head, then solve.") + " " + ratingText("visualized") },
+    { key : "timed", label : translatePhrase("Timed Puzzles"),
+      detail : translatePhrase("The same, against the clock.") + " " + ratingText("timed") },
     { key : "history", label : translatePhrase("Puzzle History"),
       detail : translatePhrase("Every puzzle you've tried: filter, download, or do one over.") },
   ]

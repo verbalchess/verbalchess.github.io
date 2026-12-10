@@ -559,23 +559,30 @@
       finish(!failed, spoken(move) + ". ")
       return
     }
-    markSquare("", "")
+    // a visualized puzzle: the board doesn't move, so the square shows green for a moment
+    markSquare(frozen.value ? move.to : "", "green")
     // the opponent's reply
     busy = true
     availableMoves.value = []
     setToolbar()
     feedback.value = translatePhrase("Good move!")
     feedbackClass.value = "pz-good"
+    const thisPuzzle = puzzle
     setTimeout(() => {
+      if (puzzle != thisPuzzle || phase.value != SOLVING)
+        return
+      if (frozen.value)
+        markSquare("", "")
       const reply = playUci(puzzle.moves[ply], true)
       busy = false
       yourTurn(spoken(move) + ". " + translatePhrase("Good move!") + " " + colourName(reply.color) + ": " + spoken(reply) + ".")
-    }, 600)
+    }, frozen.value ? VISUAL_MARK_MS : 600)
   }
 
   // a legal move that isn't the solution: it stays on the board with its square
   // red for two seconds, then goes back (illegal moves just snap back, on the board)
   const WRONG_SHOWN_MS = 2000
+  const VISUAL_MARK_MS = 750             // a visualized puzzle: how long a red or green square shows
   function wrongMove(chosen) {
     if (timed && !clockStarted) clockRun()
     record(false)
@@ -603,7 +610,7 @@
       busy = false
       availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
       setToolbar()
-    }, WRONG_SHOWN_MS)
+    }, frozen.value ? VISUAL_MARK_MS : WRONG_SHOWN_MS)
   }
 
   function hint() {
