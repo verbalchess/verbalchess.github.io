@@ -502,8 +502,13 @@
          return isGoodMove
        case INPUT_EVENT_TYPE.moveInputCanceled:
          //console.log(`moveInputCanceled`)
+         if (props.sparePieces != "")
+           chessboard.removeMarkers(MARKER_TYPE.frame)
          break
       case INPUT_EVENT_TYPE.moveInputFinished :
+        // static board and move following: the frame on the square the piece came from goes
+        if (props.sparePieces != "")
+          chessboard.removeMarkers(MARKER_TYPE.frame)
         //console.log(`moveInputFinished: ${event.squareFrom}-${event.squareTo}`)
         if (props.doEmitEveryMove) {
           //const uci = event.squareFrom + "-" + event.squareTo

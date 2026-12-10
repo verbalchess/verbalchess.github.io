@@ -31,8 +31,8 @@
                       @topline-click="toplineClick"/>
         <div :style="styleMiddle">
           <div :style="styleBoard" aria-hidden="true">
-            <CMChessboard :fen="boardFen" :validMoves="[]" orientation="white" :boardSize="boardSize"
-                          pieceSet="regular" :sideCarPiece="boardSideCar" :doEmitEveryMove="true"
+            <CMChessboard :fen="boardFen" :validMoves="boardMoves" orientation="white" :boardSize="boardSize"
+                          pieceSet="regular" :sideCarPiece="boardSideCar" :doEmitEveryMove="true" sparePieces="move"
                           :setSquareColor="squareMarks" @move-made="boardTapped" />
           </div>
 
@@ -161,10 +161,9 @@
   var showingMine = false
   var checked = false               // RESULT came from Check (not Show)
   var lastColour = "w"
-  var pickedFrom = ""               // the Move tool: the square tapped first
-  var lastSpoken = ""
+    var lastSpoken = ""
   const boardFen = ref("8/8/8/8/8/8/8/8 w - - 0 1")
-  const boardSideCar = ref("")
+  const boardSideCar = ref("markup")
   const squareMarks = ref([])
   const heading = ref("")
   const summary = ref("")
@@ -181,12 +180,19 @@
   const atEnd = () => !game || at >= game.steps.length
   const toolLabel = (code) => code == "move" ? translateEnglishWords("Move") :
                               code == "erase" ? translateEnglishWords("Remove") : pieceWords(code)
-  const sideCarFor = (code) => TOOLS.includes(code) ? "markup" : code
+  // Move: the board's own move input (drag a piece, or tap it then its square);
+  // Remove: the board reports the square tapped; a piece: the board puts it down
+  const sideCarFor = (code) => (code == "move") ? "" : (code == "erase") ? "markup" : code
+  const ANY_MOVE = [{ from : "any", to : "any" }]
+  const boardMoves = ref([])
+  watch([phase, selected], () => {
+    boardMoves.value = (phase.value == UPDATE && selected.value == "move") ? ANY_MOVE : []
+    if (phase.value != UPDATE)
+      boardSideCar.value = "markup"          // taps outside updating do nothing
+  }, { immediate : true })
 
   function choose(code) {
     selected.value = code
-    pickedFrom = ""
-    squareMarks.value = []
     if (phase.value == UPDATE)
       boardSideCar.value = sideCarFor(code)
   }
@@ -290,7 +296,7 @@
     checked = false
     showingMine = false
     resultSummary = null
-    boardSideCar.value = ""
+    boardSideCar.value = "markup"
     squareMarks.value = []
     feedbackHtml.value = ""
     heading.value = translatePhrase("Follow the moves")
@@ -319,46 +325,31 @@
     phase.value = UPDATE
     rebuilt = { ...current() }
     lastColour = "w"
-    pickedFrom = ""
     heading.value = translatePhrase("Update the board")
     boardSideCar.value = sideCarFor(selected.value)
     setToolbar()
     say(translatePhrase("Update the board to match the moves, for example g one to f three. Say command check when done."))
   }
 
-  // a tap while updating: Move takes the piece tapped first to the square
-  // tapped next; Remove takes a piece off; a piece puts it down (or takes it off)
+  // while updating: a drag (or tap, tap) with Move, or a piece put down or
+  // taken off, reports the board's new position; Remove reports the square
   function boardTapped(fen, square) {
     if (phase.value != UPDATE)
       return
-    if (fen != "markup") {
-      rebuilt = fenToPosition(fen)
-      return
-    }
-    if (selected.value == "erase")
-      delete rebuilt[square]
-    else if (!pickedFrom) {
-      if (rebuilt[square]) {
-        pickedFrom = square
-        squareMarks.value = [{ square, color : "yellow_frame" }]
+    if (fen == "markup") {
+      if (selected.value == "erase" && rebuilt[square]) {
+        delete rebuilt[square]
+        showPosition(rebuilt)
       }
       return
     }
-    else {
-      if (square != pickedFrom) {
-        rebuilt[square] = rebuilt[pickedFrom]
-        delete rebuilt[pickedFrom]
-      }
-      pickedFrom = ""
-      squareMarks.value = []
-    }
-    showPosition(rebuilt)
+    rebuilt = fenToPosition(fen)
   }
+
   function reset() {
     if (phase.value != UPDATE)
       return
     rebuilt = { ...current() }
-    pickedFrom = ""
     squareMarks.value = []
     showPosition(rebuilt)
     say(translatePhrase("Back to the position before the moves."))
@@ -428,8 +419,7 @@
   function finish(title) {
     phase.value = RESULT
     showingMine = false
-    pickedFrom = ""
-    boardSideCar.value = ""
+    boardSideCar.value = "markup"
     heading.value = title
     feedbackHtml.value = ""
     showPosition(after())
@@ -511,7 +501,6 @@
         said.push(pieceOn(action.place, action.square, true))
       }
     }
-    pickedFrom = ""
     squareMarks.value = []
     showPosition(rebuilt)
     if (said.length)
