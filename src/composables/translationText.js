@@ -7664,6 +7664,78 @@ const phraseJson =
     "pt": "Pronto para jogar?"
   },
   {
+    "en": "Play with Voice",
+    "es": "Jugar con voz",
+    "fr": "Jouer avec la voix",
+    "de": "Mit Stimme spielen",
+    "it": "Gioca con la voce",
+    "pt": "Jogar com voz"
+  },
+  {
+    "en": "Touch Only - Like ChessVis",
+    "es": "Solo táctil - como ChessVis",
+    "fr": "Tactile seulement - comme ChessVis",
+    "de": "Nur Berührung - wie ChessVis",
+    "it": "Solo tocco - come ChessVis",
+    "pt": "Só toque - como o ChessVis"
+  },
+  {
+    "en": "You can switch any time: Use Voice, under Preferences.",
+    "es": "Puedes cambiarlo cuando quieras: Usar voz, en Preferencias.",
+    "fr": "Vous pouvez changer à tout moment : Utiliser la voix, dans les Préférences.",
+    "de": "Du kannst jederzeit wechseln: Stimme verwenden, unter Einstellungen.",
+    "it": "Puoi cambiare quando vuoi: Usa la voce, nelle Preferenze.",
+    "pt": "Pode mudar a qualquer momento: Usar voz, nas Preferências."
+  },
+  {
+    "en": "Go Back",
+    "es": "Volver",
+    "fr": "Retour",
+    "de": "Zurück",
+    "it": "Torna indietro",
+    "pt": "Voltar"
+  },
+  {
+    "en": "Still using the Android or iOS app?",
+    "es": "¿Sigues usando la app de Android o iOS?",
+    "fr": "Vous utilisez encore l'app Android ou iOS ?",
+    "de": "Nutzt du noch die Android- oder iOS-App?",
+    "it": "Usi ancora l'app Android o iOS?",
+    "pt": "Ainda usa a app Android ou iOS?"
+  },
+  {
+    "en": "Verbal Chess is open source (MIT license):",
+    "es": "Verbal Chess es de código abierto (licencia MIT):",
+    "fr": "Verbal Chess est open source (licence MIT) :",
+    "de": "Verbal Chess ist Open Source (MIT-Lizenz):",
+    "it": "Verbal Chess è open source (licenza MIT):",
+    "pt": "O Verbal Chess é de código aberto (licença MIT):"
+  },
+  {
+    "en": "Use Voice",
+    "es": "Usar voz",
+    "fr": "Utiliser la voix",
+    "de": "Stimme verwenden",
+    "it": "Usa la voce",
+    "pt": "Usar voz"
+  },
+  {
+    "en": "Yes - speech recognition and speaking",
+    "es": "Sí - reconocimiento de voz y habla",
+    "fr": "Oui - reconnaissance vocale et parole",
+    "de": "Ja - Spracherkennung und Sprechen",
+    "it": "Sì - riconoscimento vocale e parlato",
+    "pt": "Sim - reconhecimento de voz e fala"
+  },
+  {
+    "en": "No - touch only, like ChessVis",
+    "es": "No - solo táctil, como ChessVis",
+    "fr": "Non - tactile seulement, comme ChessVis",
+    "de": "Nein - nur Berührung, wie ChessVis",
+    "it": "No - solo tocco, come ChessVis",
+    "pt": "Não - só toque, como o ChessVis"
+  },
+  {
     "en": "Installs to your home screen — works just like an app",
     "es": "Se instala en tu pantalla de inicio y funciona como una app",
     "fr": "S’installe sur votre écran d’accueil et fonctionne comme une application",
