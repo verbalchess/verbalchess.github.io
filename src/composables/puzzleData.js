@@ -181,11 +181,12 @@ const DEFAULT_SETTINGS = { categories : ["all"], ratingMode : "range", low : 600
 export const TIME_CONTROLS = [500, 505, 1000, 1005, 1500, 1505, 2000, 2005, 3000, 3010, 6000, 6010, 12000, 18000, 24000]   // seconds*100 + increment, in order
 export const timeBase = (control) => Math.floor(control / 100)
 export const timeIncrement = (control) => control % 100
-// as on the Lichess challenge screen: "15 seconds, 5 sec increment", "2 minutes, no increment"
-export function timeLabel(control) {
+// as on the Lichess challenge screen: "15 seconds, 5 increment", "2 minutes, no increment"
+// (numberWord: a function giving the words for a number, for the spoken version)
+export function timeLabel(control, numberWord = String) {
   const base = timeBase(control), inc = timeIncrement(control)
-  const length = base >= 60 && base % 60 == 0 ? (base / 60) + (base == 60 ? " minute" : " minutes") : base + " seconds"
-  return length + ", " + (inc ? inc + " sec increment" : "no increment")
+  const length = base >= 60 && base % 60 == 0 ? numberWord(base / 60) + (base == 60 ? " minute" : " minutes") : numberWord(base) + " seconds"
+  return length + ", " + (inc ? numberWord(inc) + " increment" : "no increment")
 }
 export const timeText = (control) => timeBase(control) + (timeIncrement(control) ? " + " + timeIncrement(control) : "")
 

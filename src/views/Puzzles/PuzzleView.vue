@@ -1028,8 +1028,9 @@
     if (timed) {
       const label = (c) => translateEnglishWords(timeLabel(c))
       rows.push({ key : "time", heading : translatePhrase("Time Control"), headingWords : "time control",
-                  display : TIME_CONTROLS.map((c, i) => (i + 1) + " - " + label(c)),
-                  displayWords : TIME_CONTROLS.map((c, i) => wordsForNumber(i + 1)),
+                  // no numbers: the line is chosen by the words said ("ten seconds five increment")
+                  display : TIME_CONTROLS.map(label),
+                  displayWords : TIME_CONTROLS.map((c) => timeLabel(c, wordsForNumber).replace(",", "")),
                   values : TIME_CONTROLS, current : s.timeControl, currentString : label(s.timeControl) })
       const STARTS = ["Immediately When Puzzle Shown", "After First Move"]
       rows.push({ key : "starts", heading : translatePhrase("When Timer Starts"), headingWords : "when timer starts",
