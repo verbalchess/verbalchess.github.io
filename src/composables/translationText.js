@@ -2259,6 +2259,30 @@ const rawJson = [
         "pt": "local"
     },
     {
+        "en": "get",
+        "es": "obtener",
+        "fr": "obtenir",
+        "de": "holen",
+        "it": "ottieni",
+        "pt": "obter"
+    },
+    {
+        "en": "undo",
+        "es": "deshacer",
+        "fr": "annuler",
+        "de": "rückgängig",
+        "it": "annulla",
+        "pt": "desfazer"
+    },
+    {
+        "en": "work",
+        "es": "trabajo",
+        "fr": "travail",
+        "de": "arbeit",
+        "it": "lavoro",
+        "pt": "trabalho"
+    },
+    {
         "en": "replicate",
         "es": "replicar",
         "fr": "reproduire",
@@ -3366,6 +3390,30 @@ const phraseJson =
         "de": "Ausgedachte Partien nur mit den Figuren, die du wählst.",
         "it": "Partite inventate solo con i pezzi che scegli.",
         "pt": "Partidas inventadas só com as peças que escolher."
+    },
+    {
+        "en": "Start when ready",
+        "es": "Empieza cuando estés listo",
+        "fr": "Commencez quand vous êtes prêt",
+        "de": "Starte, wenn du bereit bist",
+        "it": "Inizia quando sei pronto",
+        "pt": "Comece quando estiver pronto"
+    },
+    {
+        "en": "Say command start when ready.",
+        "es": "Di command start cuando estés listo.",
+        "fr": "Dites command start quand vous êtes prêt.",
+        "de": "Sag command start, wenn du bereit bist.",
+        "it": "Di' command start quando sei pronto.",
+        "pt": "Diga command start quando estiver pronto."
+    },
+    {
+        "en": "Say command next for a new game.",
+        "es": "Di command next para una partida nueva.",
+        "fr": "Dites command next pour une nouvelle partie.",
+        "de": "Sag command next für eine neue Partie.",
+        "it": "Di' command next per una nuova partita.",
+        "pt": "Diga command next para uma nova partida."
     },
     {
         "en": "Move Following",

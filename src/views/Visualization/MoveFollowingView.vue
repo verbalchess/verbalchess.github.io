@@ -121,7 +121,7 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   // ---- voice
-  const wordlistExercise = "command update ready check give up show next new game repeat moves read reset " +
+  const wordlistExercise = "command start replicate update ready check work give up show get next undo new game repeat moves read " +
         "options option explain done mute listen ignore mine correct " +
         PLACE_WORD_LIST + " " + SQUARE_WORD_LIST + " " + NUMBER_WORD_LIST
   emit("word-list", wordlistExercise)
@@ -152,11 +152,14 @@
   const pickFrom = (list) => list[Math.floor(Math.random() * list.length)]
 
   // ---- the game being followed
-  const LOOK = 0, UPDATE = 1, RESULT = 2
-  const phase = ref(LOOK)
+  // READY: a game is loaded, before its moves (Start, Options, Explain)
+  // LOOK: the moves are shown; UPDATE: the player updates the board; RESULT: after Check or Give Up
+  const LOOK = 0, UPDATE = 1, RESULT = 2, READY = 3
+  const phase = ref(READY)
   var game = null
   var at = 0                        // half-moves already played
   var rebuilt = {}                  // the player's board while updating
+  var history = []                  // the player's board before each change, for Undo
   var resultSummary = null
   var showingMine = false
   var checked = false               // RESULT came from Check (not Show)
@@ -227,38 +230,38 @@
   }
   const PIECE_NAME = { b : "bishop", n : "knight", r : "rook", q : "queen" }
 
-  // ---- toolbar, by phase
-  const T_UPDATE = 0, T_SHOW = 1, T_REPEAT = 2, T_READ = 3, T_OPTIONS = 4, T_EXPLAIN = 5,
-        T_CHECK = 6, T_GIVE_UP = 7, T_RESET = 8, T_NEXT = 9, T_MINE = 10, T_NEW = 11
-  const LABELS = { [T_UPDATE] : "Update Board", [T_SHOW] : "Show", [T_REPEAT] : "Repeat", [T_READ] : "Read",
-                   [T_OPTIONS] : "Options", [T_EXPLAIN] : "Explain", [T_CHECK] : "Check", [T_GIVE_UP] : "Give Up",
-                   [T_RESET] : "Reset", [T_NEXT] : "Next Moves", [T_MINE] : "Mine", [T_NEW] : "New Game" }
+  // ---- toolbar, by phase: no more than four buttons
+  //   READY   Start      Options      Explain
+  //   LOOK    Give Up    Replicate    Undo (off)   Explain
+  //   UPDATE  Give Up    Check Work   Undo         Explain
+  //   RESULT  Get Next   Replicate (off)  Undo (off)  Explain
+  const T_START = 0, T_OPTIONS = 1, T_EXPLAIN = 2, T_GIVE_UP = 3, T_REPLICATE = 4, T_UNDO = 5, T_CHECK = 6, T_NEXT = 7
+  const LABELS = { [T_START] : "Start", [T_OPTIONS] : "Options", [T_EXPLAIN] : "Explain", [T_GIVE_UP] : "Give Up",
+                   [T_REPLICATE] : "Replicate", [T_UNDO] : "Undo", [T_CHECK] : "Check Work", [T_NEXT] : "Get Next" }
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   function setToolbar() {
-    const list = (phase.value == LOOK) ? [T_UPDATE, T_SHOW, T_REPEAT, T_READ, T_OPTIONS, T_EXPLAIN]
-               : (phase.value == UPDATE) ? [T_CHECK, T_GIVE_UP, T_RESET, T_REPEAT, T_READ, T_EXPLAIN]
-               : [T_NEXT, T_MINE, T_NEW, T_READ, T_OPTIONS, T_EXPLAIN]
-    toolbarElements.value = list.map((index) => ({ index,
-      disabled : (index == T_NEXT && atEnd()) || (index == T_MINE && !checked) || (phase.value == LOOK && !game),
-      label : (index == T_MINE) ? translateEnglishWords(showingMine ? "Correct" : "Mine") : translateEnglishWords(LABELS[index]) }))
+    const list = (phase.value == READY) ? [T_START, T_OPTIONS, T_EXPLAIN]
+               : (phase.value == LOOK) ? [T_GIVE_UP, T_REPLICATE, T_UNDO, T_EXPLAIN]
+               : (phase.value == UPDATE) ? [T_GIVE_UP, T_CHECK, T_UNDO, T_EXPLAIN]
+               : [T_NEXT, T_REPLICATE, T_UNDO, T_EXPLAIN]
+    toolbarElements.value = list.map((index) => ({ index, label : translateEnglishWords(LABELS[index]),
+      disabled : (index == T_START && !game) ||
+                 (index == T_REPLICATE && phase.value != LOOK) ||
+                 (index == T_UNDO && (phase.value != UPDATE || history.length == 0)) }))
     toolbarTrigger.value++
   }
 
   function toolbarClick(index) {
     switch (index) {
-      case T_UPDATE : startUpdate(); break
-      case T_SHOW : show(); break
-      case T_REPEAT : repeatMoves(); break
-      case T_READ : readBoard(); break
+      case T_START : look(true); break
       case T_OPTIONS : showOptions(); break
       case T_EXPLAIN : explainTourInitialize("move_following"); break
-      case T_CHECK : check(); break
       case T_GIVE_UP : show(); break
-      case T_RESET : reset(); break
+      case T_REPLICATE : startUpdate(); break
+      case T_UNDO : undo(); break
+      case T_CHECK : check(); break
       case T_NEXT : nextMoves(); break
-      case T_MINE : toggleMine(); break
-      case T_NEW : newGame(true); break
     }
   }
 
@@ -287,11 +290,32 @@
       return
     }
     at = 0
-    look(speak, true)
+    ready(speak)
   }
 
+  // the game's starting position, before its moves
+  function ready(speak) {
+    phase.value = READY
+    resultSummary = null
+    boardSideCar.value = "markup"
+    squareMarks.value = []
+    feedbackHtml.value = ""
+    movesShown.value = ""
+    heading.value = translatePhrase("Start when ready")
+    showPosition(current())
+    setToolbar()
+    if (speak) {
+      introPending = false
+      say(readyWords())
+    }
+  }
+  const readyWords = () => ((source.value == "beginning") ? translatePhrase("The starting position.") : positionWords(current(), fileWords)) +
+                           " " + translatePhrase("Say command start when ready.")
+
   // show the position and the next moves
-  function look(speak, isNewGame) {
+  function look(speak) {
+    if (!game || atEnd())
+      return
     phase.value = LOOK
     checked = false
     showingMine = false
@@ -306,15 +330,12 @@
     if (!speak)
       return
     introPending = false
-    let text = ""
-    if (isNewGame)
-      text = ((source.value == "beginning") ? translatePhrase("The starting position.") : positionWords(current(), fileWords)) + " "
-    say(text + translateEnglishWords("Moves") + ": " + movesWords(game, at, chunk(), fileWords) + " " +
-        translatePhrase("Say command update when ready."))
+    say(translateEnglishWords("Moves") + ": " + movesWords(game, at, chunk(), fileWords) + " " +
+        translatePhrase("Say command replicate when ready."))
   }
 
   function repeatMoves() {
-    if (game && !atEnd())
+    if (game && !atEnd() && phase.value != READY)
       say(movesWords(game, at, chunk(), fileWords))
   }
 
@@ -323,6 +344,7 @@
       return
     phase.value = UPDATE
     rebuilt = { ...current() }
+    history = []
     lastColour = "w"
     heading.value = translatePhrase("Update the board")
     boardSideCar.value = sideCarFor(selected.value)
@@ -337,21 +359,31 @@
       return
     if (fen == "markup") {
       if (selected.value == "erase" && rebuilt[square]) {
+        remember()
         delete rebuilt[square]
         showPosition(rebuilt)
       }
       return
     }
+    remember()
     rebuilt = fenToPosition(fen)
   }
 
-  function reset() {
-    if (phase.value != UPDATE)
+  // keep the board as it is now, for Undo
+  function remember() {
+    history.push({ ...rebuilt })
+    if (history.length == 1)
+      setToolbar()                  // Undo comes on
+  }
+
+  function undo() {
+    if (phase.value != UPDATE || history.length == 0)
       return
-    rebuilt = { ...current() }
-    squareMarks.value = []
+    rebuilt = history.pop()
     showPosition(rebuilt)
-    say(translatePhrase("Back to the position before the moves."))
+    if (history.length == 0)
+      setToolbar()
+    say(translateEnglishWords("Undo"))
   }
 
   function readBoard() {
@@ -426,8 +458,9 @@
     setToolbar()
   }
 
-  const endOrNext = () => (at + chunk() >= game.steps.length) ? translatePhrase("That is the end of the game.")
-                                                              : translatePhrase("Say command next for the next moves.")
+  const endOrNext = () => (at + chunk() >= game.steps.length)
+        ? translatePhrase("That is the end of the game.") + " " + translatePhrase("Say command next for a new game.")
+        : translatePhrase("Say command next for the next moves.")
 
   // after Check: the squares the moves changed framed green when right, missing
   // yellow, wrong and extra red. After Show: the changed squares.
@@ -464,12 +497,10 @@
     if (phase.value != RESULT || !game)
       return
     at = Math.min(at + chunk(), game.steps.length)
-    if (atEnd()) {
-      setToolbar()
-      say(translatePhrase("That is the end of the game."))
-      return
-    }
-    look(true, false)
+    if (atEnd())
+      newGame(true)               // the end of the game: a new one, ready to start
+    else
+      look(true)
   }
 
   // ---- what was said
@@ -478,6 +509,7 @@
     lastColour = colour
     if (actions.length == 0)
       return
+    const before = { ...rebuilt }
     const said = []
     for (const action of actions) {
       if (action.move) {
@@ -500,6 +532,11 @@
         said.push(pieceOn(action.place, action.square, true))
       }
     }
+    if (JSON.stringify(before) != JSON.stringify(rebuilt)) {
+      history.push(before)
+      if (history.length == 1)
+        setToolbar()
+    }
     squareMarks.value = []
     showPosition(rebuilt)
     if (said.length)
@@ -512,15 +549,16 @@
     else if (has("done")) done()
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
-    else if (has("update") || has("ready")) startUpdate()
+    else if (phase.value == READY && (has("start") || has("ready"))) look(true)
+    else if (has("replicate") || has("update") || has("ready")) startUpdate()
     else if (has("check")) check()
     else if (has("give") || has("show")) show()
-    else if (has("next")) nextMoves()
-    else if (has("reset")) reset()
+    else if (has("next") || has("get")) nextMoves()
+    else if (has("undo")) undo()
     else if (has("read")) readBoard()
     else if (has("mine") || has("correct")) toggleMine()
     else if (has("new")) newGame(true)
-    else if (phase.value != UPDATE && (has("options") || has("option"))) showOptions()
+    else if ((phase.value == READY || phase.value == RESULT) && (has("options") || has("option"))) showOptions()
     else if (has("moves") && phase.value != UPDATE) {
       // "command moves three": moves at a time; "command moves": say them again
       const n = numberFromWords(words)
@@ -529,13 +567,13 @@
         keepSettings()
         summary.value = summaryText()
         if (phase.value == LOOK && game)
-          look(true, false)
+          look(true)
       }
       else
         repeatMoves()
     }
     else if (has("repeat")) {
-      if (phase.value == RESULT && lastSpoken) say(lastSpoken)
+      if ((phase.value == RESULT || phase.value == READY) && lastSpoken) say(lastSpoken)
       else repeatMoves()
     }
   }
@@ -691,10 +729,8 @@
         return
       // only the number of moves changed: keep the game, show that many
       const onlyMoves = before[1] == pieces.value && JSON.stringify(before[2]) == JSON.stringify(specific.value)
-      if (onlyMoves && game && phase.value == LOOK)
-        look(true, false)
-      else if (!onlyMoves)
-        newGame(true)
+      if (!onlyMoves)
+        newGame(true)               // a new game, ready to start
       return
     }
     optionsToolbarClick(selected, "options_multiple", SHOW_MULTI_OPTIONS)
@@ -750,10 +786,7 @@
     if (!introPending || !startupDone || !game)
       return
     introPending = false
-    say(translatePhrase(SOURCE_NAMES[source.value]) + ". " +
-        ((source.value == "beginning") ? translatePhrase("The starting position.") : positionWords(current(), fileWords)) + " " +
-        translateEnglishWords("Moves") + ": " + movesWords(game, at, chunk(), fileWords) + " " +
-        translatePhrase("Say command update when ready."))
+    say(translatePhrase(SOURCE_NAMES[source.value]) + ". " + summary.value.replace(" · ", ", ") + ". " + readyWords())
   }
   onMounted(() => nextTick(() => newGame(false).then(maybeIntro)))
   doStartupCheck(false, () => {

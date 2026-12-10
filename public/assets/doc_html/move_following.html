@@ -21,7 +21,7 @@ Move Following
 </section>
 <section class="all">
 <h3>Follow the moves in your head</h3>
-<p>A position is shown and read aloud, then the next few moves are given. The board doesn't change: follow the moves in your head. Then ~Update~ ~Board~ and move the pieces to where they are after those moves, and ~Check~. ~Next~ ~Moves~ carries on from there, to the end of the game. If you'd rather just see where the pieces went, ~Show~.</p>
+<p>The game's position is shown and read aloud. ~Start~ gives the next few moves, shown and read aloud, while the board stays as it is: follow them in your head. Then ~Replicate~ and move the pieces to where they are after those moves, and ~Check~ ~Work~. ~Undo~ takes back your last change. ~Get~ ~Next~ carries on from there; at the end of the game it brings a new one. If you'd rather just see where the pieces went, ~Give~ ~Up~.</p>
 <p>There are three kinds in the Visualization menu:</p>
 <ul>
   <li><b>Moves At Random Location</b> - somewhere in a real game, with the number of ~pieces~ you choose in ~Options~ (3 to 32).</li>
@@ -31,18 +31,18 @@ Move Following
 <p>In ~Options~ you also choose how many ~moves~ at a time: 1 to 10 (each is a White move and a Black move).</p>
 <h3>By voice</h3>
 <ul>
+  <li><b>"~command~ ~start~"</b> - the moves.</li>
+  <li><b>"~command~ ~replicate~"</b> - start updating the board.</li>
   <li><b>"g ~one~ ~to~ f ~three~"</b> - while updating: moves whatever is on g1 to f3 (taking whatever was on f3).</li>
   <li><b>"~remove~ d ~five~"</b>, <b>"~white~ ~queen~ d ~eight~"</b> - takes a piece off, puts one down (for a promotion, say).</li>
-  <li><b>"~command~ ~update~"</b> - start updating the board.</li>
+  <li><b>"~command~ ~undo~"</b> - takes back your last change.</li>
   <li><b>"~command~ ~check~"</b> - compares your board with the position after the moves.</li>
-  <li><b>"~command~ ~next~"</b> - the next moves.</li>
-  <li><b>"~command~ ~repeat~"</b> - says the moves again.</li>
-  <li><b>"~command~ ~read~"</b> - reads the board (yours, while updating).</li>
-  <li><b>"~command~ ~show~"</b>, <b>"~command~ ~give~ ~up~"</b> - the position after the moves.</li>
-  <li><b>"~command~ ~reset~"</b> - while updating: back to the position before the moves.</li>
+  <li><b>"~command~ ~next~"</b> - the next moves (or a new game at the end).</li>
+  <li><b>"~command~ ~give~ ~up~"</b> - the position after the moves.</li>
+  <li><b>"~command~ ~repeat~"</b> - says the moves again. <b>"~command~ ~read~"</b> - reads the board (yours, while updating).</li>
   <li><b>"~command~ ~mine~"</b> - after checking, switches between your board and the correct one.</li>
   <li><b>"~command~ ~new~"</b> - a new game. <b>"~command~ ~moves~ ~four~"</b> - four moves at a time.</li>
-  <li><b>"~command~ ~options~"</b> - the list of options. Choose one, then say its number or name, and "~command~ ~done~" to go back.</li>
+  <li><b>"~command~ ~options~"</b> - before you start: the list of options. Choose one, then say its number or name, and "~command~ ~done~" to go back.</li>
 </ul>
 <h3>By tapping</h3>
 <p>While updating, ~Move~ (&#x2725;) is chosen: drag a piece to where it goes, or tap it and then the square. ~Remove~ (&#x2715;) takes off whatever you tap. Choose a piece to put one down. After ~Check~, the squares the moves changed are framed green when right; missing pieces are yellow, wrong ones red.</p>
