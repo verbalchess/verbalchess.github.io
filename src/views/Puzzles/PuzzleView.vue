@@ -87,6 +87,7 @@
            calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
+  import { analysePosition } from '@/composables/stockfishEngine.js'
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
   import { numbersFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
   import { loadIndex, countPuzzles, nextPuzzle, ratePuzzle, NEW_RATING, LOWEST_RATING, HIGHEST_RATING,
@@ -114,7 +115,7 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   // ---- voice: moves as in Play ("knight f three", "e takes d five"), describe, and commands
-  const COMMANDS = "command start options option explain give up hint reveal next puzzle read repeat done mute listen range rating to"
+  const COMMANDS = "command start options option explain give up hint reveal explore back next puzzle read repeat done mute listen range rating to"
   const wordlistExercise = buildWordList("computer", languageInUse) + " " + COMMANDS + " " + RATING_WORD_LIST
   emit("word-list", wordlistExercise)
 
@@ -126,7 +127,7 @@
   var done = null                      // ids of every puzzle in the history
 
   // ---- the puzzle
-  const READY = 0, SOLVING = 1, RESULT = 2
+  const READY = 0, SOLVING = 1, RESULT = 2, EXPLORE = 3
   const phase = ref(READY)
   var puzzle = null
   var chess = null
@@ -135,6 +136,7 @@
   var failed = false                   // a wrong move, a hint or giving up
   var recorded = false                 // the result is saved (once per puzzle)
   var lastSpoken = ""
+  var startFen = ""                    // the puzzle as the player first sees it (after the opponent's move)
   const boardFen = ref("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
   const orientation = ref("white")
   const availableMoves = ref([])
@@ -188,20 +190,26 @@
 
   // ---- toolbar, by phase
   //   READY    Start      Options   Explain
-  //   SOLVING  Give Up    Hint      Reveal    Explain
-  //   RESULT   Next Puzzle          Explain
-  const T_START = 0, T_OPTIONS = 1, T_EXPLAIN = 2, T_GIVE_UP = 3, T_HINT = 4, T_NEXT = 5, T_REVEAL = 6
+  //   SOLVING  Give Up    Hint      Reveal    Explore   Explain
+  //   RESULT   Next Puzzle          Explore   Explain
+  //   EXPLORE  Next Puzzle          Back      Hint      Explain
+  const T_START = 0, T_OPTIONS = 1, T_EXPLAIN = 2, T_GIVE_UP = 3, T_HINT = 4, T_NEXT = 5, T_REVEAL = 6,
+        T_EXPLORE = 7, T_BACK = 8, T_EXPLORE_HINT = 9
   const LABELS = { [T_START] : "Start", [T_OPTIONS] : "Options", [T_EXPLAIN] : "Explain",
-                   [T_GIVE_UP] : "Give Up", [T_HINT] : "Hint", [T_NEXT] : "Next Puzzle", [T_REVEAL] : "Reveal" }
+                   [T_GIVE_UP] : "Give Up", [T_HINT] : "Hint", [T_NEXT] : "Next Puzzle", [T_REVEAL] : "Reveal",
+                   [T_EXPLORE] : "Explore", [T_BACK] : "Back", [T_EXPLORE_HINT] : "Hint" }
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   var busy = false                     // an opponent move is on its way
   function setToolbar() {
     const list = (phase.value == READY) ? [T_START, T_OPTIONS, T_EXPLAIN]
-               : (phase.value == SOLVING) ? [T_GIVE_UP, T_HINT, T_REVEAL, T_EXPLAIN]
-               : [T_NEXT, T_EXPLAIN]
+               : (phase.value == SOLVING) ? [T_GIVE_UP, T_HINT, T_REVEAL, T_EXPLORE, T_EXPLAIN]
+               : (phase.value == EXPLORE) ? [T_NEXT, T_BACK, T_EXPLORE_HINT, T_EXPLAIN]
+               : [T_NEXT, T_EXPLORE, T_EXPLAIN]
     toolbarElements.value = list.map((i) => ({ index : i, label : translateEnglishWords(LABELS[i]),
-      disabled : (i == T_START && !index) || ((i == T_GIVE_UP || i == T_HINT || i == T_REVEAL) && busy) }))
+      disabled : (i == T_START && !index) || ((i == T_GIVE_UP || i == T_HINT || i == T_REVEAL || i == T_EXPLORE) && busy) ||
+                 (i == T_HINT && puzzle && ply >= puzzle.moves.length) ||
+                 (i == T_BACK && (!explore || explore.sans.length == 0)) }))
     toolbarTrigger.value++
   }
 
@@ -213,6 +221,9 @@
       case T_GIVE_UP : giveUp(); break
       case T_HINT : hint(); break
       case T_REVEAL : reveal(); break
+      case T_EXPLORE : startExplore(); break
+      case T_BACK : exploreBack(); break
+      case T_EXPLORE_HINT : exploreHint(); break
     }
   }
 
@@ -257,6 +268,10 @@
       return
     }
     puzzle = found
+    explore = null
+    suggestion = null
+    revealing = null
+    startFen = ""
     chess = new Chess(puzzle.fen)
     playerColour = (chess.turn() == "w") ? "b" : "w"
     orientation.value = (playerColour == "w") ? "white" : "black"
@@ -277,6 +292,7 @@
     // the opponent's move, then the player's turn
     setTimeout(() => {
       const move = playUci(puzzle.moves[0], true)
+      startFen = chess.fen()
       busy = false
       yourTurn(translatePhrase("Puzzle rating") + " " + puzzle.rating + ". " + translatePhrase("You play") + " " +
                colourName(playerColour) + ". " + colourName(move.color) + ": " + spoken(move) + ".")
@@ -306,6 +322,10 @@
 
   // a move by the player, from the board or by voice (an index into availableMoves)
   function boardMove(i) {
+    if (phase.value == EXPLORE && i != null && i >= 0 && i < availableMoves.value.length) {
+      exploreMove(i)
+      return
+    }
     if (phase.value != SOLVING || busy || i == null || i < 0 || i >= availableMoves.value.length)
       return
     const chosen = availableMoves.value[i].chessJS
@@ -392,14 +412,16 @@
       sans.push(playUciQuiet(puzzle.moves[ply], true))
     markSquare("", "")
     showFen(chess.fen())
-    finish(false, translatePhrase("The solution") + ": " + sans.map(spoken).join(", ") + ". ")
+    finish(false, sans.length ? translatePhrase("The solution") + ": " + sans.map(spoken).join(", ") + ". " : "")
   }
 
-  // Reveal, as in ChessVis: the rest of the solution played out one move at a
-  // time (the board's 750 ms steps), each move added to the list and said as it's shown
-  var revealing = null                 // { sans } while a reveal plays
+  // Reveal, as in ChessVis: the whole solution played out from the puzzle's
+  // start, one move at a time (the board's 750 ms steps), each move added to the
+  // list and said as it's shown. The buttons stay (disabled while it plays), so
+  // it can be revealed again; Give Up ends the puzzle.
+  var revealing = null                 // { sans, puzzle } while a reveal plays
   function reveal() {
-    if (phase.value != SOLVING || busy)
+    if (phase.value != SOLVING || busy || !startFen)
       return
     record(false)
     failed = true
@@ -409,6 +431,11 @@
     markSquare("", "")
     feedback.value = translatePhrase("The solution") + ":"
     feedbackClass.value = ""
+    // back to the start, then play the solution
+    chess = new Chess(startFen)
+    ply = 1
+    movesText.value = new Chess(puzzle.fen).move({ from : puzzle.moves[0].slice(0, 2), to : puzzle.moves[0].slice(2, 4),
+                                                   promotion : puzzle.moves[0][4] || undefined }).san
     const fens = [chess.fen()]
     const sans = []
     while (ply < puzzle.moves.length) {
@@ -427,7 +454,117 @@
     say(colourName(move.color) + ": " + spoken(move) + ".")
     if (i == revealing.sans.length - 1) {
       revealing = null
-      setTimeout(() => { busy = false; finish(false, "") }, 750)
+      setTimeout(() => {
+        busy = false
+        setToolbar()
+        say(translatePhrase("Say command reveal to see it again, or command give up for the next puzzle."))
+      }, 750)
+    }
+  }
+
+  // ---- Explore, as in ChessVis: from the puzzle's start, the player makes the
+  // moves for both sides; after each, Stockfish's best move for the side to move
+  // is shown (out and back, like a hint) with its score. Back takes a move back.
+  var explore = null                   // { fens : [start, ...], sans : [...] }
+  var suggestion = null                // { fen, move (chess.js), score }
+  const exploreInfo = ref("")
+  function startExplore() {
+    if (busy || !puzzle || !startFen)
+      return
+    if (phase.value == SOLVING)
+      record(false)                    // exploring before finishing: not solved
+    failed = true
+    phase.value = EXPLORE
+    explore = { fens : [startFen], sans : [] }
+    chess = new Chess(startFen)
+    markSquare("", "")
+    heading.value = translatePhrase("Explore") + ". " + translatePhrase("Puzzle rating") + ": " + puzzle.rating
+    infoLines.value = []
+    feedback.value = ""
+    feedbackClass.value = ""
+    showFen(startFen)
+    exploreShow(true)
+  }
+  function exploreMovesText() {
+    const first = new Chess(startFen)
+    let n = Number(startFen.split(" ")[5]) || 1
+    let text = (first.turn() == "b" && explore.sans.length) ? n + "... " : ""
+    explore.sans.forEach((san, i) => {
+      const white = (first.turn() == "w") == (i % 2 == 0)
+      if (white) text += (text ? " " : "") + n + ". " + san
+      else { text += " " + san; n++ }
+    })
+    return text
+  }
+  // after a move (or at the start): the moves, then Stockfish's suggestion
+  async function exploreShow(speakIt, said = "") {
+    movesText.value = exploreMovesText()
+    availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
+    setToolbar()
+    const fen = chess.fen()
+    if (chess.isGameOver()) {
+      suggestion = null
+      exploreInfo.value = chess.isCheckmate() ? translatePhrase("Checkmate.") : translatePhrase("The game is over.")
+      infoLines.value = [exploreInfo.value]
+      if (speakIt) say(said + exploreInfo.value)
+      return
+    }
+    infoLines.value = [translatePhrase("Thinking") + "..."]
+    let result = null
+    try { result = await analysePosition(fen) } catch (error) { result = null }
+    if (phase.value != EXPLORE || chess.fen() != fen)
+      return                           // moved on meanwhile
+    if (!result || !result.move) {
+      infoLines.value = [translatePhrase("Stockfish is not available.")]
+      return
+    }
+    const test = new Chess(fen)
+    const move = test.move({ from : result.move.slice(0, 2), to : result.move.slice(2, 4), promotion : result.move[4] || undefined })
+    suggestion = { fen, after : test.fen(), move, score : result.score }
+    const scoreText = scoreWords(result.score, chess.turn(), false)
+    infoLines.value = [colourName(move.color) + ": " + move.san + " / " + scoreText]
+    hintFens.value = [fen, test.fen()]      // out and back
+    if (speakIt)
+      say(said + colourName(move.color) + ": " + spoken(move) + ". " + scoreWords(result.score, chess.turn(), true) + ".")
+  }
+  // the score for White or Black: "W by 4.48", "B mates in 3"
+  function scoreWords(score, turn, spokenForm) {
+    if (!score)
+      return ""
+    let value = score.value
+    if (turn == "b")
+      value = -value                       // from White's side
+    const side = value >= 0 ? "w" : "b"
+    if (score.type == "mate")
+      return spokenForm ? colourName(side) + " " + translatePhrase("mates in") + " " + Math.abs(value)
+                        : side.toUpperCase() + " " + translatePhrase("mates in") + " " + Math.abs(value)
+    const pawns = (Math.abs(value) / 100).toFixed(2)
+    if (Math.abs(value) < 10)
+      return translateEnglishWords("Even")
+    return spokenForm ? colourName(side) + " " + translatePhrase("is ahead by") + " " + pawns
+                      : side.toUpperCase() + " " + translateEnglishWords("by") + " " + pawns
+  }
+  function exploreMove(i) {
+    const chosen = availableMoves.value[i].chessJS
+    const move = chess.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
+    explore.fens.push(chess.fen())
+    explore.sans.push(move.san)
+    showFen(chess.fen())
+    exploreShow(true, colourName(move.color) + ": " + spoken(move) + ". ")
+  }
+  function exploreBack() {
+    if (phase.value != EXPLORE || explore.sans.length == 0)
+      return
+    explore.fens.pop()
+    explore.sans.pop()
+    chess = new Chess(explore.fens.at(-1))
+    showFen(chess.fen())
+    exploreShow(true, translateEnglishWords("Back") + ". ")
+  }
+  function exploreHint() {
+    if (suggestion && suggestion.fen == chess.fen()) {
+      hintFens.value = [suggestion.fen, suggestion.after]
+      say(colourName(suggestion.move.color) + ": " + spoken(suggestion.move) + ".")
     }
   }
 
@@ -490,7 +627,9 @@
     else if (has("listen")) setMuted(false)
     else if (has("start") || has("next")) { if (phase.value != SOLVING) startPuzzle() }
     else if (has("give")) giveUp()
-    else if (has("hint")) hint()
+    else if (has("explore")) { if (phase.value == SOLVING || phase.value == RESULT) startExplore() }
+    else if (has("back")) exploreBack()
+    else if (has("hint")) { if (phase.value == EXPLORE) exploreHint(); else hint() }
     else if (has("reveal")) reveal()
     else if (has("read")) readBoard()
     else if (has("repeat")) { if (lastSpoken) say(lastSpoken) }
@@ -524,11 +663,11 @@
       processCommand(words.slice(commandAt + 1))
       return
     }
-    if (phase.value != SOLVING || busy)
+    if ((phase.value != SOLVING && phase.value != EXPLORE) || busy)
       return
     const result = parseGameWordsSaid(words.join(" "), true, false, availableMoves, "no")
     switch (result[0]) {
-      case "play" : boardMove(result[1]); break
+      case "play" : boardMove(result[1]); break     // in Explore, any legal move
       case "ambiguous" : feedback.value = result[1]; say(result[2]); break
       case "describe" :
         say(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, chess.fen()))

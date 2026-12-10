@@ -2555,6 +2555,30 @@ const rawJson = [
         "pt": "tentados"
     },
     {
+        "en": "explore",
+        "es": "explorar",
+        "fr": "explorer",
+        "de": "erkunden",
+        "it": "esplora",
+        "pt": "explorar"
+    },
+    {
+        "en": "even",
+        "es": "igualado",
+        "fr": "égalité",
+        "de": "ausgeglichen",
+        "it": "pari",
+        "pt": "igualado"
+    },
+    {
+        "en": "by",
+        "es": "por",
+        "fr": "de",
+        "de": "um",
+        "it": "di",
+        "pt": "por"
+    },
+    {
         "en": "replicate",
         "es": "replicar",
         "fr": "reproduire",
@@ -5262,6 +5286,70 @@ const phraseJson =
         "de": "unverändert (wiederholt)",
         "it": "invariato (rifatto)",
         "pt": "sem alteração (repetido)"
+    },
+    {
+        "en": "Say command reveal to see it again, or command give up for the next puzzle.",
+        "es": "Di command reveal para verlo otra vez, o command give up para el siguiente problema.",
+        "fr": "Dites command reveal pour le revoir, ou command give up pour le problème suivant.",
+        "de": "Sag command reveal, um sie noch einmal zu sehen, oder command give up für die nächste Aufgabe.",
+        "it": "Di' command reveal per rivederla, o command give up per il problema successivo.",
+        "pt": "Diga command reveal para a ver outra vez, ou command give up para o próximo problema."
+    },
+    {
+        "en": "Explore",
+        "es": "Explorar",
+        "fr": "Explorer",
+        "de": "Erkunden",
+        "it": "Esplora",
+        "pt": "Explorar"
+    },
+    {
+        "en": "Checkmate.",
+        "es": "Jaque mate.",
+        "fr": "Échec et mat.",
+        "de": "Schachmatt.",
+        "it": "Scacco matto.",
+        "pt": "Xeque-mate."
+    },
+    {
+        "en": "The game is over.",
+        "es": "La partida ha terminado.",
+        "fr": "La partie est terminée.",
+        "de": "Die Partie ist beendet.",
+        "it": "La partita è finita.",
+        "pt": "A partida terminou."
+    },
+    {
+        "en": "Thinking",
+        "es": "Pensando",
+        "fr": "Réflexion",
+        "de": "Denkt nach",
+        "it": "Sto pensando",
+        "pt": "A pensar"
+    },
+    {
+        "en": "Stockfish is not available.",
+        "es": "Stockfish no está disponible.",
+        "fr": "Stockfish n'est pas disponible.",
+        "de": "Stockfish ist nicht verfügbar.",
+        "it": "Stockfish non è disponibile.",
+        "pt": "O Stockfish não está disponível."
+    },
+    {
+        "en": "mates in",
+        "es": "da mate en",
+        "fr": "mate en",
+        "de": "setzt matt in",
+        "it": "dà matto in",
+        "pt": "dá mate em"
+    },
+    {
+        "en": "is ahead by",
+        "es": "va ganando por",
+        "fr": "mène de",
+        "de": "führt mit",
+        "it": "è avanti di",
+        "pt": "está à frente por"
     },
     {
         "en": "Move Following",
