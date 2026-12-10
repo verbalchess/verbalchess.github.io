@@ -299,7 +299,7 @@
     }
     const move = playUci(uci, false)
     if (ply >= puzzle.moves.length || test.isCheckmate()) {
-      markSquare(failed ? "" : move.to, "green")
+      markSquare(move.to, "green")          // the final move is right (the heading says whether it counted)
       finish(!failed, spoken(move) + ". ")
       return
     }
