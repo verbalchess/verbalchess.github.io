@@ -3480,6 +3480,14 @@ const phraseJson =
         "pt": "O tabuleiro mostra o meu"
     },
     {
+        "en": "Say command next for a new position.",
+        "es": "Di command next para una posición nueva.",
+        "fr": "Dites command next pour une nouvelle position.",
+        "de": "Sag command next für eine neue Stellung.",
+        "it": "Di' command next per una nuova posizione.",
+        "pt": "Diga command next para uma nova posição."
+    },
+    {
         "en": "Move Following",
         "es": "Seguir jugadas",
         "fr": "Suivre les coups",

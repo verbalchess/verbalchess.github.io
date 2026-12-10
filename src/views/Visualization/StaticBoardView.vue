@@ -42,7 +42,7 @@
             <div class="sb-heading" aria-live="polite">{{ heading }}</div>
 
             <!-- looking: the options -->
-            <div v-if="phase == LOOK" class="sb-options">
+            <div v-if="phase == READY" class="sb-options">
               <label class="sb-option">{{ translateEnglishWords("Pieces") }}
                 <select v-model.number="pieces" @change="optionsChanged(true)">
                   <option v-for="n in 32" :key="n" :value="n">{{ n }}</option>
@@ -130,8 +130,8 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   // ---- voice
-  const wordlistExercise = "command replicate ready check give up show clear board read new position " +
-        "pieces piece spread eighth quarter half full options option repeat explain done mute listen ignore mine correct " +
+  const wordlistExercise = "command start replicate ready check work give up show get next undo clear board read new position " +
+        "pieces piece spread eighth quarter half full options option repeat explain done mute listen ignore mine actual correct " +
         PLACE_WORD_LIST + " " + SQUARE_WORD_LIST + " " + NUMBER_WORD_LIST
   emit("word-list", wordlistExercise)
 
@@ -157,11 +157,12 @@
     return loaded[n]
   }
 
-  // ---- phases: look at the position, rebuild it, see the result
-  const LOOK = 0, REBUILD = 1, RESULT = 2
-  const phase = ref(LOOK)
+  // ---- phases: ready (Start, Options), look at the position, rebuild it, see the result
+  const LOOK = 0, REBUILD = 1, RESULT = 2, READY = 3
+  const phase = ref(READY)
   var original = {}             // the position to remember
   var rebuilt = {}              // what the player has put back
+  var history = []              // the player's board before each change, for Undo
   var lastColour = "w"
   var showingMine = false
   const boardFen = ref("8/8/8/8/8/8/8/8 w - - 0 1")
@@ -202,32 +203,41 @@
   const piecesWords = () => pieces.value + " " + translateEnglishWords(pieces.value == 1 ? "piece" : "pieces") +
                             ", " + areaName(area.value).toLowerCase()
 
-  // ---- toolbar, by phase
-  const T_REPLICATE = 0, T_NEW = 1, T_READ = 2, T_EXPLAIN = 3, T_CHECK = 4, T_GIVE_UP = 5, T_CLEAR = 6, T_MINE = 7, T_OPTIONS = 8
-  const LABELS = { [T_REPLICATE] : "Replicate!", [T_NEW] : "New Position", [T_READ] : "Read", [T_EXPLAIN] : "Explain",
-                   [T_CHECK] : "Check", [T_GIVE_UP] : "Give Up", [T_CLEAR] : "Clear", [T_MINE] : "Mine", [T_OPTIONS] : "Options" }
+  // ---- toolbar, by phase, as in ChessVis: no more than four buttons
+  //   READY    Start      Options      Explain
+  //   LOOK     Give Up (off)   Replicate!   Undo (off)   Explain
+  //   REBUILD  Give Up    Check Work   Undo         Explain
+  //   RESULT   Get Next   Show Mine / Show Actual (off after Give Up)   Undo (off)   Explain
+  const T_START = 0, T_OPTIONS = 1, T_EXPLAIN = 2, T_GIVE_UP = 3, T_REPLICATE = 4, T_UNDO = 5, T_CHECK = 6, T_NEXT = 7, T_MINE = 8
+  const LABELS = { [T_START] : "Start", [T_OPTIONS] : "Options", [T_EXPLAIN] : "Explain", [T_GIVE_UP] : "Give Up",
+                   [T_REPLICATE] : "Replicate!", [T_UNDO] : "Undo", [T_CHECK] : "Check Work", [T_NEXT] : "Get Next" }
+  var checked = false           // RESULT came from Check (not Give Up)
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   function setToolbar() {
-    const list = (phase.value == LOOK) ? [T_REPLICATE, T_NEW, T_OPTIONS, T_READ, T_EXPLAIN]
-               : (phase.value == REBUILD) ? [T_CHECK, T_GIVE_UP, T_CLEAR, T_READ, T_EXPLAIN]
-               : [T_NEW, T_MINE, T_READ, T_EXPLAIN]
-    toolbarElements.value = list.map((index) => ({ index, disabled : false,
-      label : (index == T_MINE) ? translateEnglishWords(showingMine ? "Correct" : "Mine") : translateEnglishWords(LABELS[index]) }))
+    const list = (phase.value == READY) ? [T_START, T_OPTIONS, T_EXPLAIN]
+               : (phase.value == LOOK) ? [T_GIVE_UP, T_REPLICATE, T_UNDO, T_EXPLAIN]
+               : (phase.value == REBUILD) ? [T_GIVE_UP, T_CHECK, T_UNDO, T_EXPLAIN]
+               : [T_NEXT, T_MINE, T_UNDO, T_EXPLAIN]
+    toolbarElements.value = list.map((index) => ({ index,
+      label : translateEnglishWords(index == T_MINE ? (showingMine ? "Show Actual" : "Show Mine") : LABELS[index]),
+      disabled : (index == T_GIVE_UP && phase.value == LOOK) ||
+                 (index == T_UNDO && (phase.value != REBUILD || history.length == 0)) ||
+                 (index == T_MINE && !checked) }))
     toolbarTrigger.value++
   }
 
   function toolbarClick(index) {
     switch (index) {
-      case T_REPLICATE : startRebuild(); break
-      case T_NEW : newPosition(true); break
-      case T_READ : readBoard(); break
-      case T_EXPLAIN : explainTourInitialize("static_board"); break
-      case T_CHECK : check(); break
-      case T_GIVE_UP : giveUp(); break
-      case T_CLEAR : clearBoard(); break
-      case T_MINE : toggleMine(); break
+      case T_START : newPosition(true); break
       case T_OPTIONS : showOptions(); break
+      case T_EXPLAIN : explainTourInitialize("static_board"); break
+      case T_GIVE_UP : giveUp(); break
+      case T_REPLICATE : startRebuild(); break
+      case T_UNDO : undo(); break
+      case T_CHECK : check(); break
+      case T_NEXT : newPosition(true); break
+      case T_MINE : toggleMine(); break
     }
   }
 
@@ -249,38 +259,56 @@
     return true
   }
 
+  // the options changed (before Start): settle the spread and say what's chosen
   async function optionsChanged(speak) {
     if (!await settleArea())
       return
     saveSettings("static", { pieces : pieces.value, area : area.value })
     const count = boards[area.value].length
     optionsNote.value = (count < 50) ? translatePhrase("Positions available") + ": " + count : ""
-    newPosition(speak)
+    if (speak)
+      say(piecesWords() + ".")
   }
 
   function chooseArea(a) {
-    if (!availableAreas.value.includes(a))
+    if (!availableAreas.value.includes(a) || phase.value != READY)
       return
     area.value = a
     optionsChanged(true)
   }
 
+  // before Start: an empty board, the options
+  function ready() {
+    phase.value = READY
+    checked = false
+    showingMine = false
+    resultSummary = null
+    squareMarks.value = []
+    feedbackHtml.value = ""
+    heading.value = translatePhrase("Start when ready")
+    showPosition({})
+    setToolbar()
+  }
+
+  // Start or Get Next: a new position to look at
   function newPosition(speak) {
     const list = boards[area.value] || []
     if (list.length == 0)
       return
     original = fenToPosition(list[Math.floor(Math.random() * list.length)])
     rebuilt = {}
+    history = []
     phase.value = LOOK
+    checked = false
     showingMine = false
-    boardSideCar.value = "markup"
+    resultSummary = null
     squareMarks.value = []
     feedbackHtml.value = ""
     heading.value = translatePhrase("Visualize the Board")
     showPosition(original)
     setToolbar()
     if (speak)
-      say(piecesWords() + ". " + positionWords(original, fileWords) + " " + translatePhrase("Say command replicate when ready."))
+      say(positionWords(original, fileWords) + " " + translatePhrase("Say command replicate when ready."))
   }
 
   function startRebuild() {
@@ -288,39 +316,62 @@
       return
     phase.value = REBUILD
     rebuilt = {}
+    history = []
     lastColour = "w"
     heading.value = translatePhrase("Put the pieces back")
-    boardSideCar.value = sideCarFor(selected.value)
     showPosition(rebuilt)
     setToolbar()
     say(translatePhrase("Board cleared. Put the pieces back, for example white rook f one. Say command check when done."))
   }
 
-  // a tap on the board while rebuilding: the board placed (or took off) the
-  // chosen piece and reports the new position; the eraser reports the square
+  // keep the board as it is now, for Undo
+  function remember() {
+    history.push({ ...rebuilt })
+    if (history.length == 1)
+      setToolbar()                // Undo comes on
+  }
+
+  function undo() {
+    if (phase.value != REBUILD || history.length == 0)
+      return
+    rebuilt = history.pop()
+    showPosition(rebuilt)
+    if (history.length == 0)
+      setToolbar()
+    say(translateEnglishWords("Undo"))
+  }
+
+  // while rebuilding: a piece put down or taken off, or a drag (or tap, tap)
+  // with Move, reports the board's new position; Remove reports the square
   function boardTapped(fen, square) {
     if (phase.value != REBUILD)
       return
     if (fen == "markup") {
-      delete rebuilt[square]
-      showPosition(rebuilt)
+      if (rebuilt[square]) {
+        remember()
+        delete rebuilt[square]
+        showPosition(rebuilt)
+      }
       return
     }
+    remember()
     rebuilt = fenToPosition(fen)
   }
 
   function clearBoard() {
     if (phase.value != REBUILD)
       return
+    if (Object.keys(rebuilt).length)
+      remember()
     rebuilt = {}
     showPosition(rebuilt)
     say(translatePhrase("Board cleared."))
   }
 
   function readBoard() {
-    if (phase.value == REBUILD)
-      say(translatePhrase("Your board") + ": " + positionWords(rebuilt, fileWords))
-    else if (phase.value == RESULT && showingMine)
+    if (phase.value == READY)
+      say(piecesWords() + ". " + translatePhrase("Say command start when ready."))
+    else if (phase.value == REBUILD || (phase.value == RESULT && showingMine))
       say(translatePhrase("Your board") + ": " + positionWords(rebuilt, fileWords))
     else
       say(positionWords(original, fileWords))
@@ -333,29 +384,21 @@
       return
     const result = comparePositions(original, rebuilt)
     const total = Object.keys(original).length
+    const errors = result.missing.length + result.wrong.length + result.extra.length
     saveRun("static", { when : Date.now(), pieces : pieces.value, area : area.value, total,
-                        correct : result.correct.length,
-                        errors : result.missing.length + result.wrong.length + result.extra.length })
+                        correct : result.correct.length, errors })
     resultSummary = result
-    phase.value = RESULT
-    boardSideCar.value = "markup"
-    showingMine = false
-    heading.value = translatePhrase("Result")
-    showPosition(original)
-    markSquares()
-    setToolbar()
-
-    const perfect = result.missing.length + result.wrong.length + result.extra.length == 0
-    if (perfect) {
+    checked = true
+    finish()
+    if (errors == 0) {
       feedbackHtml.value = translatePhrase("Correct!")
-      say(translatePhrase("Correct!") + " " + translatePhrase("All pieces are right."))
+      say(translatePhrase("Correct!") + " " + translatePhrase("All pieces are right.") + " " + translatePhrase("Say command next for a new position."))
       return
     }
-    const lines = [], spoken = []
-    const right = translateEnglishWords("Correct") + ": " + result.correct.length + " " + translateEnglishWords("of") + " " + total
-    lines.push(right); spoken.push(right + ".")
+    const count = errors + " " + translateEnglishWords(errors == 1 ? "Error" : "Errors")
+    const lines = ["<b>" + count + "</b>"], spoken = [count + "."]
     if (result.missing.length) {
-      lines.push("<span class='sb-missing'>" + translatePhrase("Missing") + ": " + result.missing.map((m) => pieceOn(m.piece, m.square, false)).join(", ") + "</span>")
+      lines.push("<span class='sb-wrong'>" + translatePhrase("Missing") + ": " + result.missing.map((m) => pieceOn(m.piece, m.square, false)).join(", ") + "</span>")
       spoken.push(translatePhrase("Missing") + ": " + result.missing.map((m) => pieceOn(m.piece, m.square, true)).join(", ") + ".")
     }
     if (result.wrong.length) {
@@ -367,48 +410,48 @@
       spoken.push(translatePhrase("Not there") + ": " + result.extra.map((e) => pieceOn(e.given, e.square, true)).join(", ") + ".")
     }
     feedbackHtml.value = lines.join("<br>")
-    say(spoken.join(" "))
+    say(spoken.join(" ") + " " + translatePhrase("Say command next for a new position."))
   }
 
-  // after Check: right pieces framed green, missing yellow, wrong and extra red
+  function finish() {
+    phase.value = RESULT
+    showingMine = false
+    heading.value = translatePhrase("Board Shows Actual Answer")
+    feedbackHtml.value = ""
+    showPosition(original)
+    markSquares()
+    setToolbar()
+  }
+
+  // as in ChessVis: after Check, the squares in error filled red (on either
+  // board, the actual answer or the player's); nothing else is marked
   function markSquares() {
+    squareMarks.value = []
     const r = resultSummary
     if (!r)
       return
-    squareMarks.value = []
-    nextTick(() => {
-      squareMarks.value = [
-        ...r.correct.map((square) => ({ square, color : "green_frame" })),
-        ...r.missing.map((m) => ({ square : m.square, color : "yellow_frame" })),
-        ...r.wrong.map((w) => ({ square : w.square, color : "red_frame" })),
-        ...r.extra.map((e) => ({ square : e.square, color : "red_frame" })),
-      ]
-    })
+    const bad = [...new Set([...r.missing.map((m) => m.square), ...r.wrong.map((w) => w.square), ...r.extra.map((e) => e.square)])]
+    nextTick(() => { squareMarks.value = bad.map((square) => ({ square, color : "red" })) })
   }
 
   function toggleMine() {
-    if (phase.value != RESULT)
+    if (phase.value != RESULT || !checked)
       return
     showingMine = !showingMine
     showPosition(showingMine ? rebuilt : original)
+    heading.value = translatePhrase(showingMine ? "Board Shows Mine" : "Board Shows Actual Answer")
     markSquares()
     setToolbar()
-    say(showingMine ? translatePhrase("Your board") : translatePhrase("The correct board"))
+    say(heading.value)
   }
 
   function giveUp() {
     if (phase.value != REBUILD)
       return
-    phase.value = RESULT
-    resultSummary = comparePositions(original, rebuilt)
-    showingMine = false
-    boardSideCar.value = "markup"
-    heading.value = translatePhrase("The correct board")
-    showPosition(original)
-    markSquares()
-    feedbackHtml.value = ""
-    setToolbar()
-    say(translatePhrase("The correct board") + ": " + positionWords(original, fileWords))
+    resultSummary = null
+    checked = false
+    finish()
+    say(translatePhrase("The correct board") + ": " + positionWords(original, fileWords) + " " + translatePhrase("Say command next for a new position."))
   }
 
   // ---- what was said
@@ -417,6 +460,7 @@
     lastColour = colour
     if (actions.length == 0)
       return false
+    const before = { ...rebuilt }
     const said = []
     for (const action of actions) {
       if (action.move) {
@@ -437,6 +481,11 @@
         said.push(pieceOn(action.place, action.square, true))
       }
     }
+    if (JSON.stringify(before) != JSON.stringify(rebuilt)) {
+      history.push(before)
+      if (history.length == 1)
+        setToolbar()
+    }
     showPosition(rebuilt)
     if (said.length)
       say(said.join(", ") + ".")
@@ -449,23 +498,25 @@
     else if (has("done")) done()
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
+    else if (phase.value == READY && (has("start") || has("ready"))) newPosition(true)
     else if (has("replicate") || has("ready")) startRebuild()
     else if (has("check")) check()
     else if (has("give") || has("show")) giveUp()
+    else if (has("undo")) undo()
     else if (has("clear")) clearBoard()
     else if (has("read")) readBoard()
-    else if (has("mine") || has("correct")) toggleMine()
-    else if (has("new")) newPosition(true)
-    else if (phase.value == LOOK && (has("options") || has("option"))) showOptions()
+    else if (has("mine") || has("actual") || has("correct")) toggleMine()
+    else if (phase.value == RESULT && (has("next") || has("new") || has("get"))) newPosition(true)
+    else if (phase.value == READY && (has("options") || has("option"))) showOptions()
     else if (has("repeat") && lastSpoken) say(lastSpoken)
-    else if (phase.value == LOOK && (has("pieces") || has("piece"))) {
+    else if (phase.value == READY && (has("pieces") || has("piece"))) {
       const n = numberFromWords(words)
       if (n >= 1 && n <= 32) {
         pieces.value = n
         optionsChanged(true)
       }
     }
-    else if (phase.value == LOOK) {
+    else if (phase.value == READY) {
       const named = AREAS.find((a) => has(AREA_NAMES[a].toLowerCase()))
       if (named)
         chooseArea(named)
@@ -607,7 +658,6 @@
       showState.value = SHOW_EXERCISE
       emit("word-list", wordlistExercise)
       nextTick(updateWidthHeights)
-      // a new position only if something changed
       if (pieces.value + "-" + area.value != optionsAtStart)
         optionsChanged(true)
       return
@@ -657,14 +707,14 @@
   }
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
 
-  setToolbar()
-  onMounted(() => nextTick(() => optionsChanged(false)))
+  ready()
+  // the board only takes a position once it's mounted
+  onMounted(() => nextTick(() => { showPosition({}); optionsChanged(false) }))
   doStartupCheck(false, () => {
     updateWidthHeights()
-    // the first position is read once it's loaded
     loadPieces(pieces.value).then(() => setTimeout(() => {
-      say(translatePhrase("Static Board") + ". " + piecesWords() + ". " + positionWords(original, fileWords) + " " +
-          translatePhrase("Say command replicate when ready."))
+      if (phase.value == READY)
+        say(translatePhrase("Static Board") + ". " + piecesWords() + ". " + translatePhrase("Say command start when ready."))
     }, 300)).catch(() => {})
   })
 </script>
@@ -687,6 +737,5 @@
 .sb-piece { aspect-ratio: 1; border: 1px dotted currentColor; border-radius: 4px; background: #c8c8c8; color: #222; padding: 2px; font-size: 20px; display: flex; align-items: center; justify-content: center; }
 .sb-piece-image { width: 100%; height: 100%; }
 .sb-feedback { margin-top: 10px; line-height: 1.35; }
-.sb-feedback :deep(.sb-missing) { color: #b07d00; }
 .sb-feedback :deep(.sb-wrong) { color: #d64545; }
 </style>
