@@ -431,6 +431,7 @@
     infoLines.value = settingsLines()
     movesText.value = ""
     feedback.value = ""
+    feedbackClass.value = ""
     setToolbar()
   }
 
@@ -463,9 +464,10 @@
       return
     }
     if (!found) {
-      feedback.value = translatePhrase("No puzzles are left for these options.")
-      say(feedback.value + " " + translatePhrase("Change the options to find more."))
-      ready()
+      ready()                            // (after: ready() clears the feedback)
+      feedback.value = translatePhrase("No puzzles are left for these options.") + " " + translatePhrase("Change the options to find more.")
+      feedbackClass.value = "pz-bad"
+      say(feedback.value)
       return
     }
     puzzle = found
