@@ -33,7 +33,7 @@
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :animateSequence="animateSequence" :hint="hintFens"
-                          :flagBadMove="true" :canPromoteToAnyPiece="true" :setSquareColor="squareMarks" @board-move="boardMove" />
+                          :flagBadMove="false" :canPromoteToAnyPiece="true" :setSquareColor="squareMarks" @board-move="boardMove" />
           </div>
 
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
@@ -317,14 +317,32 @@
     }, 600)
   }
 
+  // a legal move that isn't the solution: it stays on the board with its square
+  // red for two seconds, then goes back (illegal moves just snap back, on the board)
+  const WRONG_SHOWN_MS = 2000
   function wrongMove(chosen) {
     record(false)
     failed = true
-    showFen(chess.fen())                 // the board takes the move back
+    busy = true
+    availableMoves.value = []
+    setToolbar()
+    const test = new Chess(chess.fen())
+    test.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
+    showFen(test.fen())                  // a dragged move is already there; a spoken one is shown
     markSquare(chosen.to, "red")
     feedback.value = translatePhrase("Not the move. Try again, or give up.")
     feedbackClass.value = "pz-bad"
     say(spoken(chosen) + ". " + translatePhrase("Not the move. Try again, or give up."))
+    const thisPuzzle = puzzle
+    setTimeout(() => {
+      if (puzzle != thisPuzzle || phase.value != SOLVING)
+        return
+      markSquare("", "")
+      showFen(chess.fen())               // the board takes the move back
+      busy = false
+      availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
+      setToolbar()
+    }, WRONG_SHOWN_MS)
   }
 
   function hint() {
