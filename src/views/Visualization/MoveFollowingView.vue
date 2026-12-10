@@ -464,11 +464,13 @@
         ? translatePhrase("That is the end of the game.") + " " + translatePhrase("Say command next for a new game.")
         : translatePhrase("Say command next for the next moves.")
 
-  // after Check: the squares the moves changed framed green when right, missing
-  // yellow, wrong and extra red. After Show: the changed squares.
+  // after Check: the squares the moved pieces ended on framed green when right
+  // (not the squares they left, which would look like something missing),
+  // missing yellow, wrong and extra red. After Give Up: where the pieces ended.
   function markSquares() {
     squareMarks.value = []
-    const changed = changedSquares()
+    const now = after()
+    const changed = changedSquares().filter((square) => now[square])
     const r = resultSummary
     nextTick(() => {
       if (!r) {
