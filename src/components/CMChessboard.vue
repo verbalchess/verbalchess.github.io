@@ -16,6 +16,7 @@
  
    import { Chessboard, COLOR , INPUT_EVENT_TYPE, BORDER_TYPE , PIECES_FILE_TYPE } from '@/cm-chessboard/src/Chessboard.js';
    import { FEN } from '@/cm-chessboard/src/model/Position.js';
+   import { EXTENSION_POINT } from '@/cm-chessboard/src/model/Extension.js';
    import {MARKER_TYPE, Markers} from "@/cm-chessboard/src/extensions/markers/Markers.js"
    import {ARROW_TYPE, Arrows} from "@/cm-chessboard/src/extensions/arrows/Arrows.js"
    import { PromotionDialog} from "@/cm-chessboard/src/extensions/promotion-dialog/PromotionDialog.js"
@@ -203,6 +204,7 @@
    // a sequence still playing (Give Up in puzzles) stops when anything new is shown
    var sequenceTimer = null
    function stopSequence() {
+     hintSerial++                        // and a hint still going out doesn't come back
      if (sequenceTimer != null) {
        clearInterval(sequenceTimer)
        sequenceTimer = null
@@ -212,6 +214,19 @@
    watch(fen, (newVal,oldVal) => {
     //console.log('*********** fen changed',newVal)
      stopSequence()
+     // a new position that also needs the board turned (a puzzle for the other
+     // colour): redraw once, turned and showing the new position, rather than
+     // showing it the wrong way up and then turning through an empty board
+     const wanted = (props.orientation && props.orientation.charAt(0) == "b") ? COLOR.black : COLOR.white
+     if (chessboard.getOrientation() != wanted) {
+       savedOrientation = wanted
+       chessboard.state.position.setFen(newVal)
+       chessboard.state.orientation = wanted
+       chessboard.view.redrawBoard()
+       chessboard.view.redrawPieces(chessboard.state.position.squares)
+       chessboard.state.invokeExtensionPoints(EXTENSION_POINT.boardChanged)
+       return
+     }
      chessboard.setPosition(newVal,false)
    })
  
@@ -350,16 +365,23 @@
    watch (orientation, () => {
      //console.log("board orientation ",orientation.value)
      savedOrientation = (orientation.value.charAt(0) == "w") ? COLOR.white : COLOR.black
-     chessboard.setOrientation(savedOrientation)
+     if (chessboard.getOrientation() != savedOrientation)      // (a new position may have turned it already)
+       chessboard.setOrientation(savedOrientation)
    })
  
-   watch(hint, (newVal,oldVal) => {
+   // a hint goes out and back; if anything new is shown meanwhile (a new
+   // position, an animation), the "back" is skipped so the old position doesn't flash
+   var hintSerial = 0
+   watch(hint, async (newVal,oldVal) => {
      //console.log('*********** HINT changed',newVal,oldVal)
+     const mine = ++hintSerial
      const currentFen = newVal[0]
      const hintFen = newVal[1]
-     chessboard.setPosition(currentFen,false)
-     chessboard.setPosition(hintFen,true)
-     chessboard.setPosition(currentFen,true)  
+     await chessboard.setPosition(currentFen,false)
+     await chessboard.setPosition(hintFen,true)
+     if (mine != hintSerial)
+       return
+     await chessboard.setPosition(currentFen,true)
    })
    
    watch(animateOnePly, (newVal,oldVal) => {

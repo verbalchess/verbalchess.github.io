@@ -240,6 +240,8 @@
   async function startPuzzle() {
     if (!index || busy)
       return
+    explore = null                       // a Stockfish answer still on its way is dropped
+    suggestion = null
     if (!done)
       done = await doneIds()
     feedback.value = translatePhrase("Loading") + "..."
@@ -515,7 +517,7 @@
     infoLines.value = [translatePhrase("Thinking") + "..."]
     let result = null
     try { result = await analysePosition(fen) } catch (error) { result = null }
-    if (phase.value != EXPLORE || chess.fen() != fen)
+    if (phase.value != EXPLORE || !explore || chess.fen() != fen)
       return                           // moved on meanwhile
     if (!result || !result.move) {
       infoLines.value = [translatePhrase("Stockfish is not available.")]
