@@ -2627,6 +2627,14 @@ const rawJson = [
         "pt": "quando"
     },
     {
+        "en": "visualize",
+        "es": "visualizar",
+        "fr": "visualiser",
+        "de": "visualisieren",
+        "it": "visualizza",
+        "pt": "visualizar"
+    },
+    {
         "en": "replicate",
         "es": "replicar",
         "fr": "reproduire",
@@ -5478,6 +5486,102 @@ const phraseJson =
         "de": "Alle Tempi",
         "it": "Tutte le velocità",
         "pt": "Todas as velocidades"
+    },
+    {
+        "en": "Puzzle Visualization",
+        "es": "Problemas de visualización",
+        "fr": "Problèmes de visualisation",
+        "de": "Visualisierungsaufgaben",
+        "it": "Problemi di visualizzazione",
+        "pt": "Problemas de visualização"
+    },
+    {
+        "en": "The board is shown some moves earlier: follow them in your head, then solve.",
+        "es": "El tablero se muestra unas jugadas antes: síguelas mentalmente y luego resuelve.",
+        "fr": "L'échiquier est montré quelques coups plus tôt : suivez-les de tête, puis résolvez.",
+        "de": "Das Brett wird einige Züge früher gezeigt: verfolge sie im Kopf und löse dann.",
+        "it": "La scacchiera è mostrata qualche mossa prima: seguile a mente, poi risolvi.",
+        "pt": "O tabuleiro é mostrado alguns lances antes: siga-os de cabeça e depois resolva."
+    },
+    {
+        "en": "Visualize",
+        "es": "Visualizar",
+        "fr": "Visualiser",
+        "de": "Visualisieren",
+        "it": "Visualizza",
+        "pt": "Visualizar"
+    },
+    {
+        "en": "Visualize # Moves",
+        "es": "Jugadas a visualizar",
+        "fr": "Coups à visualiser",
+        "de": "Züge zum Visualisieren",
+        "it": "Mosse da visualizzare",
+        "pt": "Lances a visualizar"
+    },
+    {
+        "en": "No Visualized Moves",
+        "es": "Sin jugadas que visualizar",
+        "fr": "Aucun coup à visualiser",
+        "de": "Keine Züge zum Visualisieren",
+        "it": "Nessuna mossa da visualizzare",
+        "pt": "Sem lances para visualizar"
+    },
+    {
+        "en": "Half Move - 1 Opponent Move",
+        "es": "Media jugada - 1 jugada del rival",
+        "fr": "Demi-coup - 1 coup de l'adversaire",
+        "de": "Halbzug - 1 Zug des Gegners",
+        "it": "Mezza mossa - 1 mossa dell'avversario",
+        "pt": "Meio lance - 1 lance do adversário"
+    },
+    {
+        "en": "Half Move",
+        "es": "Media jugada",
+        "fr": "Demi-coup",
+        "de": "Halbzug",
+        "it": "Mezza mossa",
+        "pt": "Meio lance"
+    },
+    {
+        "en": "Full Move",
+        "es": "jugada completa",
+        "fr": "coup complet",
+        "de": "ganzer Zug",
+        "it": "mossa completa",
+        "pt": "lance completo"
+    },
+    {
+        "en": "Full Moves",
+        "es": "jugadas completas",
+        "fr": "coups complets",
+        "de": "ganze Züge",
+        "it": "mosse complete",
+        "pt": "lances completos"
+    },
+    {
+        "en": "tap the from and to squares",
+        "es": "toca la casilla de origen y la de destino",
+        "fr": "touchez la case de départ puis celle d'arrivée",
+        "de": "tippe auf Start- und Zielfeld",
+        "it": "tocca la casa di partenza e quella di arrivo",
+        "pt": "toque na casa de origem e na de destino"
+    },
+    {
+        "en": "That move isn't possible in the puzzle position.",
+        "es": "Esa jugada no es posible en la posición del problema.",
+        "fr": "Ce coup n'est pas possible dans la position du problème.",
+        "de": "Dieser Zug ist in der Stellung der Aufgabe nicht möglich.",
+        "it": "Quella mossa non è possibile nella posizione del problema.",
+        "pt": "Esse lance não é possível na posição do problema."
+    },
+    {
+        "en": "Lichess couldn't be reached, so only the opponent's move is shown.",
+        "es": "No se pudo conectar con Lichess, así que solo se muestra la jugada del rival.",
+        "fr": "Lichess est injoignable : seul le coup de l'adversaire est montré.",
+        "de": "Lichess war nicht erreichbar, daher wird nur der Zug des Gegners gezeigt.",
+        "it": "Lichess non è raggiungibile, quindi è mostrata solo la mossa dell'avversario.",
+        "pt": "Não foi possível ligar ao Lichess, por isso só é mostrado o lance do adversário."
     },
     {
         "en": "Move Following",

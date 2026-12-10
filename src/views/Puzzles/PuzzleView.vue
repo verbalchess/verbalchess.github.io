@@ -40,13 +40,15 @@
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :animateSequence="animateSequence" :hint="hintFens" @move-animated="moveAnimated"
-                          :flagBadMove="false" :canPromoteToAnyPiece="true" :setSquareColor="squareMarks" @board-move="boardMove" />
+                          :flagBadMove="false" :canPromoteToAnyPiece="true" :setSquareColor="squareMarks" @board-move="boardMove"
+                          :reportFromTo="frozen" :resetFromTo="resetFromTo" @board-from-to-tap="fromToTap" />
           </div>
 
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div v-if="timed && clockText" class="pz-clock" :class="{ 'pz-clock-low' : clockLow }" role="timer">{{ clockText }}</div>
             <div class="pz-heading" aria-live="polite">{{ heading }}</div>
             <div class="pz-line" v-for="(line, i) in infoLines" :key="i">{{ line }}</div>
+            <div v-if="visualizeText" class="pz-visualize"><div class="pz-visualize-label">{{ visualizeLabel }}:</div>{{ visualizeText }}</div>
             <div v-if="movesText" class="pz-moves">{{ movesText }}</div>
             <div class="pz-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
           </div>
@@ -93,7 +95,7 @@
   import { numbersFromWords, RATING_WORD_LIST, wordsForNumber } from '@/composables/numberWords.js'
   import { loadIndex, countPuzzles, nextPuzzle, ratePuzzle, NEW_RATING, LOWEST_RATING, HIGHEST_RATING,
            loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, loadFavorites, saveFavorites, loadDoOver, saveDoOver,
-           TIME_CONTROLS, timeBase, timeIncrement, timeText, addHistory, doneIds } from '@/composables/puzzleData.js'
+           TIME_CONTROLS, timeBase, timeIncrement, timeText, VISUALIZE_CHOICES, visualizedStart, addHistory, doneIds } from '@/composables/puzzleData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -112,7 +114,8 @@
   const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTI_OPTIONS = 2, SHOW_SINGLE_OPTION = 3, SHOW_CATEGORIES = 4
   const showState = ref(SHOW_EXERCISE)
   const exercise = props.exercise
-  const TITLES = { puzzles : "Puzzles", timed : "Timed Puzzles" }
+  const TITLES = { puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Puzzle Visualization" }
+  const visualizing = (exercise == "visualized" || exercise == "timedvisualized")
   const timed = (exercise == "timed" || exercise == "timedvisualized")
   const topLineTitle = ref(translatePhrase(TITLES[exercise] || "Puzzles"))
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
@@ -150,8 +153,66 @@
   // as in ChessVis: the square of a wrong move red, the final move's square green when solved
   const squareMarks = ref([])
   function markSquare(square, color) {
+    markSquares(square ? [{ square, color }] : [])
+  }
+  function markSquares(list) {
     squareMarks.value = []
-    nextTick(() => { squareMarks.value = square ? [{ square, color }] : [] })
+    nextTick(() => { squareMarks.value = list })
+  }
+
+  // ---- visualized puzzles: the board is frozen some moves before the puzzle;
+  // the player taps a "from" and a "to" square (or says the move), and the board
+  // never changes. Reveal and Give Up unfreeze it; Explore starts at the puzzle.
+  const frozen = ref(false)
+  const resetFromTo = ref(0)
+  const visualizeLabel = translatePhrase("Visualize")
+  const visualizeText = ref("")
+  var shownFen = ""                    // the frozen board's position
+  var visualizeUcis = []               // the moves from shownFen to the puzzle
+  const VISUALIZE_NAMES = (n) => n == 0 ? translatePhrase("No Visualized Moves")
+                              : n == 1 ? translatePhrase("Half Move - 1 Opponent Move")
+                              : (n / 2) + " " + translatePhrase(n == 2 ? "Full Move" : "Full Moves")
+  // the moves as "23. fxg7 Rg8 24. O-O Rxg7"
+  function numberedMoves(fen, ucis) {
+    const c = new Chess(fen)
+    let n = Number(fen.split(" ")[5]) || 1
+    let text = ""
+    ucis.forEach((uci, i) => {
+      const white = c.turn() == "w"
+      const move = c.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
+      if (white) text += (text ? " " : "") + n + ". " + move.san
+      else { text += (i == 0 ? n + "... " : " ") + move.san; n++ }
+    })
+    return text
+  }
+  function spokenMoves(fen, ucis) {
+    const c = new Chess(fen)
+    return ucis.map((uci) => {
+      const move = c.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
+      return colourName(move.color) + ": " + spoken(move)
+    }).join(". ")
+  }
+  // a tap on the frozen board: the first square is marked, the second makes the move
+  var tapFrom = ""
+  function fromToTap(fromN, toN, fromUci, toUci) {
+    if (phase.value != SOLVING || busy || !frozen.value)
+      return
+    if (!toUci) {
+      tapFrom = fromUci
+      markSquare(fromUci, "yellow_frame")
+      return
+    }
+    tapFrom = ""
+    markSquare("", "")
+    // the legal move from-to in the real position (a promotion: the solution's piece, else a queen)
+    const options = availableMoves.value.map((m, i) => ({ m : m.chessJS, i })).filter(({ m }) => m.from == fromUci && m.to == toUci)
+    if (options.length == 0) {
+      say(translatePhrase("That move isn't possible in the puzzle position."))
+      return
+    }
+    const expected = puzzle.moves[ply] || ""
+    const pick = options.find(({ m }) => (m.promotion || "") == (expected.slice(0, 4) == fromUci + toUci ? (expected[4] || "") : "q")) || options[0]
+    boardMove(pick.i)
   }
   const boardSize = ref(100)
   const heading = ref("")
@@ -186,6 +247,8 @@
                  (index ? " (" + count.toLocaleString() + ")" : ""))
     else
       lines.push(translatePhrase("Your rating") + ": " + Math.round(player.r) + ", " + translatePhrase("drifting with success"))
+    if (visualizing)
+      lines.push(visualizeLabel + ": " + VISUALIZE_NAMES(settings.value.visualize))
     if (timed)
       lines.push(translatePhrase("Time Control") + ": " + timeText(settings.value.timeControl) + " " + translateEnglishWords("seconds") +
                  ", " + translatePhrase(settings.value.timerStarts ? "After First Move" : "Immediately When Puzzle Shown").toLowerCase())
@@ -273,6 +336,7 @@
     while (ply < puzzle.moves.length)
       sans.push(playUciQuiet(puzzle.moves[ply], true))
     markSquare("", "")
+    frozen.value = false
     showFen(chess.fen())
     finish(false, translatePhrase("Time is up.") + " " + translatePhrase("The solution") + ": " + sans.map(spoken).join(", ") + ". ")
   }
@@ -366,7 +430,8 @@
     startFen = ""
     chess = new Chess(puzzle.fen)
     playerColour = (chess.turn() == "w") ? "b" : "w"
-    orientation.value = (playerColour == "w") ? "white" : "black"
+    if (!visualizing)                    // (a visualized puzzle turns the board with its first position)
+      orientation.value = (playerColour == "w") ? "white" : "black"
     ply = 0
     failed = false
     recorded = false
@@ -378,6 +443,14 @@
     feedback.value = ""
     feedbackClass.value = ""
     markSquare("", "")
+    visualizeText.value = ""
+    frozen.value = false
+    if (visualizing) {
+      busy = true
+      setToolbar()
+      startVisualized()
+      return
+    }
     showFen(puzzle.fen)
     busy = true
     setToolbar()
@@ -393,12 +466,47 @@
 
   const spoken = (move) => buildVerbalSan(move, fileWords).replace(/\t/g, " ")
 
+  async function startVisualized() {
+    const thisPuzzle = puzzle
+    let start = await visualizedStart(puzzle, settings.value.visualize)
+    let note = ""
+    if (!start && settings.value.visualize > 1) {
+      // Lichess can't be reached: just the opponent's move
+      start = await visualizedStart(puzzle, 1)
+      note = translatePhrase("Lichess couldn't be reached, so only the opponent's move is shown.") + " "
+    }
+    if (puzzle != thisPuzzle)
+      return
+    shownFen = start.fen
+    visualizeUcis = start.moves
+    // the real position: the puzzle after the opponent's move
+    chess = new Chess(puzzle.fen)
+    const opponent = chess.move({ from : puzzle.moves[0].slice(0, 2), to : puzzle.moves[0].slice(2, 4), promotion : puzzle.moves[0][4] || undefined })
+    ply = 1
+    startFen = chess.fen()
+    orientation.value = (playerColour == "w") ? "white" : "black"
+    showFen(shownFen)
+    frozen.value = true
+    resetFromTo.value++
+    visualizeText.value = numberedMoves(shownFen, visualizeUcis)
+    movesText.value = ""
+    feedback.value = note
+    infoLines.value = [translatePhrase("You play") + " " + colourName(playerColour) + " (" + Math.round(player.r) + ")" +
+                       " - " + translatePhrase("tap the from and to squares")]
+    busy = false
+    yourTurn(note + translatePhrase("Puzzle rating") + " " + puzzle.rating + ". " + translatePhrase("You play") + " " +
+             colourName(playerColour) + ". " +
+             (visualizeUcis.length ? visualizeLabel + ": " + spokenMoves(shownFen, visualizeUcis) + "." : colourName(opponent.color) + ": " + spoken(opponent) + "."))
+  }
+
   // play a move of the solution on the board (animated) and move on
   function playUci(uci, animate) {
     const before = chess.fen()
     const move = chess.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
     ply++
-    if (animate)
+    if (frozen.value)
+      ;                                  // a visualized puzzle: the board stays as it is
+    else if (animate)
       animateFen.value = [before, chess.fen()]
     else
       showFen(chess.fen())
@@ -470,7 +578,8 @@
     setToolbar()
     const test = new Chess(chess.fen())
     test.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
-    showFen(test.fen())                  // a dragged move is already there; a spoken one is shown
+    if (!frozen.value)
+      showFen(test.fen())                // a dragged move is already there; a spoken one is shown
     markSquare(chosen.to, "red")
     feedback.value = translatePhrase("Not the move. Try again, or give up.")
     feedbackClass.value = "pz-bad"
@@ -480,7 +589,10 @@
       if (puzzle != thisPuzzle || phase.value != SOLVING)
         return
       markSquare("", "")
-      showFen(chess.fen())               // the board takes the move back
+      if (!frozen.value)
+        showFen(chess.fen())             // the board takes the move back
+      else
+        showFen(shownFen)                // (a dragged piece on the frozen board goes back)
       busy = false
       availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
       setToolbar()
@@ -496,8 +608,12 @@
     const uci = puzzle.moves[ply]
     const test = new Chess(chess.fen())
     const move = test.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
-    markSquare("", "")
-    hintFens.value = [chess.fen(), test.fen()]
+    if (frozen.value)
+      markSquares([{ square : move.from, color : "yellow_frame" }, { square : move.to, color : "green_frame" }])
+    else {
+      markSquare("", "")
+      hintFens.value = [chess.fen(), test.fen()]
+    }
     feedback.value = translatePhrase("Hint") + ": " + move.san
     feedbackClass.value = ""
     say(translatePhrase("Hint") + ": " + spoken(move) + ".")
@@ -513,6 +629,7 @@
     while (ply < puzzle.moves.length)
       sans.push(playUciQuiet(puzzle.moves[ply], true))
     markSquare("", "")
+    frozen.value = false
     showFen(chess.fen())
     finish(false, sans.length ? translatePhrase("The solution") + ": " + sans.map(spoken).join(", ") + ". " : "")
   }
@@ -534,13 +651,29 @@
     markSquare("", "")
     feedback.value = translatePhrase("The solution") + ":"
     feedbackClass.value = ""
-    // back to the start, then play the solution
-    chess = new Chess(startFen)
-    ply = 1
-    movesText.value = new Chess(puzzle.fen).move({ from : puzzle.moves[0].slice(0, 2), to : puzzle.moves[0].slice(2, 4),
-                                                   promotion : puzzle.moves[0][4] || undefined }).san
-    const fens = [chess.fen()]
+    // back to the start, then play the solution (a visualized puzzle: from the
+    // board shown, through the visualized moves)
+    const fens = []
     const sans = []
+    if (visualizing && visualizeUcis.length) {
+      frozen.value = false
+      chess = new Chess(shownFen)
+      fens.push(chess.fen())
+      movesText.value = ""
+      for (const uci of visualizeUcis) {
+        sans.push(chess.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined }))
+        fens.push(chess.fen())
+      }
+      ply = 1
+    }
+    else {
+      frozen.value = false
+      chess = new Chess(startFen)
+      ply = 1
+      movesText.value = new Chess(puzzle.fen).move({ from : puzzle.moves[0].slice(0, 2), to : puzzle.moves[0].slice(2, 4),
+                                                     promotion : puzzle.moves[0][4] || undefined }).san
+      fens.push(chess.fen())
+    }
     while (ply < puzzle.moves.length) {
       sans.push(playUciQuiet(puzzle.moves[ply], false))
       fens.push(chess.fen())
@@ -581,6 +714,7 @@
     clockStop()
     failed = true
     phase.value = EXPLORE
+    frozen.value = false
     explore = { fens : [startFen], sans : [] }
     chess = new Chess(startFen)
     markSquare("", "")
@@ -705,6 +839,7 @@
     addHistory({ id : puzzle.id, when : Date.now(), exercise, category : settings.value.categories.join(" "),
                  solved, rating : Math.round(player.r), change : lastChange, puzzleRating : puzzle.rating,
                  time : timed ? timeText(settings.value.timeControl) : undefined,
+                 visualize : visualizing ? settings.value.visualize : undefined,
                  doOver : !!puzzle.doOver,
                  puzzle : { fen : puzzle.fen, moves : puzzle.moves, themes : puzzle.themes, openings : puzzle.openings, pieces : puzzle.pieces } })
   }
@@ -727,8 +862,9 @@
   function readBoard() {
     if (!chess)
       return
-    const position = fenToPosition(chess.fen())
-    say(positionWords(position, fileWords) + " " + colourName(chess.turn()) + " " + translatePhrase("to move") + ".")
+    // a visualized puzzle: the board as shown (the real position is for the player to work out)
+    const fen = frozen.value ? shownFen : chess.fen()
+    say(positionWords(fenToPosition(fen), fileWords) + " " + colourName(new Chess(fen).turn()) + " " + translatePhrase("to move") + ".")
   }
 
   // ---- what was said
@@ -784,7 +920,7 @@
       case "play" : boardMove(result[1]); break     // in Explore, any legal move
       case "ambiguous" : feedback.value = result[1]; say(result[2]); break
       case "describe" :
-        say(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, chess.fen()))
+        say(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, frozen.value ? shownFen : chess.fen()))
         break
     }
   }
@@ -855,6 +991,11 @@
                   { key : "mode", heading : translateEnglishWords("Rating"), headingWords : "rating",
                     display : MODES.map((m) => translatePhrase(MODE_NAMES[m])), displayWords : ["range", "drift"], values : MODES,
                     current : s.ratingMode, currentString : translatePhrase(MODE_NAMES[s.ratingMode]) }]
+    if (visualizing)
+      rows.push({ key : "visualize", heading : translatePhrase("Visualize # Moves"), headingWords : "visualize moves",
+                  display : VISUALIZE_CHOICES.map((n, i) => (i + 1) + " - " + VISUALIZE_NAMES(n)),
+                  displayWords : VISUALIZE_CHOICES.map((n, i) => wordsForNumber(i + 1)),
+                  values : VISUALIZE_CHOICES, current : s.visualize, currentString : VISUALIZE_NAMES(s.visualize) })
     if (timed) {
       const secs = translateEnglishWords("seconds")
       rows.push({ key : "time", heading : translatePhrase("Time Control"), headingWords : "time control",
@@ -913,6 +1054,7 @@
     else if (option.key == "high") setRange(Math.min(s.low, value - 100), value, false)
     else if (option.key == "start") setStart(value, false)
     else if (option.key == "time") s.timeControl = value
+    else if (option.key == "visualize") s.visualize = value
     else if (option.key == "starts") s.timerStarts = value
     savePuzzleSettings(exercise, s)
   }
@@ -1031,6 +1173,8 @@
 .pz-clock-low { color: #e05252; }
 .pz-line { font-size: 15px; margin: 2px 0; }
 .pz-moves { font-size: 18px; font-weight: 600; margin: 10px 0; word-spacing: 3px; }
+.pz-visualize { font-size: 18px; margin: 10px 0 4px; word-spacing: 3px; }
+.pz-visualize-label { font-size: 15px; opacity: 0.85; margin-bottom: 4px; }
 .pz-feedback { margin-top: 8px; font-size: 16px; line-height: 1.35; }
 .pz-good { color: #2fb14f; }
 .pz-bad { color: #e05252; }

@@ -42,6 +42,7 @@
               {{ ratingLabel }} {{ entry.rating }}<span v-if="entry.change"> ({{ entry.change > 0 ? "+" : "" }}{{ entry.change }})</span>
               · {{ puzzleLabel }} {{ entry.puzzleRating }} · {{ exerciseName(entry.exercise) }}
               <span v-if="entry.time"> · {{ entry.time }} {{ secondsLabel }}</span>
+              <span v-if="entry.visualize != null"> · {{ visualizeName(entry.visualize) }}</span>
               <span v-if="entry.doOver"> · {{ doneOverLabel }}</span>
               <span v-if="isQueued(entry)" class="ph-badge"> · ↻ {{ doOverLabel }}</span>
             </div>
@@ -113,7 +114,9 @@
   const queued = ref(loadDoOver().map((p) => p.id))
   const PERIODS = [["today", "Today", 1], ["week", "Last 7 days", 7], ["month", "Last 30 days", 30],
                    ["year", "Last year", 365], ["lifetime", "Lifetime", 0]]
-  const EXERCISE_NAMES = { all : "All puzzle types", puzzles : "Puzzles", timed : "Timed Puzzles" }
+  const EXERCISE_NAMES = { all : "All puzzle types", puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Puzzle Visualization" }
+  const visualizeName = (n) => translatePhrase("Visualize") + " " + (n == 0 ? translatePhrase("No Visualized Moves").toLowerCase()
+        : n == 1 ? translatePhrase("Half Move").toLowerCase() : (n / 2) + " " + translatePhrase(n == 2 ? "Full Move" : "Full Moves").toLowerCase())
   const RESULTS = [["all", "All results"], ["solved", "Solved"], ["missed", "Not solved"]]
   const filters = ref({ period : "lifetime", exercise : "all", result : "all", speed : "all" })
 
@@ -164,6 +167,7 @@
   const entryText = (entry, i) => (i + 1) + ". " + dateText(entry) + ", " + categoriesText(entry) + ", " +
         translatePhrase(entry.solved ? "Solved" : "Not solved") + ". " + ratingLabel + " " + entry.rating + ", " +
         puzzleLabel + " " + entry.puzzleRating + (entry.time ? ", " + entry.time + " " + secondsLabel : "") +
+        (entry.visualize != null ? ", " + visualizeName(entry.visualize) : "") +
         (isQueued(entry) ? ". " + doOverLabel : "")
 
   // ---- do over
@@ -186,12 +190,12 @@
   function download() {
     const quote = (v) => '"' + String(v).replace(/"/g, '""') + '"'
     const rows = [["Date", "Time", "Exercise", "Puzzle", "Lichess", "Categories", "Solved", "Your rating", "Change",
-                   "Puzzle rating", "Done over", "Time control"].map(quote).join(",")]
+                   "Puzzle rating", "Done over", "Time control", "Visualized half moves"].map(quote).join(",")]
     for (const h of filtered.value) {
       const d = new Date(h.when)
       rows.push([dateText(h), pad(d.getHours()) + ":" + pad(d.getMinutes()), h.exercise, h.id,
                  "https://lichess.org/training/" + h.id, categoriesText(h), h.solved ? "yes" : "no",
-                 h.rating, h.change || 0, h.puzzleRating, h.doOver ? "yes" : "no", h.time || ""].map(quote).join(","))
+                 h.rating, h.change || 0, h.puzzleRating, h.doOver ? "yes" : "no", h.time || "", h.visualize != null ? h.visualize : ""].map(quote).join(","))
     }
     const blob = new Blob([rows.join("\r\n") + "\r\n"], { type : "text/csv" })
     const link = document.createElement("a")

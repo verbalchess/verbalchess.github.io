@@ -1400,6 +1400,7 @@
         break
       case "/puzzles/puzzles" :
       case "/puzzles/timed" :
+      case "/puzzles/visualized" :
         puzzleExercise.value = destination.split("/")[2]
         showState.value = SHOW_PUZZLES
         break

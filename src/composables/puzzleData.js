@@ -12,6 +12,8 @@
 //   categories/<category>/<band>/<n>.json  the same, for each rare category
 // A puzzle: [id, fen, moves, rating, [themes], [openings], pieces]
 
+import { Chess } from 'chess.js'
+
 // where the puzzle files are: VITE_PUZZLES_URL, or (until the puzzles repo is
 // published) the small sample in public/puzzles_sample
 const BASE = import.meta.env.VITE_PUZZLES_URL || (import.meta.env.BASE_URL + "puzzles_sample/")
@@ -168,7 +170,8 @@ export function ratePuzzle(player, puzzleRating, solved) {
 // ---- settings and ratings, per exercise (localStorage)
 const SETTINGS_KEY = "puzzleSettings"
 const DEFAULT_SETTINGS = { categories : ["all"], ratingMode : "range", low : 600, high : 1100, start : 1200,
-                           timeControl : 500, timerStarts : 1 }    // (timed) 5 seconds, after the first move
+                           timeControl : 500, timerStarts : 1,     // (timed) 5 seconds, after the first move
+                           visualize : 2 }                         // (visualized) half moves: one full move
 
 // the time controls for timed puzzles, as in ChessVis: base*100 + increment (seconds)
 export const TIME_CONTROLS = [500, 1000, 1500, 2000, 3000, 6000, 505, 1005, 1505, 2005, 3010, 6010, 12000, 18000, 24000]
@@ -267,4 +270,56 @@ export async function allHistory() {
 // the ids of every puzzle in the history
 export async function doneIds() {
   return new Set((await allHistory()).map((entry) => entry.id))
+}
+
+// ---- Visualized puzzles: the board is shown some moves before the puzzle, and
+// the player follows those moves in their head. halfMoves: 0 (the puzzle as
+// usual), 1 (before the opponent's move: from the puzzle file), or more (from
+// the game, on Lichess). Returns { fen, moves : [uci...] }: the position to show
+// and the moves from there to the puzzle (the last being the opponent's move);
+// or null when the game can't be had (no connection).
+export const VISUALIZE_CHOICES = [0, 1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]     // half moves
+const LICHESS_PUZZLE = "https://lichess.org/api/puzzle/"
+export async function visualizedStart(puzzle, halfMoves) {
+  const opponent = puzzle.moves[0]
+  if (halfMoves <= 1) {
+    if (halfMoves == 0) {
+      const after = new Chess(puzzle.fen)
+      after.move({ from : opponent.slice(0, 2), to : opponent.slice(2, 4), promotion : opponent[4] || undefined })
+      return { fen : after.fen(), moves : [] }
+    }
+    return { fen : puzzle.fen, moves : [opponent] }
+  }
+  let game
+  try {
+    const response = await fetch(LICHESS_PUZZLE + puzzle.id, { headers : { Accept : "application/json" } })
+    if (!response.ok)
+      return null
+    game = (await response.json()).game
+  } catch (error) {
+    return null
+  }
+  // replay the game to the puzzle's position (the board and the side to move)
+  const target = puzzle.fen.split(" ").slice(0, 2).join(" ")
+  const chess = new Chess()
+  const played = []                              // { fen before, uci }
+  const sans = (game.pgn || "").split(/\s+/).filter((s) => s && !/^\d+\.+$/.test(s))
+  let found = -1
+  for (let i = 0; i <= sans.length; i++) {
+    if (chess.fen().split(" ").slice(0, 2).join(" ") == target) {
+      found = i
+      break
+    }
+    if (i == sans.length)
+      break
+    let move
+    try { move = chess.move(sans[i]) } catch (error) { return null }
+    played.push({ fen : move.before, uci : move.from + move.to + (move.promotion || "") })
+  }
+  if (found < 0)
+    return null
+  // back up halfMoves - 1 plies before the puzzle's position (as far as the game goes)
+  const back = Math.min(halfMoves - 1, found)
+  const from = played.slice(found - back, found)
+  return { fen : back ? from[0].fen : puzzle.fen, moves : [...from.map((p) => p.uci), opponent] }
 }
