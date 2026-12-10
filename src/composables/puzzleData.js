@@ -167,7 +167,14 @@ export function ratePuzzle(player, puzzleRating, solved) {
 
 // ---- settings and ratings, per exercise (localStorage)
 const SETTINGS_KEY = "puzzleSettings"
-const DEFAULT_SETTINGS = { categories : ["all"], ratingMode : "range", low : 600, high : 1100, start : 1200 }
+const DEFAULT_SETTINGS = { categories : ["all"], ratingMode : "range", low : 600, high : 1100, start : 1200,
+                           timeControl : 500, timerStarts : 1 }    // (timed) 5 seconds, after the first move
+
+// the time controls for timed puzzles, as in ChessVis: base*100 + increment (seconds)
+export const TIME_CONTROLS = [500, 1000, 1500, 2000, 3000, 6000, 505, 1005, 1505, 2005, 3010, 6010, 12000, 18000, 24000]
+export const timeBase = (control) => Math.floor(control / 100)
+export const timeIncrement = (control) => control % 100
+export const timeText = (control) => timeBase(control) + (timeIncrement(control) ? " + " + timeIncrement(control) : "")
 
 function readAll() {
   try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {} } catch (error) { return {} }

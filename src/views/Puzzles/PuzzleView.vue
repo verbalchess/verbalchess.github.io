@@ -44,6 +44,7 @@
           </div>
 
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+            <div v-if="timed && clockText" class="pz-clock" :class="{ 'pz-clock-low' : clockLow }" role="timer">{{ clockText }}</div>
             <div class="pz-heading" aria-live="polite">{{ heading }}</div>
             <div class="pz-line" v-for="(line, i) in infoLines" :key="i">{{ line }}</div>
             <div v-if="movesText" class="pz-moves">{{ movesText }}</div>
@@ -89,9 +90,10 @@
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { analysePosition } from '@/composables/stockfishEngine.js'
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
-  import { numbersFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
+  import { numbersFromWords, RATING_WORD_LIST, wordsForNumber } from '@/composables/numberWords.js'
   import { loadIndex, countPuzzles, nextPuzzle, ratePuzzle, NEW_RATING, LOWEST_RATING, HIGHEST_RATING,
-           loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, loadFavorites, saveFavorites, loadDoOver, saveDoOver, addHistory, doneIds } from '@/composables/puzzleData.js'
+           loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, loadFavorites, saveFavorites, loadDoOver, saveDoOver,
+           TIME_CONTROLS, timeBase, timeIncrement, timeText, addHistory, doneIds } from '@/composables/puzzleData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -110,12 +112,14 @@
   const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTI_OPTIONS = 2, SHOW_SINGLE_OPTION = 3, SHOW_CATEGORIES = 4
   const showState = ref(SHOW_EXERCISE)
   const exercise = props.exercise
-  const topLineTitle = ref(translatePhrase("Puzzles"))
+  const TITLES = { puzzles : "Puzzles", timed : "Timed Puzzles" }
+  const timed = (exercise == "timed" || exercise == "timedvisualized")
+  const topLineTitle = ref(translatePhrase(TITLES[exercise] || "Puzzles"))
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
   // ---- voice: moves as in Play ("knight f three", "e takes d five"), describe, and commands
-  const COMMANDS = "command start options option explain give up hint reveal explore back next puzzle read repeat done mute listen range rating to"
+  const COMMANDS = "command start options option explain give up hint reveal explore back next puzzle read repeat done mute listen range rating to time"
   const wordlistExercise = buildWordList("computer", languageInUse) + " " + COMMANDS + " " + RATING_WORD_LIST
   emit("word-list", wordlistExercise)
 
@@ -182,11 +186,96 @@
                  (index ? " (" + count.toLocaleString() + ")" : ""))
     else
       lines.push(translatePhrase("Your rating") + ": " + Math.round(player.r) + ", " + translatePhrase("drifting with success"))
+    if (timed)
+      lines.push(translatePhrase("Time Control") + ": " + timeText(settings.value.timeControl) + " " + translateEnglishWords("seconds") +
+                 ", " + translatePhrase(settings.value.timerStarts ? "After First Move" : "Immediately When Puzzle Shown").toLowerCase())
     return lines
   }
 
   const categoriesText = () => settings.value.categories.includes("all") ? translatePhrase("All puzzles")
                                                                         : settings.value.categories.map(categoryName).join(", ")
+
+  // ---- the clock (timed puzzles): it runs on the player's turn only, from the
+  // puzzle being shown or from the player's first move (an option), with the
+  // increment added after each of the player's moves. Running out of time is not
+  // solving it. "command time" says the time left; there's a warning at 10 seconds.
+  const clockText = ref("")
+  const clockLow = ref(false)
+  var clockLeft = 0                    // milliseconds
+  var clockRunning = false
+  var clockStarted = false             // it has started for this puzzle
+  var clockLast = 0
+  var clockTimer = null
+  var warned = false
+  const clockFormat = (ms) => {
+    const secs = Math.max(0, Math.ceil(ms / 1000))
+    return Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0")
+  }
+  function clockReset() {
+    clockStop()
+    clockLeft = timeBase(settings.value.timeControl) * 1000
+    clockStarted = false
+    warned = false
+    clockLow.value = false
+    clockText.value = timed ? clockFormat(clockLeft) : ""
+  }
+  function clockRun() {
+    if (!timed || clockRunning || clockLeft <= 0)
+      return
+    clockStarted = true
+    clockRunning = true
+    clockLast = Date.now()
+    clockTimer = setInterval(clockTick, 100)
+  }
+  function clockPause() {
+    if (!clockRunning)
+      return
+    clockRunning = false                 // first, so the last count can't call timeUp again
+    clearInterval(clockTimer)
+    clockTimer = null
+    const now = Date.now()
+    clockLeft = Math.max(0, clockLeft - (now - clockLast))
+    clockText.value = clockFormat(clockLeft)
+  }
+  function clockStop() {
+    clockPause()
+  }
+  function clockTick() {
+    if (!clockRunning)
+      return
+    const now = Date.now()
+    clockLeft -= now - clockLast
+    clockLast = now
+    clockText.value = clockFormat(clockLeft)
+    clockLow.value = clockLeft <= 10000
+    if (!warned && clockLeft <= 10000 && timeBase(settings.value.timeControl) > 10) {
+      warned = true
+      say(translatePhrase("Ten seconds left."))
+    }
+    if (clockLeft <= 0)
+      timeUp()
+  }
+  function sayTime() {
+    say(Math.max(0, Math.ceil(clockLeft / 1000)) + " " + translateEnglishWords("seconds"))
+  }
+  // out of time: not solved, and the solution is shown
+  function timeUp() {
+    clockStop()
+    clockLeft = 0
+    clockText.value = clockFormat(0)
+    if (phase.value != SOLVING)
+      return
+    record(false)
+    failed = true
+    busy = false
+    revealing = null
+    const sans = []
+    while (ply < puzzle.moves.length)
+      sans.push(playUciQuiet(puzzle.moves[ply], true))
+    markSquare("", "")
+    showFen(chess.fen())
+    finish(false, translatePhrase("Time is up.") + " " + translatePhrase("The solution") + ": " + sans.map(spoken).join(", ") + ". ")
+  }
 
   // ---- toolbar, by phase
   //   READY    Start      Options   Explain
@@ -270,6 +359,7 @@
       return
     }
     puzzle = found
+    clockReset()
     explore = null
     suggestion = null
     revealing = null
@@ -319,6 +409,8 @@
   function yourTurn(text) {
     availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
     setToolbar()
+    if (timed && (settings.value.timerStarts == 0 || clockStarted))
+      clockRun()
     say(text + " " + translatePhrase("Your move."))
   }
 
@@ -341,6 +433,12 @@
       return
     }
     const move = playUci(uci, false)
+    if (timed) {
+      clockPause()
+      clockStarted = true
+      clockLeft += timeIncrement(settings.value.timeControl) * 1000
+      clockText.value = clockFormat(clockLeft)
+    }
     if (ply >= puzzle.moves.length || test.isCheckmate()) {
       markSquare(move.to, "green")          // the final move is right (the heading says whether it counted)
       finish(!failed, spoken(move) + ". ")
@@ -364,6 +462,7 @@
   // red for two seconds, then goes back (illegal moves just snap back, on the board)
   const WRONG_SHOWN_MS = 2000
   function wrongMove(chosen) {
+    if (timed && !clockStarted) clockRun()
     record(false)
     failed = true
     busy = true
@@ -391,6 +490,7 @@
   function hint() {
     if (phase.value != SOLVING || busy)
       return
+    clockStop()
     record(false)
     failed = true
     const uci = puzzle.moves[ply]
@@ -425,6 +525,7 @@
   function reveal() {
     if (phase.value != SOLVING || busy || !startFen)
       return
+    clockStop()
     record(false)
     failed = true
     busy = true
@@ -477,6 +578,7 @@
       return
     if (phase.value == SOLVING)
       record(false)                    // exploring before finishing: not solved
+    clockStop()
     failed = true
     phase.value = EXPLORE
     explore = { fens : [startFen], sans : [] }
@@ -602,11 +704,13 @@
     done.add(puzzle.id)
     addHistory({ id : puzzle.id, when : Date.now(), exercise, category : settings.value.categories.join(" "),
                  solved, rating : Math.round(player.r), change : lastChange, puzzleRating : puzzle.rating,
+                 time : timed ? timeText(settings.value.timeControl) : undefined,
                  doOver : !!puzzle.doOver,
                  puzzle : { fen : puzzle.fen, moves : puzzle.moves, themes : puzzle.themes, openings : puzzle.openings, pieces : puzzle.pieces } })
   }
 
   function finish(solved, said) {
+    clockStop()
     record(solved)
     phase.value = RESULT
     availableMoves.value = []
@@ -640,6 +744,7 @@
     else if (has("back")) exploreBack()
     else if (has("hint")) { if (phase.value == EXPLORE) exploreHint(); else hint() }
     else if (has("reveal")) reveal()
+    else if (has("time") && timed) sayTime()
     else if (has("read")) readBoard()
     else if (has("repeat")) { if (lastSpoken) say(lastSpoken) }
     else if (phase.value == READY && (has("options") || has("option"))) showOptions()
@@ -686,6 +791,7 @@
   watch(wordsSaidTrigger, () => processWords(props.wordsSaid))
 
   function done_() {
+    clockStop()
     emit("where-next", "/puzzlemenu")
   }
 
@@ -749,6 +855,17 @@
                   { key : "mode", heading : translateEnglishWords("Rating"), headingWords : "rating",
                     display : MODES.map((m) => translatePhrase(MODE_NAMES[m])), displayWords : ["range", "drift"], values : MODES,
                     current : s.ratingMode, currentString : translatePhrase(MODE_NAMES[s.ratingMode]) }]
+    if (timed) {
+      const secs = translateEnglishWords("seconds")
+      rows.push({ key : "time", heading : translatePhrase("Time Control"), headingWords : "time control",
+                  display : TIME_CONTROLS.map((c, i) => (i + 1) + " - " + timeText(c) + " " + secs),
+                  displayWords : TIME_CONTROLS.map((c, i) => wordsForNumber(i + 1)),
+                  values : TIME_CONTROLS, current : s.timeControl, currentString : timeText(s.timeControl) + " " + secs })
+      const STARTS = ["Immediately When Puzzle Shown", "After First Move"]
+      rows.push({ key : "starts", heading : translatePhrase("When Timer Starts"), headingWords : "when timer starts",
+                  display : STARTS.map((t, i) => (i + 1) + " - " + translatePhrase(t)), displayWords : ["one", "two"], values : [0, 1],
+                  current : s.timerStarts, currentString : translatePhrase(STARTS[s.timerStarts]) })
+    }
     if (s.ratingMode == "range") {
       rows.push({ key : "low", heading : translateEnglishWords("Lowest"), headingWords : "lowest",
                   ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING - 100), "lowest"), current : s.low, currentString : String(s.low) })
@@ -795,6 +912,8 @@
     else if (option.key == "low") setRange(value, Math.max(s.high, value + 100), false)
     else if (option.key == "high") setRange(Math.min(s.low, value - 100), value, false)
     else if (option.key == "start") setStart(value, false)
+    else if (option.key == "time") s.timeControl = value
+    else if (option.key == "starts") s.timerStarts = value
     savePuzzleSettings(exercise, s)
   }
 
@@ -893,7 +1012,7 @@
     if (!introPending || !startupDone || !index)
       return
     introPending = false
-    say(translatePhrase("Puzzles") + ". " + infoLines.value.join(". ") + ". " + translatePhrase("Say command start when ready."))
+    say(topLineTitle.value + ". " + infoLines.value.join(". ") + ". " + translatePhrase("Say command start when ready."))
   }
   onMounted(() => nextTick(() => {
     showFen(boardFen.value)
@@ -908,6 +1027,8 @@
 
 <style scoped>
 .pz-heading { font-weight: 600; font-size: 18px; margin: 6px 0 2px; }
+.pz-clock { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.pz-clock-low { color: #e05252; }
 .pz-line { font-size: 15px; margin: 2px 0; }
 .pz-moves { font-size: 18px; font-weight: 600; margin: 10px 0; word-spacing: 3px; }
 .pz-feedback { margin-top: 8px; font-size: 16px; line-height: 1.35; }

@@ -2579,6 +2579,54 @@ const rawJson = [
         "pt": "por"
     },
     {
+        "en": "immediately",
+        "es": "inmediatamente",
+        "fr": "immédiatement",
+        "de": "sofort",
+        "it": "subito",
+        "pt": "imediatamente"
+    },
+    {
+        "en": "after",
+        "es": "después",
+        "fr": "après",
+        "de": "nach",
+        "it": "dopo",
+        "pt": "depois"
+    },
+    {
+        "en": "timer",
+        "es": "reloj",
+        "fr": "minuteur",
+        "de": "uhr",
+        "it": "timer",
+        "pt": "relógio"
+    },
+    {
+        "en": "starts",
+        "es": "empieza",
+        "fr": "démarre",
+        "de": "startet",
+        "it": "parte",
+        "pt": "começa"
+    },
+    {
+        "en": "speed",
+        "es": "velocidad",
+        "fr": "vitesse",
+        "de": "tempo",
+        "it": "velocità",
+        "pt": "velocidade"
+    },
+    {
+        "en": "when",
+        "es": "cuándo",
+        "fr": "quand",
+        "de": "wann",
+        "it": "quando",
+        "pt": "quando"
+    },
+    {
         "en": "replicate",
         "es": "replicar",
         "fr": "reproduire",
@@ -5350,6 +5398,86 @@ const phraseJson =
         "de": "führt mit",
         "it": "è avanti di",
         "pt": "está à frente por"
+    },
+    {
+        "en": "Timed Puzzles",
+        "es": "Problemas contrarreloj",
+        "fr": "Problèmes chronométrés",
+        "de": "Aufgaben auf Zeit",
+        "it": "Problemi a tempo",
+        "pt": "Problemas cronometrados"
+    },
+    {
+        "en": "The same, against the clock.",
+        "es": "Lo mismo, contra el reloj.",
+        "fr": "La même chose, contre la montre.",
+        "de": "Dasselbe, gegen die Uhr.",
+        "it": "Lo stesso, contro il tempo.",
+        "pt": "O mesmo, contra o relógio."
+    },
+    {
+        "en": "Time Control",
+        "es": "Control de tiempo",
+        "fr": "Cadence",
+        "de": "Bedenkzeit",
+        "it": "Controllo del tempo",
+        "pt": "Controlo de tempo"
+    },
+    {
+        "en": "When Timer Starts",
+        "es": "Cuándo empieza el reloj",
+        "fr": "Quand le chrono démarre",
+        "de": "Wann die Uhr startet",
+        "it": "Quando parte il timer",
+        "pt": "Quando o relógio começa"
+    },
+    {
+        "en": "Immediately When Puzzle Shown",
+        "es": "En cuanto se muestra el problema",
+        "fr": "Dès que le problème s'affiche",
+        "de": "Sobald die Aufgabe erscheint",
+        "it": "Appena appare il problema",
+        "pt": "Assim que o problema aparece"
+    },
+    {
+        "en": "After First Move",
+        "es": "Tras la primera jugada",
+        "fr": "Après le premier coup",
+        "de": "Nach dem ersten Zug",
+        "it": "Dopo la prima mossa",
+        "pt": "Depois do primeiro lance"
+    },
+    {
+        "en": "Ten seconds left.",
+        "es": "Quedan diez segundos.",
+        "fr": "Plus que dix secondes.",
+        "de": "Noch zehn Sekunden.",
+        "it": "Restano dieci secondi.",
+        "pt": "Faltam dez segundos."
+    },
+    {
+        "en": "Time is up.",
+        "es": "Se acabó el tiempo.",
+        "fr": "Le temps est écoulé.",
+        "de": "Die Zeit ist um.",
+        "it": "Il tempo è scaduto.",
+        "pt": "O tempo acabou."
+    },
+    {
+        "en": "Timed Speed",
+        "es": "Velocidad",
+        "fr": "Cadence",
+        "de": "Tempo",
+        "it": "Velocità",
+        "pt": "Velocidade"
+    },
+    {
+        "en": "All speeds",
+        "es": "Todas las velocidades",
+        "fr": "Toutes les cadences",
+        "de": "Alle Tempi",
+        "it": "Tutte le velocità",
+        "pt": "Todas as velocidades"
     },
     {
         "en": "Move Following",

@@ -41,6 +41,7 @@
             <div class="ph-line2">
               {{ ratingLabel }} {{ entry.rating }}<span v-if="entry.change"> ({{ entry.change > 0 ? "+" : "" }}{{ entry.change }})</span>
               · {{ puzzleLabel }} {{ entry.puzzleRating }} · {{ exerciseName(entry.exercise) }}
+              <span v-if="entry.time"> · {{ entry.time }} {{ secondsLabel }}</span>
               <span v-if="entry.doOver"> · {{ doneOverLabel }}</span>
               <span v-if="isQueued(entry)" class="ph-badge"> · ↻ {{ doOverLabel }}</span>
             </div>
@@ -102,6 +103,7 @@
   const doneOverLabel = translatePhrase("Done over")
   const moreLabel = translatePhrase("Show more")
   const emptyText = translatePhrase("No puzzles yet.")
+  const secondsLabel = translateEnglishWords("seconds")
 
   const wordlistHistory = "command read more do over download options option explain done mute listen " + RATING_WORD_LIST
   emit("word-list", wordlistHistory)
@@ -111,9 +113,9 @@
   const queued = ref(loadDoOver().map((p) => p.id))
   const PERIODS = [["today", "Today", 1], ["week", "Last 7 days", 7], ["month", "Last 30 days", 30],
                    ["year", "Last year", 365], ["lifetime", "Lifetime", 0]]
-  const EXERCISE_NAMES = { all : "All puzzle types", puzzles : "Puzzles" }
+  const EXERCISE_NAMES = { all : "All puzzle types", puzzles : "Puzzles", timed : "Timed Puzzles" }
   const RESULTS = [["all", "All results"], ["solved", "Solved"], ["missed", "Not solved"]]
-  const filters = ref({ period : "lifetime", exercise : "all", result : "all" })
+  const filters = ref({ period : "lifetime", exercise : "all", result : "all", speed : "all" })
 
   const exerciseName = (e) => translatePhrase(EXERCISE_NAMES[e] || e)
   const filtered = computed(() => {
@@ -122,6 +124,7 @@
     const since = days ? startOfDay(Date.now()) - (days - 1) * 86400000 : 0
     return history.value.filter((h) => h.when >= since &&
       (f.exercise == "all" || h.exercise == f.exercise) &&
+      (f.speed == "all" || h.time == f.speed) &&
       (f.result == "all" || (f.result == "solved") == !!h.solved))
   })
   const PAGE = 100
@@ -160,7 +163,8 @@
   const categoriesText = (entry) => (entry.category || "all").split(" ").map(categoryName).join(", ")
   const entryText = (entry, i) => (i + 1) + ". " + dateText(entry) + ", " + categoriesText(entry) + ", " +
         translatePhrase(entry.solved ? "Solved" : "Not solved") + ". " + ratingLabel + " " + entry.rating + ", " +
-        puzzleLabel + " " + entry.puzzleRating + (isQueued(entry) ? ". " + doOverLabel : "")
+        puzzleLabel + " " + entry.puzzleRating + (entry.time ? ", " + entry.time + " " + secondsLabel : "") +
+        (isQueued(entry) ? ". " + doOverLabel : "")
 
   // ---- do over
   const isQueued = (entry) => queued.value.includes(entry.id)
@@ -182,12 +186,12 @@
   function download() {
     const quote = (v) => '"' + String(v).replace(/"/g, '""') + '"'
     const rows = [["Date", "Time", "Exercise", "Puzzle", "Lichess", "Categories", "Solved", "Your rating", "Change",
-                   "Puzzle rating", "Done over"].map(quote).join(",")]
+                   "Puzzle rating", "Done over", "Time control"].map(quote).join(",")]
     for (const h of filtered.value) {
       const d = new Date(h.when)
       rows.push([dateText(h), pad(d.getHours()) + ":" + pad(d.getMinutes()), h.exercise, h.id,
                  "https://lichess.org/training/" + h.id, categoriesText(h), h.solved ? "yes" : "no",
-                 h.rating, h.change || 0, h.puzzleRating, h.doOver ? "yes" : "no"].map(quote).join(","))
+                 h.rating, h.change || 0, h.puzzleRating, h.doOver ? "yes" : "no", h.time || ""].map(quote).join(","))
     }
     const blob = new Blob([rows.join("\r\n") + "\r\n"], { type : "text/csv" })
     const link = document.createElement("a")
@@ -324,6 +328,11 @@
       { key : "result", heading : translateEnglishWords("Result"), headingWords : "result",
         values : RESULTS.map((r) => r[0]), names : RESULTS.map((r) => translatePhrase(r[1])) },
     ]
+    // Timed Speed, once there are timed puzzles in the history
+    const speeds = [...new Set(history.value.filter((h) => h.time).map((h) => h.time))]
+    if (speeds.length)
+      rows.push({ key : "speed", heading : translatePhrase("Timed Speed"), headingWords : "timed speed",
+                  values : ["all", ...speeds], names : [translatePhrase("All speeds"), ...speeds.map((t) => t + " " + secondsLabel)] })
     return rows.map((row, i) => ({ ...row, index : i,
       currentString : row.names[Math.max(0, row.values.indexOf(filters.value[row.key]))] }))
   }

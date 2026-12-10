@@ -1399,6 +1399,7 @@
         showState.value = SHOW_PUZZLE_HISTORY
         break
       case "/puzzles/puzzles" :
+      case "/puzzles/timed" :
         puzzleExercise.value = destination.split("/")[2]
         showState.value = SHOW_PUZZLES
         break
