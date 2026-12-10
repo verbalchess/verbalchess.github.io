@@ -86,6 +86,9 @@ export const useConnectionStore = defineStore('connectionStore', {
 
     // track if audio is playing and if not show a button
     audioCanBeHeard : false,
+    // "yes": speech recognition (VOSK) and speaking; "no": touch only, like
+    // ChessVis - nothing is downloaded, no microphone, nothing said (kept on the device)
+    useVoice : null,
 
     // play friends
     friendOptions : null,
@@ -201,6 +204,13 @@ export const useConnectionStore = defineStore('connectionStore', {
 
     getAudioCanBeHeard() {
       return this.audioCanBeHeard
+    },
+    getUseVoice() {
+      if (this.useVoice == null)
+        this.useVoice = localStorage.getItem("useVoice")
+      if (this.useVoice == null)
+        this.useVoice = "yes"
+      return this.useVoice
     },
     getRunRequestFromLandingPage() {
       if (this.runRequestFromLandingPage == null)
@@ -508,6 +518,10 @@ export const useConnectionStore = defineStore('connectionStore', {
     setFriendOpenGame(friendJson) {
       this.friendOpenGame = friendJson
       localStorage.setItem("friendOpenGame",JSON.stringify(friendJson))
+    },
+    setUseVoice(useVoice) {
+      this.useVoice = useVoice
+      localStorage.setItem("useVoice", useVoice)
     },
     setAudioCanBeHeard(audioCanBeHeard) {
       this.audioCanBeHeard = audioCanBeHeard

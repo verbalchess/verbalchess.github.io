@@ -716,7 +716,12 @@
   }
 
   // used by select voice to play voice without it being assigned to player or opponent
+  // Touch only (Use Voice: No): nothing is said and nothing listened to
+  const voiceIsOn = () => connectionStore.getUseVoice != "no"
+
   function stringToSpeakFromSelectVoice(whatToSay,lang,name,vendor) {
+    if (!voiceIsOn())
+      return
 
     if (vendor == DEVICE_VENDOR) {       // one of this device's own voices
       speakDeviceVoice(whatToSay, lang, name, false)
@@ -736,6 +741,8 @@
 
   function stringToSpeak(usePlayerVoice,whatToSay) {
     console.log("********** STRING",usePlayerVoice,whatToSay,audioContext?.state)
+    if (!voiceIsOn())
+      return
 
     // Standalone: the device's own voices, since the server's clips aren't
     // available. A device voice chosen in Select Voices is used; otherwise
@@ -1596,7 +1603,10 @@
     console.log("start on landing page",startOnLandingPage,runRequestFromLandingPage)
 
     // if from chessvis, android or ios, the cookie and dummy are passed
-    if (urlAction == "landing" || urlAction == "play" || 
+    // ?a=touch (for the ChessVis link): start in touch only, like ChessVis
+    if (urlAction == "touch")
+      connectionStore.setUseVoice("no")
+    if (urlAction == "landing" || urlAction == "play" || urlAction == "touch" ||
             urlAction == "android" || urlAction == "ios") {
       const url_c = localStorage.getItem("url_c")
       const url_d = localStorage.getItem("url_d")
@@ -1605,7 +1615,7 @@
         const d = decodeURIComponent(url_d)
         connectionStore.setUserCookieDummy(c,d)            
       }
-      if (urlAction == "play" || urlAction == "android" || urlAction == "ios")
+      if (urlAction == "play" || urlAction == "touch" || urlAction == "android" || urlAction == "ios")
         startOnLandingPage = "no"
     }
     
@@ -1616,6 +1626,12 @@
     // there are also two URL actions:  play & landing
     if (urlAction == "landing" || (startOnLandingPage == "yes" && runRequestFromLandingPage != "yes")) {
         showState.value = SHOW_NEW_LANDING_PAGE
+    }
+    else if (!voiceIsOn()) {
+      // touch only: no speech model, no microphone, straight in
+      connectionStore.setRunRequestFromLandingPage("no")
+      connectionStore.setAudioCanBeHeard(true)       // (no "enable audio" button on the main menu)
+      whereNext("/main_or_urlaction")
     }
     else {
       connectionStore.setRunRequestFromLandingPage("no")
