@@ -94,7 +94,7 @@
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
   import { numbersFromWords, RATING_WORD_LIST, wordsForNumber } from '@/composables/numberWords.js'
   import { loadIndex, countPuzzles, nextPuzzle, ratePuzzle, NEW_RATING, LOWEST_RATING, HIGHEST_RATING,
-           loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, loadFavorites, saveFavorites, loadDoOver, saveDoOver,
+           loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, loadFavorites, saveFavorites, loadDoOver, saveDoOver, playerColourOf,
            TIME_CONTROLS, timeBase, timeIncrement, timeText, VISUALIZE_CHOICES, visualizedStart, addHistory, doneIds } from '@/composables/puzzleData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -116,6 +116,9 @@
   const exercise = props.exercise
   const TITLES = { puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Puzzle Visualization" }
   const visualizing = (exercise == "visualized" || exercise == "timedvisualized")
+  // timed: the first puzzle sets the colour for the rest of the session, so the
+  // board never turns round when time is short
+  var sessionColour = ""
   const timed = (exercise == "timed" || exercise == "timedvisualized")
   const topLineTitle = ref(translatePhrase(TITLES[exercise] || "Puzzles"))
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
@@ -400,16 +403,18 @@
     feedback.value = translatePhrase("Loading") + "..."
     let found = null
     // a puzzle to do over comes first
+    // (timed: only one of the session's colour)
     const doOver = loadDoOver()
-    if (doOver.length) {
-      found = { ...doOver[0], doOver : true }
-      saveDoOver(doOver.slice(1))
+    const turn = doOver.findIndex((p) => !sessionColour || playerColourOf(p) == sessionColour)
+    if (turn >= 0) {
+      found = { ...doOver[turn], doOver : true }
+      saveDoOver(doOver.filter((p, i) => i != turn))
     }
     else try {
-      found = await nextPuzzle(settings.value.categories, low(), high(), done)
+      found = await nextPuzzle(settings.value.categories, low(), high(), done, sessionColour)
       // drifting: look a little wider if nothing is left near the rating
       if (!found && settings.value.ratingMode == "drift")
-        found = await nextPuzzle(settings.value.categories, low() - 300, high() + 300, done)
+        found = await nextPuzzle(settings.value.categories, low() - 300, high() + 300, done, sessionColour)
     }
     catch (error) {
       feedback.value = translatePhrase("The puzzles could not be loaded.")
@@ -423,6 +428,8 @@
       return
     }
     puzzle = found
+    if (timed && !sessionColour)
+      sessionColour = playerColourOf(puzzle)
     clockReset()
     explore = null
     suggestion = null

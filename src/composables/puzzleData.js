@@ -88,11 +88,14 @@ const cursors = {}               // folder -> { loaded : chunks read, pool : puz
 
 // a puzzle of this category in this band that isn't done, reading more
 // chunks as needed; null if the band has none left
-async function pickFrom(index, category, band, done) {
+// the colour the player has in a puzzle (the opponent moves first)
+export const playerColourOf = (puzzle) => puzzle.fen.split(" ")[1] == "w" ? "b" : "w"
+
+async function pickFrom(index, category, band, done, colour) {
   const source = sourceFor(index, category, band)
   const state = cursors[source.folder] || (cursors[source.folder] = { loaded : 0, pool : [] })
   for (;;) {
-    const fresh = state.pool.filter((p) => !done.has(p.id) && matches(p, category))
+    const fresh = state.pool.filter((p) => !done.has(p.id) && matches(p, category) && (!colour || playerColourOf(p) == colour))
     if (fresh.length)
       return fresh[Math.floor(Math.random() * fresh.length)]
     if (state.loaded >= source.chunks)
@@ -103,8 +106,9 @@ async function pickFrom(index, category, band, done) {
 }
 
 // the next puzzle: a band and category chosen at random, weighted by how many
-// puzzles they have, between low and high; null when none are left
-export async function nextPuzzle(categories, low, high, done) {
+// puzzles they have, between low and high; null when none are left.
+// colour ("w"/"b"): only puzzles where the player has that colour
+export async function nextPuzzle(categories, low, high, done, colour = "") {
   const index = await loadIndex()
   const options = []
   for (const category of (categories.length ? categories : ["all"]))
@@ -118,7 +122,7 @@ export async function nextPuzzle(categories, low, high, done) {
     let r = Math.random() * total, i = 0
     while (r >= options[i].n) { r -= options[i].n; i++ }
     const { category, band } = options[i]
-    const puzzle = await pickFrom(index, category, band, done)
+    const puzzle = await pickFrom(index, category, band, done, colour)
     if (puzzle && puzzle.rating >= low && puzzle.rating < high)
       return puzzle
     if (!puzzle)
