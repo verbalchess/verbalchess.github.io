@@ -178,9 +178,15 @@ const DEFAULT_SETTINGS = { categories : ["all"], ratingMode : "range", low : 600
                            visualize : 2 }                         // (visualized) half moves: one full move
 
 // the time controls for timed puzzles, as in ChessVis: base*100 + increment (seconds)
-export const TIME_CONTROLS = [500, 1000, 1500, 2000, 3000, 6000, 505, 1005, 1505, 2005, 3010, 6010, 12000, 18000, 24000]
+export const TIME_CONTROLS = [500, 505, 1000, 1005, 1500, 1505, 2000, 2005, 3000, 3010, 6000, 6010, 12000, 18000, 24000]   // seconds*100 + increment, in order
 export const timeBase = (control) => Math.floor(control / 100)
 export const timeIncrement = (control) => control % 100
+// as on the Lichess challenge screen: "15 seconds, 5 sec increment", "2 minutes, no increment"
+export function timeLabel(control) {
+  const base = timeBase(control), inc = timeIncrement(control)
+  const length = base >= 60 && base % 60 == 0 ? (base / 60) + (base == 60 ? " minute" : " minutes") : base + " seconds"
+  return length + ", " + (inc ? inc + " sec increment" : "no increment")
+}
 export const timeText = (control) => timeBase(control) + (timeIncrement(control) ? " + " + timeIncrement(control) : "")
 
 function readAll() {

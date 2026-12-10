@@ -95,7 +95,7 @@
   import { numbersFromWords, RATING_WORD_LIST, wordsForNumber } from '@/composables/numberWords.js'
   import { loadIndex, countPuzzles, nextPuzzle, ratePuzzle, NEW_RATING, LOWEST_RATING, HIGHEST_RATING,
            loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, loadFavorites, saveFavorites, loadDoOver, saveDoOver, playerColourOf,
-           TIME_CONTROLS, timeBase, timeIncrement, timeText, VISUALIZE_CHOICES, visualizedStart, addHistory, doneIds } from '@/composables/puzzleData.js'
+           TIME_CONTROLS, timeBase, timeIncrement, timeText, timeLabel, VISUALIZE_CHOICES, visualizedStart, addHistory, doneIds } from '@/composables/puzzleData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -267,8 +267,8 @@
     if (visualizing)
       lines.push(visualizeLabel + ": " + VISUALIZE_NAMES(settings.value.visualize))
     if (timed)
-      lines.push(translatePhrase("Time Control") + ": " + timeText(settings.value.timeControl) + " " + translateEnglishWords("seconds") +
-                 ", " + translatePhrase(settings.value.timerStarts ? "After First Move" : "Immediately When Puzzle Shown").toLowerCase())
+      lines.push(translatePhrase("Time Control") + ": " + translateEnglishWords(timeLabel(settings.value.timeControl)),
+                 translatePhrase("When Timer Starts") + ": " + translatePhrase(settings.value.timerStarts ? "After First Move" : "Immediately When Puzzle Shown"))
     return lines
   }
 
@@ -1026,11 +1026,11 @@
                   displayWords : VISUALIZE_CHOICES.map((n, i) => wordsForNumber(i + 1)),
                   values : VISUALIZE_CHOICES, current : s.visualize, currentString : VISUALIZE_NAMES(s.visualize) })
     if (timed) {
-      const secs = translateEnglishWords("seconds")
+      const label = (c) => translateEnglishWords(timeLabel(c))
       rows.push({ key : "time", heading : translatePhrase("Time Control"), headingWords : "time control",
-                  display : TIME_CONTROLS.map((c, i) => (i + 1) + " - " + timeText(c) + " " + secs),
+                  display : TIME_CONTROLS.map((c, i) => (i + 1) + " - " + label(c)),
                   displayWords : TIME_CONTROLS.map((c, i) => wordsForNumber(i + 1)),
-                  values : TIME_CONTROLS, current : s.timeControl, currentString : timeText(s.timeControl) + " " + secs })
+                  values : TIME_CONTROLS, current : s.timeControl, currentString : label(s.timeControl) })
       const STARTS = ["Immediately When Puzzle Shown", "After First Move"]
       rows.push({ key : "starts", heading : translatePhrase("When Timer Starts"), headingWords : "when timer starts",
                   display : STARTS.map((t, i) => (i + 1) + " - " + translatePhrase(t)), displayWords : ["one", "two"], values : [0, 1],

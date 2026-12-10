@@ -41,7 +41,7 @@
             <div class="ph-line2">
               {{ ratingLabel }} {{ entry.rating }}<span v-if="entry.change"> ({{ entry.change > 0 ? "+" : "" }}{{ entry.change }})</span>
               · {{ puzzleLabel }} {{ entry.puzzleRating }} · {{ exerciseName(entry.exercise) }}
-              <span v-if="entry.time"> · {{ entry.time }} {{ secondsLabel }}</span>
+              <span v-if="entry.time"> · {{ timeWords(entry.time) }}</span>
               <span v-if="entry.visualize != null"> · {{ visualizeName(entry.visualize) }}</span>
               <span v-if="entry.doOver"> · {{ doneOverLabel }}</span>
               <span v-if="isQueued(entry)" class="ph-badge"> · ↻ {{ doOverLabel }}</span>
@@ -78,7 +78,7 @@
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
-  import { allHistory, loadDoOver, saveDoOver } from '@/composables/puzzleData.js'
+  import { allHistory, loadDoOver, saveDoOver, timeLabel } from '@/composables/puzzleData.js'
   import { categoryName } from '@/composables/puzzleCategories.js'
   import { numbersFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
 
@@ -104,7 +104,11 @@
   const doneOverLabel = translatePhrase("Done over")
   const moreLabel = translatePhrase("Show more")
   const emptyText = translatePhrase("No puzzles yet.")
-  const secondsLabel = translateEnglishWords("seconds")
+  // a stored time control ("15 + 5") in words: "15 seconds, 5 sec increment"
+  const timeWords = (text) => {
+    const m = /^(\d+)(?: \+ (\d+))?$/.exec(text || "")
+    return m ? translateEnglishWords(timeLabel(Number(m[1]) * 100 + Number(m[2] || 0))) : text
+  }
 
   const wordlistHistory = "command read more do over download options option explain done mute listen " + RATING_WORD_LIST
   emit("word-list", wordlistHistory)
@@ -166,7 +170,7 @@
   const categoriesText = (entry) => (entry.category || "all").split(" ").map(categoryName).join(", ")
   const entryText = (entry, i) => (i + 1) + ". " + dateText(entry) + ", " + categoriesText(entry) + ", " +
         translatePhrase(entry.solved ? "Solved" : "Not solved") + ". " + ratingLabel + " " + entry.rating + ", " +
-        puzzleLabel + " " + entry.puzzleRating + (entry.time ? ", " + entry.time + " " + secondsLabel : "") +
+        puzzleLabel + " " + entry.puzzleRating + (entry.time ? ", " + timeWords(entry.time) : "") +
         (entry.visualize != null ? ", " + visualizeName(entry.visualize) : "") +
         (isQueued(entry) ? ". " + doOverLabel : "")
 
@@ -336,7 +340,7 @@
     const speeds = [...new Set(history.value.filter((h) => h.time).map((h) => h.time))]
     if (speeds.length)
       rows.push({ key : "speed", heading : translatePhrase("Timed Speed"), headingWords : "timed speed",
-                  values : ["all", ...speeds], names : [translatePhrase("All speeds"), ...speeds.map((t) => t + " " + secondsLabel)] })
+                  values : ["all", ...speeds], names : [translatePhrase("All speeds"), ...speeds.map(timeWords)] })
     return rows.map((row, i) => ({ ...row, index : i,
       currentString : row.names[Math.max(0, row.values.indexOf(filters.value[row.key]))] }))
   }

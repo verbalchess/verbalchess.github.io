@@ -1763,6 +1763,14 @@ const rawJson = [
         "pt": "aleatório"
     },
     {
+        "en": "minute",
+        "es": "minuto",
+        "fr": "minute",
+        "de": "Minute",
+        "it": "minuto",
+        "pt": "minuto"
+    },
+    {
         "en": "minutes",
         "es": "minutos",
         "fr": "minutes",
