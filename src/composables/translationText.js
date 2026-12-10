@@ -4712,6 +4712,14 @@ const phraseJson =
     "pt": "O Verbal Chess é de código aberto (licença MIT):"
   },
   {
+    "en": "Turn on Use Voice to use this",
+    "es": "Activa Usar voz para usar esto",
+    "fr": "Activez Utiliser la voix pour l'utiliser",
+    "de": "Schalte Stimme verwenden ein, um dies zu nutzen",
+    "it": "Attiva Usa la voce per usarlo",
+    "pt": "Ative Usar voz para usar isto"
+  },
+  {
     "en": "Use Voice",
     "es": "Usar voz",
     "fr": "Utiliser la voix",
