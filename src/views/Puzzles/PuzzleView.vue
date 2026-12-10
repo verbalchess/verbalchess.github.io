@@ -41,7 +41,7 @@
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :animateSequence="animateSequence" :hint="hintFens" @move-animated="moveAnimated"
                           :flagBadMove="false" :canPromoteToAnyPiece="true" :setSquareColor="squareMarks" @board-move="boardMove"
-                          :reportFromTo="frozen" :resetFromTo="resetFromTo" @board-from-to-tap="fromToTap" />
+                          :reportFromTo="frozen" :resetFromTo="resetFromTo" @board-from-to-tap="fromToTap" :arrows="hintArrows" />
           </div>
 
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
@@ -167,6 +167,20 @@
   // the player taps a "from" and a "to" square (or says the move), and the board
   // never changes. Reveal and Give Up unfreeze it; Explore starts at the puzzle.
   const frozen = ref(false)
+  // a hint on the frozen board: an arrow for a moment
+  const hintArrows = ref([])
+  const HINT_ARROW_MS = 1500
+  var hintArrowTimer = null
+  function showHintArrow(from, to) {
+    clearTimeout(hintArrowTimer)
+    hintArrows.value = [from + "-" + to + "-green"]
+    hintArrowTimer = setTimeout(() => { hintArrows.value = [] }, HINT_ARROW_MS)
+  }
+  function clearHintArrow() {
+    clearTimeout(hintArrowTimer)
+    if (hintArrows.value.length) hintArrows.value = []
+  }
+  watch(frozen, (on) => { if (!on) clearHintArrow() })     // Reveal, Give Up, Explore, time up
   const resetFromTo = ref(0)
   const visualizeLabel = translatePhrase("Visualize")
   const visualizeText = ref("")
@@ -452,6 +466,7 @@
     markSquare("", "")
     visualizeText.value = ""
     frozen.value = false
+    clearHintArrow()
     if (visualizing) {
       busy = true
       setToolbar()
@@ -623,7 +638,7 @@
     const test = new Chess(chess.fen())
     const move = test.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
     if (frozen.value)
-      markSquares([{ square : move.from, color : "yellow_frame" }, { square : move.to, color : "green_frame" }])
+      showHintArrow(move.from, move.to)
     else {
       markSquare("", "")
       hintFens.value = [chess.fen(), test.fen()]
