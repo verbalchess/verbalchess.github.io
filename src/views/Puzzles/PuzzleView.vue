@@ -173,7 +173,7 @@
   var hintArrowTimer = null
   function showHintArrow(from, to) {
     clearTimeout(hintArrowTimer)
-    hintArrows.value = [from + "-" + to + "-green"]
+    hintArrows.value = [from + "-" + to + "-yellow"]
     hintArrowTimer = setTimeout(() => { hintArrows.value = [] }, HINT_ARROW_MS)
   }
   function clearHintArrow() {
