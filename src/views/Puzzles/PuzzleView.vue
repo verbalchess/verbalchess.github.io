@@ -463,8 +463,10 @@
   }
 
   // ---- Explore, as in ChessVis: from the puzzle's start, the player makes the
-  // moves for both sides; after each, Stockfish's best move for the side to move
-  // is shown (out and back, like a hint) with its score. Back takes a move back.
+  // moves for both sides. Stockfish looks at each position: after the player's
+  // move, its best reply for the opponent is shown (out and back, like a hint)
+  // with the score; on the player's turn only the score is shown, and Hint shows
+  // the move. Back takes a move back without showing anything again.
   var explore = null                   // { fens : [start, ...], sans : [...] }
   var suggestion = null                // { fen, move (chess.js), score }
   const exploreInfo = ref("")
@@ -483,7 +485,7 @@
     feedback.value = ""
     feedbackClass.value = ""
     showFen(startFen)
-    exploreShow(true)
+    exploreShow(true, "", false)
   }
   function exploreMovesText() {
     const first = new Chess(startFen)
@@ -496,8 +498,9 @@
     })
     return text
   }
-  // after a move (or at the start): the moves, then Stockfish's suggestion
-  async function exploreShow(speakIt, said = "") {
+  // after a move (or at the start, or Back): the moves, then Stockfish's look;
+  // showMove: show (and say) its move, out and back
+  async function exploreShow(speakIt, said, showMove) {
     movesText.value = exploreMovesText()
     availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
     setToolbar()
@@ -520,12 +523,13 @@
     }
     const test = new Chess(fen)
     const move = test.move({ from : result.move.slice(0, 2), to : result.move.slice(2, 4), promotion : result.move[4] || undefined })
-    suggestion = { fen, after : test.fen(), move, score : result.score }
-    const scoreText = scoreWords(result.score, chess.turn(), false)
-    infoLines.value = [colourName(move.color) + ": " + move.san + " / " + scoreText]
-    hintFens.value = [fen, test.fen()]      // out and back
+    suggestion = { fen, after : test.fen(), move, score : result.score, shown : showMove }
+    infoLines.value = [showMove ? colourName(move.color) + ": " + move.san + " / " + scoreWords(result.score, chess.turn(), false)
+                                : scoreWords(result.score, chess.turn(), false)]
+    if (showMove)
+      hintFens.value = [fen, test.fen()]      // out and back
     if (speakIt)
-      say(said + colourName(move.color) + ": " + spoken(move) + ". " + scoreWords(result.score, chess.turn(), true) + ".")
+      say(said + (showMove ? colourName(move.color) + ": " + spoken(move) + ". " : "") + scoreWords(result.score, chess.turn(), true) + ".")
   }
   // the score for White or Black: "W by 4.48", "B mates in 3"
   function scoreWords(score, turn, spokenForm) {
@@ -550,7 +554,8 @@
     explore.fens.push(chess.fen())
     explore.sans.push(move.san)
     showFen(chess.fen())
-    exploreShow(true, colourName(move.color) + ": " + spoken(move) + ". ")
+    // the opponent's best reply is shown after the player's move, not on the player's turn
+    exploreShow(true, colourName(move.color) + ": " + spoken(move) + ". ", chess.turn() != playerColour)
   }
   function exploreBack() {
     if (phase.value != EXPLORE || explore.sans.length == 0)
@@ -559,11 +564,13 @@
     explore.sans.pop()
     chess = new Chess(explore.fens.at(-1))
     showFen(chess.fen())
-    exploreShow(true, translateEnglishWords("Back") + ". ")
+    exploreShow(true, translateEnglishWords("Back") + ". ", false)
   }
   function exploreHint() {
     if (suggestion && suggestion.fen == chess.fen()) {
       hintFens.value = [suggestion.fen, suggestion.after]
+      infoLines.value = [colourName(suggestion.move.color) + ": " + suggestion.move.san + " / " +
+                         scoreWords(suggestion.score, chess.turn(), false)]
       say(colourName(suggestion.move.color) + ": " + spoken(suggestion.move) + ".")
     }
   }
