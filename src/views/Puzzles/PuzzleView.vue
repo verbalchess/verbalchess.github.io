@@ -33,7 +33,7 @@
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :animateSequence="animateSequence" :hint="hintFens"
-                          :flagBadMove="true" :canPromoteToAnyPiece="true" @board-move="boardMove" />
+                          :flagBadMove="true" :canPromoteToAnyPiece="true" :setSquareColor="squareMarks" @board-move="boardMove" />
           </div>
 
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
@@ -131,6 +131,12 @@
   const animateFen = ref(null)
   const animateSequence = ref(null)
   const hintFens = ref(null)
+  // as in ChessVis: the square of a wrong move red, the final move's square green when solved
+  const squareMarks = ref([])
+  function markSquare(square, color) {
+    squareMarks.value = []
+    nextTick(() => { squareMarks.value = square ? [{ square, color }] : [] })
+  }
   const boardSize = ref(100)
   const heading = ref("")
   const infoLines = ref([])
@@ -243,6 +249,7 @@
     movesText.value = ""
     feedback.value = ""
     feedbackClass.value = ""
+    markSquare("", "")
     showFen(puzzle.fen)
     busy = true
     setToolbar()
@@ -292,9 +299,11 @@
     }
     const move = playUci(uci, false)
     if (ply >= puzzle.moves.length || test.isCheckmate()) {
+      markSquare(failed ? "" : move.to, "green")
       finish(!failed, spoken(move) + ". ")
       return
     }
+    markSquare("", "")
     // the opponent's reply
     busy = true
     availableMoves.value = []
@@ -312,6 +321,7 @@
     record(false)
     failed = true
     showFen(chess.fen())                 // the board takes the move back
+    markSquare(chosen.to, "red")
     feedback.value = translatePhrase("Not the move. Try again, or give up.")
     feedbackClass.value = "pz-bad"
     say(spoken(chosen) + ". " + translatePhrase("Not the move. Try again, or give up."))
@@ -325,6 +335,7 @@
     const uci = puzzle.moves[ply]
     const test = new Chess(chess.fen())
     const move = test.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
+    markSquare("", "")
     hintFens.value = [chess.fen(), test.fen()]
     feedback.value = translatePhrase("Hint") + ": " + move.san
     feedbackClass.value = ""
@@ -344,6 +355,7 @@
       fens.push(chess.fen())
       sans.push(move)
     }
+    markSquare("", "")
     animateSequence.value = fens
     finish(false, translatePhrase("The solution") + ": " + sans.map(spoken).join(", ") + ". ")
   }
