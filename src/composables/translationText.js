@@ -5504,6 +5504,30 @@ const phraseJson =
         "pt": "Grupos de categorias"
     },
     {
+        "en": "Blindfold Puzzles",
+        "es": "Problemas a ciegas",
+        "fr": "Problèmes à l'aveugle",
+        "de": "Blindaufgaben",
+        "it": "Problemi alla cieca",
+        "pt": "Problemas às cegas"
+    },
+    {
+        "en": "Blindfold Level",
+        "es": "Nivel a ciegas",
+        "fr": "Niveau à l'aveugle",
+        "de": "Blindstufe",
+        "it": "Livello alla cieca",
+        "pt": "Nível às cegas"
+    },
+    {
+        "en": "The pieces are shown as discs, or not at all, with their squares listed.",
+        "es": "Las piezas se muestran como discos, o no se muestran, con sus casillas en una lista.",
+        "fr": "Les pièces sont montrées comme des disques, ou pas du tout, avec la liste de leurs cases.",
+        "de": "Die Figuren werden als Scheiben oder gar nicht gezeigt, ihre Felder werden aufgelistet.",
+        "it": "I pezzi sono mostrati come dischi, o per niente, con l'elenco delle loro case.",
+        "pt": "As peças são mostradas como discos, ou não são mostradas, com a lista das suas casas."
+    },
+    {
         "en": "Puzzle Visualization",
         "es": "Problemas de visualización",
         "fr": "Problèmes de visualisation",

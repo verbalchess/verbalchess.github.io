@@ -175,7 +175,8 @@ export function ratePuzzle(player, puzzleRating, solved) {
 const SETTINGS_KEY = "puzzleSettings"
 const DEFAULT_SETTINGS = { categories : ["all"], ratingMode : "range", low : 600, high : 1100, start : 1200,
                            timeControl : 500, timerStarts : 1,     // (timed) 5 seconds, after the first move
-                           visualize : 2 }                         // (visualized) half moves: one full move
+                           visualize : 2,                          // (visualized) half moves: one full move
+                           pieces : "two_disks" }                  // (blindfold) the pieces' look
 
 // the time controls for timed puzzles, as in ChessVis: base*100 + increment (seconds)
 export const TIME_CONTROLS = [500, 505, 1000, 1005, 1500, 1505, 2000, 2005, 3000, 3010, 6000, 6010, 12000, 18000, 24000]   // seconds*100 + increment, in order

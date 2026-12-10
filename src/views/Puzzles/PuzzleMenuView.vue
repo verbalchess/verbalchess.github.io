@@ -78,6 +78,8 @@
       detail : translatePhrase("The board is shown some moves earlier: follow them in your head, then solve.") + " " + ratingText("visualized") },
     { key : "timed", label : translatePhrase("Timed Puzzles"),
       detail : translatePhrase("The same, against the clock.") + " " + ratingText("timed") },
+    { key : "blindfold", label : translatePhrase("Blindfold Puzzles"),
+      detail : translatePhrase("The pieces are shown as discs, or not at all, with their squares listed.") + " " + ratingText("blindfold") },
     { key : "history", label : translatePhrase("Puzzle History"),
       detail : translatePhrase("Every puzzle you've tried: filter, download, or do one over.") },
   ]

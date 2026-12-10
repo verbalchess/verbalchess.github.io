@@ -118,7 +118,7 @@
   const queued = ref(loadDoOver().map((p) => p.id))
   const PERIODS = [["today", "Today", 1], ["week", "Last 7 days", 7], ["month", "Last 30 days", 30],
                    ["year", "Last year", 365], ["lifetime", "Lifetime", 0]]
-  const EXERCISE_NAMES = { all : "All puzzle types", puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Puzzle Visualization" }
+  const EXERCISE_NAMES = { all : "All puzzle types", puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Puzzle Visualization", blindfold : "Blindfold Puzzles" }
   const visualizeName = (n) => translatePhrase("Visualize") + " " + (n == 0 ? translatePhrase("No Visualized Moves").toLowerCase()
         : n == 1 ? translatePhrase("Half Move").toLowerCase() : (n / 2) + " " + translatePhrase(n == 2 ? "Full Move" : "Full Moves").toLowerCase())
   const RESULTS = [["all", "All results"], ["solved", "Solved"], ["missed", "Not solved"]]

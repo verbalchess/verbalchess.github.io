@@ -41,7 +41,8 @@
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :animateSequence="animateSequence" :hint="hintFens" @move-animated="moveAnimated"
                           :flagBadMove="false" :canPromoteToAnyPiece="true" :setSquareColor="squareMarks" @board-move="boardMove"
-                          :reportFromTo="frozen" :resetFromTo="resetFromTo" @board-from-to-tap="fromToTap" :arrows="hintArrows" />
+                          :reportFromTo="frozen" :resetFromTo="resetFromTo" @board-from-to-tap="fromToTap" :arrows="hintArrows"
+                          :pieceSet="pieceSet" />
           </div>
 
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
@@ -49,6 +50,9 @@
             <div class="pz-heading" aria-live="polite">{{ heading }}</div>
             <div class="pz-line" v-for="(line, i) in infoLines" :key="i">{{ line }}</div>
             <div v-if="visualizeText" class="pz-visualize"><div class="pz-visualize-label">{{ visualizeLabel }}:</div>{{ visualizeText }}</div>
+            <div v-if="pieceLines.length && pieceSet != 'regular'" class="pz-pieces">
+              <div v-for="(line, i) in pieceLines" :key="i">{{ line }}</div>
+            </div>
             <div v-if="movesText" class="pz-moves">{{ movesText }}</div>
             <div class="pz-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
           </div>
@@ -73,6 +77,7 @@
   import { Chess } from 'chess.js'
 
   import CMChessboard from '@/components/CMChessboard.vue'
+  import { buildPieceLocationStrings } from '@/composables/blindfoldSupport.js'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
@@ -114,7 +119,27 @@
   const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTI_OPTIONS = 2, SHOW_SINGLE_OPTION = 3, SHOW_CATEGORIES = 4
   const showState = ref(SHOW_EXERCISE)
   const exercise = props.exercise
-  const TITLES = { puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Puzzle Visualization" }
+  const TITLES = { puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Puzzle Visualization", blindfold : "Blindfold Puzzles" }
+  // blindfold: the same puzzles, with the pieces shown as discs (or not at all)
+  // and their squares listed; Reveal, Explore and the end of the puzzle show
+  // the regular pieces again
+  const blindfold = (exercise == "blindfold")
+  const BLIND_SETS = ["one_color", "two_disks", "one_disk", "invisible"]
+  const BLIND_NAMES = { one_color : "One Color Pieces", two_disks : "Two Color Discs", one_disk : "One Color Disc", invisible : "Empty Board" }
+  const BLIND_WORDS = { one_color : "one color pieces piece", two_disks : "two color discs disc disks disk", one_disk : "one color disc disk", invisible : "empty board" }
+  const pieceSet = ref("regular")
+  const pieceLines = ref([])
+  function blindPieces(on) {
+    pieceSet.value = (blindfold && on) ? settings.value.pieces : "regular"
+    if (on) listPieces()
+  }
+  // the pieces' squares, the player's first ("White: Kg1 Qd1 Rf1 ... ")
+  function listPieces() {
+    if (!blindfold) return
+    const lists = buildPieceLocationStrings(chess.board(), playerColour == "w")
+    const line = (text) => text.replace(/^White : /, colourName("w") + ": ").replace(/^Black : /, colourName("b") + ": ")
+    pieceLines.value = [line(lists.your), line(lists.opponent)]
+  }
   const visualizing = (exercise == "visualized" || exercise == "timedvisualized")
   // timed: the first puzzle sets the colour for the rest of the session, so the
   // board never turns round when time is short
@@ -264,6 +289,8 @@
                  (index ? " (" + count.toLocaleString() + ")" : ""))
     else
       lines.push(translatePhrase("Your rating") + ": " + Math.round(player.r) + ", " + translatePhrase("drifting with success"))
+    if (blindfold)
+      lines.push(translatePhrase("Blindfold Level") + ": " + translatePhrase(BLIND_NAMES[settings.value.pieces]))
     if (visualizing)
       lines.push(visualizeLabel + ": " + VISUALIZE_NAMES(settings.value.visualize))
     if (timed)
@@ -467,6 +494,7 @@
     visualizeText.value = ""
     frozen.value = false
     clearHintArrow()
+    blindPieces(true)
     if (visualizing) {
       busy = true
       setToolbar()
@@ -537,6 +565,7 @@
   }
 
   function yourTurn(text) {
+    listPieces()
     availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
     setToolbar()
     if (timed && (settings.value.timerStarts == 0 || clockStarted))
@@ -708,7 +737,12 @@
       fens.push(chess.fen())
     }
     revealing = { sans, puzzle }
-    animateSequence.value = fens
+    if (pieceSet.value != "regular") {
+      blindPieces(false)                 // (the board is rebuilt with the regular pieces first)
+      nextTick(() => { animateSequence.value = fens })
+    }
+    else
+      animateSequence.value = fens
   }
   // the board shows move i of the sequence
   function moveAnimated(i) {
@@ -744,6 +778,7 @@
     failed = true
     phase.value = EXPLORE
     frozen.value = false
+    blindPieces(false)
     explore = { fens : [startFen], sans : [] }
     chess = new Chess(startFen)
     markSquare("", "")
@@ -877,6 +912,7 @@
     clockStop()
     record(solved)
     phase.value = RESULT
+    blindPieces(false)
     availableMoves.value = []
     const change = (lastChange >= 0 ? "+" : "") + lastChange
     heading.value = solved ? translatePhrase("Solved!") : translatePhrase("Not solved")
@@ -1020,6 +1056,11 @@
                   { key : "mode", heading : translateEnglishWords("Rating"), headingWords : "rating",
                     display : MODES.map((m) => translatePhrase(MODE_NAMES[m])), displayWords : ["range", "drift"], values : MODES,
                     current : s.ratingMode, currentString : translatePhrase(MODE_NAMES[s.ratingMode]) }]
+    if (blindfold)
+      rows.push({ key : "pieces", heading : translatePhrase("Blindfold Level"), headingWords : "blindfold level blind pieces",
+                  display : BLIND_SETS.map((p) => translatePhrase(BLIND_NAMES[p])),
+                  displayWords : BLIND_SETS.map((p) => BLIND_WORDS[p]),
+                  values : BLIND_SETS, current : s.pieces, currentString : translatePhrase(BLIND_NAMES[s.pieces]) })
     if (visualizing)
       rows.push({ key : "visualize", heading : translatePhrase("Visualize # Moves"), headingWords : "visualize moves",
                   display : VISUALIZE_CHOICES.map((n, i) => (i + 1) + " - " + VISUALIZE_NAMES(n)),
@@ -1085,6 +1126,7 @@
     else if (option.key == "start") setStart(value, false)
     else if (option.key == "time") s.timeControl = value
     else if (option.key == "visualize") s.visualize = value
+    else if (option.key == "pieces") s.pieces = value
     else if (option.key == "starts") s.timerStarts = value
     savePuzzleSettings(exercise, s)
   }
@@ -1202,6 +1244,7 @@
 .pz-clock { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; }
 .pz-clock-low { color: #e05252; }
 .pz-line { font-size: 15px; margin: 2px 0; }
+.pz-pieces { font-size: 17px; margin: 8px 0; word-spacing: 2px; line-height: 1.5; }
 .pz-moves { font-size: 18px; font-weight: 600; margin: 10px 0; word-spacing: 3px; }
 .pz-visualize { font-size: 18px; margin: 10px 0 4px; word-spacing: 3px; }
 .pz-visualize-label { font-size: 15px; opacity: 0.85; margin-bottom: 4px; }
