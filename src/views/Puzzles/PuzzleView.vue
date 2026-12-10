@@ -39,7 +39,7 @@
         <div :style="styleMiddle">
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
-                          :animateOnePly="animateFen" :animateSequence="animateSequence" :hint="hintFens"
+                          :animateOnePly="animateFen" :animateSequence="animateSequence" :hint="hintFens" @move-animated="moveAnimated"
                           :flagBadMove="false" :canPromoteToAnyPiece="true" :setSquareColor="squareMarks" @board-move="boardMove" />
           </div>
 
@@ -114,7 +114,7 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   // ---- voice: moves as in Play ("knight f three", "e takes d five"), describe, and commands
-  const COMMANDS = "command start options option explain give up hint next puzzle read repeat done mute listen range rating to"
+  const COMMANDS = "command start options option explain give up hint reveal next puzzle read repeat done mute listen range rating to"
   const wordlistExercise = buildWordList("computer", languageInUse) + " " + COMMANDS + " " + RATING_WORD_LIST
   emit("word-list", wordlistExercise)
 
@@ -188,20 +188,20 @@
 
   // ---- toolbar, by phase
   //   READY    Start      Options   Explain
-  //   SOLVING  Give Up    Hint      Explain
+  //   SOLVING  Give Up    Hint      Reveal    Explain
   //   RESULT   Next Puzzle          Explain
-  const T_START = 0, T_OPTIONS = 1, T_EXPLAIN = 2, T_GIVE_UP = 3, T_HINT = 4, T_NEXT = 5
+  const T_START = 0, T_OPTIONS = 1, T_EXPLAIN = 2, T_GIVE_UP = 3, T_HINT = 4, T_NEXT = 5, T_REVEAL = 6
   const LABELS = { [T_START] : "Start", [T_OPTIONS] : "Options", [T_EXPLAIN] : "Explain",
-                   [T_GIVE_UP] : "Give Up", [T_HINT] : "Hint", [T_NEXT] : "Next Puzzle" }
+                   [T_GIVE_UP] : "Give Up", [T_HINT] : "Hint", [T_NEXT] : "Next Puzzle", [T_REVEAL] : "Reveal" }
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   var busy = false                     // an opponent move is on its way
   function setToolbar() {
     const list = (phase.value == READY) ? [T_START, T_OPTIONS, T_EXPLAIN]
-               : (phase.value == SOLVING) ? [T_GIVE_UP, T_HINT, T_EXPLAIN]
+               : (phase.value == SOLVING) ? [T_GIVE_UP, T_HINT, T_REVEAL, T_EXPLAIN]
                : [T_NEXT, T_EXPLAIN]
     toolbarElements.value = list.map((i) => ({ index : i, label : translateEnglishWords(LABELS[i]),
-      disabled : (i == T_START && !index) || ((i == T_GIVE_UP || i == T_HINT) && busy) }))
+      disabled : (i == T_START && !index) || ((i == T_GIVE_UP || i == T_HINT || i == T_REVEAL) && busy) }))
     toolbarTrigger.value++
   }
 
@@ -212,6 +212,7 @@
       case T_EXPLAIN : explainTourInitialize("puzzles"); break
       case T_GIVE_UP : giveUp(); break
       case T_HINT : hint(); break
+      case T_REVEAL : reveal(); break
     }
   }
 
@@ -380,27 +381,62 @@
     say(translatePhrase("Hint") + ": " + spoken(move) + ".")
   }
 
-  // Give Up: the rest of the solution, played out
+  // Give Up: straight to the end, with the solution listed and said
   function giveUp() {
     if (phase.value != SOLVING || busy)
       return
     record(false)
     failed = true
+    const sans = []
+    while (ply < puzzle.moves.length)
+      sans.push(playUciQuiet(puzzle.moves[ply], true))
+    markSquare("", "")
+    showFen(chess.fen())
+    finish(false, translatePhrase("The solution") + ": " + sans.map(spoken).join(", ") + ". ")
+  }
+
+  // Reveal, as in ChessVis: the rest of the solution played out one move at a
+  // time (the board's 750 ms steps), each move added to the list and said as it's shown
+  var revealing = null                 // { sans } while a reveal plays
+  function reveal() {
+    if (phase.value != SOLVING || busy)
+      return
+    record(false)
+    failed = true
+    busy = true
+    availableMoves.value = []
+    setToolbar()
+    markSquare("", "")
+    feedback.value = translatePhrase("The solution") + ":"
+    feedbackClass.value = ""
     const fens = [chess.fen()]
     const sans = []
     while (ply < puzzle.moves.length) {
-      const move = playUciQuiet(puzzle.moves[ply])
+      sans.push(playUciQuiet(puzzle.moves[ply], false))
       fens.push(chess.fen())
-      sans.push(move)
     }
-    markSquare("", "")
+    revealing = { sans, puzzle }
     animateSequence.value = fens
-    finish(false, translatePhrase("The solution") + ": " + sans.map(spoken).join(", ") + ". ")
   }
-  function playUciQuiet(uci) {
+  // the board shows move i of the sequence
+  function moveAnimated(i) {
+    if (!revealing || revealing.puzzle != puzzle)
+      return
+    const move = revealing.sans[i]
+    movesText.value = (movesText.value ? movesText.value + " " : "") + move.san
+    say(colourName(move.color) + ": " + spoken(move) + ".")
+    if (i == revealing.sans.length - 1) {
+      revealing = null
+      setTimeout(() => { busy = false; finish(false, "") }, 750)
+    }
+  }
+
+  // a solution move, without animating it (listed now, or as a reveal shows it)
+  function playUciQuiet(uci, list) {
     const move = chess.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
     ply++
-    movesText.value = (movesText.value ? movesText.value + " " : "") + move.san
+    if (list)
+      movesText.value = (movesText.value ? movesText.value + " " : "") + move.san
     return move
   }
 
@@ -455,6 +491,7 @@
     else if (has("start") || has("next")) { if (phase.value != SOLVING) startPuzzle() }
     else if (has("give")) giveUp()
     else if (has("hint")) hint()
+    else if (has("reveal")) reveal()
     else if (has("read")) readBoard()
     else if (has("repeat")) { if (lastSpoken) say(lastSpoken) }
     else if (phase.value == READY && (has("options") || has("option"))) showOptions()
