@@ -107,11 +107,13 @@ export function positionWords(position, fileWords, say = true) {
 
 // ---- hearing it
 
-export const PLACE_WORD_LIST = "white black king queen rook bishop knight pawn remove clear take off"
+export const PLACE_WORD_LIST = "white black king queen rook bishop knight pawn remove clear take off to"
 
 // "white rook f one", "black pawns h seven g six", "rook a one" (the colour
-// said last), "remove g two", "take off g two". Returns the actions in order:
-//   { place : "wr", square : "f1" }  or  { remove : true, square : "g2" }
+// said last), "remove g two", "take off g two", "g one to f three" (moves
+// whatever is on g1; "knight g one to f three" too). Returns the actions in order:
+//   { place : "wr", square : "f1" }  or  { remove : true, square : "g2" }  or
+//   { move : true, from : "g1", square : "f3" }
 // colour = the colour to use when none is said (the caller remembers it).
 export function parsePlacement(words, colour = "w") {
   const actions = []
@@ -142,6 +144,14 @@ export function parsePlacement(words, colour = "w") {
       if (!rank)
         continue
       i++
+      // "<square> to <square>": a move
+      const toFile = (words[i + 1] == "to") ? fileFromWord(words[i + 2] || "") : ""
+      const toRank = toFile ? rankFromWord(words[i + 3] || "") : ""
+      if (toFile && toRank) {
+        actions.push({ move : true, from : file + rank, square : toFile + toRank })
+        i += 3
+        continue
+      }
       if (removing)
         actions.push({ remove : true, square : file + rank })
       else if (piece)

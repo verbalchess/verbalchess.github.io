@@ -2219,6 +2219,38 @@ const rawJson = [
         "pt": "extensão"
     },
     {
+        "en": "beginning",
+        "es": "principio",
+        "fr": "début",
+        "de": "anfang",
+        "it": "inizio",
+        "pt": "início"
+    },
+    {
+        "en": "following",
+        "es": "seguimiento",
+        "fr": "suivi",
+        "de": "verfolgen",
+        "it": "seguire",
+        "pt": "seguimento"
+    },
+    {
+        "en": "source",
+        "es": "origen",
+        "fr": "source",
+        "de": "quelle",
+        "it": "fonte",
+        "pt": "origem"
+    },
+    {
+        "en": "specific",
+        "es": "específicas",
+        "fr": "spécifiques",
+        "de": "bestimmte",
+        "it": "specifici",
+        "pt": "específicas"
+    },
+    {
         "en": "replicate",
         "es": "replicar",
         "fr": "reproduire",
@@ -3278,6 +3310,142 @@ const phraseJson =
         "de": "Wähle eine Figur, dann tippe auf ein Feld",
         "it": "Scegli un pezzo, poi tocca una casa",
         "pt": "Escolha uma peça e toque numa casa"
+    },
+    {
+        "en": "Move Following",
+        "es": "Seguir jugadas",
+        "fr": "Suivre les coups",
+        "de": "Züge verfolgen",
+        "it": "Seguire le mosse",
+        "pt": "Seguir lances"
+    },
+    {
+        "en": "From the beginning",
+        "es": "Desde el principio",
+        "fr": "Depuis le début",
+        "de": "Von Anfang an",
+        "it": "Dall'inizio",
+        "pt": "Desde o início"
+    },
+    {
+        "en": "Random place",
+        "es": "Punto al azar",
+        "fr": "Moment au hasard",
+        "de": "Zufällige Stelle",
+        "it": "Punto a caso",
+        "pt": "Ponto aleatório"
+    },
+    {
+        "en": "Specific pieces",
+        "es": "Piezas específicas",
+        "fr": "Pièces spécifiques",
+        "de": "Bestimmte Figuren",
+        "it": "Pezzi specifici",
+        "pt": "Peças específicas"
+    },
+    {
+        "en": "Moves at a time",
+        "es": "Jugadas cada vez",
+        "fr": "Coups à la fois",
+        "de": "Züge auf einmal",
+        "it": "Mosse alla volta",
+        "pt": "Lances de cada vez"
+    },
+    {
+        "en": "The games could not be loaded.",
+        "es": "No se pudieron cargar las partidas.",
+        "fr": "Les parties n'ont pas pu être chargées.",
+        "de": "Die Partien konnten nicht geladen werden.",
+        "it": "Impossibile caricare le partite.",
+        "pt": "Não foi possível carregar as partidas."
+    },
+    {
+        "en": "Follow the moves",
+        "es": "Sigue las jugadas",
+        "fr": "Suivez les coups",
+        "de": "Folge den Zügen",
+        "it": "Segui le mosse",
+        "pt": "Siga os lances"
+    },
+    {
+        "en": "The starting position.",
+        "es": "La posición inicial.",
+        "fr": "La position de départ.",
+        "de": "Die Ausgangsstellung.",
+        "it": "La posizione iniziale.",
+        "pt": "A posição inicial."
+    },
+    {
+        "en": "Say command update when ready.",
+        "es": "Di command update cuando estés listo.",
+        "fr": "Dites command update quand vous êtes prêt.",
+        "de": "Sag command update, wenn du bereit bist.",
+        "it": "Di' command update quando sei pronto.",
+        "pt": "Diga command update quando estiver pronto."
+    },
+    {
+        "en": "Update the board",
+        "es": "Actualiza el tablero",
+        "fr": "Mettez l'échiquier à jour",
+        "de": "Aktualisiere das Brett",
+        "it": "Aggiorna la scacchiera",
+        "pt": "Atualize o tabuleiro"
+    },
+    {
+        "en": "Update the board to match the moves, for example g one to f three. Say command check when done.",
+        "es": "Actualiza el tablero según las jugadas, por ejemplo g uno a f tres. Di command check al terminar.",
+        "fr": "Mettez l'échiquier à jour selon les coups, par exemple g un à f trois. Dites command check quand c'est fait.",
+        "de": "Bring das Brett auf den Stand nach den Zügen, zum Beispiel g eins nach f drei. Sag command check, wenn du fertig bist.",
+        "it": "Aggiorna la scacchiera secondo le mosse, per esempio g uno a f tre. Di' command check quando hai finito.",
+        "pt": "Atualize o tabuleiro de acordo com os lances, por exemplo g um para f três. Diga command check quando terminar."
+    },
+    {
+        "en": "Back to the position before the moves.",
+        "es": "De vuelta a la posición antes de las jugadas.",
+        "fr": "Retour à la position avant les coups.",
+        "de": "Zurück zur Stellung vor den Zügen.",
+        "it": "Di nuovo la posizione prima delle mosse.",
+        "pt": "De volta à posição antes dos lances."
+    },
+    {
+        "en": "After the moves",
+        "es": "Después de las jugadas",
+        "fr": "Après les coups",
+        "de": "Nach den Zügen",
+        "it": "Dopo le mosse",
+        "pt": "Depois dos lances"
+    },
+    {
+        "en": "That is the end of the game.",
+        "es": "Ese es el final de la partida.",
+        "fr": "C'est la fin de la partie.",
+        "de": "Das ist das Ende der Partie.",
+        "it": "Questa è la fine della partita.",
+        "pt": "Esse é o fim da partida."
+    },
+    {
+        "en": "Say command next for the next moves.",
+        "es": "Di command next para las siguientes jugadas.",
+        "fr": "Dites command next pour les coups suivants.",
+        "de": "Sag command next für die nächsten Züge.",
+        "it": "Di' command next per le mosse successive.",
+        "pt": "Diga command next para os próximos lances."
+    },
+    {
+        "en": "Nothing on",
+        "es": "Nada en",
+        "fr": "Rien sur",
+        "de": "Nichts auf",
+        "it": "Niente su",
+        "pt": "Nada em"
+    },
+    {
+        "en": "Follow moves in your head, then update the board to match.",
+        "es": "Sigue jugadas mentalmente y luego actualiza el tablero.",
+        "fr": "Suivez des coups de tête, puis mettez l'échiquier à jour.",
+        "de": "Verfolge Züge im Kopf und bring dann das Brett auf den Stand.",
+        "it": "Segui le mosse a mente, poi aggiorna la scacchiera.",
+        "pt": "Siga lances de cabeça e depois atualize o tabuleiro."
     },
     {
         "en": "Static Board",

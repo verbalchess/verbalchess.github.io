@@ -42,6 +42,13 @@
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
     </StaticBoardView>
   </div>
+  <div v-if="showState == SHOW_MOVE_FOLLOWING" :key="showTrigger">
+    <MoveFollowingView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  @string-to-speak="stringToSpeak"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
+    </MoveFollowingView>
+  </div>
   <div v-if="showState == SHOW_ENGINE_MENU" :key="showTrigger">
     <EngineMenuView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
                   @where-next="whereNext"
@@ -338,6 +345,7 @@
   import VisualizationMenuView from '@/views/Visualization/VisualizationMenuView.vue';
   import WhoGuardsWhomView from '@/views/Visualization/WhoGuardsWhomView.vue';
   import StaticBoardView from '@/views/Visualization/StaticBoardView.vue';
+  import MoveFollowingView from '@/views/Visualization/MoveFollowingView.vue';
   import VerbalPlayView from '@/views/Engines/VerbalPlayView.vue';
   import FriendPlayView from '@/views/Engines/FriendPlayView.vue';
   import GameHistoryView from '@/views/Engines/GameHistoryView.vue';
@@ -471,6 +479,7 @@
   const SHOW_VISUALIZATION_MENU = 70
   const SHOW_WHO_GUARDS_WHOM = 71
   const SHOW_STATIC_BOARD = 72
+  const SHOW_MOVE_FOLLOWING = 73
 
   const showState = ref(SHOW_START_ASR)
 
@@ -1345,6 +1354,9 @@
         break
       case "/staticboard" :
         showState.value = SHOW_STATIC_BOARD
+        break
+      case "/movefollowing" :
+        showState.value = SHOW_MOVE_FOLLOWING
         break
       case "/verbalplay" :
         showState.value = SHOW_VERBAL_PLAY

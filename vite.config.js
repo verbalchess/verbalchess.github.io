@@ -206,6 +206,12 @@ return {
         // model a new name too).
         runtimeCaching: [
           {
+            // Move Following's games (about 9 MB in all): kept once fetched (one file at a time), refreshed in the background
+            urlPattern: ({ url }) => /\/move_(games|random)\/\d+\.json$/.test(url.pathname),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'move-following', expiration: { maxEntries: 40 } }
+          },
+          {
             // the opening book (standalone): from the cache, refreshed in the background
             urlPattern: ({ url }) => url.pathname == '/openings.json',
             handler: 'StaleWhileRevalidate',

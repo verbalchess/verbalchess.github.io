@@ -408,7 +408,14 @@
       return false
     const said = []
     for (const action of actions) {
-      if (action.remove) {
+      if (action.move) {
+        if (rebuilt[action.from]) {
+          rebuilt[action.square] = rebuilt[action.from]
+          delete rebuilt[action.from]
+          said.push(pieceOn(rebuilt[action.square], action.square, true))
+        }
+      }
+      else if (action.remove) {
         if (rebuilt[action.square]) {
           delete rebuilt[action.square]
           said.push(translateEnglishWords("removed") + " " + squareWords(action.square, fileWords))
