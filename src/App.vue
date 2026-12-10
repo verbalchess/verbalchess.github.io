@@ -716,7 +716,12 @@
   }
 
   // used by select voice to play voice without it being assigned to player or opponent
+  // Touch only (Use Voice: No): nothing is said and nothing listened to
+  const voiceIsOn = () => connectionStore.getUseVoice != "no"
+
   function stringToSpeakFromSelectVoice(whatToSay,lang,name,vendor) {
+    if (!voiceIsOn())
+      return
 
     if (vendor == DEVICE_VENDOR) {       // one of this device's own voices
       speakDeviceVoice(whatToSay, lang, name, false)
@@ -736,6 +741,8 @@
 
   function stringToSpeak(usePlayerVoice,whatToSay) {
     console.log("********** STRING",usePlayerVoice,whatToSay,audioContext?.state)
+    if (!voiceIsOn())
+      return
 
     // Standalone: the device's own voices, since the server's clips aren't
     // available. A device voice chosen in Select Voices is used; otherwise
@@ -1616,6 +1623,12 @@
     // there are also two URL actions:  play & landing
     if (urlAction == "landing" || (startOnLandingPage == "yes" && runRequestFromLandingPage != "yes")) {
         showState.value = SHOW_NEW_LANDING_PAGE
+    }
+    else if (!voiceIsOn()) {
+      // touch only: no speech model, no microphone, straight in
+      connectionStore.setRunRequestFromLandingPage("no")
+      connectionStore.setAudioCanBeHeard(true)       // (no "enable audio" button on the main menu)
+      whereNext("/main_or_urlaction")
     }
     else {
       connectionStore.setRunRequestFromLandingPage("no")

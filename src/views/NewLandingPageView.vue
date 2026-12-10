@@ -62,33 +62,26 @@
         <div class="small_font small_font_extra_margin">
           {{ heroSubheading }}
         </div>
-        <ion-grid class="wide_margin">
-          <ion-row v-if="true || !fromMainPage">
-            <ion-col>
-              <ion-button shape="round" size="small" class="tall-button" @click="onClick('web')">
-                <ion-icon :icon="globeOutline"></ion-icon>
-                {{ playWebNow }}
-              </ion-button>
-              <ion-label class="install-hint">
-                {{ installableWeb }}
-              </ion-label>
-            </ion-col>
-          </ion-row>
-          <ion-row>
-            <ion-col>
-              <ion-button shape="round" size="small" class="tall-button" @click="onClick('android')">
-                <ion-icon :icon="downloadOutline"></ion-icon>
-                {{ downloadAndroid }}
-              </ion-button>
-            </ion-col>
-            <ion-col>
-              <ion-button shape="round" size="small" class="tall-button" @click="onClick('ios')">
-                <ion-icon :icon="downloadOutline"></ion-icon>
-                {{ downloadIOS }}
-              </ion-button>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+        <!-- the way in: with voice, or touch only (from the main menu: back) -->
+        <div v-if="!fromMainPage" class="start-buttons">
+          <ion-button shape="round" size="small" class="tall-button" @click="onClick('voice')">
+            <ion-icon :icon="micOutline"></ion-icon>
+            {{ playWithVoice }}
+          </ion-button>
+          <ion-button shape="round" size="small" class="tall-button" @click="onClick('touch')">
+            <ion-icon :icon="handLeftOutline"></ion-icon>
+            {{ touchOnly }}
+          </ion-button>
+          <ion-label class="install-hint">
+            {{ switchLater }}<br>{{ installableWeb }}
+          </ion-label>
+        </div>
+        <div v-else class="start-buttons">
+          <ion-button shape="round" size="small" class="tall-button" @click="onClick('back')">
+            <ion-icon :icon="arrowBackOutline"></ion-icon>
+            {{ goBack }}
+          </ion-button>
+        </div>
         <img alt="whimsy on the chessboard" src="/img/landing_page/all_pieces.jpg" />
       </div>
 
@@ -102,24 +95,26 @@
           {{ heroSubheading }}
         </div>
         
-        <div v-if="!fromMainPage">
-          <ion-button shape="round" size="small" class="smaller_font tall-button"  @click="onClick('web')">
-            <ion-icon :icon="globeOutline"></ion-icon>
-            {{ playWebNow }}
+        <!-- the way in: with voice, or touch only (from the main menu: back) -->
+        <div v-if="!fromMainPage" class="start-buttons">
+          <ion-button shape="round" size="small" class="smaller_font tall-button" @click="onClick('voice')">
+            <ion-icon :icon="micOutline"></ion-icon>
+            {{ playWithVoice }}
+          </ion-button>
+          <ion-button shape="round" size="small" class="smaller_font tall-button" @click="onClick('touch')">
+            <ion-icon :icon="handLeftOutline"></ion-icon>
+            {{ touchOnly }}
           </ion-button>
           <ion-label class="install-hint">
-            {{ installableWeb }}
+            {{ switchLater }}<br>{{ installableWeb }}
           </ion-label>
         </div>
-
-        <ion-button shape="round" size="small" class="smaller_font tall-button"  @click="onClick('android')">
-          <ion-icon :icon="downloadOutline"></ion-icon>
-          {{ downloadAndroid }}
-        </ion-button>
-        <ion-button shape="round" size="small" class="smaller_font tall-button"  @click="onClick('ios')">
-          <ion-icon :icon="downloadOutline"></ion-icon>
-          {{ downloadIOS }}
-        </ion-button>
+        <div v-else class="start-buttons">
+          <ion-button shape="round" size="small" class="smaller_font tall-button" @click="onClick('back')">
+            <ion-icon :icon="arrowBackOutline"></ion-icon>
+            {{ goBack }}
+          </ion-button>
+        </div>
         <img alt="whimsy on the chessboard" src="/img/landing_page/all_pieces.jpg" />
       </div>
     </div>
@@ -538,58 +533,63 @@
       <!-- WIDE -->
 
       <div v-show="isWide">
-        <ion-grid class="wide_margin">
-          <ion-row  v-if="!fromMainPage">
-            <ion-col>
-              <ion-button shape="round" size="small" class="tall-button" @click="onClick('web')">
-                <ion-icon :icon="globeOutline"></ion-icon>
-                {{ playWebNow }}
-              </ion-button>
-              <ion-label class="install-hint install-hint-white">
-                {{ installableWeb }}
-              </ion-label>
-            </ion-col>
-          </ion-row>
-          <ion-row>
-            <ion-col>
-              <ion-button shape="round" size="small" class="tall-button" @click="onClick('android')">
-                <ion-icon :icon="downloadOutline"></ion-icon>
-                {{ downloadAndroid }}
-              </ion-button>
-            </ion-col>
-            <ion-col>
-              <ion-button shape="round" size="small" class="tall-button" @click="onClick('ios')">
-                <ion-icon :icon="downloadOutline"></ion-icon>
-                {{ downloadIOS }}
-              </ion-button>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+        <!-- the way in: with voice, or touch only (from the main menu: back) -->
+        <div v-if="!fromMainPage" class="start-buttons">
+          <ion-button shape="round" size="small" class="tall-button" @click="onClick('voice')">
+            <ion-icon :icon="micOutline"></ion-icon>
+            {{ playWithVoice }}
+          </ion-button>
+          <ion-button shape="round" size="small" class="tall-button" @click="onClick('touch')">
+            <ion-icon :icon="handLeftOutline"></ion-icon>
+            {{ touchOnly }}
+          </ion-button>
+          <ion-label class="install-hint install-hint-white">
+            {{ switchLater }}<br>{{ installableWeb }}
+          </ion-label>
+        </div>
+        <div v-else class="start-buttons">
+          <ion-button shape="round" size="small" class="tall-button" @click="onClick('back')">
+            <ion-icon :icon="arrowBackOutline"></ion-icon>
+            {{ goBack }}
+          </ion-button>
+        </div>
       </div>
 
       <!-- NARROW -->
 
       <div v-show="!isWide">
-        <div v-if="!fromMainPage">
-          <ion-button shape="round" size="small" class="tall-button" @click="onClick('web')">
-            <ion-icon :icon="globeOutline"></ion-icon>
-            {{ playWebNow }}
+        <!-- the way in: with voice, or touch only (from the main menu: back) -->
+        <div v-if="!fromMainPage" class="start-buttons">
+          <ion-button shape="round" size="small" class="tall-button" @click="onClick('voice')">
+            <ion-icon :icon="micOutline"></ion-icon>
+            {{ playWithVoice }}
+          </ion-button>
+          <ion-button shape="round" size="small" class="tall-button" @click="onClick('touch')">
+            <ion-icon :icon="handLeftOutline"></ion-icon>
+            {{ touchOnly }}
           </ion-button>
           <ion-label class="install-hint install-hint-white">
-            {{ installableWeb }}
+            {{ switchLater }}<br>{{ installableWeb }}
           </ion-label>
         </div>
-        <ion-button shape="round" size="small" class="tall-button"  @click="onClick('android')">
-          <ion-icon :icon="downloadOutline"></ion-icon>
-          {{ downloadAndroid }}
-        </ion-button>
-        <ion-button shape="round" size="small" class="tall-button" @click="onClick('ios')">
-          <ion-icon :icon="downloadOutline"></ion-icon>
-          {{ downloadIOS }}
-        </ion-button>
+        <div v-else class="start-buttons">
+          <ion-button shape="round" size="small" class="tall-button" @click="onClick('back')">
+            <ion-icon :icon="arrowBackOutline"></ion-icon>
+            {{ goBack }}
+          </ion-button>
+        </div>
       </div>
 
       <div class="smaller_font margin_between_video_rows">
+        <p class="small-links">
+          {{ stillNative }}
+          <a href="https://play.google.com/store/apps/details?id=com.conceptual.verbalchess">Google Play</a> ·
+          <a href="https://apps.apple.com/us/app/verbal-chess/id1602860192">App Store</a>
+        </p>
+        <p class="small-links">
+          {{ openSource }}
+          <a href="https://github.com/verbalchess/verbalchess.github.io">github.com/verbalchess/verbalchess.github.io</a>
+        </p>
         {{ contactString }}: support@chessvis.com
         <p>
         Copyright 2021-2026, Conceptual Software, Inc. All Rights Reserved.
@@ -619,7 +619,7 @@
   import { IonIcon,IonHeader,IonTitle,IonMenuButton,IonButtons,IonToolbar,IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle } from '@ionic/vue';
 
   import { downloadOutline,caretForwardOutline, caretUpOutline , caretDownOutline } from 'ionicons/icons';
-  import { menuOutline,globeOutline } from 'ionicons/icons';
+  import { menuOutline,globeOutline,micOutline,handLeftOutline,arrowBackOutline } from 'ionicons/icons';
 
   import { computed } from "@vue/reactivity"
   import { ref , watch , onMounted } from 'vue'
@@ -685,6 +685,12 @@
   const downloadIOS = ref("")
   const playWebNow = ref("")
   const installableWeb = ref("")
+  const playWithVoice = ref("")
+  const touchOnly = ref("")
+  const switchLater = ref("")
+  const goBack = ref("")
+  const stillNative = ref("")
+  const openSource = ref("")
 
   const startPlayingButton = ref("")
   const playWhileHeading = ref("")
@@ -798,6 +804,12 @@
       downloadIOS.value =translatePhrase("Download For IOS")
       playWebNow.value =translatePhrase("Play Now on the Web (Where New Features Live)")
       installableWeb.value = translatePhrase("Installs to your home screen — works just like an app")
+      playWithVoice.value = translatePhrase("Play with Voice")
+      touchOnly.value = translatePhrase("Touch Only - Like ChessVis")
+      switchLater.value = translatePhrase("You can switch any time: Use Voice, under Preferences.")
+      goBack.value = translatePhrase("Go Back")
+      stillNative.value = translatePhrase("Still using the Android or iOS app?")
+      openSource.value = translatePhrase("Verbal Chess is open source (MIT license):")
 
       startPlayingButton.value =translatePhrase("Start Playing Now")
       playWhileHeading.value =translatePhrase("Play While You Do Other Things!")
@@ -910,9 +922,17 @@
         window.location.href = "https://apps.apple.com/us/app/verbal-chess/id1602860192"
         break
       case "web" :
+      case "voice" :
+      case "touch" :
+        // in, with voice or touch only; the landing page isn't shown again
+        connectionStore.setUseVoice(result == "touch" ? "no" : "yes")
+        connectionStore.setStartOnLandingPage("no")
         if (!props.fromMainPage)
           connectionStore.setRunRequestFromLandingPage("yes")
         location.reload()
+        break
+      case "back" :
+        processWords("command done")
         break
       case "chessvis" :
         window.location.href = "https://www.chessvis.com/"
@@ -1020,6 +1040,19 @@ function processWords(text) {
   font-size: 13px;
   color: black;
   margin-top: 0px;
+}
+
+.start-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 16px;
+}
+
+.small-links a {
+  color: inherit;
+  text-decoration: underline;
 }
 
 .install-hint-white {

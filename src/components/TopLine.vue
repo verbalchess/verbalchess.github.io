@@ -19,7 +19,7 @@
           <ion-button size="small" @click="onDoneClick">&lt;{{ doneString }}</ion-button>
         </ion-buttons>
         <ion-title class="ion-text-center">{{ title }}</ion-title>
-        <ion-buttons v-show="props.showMute" slot="end">
+        <ion-buttons v-show="props.showMute && voiceOn" slot="end">
           <ion-button size="small" @click="onMicrophoneClick">
                   <span v-show="!isMuted">{{ muteString}}</span>
                   <span v-show="isMuted" class="muted">{{ listenString }}</span>
@@ -38,6 +38,7 @@ import { IonIcon,IonButton, IonButtons, IonContent, IonHeader, IonMenu, IonMenuB
 import { ref, watch } from 'vue'
 import { computed } from "@vue/reactivity"
 import { translateEnglishWords } from '@/composables/translation';
+import { useConnectionStore } from '@/stores/connectionStore';
 
 const emit = defineEmits(['topline-click'])
 
@@ -65,6 +66,9 @@ const props = defineProps({
   const listenString = ref(translateEnglishWords("Listen"))
 
   const isMuted = ref(props.microphoneIsMuted)
+  // touch only: no Mute / Listen
+  const connectionStore = useConnectionStore()
+  const voiceOn = computed(() => connectionStore.getUseVoice != "no")
 
   const title = computed({ get() { 
       return (props.title) }}

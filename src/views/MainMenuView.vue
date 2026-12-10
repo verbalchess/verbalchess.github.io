@@ -87,7 +87,7 @@
             {{ translatePhrase("Return To IOS Version") }}
           </ion-label>
         </ion-item>
-        <ion-item >
+        <ion-item v-if="voiceOn">
           <ion-label color="danger">
             <h3>
               <span>{{ part1ofInfoLine }}</span>
@@ -213,6 +213,8 @@ const playLichessString = ref(translateEnglishWords("Play on line - Lichess"))
 const playEnginesString = ref(translateEnglishWords("Play Engines & Friends"))
 const showLandingPageString = ref(translateEnglishWords("Show Landing Page"))
 
+// touch only: no "Say 'Command Explain'" line
+const voiceOn = connectionStore.getUseVoice != "no"
 const part1ofInfoLine = ref(translatePhrase("Say"))
 const part2ofInfoLine = ref(translateEnglishWords("Command Explain"))
 const part3ofInfoLine = ref(translatePhrase("for help on any screen"))
