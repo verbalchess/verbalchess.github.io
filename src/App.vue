@@ -516,6 +516,9 @@
   const currentUrl = window.location.href;
   //console.log("**** CURRENT URL ",currentUrl)
    const urlParams =  new URLSearchParams(window.location.search)
+  // ?preview=on / ?preview=off: show or hide the features not public yet (on this device)
+  if (urlParams.get("preview") == "on" || urlParams.get("preview") == "off")
+    connectionStore.setPreview(urlParams.get("preview") == "on")
   //console.log("***** URL Parameters",urlParams)
 
   var urlAction = null

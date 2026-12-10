@@ -86,6 +86,7 @@ export const useConnectionStore = defineStore('connectionStore', {
 
     // track if audio is playing and if not show a button
     audioCanBeHeard : false,
+    preview : null,           // see getPreview
 
     // play friends
     friendOptions : null,
@@ -201,6 +202,13 @@ export const useConnectionStore = defineStore('connectionStore', {
 
     getAudioCanBeHeard() {
       return this.audioCanBeHeard
+    },
+    // Preview: features not public yet (Visualization, Puzzles) show only on a
+    // device where ?preview=on was opened once (?preview=off hides them again)
+    getPreview() {
+      if (this.preview == null)
+        this.preview = (localStorage.getItem("preview") == "on")
+      return this.preview
     },
     getRunRequestFromLandingPage() {
       if (this.runRequestFromLandingPage == null)
@@ -523,6 +531,11 @@ export const useConnectionStore = defineStore('connectionStore', {
     setStartOnLandingPage(startOnLandingPage) {
       this.startOnLandingPage = startOnLandingPage
       localStorage.setItem("startOnLandingPage",startOnLandingPage)
+    },
+    setPreview(on) {
+      this.preview = on
+      if (on) localStorage.setItem("preview", "on")
+      else localStorage.removeItem("preview")
     },
     setRunRequestFromLandingPage(runRequestFromLandingPage) {
       console.log("set run request",runRequestFromLandingPage)

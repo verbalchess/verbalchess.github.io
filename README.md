@@ -78,6 +78,12 @@ VITE_ALLOWED_HOSTS=your-name.ngrok-free.dev
   repository's `speech-models` release, or from Alpha Cephei if that's
   missing. The *Speech models* workflow (run by hand from the Actions tab)
   refreshes the release.
+- **Preview**: features not public yet (now: Visualization and Puzzles)
+  are in the published build but hidden from the main menu. Open the app
+  once with `?preview=on` to see them on that device; `?preview=off` hides
+  them again. To make them public, remove the `v-if="preview"` from the
+  two main menu items (MainMenuView.vue) and the `if (preview)` checks
+  under them.
 - **verbalchess.fun** (server mode): `npm run build:release`, then upload
   `dist/` to the server.
 

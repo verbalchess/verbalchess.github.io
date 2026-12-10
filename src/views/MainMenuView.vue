@@ -52,12 +52,13 @@
             {{ playEnginesString }}
           </ion-label>
         </ion-item>
-        <ion-item>
+        <!-- not public yet: only with ?preview=on (see connectionStore getPreview) -->
+        <ion-item v-if="preview">
           <ion-label @click="onClick('/visualizationmenu')">
             {{ visualizationString }}
           </ion-label>
         </ion-item>
-        <ion-item>
+        <ion-item v-if="preview">
           <ion-label @click="onClick('/puzzlemenu')">
             {{ puzzlesString }}
           </ion-label>
@@ -221,6 +222,7 @@ function dismissSafariTip() {
 
 const playLichessString = ref(translateEnglishWords("Play on line - Lichess"))
 const playEnginesString = ref(translateEnglishWords("Play Engines & Friends"))
+const preview = connectionStore.getPreview
 const visualizationString = ref(translateEnglishWords("Visualization"))
 const puzzlesString = ref(translateEnglishWords("Puzzles"))
 const showLandingPageString = ref(translateEnglishWords("Show Landing Page"))
@@ -634,10 +636,12 @@ function mainMenuProcessWord(returnArray) {
       emit("where-next","/enginemenu")
       break
     case "visualization" :
-      emit("where-next","/visualizationmenu")
+      if (preview)
+        emit("where-next","/visualizationmenu")
       break
     case "puzzles" :
-      emit("where-next","/puzzlemenu")
+      if (preview)
+        emit("where-next","/puzzlemenu")
       break
     case "lichess" :
       //console.log("LICHESS MENU")
