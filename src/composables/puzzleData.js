@@ -181,6 +181,17 @@ export function savePuzzleSettings(exercise, settings) {
   all.settings = { ...(all.settings || {}), [exercise] : settings }
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
 }
+// Do over: puzzles from the history to be served again, first, in whichever
+// exercise comes next (each is the puzzle itself, as the history keeps it)
+export function loadDoOver() {
+  return readAll().doOver || []
+}
+export function saveDoOver(list) {
+  const all = readAll()
+  all.doOver = list
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
+}
+
 // favorite categories: one list for every exercise
 export function loadFavorites() {
   return readAll().favorites || []
@@ -202,7 +213,8 @@ export function saveRating(exercise, rating) {
 // ---- history (IndexedDB): every puzzle tried, in every exercise. One list,
 // as in ChessVis, so a puzzle done anywhere isn't served again.
 //   { id, when, exercise, category, solved, rating (the player's, after),
-//     change, puzzleRating, visualize, time, doOver }
+//     change, puzzleRating, visualize, time, doOver,
+//     puzzle : { fen, moves, themes, openings, pieces }   (so it can be done over) }
 const DB_NAME = "verbalchess", STORE = "puzzleHistory"
 let dbPromise = null
 let memoryHistory = []             // if IndexedDB isn't there

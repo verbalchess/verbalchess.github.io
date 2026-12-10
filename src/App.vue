@@ -58,6 +58,19 @@
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
     </PuzzleView>
   </div>
+  <div v-if="showState == SHOW_PUZZLE_MENU" :key="showTrigger">
+    <PuzzleMenuView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
+    </PuzzleMenuView>
+  </div>
+  <div v-if="showState == SHOW_PUZZLE_HISTORY" :key="showTrigger">
+    <PuzzleHistoryView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  @string-to-speak="stringToSpeak"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
+    </PuzzleHistoryView>
+  </div>
   <div v-if="showState == SHOW_ENGINE_MENU" :key="showTrigger">
     <EngineMenuView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
                   @where-next="whereNext"
@@ -356,6 +369,8 @@
   import StaticBoardView from '@/views/Visualization/StaticBoardView.vue';
   import MoveFollowingView from '@/views/Visualization/MoveFollowingView.vue';
   import PuzzleView from '@/views/Puzzles/PuzzleView.vue';
+  import PuzzleMenuView from '@/views/Puzzles/PuzzleMenuView.vue';
+  import PuzzleHistoryView from '@/views/Puzzles/PuzzleHistoryView.vue';
   import VerbalPlayView from '@/views/Engines/VerbalPlayView.vue';
   import FriendPlayView from '@/views/Engines/FriendPlayView.vue';
   import GameHistoryView from '@/views/Engines/GameHistoryView.vue';
@@ -492,6 +507,8 @@
   const SHOW_MOVE_FOLLOWING = 73
   const moveFollowingSource = ref("beginning")     // which Move Following: beginning, random, specific
   const SHOW_PUZZLES = 80
+  const SHOW_PUZZLE_MENU = 81
+  const SHOW_PUZZLE_HISTORY = 82
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1374,6 +1391,12 @@
       case "/movefollowing/specific" :
         moveFollowingSource.value = destination.split("/")[2] || "beginning"
         showState.value = SHOW_MOVE_FOLLOWING
+        break
+      case "/puzzlemenu" :
+        showState.value = SHOW_PUZZLE_MENU
+        break
+      case "/puzzlehistory" :
+        showState.value = SHOW_PUZZLE_HISTORY
         break
       case "/puzzles/puzzles" :
         puzzleExercise.value = destination.split("/")[2]

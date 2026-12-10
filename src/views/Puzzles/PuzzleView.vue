@@ -90,7 +90,7 @@
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
   import { numbersFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
   import { loadIndex, countPuzzles, nextPuzzle, ratePuzzle, NEW_RATING, LOWEST_RATING, HIGHEST_RATING,
-           loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, loadFavorites, saveFavorites, addHistory, doneIds } from '@/composables/puzzleData.js'
+           loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, loadFavorites, saveFavorites, loadDoOver, saveDoOver, addHistory, doneIds } from '@/composables/puzzleData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -232,12 +232,19 @@
       done = await doneIds()
     feedback.value = translatePhrase("Loading") + "..."
     let found = null
-    try {
+    // a puzzle to do over comes first
+    const doOver = loadDoOver()
+    if (doOver.length) {
+      found = { ...doOver[0], doOver : true }
+      saveDoOver(doOver.slice(1))
+    }
+    else try {
       found = await nextPuzzle(settings.value.categories, low(), high(), done)
       // drifting: look a little wider if nothing is left near the rating
       if (!found && settings.value.ratingMode == "drift")
         found = await nextPuzzle(settings.value.categories, low() - 300, high() + 300, done)
-    } catch (error) {
+    }
+    catch (error) {
       feedback.value = translatePhrase("The puzzles could not be loaded.")
       say(feedback.value)
       return
@@ -257,7 +264,7 @@
     recorded = false
     phase.value = SOLVING
     availableMoves.value = []
-    heading.value = translatePhrase("Puzzle rating") + ": " + puzzle.rating
+    heading.value = (puzzle.doOver ? translatePhrase("Do over") + ". " : "") + translatePhrase("Puzzle rating") + ": " + puzzle.rating
     infoLines.value = [translatePhrase("You play") + " " + colourName(playerColour) + " (" + Math.round(player.r) + ")"]
     movesText.value = ""
     feedback.value = ""
@@ -404,12 +411,17 @@
       return
     recorded = true
     const before = Math.round(player.r)
-    player = ratePuzzle(player, puzzle.rating, solved)
-    saveRating(exercise, player)
+    // a puzzle done over doesn't change the rating (its solution has been seen)
+    if (!puzzle.doOver) {
+      player = ratePuzzle(player, puzzle.rating, solved)
+      saveRating(exercise, player)
+    }
     lastChange = Math.round(player.r) - before
     done.add(puzzle.id)
     addHistory({ id : puzzle.id, when : Date.now(), exercise, category : settings.value.categories.join(" "),
-                 solved, rating : Math.round(player.r), change : lastChange, puzzleRating : puzzle.rating })
+                 solved, rating : Math.round(player.r), change : lastChange, puzzleRating : puzzle.rating,
+                 doOver : !!puzzle.doOver,
+                 puzzle : { fen : puzzle.fen, moves : puzzle.moves, themes : puzzle.themes, openings : puzzle.openings, pieces : puzzle.pieces } })
   }
 
   function finish(solved, said) {
@@ -419,7 +431,8 @@
     const change = (lastChange >= 0 ? "+" : "") + lastChange
     heading.value = solved ? translatePhrase("Solved!") : translatePhrase("Not solved")
     feedbackClass.value = solved ? "pz-good" : "pz-bad"
-    feedback.value = translatePhrase("Your rating") + ": " + Math.round(player.r) + " (" + change + ")"
+    feedback.value = translatePhrase("Your rating") + ": " + Math.round(player.r) +
+                     (puzzle.doOver ? ", " + translatePhrase("unchanged (done over)") : " (" + change + ")")
     infoLines.value = [translatePhrase("Puzzle rating") + ": " + puzzle.rating]
     setToolbar()
     say(said + heading.value + " " + feedback.value + ". " + translatePhrase("Say command next for the next puzzle."))
@@ -488,7 +501,7 @@
   watch(wordsSaidTrigger, () => processWords(props.wordsSaid))
 
   function done_() {
-    emit("where-next", "/mainmenu")
+    emit("where-next", "/puzzlemenu")
   }
 
   function toplineClick(whatClicked) {

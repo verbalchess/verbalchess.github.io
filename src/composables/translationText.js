@@ -2515,6 +2515,46 @@ const rawJson = [
         "pt": "outros"
     },
     {
+        "en": "do",
+        "es": "hacer",
+        "fr": "refaire",
+        "de": "noch",
+        "it": "rifare",
+        "pt": "refazer"
+    },
+    {
+        "en": "download",
+        "es": "descargar",
+        "fr": "télécharger",
+        "de": "herunterladen",
+        "it": "scarica",
+        "pt": "descarregar"
+    },
+    {
+        "en": "more",
+        "es": "más",
+        "fr": "plus",
+        "de": "mehr",
+        "it": "altri",
+        "pt": "mais"
+    },
+    {
+        "en": "solved",
+        "es": "resueltos",
+        "fr": "résolus",
+        "de": "gelöst",
+        "it": "risolti",
+        "pt": "resolvidos"
+    },
+    {
+        "en": "tried",
+        "es": "intentados",
+        "fr": "tentés",
+        "de": "versucht",
+        "it": "provati",
+        "pt": "tentados"
+    },
+    {
         "en": "replicate",
         "es": "replicar",
         "fr": "reproduire",
@@ -5054,6 +5094,174 @@ const phraseJson =
         "de": "Aus Partien der besten Spieler der Welt.",
         "it": "Da partite dei migliori giocatori del mondo.",
         "pt": "De partidas dos melhores jogadores do mundo."
+    },
+    {
+        "en": "Puzzle History",
+        "es": "Historial de problemas",
+        "fr": "Historique des problèmes",
+        "de": "Aufgabenverlauf",
+        "it": "Cronologia dei problemi",
+        "pt": "Histórico de problemas"
+    },
+    {
+        "en": "Do over",
+        "es": "Repetir",
+        "fr": "À refaire",
+        "de": "Wiederholen",
+        "it": "Da rifare",
+        "pt": "Repetir"
+    },
+    {
+        "en": "Done over",
+        "es": "Repetido",
+        "fr": "Refait",
+        "de": "Wiederholt",
+        "it": "Rifatto",
+        "pt": "Repetido"
+    },
+    {
+        "en": "Show more",
+        "es": "Mostrar más",
+        "fr": "Afficher plus",
+        "de": "Mehr anzeigen",
+        "it": "Mostra altri",
+        "pt": "Mostrar mais"
+    },
+    {
+        "en": "No puzzles yet.",
+        "es": "Aún no hay problemas.",
+        "fr": "Aucun problème pour l'instant.",
+        "de": "Noch keine Aufgaben.",
+        "it": "Ancora nessun problema.",
+        "pt": "Ainda não há problemas."
+    },
+    {
+        "en": "Downloaded",
+        "es": "Descargado",
+        "fr": "Téléchargé",
+        "de": "Heruntergeladen",
+        "it": "Scaricato",
+        "pt": "Descarregado"
+    },
+    {
+        "en": "That is all.",
+        "es": "Eso es todo.",
+        "fr": "C'est tout.",
+        "de": "Das ist alles.",
+        "it": "È tutto.",
+        "pt": "É tudo."
+    },
+    {
+        "en": "Time Period",
+        "es": "Periodo",
+        "fr": "Période",
+        "de": "Zeitraum",
+        "it": "Periodo",
+        "pt": "Período"
+    },
+    {
+        "en": "Puzzle Type",
+        "es": "Tipo de problema",
+        "fr": "Type de problème",
+        "de": "Aufgabenart",
+        "it": "Tipo di problema",
+        "pt": "Tipo de problema"
+    },
+    {
+        "en": "Say command read to hear the puzzles.",
+        "es": "Di command read para escuchar los problemas.",
+        "fr": "Dites command read pour entendre les problèmes.",
+        "de": "Sag command read, um die Aufgaben zu hören.",
+        "it": "Di' command read per ascoltare i problemi.",
+        "pt": "Diga command read para ouvir os problemas."
+    },
+    {
+        "en": "Find the best move in positions from real games.",
+        "es": "Encuentra la mejor jugada en posiciones de partidas reales.",
+        "fr": "Trouvez le meilleur coup dans des positions de vraies parties.",
+        "de": "Finde den besten Zug in Stellungen aus echten Partien.",
+        "it": "Trova la mossa migliore in posizioni di partite vere.",
+        "pt": "Encontre o melhor lance em posições de partidas reais."
+    },
+    {
+        "en": "Every puzzle you've tried: filter, download, or do one over.",
+        "es": "Todos los problemas que has intentado: filtra, descarga o repite uno.",
+        "fr": "Tous les problèmes tentés : filtrez, téléchargez ou refaites-en un.",
+        "de": "Jede versuchte Aufgabe: filtern, herunterladen oder eine wiederholen.",
+        "it": "Ogni problema provato: filtra, scarica o rifanne uno.",
+        "pt": "Todos os problemas que tentou: filtre, descarregue ou repita um."
+    },
+    {
+        "en": "All puzzle types",
+        "es": "Todos los tipos",
+        "fr": "Tous les types",
+        "de": "Alle Arten",
+        "it": "Tutti i tipi",
+        "pt": "Todos os tipos"
+    },
+    {
+        "en": "Today",
+        "es": "Hoy",
+        "fr": "Aujourd'hui",
+        "de": "Heute",
+        "it": "Oggi",
+        "pt": "Hoje"
+    },
+    {
+        "en": "Last 7 days",
+        "es": "Últimos 7 días",
+        "fr": "7 derniers jours",
+        "de": "Letzte 7 Tage",
+        "it": "Ultimi 7 giorni",
+        "pt": "Últimos 7 dias"
+    },
+    {
+        "en": "Last 30 days",
+        "es": "Últimos 30 días",
+        "fr": "30 derniers jours",
+        "de": "Letzte 30 Tage",
+        "it": "Ultimi 30 giorni",
+        "pt": "Últimos 30 dias"
+    },
+    {
+        "en": "Last year",
+        "es": "Último año",
+        "fr": "Dernière année",
+        "de": "Letztes Jahr",
+        "it": "Ultimo anno",
+        "pt": "Último ano"
+    },
+    {
+        "en": "Lifetime",
+        "es": "Desde siempre",
+        "fr": "Depuis le début",
+        "de": "Seit Beginn",
+        "it": "Da sempre",
+        "pt": "Desde sempre"
+    },
+    {
+        "en": "All results",
+        "es": "Todos los resultados",
+        "fr": "Tous les résultats",
+        "de": "Alle Ergebnisse",
+        "it": "Tutti i risultati",
+        "pt": "Todos os resultados"
+    },
+    {
+        "en": "Solved",
+        "es": "Resueltos",
+        "fr": "Résolus",
+        "de": "Gelöst",
+        "it": "Risolti",
+        "pt": "Resolvidos"
+    },
+    {
+        "en": "unchanged (done over)",
+        "es": "sin cambios (repetido)",
+        "fr": "inchangé (refait)",
+        "de": "unverändert (wiederholt)",
+        "it": "invariato (rifatto)",
+        "pt": "sem alteração (repetido)"
     },
     {
         "en": "Move Following",

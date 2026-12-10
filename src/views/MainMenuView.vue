@@ -58,7 +58,7 @@
           </ion-label>
         </ion-item>
         <ion-item>
-          <ion-label @click="onClick('/puzzles/puzzles')">
+          <ion-label @click="onClick('/puzzlemenu')">
             {{ puzzlesString }}
           </ion-label>
         </ion-item>
@@ -637,7 +637,7 @@ function mainMenuProcessWord(returnArray) {
       emit("where-next","/visualizationmenu")
       break
     case "puzzles" :
-      emit("where-next","/puzzles/puzzles")
+      emit("where-next","/puzzlemenu")
       break
     case "lichess" :
       //console.log("LICHESS MENU")
