@@ -1,0 +1,52 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Puzzles
+</section>
+<section class="all">
+<h3>Find the best move</h3>
+<p>Puzzles from real games on Lichess. The opponent's move is played, then it's your turn: find the best move, by moving a piece on the board or by voice ("~knight~ f ~three~", "e ~takes~ d ~five~"). Some puzzles take several moves; the opponent replies each time. A move that gives checkmate always solves it.</p>
+<p>A wrong move, a ~Hint~ (the right move, shown), ~Reveal~ (the rest of the solution, played out one move at a time) or ~Give~ ~Up~ (straight to the end, with the solution listed) means the puzzle isn't solved. Your ~rating~ goes up when you solve one and down when you don't; the puzzle's own rating decides by how much. Every puzzle you try is kept in your history on this device, and you won't see it again.</p>
+<p>~Reveal~ can be used again to see the solution once more; ~Give~ ~Up~ then goes on to the next puzzle.</p>
+<h3>~Explore~</h3>
+<p>Play on from the puzzle's start and see why other moves don't work: you make the moves for both sides, on the board or by voice. After your move, Stockfish's best reply for the opponent is shown (the piece goes out and back) with the score, such as "W by 4.48" (White is ahead by about four and a half pawns) or "B mates in 3". On your turn only the score is shown; ~Hint~ shows Stockfish's move. ~Back~ takes the last move back. Exploring before you've finished the puzzle counts as not solved.</p>
+<h3>Timed Puzzles</h3>
+<p>The same puzzles against the clock, with a rating of their own. The clock runs only on your turn; with an increment (such as "15 seconds, 5 increment" - say it just like that to pick it), the extra seconds are added after each of your moves. If it runs out, the puzzle isn't solved and the solution is shown. In ~Options~, ~When~ ~Timer~ ~Starts~ can be "Immediately When Puzzle Shown" or "After First Move" - look as long as you like, then play it quickly. "~command~ ~time~" says the time left; you'll hear a warning at ten seconds. You keep the colour of your first puzzle for as long as you stay on the screen, so the board never turns round while the clock is running.</p>
+<h3>Puzzle Visualization</h3>
+<p>The board is shown some moves before the puzzle, and the moves that lead to it are listed under "~Visualize~". Play them in your head, then solve the puzzle - the board never changes. Tap the square a piece moves from, then the square it moves to (or say the move); the opponent's replies are added to the list. The square you move to flashes green if the move is right (and stays green on the last move) or red if it is wrong. ~Hint~ shows an arrow for the next move for a moment, ~Reveal~ plays out the visualized moves and the solution, and ~Explore~ and ~Give~ ~Up~ show the real position. "~command~ ~read~" reads the board as shown.</p>
+<p>In ~Options~, "Visualize # Moves" sets how far back the board is shown, from "No Visualized Moves" (the puzzle position itself, still tapped from and to) and "Half Move - 1 Opponent Move" up to ten full moves. The earlier moves come from the game on Lichess, so this needs a connection; without one you get just the opponent's move.</p>
+<h3>Blindfold Puzzles</h3>
+<p>The same puzzles, with a rating of their own, but the pieces are hard to tell apart - or not there at all - and their squares are listed under the board, yours first. The pieces still move when you play. In ~Options~, Blindfold Level can be One Color Pieces, Two Color Discs, One Color Disc or Empty Board. ~Reveal~, ~Explore~ and the end of the puzzle show the regular pieces again. The Piece Count categories (such as six pieces) are a good place to start.</p>
+<h3>~Options~ (before you ~Start~)</h3>
+<ul>
+  <li><b>Category Groups</b> - the kinds of puzzles: tactics, mates, phases, openings, piece counts and more. Tick as many as you like.</li>
+  <li><b>Stay within a range</b> - puzzles chosen at random between the ~lowest~ and ~highest~ ratings you pick. Easy puzzles done fast are good practice for quick games.</li>
+  <li><b>Start at a rating and drift</b> - puzzles near your ~rating~, which follows how you do.</li>
+</ul>
+<h3>By voice</h3>
+<ul>
+  <li><b>"~command~ ~start~"</b>, <b>"~command~ ~next~"</b> - a puzzle.</li>
+  <li><b>"~knight~ f ~three~"</b> - a move, as in a game. <b>"~describe~ e ~four~"</b> - what's on a square.</li>
+  <li><b>"~command~ ~hint~"</b>, <b>"~command~ ~reveal~"</b>, <b>"~command~ ~explore~"</b>, <b>"~command~ ~back~"</b>, <b>"~command~ ~give~ ~up~"</b>, <b>"~command~ ~read~"</b> (the board), <b>"~command~ ~repeat~"</b>.</li>
+  <li><b>"~command~ ~range~ six hundred ~to~ eleven hundred"</b>, <b>"~command~ ~rating~ seventeen hundred"</b> - set the rating before you start.</li>
+</ul>
+<p>The puzzles come from the Lichess puzzle database, which Lichess gives to everyone (CC0). They're downloaded as you need them and kept, so they work without a connection.</p>
+</section>
+</body>
+</html>

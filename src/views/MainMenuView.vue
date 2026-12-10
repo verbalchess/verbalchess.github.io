@@ -52,6 +52,17 @@
             {{ playEnginesString }}
           </ion-label>
         </ion-item>
+        <!-- not public yet: only with ?preview=on (see connectionStore getPreview) -->
+        <ion-item v-if="preview">
+          <ion-label @click="onClick('/visualizationmenu')">
+            {{ visualizationString }}
+          </ion-label>
+        </ion-item>
+        <ion-item v-if="preview">
+          <ion-label @click="onClick('/puzzlemenu')">
+            {{ puzzlesString }}
+          </ion-label>
+        </ion-item>
         <ion-item v-if="connectionStore.getUseServer">
         <ion-label @click="onClick('/subscribe')">
           <span v-show="isSubscriberDisabledFlag">{{ subscribeText }}!</span>
@@ -185,8 +196,8 @@ const audioCanBeHeard = ref(connectionStore.audioCanBeHeard)
 const enableSpeechButton = ref(translatePhrase("For this device, you must click this button to allow program to speak"))
 
 const wordlistMainMenu = connectionStore.getUseServer ?
-  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines ignore mute listen show landing return done install" :
-  "command scroll up down my account preferences explain play lee chess on line engine engines ignore mute listen show landing return done install"   // standalone: no accounts or subscriptions
+  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines visualization puzzle puzzles ignore mute listen show landing return done install" :
+  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles ignore mute listen show landing return done install"   // standalone: no accounts or subscriptions
 const wordlistTrigger = ref(0)
 
 const disableAudioCanBeHeard = ref(false)
@@ -211,6 +222,9 @@ function dismissSafariTip() {
 
 const playLichessString = ref(translateEnglishWords("Play on line - Lichess"))
 const playEnginesString = ref(translateEnglishWords("Play Engines & Friends"))
+const preview = connectionStore.getPreview
+const visualizationString = ref(translateEnglishWords("Visualization"))
+const puzzlesString = ref(translateEnglishWords("Puzzles"))
 const showLandingPageString = ref(translateEnglishWords("Show Landing Page"))
 
 // touch only: no "Say 'Command Explain'" line
@@ -623,6 +637,14 @@ function mainMenuProcessWord(returnArray) {
       //console.log("ENGINE MENU")
       emit("where-next","/enginemenu")
       break
+    case "visualization" :
+      if (preview)
+        emit("where-next","/visualizationmenu")
+      break
+    case "puzzles" :
+      if (preview)
+        emit("where-next","/puzzlemenu")
+      break
     case "lichess" :
       //console.log("LICHESS MENU")
       emit("where-next","/lichessmenu")
@@ -728,6 +750,9 @@ function parseCommands(words,currentWordIndex) {
       }
       if (currentWord == "engine" || currentWord == "engines") {
           return ["engines",""]
+      }
+      if (currentWord == "visualization") {
+          return ["visualization",""]
       }
       if (currentWord == "puzzle" || currentWord == "puzzles") {
           return ["puzzles",""]

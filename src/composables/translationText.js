@@ -1763,6 +1763,14 @@ const rawJson = [
         "pt": "aleatório"
     },
     {
+        "en": "minute",
+        "es": "minuto",
+        "fr": "minute",
+        "de": "Minute",
+        "it": "minuto",
+        "pt": "minuto"
+    },
+    {
         "en": "minutes",
         "es": "minutos",
         "fr": "minutes",
@@ -1993,6 +2001,670 @@ const rawJson = [
         "de": "Stil",
         "it": "stile",
         "pt": "estilo"
+    },
+    {
+        "en": "guard",
+        "es": "proteger",
+        "fr": "protéger",
+        "de": "decken",
+        "it": "proteggere",
+        "pt": "proteger"
+    },
+    {
+        "en": "guards",
+        "es": "protege",
+        "fr": "protège",
+        "de": "deckt",
+        "it": "protegge",
+        "pt": "protege"
+    },
+    {
+        "en": "guarding",
+        "es": "protección",
+        "fr": "protection",
+        "de": "Deckung",
+        "it": "protezione",
+        "pt": "proteção"
+    },
+    {
+        "en": "hide",
+        "es": "ocultar",
+        "fr": "masquer",
+        "de": "ausblenden",
+        "it": "nascondi",
+        "pt": "ocultar"
+    },
+    {
+        "en": "nothing",
+        "es": "nada",
+        "fr": "rien",
+        "de": "nichts",
+        "it": "niente",
+        "pt": "nada"
+    },
+    {
+        "en": "position",
+        "es": "posición",
+        "fr": "position",
+        "de": "Stellung",
+        "it": "posizione",
+        "pt": "posição"
+    },
+    {
+        "en": "restart",
+        "es": "reiniciar",
+        "fr": "recommencer",
+        "de": "Neustart",
+        "it": "ricomincia",
+        "pt": "reiniciar"
+    },
+    {
+        "en": "starting",
+        "es": "inicial",
+        "fr": "initiale",
+        "de": "Anfangs",
+        "it": "iniziale",
+        "pt": "inicial"
+    },
+    {
+        "en": "visualization",
+        "es": "visualización",
+        "fr": "visualisation",
+        "de": "Visualisierung",
+        "it": "visualizzazione",
+        "pt": "visualização"
+    },
+    {
+        "en": "kings",
+        "es": "reyes",
+        "fr": "rois",
+        "de": "Könige",
+        "it": "re",
+        "pt": "reis"
+    },
+    {
+        "en": "queens",
+        "es": "damas",
+        "fr": "dames",
+        "de": "Damen",
+        "it": "donne",
+        "pt": "damas"
+    },
+    {
+        "en": "rooks",
+        "es": "torres",
+        "fr": "tours",
+        "de": "Türme",
+        "it": "torri",
+        "pt": "torres"
+    },
+    {
+        "en": "bishops",
+        "es": "alfiles",
+        "fr": "fous",
+        "de": "Läufer",
+        "it": "alfieri",
+        "pt": "bispos"
+    },
+    {
+        "en": "knights",
+        "es": "caballos",
+        "fr": "cavaliers",
+        "de": "Springer",
+        "it": "cavalli",
+        "pt": "cavalos"
+    },
+    {
+        "en": "pawns",
+        "es": "peones",
+        "fr": "pions",
+        "de": "Bauern",
+        "it": "pedoni",
+        "pt": "peões"
+    },
+    {
+        "en": "eighth",
+        "es": "octavo",
+        "fr": "huitième",
+        "de": "Achtel",
+        "it": "ottavo",
+        "pt": "oitavo"
+    },
+    {
+        "en": "quarter",
+        "es": "cuarto",
+        "fr": "quart",
+        "de": "Viertel",
+        "it": "quarto",
+        "pt": "quarto"
+    },
+    {
+        "en": "half",
+        "es": "mitad",
+        "fr": "moitié",
+        "de": "Hälfte",
+        "it": "metà",
+        "pt": "metade"
+    },
+    {
+        "en": "full",
+        "es": "completo",
+        "fr": "entier",
+        "de": "ganz",
+        "it": "intero",
+        "pt": "inteiro"
+    },
+    {
+        "en": "mine",
+        "es": "mío",
+        "fr": "mien",
+        "de": "meins",
+        "it": "mio",
+        "pt": "meu"
+    },
+    {
+        "en": "correct",
+        "es": "correcto",
+        "fr": "correct",
+        "de": "richtig",
+        "it": "corretto",
+        "pt": "correto"
+    },
+    {
+        "en": "give",
+        "es": "rendir",
+        "fr": "abandon",
+        "de": "aufgeben",
+        "it": "arrendersi",
+        "pt": "desistir"
+    },
+    {
+        "en": "clear",
+        "es": "borrar",
+        "fr": "effacer",
+        "de": "leeren",
+        "it": "cancella",
+        "pt": "limpar"
+    },
+    {
+        "en": "read",
+        "es": "leer",
+        "fr": "lire",
+        "de": "vorlesen",
+        "it": "leggi",
+        "pt": "ler"
+    },
+    {
+        "en": "remove",
+        "es": "quitar",
+        "fr": "retirer",
+        "de": "entfernen",
+        "it": "rimuovi",
+        "pt": "remover"
+    },
+    {
+        "en": "removed",
+        "es": "quitado",
+        "fr": "retiré",
+        "de": "entfernt",
+        "it": "rimosso",
+        "pt": "removido"
+    },
+    {
+        "en": "of",
+        "es": "de",
+        "fr": "sur",
+        "de": "von",
+        "it": "su",
+        "pt": "de"
+    },
+    {
+        "en": "spread",
+        "es": "extensión",
+        "fr": "étendue",
+        "de": "Ausdehnung",
+        "it": "estensione",
+        "pt": "extensão"
+    },
+    {
+        "en": "beginning",
+        "es": "principio",
+        "fr": "début",
+        "de": "anfang",
+        "it": "inizio",
+        "pt": "início"
+    },
+    {
+        "en": "following",
+        "es": "seguimiento",
+        "fr": "suivi",
+        "de": "verfolgen",
+        "it": "seguire",
+        "pt": "seguimento"
+    },
+    {
+        "en": "source",
+        "es": "origen",
+        "fr": "source",
+        "de": "quelle",
+        "it": "fonte",
+        "pt": "origem"
+    },
+    {
+        "en": "specific",
+        "es": "específicas",
+        "fr": "spécifiques",
+        "de": "bestimmte",
+        "it": "specifici",
+        "pt": "específicas"
+    },
+    {
+        "en": "location",
+        "es": "ubicación",
+        "fr": "endroit",
+        "de": "stelle",
+        "it": "posizione",
+        "pt": "local"
+    },
+    {
+        "en": "get",
+        "es": "obtener",
+        "fr": "obtenir",
+        "de": "holen",
+        "it": "ottieni",
+        "pt": "obter"
+    },
+    {
+        "en": "undo",
+        "es": "deshacer",
+        "fr": "annuler",
+        "de": "rückgängig",
+        "it": "annulla",
+        "pt": "desfazer"
+    },
+    {
+        "en": "work",
+        "es": "trabajo",
+        "fr": "travail",
+        "de": "arbeit",
+        "it": "lavoro",
+        "pt": "trabalho"
+    },
+    {
+        "en": "actual",
+        "es": "real",
+        "fr": "réelle",
+        "de": "tatsächlich",
+        "it": "reale",
+        "pt": "real"
+    },
+    {
+        "en": "error",
+        "es": "error",
+        "fr": "erreur",
+        "de": "Fehler",
+        "it": "errore",
+        "pt": "erro"
+    },
+    {
+        "en": "errors",
+        "es": "errores",
+        "fr": "erreurs",
+        "de": "Fehler",
+        "it": "errori",
+        "pt": "erros"
+    },
+    {
+        "en": "puzzle",
+        "es": "problema",
+        "fr": "problème",
+        "de": "aufgabe",
+        "it": "problema",
+        "pt": "problema"
+    },
+    {
+        "en": "puzzles",
+        "es": "problemas",
+        "fr": "problèmes",
+        "de": "aufgaben",
+        "it": "problemi",
+        "pt": "problemas"
+    },
+    {
+        "en": "rating",
+        "es": "puntuación",
+        "fr": "classement",
+        "de": "wertung",
+        "it": "punteggio",
+        "pt": "pontuação"
+    },
+    {
+        "en": "lowest",
+        "es": "mínimo",
+        "fr": "minimum",
+        "de": "niedrigste",
+        "it": "minimo",
+        "pt": "mínimo"
+    },
+    {
+        "en": "highest",
+        "es": "máximo",
+        "fr": "maximum",
+        "de": "höchste",
+        "it": "massimo",
+        "pt": "máximo"
+    },
+    {
+        "en": "range",
+        "es": "rango",
+        "fr": "plage",
+        "de": "bereich",
+        "it": "intervallo",
+        "pt": "intervalo"
+    },
+    {
+        "en": "drift",
+        "es": "variar",
+        "fr": "évoluer",
+        "de": "wandern",
+        "it": "variare",
+        "pt": "variar"
+    },
+    {
+        "en": "hint",
+        "es": "pista",
+        "fr": "indice",
+        "de": "tipp",
+        "it": "suggerimento",
+        "pt": "dica"
+    },
+    {
+        "en": "categories",
+        "es": "categorías",
+        "fr": "catégories",
+        "de": "kategorien",
+        "it": "categorie",
+        "pt": "categorias"
+    },
+    {
+        "en": "favorite",
+        "es": "favorito",
+        "fr": "favori",
+        "de": "favorit",
+        "it": "preferito",
+        "pt": "favorito"
+    },
+    {
+        "en": "favorites",
+        "es": "favoritos",
+        "fr": "favoris",
+        "de": "favoriten",
+        "it": "preferiti",
+        "pt": "favoritos"
+    },
+    {
+        "en": "selected",
+        "es": "seleccionadas",
+        "fr": "sélection",
+        "de": "ausgewählt",
+        "it": "selezionate",
+        "pt": "selecionadas"
+    },
+    {
+        "en": "ticked",
+        "es": "marcada",
+        "fr": "cochée",
+        "de": "angehakt",
+        "it": "spuntata",
+        "pt": "marcada"
+    },
+    {
+        "en": "unticked",
+        "es": "desmarcada",
+        "fr": "décochée",
+        "de": "abgehakt",
+        "it": "tolta",
+        "pt": "desmarcada"
+    },
+    {
+        "en": "all",
+        "es": "todos",
+        "fr": "tous",
+        "de": "alle",
+        "it": "tutti",
+        "pt": "todos"
+    },
+    {
+        "en": "phases",
+        "es": "fases",
+        "fr": "phases",
+        "de": "phasen",
+        "it": "fasi",
+        "pt": "fases"
+    },
+    {
+        "en": "motifs",
+        "es": "motivos",
+        "fr": "motifs",
+        "de": "motive",
+        "it": "motivi",
+        "pt": "motivos"
+    },
+    {
+        "en": "advanced",
+        "es": "avanzado",
+        "fr": "avancé",
+        "de": "fortgeschritten",
+        "it": "avanzato",
+        "pt": "avançado"
+    },
+    {
+        "en": "mates",
+        "es": "mates",
+        "fr": "mats",
+        "de": "matts",
+        "it": "matti",
+        "pt": "mates"
+    },
+    {
+        "en": "special",
+        "es": "especiales",
+        "fr": "spéciaux",
+        "de": "besondere",
+        "it": "speciali",
+        "pt": "especiais"
+    },
+    {
+        "en": "goals",
+        "es": "objetivos",
+        "fr": "objectifs",
+        "de": "ziele",
+        "it": "obiettivi",
+        "pt": "objetivos"
+    },
+    {
+        "en": "lengths",
+        "es": "duración",
+        "fr": "longueurs",
+        "de": "längen",
+        "it": "lunghezze",
+        "pt": "comprimentos"
+    },
+    {
+        "en": "origin",
+        "es": "origen",
+        "fr": "origine",
+        "de": "herkunft",
+        "it": "origine",
+        "pt": "origem"
+    },
+    {
+        "en": "count",
+        "es": "número",
+        "fr": "nombre",
+        "de": "anzahl",
+        "it": "numero",
+        "pt": "número"
+    },
+    {
+        "en": "openings",
+        "es": "aperturas",
+        "fr": "ouvertures",
+        "de": "eröffnungen",
+        "it": "aperture",
+        "pt": "aberturas"
+    },
+    {
+        "en": "other",
+        "es": "otros",
+        "fr": "autres",
+        "de": "andere",
+        "it": "altri",
+        "pt": "outros"
+    },
+    {
+        "en": "do",
+        "es": "hacer",
+        "fr": "refaire",
+        "de": "noch",
+        "it": "rifare",
+        "pt": "refazer"
+    },
+    {
+        "en": "download",
+        "es": "descargar",
+        "fr": "télécharger",
+        "de": "herunterladen",
+        "it": "scarica",
+        "pt": "descarregar"
+    },
+    {
+        "en": "more",
+        "es": "más",
+        "fr": "plus",
+        "de": "mehr",
+        "it": "altri",
+        "pt": "mais"
+    },
+    {
+        "en": "solved",
+        "es": "resueltos",
+        "fr": "résolus",
+        "de": "gelöst",
+        "it": "risolti",
+        "pt": "resolvidos"
+    },
+    {
+        "en": "tried",
+        "es": "intentados",
+        "fr": "tentés",
+        "de": "versucht",
+        "it": "provati",
+        "pt": "tentados"
+    },
+    {
+        "en": "explore",
+        "es": "explorar",
+        "fr": "explorer",
+        "de": "erkunden",
+        "it": "esplora",
+        "pt": "explorar"
+    },
+    {
+        "en": "even",
+        "es": "igualado",
+        "fr": "égalité",
+        "de": "ausgeglichen",
+        "it": "pari",
+        "pt": "igualado"
+    },
+    {
+        "en": "by",
+        "es": "por",
+        "fr": "de",
+        "de": "um",
+        "it": "di",
+        "pt": "por"
+    },
+    {
+        "en": "immediately",
+        "es": "inmediatamente",
+        "fr": "immédiatement",
+        "de": "sofort",
+        "it": "subito",
+        "pt": "imediatamente"
+    },
+    {
+        "en": "after",
+        "es": "después",
+        "fr": "après",
+        "de": "nach",
+        "it": "dopo",
+        "pt": "depois"
+    },
+    {
+        "en": "timer",
+        "es": "reloj",
+        "fr": "minuteur",
+        "de": "uhr",
+        "it": "timer",
+        "pt": "relógio"
+    },
+    {
+        "en": "starts",
+        "es": "empieza",
+        "fr": "démarre",
+        "de": "startet",
+        "it": "parte",
+        "pt": "começa"
+    },
+    {
+        "en": "speed",
+        "es": "velocidad",
+        "fr": "vitesse",
+        "de": "tempo",
+        "it": "velocità",
+        "pt": "velocidade"
+    },
+    {
+        "en": "when",
+        "es": "cuándo",
+        "fr": "quand",
+        "de": "wann",
+        "it": "quando",
+        "pt": "quando"
+    },
+    {
+        "en": "visualize",
+        "es": "visualizar",
+        "fr": "visualiser",
+        "de": "visualisieren",
+        "it": "visualizza",
+        "pt": "visualizar"
+    },
+    {
+        "en": "replicate",
+        "es": "replicar",
+        "fr": "reproduire",
+        "de": "nachbauen",
+        "it": "replica",
+        "pt": "replicar"
+    },
+    {
+        "en": "ready",
+        "es": "listo",
+        "fr": "prêt",
+        "de": "bereit",
+        "it": "pronto",
+        "pt": "pronto"
+    },
+    {
+        "en": "static",
+        "es": "estático",
+        "fr": "statique",
+        "de": "statisch",
+        "it": "statico",
+        "pt": "estático"
     },
     {
         "en": "anonymous",
@@ -3015,6 +3687,2334 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Missing",
+        "es": "Falta",
+        "fr": "Manquant",
+        "de": "Fehlt",
+        "it": "Manca",
+        "pt": "Falta"
+    },
+    {
+        "en": "Choose a piece, then tap a square",
+        "es": "Elige una pieza y toca una casilla",
+        "fr": "Choisissez une pièce, puis touchez une case",
+        "de": "Wähle eine Figur, dann tippe auf ein Feld",
+        "it": "Scegli un pezzo, poi tocca una casa",
+        "pt": "Escolha uma peça e toque numa casa"
+    },
+    {
+        "en": "Moves At Random Location",
+        "es": "Jugadas desde un punto al azar",
+        "fr": "Coups à partir d'un moment au hasard",
+        "de": "Züge ab zufälliger Stelle",
+        "it": "Mosse da un punto a caso",
+        "pt": "Lances a partir de um ponto aleatório"
+    },
+    {
+        "en": "Moves From Game Beginning",
+        "es": "Jugadas desde el inicio de la partida",
+        "fr": "Coups depuis le début de la partie",
+        "de": "Züge vom Partiebeginn",
+        "it": "Mosse dall'inizio della partita",
+        "pt": "Lances desde o início da partida"
+    },
+    {
+        "en": "Follow Specific Pieces",
+        "es": "Seguir piezas específicas",
+        "fr": "Suivre des pièces choisies",
+        "de": "Bestimmte Figuren verfolgen",
+        "it": "Segui pezzi specifici",
+        "pt": "Seguir peças específicas"
+    },
+    {
+        "en": "Pick up a real game in the middle, follow the moves in your head, then update the board.",
+        "es": "Retoma una partida real a mitad, sigue las jugadas mentalmente y luego actualiza el tablero.",
+        "fr": "Reprenez une vraie partie en cours, suivez les coups de tête, puis mettez l'échiquier à jour.",
+        "de": "Steig mitten in eine echte Partie ein, verfolge die Züge im Kopf und bring dann das Brett auf den Stand.",
+        "it": "Riprendi una partita vera a metà, segui le mosse a mente, poi aggiorna la scacchiera.",
+        "pt": "Retome uma partida real a meio, siga os lances de cabeça e depois atualize o tabuleiro."
+    },
+    {
+        "en": "Follow a real game from the first move, a few moves at a time.",
+        "es": "Sigue una partida real desde la primera jugada, unas pocas jugadas cada vez.",
+        "fr": "Suivez une vraie partie dès le premier coup, quelques coups à la fois.",
+        "de": "Verfolge eine echte Partie ab dem ersten Zug, ein paar Züge auf einmal.",
+        "it": "Segui una partita vera dalla prima mossa, poche mosse alla volta.",
+        "pt": "Siga uma partida real desde o primeiro lance, alguns lances de cada vez."
+    },
+    {
+        "en": "Made-up games with only the pieces you choose.",
+        "es": "Partidas inventadas solo con las piezas que elijas.",
+        "fr": "Des parties inventées avec seulement les pièces que vous choisissez.",
+        "de": "Ausgedachte Partien nur mit den Figuren, die du wählst.",
+        "it": "Partite inventate solo con i pezzi che scegli.",
+        "pt": "Partidas inventadas só com as peças que escolher."
+    },
+    {
+        "en": "Start when ready",
+        "es": "Empieza cuando estés listo",
+        "fr": "Commencez quand vous êtes prêt",
+        "de": "Starte, wenn du bereit bist",
+        "it": "Inizia quando sei pronto",
+        "pt": "Comece quando estiver pronto"
+    },
+    {
+        "en": "Say command start when ready.",
+        "es": "Di command start cuando estés listo.",
+        "fr": "Dites command start quand vous êtes prêt.",
+        "de": "Sag command start, wenn du bereit bist.",
+        "it": "Di' command start quando sei pronto.",
+        "pt": "Diga command start quando estiver pronto."
+    },
+    {
+        "en": "Say command next for a new game.",
+        "es": "Di command next para una partida nueva.",
+        "fr": "Dites command next pour une nouvelle partie.",
+        "de": "Sag command next für eine neue Partie.",
+        "it": "Di' command next per una nuova partita.",
+        "pt": "Diga command next para uma nova partida."
+    },
+    {
+        "en": "Game Beginning",
+        "es": "Inicio de la partida",
+        "fr": "Début de partie",
+        "de": "Partiebeginn",
+        "it": "Inizio partita",
+        "pt": "Início da partida"
+    },
+    {
+        "en": "Random Location",
+        "es": "Punto al azar",
+        "fr": "Moment au hasard",
+        "de": "Zufällige Stelle",
+        "it": "Punto a caso",
+        "pt": "Ponto aleatório"
+    },
+    {
+        "en": "Specific Pieces",
+        "es": "Piezas específicas",
+        "fr": "Pièces choisies",
+        "de": "Bestimmte Figuren",
+        "it": "Pezzi specifici",
+        "pt": "Peças específicas"
+    },
+    {
+        "en": "Board Shows Actual Answer",
+        "es": "El tablero muestra la respuesta real",
+        "fr": "L'échiquier montre la vraie réponse",
+        "de": "Das Brett zeigt die richtige Lösung",
+        "it": "La scacchiera mostra la risposta reale",
+        "pt": "O tabuleiro mostra a resposta real"
+    },
+    {
+        "en": "Board Shows Mine",
+        "es": "El tablero muestra el mío",
+        "fr": "L'échiquier montre le mien",
+        "de": "Das Brett zeigt meins",
+        "it": "La scacchiera mostra il mio",
+        "pt": "O tabuleiro mostra o meu"
+    },
+    {
+        "en": "Say command next for a new position.",
+        "es": "Di command next para una posición nueva.",
+        "fr": "Dites command next pour une nouvelle position.",
+        "de": "Sag command next für eine neue Stellung.",
+        "it": "Di' command next per una nuova posizione.",
+        "pt": "Diga command next para uma nova posição."
+    },
+    {
+        "en": "Puzzles",
+        "es": "Problemas",
+        "fr": "Problèmes",
+        "de": "Taktikaufgaben",
+        "it": "Problemi",
+        "pt": "Problemas"
+    },
+    {
+        "en": "All puzzles",
+        "es": "Todos los problemas",
+        "fr": "Tous les problèmes",
+        "de": "Alle Aufgaben",
+        "it": "Tutti i problemi",
+        "pt": "Todos os problemas"
+    },
+    {
+        "en": "Stay within",
+        "es": "Mantener entre",
+        "fr": "Rester entre",
+        "de": "Bleib zwischen",
+        "it": "Restare tra",
+        "pt": "Manter entre"
+    },
+    {
+        "en": "Your rating",
+        "es": "Tu puntuación",
+        "fr": "Votre classement",
+        "de": "Deine Wertung",
+        "it": "Il tuo punteggio",
+        "pt": "A sua pontuação"
+    },
+    {
+        "en": "drifting with success",
+        "es": "cambia según tus aciertos",
+        "fr": "évolue selon vos réussites",
+        "de": "ändert sich mit deinen Erfolgen",
+        "it": "cambia in base ai successi",
+        "pt": "muda conforme os acertos"
+    },
+    {
+        "en": "Loading",
+        "es": "Cargando",
+        "fr": "Chargement",
+        "de": "Wird geladen",
+        "it": "Caricamento",
+        "pt": "A carregar"
+    },
+    {
+        "en": "The puzzles could not be loaded.",
+        "es": "No se pudieron cargar los problemas.",
+        "fr": "Les problèmes n'ont pas pu être chargés.",
+        "de": "Die Aufgaben konnten nicht geladen werden.",
+        "it": "Impossibile caricare i problemi.",
+        "pt": "Não foi possível carregar os problemas."
+    },
+    {
+        "en": "No puzzles are left for these options.",
+        "es": "No quedan problemas con estas opciones.",
+        "fr": "Il ne reste aucun problème pour ces options.",
+        "de": "Für diese Optionen sind keine Aufgaben mehr übrig.",
+        "it": "Non restano problemi per queste opzioni.",
+        "pt": "Não restam problemas para estas opções."
+    },
+    {
+        "en": "Change the options to find more.",
+        "es": "Cambia las opciones para encontrar más.",
+        "fr": "Modifiez les options pour en trouver d'autres.",
+        "de": "Ändere die Optionen, um weitere zu finden.",
+        "it": "Cambia le opzioni per trovarne altri.",
+        "pt": "Altere as opções para encontrar mais."
+    },
+    {
+        "en": "Puzzle rating",
+        "es": "Puntuación del problema",
+        "fr": "Classement du problème",
+        "de": "Wertung der Aufgabe",
+        "it": "Punteggio del problema",
+        "pt": "Pontuação do problema"
+    },
+    {
+        "en": "You play",
+        "es": "Juegas con",
+        "fr": "Vous jouez les",
+        "de": "Du spielst",
+        "it": "Giochi con il",
+        "pt": "Joga com as"
+    },
+    {
+        "en": "Your move.",
+        "es": "Tu jugada.",
+        "fr": "À vous de jouer.",
+        "de": "Dein Zug.",
+        "it": "Tocca a te.",
+        "pt": "A sua jogada."
+    },
+    {
+        "en": "Good move!",
+        "es": "¡Buena jugada!",
+        "fr": "Bon coup !",
+        "de": "Guter Zug!",
+        "it": "Bella mossa!",
+        "pt": "Boa jogada!"
+    },
+    {
+        "en": "Not the move. Try again, or give up.",
+        "es": "No es la jugada. Inténtalo de nuevo o ríndete.",
+        "fr": "Ce n'est pas le coup. Réessayez ou abandonnez.",
+        "de": "Nicht der Zug. Versuch es noch einmal oder gib auf.",
+        "it": "Non è la mossa. Riprova o arrenditi.",
+        "pt": "Não é a jogada. Tente de novo ou desista."
+    },
+    {
+        "en": "Hint",
+        "es": "Pista",
+        "fr": "Indice",
+        "de": "Tipp",
+        "it": "Suggerimento",
+        "pt": "Dica"
+    },
+    {
+        "en": "The solution",
+        "es": "La solución",
+        "fr": "La solution",
+        "de": "Die Lösung",
+        "it": "La soluzione",
+        "pt": "A solução"
+    },
+    {
+        "en": "Solved!",
+        "es": "¡Resuelto!",
+        "fr": "Résolu !",
+        "de": "Gelöst!",
+        "it": "Risolto!",
+        "pt": "Resolvido!"
+    },
+    {
+        "en": "Not solved",
+        "es": "No resuelto",
+        "fr": "Non résolu",
+        "de": "Nicht gelöst",
+        "it": "Non risolto",
+        "pt": "Não resolvido"
+    },
+    {
+        "en": "Say command next for the next puzzle.",
+        "es": "Di command next para el siguiente problema.",
+        "fr": "Dites command next pour le problème suivant.",
+        "de": "Sag command next für die nächste Aufgabe.",
+        "it": "Di' command next per il problema successivo.",
+        "pt": "Diga command next para o próximo problema."
+    },
+    {
+        "en": "to move",
+        "es": "juegan",
+        "fr": "au trait",
+        "de": "am Zug",
+        "it": "al tratto",
+        "pt": "a jogar"
+    },
+    {
+        "en": "Stay within a range",
+        "es": "Mantenerse en un rango",
+        "fr": "Rester dans une plage",
+        "de": "In einem Bereich bleiben",
+        "it": "Restare in un intervallo",
+        "pt": "Manter-se num intervalo"
+    },
+    {
+        "en": "Start at a rating and drift",
+        "es": "Empezar en una puntuación y variar",
+        "fr": "Partir d'un classement et évoluer",
+        "de": "Bei einer Wertung beginnen und wandern",
+        "it": "Partire da un punteggio e variare",
+        "pt": "Começar numa pontuação e variar"
+    },
+    {
+        "en": "Clear selection",
+        "es": "Borrar selección",
+        "fr": "Effacer la sélection",
+        "de": "Auswahl löschen",
+        "it": "Cancella selezione",
+        "pt": "Limpar seleção"
+    },
+    {
+        "en": "Nothing here yet.",
+        "es": "Aún no hay nada aquí.",
+        "fr": "Rien ici pour l'instant.",
+        "de": "Hier ist noch nichts.",
+        "it": "Ancora niente qui.",
+        "pt": "Ainda não há nada aqui."
+    },
+    {
+        "en": "Every puzzle.",
+        "es": "Todos los problemas.",
+        "fr": "Tous les problèmes.",
+        "de": "Alle Aufgaben.",
+        "it": "Tutti i problemi.",
+        "pt": "Todos os problemas."
+    },
+    {
+        "en": "Positions with this many pieces on the board.",
+        "es": "Posiciones con este número de piezas en el tablero.",
+        "fr": "Positions avec ce nombre de pièces sur l'échiquier.",
+        "de": "Stellungen mit so vielen Figuren auf dem Brett.",
+        "it": "Posizioni con questo numero di pezzi sulla scacchiera.",
+        "pt": "Posições com este número de peças no tabuleiro."
+    },
+    {
+        "en": "Opening",
+        "es": "Apertura",
+        "fr": "Ouverture",
+        "de": "Eröffnung",
+        "it": "Apertura",
+        "pt": "Abertura"
+    },
+    {
+        "en": "Middlegame",
+        "es": "Medio juego",
+        "fr": "Milieu de partie",
+        "de": "Mittelspiel",
+        "it": "Mediogioco",
+        "pt": "Meio-jogo"
+    },
+    {
+        "en": "Endgame",
+        "es": "Final",
+        "fr": "Finale",
+        "de": "Endspiel",
+        "it": "Finale",
+        "pt": "Final"
+    },
+    {
+        "en": "Rook endgame",
+        "es": "Final de torres",
+        "fr": "Finale de tours",
+        "de": "Turmendspiel",
+        "it": "Finale di torri",
+        "pt": "Final de torres"
+    },
+    {
+        "en": "Bishop endgame",
+        "es": "Final de alfiles",
+        "fr": "Finale de fous",
+        "de": "Läuferendspiel",
+        "it": "Finale di alfieri",
+        "pt": "Final de bispos"
+    },
+    {
+        "en": "Pawn endgame",
+        "es": "Final de peones",
+        "fr": "Finale de pions",
+        "de": "Bauernendspiel",
+        "it": "Finale di pedoni",
+        "pt": "Final de peões"
+    },
+    {
+        "en": "Knight endgame",
+        "es": "Final de caballos",
+        "fr": "Finale de cavaliers",
+        "de": "Springerendspiel",
+        "it": "Finale di cavalli",
+        "pt": "Final de cavalos"
+    },
+    {
+        "en": "Queen endgame",
+        "es": "Final de damas",
+        "fr": "Finale de dames",
+        "de": "Damenendspiel",
+        "it": "Finale di donne",
+        "pt": "Final de damas"
+    },
+    {
+        "en": "Queen and rook endgame",
+        "es": "Final de dama y torre",
+        "fr": "Finale dame et tour",
+        "de": "Damen- und Turmendspiel",
+        "it": "Finale di donna e torre",
+        "pt": "Final de dama e torre"
+    },
+    {
+        "en": "Advanced pawn",
+        "es": "Peón avanzado",
+        "fr": "Pion avancé",
+        "de": "Vorgerückter Bauer",
+        "it": "Pedone avanzato",
+        "pt": "Peão avançado"
+    },
+    {
+        "en": "Attacking f2 or f7",
+        "es": "Ataque a f2 o f7",
+        "fr": "Attaque sur f2 ou f7",
+        "de": "Angriff auf f2 oder f7",
+        "it": "Attacco a f2 o f7",
+        "pt": "Ataque a f2 ou f7"
+    },
+    {
+        "en": "Capture the defender",
+        "es": "Capturar al defensor",
+        "fr": "Capturer le défenseur",
+        "de": "Verteidiger schlagen",
+        "it": "Cattura il difensore",
+        "pt": "Capturar o defensor"
+    },
+    {
+        "en": "Discovered attack",
+        "es": "Ataque descubierto",
+        "fr": "Attaque à la découverte",
+        "de": "Abzugsangriff",
+        "it": "Attacco di scoperta",
+        "pt": "Ataque descoberto"
+    },
+    {
+        "en": "Discovered check",
+        "es": "Jaque descubierto",
+        "fr": "Échec à la découverte",
+        "de": "Abzugsschach",
+        "it": "Scacco di scoperta",
+        "pt": "Xeque descoberto"
+    },
+    {
+        "en": "Double check",
+        "es": "Jaque doble",
+        "fr": "Échec double",
+        "de": "Doppelschach",
+        "it": "Scacco doppio",
+        "pt": "Xeque duplo"
+    },
+    {
+        "en": "Exposed king",
+        "es": "Rey expuesto",
+        "fr": "Roi exposé",
+        "de": "Ungeschützter König",
+        "it": "Re esposto",
+        "pt": "Rei exposto"
+    },
+    {
+        "en": "Fork",
+        "es": "Ataque doble",
+        "fr": "Fourchette",
+        "de": "Gabel",
+        "it": "Forchetta",
+        "pt": "Garfo"
+    },
+    {
+        "en": "Hanging piece",
+        "es": "Pieza colgada",
+        "fr": "Pièce en prise",
+        "de": "Hängende Figur",
+        "it": "Pezzo in presa",
+        "pt": "Peça pendurada"
+    },
+    {
+        "en": "Kingside attack",
+        "es": "Ataque en el flanco de rey",
+        "fr": "Attaque à l'aile roi",
+        "de": "Angriff am Königsflügel",
+        "it": "Attacco sull'ala di re",
+        "pt": "Ataque na ala do rei"
+    },
+    {
+        "en": "Pin",
+        "es": "Clavada",
+        "fr": "Clouage",
+        "de": "Fesselung",
+        "it": "Inchiodatura",
+        "pt": "Cravada"
+    },
+    {
+        "en": "Queenside attack",
+        "es": "Ataque en el flanco de dama",
+        "fr": "Attaque à l'aile dame",
+        "de": "Angriff am Damenflügel",
+        "it": "Attacco sull'ala di donna",
+        "pt": "Ataque na ala da dama"
+    },
+    {
+        "en": "Sacrifice",
+        "es": "Sacrificio",
+        "fr": "Sacrifice",
+        "de": "Opfer",
+        "it": "Sacrificio",
+        "pt": "Sacrifício"
+    },
+    {
+        "en": "Skewer",
+        "es": "Enfilada",
+        "fr": "Enfilade",
+        "de": "Spieß",
+        "it": "Infilata",
+        "pt": "Espeto"
+    },
+    {
+        "en": "Trapped piece",
+        "es": "Pieza atrapada",
+        "fr": "Pièce piégée",
+        "de": "Gefangene Figur",
+        "it": "Pezzo intrappolato",
+        "pt": "Peça presa"
+    },
+    {
+        "en": "Attraction",
+        "es": "Atracción",
+        "fr": "Attraction",
+        "de": "Hinlenkung",
+        "it": "Attrazione",
+        "pt": "Atração"
+    },
+    {
+        "en": "Clearance",
+        "es": "Despeje",
+        "fr": "Dégagement",
+        "de": "Räumung",
+        "it": "Sgombero",
+        "pt": "Desobstrução"
+    },
+    {
+        "en": "Defensive move",
+        "es": "Jugada defensiva",
+        "fr": "Coup défensif",
+        "de": "Verteidigungszug",
+        "it": "Mossa difensiva",
+        "pt": "Lance defensivo"
+    },
+    {
+        "en": "Deflection",
+        "es": "Desviación",
+        "fr": "Déviation",
+        "de": "Ablenkung",
+        "it": "Deviazione",
+        "pt": "Desvio"
+    },
+    {
+        "en": "Interference",
+        "es": "Interferencia",
+        "fr": "Interception",
+        "de": "Verstellung",
+        "it": "Interferenza",
+        "pt": "Interferência"
+    },
+    {
+        "en": "Intermezzo",
+        "es": "Jugada intermedia",
+        "fr": "Coup intermédiaire",
+        "de": "Zwischenzug",
+        "it": "Mossa intermedia",
+        "pt": "Lance intermediário"
+    },
+    {
+        "en": "Quiet move",
+        "es": "Jugada tranquila",
+        "fr": "Coup tranquille",
+        "de": "Stiller Zug",
+        "it": "Mossa tranquilla",
+        "pt": "Lance tranquilo"
+    },
+    {
+        "en": "X-ray attack",
+        "es": "Ataque de rayos X",
+        "fr": "Attaque en rayons X",
+        "de": "Röntgenangriff",
+        "it": "Attacco a raggi X",
+        "pt": "Ataque de raio X"
+    },
+    {
+        "en": "Zugzwang",
+        "es": "Zugzwang",
+        "fr": "Zugzwang",
+        "de": "Zugzwang",
+        "it": "Zugzwang",
+        "pt": "Zugzwang"
+    },
+    {
+        "en": "Mate",
+        "es": "Mate",
+        "fr": "Mat",
+        "de": "Matt",
+        "it": "Matto",
+        "pt": "Mate"
+    },
+    {
+        "en": "Mate in 1",
+        "es": "Mate en 1",
+        "fr": "Mat en 1",
+        "de": "Matt in 1",
+        "it": "Matto in 1",
+        "pt": "Mate em 1"
+    },
+    {
+        "en": "Mate in 2",
+        "es": "Mate en 2",
+        "fr": "Mat en 2",
+        "de": "Matt in 2",
+        "it": "Matto in 2",
+        "pt": "Mate em 2"
+    },
+    {
+        "en": "Mate in 3",
+        "es": "Mate en 3",
+        "fr": "Mat en 3",
+        "de": "Matt in 3",
+        "it": "Matto in 3",
+        "pt": "Mate em 3"
+    },
+    {
+        "en": "Mate in 4",
+        "es": "Mate en 4",
+        "fr": "Mat en 4",
+        "de": "Matt in 4",
+        "it": "Matto in 4",
+        "pt": "Mate em 4"
+    },
+    {
+        "en": "Mate in 5 or more",
+        "es": "Mate en 5 o más",
+        "fr": "Mat en 5 ou plus",
+        "de": "Matt in 5 oder mehr",
+        "it": "Matto in 5 o più",
+        "pt": "Mate em 5 ou mais"
+    },
+    {
+        "en": "Anastasia's mate",
+        "es": "Mate de Anastasia",
+        "fr": "Mat d'Anastasia",
+        "de": "Anastasias Matt",
+        "it": "Matto di Anastasia",
+        "pt": "Mate de Anastásia"
+    },
+    {
+        "en": "Arabian mate",
+        "es": "Mate árabe",
+        "fr": "Mat arabe",
+        "de": "Arabisches Matt",
+        "it": "Matto arabo",
+        "pt": "Mate árabe"
+    },
+    {
+        "en": "Back rank mate",
+        "es": "Mate del pasillo",
+        "fr": "Mat du couloir",
+        "de": "Grundreihenmatt",
+        "it": "Matto del corridoio",
+        "pt": "Mate do corredor"
+    },
+    {
+        "en": "Balestra mate",
+        "es": "Mate Balestra",
+        "fr": "Mat Balestra",
+        "de": "Balestra-Matt",
+        "it": "Matto Balestra",
+        "pt": "Mate Balestra"
+    },
+    {
+        "en": "Blind swine mate",
+        "es": "Mate de los cerdos ciegos",
+        "fr": "Mat des cochons aveugles",
+        "de": "Blinde-Schweine-Matt",
+        "it": "Matto dei maiali ciechi",
+        "pt": "Mate dos porcos cegos"
+    },
+    {
+        "en": "Boden's mate",
+        "es": "Mate de Boden",
+        "fr": "Mat de Boden",
+        "de": "Bodens Matt",
+        "it": "Matto di Boden",
+        "pt": "Mate de Boden"
+    },
+    {
+        "en": "Corner mate",
+        "es": "Mate en la esquina",
+        "fr": "Mat dans le coin",
+        "de": "Eckmatt",
+        "it": "Matto nell'angolo",
+        "pt": "Mate no canto"
+    },
+    {
+        "en": "Double bishop mate",
+        "es": "Mate de dos alfiles",
+        "fr": "Mat des deux fous",
+        "de": "Läuferpaarmatt",
+        "it": "Matto dei due alfieri",
+        "pt": "Mate de dois bispos"
+    },
+    {
+        "en": "Dovetail mate",
+        "es": "Mate de la cola de golondrina",
+        "fr": "Mat en queue d'aronde",
+        "de": "Schwalbenschwanzmatt",
+        "it": "Matto a coda di rondine",
+        "pt": "Mate cauda de andorinha"
+    },
+    {
+        "en": "Epaulette mate",
+        "es": "Mate de las charreteras",
+        "fr": "Mat des épaulettes",
+        "de": "Epaulettenmatt",
+        "it": "Matto delle spalline",
+        "pt": "Mate das dragonas"
+    },
+    {
+        "en": "Hook mate",
+        "es": "Mate del gancho",
+        "fr": "Mat du crochet",
+        "de": "Hakenmatt",
+        "it": "Matto a uncino",
+        "pt": "Mate do gancho"
+    },
+    {
+        "en": "Kill box mate",
+        "es": "Mate de la caja",
+        "fr": "Mat de la boîte",
+        "de": "Kastenmatt",
+        "it": "Matto della scatola",
+        "pt": "Mate da caixa"
+    },
+    {
+        "en": "Morphy's mate",
+        "es": "Mate de Morphy",
+        "fr": "Mat de Morphy",
+        "de": "Morphys Matt",
+        "it": "Matto di Morphy",
+        "pt": "Mate de Morphy"
+    },
+    {
+        "en": "Opera mate",
+        "es": "Mate de la ópera",
+        "fr": "Mat de l'opéra",
+        "de": "Opernmatt",
+        "it": "Matto dell'opera",
+        "pt": "Mate da ópera"
+    },
+    {
+        "en": "Pillsbury's mate",
+        "es": "Mate de Pillsbury",
+        "fr": "Mat de Pillsbury",
+        "de": "Pillsburys Matt",
+        "it": "Matto di Pillsbury",
+        "pt": "Mate de Pillsbury"
+    },
+    {
+        "en": "Smothered mate",
+        "es": "Mate de la coz",
+        "fr": "Mat à l'étouffée",
+        "de": "Ersticktes Matt",
+        "it": "Matto affogato",
+        "pt": "Mate sufocado"
+    },
+    {
+        "en": "Swallow's tail mate",
+        "es": "Mate de la cola de golondrina invertida",
+        "fr": "Mat de la queue d'hirondelle",
+        "de": "Schwalbenschwanz-Matt",
+        "it": "Matto a coda di rondine inversa",
+        "pt": "Mate da cauda de andorinha"
+    },
+    {
+        "en": "Triangle mate",
+        "es": "Mate del triángulo",
+        "fr": "Mat du triangle",
+        "de": "Dreiecksmatt",
+        "it": "Matto del triangolo",
+        "pt": "Mate do triângulo"
+    },
+    {
+        "en": "Vukovic mate",
+        "es": "Mate de Vukovic",
+        "fr": "Mat de Vukovic",
+        "de": "Vukovic-Matt",
+        "it": "Matto di Vukovic",
+        "pt": "Mate de Vukovic"
+    },
+    {
+        "en": "Castling",
+        "es": "Enroque",
+        "fr": "Roque",
+        "de": "Rochade",
+        "it": "Arrocco",
+        "pt": "Roque"
+    },
+    {
+        "en": "En passant",
+        "es": "Al paso",
+        "fr": "En passant",
+        "de": "En passant",
+        "it": "En passant",
+        "pt": "En passant"
+    },
+    {
+        "en": "Promotion",
+        "es": "Coronación",
+        "fr": "Promotion",
+        "de": "Umwandlung",
+        "it": "Promozione",
+        "pt": "Promoção"
+    },
+    {
+        "en": "Underpromotion",
+        "es": "Subpromoción",
+        "fr": "Sous-promotion",
+        "de": "Unterverwandlung",
+        "it": "Sottopromozione",
+        "pt": "Subpromoção"
+    },
+    {
+        "en": "Equality",
+        "es": "Igualdad",
+        "fr": "Égalité",
+        "de": "Ausgleich",
+        "it": "Parità",
+        "pt": "Igualdade"
+    },
+    {
+        "en": "Advantage",
+        "es": "Ventaja",
+        "fr": "Avantage",
+        "de": "Vorteil",
+        "it": "Vantaggio",
+        "pt": "Vantagem"
+    },
+    {
+        "en": "Crushing",
+        "es": "Aplastante",
+        "fr": "Écrasant",
+        "de": "Vernichtend",
+        "it": "Schiacciante",
+        "pt": "Esmagador"
+    },
+    {
+        "en": "1 move puzzle",
+        "es": "Problema de 1 jugada",
+        "fr": "Problème en 1 coup",
+        "de": "Aufgabe mit 1 Zug",
+        "it": "Problema di 1 mossa",
+        "pt": "Problema de 1 lance"
+    },
+    {
+        "en": "2 move puzzle",
+        "es": "Problema de 2 jugadas",
+        "fr": "Problème en 2 coups",
+        "de": "Aufgabe mit 2 Zügen",
+        "it": "Problema di 2 mosse",
+        "pt": "Problema de 2 lances"
+    },
+    {
+        "en": "3 move puzzle",
+        "es": "Problema de 3 jugadas",
+        "fr": "Problème en 3 coups",
+        "de": "Aufgabe mit 3 Zügen",
+        "it": "Problema di 3 mosse",
+        "pt": "Problema de 3 lances"
+    },
+    {
+        "en": "4+ move puzzle",
+        "es": "Problema de 4+ jugadas",
+        "fr": "Problème en 4 coups ou plus",
+        "de": "Aufgabe mit 4+ Zügen",
+        "it": "Problema di 4+ mosse",
+        "pt": "Problema de 4+ lances"
+    },
+    {
+        "en": "Master games",
+        "es": "Partidas de maestros",
+        "fr": "Parties de maîtres",
+        "de": "Meisterpartien",
+        "it": "Partite di maestri",
+        "pt": "Partidas de mestres"
+    },
+    {
+        "en": "Master vs master",
+        "es": "Maestro contra maestro",
+        "fr": "Maître contre maître",
+        "de": "Meister gegen Meister",
+        "it": "Maestro contro maestro",
+        "pt": "Mestre contra mestre"
+    },
+    {
+        "en": "Super GM games",
+        "es": "Partidas de súper GM",
+        "fr": "Parties de super GM",
+        "de": "Super-GM-Partien",
+        "it": "Partite di super GM",
+        "pt": "Partidas de super GM"
+    },
+    {
+        "en": "A tactic in the first phase of the game.",
+        "es": "Una táctica en la primera fase de la partida.",
+        "fr": "Une tactique dans la première phase de la partie.",
+        "de": "Eine Taktik in der ersten Phase der Partie.",
+        "it": "Una tattica nella prima fase della partita.",
+        "pt": "Uma tática na primeira fase da partida."
+    },
+    {
+        "en": "A tactic in the middle of the game.",
+        "es": "Una táctica en el medio juego.",
+        "fr": "Une tactique en milieu de partie.",
+        "de": "Eine Taktik im Mittelspiel.",
+        "it": "Una tattica a metà partita.",
+        "pt": "Uma tática no meio da partida."
+    },
+    {
+        "en": "A tactic in the last phase of the game.",
+        "es": "Una táctica en la última fase de la partida.",
+        "fr": "Une tactique dans la dernière phase de la partie.",
+        "de": "Eine Taktik in der letzten Phase der Partie.",
+        "it": "Una tattica nell'ultima fase della partita.",
+        "pt": "Uma tática na última fase da partida."
+    },
+    {
+        "en": "Only rooks and pawns are left.",
+        "es": "Solo quedan torres y peones.",
+        "fr": "Il ne reste que des tours et des pions.",
+        "de": "Nur Türme und Bauern sind übrig.",
+        "it": "Restano solo torri e pedoni.",
+        "pt": "Restam apenas torres e peões."
+    },
+    {
+        "en": "Only bishops and pawns are left.",
+        "es": "Solo quedan alfiles y peones.",
+        "fr": "Il ne reste que des fous et des pions.",
+        "de": "Nur Läufer und Bauern sind übrig.",
+        "it": "Restano solo alfieri e pedoni.",
+        "pt": "Restam apenas bispos e peões."
+    },
+    {
+        "en": "Only kings and pawns are left.",
+        "es": "Solo quedan reyes y peones.",
+        "fr": "Il ne reste que les rois et des pions.",
+        "de": "Nur Könige und Bauern sind übrig.",
+        "it": "Restano solo re e pedoni.",
+        "pt": "Restam apenas reis e peões."
+    },
+    {
+        "en": "Only knights and pawns are left.",
+        "es": "Solo quedan caballos y peones.",
+        "fr": "Il ne reste que des cavaliers et des pions.",
+        "de": "Nur Springer und Bauern sind übrig.",
+        "it": "Restano solo cavalli e pedoni.",
+        "pt": "Restam apenas cavalos e peões."
+    },
+    {
+        "en": "Only queens and pawns are left.",
+        "es": "Solo quedan damas y peones.",
+        "fr": "Il ne reste que des dames et des pions.",
+        "de": "Nur Damen und Bauern sind übrig.",
+        "it": "Restano solo donne e pedoni.",
+        "pt": "Restam apenas damas e peões."
+    },
+    {
+        "en": "Only queens, rooks and pawns are left.",
+        "es": "Solo quedan damas, torres y peones.",
+        "fr": "Il ne reste que des dames, des tours et des pions.",
+        "de": "Nur Damen, Türme und Bauern sind übrig.",
+        "it": "Restano solo donne, torri e pedoni.",
+        "pt": "Restam apenas damas, torres e peões."
+    },
+    {
+        "en": "A pawn far up the board, often close to promoting.",
+        "es": "Un peón muy avanzado, a menudo cerca de coronar.",
+        "fr": "Un pion très avancé, souvent près de la promotion.",
+        "de": "Ein weit vorgerückter Bauer, oft kurz vor der Umwandlung.",
+        "it": "Un pedone molto avanzato, spesso vicino alla promozione.",
+        "pt": "Um peão muito avançado, muitas vezes perto de promover."
+    },
+    {
+        "en": "An attack on the weak pawn beside the king.",
+        "es": "Un ataque al peón débil junto al rey.",
+        "fr": "Une attaque sur le pion faible à côté du roi.",
+        "de": "Ein Angriff auf den schwachen Bauern neben dem König.",
+        "it": "Un attacco al pedone debole accanto al re.",
+        "pt": "Um ataque ao peão fraco ao lado do rei."
+    },
+    {
+        "en": "Take the piece that guards another, then win that one.",
+        "es": "Captura la pieza que defiende a otra y después gana esa.",
+        "fr": "Prenez la pièce qui en protège une autre, puis gagnez celle-ci.",
+        "de": "Schlag die Figur, die eine andere deckt, und gewinne dann diese.",
+        "it": "Cattura il pezzo che ne difende un altro, poi vinci quello.",
+        "pt": "Capture a peça que defende outra e depois ganhe essa."
+    },
+    {
+        "en": "Moving one piece uncovers an attack by another.",
+        "es": "Mover una pieza destapa el ataque de otra.",
+        "fr": "Déplacer une pièce démasque l'attaque d'une autre.",
+        "de": "Der Zug einer Figur gibt den Angriff einer anderen frei.",
+        "it": "Muovere un pezzo scopre l'attacco di un altro.",
+        "pt": "Mover uma peça revela o ataque de outra."
+    },
+    {
+        "en": "Moving one piece uncovers a check by another.",
+        "es": "Mover una pieza destapa el jaque de otra.",
+        "fr": "Déplacer une pièce démasque l'échec d'une autre.",
+        "de": "Der Zug einer Figur gibt das Schach einer anderen frei.",
+        "it": "Muovere un pezzo scopre lo scacco di un altro.",
+        "pt": "Mover uma peça revela o xeque de outra."
+    },
+    {
+        "en": "Check from two pieces at once.",
+        "es": "Jaque de dos piezas a la vez.",
+        "fr": "Échec de deux pièces à la fois.",
+        "de": "Schach von zwei Figuren gleichzeitig.",
+        "it": "Scacco da due pezzi insieme.",
+        "pt": "Xeque de duas peças ao mesmo tempo."
+    },
+    {
+        "en": "A king with few defenders, often heading for mate.",
+        "es": "Un rey con pocos defensores, a menudo camino del mate.",
+        "fr": "Un roi peu défendu, souvent en route vers le mat.",
+        "de": "Ein König mit wenigen Verteidigern, oft auf dem Weg ins Matt.",
+        "it": "Un re con pochi difensori, spesso verso il matto.",
+        "pt": "Um rei com poucos defensores, muitas vezes a caminho do mate."
+    },
+    {
+        "en": "One piece attacks two at once.",
+        "es": "Una pieza ataca a dos a la vez.",
+        "fr": "Une pièce en attaque deux à la fois.",
+        "de": "Eine Figur greift zwei gleichzeitig an.",
+        "it": "Un pezzo ne attacca due insieme.",
+        "pt": "Uma peça ataca duas ao mesmo tempo."
+    },
+    {
+        "en": "A piece left unguarded, free to take.",
+        "es": "Una pieza sin defensa, gratis para capturar.",
+        "fr": "Une pièce sans défense, à prendre gratuitement.",
+        "de": "Eine ungedeckte Figur, die man gratis schlagen kann.",
+        "it": "Un pezzo indifeso, da prendere gratis.",
+        "pt": "Uma peça sem defesa, livre para capturar."
+    },
+    {
+        "en": "An attack on a king that castled short.",
+        "es": "Un ataque a un rey enrocado en corto.",
+        "fr": "Une attaque contre un roi qui a fait le petit roque.",
+        "de": "Ein Angriff auf einen kurz rochierten König.",
+        "it": "Un attacco a un re arroccato corto.",
+        "pt": "Um ataque a um rei que fez o roque pequeno."
+    },
+    {
+        "en": "A piece can't move without exposing a more valuable one behind it.",
+        "es": "Una pieza no puede moverse sin dejar expuesta otra más valiosa detrás.",
+        "fr": "Une pièce ne peut bouger sans exposer une pièce plus précieuse derrière elle.",
+        "de": "Eine Figur kann nicht ziehen, ohne eine wertvollere dahinter preiszugeben.",
+        "it": "Un pezzo non può muoversi senza esporre uno più prezioso dietro.",
+        "pt": "Uma peça não pode mover-se sem expor outra mais valiosa atrás dela."
+    },
+    {
+        "en": "An attack on a king that castled long.",
+        "es": "Un ataque a un rey enrocado en largo.",
+        "fr": "Une attaque contre un roi qui a fait le grand roque.",
+        "de": "Ein Angriff auf einen lang rochierten König.",
+        "it": "Un attacco a un re arroccato lungo.",
+        "pt": "Um ataque a um rei que fez o roque grande."
+    },
+    {
+        "en": "Give up material to win more a few moves later.",
+        "es": "Entrega material para ganar más unas jugadas después.",
+        "fr": "Donnez du matériel pour en gagner davantage quelques coups plus tard.",
+        "de": "Gib Material her, um ein paar Züge später mehr zu gewinnen.",
+        "it": "Cedi materiale per vincerne di più qualche mossa dopo.",
+        "pt": "Entregue material para ganhar mais alguns lances depois."
+    },
+    {
+        "en": "A valuable piece is attacked and moves, exposing the one behind it.",
+        "es": "Se ataca una pieza valiosa; al moverse, deja expuesta la de detrás.",
+        "fr": "Une pièce précieuse est attaquée et bouge, exposant celle de derrière.",
+        "de": "Eine wertvolle Figur wird angegriffen und zieht weg; die dahinter ist dann frei.",
+        "it": "Un pezzo prezioso è attaccato e si sposta, esponendo quello dietro.",
+        "pt": "Uma peça valiosa é atacada e move-se, expondo a que está atrás."
+    },
+    {
+        "en": "A piece with nowhere safe to go.",
+        "es": "Una pieza sin ninguna casilla segura.",
+        "fr": "Une pièce sans case sûre où aller.",
+        "de": "Eine Figur ohne sicheres Feld.",
+        "it": "Un pezzo senza case sicure.",
+        "pt": "Uma peça sem casa segura para onde ir."
+    },
+    {
+        "en": "Lure an enemy piece onto a square where a tactic works.",
+        "es": "Atrae una pieza rival a una casilla donde funciona una táctica.",
+        "fr": "Attirez une pièce adverse sur une case où une tactique fonctionne.",
+        "de": "Lock eine gegnerische Figur auf ein Feld, auf dem eine Taktik funktioniert.",
+        "it": "Attira un pezzo avversario su una casa dove funziona una tattica.",
+        "pt": "Atraia uma peça adversária para uma casa onde uma tática funciona."
+    },
+    {
+        "en": "Move a piece out of the way to open a line or a square.",
+        "es": "Aparta una pieza para abrir una línea o una casilla.",
+        "fr": "Écartez une pièce pour ouvrir une ligne ou une case.",
+        "de": "Zieh eine Figur weg, um eine Linie oder ein Feld freizumachen.",
+        "it": "Sposta un pezzo per aprire una linea o una casa.",
+        "pt": "Afaste uma peça para abrir uma linha ou uma casa."
+    },
+    {
+        "en": "The one move that holds the position.",
+        "es": "La única jugada que mantiene la posición.",
+        "fr": "Le seul coup qui tient la position.",
+        "de": "Der einzige Zug, der die Stellung hält.",
+        "it": "L'unica mossa che tiene la posizione.",
+        "pt": "O único lance que mantém a posição."
+    },
+    {
+        "en": "Pull a defender away from what it guards.",
+        "es": "Aleja a un defensor de lo que protege.",
+        "fr": "Éloignez un défenseur de ce qu'il protège.",
+        "de": "Lenk einen Verteidiger von dem ab, was er deckt.",
+        "it": "Allontana un difensore da ciò che protegge.",
+        "pt": "Afaste um defensor daquilo que protege."
+    },
+    {
+        "en": "Put a piece between two enemy pieces to cut them off.",
+        "es": "Coloca una pieza entre dos rivales para cortar su conexión.",
+        "fr": "Placez une pièce entre deux pièces adverses pour les séparer.",
+        "de": "Stell eine Figur zwischen zwei gegnerische, um ihre Verbindung zu kappen.",
+        "it": "Metti un pezzo tra due avversari per separarli.",
+        "pt": "Coloque uma peça entre duas adversárias para as separar."
+    },
+    {
+        "en": "An in-between move with a threat, before the expected one.",
+        "es": "Una jugada intermedia con amenaza, antes de la esperada.",
+        "fr": "Un coup intermédiaire avec une menace, avant celui attendu.",
+        "de": "Ein Zwischenzug mit Drohung vor dem erwarteten Zug.",
+        "it": "Una mossa intermedia con minaccia, prima di quella attesa.",
+        "pt": "Um lance intermediário com ameaça, antes do esperado."
+    },
+    {
+        "en": "No check or capture, but a threat that can't be stopped.",
+        "es": "Sin jaque ni captura, pero con una amenaza imparable.",
+        "fr": "Ni échec ni prise, mais une menace imparable.",
+        "de": "Kein Schach, kein Schlagen, aber eine Drohung, die nicht zu stoppen ist.",
+        "it": "Né scacco né cattura, ma una minaccia inarrestabile.",
+        "pt": "Sem xeque nem captura, mas com uma ameaça imparável."
+    },
+    {
+        "en": "A piece attacks or defends through an enemy piece.",
+        "es": "Una pieza ataca o defiende a través de una pieza rival.",
+        "fr": "Une pièce attaque ou défend à travers une pièce adverse.",
+        "de": "Eine Figur greift durch eine gegnerische Figur hindurch an oder deckt.",
+        "it": "Un pezzo attacca o difende attraverso un pezzo avversario.",
+        "pt": "Uma peça ataca ou defende através de uma peça adversária."
+    },
+    {
+        "en": "Every move the opponent has makes things worse.",
+        "es": "Cualquier jugada del rival empeora su posición.",
+        "fr": "Chaque coup de l'adversaire aggrave sa position.",
+        "de": "Jeder Zug des Gegners verschlechtert seine Lage.",
+        "it": "Ogni mossa dell'avversario peggiora la sua posizione.",
+        "pt": "Qualquer lance do adversário piora a posição dele."
+    },
+    {
+        "en": "Every checkmate puzzle.",
+        "es": "Todos los problemas de mate.",
+        "fr": "Tous les problèmes de mat.",
+        "de": "Alle Mattaufgaben.",
+        "it": "Tutti i problemi di matto.",
+        "pt": "Todos os problemas de mate."
+    },
+    {
+        "en": "Checkmate in one move.",
+        "es": "Jaque mate en una jugada.",
+        "fr": "Échec et mat en un coup.",
+        "de": "Matt in einem Zug.",
+        "it": "Scacco matto in una mossa.",
+        "pt": "Xeque-mate num lance."
+    },
+    {
+        "en": "Checkmate in two moves.",
+        "es": "Jaque mate en dos jugadas.",
+        "fr": "Échec et mat en deux coups.",
+        "de": "Matt in zwei Zügen.",
+        "it": "Scacco matto in due mosse.",
+        "pt": "Xeque-mate em dois lances."
+    },
+    {
+        "en": "Checkmate in three moves.",
+        "es": "Jaque mate en tres jugadas.",
+        "fr": "Échec et mat en trois coups.",
+        "de": "Matt in drei Zügen.",
+        "it": "Scacco matto in tre mosse.",
+        "pt": "Xeque-mate em três lances."
+    },
+    {
+        "en": "Checkmate in four moves.",
+        "es": "Jaque mate en cuatro jugadas.",
+        "fr": "Échec et mat en quatre coups.",
+        "de": "Matt in vier Zügen.",
+        "it": "Scacco matto in quattro mosse.",
+        "pt": "Xeque-mate em quatro lances."
+    },
+    {
+        "en": "Checkmate in five moves or more.",
+        "es": "Jaque mate en cinco jugadas o más.",
+        "fr": "Échec et mat en cinq coups ou plus.",
+        "de": "Matt in fünf oder mehr Zügen.",
+        "it": "Scacco matto in cinque mosse o più.",
+        "pt": "Xeque-mate em cinco lances ou mais."
+    },
+    {
+        "en": "Knight and rook or queen trap the king on the edge.",
+        "es": "Caballo y torre o dama atrapan al rey en el borde.",
+        "fr": "Cavalier et tour ou dame piègent le roi au bord.",
+        "de": "Springer und Turm oder Dame fangen den König am Rand.",
+        "it": "Cavallo e torre o donna intrappolano il re sul bordo.",
+        "pt": "Cavalo e torre ou dama prendem o rei na borda."
+    },
+    {
+        "en": "Knight and rook mate the king in a corner.",
+        "es": "Caballo y torre dan mate al rey en una esquina.",
+        "fr": "Cavalier et tour matent le roi dans un coin.",
+        "de": "Springer und Turm setzen den König in der Ecke matt.",
+        "it": "Cavallo e torre danno matto al re in un angolo.",
+        "pt": "Cavalo e torre dão mate ao rei num canto."
+    },
+    {
+        "en": "Mate on the back rank, the king boxed in by its own pieces.",
+        "es": "Mate en la primera fila, con el rey encerrado por sus piezas.",
+        "fr": "Mat sur la dernière rangée, le roi enfermé par ses propres pièces.",
+        "de": "Matt auf der Grundreihe, der König von eigenen Figuren eingesperrt.",
+        "it": "Matto sull'ultima traversa, il re chiuso dai propri pezzi.",
+        "pt": "Mate na última fila, com o rei fechado pelas suas peças."
+    },
+    {
+        "en": "A bishop mates while the queen covers the escape squares.",
+        "es": "Un alfil da mate mientras la dama cubre las casillas de escape.",
+        "fr": "Un fou mate pendant que la dame couvre les cases de fuite.",
+        "de": "Ein Läufer setzt matt, die Dame deckt die Fluchtfelder.",
+        "it": "Un alfiere dà matto mentre la donna copre le case di fuga.",
+        "pt": "Um bispo dá mate enquanto a dama cobre as casas de fuga."
+    },
+    {
+        "en": "Two rooks on the seventh rank mate together.",
+        "es": "Dos torres en la séptima fila dan mate juntas.",
+        "fr": "Deux tours sur la septième rangée matent ensemble.",
+        "de": "Zwei Türme auf der siebten Reihe setzen gemeinsam matt.",
+        "it": "Due torri in settima traversa danno matto insieme.",
+        "pt": "Duas torres na sétima fila dão mate juntas."
+    },
+    {
+        "en": "Two bishops on crossing diagonals mate.",
+        "es": "Dos alfiles en diagonales cruzadas dan mate.",
+        "fr": "Deux fous sur des diagonales croisées matent.",
+        "de": "Zwei Läufer auf sich kreuzenden Diagonalen setzen matt.",
+        "it": "Due alfieri su diagonali incrociate danno matto.",
+        "pt": "Dois bispos em diagonais cruzadas dão mate."
+    },
+    {
+        "en": "A rook or queen and a knight mate a cornered king.",
+        "es": "Una torre o dama y un caballo dan mate a un rey arrinconado.",
+        "fr": "Une tour ou une dame et un cavalier matent un roi acculé.",
+        "de": "Turm oder Dame und Springer setzen einen König in der Ecke matt.",
+        "it": "Torre o donna e cavallo danno matto a un re nell'angolo.",
+        "pt": "Torre ou dama e cavalo dão mate a um rei encurralado."
+    },
+    {
+        "en": "Two bishops on neighbouring diagonals mate.",
+        "es": "Dos alfiles en diagonales vecinas dan mate.",
+        "fr": "Deux fous sur des diagonales voisines matent.",
+        "de": "Zwei Läufer auf benachbarten Diagonalen setzen matt.",
+        "it": "Due alfieri su diagonali vicine danno matto.",
+        "pt": "Dois bispos em diagonais vizinhas dão mate."
+    },
+    {
+        "en": "A queen beside the king mates; its own pieces block the way out.",
+        "es": "Una dama junto al rey da mate; sus propias piezas le cierran la salida.",
+        "fr": "Une dame à côté du roi mate ; ses propres pièces bloquent la sortie.",
+        "de": "Eine Dame neben dem König setzt matt; seine eigenen Figuren versperren den Ausweg.",
+        "it": "Una donna accanto al re dà matto; i suoi pezzi gli bloccano l'uscita.",
+        "pt": "Uma dama ao lado do rei dá mate; as próprias peças bloqueiam a saída."
+    },
+    {
+        "en": "A king hemmed in on both sides by its own pieces.",
+        "es": "Un rey encerrado a ambos lados por sus propias piezas.",
+        "fr": "Un roi coincé des deux côtés par ses propres pièces.",
+        "de": "Ein König, auf beiden Seiten von eigenen Figuren eingeklemmt.",
+        "it": "Un re chiuso ai due lati dai propri pezzi.",
+        "pt": "Um rei preso dos dois lados pelas suas peças."
+    },
+    {
+        "en": "Rook, knight and pawn work together to mate.",
+        "es": "Torre, caballo y peón colaboran para dar mate.",
+        "fr": "Tour, cavalier et pion collaborent pour mater.",
+        "de": "Turm, Springer und Bauer setzen gemeinsam matt.",
+        "it": "Torre, cavallo e pedone collaborano per dare matto.",
+        "pt": "Torre, cavalo e peão colaboram para dar mate."
+    },
+    {
+        "en": "Rook and queen box the king into three by three squares.",
+        "es": "Torre y dama encierran al rey en tres por tres casillas.",
+        "fr": "Tour et dame enferment le roi dans trois cases sur trois.",
+        "de": "Turm und Dame sperren den König in drei mal drei Felder.",
+        "it": "Torre e donna chiudono il re in tre per tre case.",
+        "pt": "Torre e dama fecham o rei em três por três casas."
+    },
+    {
+        "en": "A bishop mates a cornered king, helped by a rook.",
+        "es": "Un alfil da mate a un rey arrinconado con ayuda de una torre.",
+        "fr": "Un fou mate un roi acculé, aidé d'une tour.",
+        "de": "Ein Läufer setzt einen König in der Ecke matt, mit Hilfe eines Turms.",
+        "it": "Un alfiere dà matto a un re nell'angolo, aiutato da una torre.",
+        "pt": "Um bispo dá mate a um rei encurralado, com a ajuda de uma torre."
+    },
+    {
+        "en": "A rook mates on the back rank, guarded by a bishop.",
+        "es": "Una torre da mate en la última fila, protegida por un alfil.",
+        "fr": "Une tour mate sur la dernière rangée, protégée par un fou.",
+        "de": "Ein Turm setzt auf der Grundreihe matt, gedeckt von einem Läufer.",
+        "it": "Una torre dà matto sull'ultima traversa, protetta da un alfiere.",
+        "pt": "Uma torre dá mate na última fila, protegida por um bispo."
+    },
+    {
+        "en": "Rook and bishop mate a castled king.",
+        "es": "Torre y alfil dan mate a un rey enrocado.",
+        "fr": "Tour et fou matent un roi roqué.",
+        "de": "Turm und Läufer setzen einen rochierten König matt.",
+        "it": "Torre e alfiere danno matto a un re arroccato.",
+        "pt": "Torre e bispo dão mate a um rei rocado."
+    },
+    {
+        "en": "A knight mates a king surrounded by its own pieces.",
+        "es": "Un caballo da mate a un rey rodeado por sus propias piezas.",
+        "fr": "Un cavalier mate un roi entouré de ses propres pièces.",
+        "de": "Ein Springer setzt einen König matt, der von eigenen Figuren umgeben ist.",
+        "it": "Un cavallo dà matto a un re circondato dai propri pezzi.",
+        "pt": "Um cavalo dá mate a um rei cercado pelas suas peças."
+    },
+    {
+        "en": "A queen mates, the king's retreat blocked on both sides.",
+        "es": "Una dama da mate, con la retirada del rey bloqueada a ambos lados.",
+        "fr": "Une dame mate, la retraite du roi bloquée des deux côtés.",
+        "de": "Eine Dame setzt matt; der Rückzug des Königs ist auf beiden Seiten versperrt.",
+        "it": "Una donna dà matto, la ritirata del re bloccata ai due lati.",
+        "pt": "Uma dama dá mate, com a retirada do rei bloqueada dos dois lados."
+    },
+    {
+        "en": "Queen and rook form a triangle around the king.",
+        "es": "Dama y torre forman un triángulo alrededor del rey.",
+        "fr": "Dame et tour forment un triangle autour du roi.",
+        "de": "Dame und Turm bilden ein Dreieck um den König.",
+        "it": "Donna e torre formano un triangolo intorno al re.",
+        "pt": "Dama e torre formam um triângulo à volta do rei."
+    },
+    {
+        "en": "Rook and knight mate, the knight guarding the rook.",
+        "es": "Torre y caballo dan mate; el caballo protege a la torre.",
+        "fr": "Tour et cavalier matent, le cavalier protégeant la tour.",
+        "de": "Turm und Springer setzen matt, der Springer deckt den Turm.",
+        "it": "Torre e cavallo danno matto, il cavallo protegge la torre.",
+        "pt": "Torre e cavalo dão mate, com o cavalo a proteger a torre."
+    },
+    {
+        "en": "Castle to safety, or to bring a rook into play.",
+        "es": "Enroca para ponerte a salvo o para activar una torre.",
+        "fr": "Roquez pour vous mettre à l'abri ou activer une tour.",
+        "de": "Rochiere in Sicherheit oder um einen Turm ins Spiel zu bringen.",
+        "it": "Arrocca per metterti al sicuro o per attivare una torre.",
+        "pt": "Faça o roque para se proteger ou para ativar uma torre."
+    },
+    {
+        "en": "Capture a pawn that just moved two squares.",
+        "es": "Captura un peón que acaba de avanzar dos casillas.",
+        "fr": "Prenez un pion qui vient d'avancer de deux cases.",
+        "de": "Schlag einen Bauern, der gerade zwei Felder gezogen ist.",
+        "it": "Cattura un pedone che ha appena avanzato di due case.",
+        "pt": "Capture um peão que acabou de avançar duas casas."
+    },
+    {
+        "en": "Promote a pawn.",
+        "es": "Corona un peón.",
+        "fr": "Promouvez un pion.",
+        "de": "Wandle einen Bauern um.",
+        "it": "Promuovi un pedone.",
+        "pt": "Promova um peão."
+    },
+    {
+        "en": "Promote to a knight, bishop or rook.",
+        "es": "Corona en caballo, alfil o torre.",
+        "fr": "Promouvez en cavalier, fou ou tour.",
+        "de": "Wandle in einen Springer, Läufer oder Turm um.",
+        "it": "Promuovi a cavallo, alfiere o torre.",
+        "pt": "Promova a cavalo, bispo ou torre."
+    },
+    {
+        "en": "Save a lost position: hold the draw or the balance.",
+        "es": "Salva una posición perdida: consigue tablas o el equilibrio.",
+        "fr": "Sauvez une position perdue : tenez la nulle ou l'équilibre.",
+        "de": "Rette eine verlorene Stellung: halte Remis oder Ausgleich.",
+        "it": "Salva una posizione persa: tieni la patta o l'equilibrio.",
+        "pt": "Salve uma posição perdida: segure o empate ou o equilíbrio."
+    },
+    {
+        "en": "Win a clear advantage.",
+        "es": "Consigue una ventaja clara.",
+        "fr": "Obtenez un net avantage.",
+        "de": "Erziele einen klaren Vorteil.",
+        "it": "Ottieni un chiaro vantaggio.",
+        "pt": "Obtenha uma vantagem clara."
+    },
+    {
+        "en": "Punish a blunder for a crushing advantage.",
+        "es": "Castiga un error grave para lograr una ventaja aplastante.",
+        "fr": "Punissez une gaffe pour un avantage écrasant.",
+        "de": "Bestrafe einen groben Fehler für einen vernichtenden Vorteil.",
+        "it": "Punisci un grave errore per un vantaggio schiacciante.",
+        "pt": "Castigue um erro grave para obter uma vantagem esmagadora."
+    },
+    {
+        "en": "Just one move to find.",
+        "es": "Solo una jugada que encontrar.",
+        "fr": "Un seul coup à trouver.",
+        "de": "Nur ein Zug ist zu finden.",
+        "it": "Una sola mossa da trovare.",
+        "pt": "Apenas um lance para encontrar."
+    },
+    {
+        "en": "Two moves to find.",
+        "es": "Dos jugadas que encontrar.",
+        "fr": "Deux coups à trouver.",
+        "de": "Zwei Züge sind zu finden.",
+        "it": "Due mosse da trovare.",
+        "pt": "Dois lances para encontrar."
+    },
+    {
+        "en": "Three moves to find.",
+        "es": "Tres jugadas que encontrar.",
+        "fr": "Trois coups à trouver.",
+        "de": "Drei Züge sind zu finden.",
+        "it": "Tre mosse da trovare.",
+        "pt": "Três lances para encontrar."
+    },
+    {
+        "en": "Four or more moves to find.",
+        "es": "Cuatro jugadas o más que encontrar.",
+        "fr": "Quatre coups ou plus à trouver.",
+        "de": "Vier oder mehr Züge sind zu finden.",
+        "it": "Quattro o più mosse da trovare.",
+        "pt": "Quatro ou mais lances para encontrar."
+    },
+    {
+        "en": "From games played by titled players.",
+        "es": "De partidas jugadas por jugadores titulados.",
+        "fr": "Tirés de parties de joueurs titrés.",
+        "de": "Aus Partien von Titelträgern.",
+        "it": "Da partite di giocatori titolati.",
+        "pt": "De partidas de jogadores titulados."
+    },
+    {
+        "en": "From games between two titled players.",
+        "es": "De partidas entre dos jugadores titulados.",
+        "fr": "Tirés de parties entre deux joueurs titrés.",
+        "de": "Aus Partien zwischen zwei Titelträgern.",
+        "it": "Da partite tra due giocatori titolati.",
+        "pt": "De partidas entre dois jogadores titulados."
+    },
+    {
+        "en": "From games by the world's best players.",
+        "es": "De partidas de los mejores jugadores del mundo.",
+        "fr": "Tirés de parties des meilleurs joueurs du monde.",
+        "de": "Aus Partien der besten Spieler der Welt.",
+        "it": "Da partite dei migliori giocatori del mondo.",
+        "pt": "De partidas dos melhores jogadores do mundo."
+    },
+    {
+        "en": "Puzzle History",
+        "es": "Historial de problemas",
+        "fr": "Historique des problèmes",
+        "de": "Aufgabenverlauf",
+        "it": "Cronologia dei problemi",
+        "pt": "Histórico de problemas"
+    },
+    {
+        "en": "Do over",
+        "es": "Repetir",
+        "fr": "À refaire",
+        "de": "Wiederholen",
+        "it": "Da rifare",
+        "pt": "Repetir"
+    },
+    {
+        "en": "Done over",
+        "es": "Repetido",
+        "fr": "Refait",
+        "de": "Wiederholt",
+        "it": "Rifatto",
+        "pt": "Repetido"
+    },
+    {
+        "en": "Show more",
+        "es": "Mostrar más",
+        "fr": "Afficher plus",
+        "de": "Mehr anzeigen",
+        "it": "Mostra altri",
+        "pt": "Mostrar mais"
+    },
+    {
+        "en": "No puzzles yet.",
+        "es": "Aún no hay problemas.",
+        "fr": "Aucun problème pour l'instant.",
+        "de": "Noch keine Aufgaben.",
+        "it": "Ancora nessun problema.",
+        "pt": "Ainda não há problemas."
+    },
+    {
+        "en": "Downloaded",
+        "es": "Descargado",
+        "fr": "Téléchargé",
+        "de": "Heruntergeladen",
+        "it": "Scaricato",
+        "pt": "Descarregado"
+    },
+    {
+        "en": "That is all.",
+        "es": "Eso es todo.",
+        "fr": "C'est tout.",
+        "de": "Das ist alles.",
+        "it": "È tutto.",
+        "pt": "É tudo."
+    },
+    {
+        "en": "Time Period",
+        "es": "Periodo",
+        "fr": "Période",
+        "de": "Zeitraum",
+        "it": "Periodo",
+        "pt": "Período"
+    },
+    {
+        "en": "Puzzle Type",
+        "es": "Tipo de problema",
+        "fr": "Type de problème",
+        "de": "Aufgabenart",
+        "it": "Tipo di problema",
+        "pt": "Tipo de problema"
+    },
+    {
+        "en": "Say command read to hear the puzzles.",
+        "es": "Di command read para escuchar los problemas.",
+        "fr": "Dites command read pour entendre les problèmes.",
+        "de": "Sag command read, um die Aufgaben zu hören.",
+        "it": "Di' command read per ascoltare i problemi.",
+        "pt": "Diga command read para ouvir os problemas."
+    },
+    {
+        "en": "Find the best move in positions from real games.",
+        "es": "Encuentra la mejor jugada en posiciones de partidas reales.",
+        "fr": "Trouvez le meilleur coup dans des positions de vraies parties.",
+        "de": "Finde den besten Zug in Stellungen aus echten Partien.",
+        "it": "Trova la mossa migliore in posizioni di partite vere.",
+        "pt": "Encontre o melhor lance em posições de partidas reais."
+    },
+    {
+        "en": "Every puzzle you've tried: filter, download, or do one over.",
+        "es": "Todos los problemas que has intentado: filtra, descarga o repite uno.",
+        "fr": "Tous les problèmes tentés : filtrez, téléchargez ou refaites-en un.",
+        "de": "Jede versuchte Aufgabe: filtern, herunterladen oder eine wiederholen.",
+        "it": "Ogni problema provato: filtra, scarica o rifanne uno.",
+        "pt": "Todos os problemas que tentou: filtre, descarregue ou repita um."
+    },
+    {
+        "en": "All puzzle types",
+        "es": "Todos los tipos",
+        "fr": "Tous les types",
+        "de": "Alle Arten",
+        "it": "Tutti i tipi",
+        "pt": "Todos os tipos"
+    },
+    {
+        "en": "Today",
+        "es": "Hoy",
+        "fr": "Aujourd'hui",
+        "de": "Heute",
+        "it": "Oggi",
+        "pt": "Hoje"
+    },
+    {
+        "en": "Last 7 days",
+        "es": "Últimos 7 días",
+        "fr": "7 derniers jours",
+        "de": "Letzte 7 Tage",
+        "it": "Ultimi 7 giorni",
+        "pt": "Últimos 7 dias"
+    },
+    {
+        "en": "Last 30 days",
+        "es": "Últimos 30 días",
+        "fr": "30 derniers jours",
+        "de": "Letzte 30 Tage",
+        "it": "Ultimi 30 giorni",
+        "pt": "Últimos 30 dias"
+    },
+    {
+        "en": "Last year",
+        "es": "Último año",
+        "fr": "Dernière année",
+        "de": "Letztes Jahr",
+        "it": "Ultimo anno",
+        "pt": "Último ano"
+    },
+    {
+        "en": "Lifetime",
+        "es": "Desde siempre",
+        "fr": "Depuis le début",
+        "de": "Seit Beginn",
+        "it": "Da sempre",
+        "pt": "Desde sempre"
+    },
+    {
+        "en": "All results",
+        "es": "Todos los resultados",
+        "fr": "Tous les résultats",
+        "de": "Alle Ergebnisse",
+        "it": "Tutti i risultati",
+        "pt": "Todos os resultados"
+    },
+    {
+        "en": "Solved",
+        "es": "Resueltos",
+        "fr": "Résolus",
+        "de": "Gelöst",
+        "it": "Risolti",
+        "pt": "Resolvidos"
+    },
+    {
+        "en": "unchanged (done over)",
+        "es": "sin cambios (repetido)",
+        "fr": "inchangé (refait)",
+        "de": "unverändert (wiederholt)",
+        "it": "invariato (rifatto)",
+        "pt": "sem alteração (repetido)"
+    },
+    {
+        "en": "Say command reveal to see it again, or command give up for the next puzzle.",
+        "es": "Di command reveal para verlo otra vez, o command give up para el siguiente problema.",
+        "fr": "Dites command reveal pour le revoir, ou command give up pour le problème suivant.",
+        "de": "Sag command reveal, um sie noch einmal zu sehen, oder command give up für die nächste Aufgabe.",
+        "it": "Di' command reveal per rivederla, o command give up per il problema successivo.",
+        "pt": "Diga command reveal para a ver outra vez, ou command give up para o próximo problema."
+    },
+    {
+        "en": "Explore",
+        "es": "Explorar",
+        "fr": "Explorer",
+        "de": "Erkunden",
+        "it": "Esplora",
+        "pt": "Explorar"
+    },
+    {
+        "en": "Checkmate.",
+        "es": "Jaque mate.",
+        "fr": "Échec et mat.",
+        "de": "Schachmatt.",
+        "it": "Scacco matto.",
+        "pt": "Xeque-mate."
+    },
+    {
+        "en": "The game is over.",
+        "es": "La partida ha terminado.",
+        "fr": "La partie est terminée.",
+        "de": "Die Partie ist beendet.",
+        "it": "La partita è finita.",
+        "pt": "A partida terminou."
+    },
+    {
+        "en": "Thinking",
+        "es": "Pensando",
+        "fr": "Réflexion",
+        "de": "Denkt nach",
+        "it": "Sto pensando",
+        "pt": "A pensar"
+    },
+    {
+        "en": "Stockfish is not available.",
+        "es": "Stockfish no está disponible.",
+        "fr": "Stockfish n'est pas disponible.",
+        "de": "Stockfish ist nicht verfügbar.",
+        "it": "Stockfish non è disponibile.",
+        "pt": "O Stockfish não está disponível."
+    },
+    {
+        "en": "mates in",
+        "es": "da mate en",
+        "fr": "mate en",
+        "de": "setzt matt in",
+        "it": "dà matto in",
+        "pt": "dá mate em"
+    },
+    {
+        "en": "is ahead by",
+        "es": "va ganando por",
+        "fr": "mène de",
+        "de": "führt mit",
+        "it": "è avanti di",
+        "pt": "está à frente por"
+    },
+    {
+        "en": "Timed Puzzles",
+        "es": "Problemas contrarreloj",
+        "fr": "Problèmes chronométrés",
+        "de": "Aufgaben auf Zeit",
+        "it": "Problemi a tempo",
+        "pt": "Problemas cronometrados"
+    },
+    {
+        "en": "The same, against the clock.",
+        "es": "Lo mismo, contra el reloj.",
+        "fr": "La même chose, contre la montre.",
+        "de": "Dasselbe, gegen die Uhr.",
+        "it": "Lo stesso, contro il tempo.",
+        "pt": "O mesmo, contra o relógio."
+    },
+    {
+        "en": "Time Control",
+        "es": "Control de tiempo",
+        "fr": "Cadence",
+        "de": "Bedenkzeit",
+        "it": "Controllo del tempo",
+        "pt": "Controlo de tempo"
+    },
+    {
+        "en": "When Timer Starts",
+        "es": "Cuándo empieza el reloj",
+        "fr": "Quand le chrono démarre",
+        "de": "Wann die Uhr startet",
+        "it": "Quando parte il timer",
+        "pt": "Quando o relógio começa"
+    },
+    {
+        "en": "Immediately When Puzzle Shown",
+        "es": "En cuanto se muestra el problema",
+        "fr": "Dès que le problème s'affiche",
+        "de": "Sobald die Aufgabe erscheint",
+        "it": "Appena appare il problema",
+        "pt": "Assim que o problema aparece"
+    },
+    {
+        "en": "After First Move",
+        "es": "Tras la primera jugada",
+        "fr": "Après le premier coup",
+        "de": "Nach dem ersten Zug",
+        "it": "Dopo la prima mossa",
+        "pt": "Depois do primeiro lance"
+    },
+    {
+        "en": "Ten seconds left.",
+        "es": "Quedan diez segundos.",
+        "fr": "Plus que dix secondes.",
+        "de": "Noch zehn Sekunden.",
+        "it": "Restano dieci secondi.",
+        "pt": "Faltam dez segundos."
+    },
+    {
+        "en": "Time is up.",
+        "es": "Se acabó el tiempo.",
+        "fr": "Le temps est écoulé.",
+        "de": "Die Zeit ist um.",
+        "it": "Il tempo è scaduto.",
+        "pt": "O tempo acabou."
+    },
+    {
+        "en": "Timed Speed",
+        "es": "Velocidad",
+        "fr": "Cadence",
+        "de": "Tempo",
+        "it": "Velocità",
+        "pt": "Velocidade"
+    },
+    {
+        "en": "All speeds",
+        "es": "Todas las velocidades",
+        "fr": "Toutes les cadences",
+        "de": "Alle Tempi",
+        "it": "Tutte le velocità",
+        "pt": "Todas as velocidades"
+    },
+    {
+        "en": "Category Groups",
+        "es": "Grupos de categorías",
+        "fr": "Groupes de catégories",
+        "de": "Kategoriegruppen",
+        "it": "Gruppi di categorie",
+        "pt": "Grupos de categorias"
+    },
+    {
+        "en": "Blindfold Puzzles",
+        "es": "Problemas a ciegas",
+        "fr": "Problèmes à l'aveugle",
+        "de": "Blindaufgaben",
+        "it": "Problemi alla cieca",
+        "pt": "Problemas às cegas"
+    },
+    {
+        "en": "Blindfold Level",
+        "es": "Nivel a ciegas",
+        "fr": "Niveau à l'aveugle",
+        "de": "Blindstufe",
+        "it": "Livello alla cieca",
+        "pt": "Nível às cegas"
+    },
+    {
+        "en": "The pieces are shown as discs, or not at all, with their squares listed.",
+        "es": "Las piezas se muestran como discos, o no se muestran, con sus casillas en una lista.",
+        "fr": "Les pièces sont montrées comme des disques, ou pas du tout, avec la liste de leurs cases.",
+        "de": "Die Figuren werden als Scheiben oder gar nicht gezeigt, ihre Felder werden aufgelistet.",
+        "it": "I pezzi sono mostrati come dischi, o per niente, con l'elenco delle loro case.",
+        "pt": "As peças são mostradas como discos, ou não são mostradas, com a lista das suas casas."
+    },
+    {
+        "en": "Puzzle Visualization",
+        "es": "Problemas de visualización",
+        "fr": "Problèmes de visualisation",
+        "de": "Visualisierungsaufgaben",
+        "it": "Problemi di visualizzazione",
+        "pt": "Problemas de visualização"
+    },
+    {
+        "en": "The board is shown some moves earlier: follow them in your head, then solve.",
+        "es": "El tablero se muestra unas jugadas antes: síguelas mentalmente y luego resuelve.",
+        "fr": "L'échiquier est montré quelques coups plus tôt : suivez-les de tête, puis résolvez.",
+        "de": "Das Brett wird einige Züge früher gezeigt: verfolge sie im Kopf und löse dann.",
+        "it": "La scacchiera è mostrata qualche mossa prima: seguile a mente, poi risolvi.",
+        "pt": "O tabuleiro é mostrado alguns lances antes: siga-os de cabeça e depois resolva."
+    },
+    {
+        "en": "Visualize",
+        "es": "Visualizar",
+        "fr": "Visualiser",
+        "de": "Visualisieren",
+        "it": "Visualizza",
+        "pt": "Visualizar"
+    },
+    {
+        "en": "Visualize # Moves",
+        "es": "Jugadas a visualizar",
+        "fr": "Coups à visualiser",
+        "de": "Züge zum Visualisieren",
+        "it": "Mosse da visualizzare",
+        "pt": "Lances a visualizar"
+    },
+    {
+        "en": "No Visualized Moves",
+        "es": "Sin jugadas que visualizar",
+        "fr": "Aucun coup à visualiser",
+        "de": "Keine Züge zum Visualisieren",
+        "it": "Nessuna mossa da visualizzare",
+        "pt": "Sem lances para visualizar"
+    },
+    {
+        "en": "Half Move - 1 Opponent Move",
+        "es": "Media jugada - 1 jugada del rival",
+        "fr": "Demi-coup - 1 coup de l'adversaire",
+        "de": "Halbzug - 1 Zug des Gegners",
+        "it": "Mezza mossa - 1 mossa dell'avversario",
+        "pt": "Meio lance - 1 lance do adversário"
+    },
+    {
+        "en": "Half Move",
+        "es": "Media jugada",
+        "fr": "Demi-coup",
+        "de": "Halbzug",
+        "it": "Mezza mossa",
+        "pt": "Meio lance"
+    },
+    {
+        "en": "Full Move",
+        "es": "jugada completa",
+        "fr": "coup complet",
+        "de": "ganzer Zug",
+        "it": "mossa completa",
+        "pt": "lance completo"
+    },
+    {
+        "en": "Full Moves",
+        "es": "jugadas completas",
+        "fr": "coups complets",
+        "de": "ganze Züge",
+        "it": "mosse complete",
+        "pt": "lances completos"
+    },
+    {
+        "en": "tap the from and to squares",
+        "es": "toca la casilla de origen y la de destino",
+        "fr": "touchez la case de départ puis celle d'arrivée",
+        "de": "tippe auf Start- und Zielfeld",
+        "it": "tocca la casa di partenza e quella di arrivo",
+        "pt": "toque na casa de origem e na de destino"
+    },
+    {
+        "en": "That move isn't possible in the puzzle position.",
+        "es": "Esa jugada no es posible en la posición del problema.",
+        "fr": "Ce coup n'est pas possible dans la position du problème.",
+        "de": "Dieser Zug ist in der Stellung der Aufgabe nicht möglich.",
+        "it": "Quella mossa non è possibile nella posizione del problema.",
+        "pt": "Esse lance não é possível na posição do problema."
+    },
+    {
+        "en": "Lichess couldn't be reached, so only the opponent's move is shown.",
+        "es": "No se pudo conectar con Lichess, así que solo se muestra la jugada del rival.",
+        "fr": "Lichess est injoignable : seul le coup de l'adversaire est montré.",
+        "de": "Lichess war nicht erreichbar, daher wird nur der Zug des Gegners gezeigt.",
+        "it": "Lichess non è raggiungibile, quindi è mostrata solo la mossa dell'avversario.",
+        "pt": "Não foi possível ligar ao Lichess, por isso só é mostrado o lance do adversário."
+    },
+    {
+        "en": "Move Following",
+        "es": "Seguir jugadas",
+        "fr": "Suivre les coups",
+        "de": "Züge verfolgen",
+        "it": "Seguire le mosse",
+        "pt": "Seguir lances"
+    },
+    {
+        "en": "From the beginning",
+        "es": "Desde el principio",
+        "fr": "Depuis le début",
+        "de": "Von Anfang an",
+        "it": "Dall'inizio",
+        "pt": "Desde o início"
+    },
+    {
+        "en": "Random place",
+        "es": "Punto al azar",
+        "fr": "Moment au hasard",
+        "de": "Zufällige Stelle",
+        "it": "Punto a caso",
+        "pt": "Ponto aleatório"
+    },
+    {
+        "en": "Specific pieces",
+        "es": "Piezas específicas",
+        "fr": "Pièces spécifiques",
+        "de": "Bestimmte Figuren",
+        "it": "Pezzi specifici",
+        "pt": "Peças específicas"
+    },
+    {
+        "en": "Moves at a time",
+        "es": "Jugadas cada vez",
+        "fr": "Coups à la fois",
+        "de": "Züge auf einmal",
+        "it": "Mosse alla volta",
+        "pt": "Lances de cada vez"
+    },
+    {
+        "en": "The games could not be loaded.",
+        "es": "No se pudieron cargar las partidas.",
+        "fr": "Les parties n'ont pas pu être chargées.",
+        "de": "Die Partien konnten nicht geladen werden.",
+        "it": "Impossibile caricare le partite.",
+        "pt": "Não foi possível carregar as partidas."
+    },
+    {
+        "en": "Follow the moves",
+        "es": "Sigue las jugadas",
+        "fr": "Suivez les coups",
+        "de": "Folge den Zügen",
+        "it": "Segui le mosse",
+        "pt": "Siga os lances"
+    },
+    {
+        "en": "The starting position.",
+        "es": "La posición inicial.",
+        "fr": "La position de départ.",
+        "de": "Die Ausgangsstellung.",
+        "it": "La posizione iniziale.",
+        "pt": "A posição inicial."
+    },
+    {
+        "en": "Say command update when ready.",
+        "es": "Di command update cuando estés listo.",
+        "fr": "Dites command update quand vous êtes prêt.",
+        "de": "Sag command update, wenn du bereit bist.",
+        "it": "Di' command update quando sei pronto.",
+        "pt": "Diga command update quando estiver pronto."
+    },
+    {
+        "en": "Update the board",
+        "es": "Actualiza el tablero",
+        "fr": "Mettez l'échiquier à jour",
+        "de": "Aktualisiere das Brett",
+        "it": "Aggiorna la scacchiera",
+        "pt": "Atualize o tabuleiro"
+    },
+    {
+        "en": "Update the board to match the moves, for example g one to f three. Say command check when done.",
+        "es": "Actualiza el tablero según las jugadas, por ejemplo g uno a f tres. Di command check al terminar.",
+        "fr": "Mettez l'échiquier à jour selon les coups, par exemple g un à f trois. Dites command check quand c'est fait.",
+        "de": "Bring das Brett auf den Stand nach den Zügen, zum Beispiel g eins nach f drei. Sag command check, wenn du fertig bist.",
+        "it": "Aggiorna la scacchiera secondo le mosse, per esempio g uno a f tre. Di' command check quando hai finito.",
+        "pt": "Atualize o tabuleiro de acordo com os lances, por exemplo g um para f três. Diga command check quando terminar."
+    },
+    {
+        "en": "Back to the position before the moves.",
+        "es": "De vuelta a la posición antes de las jugadas.",
+        "fr": "Retour à la position avant les coups.",
+        "de": "Zurück zur Stellung vor den Zügen.",
+        "it": "Di nuovo la posizione prima delle mosse.",
+        "pt": "De volta à posição antes dos lances."
+    },
+    {
+        "en": "After the moves",
+        "es": "Después de las jugadas",
+        "fr": "Après les coups",
+        "de": "Nach den Zügen",
+        "it": "Dopo le mosse",
+        "pt": "Depois dos lances"
+    },
+    {
+        "en": "That is the end of the game.",
+        "es": "Ese es el final de la partida.",
+        "fr": "C'est la fin de la partie.",
+        "de": "Das ist das Ende der Partie.",
+        "it": "Questa è la fine della partita.",
+        "pt": "Esse é o fim da partida."
+    },
+    {
+        "en": "Say command next for the next moves.",
+        "es": "Di command next para las siguientes jugadas.",
+        "fr": "Dites command next pour les coups suivants.",
+        "de": "Sag command next für die nächsten Züge.",
+        "it": "Di' command next per le mosse successive.",
+        "pt": "Diga command next para os próximos lances."
+    },
+    {
+        "en": "Nothing on",
+        "es": "Nada en",
+        "fr": "Rien sur",
+        "de": "Nichts auf",
+        "it": "Niente su",
+        "pt": "Nada em"
+    },
+    {
+        "en": "Follow moves in your head, then update the board to match.",
+        "es": "Sigue jugadas mentalmente y luego actualiza el tablero.",
+        "fr": "Suivez des coups de tête, puis mettez l'échiquier à jour.",
+        "de": "Verfolge Züge im Kopf und bring dann das Brett auf den Stand.",
+        "it": "Segui le mosse a mente, poi aggiorna la scacchiera.",
+        "pt": "Siga lances de cabeça e depois atualize o tabuleiro."
+    },
+    {
+        "en": "Static Board",
+        "es": "Tablero estático",
+        "fr": "Échiquier statique",
+        "de": "Statisches Brett",
+        "it": "Scacchiera statica",
+        "pt": "Tabuleiro estático"
+    },
+    {
+        "en": "The positions could not be loaded.",
+        "es": "No se pudieron cargar las posiciones.",
+        "fr": "Les positions n'ont pas pu être chargées.",
+        "de": "Die Stellungen konnten nicht geladen werden.",
+        "it": "Impossibile caricare le posizioni.",
+        "pt": "Não foi possível carregar as posições."
+    },
+    {
+        "en": "Positions available",
+        "es": "Posiciones disponibles",
+        "fr": "Positions disponibles",
+        "de": "Verfügbare Stellungen",
+        "it": "Posizioni disponibili",
+        "pt": "Posições disponíveis"
+    },
+    {
+        "en": "Visualize the Board",
+        "es": "Visualiza el tablero",
+        "fr": "Visualisez l'échiquier",
+        "de": "Stell dir das Brett vor",
+        "it": "Visualizza la scacchiera",
+        "pt": "Visualize o tabuleiro"
+    },
+    {
+        "en": "Say command replicate when ready.",
+        "es": "Di comando replicar cuando estés listo.",
+        "fr": "Dites commande reproduire quand vous êtes prêt.",
+        "de": "Sag Befehl nachbauen, wenn du bereit bist.",
+        "it": "Di comando replica quando sei pronto.",
+        "pt": "Diga comando replicar quando estiver pronto."
+    },
+    {
+        "en": "Put the pieces back",
+        "es": "Vuelve a colocar las piezas",
+        "fr": "Replacez les pièces",
+        "de": "Stell die Figuren zurück",
+        "it": "Rimetti i pezzi",
+        "pt": "Recoloque as peças"
+    },
+    {
+        "en": "Board cleared. Put the pieces back, for example white rook f one. Say command check when done.",
+        "es": "Tablero borrado. Vuelve a colocar las piezas, por ejemplo torre blanca f uno. Di comando comprobar al terminar.",
+        "fr": "Échiquier effacé. Replacez les pièces, par exemple tour blanche f un. Dites commande vérifier quand vous avez fini.",
+        "de": "Brett geleert. Stell die Figuren zurück, zum Beispiel weißer Turm f eins. Sag Befehl prüfen, wenn du fertig bist.",
+        "it": "Scacchiera svuotata. Rimetti i pezzi, per esempio torre bianca f uno. Di comando controlla quando hai finito.",
+        "pt": "Tabuleiro limpo. Recoloque as peças, por exemplo torre branca f um. Diga comando verificar ao terminar."
+    },
+    {
+        "en": "Board cleared.",
+        "es": "Tablero borrado.",
+        "fr": "Échiquier effacé.",
+        "de": "Brett geleert.",
+        "it": "Scacchiera svuotata.",
+        "pt": "Tabuleiro limpo."
+    },
+    {
+        "en": "Your board",
+        "es": "Tu tablero",
+        "fr": "Votre échiquier",
+        "de": "Dein Brett",
+        "it": "La tua scacchiera",
+        "pt": "O seu tabuleiro"
+    },
+    {
+        "en": "Result",
+        "es": "Resultado",
+        "fr": "Résultat",
+        "de": "Ergebnis",
+        "it": "Risultato",
+        "pt": "Resultado"
+    },
+    {
+        "en": "All pieces are right.",
+        "es": "Todas las piezas están bien.",
+        "fr": "Toutes les pièces sont justes.",
+        "de": "Alle Figuren stimmen.",
+        "it": "Tutti i pezzi sono giusti.",
+        "pt": "Todas as peças estão certas."
+    },
+    {
+        "en": "Wrong piece",
+        "es": "Pieza equivocada",
+        "fr": "Mauvaise pièce",
+        "de": "Falsche Figur",
+        "it": "Pezzo sbagliato",
+        "pt": "Peça errada"
+    },
+    {
+        "en": "should be",
+        "es": "debería ser",
+        "fr": "devrait être",
+        "de": "sollte sein",
+        "it": "dovrebbe essere",
+        "pt": "deveria ser"
+    },
+    {
+        "en": "Not there",
+        "es": "No estaba ahí",
+        "fr": "Pas là",
+        "de": "War nicht dort",
+        "it": "Non era lì",
+        "pt": "Não estava lá"
+    },
+    {
+        "en": "The correct board",
+        "es": "El tablero correcto",
+        "fr": "L'échiquier correct",
+        "de": "Das richtige Brett",
+        "it": "La scacchiera corretta",
+        "pt": "O tabuleiro correto"
+    },
+    {
+        "en": "Look at a real position, then put the pieces back from memory.",
+        "es": "Mira una posición real y luego coloca las piezas de memoria.",
+        "fr": "Regardez une position réelle, puis replacez les pièces de mémoire.",
+        "de": "Sieh dir eine echte Stellung an und stell die Figuren dann aus dem Gedächtnis zurück.",
+        "it": "Guarda una posizione reale, poi rimetti i pezzi a memoria.",
+        "pt": "Veja uma posição real e depois recoloque as peças de memória."
+    },
+    {
+        "en": "Who's Guarding Whom",
+        "es": "Quién protege a quién",
+        "fr": "Qui protège qui",
+        "de": "Wer deckt wen",
+        "it": "Chi protegge chi",
+        "pt": "Quem protege quem"
+    },
+    {
+        "en": "Four pieces, then moves you follow in your head: which pieces guard which?",
+        "es": "Cuatro piezas, luego jugadas que sigues mentalmente: ¿qué piezas protegen a cuáles?",
+        "fr": "Quatre pièces, puis des coups à suivre de tête : quelles pièces protègent lesquelles ?",
+        "de": "Vier Figuren, dann Züge, die du im Kopf verfolgst: Welche Figur deckt welche?",
+        "it": "Quattro pezzi, poi mosse da seguire a mente: quali pezzi proteggono quali?",
+        "pt": "Quatro peças, depois lances que segue de cabeça: que peças protegem quais?"
+    },
+    {
+        "en": "Last time",
+        "es": "La última vez",
+        "fr": "La dernière fois",
+        "de": "Letztes Mal",
+        "it": "L'ultima volta",
+        "pt": "Da última vez"
+    },
+    {
+        "en": "Positions checked",
+        "es": "Posiciones comprobadas",
+        "fr": "Positions vérifiées",
+        "de": "Geprüfte Stellungen",
+        "it": "Posizioni controllate",
+        "pt": "Posições verificadas"
+    },
+    {
+        "en": "Errors",
+        "es": "Errores",
+        "fr": "Erreurs",
+        "de": "Fehler",
+        "it": "Errori",
+        "pt": "Erros"
+    },
+    {
+        "en": "Find Initial Guardings",
+        "es": "Encuentra las protecciones iniciales",
+        "fr": "Trouvez les protections initiales",
+        "de": "Finde die anfänglichen Deckungen",
+        "it": "Trova le protezioni iniziali",
+        "pt": "Encontre as proteções iniciais"
+    },
+    {
+        "en": "Find Guardings After Move",
+        "es": "Encuentra las protecciones tras la jugada",
+        "fr": "Trouvez les protections après le coup",
+        "de": "Finde die Deckungen nach Zug",
+        "it": "Trova le protezioni dopo la mossa",
+        "pt": "Encontre as proteções após o lance"
+    },
+    {
+        "en": "Starting position",
+        "es": "Posición inicial",
+        "fr": "Position de départ",
+        "de": "Ausgangsstellung",
+        "it": "Posizione iniziale",
+        "pt": "Posição inicial"
+    },
+    {
+        "en": "Which pieces guard which?",
+        "es": "¿Qué piezas protegen a cuáles?",
+        "fr": "Quelles pièces protègent lesquelles ?",
+        "de": "Welche Figur deckt welche?",
+        "it": "Quali pezzi proteggono quali?",
+        "pt": "Que peças protegem quais?"
+    },
+    {
+        "en": "Correct!",
+        "es": "¡Correcto!",
+        "fr": "Correct !",
+        "de": "Richtig!",
+        "it": "Corretto!",
+        "pt": "Correto!"
+    },
+    {
+        "en": "Missed",
+        "es": "Faltó",
+        "fr": "Oublié",
+        "de": "Übersehen",
+        "it": "Mancato",
+        "pt": "Faltou"
+    },
+    {
+        "en": "Not a guard",
+        "es": "No protege",
+        "fr": "Ne protège pas",
+        "de": "Deckt nicht",
+        "it": "Non protegge",
+        "pt": "Não protege"
+    },
+    {
+        "en": "Say next move when ready.",
+        "es": "Di siguiente jugada cuando estés listo.",
+        "fr": "Dites coup suivant quand vous êtes prêt.",
+        "de": "Sag nächster Zug, wenn du bereit bist.",
+        "it": "Di mossa successiva quando sei pronto.",
+        "pt": "Diga próximo lance quando estiver pronto."
+    },
+    {
+        "en": "No moves yet.",
+        "es": "Aún no hay jugadas.",
+        "fr": "Pas encore de coups.",
+        "de": "Noch keine Züge.",
+        "it": "Ancora nessuna mossa.",
+        "pt": "Ainda não há lances."
+    },
+    {
+        "en": "Current position",
+        "es": "Posición actual",
+        "fr": "Position actuelle",
+        "de": "Aktuelle Stellung",
+        "it": "Posizione attuale",
+        "pt": "Posição atual"
+    },
+    {
+        "en": "New position",
+        "es": "Nueva posición",
+        "fr": "Nouvelle position",
+        "de": "Neue Stellung",
+        "it": "Nuova posizione",
+        "pt": "Nova posição"
+    },
     {
         "en": "Standalone: Stockfish plays on this device, at every skill level, with all the blindfold stepping stones. Your games are kept on this device.",
         "es": "Independiente: Stockfish juega en este dispositivo, en todos los niveles de habilidad, con todos los peldaños para jugar a ciegas. Tus partidas se guardan en este dispositivo.",
