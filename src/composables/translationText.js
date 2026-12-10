@@ -3416,6 +3416,30 @@ const phraseJson =
         "pt": "Diga command next para uma nova partida."
     },
     {
+        "en": "Game Beginning",
+        "es": "Inicio de la partida",
+        "fr": "Début de partie",
+        "de": "Partiebeginn",
+        "it": "Inizio partita",
+        "pt": "Início da partida"
+    },
+    {
+        "en": "Random Location",
+        "es": "Punto al azar",
+        "fr": "Moment au hasard",
+        "de": "Zufällige Stelle",
+        "it": "Punto a caso",
+        "pt": "Ponto aleatório"
+    },
+    {
+        "en": "Specific Pieces",
+        "es": "Piezas específicas",
+        "fr": "Pièces choisies",
+        "de": "Bestimmte Figuren",
+        "it": "Pezzi specifici",
+        "pt": "Peças específicas"
+    },
+    {
         "en": "Move Following",
         "es": "Seguir jugadas",
         "fr": "Suivre les coups",

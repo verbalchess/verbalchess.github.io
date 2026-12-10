@@ -116,7 +116,9 @@
   const showState = ref(SHOW_EXERCISE)
   const SOURCE_NAMES = { beginning : "Moves From Game Beginning", random : "Moves At Random Location", specific : "Follow Specific Pieces" }
   const source = ref(SOURCE_NAMES[props.source] ? props.source : "beginning")
-  const topLineTitle = ref(translatePhrase(SOURCE_NAMES[source.value]))
+  // the menu's names are too long for the title bar on a phone
+  const SHORT_TITLES = { beginning : "Game Beginning", random : "Random Location", specific : "Specific Pieces" }
+  const topLineTitle = ref(translatePhrase(SHORT_TITLES[source.value]))
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
