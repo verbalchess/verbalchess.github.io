@@ -101,6 +101,7 @@
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
+    source : { type : String, default : "beginning" },      // beginning, random, specific: from the menu
     wordsSaid : { type : String, default : "" },
     wordsSaidTrigger : { type : Number, default : 0 }
   })
@@ -113,7 +114,9 @@
 
   const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTI_OPTIONS = 2, SHOW_SINGLE_OPTION = 3
   const showState = ref(SHOW_EXERCISE)
-  const topLineTitle = ref(translatePhrase("Move Following"))
+  const SOURCE_NAMES = { beginning : "Moves From Game Beginning", random : "Moves At Random Location", specific : "Follow Specific Pieces" }
+  const source = ref(SOURCE_NAMES[props.source] ? props.source : "beginning")
+  const topLineTitle = ref(translatePhrase(SOURCE_NAMES[source.value]))
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
@@ -124,20 +127,17 @@
   emit("word-list", wordlistExercise)
 
   // ---- options
-  const SOURCES = ["beginning", "random", "specific"]
-  const SOURCE_NAMES = { beginning : "From the beginning", random : "Random place", specific : "Specific pieces" }
   const PIECE_COUNTS = Array.from({ length : 30 }, (_, i) => i + 3)        // move_random/3.json .. 32.json
   const GAME_FILES = 10                                                    // move_games/1.json .. 10.json
   const PLURAL = { b : "bishops", n : "knights", r : "rooks", q : "queens" }
   const DEFAULT_SPECIFIC = { w : { b : 1, n : 1, r : 0, q : 0 }, b : { b : 1, n : 1, r : 0, q : 0 } }
-  const saved = loadSettings("moves", { source : "beginning", moves : 3, pieces : 12, specific : DEFAULT_SPECIFIC })
-  const source = ref(SOURCES.includes(saved.source) ? saved.source : "beginning")
+  const saved = loadSettings("moves", { moves : 3, pieces : 12, specific : DEFAULT_SPECIFIC })
   const movesAtATime = ref(Math.min(10, Math.max(1, saved.moves || 3)))
   const pieces = ref(PIECE_COUNTS.includes(saved.pieces) ? saved.pieces : 12)
   const specific = ref(JSON.parse(JSON.stringify(saved.specific || DEFAULT_SPECIFIC)))
-  const keepSettings = () => saveSettings("moves", { source : source.value, moves : movesAtATime.value,
+  const keepSettings = () => saveSettings("moves", { moves : movesAtATime.value,
                                                      pieces : pieces.value, specific : specific.value })
-  const optionsKey = () => JSON.stringify([source.value, movesAtATime.value, pieces.value, specific.value])
+  const optionsKey = () => JSON.stringify([movesAtATime.value, pieces.value, specific.value])
 
   const ASSETS = import.meta.env.BASE_URL
   const loaded = {}                // file -> Promise of its JSON
@@ -210,12 +210,12 @@
 
   function summaryText() {
     const moves = movesAtATime.value + " " + translateEnglishWords(movesAtATime.value == 1 ? "move" : "moves")
-    let what = translatePhrase(SOURCE_NAMES[source.value])
+    // the kind is the title; this says what's chosen within it
     if (source.value == "random")
-      what += ", " + pieces.value + " " + translateEnglishWords("pieces")
+      return pieces.value + " " + translateEnglishWords("pieces") + " · " + moves
     if (source.value == "specific")
-      what += ": " + specificText()
-    return what + " · " + moves
+      return specificText() + " · " + moves
+    return moves
   }
   // "White 1 bishop, 1 knight; Black 2 rooks"
   function specificText() {
@@ -308,8 +308,7 @@
     introPending = false
     let text = ""
     if (isNewGame)
-      text = translatePhrase(SOURCE_NAMES[source.value]) + ". " +
-             ((source.value == "beginning") ? translatePhrase("The starting position.") : positionWords(current(), fileWords)) + " "
+      text = ((source.value == "beginning") ? translatePhrase("The starting position.") : positionWords(current(), fileWords)) + " "
     say(text + translateEnglishWords("Moves") + ": " + movesWords(game, at, chunk(), fileWords) + " " +
         translatePhrase("Say command update when ready."))
   }
@@ -604,7 +603,7 @@
   }
 
   // ---- Options: the list of options, then a numbered list for one of them.
-  // Which options are listed depends on the source. A new game comes when the
+  // Which options are listed depends on the kind (from the menu). A new game comes when the
   // player leaves the options with something changed.
   const multipleOptionsArray = ref([])
   const singleOptionArray = ref([])
@@ -620,9 +619,6 @@
   function optionChoices() {
     const numbers = (list, word) => ({ display : list.map(String), displayWords : list.map((n) => (word ? word + " " : "") + wordsForNumber(n)), values : list })
     const rows = [
-      { key : "source", heading : translateEnglishWords("Source"), headingWords : "source",
-        display : SOURCES.map((s) => translatePhrase(SOURCE_NAMES[s])), displayWords : SOURCES, values : SOURCES,
-        current : source.value, currentString : translatePhrase(SOURCE_NAMES[source.value]) },
       { key : "moves", heading : translatePhrase("Moves at a time"), headingWords : "moves",
         ...numbers(Array.from({ length : 10 }, (_, i) => i + 1), "moves"),
         current : movesAtATime.value, currentString : String(movesAtATime.value) },
@@ -667,8 +663,7 @@
     const option = optionRows[singleOptionFor]
     const value = option.values[index]
     singleOptionSelected.value = "" + value
-    if (option.key == "source") source.value = value
-    else if (option.key == "moves") movesAtATime.value = value
+    if (option.key == "moves") movesAtATime.value = value
     else if (option.key == "pieces") pieces.value = value
     else specific.value[option.colour][option.piece] = value
     keepSettings()
@@ -695,8 +690,7 @@
       if (optionsKey() == optionsAtStart)
         return
       // only the number of moves changed: keep the game, show that many
-      const onlyMoves = before[0] == source.value && before[2] == pieces.value &&
-                        JSON.stringify(before[3]) == JSON.stringify(specific.value)
+      const onlyMoves = before[1] == pieces.value && JSON.stringify(before[2]) == JSON.stringify(specific.value)
       if (onlyMoves && game && phase.value == LOOK)
         look(true, false)
       else if (!onlyMoves)
@@ -756,7 +750,7 @@
     if (!introPending || !startupDone || !game)
       return
     introPending = false
-    say(translatePhrase("Move Following") + ". " + translatePhrase(SOURCE_NAMES[source.value]) + ". " +
+    say(translatePhrase(SOURCE_NAMES[source.value]) + ". " +
         ((source.value == "beginning") ? translatePhrase("The starting position.") : positionWords(current(), fileWords)) + " " +
         translateEnglishWords("Moves") + ": " + movesWords(game, at, chunk(), fileWords) + " " +
         translatePhrase("Say command update when ready."))

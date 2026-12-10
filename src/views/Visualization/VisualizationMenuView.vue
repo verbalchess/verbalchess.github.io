@@ -63,7 +63,7 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const wordlistMenu = "command scroll up down done explain ignore mute listen guarding guard static board move moves following"
+  const wordlistMenu = "command scroll up down done explain ignore mute listen guarding guard static board random location beginning specific pieces"
   emit("word-list", wordlistMenu)
 
   const menuItems = [
@@ -71,8 +71,12 @@
       detail : translatePhrase("Four pieces, then moves you follow in your head: which pieces guard which?") },
     { key : "static", label : translatePhrase("Static Board"),
       detail : translatePhrase("Look at a real position, then put the pieces back from memory.") },
-    { key : "moves", label : translatePhrase("Move Following"),
-      detail : translatePhrase("Follow moves in your head, then update the board to match.") },
+    { key : "random", label : translatePhrase("Moves At Random Location"),
+      detail : translatePhrase("Pick up a real game in the middle, follow the moves in your head, then update the board.") },
+    { key : "beginning", label : translatePhrase("Moves From Game Beginning"),
+      detail : translatePhrase("Follow a real game from the first move, a few moves at a time.") },
+    { key : "specific", label : translatePhrase("Follow Specific Pieces"),
+      detail : translatePhrase("Made-up games with only the pieces you choose.") },
   ]
 
   // the last run, if any
@@ -106,8 +110,8 @@
       emit("where-next", "/whoguardswhom")
     else if (key == "static")
       emit("where-next", "/staticboard")
-    else if (key == "moves")
-      emit("where-next", "/movefollowing")
+    else if (["random", "beginning", "specific"].includes(key))
+      emit("where-next", "/movefollowing/" + key)
   }
 
   function setMuted(muted) {
@@ -156,7 +160,9 @@
     const has = (word) => said.includes(word)
     if (has("guarding") || has("guard")) open("guarding")
     else if (has("static")) open("static")
-    else if (has("following") || has("move") || has("moves")) open("moves")
+    else if (has("random") || has("location")) open("random")
+    else if (has("beginning")) open("beginning")
+    else if (has("specific")) open("specific")
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/")
     else if (has("mute")) setMuted(true)

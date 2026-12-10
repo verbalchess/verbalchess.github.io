@@ -2251,6 +2251,14 @@ const rawJson = [
         "pt": "específicas"
     },
     {
+        "en": "location",
+        "es": "ubicación",
+        "fr": "endroit",
+        "de": "stelle",
+        "it": "posizione",
+        "pt": "local"
+    },
+    {
         "en": "replicate",
         "es": "replicar",
         "fr": "reproduire",
@@ -3310,6 +3318,54 @@ const phraseJson =
         "de": "Wähle eine Figur, dann tippe auf ein Feld",
         "it": "Scegli un pezzo, poi tocca una casa",
         "pt": "Escolha uma peça e toque numa casa"
+    },
+    {
+        "en": "Moves At Random Location",
+        "es": "Jugadas desde un punto al azar",
+        "fr": "Coups à partir d'un moment au hasard",
+        "de": "Züge ab zufälliger Stelle",
+        "it": "Mosse da un punto a caso",
+        "pt": "Lances a partir de um ponto aleatório"
+    },
+    {
+        "en": "Moves From Game Beginning",
+        "es": "Jugadas desde el inicio de la partida",
+        "fr": "Coups depuis le début de la partie",
+        "de": "Züge vom Partiebeginn",
+        "it": "Mosse dall'inizio della partita",
+        "pt": "Lances desde o início da partida"
+    },
+    {
+        "en": "Follow Specific Pieces",
+        "es": "Seguir piezas específicas",
+        "fr": "Suivre des pièces choisies",
+        "de": "Bestimmte Figuren verfolgen",
+        "it": "Segui pezzi specifici",
+        "pt": "Seguir peças específicas"
+    },
+    {
+        "en": "Pick up a real game in the middle, follow the moves in your head, then update the board.",
+        "es": "Retoma una partida real a mitad, sigue las jugadas mentalmente y luego actualiza el tablero.",
+        "fr": "Reprenez une vraie partie en cours, suivez les coups de tête, puis mettez l'échiquier à jour.",
+        "de": "Steig mitten in eine echte Partie ein, verfolge die Züge im Kopf und bring dann das Brett auf den Stand.",
+        "it": "Riprendi una partita vera a metà, segui le mosse a mente, poi aggiorna la scacchiera.",
+        "pt": "Retome uma partida real a meio, siga os lances de cabeça e depois atualize o tabuleiro."
+    },
+    {
+        "en": "Follow a real game from the first move, a few moves at a time.",
+        "es": "Sigue una partida real desde la primera jugada, unas pocas jugadas cada vez.",
+        "fr": "Suivez une vraie partie dès le premier coup, quelques coups à la fois.",
+        "de": "Verfolge eine echte Partie ab dem ersten Zug, ein paar Züge auf einmal.",
+        "it": "Segui una partita vera dalla prima mossa, poche mosse alla volta.",
+        "pt": "Siga uma partida real desde o primeiro lance, alguns lances de cada vez."
+    },
+    {
+        "en": "Made-up games with only the pieces you choose.",
+        "es": "Partidas inventadas solo con las piezas que elijas.",
+        "fr": "Des parties inventées avec seulement les pièces que vous choisissez.",
+        "de": "Ausgedachte Partien nur mit den Figuren, die du wählst.",
+        "it": "Partite inventate solo con i pezzi che scegli.",
+        "pt": "Partidas inventadas só com as peças que escolher."
     },
     {
         "en": "Move Following",

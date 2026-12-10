@@ -46,6 +46,7 @@
     <MoveFollowingView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
                   @where-next="whereNext"
                   @string-to-speak="stringToSpeak"
+                  :source="moveFollowingSource"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
     </MoveFollowingView>
   </div>
@@ -480,6 +481,7 @@
   const SHOW_WHO_GUARDS_WHOM = 71
   const SHOW_STATIC_BOARD = 72
   const SHOW_MOVE_FOLLOWING = 73
+  const moveFollowingSource = ref("beginning")     // which Move Following: beginning, random, specific
 
   const showState = ref(SHOW_START_ASR)
 
@@ -1356,6 +1358,10 @@
         showState.value = SHOW_STATIC_BOARD
         break
       case "/movefollowing" :
+      case "/movefollowing/beginning" :
+      case "/movefollowing/random" :
+      case "/movefollowing/specific" :
+        moveFollowingSource.value = destination.split("/")[2] || "beginning"
         showState.value = SHOW_MOVE_FOLLOWING
         break
       case "/verbalplay" :
