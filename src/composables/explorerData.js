@@ -32,9 +32,10 @@ export function bandOf(rating) {
   return i < 0 ? 2 : i
 }
 
-export function bandRange(band) {
-  const b = BANDS[band]
-  return b.from == null ? "under " + (b.to + 1) : b.to == null ? b.from + "+" : b.from + "-" + b.to
+// the ratings of bands low..high (one band when high is left out)
+export function bandRange(low, high = low) {
+  const from = BANDS[low].from, to = BANDS[high].to
+  return from == null ? "under " + (to + 1) : to == null ? from + "+" : from + "-" + to
 }
 
 export function positionKey(fen) {
@@ -95,14 +96,15 @@ export async function positionRows(fen) {
   return (await shards.get(path))[key] || []
 }
 
-// The moves in one rating band, as the explorer shows them. Per move:
+// The moves in rating bands low..high (neighbouring bands added together), as the
+// explorer shows them. Per move:
 //   { uci, games, white, black, percent (of the position's games), whitePercent,
 //     bins : [15 counts], binTotal, binPercents : [15], score (weighted, -6..6) }
 // sorted by games.
-export function summarizeMoves(rows, band) {
+export function summarizeMoves(rows, low, high = low) {
   const byMove = new Map()
   for (const [uci, rowBand, white, black, pairs] of rows) {
-    if (rowBand != band)
+    if (rowBand < low || rowBand > high)
       continue
     let move = byMove.get(uci)
     if (!move) {

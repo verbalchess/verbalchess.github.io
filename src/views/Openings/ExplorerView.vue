@@ -13,10 +13,10 @@
       <div v-if="showState == SHOW_LEVEL" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
         <TopLine :style="styleTopline" :title="levelTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="levelTopline" />
         <ion-list :style="styleMiddle">
-          <ion-item v-for="(b, i) in BANDS" :key="i" button @click="chooseLevel(i)" :class="{ 'ex-picked' : i == settings.band }">
+          <ion-item v-for="(b, i) in BANDS" :key="i" button @click="tapLevel(i)" :class="{ 'ex-picked' : inLevels(i) }">
             <ion-label class="ion-text-wrap">
               {{ i + 1 }} - {{ translatePhrase(b.name) }} ({{ bandRange(i) }})
-              <div class="ex-level-note" v-if="i == settings.band">{{ currentLabel }}</div>
+              <div class="ex-level-note" v-if="inLevels(i)">{{ currentLabel }}</div>
             </ion-label>
           </ion-item>
           <ion-item>
@@ -124,13 +124,13 @@
   const scoreLabel = translateEnglishWords("Score")
   const compareLabel = translateEnglishWords("Compare")
   const levelTitle = translatePhrase("Players' Level")
-  const levelNote = translatePhrase("The explorer shows games where both players were at this level. Your other devices get the same level.")
+  const levelNote = translatePhrase("The explorer shows games where both players were at this level. Tap the level next to it to add that one too. Your other devices get the same levels.")
   const currentLabel = translatePhrase("Showing now")
 
   // ---- voice: a move's number plays it; "compare" and a number puts it on the chart
   const WORDS = "command back start flip turn level compare explain done mute listen " +
                 "one two three four five six seven eight nine ten eleven twelve"
-  const LEVEL_WORDS = "command one two three four five six beginner plus intermediate advanced expert master done cancel"
+  const LEVEL_WORDS = "command one two three four five six and beginner plus intermediate advanced expert master done cancel"
   emit("word-list", WORDS)
 
   // ---- the line being explored
@@ -189,7 +189,7 @@
     { index : 4, label : translateEnglishWords("Explain"), disabled : false },
   ]
   const toolbarTrigger = ref(0)
-  const levelToolbar = [{ index : 0, label : translateEnglishWords("Cancel"), disabled : false }]
+  const levelToolbar = [{ index : 0, label : translateEnglishWords("Done"), disabled : false }]
   const levelToolbarTrigger = ref(0)
 
   doStartupCheck(true, () => {})
@@ -232,7 +232,7 @@
       return
     }
     lastRows = rows
-    const { moves : found, total } = summarizeMoves(rows, settings.value.band)
+    const { moves : found, total } = summarizeMoves(rows, settings.value.band, settings.value.bandTo)
     const picked = keepPicked || []
     const listed = found.slice(0, 12).map((m, i) => {
       const test = new Chess(chess.fen())
@@ -241,7 +241,7 @@
       return { ...m, san, selected : picked.length ? picked.includes(m.uci) : i < 2 }
     })
     moves.value = listed
-    const level = translatePhrase(BANDS[settings.value.band].name) + " (" + bandRange(settings.value.band) + ")"
+    const level = levelName()
     status.value = total == 0
       ? (rows.length ? translatePhrase("No games at this level") + ": " + level : translatePhrase("No games reached this position."))
       : total.toLocaleString() + " " + translateEnglishWords("games") + ", " + level
@@ -351,11 +351,40 @@
     emit("word-list", LEVEL_WORDS)
   }
 
-  function chooseLevel(band) {
-    if (band >= 0 && band < BANDS.length) {
-      settings.value = { ...settings.value, band }
-      saveExplorerSettings(settings.value)
-    }
+  const inLevels = (i) => i >= settings.value.band && i <= settings.value.bandTo
+
+  // "Beginner+ and Intermediate (1200-1599)"
+  function levelName() {
+    const { band, bandTo } = settings.value
+    const names = []
+    for (let i = band; i <= bandTo; i++)
+      names.push(translatePhrase(BANDS[i].name))
+    const joined = names.length > 1 ? names.slice(0, -1).join(", ") + " " + translateEnglishWords("and") + " " + names[names.length - 1] : names[0]
+    return joined + " (" + bandRange(band, bandTo) + ")"
+  }
+
+  function setLevels(band, bandTo) {
+    settings.value = { ...settings.value, band, bandTo }
+    saveExplorerSettings(settings.value)
+  }
+
+  // a level next to the ones shown is added; an end of several is taken off;
+  // any other level is shown by itself
+  function tapLevel(i) {
+    const { band, bandTo } = settings.value
+    if (i == band - 1) setLevels(i, bandTo)
+    else if (i == bandTo + 1) setLevels(band, i)
+    else if (band < bandTo && i == band) setLevels(band + 1, bandTo)
+    else if (band < bandTo && i == bandTo) setLevels(band, bandTo - 1)
+    else setLevels(i, i)
+  }
+
+  // by voice: one level, or several ("two and three"): the levels from the lowest said to the highest
+  function chooseLevels(list) {
+    const valid = list.filter((i) => i >= 0 && i < BANDS.length)
+    if (!valid.length)
+      return
+    setLevels(Math.min(...valid), Math.max(...valid))
     levelTopline("done")
   }
 
@@ -425,9 +454,14 @@
     const has = (word) => said.includes(word)
     if (showState.value == SHOW_LEVEL) {
       const n = numbersFromWords(said)
-      const named = has("beginner") ? (has("plus") ? 1 : 0) : ["intermediate", "advanced", "expert", "master"].findIndex(has)
-      if (n.length) chooseLevel(n[0] - 1)
-      else if (named >= 0) chooseLevel(has("beginner") ? named : named + 2)
+      const named = []
+      said.forEach((word, j) => {
+        if (word == "beginner") named.push(said[j + 1] == "plus" ? 1 : 0)
+        const k = ["intermediate", "advanced", "expert", "master"].indexOf(word)
+        if (k >= 0) named.push(k + 2)
+      })
+      if (n.length) chooseLevels(n.map((x) => x - 1))
+      else if (named.length) chooseLevels(named)
       else if (has("cancel") || has("done")) levelTopline("done")
       return
     }
