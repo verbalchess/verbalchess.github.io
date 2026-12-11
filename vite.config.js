@@ -218,7 +218,7 @@ return {
             options: { cacheName: 'opening-book', expiration: { maxEntries: 1 } }
           },
           {
-            // Puzzles (public/puzzles_sample now, verbalchess.github.io/puzzles/ later):
+            // Puzzles (verbalchess.github.io/puzzles/, or public/puzzles_sample in development):
             // the index from the network when there is one, else the last copy kept
             urlPattern: ({ url }) => /\/puzzles(_sample)?\/index\.json$/.test(url.pathname),
             handler: 'NetworkFirst',

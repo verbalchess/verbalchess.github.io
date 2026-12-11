@@ -14,9 +14,14 @@
 
 import { Chess } from 'chess.js'
 
-// where the puzzle files are: VITE_PUZZLES_URL, or (until the puzzles repo is
-// published) the small sample in public/puzzles_sample
-const BASE = import.meta.env.VITE_PUZZLES_URL || (import.meta.env.BASE_URL + "puzzles_sample/")
+// where the puzzle files are: the verbalchess/puzzles repo, built from the whole
+// Lichess database and published by its workflow (both the github.io and the
+// verbalchess.fun builds read it there; GitHub Pages allows other sites to).
+// While developing, the small sample in public/puzzles_sample, so the dev server
+// works offline; VITE_PUZZLES_URL overrides either.
+const PUBLISHED = "https://verbalchess.github.io/puzzles/"
+const BASE = import.meta.env.VITE_PUZZLES_URL ||
+             (import.meta.env.DEV ? import.meta.env.BASE_URL + "puzzles_sample/" : PUBLISHED)
 
 export const EXERCISES = ["puzzles", "visualized", "timed", "timedvisualized", "blindfold"]
 export const LOWEST_RATING = 400
