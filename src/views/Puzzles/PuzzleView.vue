@@ -17,7 +17,7 @@
                         @toolbar-click="multiOptionsToolbarClick" />
       </div>
       <div v-if="showState == SHOW_SINGLE_OPTION">
-        <SingleOption :displayArray="singleOptionArray"
+        <SingleOption :displayArray="singleOptionArray" :key="singleOptionTrigger"
                         :descriptionHeading="singleOptionHeading"
                         :initialSelected="singleOptionSelected"
                         :wordsSpoken="optionsWordsSpoken"
@@ -964,6 +964,19 @@
   }
 
   function processWords(text) {
+    // a rating list: any way of saying the number ("one thousand one hundred", "eleven hundred")
+    if (showState.value == SHOW_SINGLE_OPTION && optionRows[singleOptionFor] && ["low", "high", "start"].includes(optionRows[singleOptionFor].key)) {
+      const [n] = numbersFromWords(text.toLowerCase().split(" ").filter((w) => w != ""))
+      if (n) {
+        const values = optionRows[singleOptionFor].values
+        let j = 0
+        values.forEach((v, k) => { if (Math.abs(v - n) < Math.abs(values[j] - n)) j = k })
+        singleOptionClick(j)
+        singleOptionTrigger.value++
+        say(optionRows[singleOptionFor].heading + ": " + values[j])
+        return
+      }
+    }
     if (showState.value == SHOW_MULTI_OPTIONS || showState.value == SHOW_SINGLE_OPTION || showState.value == SHOW_CATEGORIES) {
       optionsWordsSpoken.value = text
       optionsWordsSpokenTrigger.value++
@@ -1042,17 +1055,21 @@
   const singleOptionArray = ref([])
   const singleOptionHeading = ref("")
   const singleOptionSelected = ref("")
+  const singleOptionTrigger = ref(0)          // a rating picked by voice: redraw the list with it ticked
   const optionsWordsSpoken = ref("")
   const optionsWordsSpokenTrigger = ref(0)
   var singleOptionFor = 0
   var optionRows = []
   const MODES = ["range", "drift"]
   const MODE_NAMES = { range : "Stay within a range", drift : "Start at a rating and drift" }
+  // a rating as usually said: "six hundred", "eleven hundred", "two thousand", "twenty one hundred"
+  const ratingWords = (n) => (n % 1000 == 0) ? wordsForNumber(n / 1000) + " thousand" : wordsForNumber(n / 100) + " hundred"
   const hundreds = (from, to) => Array.from({ length : (to - from) / 100 + 1 }, (_, i) => from + i * 100)
 
   function optionChoices() {
     const s = settings.value
-    const ratings = (list, word) => ({ display : list.map(String), displayWords : list.map((n) => word + " " + n), values : list })
+    // ratings are said as words ("eleven hundred"); processWords also reads other ways of saying them
+    const ratings = (list) => ({ display : list.map(String), displayWords : list.map(ratingWords), values : list })
     const rows = [{ key : "category", heading : translatePhrase("Category Groups"), headingWords : "category groups categories",
                     currentString : categoriesText() },
                   { key : "mode", heading : translateEnglishWords("Rating"), headingWords : "rating",
@@ -1082,13 +1099,13 @@
     }
     if (s.ratingMode == "range") {
       rows.push({ key : "low", heading : translateEnglishWords("Lowest"), headingWords : "lowest",
-                  ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING - 100), "lowest"), current : s.low, currentString : String(s.low) })
+                  ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING - 100)), current : s.low, currentString : String(s.low) })
       rows.push({ key : "high", heading : translateEnglishWords("Highest"), headingWords : "highest",
-                  ...ratings(hundreds(LOWEST_RATING + 100, HIGHEST_RATING), "highest"), current : s.high, currentString : String(s.high) })
+                  ...ratings(hundreds(LOWEST_RATING + 100, HIGHEST_RATING)), current : s.high, currentString : String(s.high) })
     }
     else
       rows.push({ key : "start", heading : translatePhrase("Your rating"), headingWords : "start",
-                  ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING), "start"),
+                  ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING)),
                   current : Math.round(player.r / 100) * 100, currentString : String(Math.round(player.r)) })
     optionRows = rows.map((row, i) => ({ ...row, index : i }))
     return optionRows
@@ -1113,7 +1130,9 @@
     singleOptionArray.value = option.values.map((value, j) => ({ index : j, name : option.display[j],
         words : option.displayWords[j], id : value, radio : "" + value }))
     singleOptionSelected.value = "" + option.current
-    emit("word-list", buildWordListFromChoiceList(option.displayWords))
+    // ratings: every number word, since they can be said in several ways
+    const isRating = ["low", "high", "start"].includes(option.key)
+    emit("word-list", buildWordListFromChoiceList(option.displayWords) + (isRating ? " " + RATING_WORD_LIST : ""))
     showState.value = SHOW_SINGLE_OPTION
   }
 

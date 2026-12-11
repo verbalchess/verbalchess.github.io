@@ -175,7 +175,11 @@
   }
 
   // ---- voice
-  const wordList = "command done clear selected explain mute listen favorite " + RATING_WORD_LIST.replace(/ hundred| thousand/g, "")
+  // the group names are in it too: groups are opened by name ("command mates"),
+  // and the recognizer only hears the words on this list
+  const wordList = "command done clear selected explain mute listen favorite favorites " +
+        [...new Set(shownGroups.value.flatMap((g) => g.label.toLowerCase().split(" ")))].join(" ") + " " +
+        RATING_WORD_LIST.replace(/ hundred| thousand/g, "")
   emit("word-list", wordList)
 
   function say(text) {
