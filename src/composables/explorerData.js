@@ -15,7 +15,27 @@ const BASE = import.meta.env.VITE_EXPLORER_URL || (import.meta.env.DEV ? "/explo
 export const BIN_LABELS = ["Black won", "Black way ahead", "-5", "-4", "-3", "-2", "-1", "Even",
                            "+1", "+2", "+3", "+4", "+5", "White way ahead", "White won"]
 export const BIN_WEIGHTS = [-6, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 6]
-export const BUCKET_SIZE = 50
+
+// the rating bands (index.json has them too): both players were in the same
+// 50-point bucket, and that bucket is in the band
+export const BANDS = [
+  { name : "Beginner", from : null, to : 1199 },
+  { name : "Beginner+", from : 1200, to : 1399 },
+  { name : "Intermediate", from : 1400, to : 1599 },
+  { name : "Advanced", from : 1600, to : 1799 },
+  { name : "Expert", from : 1800, to : 1999 },
+  { name : "Master", from : 2000, to : null },
+]
+
+export function bandOf(rating) {
+  const i = BANDS.findIndex((b) => (b.from == null || rating >= b.from) && (b.to == null || rating <= b.to))
+  return i < 0 ? 2 : i
+}
+
+export function bandRange(band) {
+  const b = BANDS[band]
+  return b.from == null ? "under " + (b.to + 1) : b.to == null ? b.from + "+" : b.from + "-" + b.to
+}
 
 export function positionKey(fen) {
   return fen.split(" ").slice(0, 4).join(" ")
@@ -75,15 +95,14 @@ export async function positionRows(fen) {
   return (await shards.get(path))[key] || []
 }
 
-// The moves within a rating range, as the explorer shows them. Per move:
+// The moves in one rating band, as the explorer shows them. Per move:
 //   { uci, games, white, black, percent (of the position's games), whitePercent,
 //     bins : [15 counts], binTotal, binPercents : [15], score (weighted, -6..6) }
-// sorted by games. Rows outside [lowRating, highRating] are left out.
-export function summarizeMoves(rows, lowRating = 0, highRating = 4000) {
-  const lowBucket = Math.floor(lowRating / BUCKET_SIZE), highBucket = Math.floor(highRating / BUCKET_SIZE)
+// sorted by games.
+export function summarizeMoves(rows, band) {
   const byMove = new Map()
-  for (const [uci, bucket, white, black, pairs] of rows) {
-    if (bucket < lowBucket || bucket > highBucket)
+  for (const [uci, rowBand, white, black, pairs] of rows) {
+    if (rowBand != band)
       continue
     let move = byMove.get(uci)
     if (!move) {
@@ -109,10 +128,7 @@ export function summarizeMoves(rows, lowRating = 0, highRating = 4000) {
   return { moves, total }
 }
 
-// the lowest and highest rating in a set of rows (for the range control)
-export function ratingSpan(rows) {
-  if (!rows.length)
-    return null
-  const buckets = rows.map((r) => r[1])
-  return { low : Math.min(...buckets) * BUCKET_SIZE, high : Math.max(...buckets) * BUCKET_SIZE + BUCKET_SIZE - 1 }
+// which bands have games here (so the level list can say so)
+export function bandsWithGames(rows) {
+  return new Set(rows.map((r) => r[1]))
 }

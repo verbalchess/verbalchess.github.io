@@ -9,19 +9,21 @@
                     @toolbar-click="explainTourToolbarClick" />
       </div>
 
-      <!-- the rating range: a two-knob slider, as in ChessVis -->
-      <div v-if="showState == SHOW_RANGE" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
-        <TopLine :style="styleTopline" :title="rangeTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="rangeTopline" />
-        <div :style="styleMiddle" class="ex-range">
-          <div class="ex-range-value" aria-live="polite">{{ rangeDraft.lower }} - {{ rangeDraft.upper }}</div>
-          <ion-range :dual-knobs="true" :min="span.low" :max="span.high" :step="50" :pin="true" :snaps="false"
-                     :value="rangeDraft" :aria-label="rangeTitle" @ionInput="(e) => rangeDraft = e.detail.value">
-            <div slot="start">{{ span.low }}</div>
-            <div slot="end">{{ span.high }}</div>
-          </ion-range>
-          <p class="ex-range-note">{{ rangeNote }}</p>
-        </div>
-        <ToolBar :style="styleToolbar" :elements="rangeToolbar" :trigger="rangeToolbarTrigger" @toolbar-click="rangeToolbarClick" />
+      <!-- the level: which band of players' games to show -->
+      <div v-if="showState == SHOW_LEVEL" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+        <TopLine :style="styleTopline" :title="levelTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="levelTopline" />
+        <ion-list :style="styleMiddle">
+          <ion-item v-for="(b, i) in BANDS" :key="i" button @click="chooseLevel(i)" :class="{ 'ex-picked' : i == settings.band }">
+            <ion-label class="ion-text-wrap">
+              {{ i + 1 }} - {{ translatePhrase(b.name) }} ({{ bandRange(i) }})
+              <div class="ex-level-note" v-if="i == settings.band">{{ currentLabel }}</div>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-text-wrap ex-level-note">{{ levelNote }}</ion-label>
+          </ion-item>
+        </ion-list>
+        <ToolBar :style="styleToolbar" :elements="levelToolbar" :trigger="levelToolbarTrigger" @toolbar-click="levelTopline('done')" />
       </div>
 
       <div v-show="showState == SHOW_EXPLORER">
@@ -74,7 +76,7 @@
   // plays it; its checkbox (or "compare" and its number) puts it on the chart,
   // the top two to start with. Any move can also be played on the board.
 
-  import { IonPage, IonContent, IonRange } from '@ionic/vue'
+  import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
   import { computed } from "@vue/reactivity"
   import { ref, watch } from 'vue'
   import { Chess } from 'chess.js'
@@ -93,7 +95,7 @@
            calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
   import { buildAvailableMoves } from '@/composables/blindfoldSupport.js'
   import { numbersFromWords } from '@/composables/numberWords.js'
-  import { positionRows, summarizeMoves, ratingSpan, loadOpenings, loadExplorerIndex, positionKey, BIN_LABELS } from '@/composables/explorerData.js'
+  import { positionRows, summarizeMoves, loadOpenings, loadExplorerIndex, positionKey, BIN_LABELS, BANDS, bandRange } from '@/composables/explorerData.js'
   import { loadExplorerSettings, saveExplorerSettings } from '@/composables/explorerSettings.js'
 
   ModuleRegistry.registerModules([BarSeriesModule, CategoryAxisModule, NumberAxisModule, LegendModule])
@@ -109,7 +111,7 @@
   const windowSizeStore = useWindowSizeStore()
   const isDark = ref(connectionStore.getDarkmode != "light")
 
-  const SHOW_EXPLORER = 0, SHOW_EXPLAINTOUR = 1, SHOW_RANGE = 2
+  const SHOW_EXPLORER = 0, SHOW_EXPLAINTOUR = 1, SHOW_LEVEL = 2
   const showState = ref(SHOW_EXPLORER)
 
   const TITLE = translatePhrase("Opening Explorer")
@@ -121,12 +123,14 @@
   const whiteLabel = translateEnglishWords("White")
   const scoreLabel = translateEnglishWords("Score")
   const compareLabel = translateEnglishWords("Compare")
-  const rangeTitle = translatePhrase("Rating Range")
-  const rangeNote = translatePhrase("Only games where both players were in this range are counted.")
+  const levelTitle = translatePhrase("Players' Level")
+  const levelNote = translatePhrase("The explorer shows games where both players were at this level. Your other devices get the same level.")
+  const currentLabel = translatePhrase("Showing now")
 
   // ---- voice: a move's number plays it; "compare" and a number puts it on the chart
-  const WORDS = "command back start flip turn range compare explain done mute listen " +
+  const WORDS = "command back start flip turn level compare explain done mute listen " +
                 "one two three four five six seven eight nine ten eleven twelve"
+  const LEVEL_WORDS = "command one two three four five six beginner plus intermediate advanced expert master done cancel"
   emit("word-list", WORDS)
 
   // ---- the line being explored
@@ -145,8 +149,6 @@
   var lastRows = []
 
   const settings = ref(loadExplorerSettings())
-  const span = ref({ low : 600, high : 2900 })
-  const rangeDraft = ref({ lower : settings.value.low, upper : settings.value.high })
 
   // ---- screen
   const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))
@@ -183,15 +185,12 @@
     { index : 0, label : translateEnglishWords("Back"), disabled : false },
     { index : 1, label : translateEnglishWords("Start"), disabled : false },
     { index : 2, label : translateEnglishWords("Flip"), disabled : false },
-    { index : 3, label : translateEnglishWords("Range"), disabled : false },
+    { index : 3, label : translateEnglishWords("Level"), disabled : false },
     { index : 4, label : translateEnglishWords("Explain"), disabled : false },
   ]
   const toolbarTrigger = ref(0)
-  const rangeToolbar = [
-    { index : 0, label : translateEnglishWords("Save"), disabled : false },
-    { index : 1, label : translateEnglishWords("Cancel"), disabled : false },
-  ]
-  const rangeToolbarTrigger = ref(0)
+  const levelToolbar = [{ index : 0, label : translateEnglishWords("Cancel"), disabled : false }]
+  const levelToolbarTrigger = ref(0)
 
   doStartupCheck(true, () => {})
   start()
@@ -233,10 +232,7 @@
       return
     }
     lastRows = rows
-    const s = ratingSpan(rows)
-    if (s)
-      span.value = { low : Math.min(s.low, settings.value.low), high : Math.max(s.high, settings.value.high) }
-    const { moves : found, total } = summarizeMoves(rows, settings.value.low, settings.value.high)
+    const { moves : found, total } = summarizeMoves(rows, settings.value.band)
     const picked = keepPicked || []
     const listed = found.slice(0, 12).map((m, i) => {
       const test = new Chess(chess.fen())
@@ -245,9 +241,10 @@
       return { ...m, san, selected : picked.length ? picked.includes(m.uci) : i < 2 }
     })
     moves.value = listed
+    const level = translatePhrase(BANDS[settings.value.band].name) + " (" + bandRange(settings.value.band) + ")"
     status.value = total == 0
-      ? (rows.length ? translatePhrase("No games in this rating range.") : translatePhrase("No games reached this position."))
-      : total.toLocaleString() + " " + translateEnglishWords("games") + " (" + settings.value.low + "-" + settings.value.high + ")"
+      ? (rows.length ? translatePhrase("No games at this level") + ": " + level : translatePhrase("No games reached this position."))
+      : total.toLocaleString() + " " + translateEnglishWords("games") + ", " + level
     buildChart()
   }
 
@@ -347,28 +344,29 @@
     }
   }
 
-  // ---- the rating range
+  // ---- the level
 
-  function openRange() {
-    rangeDraft.value = { lower : settings.value.low, upper : settings.value.high }
-    showState.value = SHOW_RANGE
-    emit("word-list", "command save cancel done")
+  function openLevel() {
+    showState.value = SHOW_LEVEL
+    emit("word-list", LEVEL_WORDS)
   }
 
-  function closeRange(save) {
-    if (save) {
-      settings.value = { ...settings.value, low : rangeDraft.value.lower, high : rangeDraft.value.upper }
+  function chooseLevel(band) {
+    if (band >= 0 && band < BANDS.length) {
+      settings.value = { ...settings.value, band }
       saveExplorerSettings(settings.value)
+    }
+    levelTopline("done")
+  }
+
+  function levelTopline(what) {
+    if (what == "microphone") {
+      setMuted(!microphoneIsMuted.value)
+      return
     }
     showState.value = SHOW_EXPLORER
     emit("word-list", WORDS)
     showPosition(moves.value.filter((m) => m.selected).map((m) => m.uci))
-  }
-
-  function rangeToolbarClick(index) { closeRange(index == 0) }
-  function rangeTopline(what) {
-    if (what == "done") closeRange(false)
-    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
 
   // ---- toolbar, top line, explain, voice
@@ -377,7 +375,7 @@
     if (index == 0) back()
     else if (index == 1) restart()
     else if (index == 2) orientation.value = orientation.value == "white" ? "black" : "white"
-    else if (index == 3) openRange()
+    else if (index == 3) openLevel()
     else if (index == 4) explainTourInitialize()
   }
 
@@ -425,9 +423,12 @@
       return
     const said = words.slice(at + 1)
     const has = (word) => said.includes(word)
-    if (showState.value == SHOW_RANGE) {
-      if (has("save")) closeRange(true)
-      else if (has("cancel") || has("done")) closeRange(false)
+    if (showState.value == SHOW_LEVEL) {
+      const n = numbersFromWords(said)
+      const named = has("beginner") ? (has("plus") ? 1 : 0) : ["intermediate", "advanced", "expert", "master"].findIndex(has)
+      if (n.length) chooseLevel(n[0] - 1)
+      else if (named >= 0) chooseLevel(has("beginner") ? named : named + 2)
+      else if (has("cancel") || has("done")) levelTopline("done")
       return
     }
     const numbers = numbersFromWords(said)
@@ -436,7 +437,7 @@
     else if (has("back")) back()
     else if (has("start")) restart()
     else if (has("flip") || has("turn")) toolbarClick(2)
-    else if (has("range")) openRange()
+    else if (has("level")) openLevel()
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/")
     else if (has("mute")) setMuted(true)
@@ -454,7 +455,5 @@
 .ex-num { text-align: right; }
 .ex-picked { background: rgba(120, 160, 255, 0.15); }
 .ex-chart { margin-top: 6px; }
-.ex-range { padding: 16px; }
-.ex-range-value { font-size: 1.4em; text-align: center; margin-bottom: 8px; }
-.ex-range-note { font-size: 0.9em; opacity: 0.8; }
+.ex-level-note { font-size: 0.85em; opacity: 0.75; }
 </style>

@@ -1,5 +1,5 @@
 {
-    "v": 1,
+    "v": 2,
     "set": "full",
     "built": "2026-12-11",
     "source": "ChessVis li_tree: Lichess rapid games where both players were in the same 50-point rating bucket. Draws aren't counted.",
@@ -8,20 +8,52 @@
     "min_games": 3,
     "positions": 1347,
     "moves": 2526,
-    "rows": 12449,
+    "rows": 9672,
     "games": 63650,
-    "bytes": 462576,
+    "bytes": 386227,
     "shard_files": 1333,
     "key": "FEN fields 1-4: board, side to move, castling, en passant only when a capture is possible",
     "hash": "32-bit FNV-1a of the key's UTF-8 bytes; shard = hash & 0xffff; file shards/<shard >> 8>/<shard & 0xff>.json, 2-digit lower-case hex",
     "row": [
         "uci",
-        "bucket",
+        "band",
         "white_wins",
         "black_wins",
         "bins"
     ],
-    "bucket": "floor(rating / 50)",
+    "bands": [
+        {
+            "name": "Beginner",
+            "from": null,
+            "to": 1199
+        },
+        {
+            "name": "Beginner+",
+            "from": 1200,
+            "to": 1399
+        },
+        {
+            "name": "Intermediate",
+            "from": 1400,
+            "to": 1599
+        },
+        {
+            "name": "Advanced",
+            "from": 1600,
+            "to": 1799
+        },
+        {
+            "name": "Expert",
+            "from": 1800,
+            "to": 1999
+        },
+        {
+            "name": "Master",
+            "from": 2000,
+            "to": null
+        }
+    ],
+    "source_games": 6000,
     "bins": {
         "move": 15,
         "count": 15,
