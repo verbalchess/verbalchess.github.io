@@ -2,7 +2,10 @@
   <ion-page id="signin-page">
     <ion-content>
 
-      <div v-show="showState == SHOW_EXPLAINTOUR">
+      <!-- v-if, as on every other screen: the tour reads its screen name when it is
+           created, so it must not exist before explainTourScreen is set (with v-show
+           it was created with an empty name and asked the server for screen "") -->
+      <div v-if="showState == SHOW_EXPLAINTOUR">
         <ExplainTour :screen="explainTourScreen"
                       :wordsSpoken="explainTourWordsSpoken"
                       :wordsSpokenTrigger="explainTourWordsSpokenTrigger"
