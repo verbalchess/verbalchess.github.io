@@ -395,6 +395,10 @@
   }
 
   function getTourPages(language) {
+    // no screen name: nothing to ask for (a screen that creates the tour before
+    // setting its name would otherwise ask the server for screen "")
+    if (!screenName)
+      return
 
     const connectionStore = useConnectionStore()
     const verbalVersion = connectionStore.getVersion
