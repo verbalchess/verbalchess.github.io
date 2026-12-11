@@ -7720,6 +7720,14 @@ const phraseJson =
     "pt": "Ative Usar voz para usar isto"
   },
   {
+    "en": "Say the rating again, for example: command rating seventeen twenty four.",
+    "es": "Di la puntuación otra vez, por ejemplo: command rating diecisiete veinticuatro.",
+    "fr": "Redites le classement, par exemple : command rating dix-sept vingt-quatre.",
+    "de": "Sag die Wertung noch einmal, zum Beispiel: command rating siebzehn vierundzwanzig.",
+    "it": "Ripeti il punteggio, per esempio: command rating diciassette ventiquattro.",
+    "pt": "Diga a pontuação de novo, por exemplo: command rating dezessete vinte e quatro."
+  },
+  {
     "en": "Use Voice",
     "es": "Usar voz",
     "fr": "Utiliser la voix",

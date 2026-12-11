@@ -97,7 +97,7 @@
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { analysePosition } from '@/composables/stockfishEngine.js'
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
-  import { numbersFromWords, RATING_WORD_LIST, wordsForNumber } from '@/composables/numberWords.js'
+  import { numbersFromWords, ratingFromWords, RATING_WORD_LIST, wordsForNumber } from '@/composables/numberWords.js'
   import { loadIndex, countPuzzles, nextPuzzle, ratePuzzle, NEW_RATING, LOWEST_RATING, HIGHEST_RATING,
            loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, loadFavorites, saveFavorites, loadDoOver, saveDoOver, playerColourOf,
            TIME_CONTROLS, timeBase, timeIncrement, timeText, timeLabel, VISUALIZE_CHOICES, visualizedStart, addHistory, doneIds } from '@/composables/puzzleData.js'
@@ -957,23 +957,30 @@
       if (a && b) setRange(Math.min(a, b), Math.max(a, b), true)
     }
     else if (phase.value == READY && has("rating")) {
-      // "command rating seventeen hundred": start there and drift
-      const [a] = numbersFromWords(words)
-      if (a) setStart(a, true)
+      // "command rating seventeen twenty four" (or "seventeen hundred twenty four",
+      // or "one seven two four"): start there and drift
+      const rating = ratingFromWords(words)
+      if (rating) setStart(rating, true)
+      else say(translatePhrase("Say the rating again, for example: command rating seventeen twenty four."))
     }
   }
 
   function processWords(text) {
-    // a rating list: any way of saying the number ("one thousand one hundred", "eleven hundred")
+    // a rating list: any way of saying the number ("eleven hundred", "one thousand one
+    // hundred", "seventeen twenty four", "one seven two four"). Lowest and Highest take
+    // the nearest hundred; Your rating takes the number as said.
     if (showState.value == SHOW_SINGLE_OPTION && optionRows[singleOptionFor] && ["low", "high", "start"].includes(optionRows[singleOptionFor].key)) {
-      const [n] = numbersFromWords(text.toLowerCase().split(" ").filter((w) => w != ""))
+      const option = optionRows[singleOptionFor]
+      const n = ratingFromWords(text.toLowerCase().split(" ").filter((w) => w != ""))
       if (n) {
-        const values = optionRows[singleOptionFor].values
+        const values = option.values
         let j = 0
         values.forEach((v, k) => { if (Math.abs(v - n) < Math.abs(values[j] - n)) j = k })
         singleOptionClick(j)
+        if (option.key == "start")
+          setStart(n, false)
         singleOptionTrigger.value++
-        say(optionRows[singleOptionFor].heading + ": " + values[j])
+        say(option.heading + ": " + (option.key == "start" ? n : values[j]))
         return
       }
     }
