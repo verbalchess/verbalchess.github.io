@@ -1,0 +1,101 @@
+<template>
+  <!-- Eye gaze move buttons (see composables/eyegazeButtons.js): at most 8 big
+       buttons; green plays its move, red opens its group. -->
+  <div class="eg-panel" :style="{ height : height + 'px' }" role="group" :aria-label="panelLabel">
+    <div v-for="(row, r) in rows" :key="trigger + '-' + level + '-' + r" class="eg-row">
+      <template v-for="(item, c) in row" :key="c">
+        <button v-if="item" type="button" class="eg-button" :class="item.single ? 'eg-move' : 'eg-group'"
+                :style="{ height : buttonHeight + 'px' }" @click="choose(item)">
+          <svg class="eg-piece" viewBox="0 0 40 40" aria-hidden="true">
+            <use :href="'#' + item.color + item.piece" />
+          </svg>
+          <span class="eg-label">{{ item.label }}</span>
+        </button>
+        <span v-else class="eg-button eg-empty" :style="{ height : buttonHeight + 'px' }"></span>
+      </template>
+    </div>
+  </div>
+</template>
+
+<script setup>
+  // moves: chess.js verbose moves of the position, each with arrayIndex (its
+  // index in the screen's availableMoves). Emits "move" with that index, and
+  // "choosing" (true while a group is open, so the screen can offer Undo).
+  // trigger: change it to show the full list again (a new position, or Undo).
+  import { ref, computed, watch } from 'vue'
+  import { buildEyegazeButtons } from '@/composables/eyegazeButtons.js'
+  import { translateEnglishWords, translatePhrase } from '@/composables/translation'
+
+  const props = defineProps({
+    moves : { type : Array, default : () => [] },
+    blind : { type : Boolean, default : false },       // blindfold pieces: group by file, no move names
+    height : { type : Number, default : 400 },         // the panel's height in px
+    trigger : { type : Number, default : 0 }
+  })
+  const emit = defineEmits(['move', 'choosing'])
+
+  const shown = ref(props.moves)         // the moves the buttons are made from (all, or an open group)
+  const level = ref(0)                   // 0 = all the moves; 1, 2 = inside a group
+  const panelLabel = translatePhrase("Move buttons")
+
+  const rows = computed(() => shown.value.length ? buildEyegazeButtons(shown.value, props.blind, translateEnglishWords) : [])
+  // as in ChessVis: a quarter of 85% of the space, bigger when there are fewer rows
+  const buttonHeight = computed(() => {
+    const base = props.height * 0.85 / 4
+    return rows.value.length == 3 ? base * 1.33 : rows.value.length <= 2 ? base * 2 : base
+  })
+
+  function reset() {
+    shown.value = props.moves
+    if (level.value != 0) {
+      level.value = 0
+      emit('choosing', false)
+    }
+  }
+  watch(() => [props.moves, props.trigger], reset)
+
+  function choose(item) {
+    if (item.single) {
+      emit('move', item.moves[0].arrayIndex)
+      return
+    }
+    shown.value = item.moves
+    level.value++
+    emit('choosing', true)
+  }
+</script>
+
+<style scoped>
+.eg-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 1.5%;
+  padding-top: 4px;
+}
+.eg-row {
+  display: flex;
+  justify-content: center;
+  gap: 2%;
+}
+.eg-button {
+  width: 47%;
+  border: none;
+  border-radius: 6px;
+  color: black;
+  font-size: 20px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.eg-move { background: #66b266; }
+.eg-move:hover { background: #84c184; }
+.eg-group { background: #ff4c4c; }
+.eg-group:hover { background: #ff6f6f; }
+.eg-empty { visibility: hidden; }
+.eg-piece { width: 34px; height: 34px; flex: none; }
+.eg-label { white-space: nowrap; }
+</style>

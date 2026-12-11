@@ -56,6 +56,16 @@
                         @item-selected="fileWordsOptionClick" />
       </div>
 
+      <div v-if="showState == SHOW_EYEGAZE">
+        <SingleOption :displayArray="eyeGazeOptionArray"
+                        :descriptionHeading="eyeGazeOptionHeading"
+                        :initialSelected="eyeGazeOptionSelected"
+                        :wordsSpoken="eyeGazeOptionWordsSpoken"
+                        :wordsSpokenTrigger="eyeGazeOptionWordsSpokenTrigger"
+                        @item-selected="eyeGazeOptionClick"
+                        @toolbar-click="fileWordsOptionToolbarClick" />
+      </div>
+
       <div v-if="showState == SHOW_EXPLAINTOUR">
           <ExplainTour :screen="explainTourScreen"
                   :wordsSpoken="explainTourWordsSpoken"
@@ -86,6 +96,14 @@
           <ion-label @click="onClick('list','coordinates')">
              {{ translateEnglishWords("Board Coordinates") }}
             <div class="indent">{{ coordinateLocationString }}</div>
+          </ion-label>
+        </ion-item>
+
+        <!-- not public yet: only with ?preview=on -->
+        <ion-item v-if="preview" :key="eyeGazeString">
+          <ion-label @click="onClick('list','eyegaze')">
+             {{ translatePhrase("Eye Gaze Move Buttons") }}
+            <div class="indent">{{ eyeGazeString }}</div>
           </ion-label>
         </ion-item>
 
@@ -177,6 +195,32 @@
   const SHOW_COORDINATES = 3
   const SHOW_FILEWORDS = 4
   const SHOW_PIECE_STYLE = 5
+  const SHOW_EYEGAZE = 6
+
+  // Eye Gaze Move Buttons (from ChessVis): moves are made with big buttons beside
+  // the board, for eye trackers that click where the player looks
+  const preview = connectionStore.getPreview
+  const eyeGazeOptionHeading = translatePhrase("Eye Gaze Move Buttons")
+  const eyeGazeOptionArray = ref([
+      { index : 0, name : translatePhrase("Yes - big move buttons beside the board"), id : "yes", radio : "yes", words : "yes" },
+      { index : 1, name : translatePhrase("No - move on the board"), id : "no", radio : "no", words : "no" } ])
+  const eyeGazeOptionSelected = ref(connectionStore.getEyeGaze)
+  const eyeGazeOptionWordsSpoken = ref("")
+  const eyeGazeOptionWordsSpokenTrigger = ref(0)
+  const eyeGazeString = ref(eyeGazeOptionArray.value[connectionStore.getEyeGaze == "yes" ? 0 : 1].name)
+  function doEyeGaze() {
+    wordlist.value = buildWordListFromChoiceList(["yes", "no"])
+    emit("word-list",wordlist.value)
+    wordlistTrigger.value++
+    toolbarTrigger.value++
+    showState.value = SHOW_EYEGAZE
+  }
+  function eyeGazeOptionClick(selected) {
+    const oneValue = eyeGazeOptionArray.value[selected]
+    connectionStore.setEyeGaze(oneValue.radio)
+    eyeGazeOptionSelected.value = oneValue.radio
+    eyeGazeString.value = oneValue.name
+  }
   
   const showState = ref(SHOW_MENU)
 
@@ -276,6 +320,9 @@
         break;
       case "filewords" :
         doFileWords();
+        break;
+      case "eyegaze" :
+        doEyeGaze();
         break;
     }
   }
@@ -605,6 +652,10 @@ function processWords(text) {
     case SHOW_FILEWORDS :
       fileWordsOptionWordsSpoken.value = text
       fileWordsOptionWordsSpokenTrigger.value++
+      break
+    case SHOW_EYEGAZE :
+      eyeGazeOptionWordsSpoken.value = text
+      eyeGazeOptionWordsSpokenTrigger.value++
       break
     case SHOW_EXPLAINTOUR :
       explainTourWordsSpoken.value = text

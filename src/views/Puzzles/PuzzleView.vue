@@ -38,23 +38,28 @@
                       @topline-click="toplineClick"/>
         <div :style="styleMiddle">
           <div :style="styleBoard" aria-hidden="true">
-            <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
+            <CMChessboard :fen="boardFen" :validMoves="eyeGaze ? [] : availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :animateSequence="animateSequence" :hint="hintFens" @move-animated="moveAnimated"
                           :flagBadMove="false" :canPromoteToAnyPiece="true" :setSquareColor="squareMarks" @board-move="boardMove"
-                          :reportFromTo="frozen" :resetFromTo="resetFromTo" @board-from-to-tap="fromToTap" :arrows="hintArrows"
+                          :reportFromTo="frozen && !eyeGaze" :resetFromTo="resetFromTo" @board-from-to-tap="fromToTap" :arrows="hintArrows"
                           :pieceSet="pieceSet" />
           </div>
 
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div v-if="timed && clockText" class="pz-clock" :class="{ 'pz-clock-low' : clockLow }" role="timer">{{ clockText }}</div>
             <div class="pz-heading" aria-live="polite">{{ heading }}</div>
-            <div class="pz-line" v-for="(line, i) in infoLines" :key="i">{{ line }}</div>
+            <template v-if="!showGazeButtons">
+              <div class="pz-line" v-for="(line, i) in infoLines" :key="i">{{ line }}</div>
+            </template>
             <div v-if="visualizeText" class="pz-visualize"><div class="pz-visualize-label">{{ visualizeLabel }}:</div>{{ visualizeText }}</div>
             <div v-if="pieceLines.length && pieceSet != 'regular'" class="pz-pieces">
               <div v-for="(line, i) in pieceLines" :key="i">{{ line }}</div>
             </div>
             <div v-if="movesText" class="pz-moves">{{ movesText }}</div>
             <div class="pz-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
+            <!-- eye gaze: the moves as big buttons (the board itself takes no taps) -->
+            <EyeGazeMoves v-if="showGazeButtons" :moves="gazeMoves" :blind="pieceSet != 'regular'"
+                          :height="gazeHeight" :trigger="gazeReset" @move="boardMove" @choosing="gazeChoosing" />
           </div>
         </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
@@ -77,6 +82,7 @@
   import { Chess } from 'chess.js'
 
   import CMChessboard from '@/components/CMChessboard.vue'
+  import EyeGazeMoves from '@/components/EyeGazeMoves.vue'
   import { buildPieceLocationStrings } from '@/composables/blindfoldSupport.js'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
@@ -111,6 +117,14 @@
   const wordsSaidTrigger = computed({ get() { return props.wordsSaidTrigger } })
 
   const connectionStore = useConnectionStore()
+  // eye gaze (Board & Play Preferences): moves through big buttons beside the
+  // board (EyeGazeMoves); the board takes no taps, so looking at it to think
+  // never makes a move. While a group of moves is open, Reveal (Back in
+  // Explore) becomes Undo, as in ChessVis.
+  const eyeGaze = connectionStore.getEyeGaze == "yes"
+  const gazeReset = ref(0)
+  const gazeHeight = ref(300)
+  var choosing = false
   const windowSizeStore = useWindowSizeStore()
   const isDark = ref(connectionStore.getDarkmode != "light")
   const fileWords = connectionStore.getFileWords
@@ -398,19 +412,32 @@
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   var busy = false                     // an opponent move is on its way
+  const showGazeButtons = computed(() => eyeGaze && (phase.value == SOLVING || phase.value == EXPLORE) && availableMoves.value.length > 0)
+  const gazeMoves = computed(() => availableMoves.value.map((m, i) => ({ ...m.chessJS, arrayIndex : i })))
+  function gazeChoosing(on) {
+    choosing = on
+    setToolbar()
+  }
+  watch(phase, () => { if (choosing) { choosing = false; gazeReset.value++ } })
+
   function setToolbar() {
     const list = (phase.value == READY) ? [T_START, T_OPTIONS, T_EXPLAIN]
                : (phase.value == SOLVING) ? [T_GIVE_UP, T_HINT, T_REVEAL, T_EXPLORE, T_EXPLAIN]
                : (phase.value == EXPLORE) ? [T_NEXT, T_BACK, T_EXPLORE_HINT, T_EXPLAIN]
                : [T_NEXT, T_EXPLORE, T_EXPLAIN]
-    toolbarElements.value = list.map((i) => ({ index : i, label : translateEnglishWords(LABELS[i]),
+    const undoAt = !choosing ? -1 : (phase.value == SOLVING) ? T_REVEAL : (phase.value == EXPLORE) ? T_BACK : -1
+    toolbarElements.value = list.map((i) => (i == undoAt) ? { index : i, label : translateEnglishWords("Undo"), disabled : false } : { index : i, label : translateEnglishWords(LABELS[i]),
       disabled : (i == T_START && !index) || ((i == T_GIVE_UP || i == T_HINT || i == T_REVEAL || i == T_EXPLORE) && busy) ||
                  (i == T_HINT && puzzle && ply >= puzzle.moves.length) ||
-                 (i == T_BACK && (!explore || explore.sans.length == 0)) }))
+                 (i == T_BACK && (!explore || explore.sans.length == 0)) })
     toolbarTrigger.value++
   }
 
   function toolbarClick(i) {
+    if (choosing && (i == T_REVEAL || i == T_BACK)) {     // eye gaze: back to all the moves
+      gazeReset.value++
+      return
+    }
     switch (i) {
       case T_START : case T_NEXT : startPuzzle(); break
       case T_OPTIONS : showOptions(); break
@@ -1204,9 +1231,10 @@
     styleTopline.value = buildStyleTopline(space)
     styleMiddle.value = buildStyleMiddle(space)
     const portrait = isScreenPortraitOrientation(space)
+    // eye gaze, as in ChessVis: a smaller board, so the move buttons get room
     const boardSpace = portrait
-      ? { width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }
-      : { width : space.width * 0.55, height : space.height - space.topIndent - 56, isPortrait : false }
+      ? { width : space.width, height : (space.height - space.topIndent - 56 - BELOW_BOARD) * (eyeGaze ? 0.6 : 1), isPortrait : true }
+      : { width : space.width * (eyeGaze ? 0.5 : 0.55), height : space.height - space.topIndent - 56, isPortrait : false }
     const rect = calculateChessBoardRect(boardSpace, 1.0)
     boardSize.value = rect.height
     const left = rect.x + space.leftRightIndent
@@ -1219,6 +1247,8 @@
       : { ...styleTextArea.value, top : "0px", left : (left + rect.width + space.leftRightIndent) + "px",
           width : (space.width - left - rect.width - space.leftRightIndent * 2) + "px",
           height : (space.height - 56) + "px" }
+    // the buttons fill the text area under a few lines of status
+    gazeHeight.value = Math.max(150, parseFloat(styleTextArea.value.height) - (portrait ? 90 : 130))
   }
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
 

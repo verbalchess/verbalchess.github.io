@@ -87,6 +87,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     // track if audio is playing and if not show a button
     audioCanBeHeard : false,
     preview : null,           // see getPreview
+    eyeGaze : null,           // see getEyeGaze
     // "yes": speech recognition (VOSK) and speaking; "no": touch only, like
     // ChessVis - nothing is downloaded, no microphone, nothing said (kept on the device)
     useVoice : null,
@@ -212,6 +213,13 @@ export const useConnectionStore = defineStore('connectionStore', {
       if (this.preview == null)
         this.preview = (localStorage.getItem("preview") == "on")
       return this.preview
+    },
+    // Eye gaze (from ChessVis): "yes" = moves are made with big move buttons
+    // beside the board, for eye trackers such as the Tobii PCEye (kept on the device)
+    getEyeGaze() {
+      if (this.eyeGaze == null)
+        this.eyeGaze = localStorage.getItem("eyeGaze") || "no"
+      return this.eyeGaze
     },
     getUseVoice() {
       if (this.useVoice == null)
@@ -545,6 +553,10 @@ export const useConnectionStore = defineStore('connectionStore', {
     setStartOnLandingPage(startOnLandingPage) {
       this.startOnLandingPage = startOnLandingPage
       localStorage.setItem("startOnLandingPage",startOnLandingPage)
+    },
+    setEyeGaze(eyeGaze) {
+      this.eyeGaze = eyeGaze
+      localStorage.setItem("eyeGaze", eyeGaze)
     },
     setPreview(on) {
       this.preview = on

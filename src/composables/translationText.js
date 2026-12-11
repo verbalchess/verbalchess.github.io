@@ -7720,6 +7720,38 @@ const phraseJson =
     "pt": "Ative Usar voz para usar isto"
   },
   {
+    "en": "Eye Gaze Move Buttons",
+    "es": "Botones de jugada por mirada",
+    "fr": "Boutons de coups au regard",
+    "de": "Zugtasten für Augensteuerung",
+    "it": "Pulsanti mossa con lo sguardo",
+    "pt": "Botões de lance pelo olhar"
+  },
+  {
+    "en": "Yes - big move buttons beside the board",
+    "es": "Sí - botones grandes de jugada junto al tablero",
+    "fr": "Oui - grands boutons de coups à côté de l'échiquier",
+    "de": "Ja - große Zugtasten neben dem Brett",
+    "it": "Sì - grandi pulsanti mossa accanto alla scacchiera",
+    "pt": "Sim - botões grandes de lance ao lado do tabuleiro"
+  },
+  {
+    "en": "No - move on the board",
+    "es": "No - mover en el tablero",
+    "fr": "Non - jouer sur l'échiquier",
+    "de": "Nein - auf dem Brett ziehen",
+    "it": "No - muovi sulla scacchiera",
+    "pt": "Não - mover no tabuleiro"
+  },
+  {
+    "en": "Move buttons",
+    "es": "Botones de jugada",
+    "fr": "Boutons de coups",
+    "de": "Zugtasten",
+    "it": "Pulsanti mossa",
+    "pt": "Botões de lance"
+  },
+  {
     "en": "Use Voice",
     "es": "Usar voz",
     "fr": "Utiliser la voix",
