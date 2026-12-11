@@ -36,10 +36,22 @@
             </ion-label>
           </ion-item>
           <input ref="fileInput" type="file" accept=".json,application/json" class="hidden-file" @change="fileChosen" />
-          <ion-item>
-            <ion-label class="ion-text-wrap" color="medium">
-              {{ syncLabel }}
-              <div class="indent">{{ syncDetail }}</div>
+          <ion-item v-if="!connected" button @click="open('connect')">
+            <ion-label class="ion-text-wrap">
+              4 - {{ connectLabel }}
+              <div class="indent">{{ connectDetail }}</div>
+            </ion-label>
+          </ion-item>
+          <ion-item v-if="connected" button @click="open('sync')">
+            <ion-label class="ion-text-wrap">
+              4 - {{ syncNowLabel }}
+              <div class="indent">{{ syncStatus }}</div>
+            </ion-label>
+          </ion-item>
+          <ion-item v-if="connected" button @click="open('disconnect')">
+            <ion-label class="ion-text-wrap">
+              5 - {{ disconnectLabel }}
+              <div class="indent">{{ disconnectDetail }}</div>
             </ion-label>
           </ion-item>
           <ion-item class="text-message">
@@ -74,6 +86,8 @@
   import { thisDevice, setDeviceName, exportFile, importFile, fileName, allChanges } from '@/composables/userData.js'
   import { allHistory } from '@/composables/puzzleData.js'
   import { savedGames } from '@/composables/localGame.js'
+  import { isDropboxConnected, dropboxAccountName, lastSyncTime, startDropboxConnect, finishDropboxConnect,
+           isReturnFromDropbox, disconnectDropbox, syncNow, linkedDevices } from '@/composables/dropboxSync.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
   const props = defineProps({
@@ -100,11 +114,14 @@
   const saveFileDetail = translatePhrase("A backup, or to move your data to another device. It includes your Lichess sign-in, so keep it private.")
   const loadFileLabel = translatePhrase("Load data from a file")
   const loadFileDetail = translatePhrase("Adds the puzzles, games and history from a file saved on another device. For settings, the more recent change wins.")
-  const syncLabel = translatePhrase("Sync folder: coming next")
-  const syncDetail = translatePhrase("Keep your data in a folder you own, such as Dropbox or Google Drive, so every device stays up to date by itself.")
+  const connectLabel = translatePhrase("Sync with Dropbox")
+  const connectDetail = translatePhrase("Keeps your data in Apps/Verbal Chess in your own Dropbox, so every device you connect stays up to date by itself.")
+  const syncNowLabel = translatePhrase("Sync now")
+  const disconnectLabel = translatePhrase("Disconnect Dropbox")
+  const disconnectDetail = translatePhrase("Stops syncing on this device. Your data stays here and in your Dropbox.")
 
   // numbered like the other lists ("command two"); the names work too
-  const wordlistMenu = "command scroll up down done explain ignore mute listen one two three device name save load file"
+  const wordlistMenu = "command scroll up down done explain ignore mute listen one two three four five device name save load file dropbox sync connect disconnect"
   emit("word-list", wordlistMenu)
 
   const deviceName = ref(thisDevice().name)
@@ -126,8 +143,63 @@
   const explainTourScreen = ref("")
   const explainTourWordsSpokenTrigger = ref(0)
 
+  const connected = ref(isDropboxConnected())
+  const syncStatus = ref("")
+  const syncing = ref(false)
+
   doStartupCheck(true, () => {})
   showSummary()
+  showSyncStatus()
+  if (isReturnFromDropbox())
+    finishConnecting()
+
+  function showSyncStatus(devices) {
+    if (!connected.value)
+      return
+    const name = dropboxAccountName()
+    const last = lastSyncTime()
+    syncStatus.value = translatePhrase("Connected to Dropbox") + (name ? " (" + name + ")" : "") + ". " +
+      (last ? translatePhrase("Last synced") + " " + new Date(last).toLocaleString() + "." : "") +
+      (devices && devices.length ? " " + translatePhrase("Devices") + ": " + devices.join(", ") + "." : "")
+  }
+
+  async function finishConnecting() {
+    message.value = translatePhrase("Connecting to Dropbox") + "..."
+    const result = await finishDropboxConnect()
+    if (result.error) {
+      message.value = translatePhrase(result.error)
+      return
+    }
+    connected.value = true
+    showSyncStatus()
+    await runSync(true)
+  }
+
+  // first: just connected, so say so before what the sync did
+  async function runSync(first = false) {
+    if (syncing.value)
+      return
+    syncing.value = true
+    message.value = translatePhrase("Syncing with Dropbox") + "..."
+    const result = await syncNow()
+    syncing.value = false
+    connected.value = isDropboxConnected()
+    if (result.error) {
+      message.value = translatePhrase(result.error)
+      return
+    }
+    let devices = []
+    try { devices = await linkedDevices() } catch (e) {}
+    showSyncStatus(devices)
+    showSummary()
+    message.value = (first ? translatePhrase("Connected to Dropbox.") + " " : "") +
+      translatePhrase("Synced") + ": " + result.received + " " + translatePhrase("changes from your other devices") + ", " +
+      result.sent + " " + translatePhrase("sent from this one") + "."
+    if (result.settingsChanged) {
+      message.value += " " + translatePhrase("Restarting to use the new settings") + "..."
+      setTimeout(() => window.location.reload(), 2500)
+    }
+  }
 
   watch(wordsSaidTrigger, () => processWords(props.wordsSaid))
   watch(() => windowSizeStore.getWindowSize, () => {
@@ -157,6 +229,18 @@
     }
     else if (key == "save")
       saveToFile()
+    else if (key == "connect") {
+      message.value = translatePhrase("Opening Dropbox") + "..."
+      startDropboxConnect()
+    }
+    else if (key == "sync")
+      runSync()
+    else if (key == "disconnect") {
+      disconnectDropbox().then(() => {
+        connected.value = false
+        message.value = translatePhrase("Dropbox is disconnected on this device. Your data is still here and in your Dropbox.")
+      })
+    }
     else if (key == "load") {
       message.value = ""
       fileInput.value.value = ""
@@ -275,6 +359,8 @@
       // a browser opens the file chooser only from a tap
       message.value = translatePhrase("Tap Load data from a file, then choose the file.")
     }
+    else if (has("disconnect") || (has("five") && connected.value)) open("disconnect")
+    else if (has("four") || has("dropbox") || has("sync") || has("connect")) open(connected.value ? "sync" : "connect")
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/accountmenu")
     else if (has("mute")) setMuted(true)

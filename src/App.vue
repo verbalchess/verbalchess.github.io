@@ -399,6 +399,7 @@
   import VoicesMenuView from '@/views/Account/VoicesMenuView.vue';
   import DataMenuView from '@/views/Account/DataMenuView.vue';
   import { startUserData } from '@/composables/dataRules.js';
+  import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
   import SubscribeBlurbView from '@/views/SubscribeBlurbView.vue';
   import StartASRView from '@/views/StartASRView.vue';
@@ -553,6 +554,8 @@
       localStorage.setItem("url_" + key,value)
     }
     // back from the Lichess sign-in page (?code=...&state=...): finish it on the Lichess Connect screen
+    if (urlAction == null && isReturnFromDropbox())
+      urlAction = DROPBOX_RETURN_ACTION
     if (urlAction == null && isReturnFromLichess())
       urlAction = LICHESS_RETURN_ACTION
 
@@ -1381,6 +1384,11 @@
             showState.value = SHOW_LICHESS_CONNECT
             break
 
+          // back from Dropbox (see composables/dropboxSync.js): the data page finishes connecting
+          case "dropbox_connected" :
+            showState.value = SHOW_DATA_MENU
+            break
+
           // need to keep these for the native versions to reset password and verify email
           case "emailverified" :
             showState.value = SHOW_EMAIL_VERIFIED
@@ -1637,8 +1645,9 @@
   };
 
   onMounted(() => {
-    // the first time: the data already on this device goes into the change log
-    startUserData()
+    // the first time: the data already on this device goes into the change log;
+    // then sync with Dropbox, if this device is connected
+    startUserData().then(() => startAutoSync())
 
     document.addEventListener('visibilitychange', async () => {
       if (!isInitialized) 

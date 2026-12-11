@@ -1,0 +1,353 @@
+// Sync through the user's own Dropbox: each device's change log (userData.js)
+// is kept as files in the app's folder, Dropbox/Apps/Verbal Chess, and each
+// device reads the others' files. No Verbal Chess server is involved.
+//
+//   .sync/devices/<device id>/device.json     { name, synced }
+//   .sync/devices/<device id>/<yyyy-mm>.jsonl that device's changes in that month, one per line
+//
+// A device only ever writes its own folder, so two devices can't overwrite each
+// other. (See the doc "Your data in one place you own".)
+//
+// Connecting is OAuth 2 with PKCE, like lichessLogin.js: no app secret, and
+// Dropbox gives a refresh token ("offline" access), so a device stays connected
+// until the user disconnects it. The tokens stay on this device; they aren't
+// part of the synced data.
+
+import { thisDevice, allChanges, mergeChanges, flushLog, onLocalChange } from '@/composables/userData.js'
+
+const APP_KEY = "iquf8tldjfqspnn"
+export const DROPBOX_RETURN_ACTION = "dropbox_connected"
+const PENDING_KEY = "dropboxLoginPending"
+const AUTH_KEY = "dropboxAuth"            // { refresh, access, expires, name }
+const SEEN_KEY = "dropboxSeen"            // path -> rev of other devices' files already merged
+const SENT_KEY = "dropboxSent"            // month -> how many of this device's changes are uploaded
+const LAST_SYNC_KEY = "dropboxLastSync"
+const PENDING_MAX_AGE_MS = 30 * 60 * 1000
+const DEVICES = "/.sync/devices"
+const UPLOAD_DELAY_MS = 20 * 1000         // after a change, wait for more before sending
+
+function readJson(key, otherwise) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value == null ? otherwise : value
+  } catch (e) {
+    return otherwise
+  }
+}
+
+function writeJson(key, value) {
+  localStorage.setItem(key, JSON.stringify(value))
+}
+
+function base64url(bytes) {
+  let text = ""
+  for (const b of bytes)
+    text += String.fromCharCode(b)
+  return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+}
+
+function redirectUri() {
+  return window.location.origin + "/"
+}
+
+// ---- connecting
+
+export function isDropboxConnected() {
+  return !!readJson(AUTH_KEY, {}).refresh
+}
+
+export function dropboxAccountName() {
+  return readJson(AUTH_KEY, {}).name || ""
+}
+
+export function lastSyncTime() {
+  return parseInt(localStorage.getItem(LAST_SYNC_KEY)) || 0
+}
+
+// Sends this tab to Dropbox to approve; it comes back with ?code=...&state=...
+export async function startDropboxConnect() {
+  const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)))
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))
+  const state = "dbx" + base64url(crypto.getRandomValues(new Uint8Array(16)))
+  localStorage.setItem(PENDING_KEY, JSON.stringify({ verifier, state, when : Date.now() }))
+  const query = new URLSearchParams({
+    client_id : APP_KEY,
+    response_type : "code",
+    code_challenge : base64url(new Uint8Array(digest)),
+    code_challenge_method : "S256",
+    token_access_type : "offline",
+    redirect_uri : redirectUri(),
+    state : state,
+  })
+  window.location.assign("https://www.dropbox.com/oauth2/authorize?" + query.toString())
+}
+
+// True when this page load is the return from Dropbox (App.vue copies ?code and
+// ?state into url_code / url_state). The state starts "dbx", and matches the
+// one kept here, so it can't be mistaken for a Lichess return.
+export function isReturnFromDropbox() {
+  const pending = readJson(PENDING_KEY, null)
+  const state = localStorage.getItem("url_state")
+  return pending != null && state != null && state == pending.state &&
+         (localStorage.getItem("url_code") != null || localStorage.getItem("url_error") != null)
+}
+
+function takeUrlValue(name) {
+  const value = localStorage.getItem("url_" + name)
+  localStorage.removeItem("url_" + name)
+  return value
+}
+
+// Resolves to { name } or { error : "message for the user" }
+export async function finishDropboxConnect() {
+  const code = takeUrlValue("code")
+  const state = takeUrlValue("state")
+  const error = takeUrlValue("error")
+  takeUrlValue("error_description")
+  const pending = readJson(PENDING_KEY, null)
+  localStorage.removeItem(PENDING_KEY)
+
+  if (error)
+    return { error : "Dropbox didn't give permission." }
+  if (!code || !pending || pending.state != state || Date.now() - pending.when > PENDING_MAX_AGE_MS)
+    return { error : "This connection didn't start here, or took too long. Please try again." }
+
+  let json
+  try {
+    const response = await fetch("https://api.dropboxapi.com/oauth2/token", {
+      method : "POST",
+      headers : { "Content-Type" : "application/x-www-form-urlencoded" },
+      body : new URLSearchParams({
+        code, grant_type : "authorization_code", code_verifier : pending.verifier,
+        client_id : APP_KEY, redirect_uri : redirectUri(),
+      }),
+    })
+    json = await response.json()
+  } catch (e) {
+    return { error : "Couldn't reach Dropbox to finish connecting." }
+  }
+  if (!json.refresh_token || !json.access_token)
+    return { error : "Dropbox didn't finish connecting (" + (json.error_description || json.error || "no token") + ")." }
+  writeJson(AUTH_KEY, { refresh : json.refresh_token, access : json.access_token,
+                        expires : Date.now() + (json.expires_in || 3600) * 1000 - 60000 })
+  // a new connection reads everything in the folder once
+  localStorage.removeItem(SEEN_KEY)
+  localStorage.removeItem(SENT_KEY)
+
+  let name = ""
+  try {
+    const account = await rpc("users/get_current_account", null)
+    name = (account.name && account.name.display_name) || account.email || ""
+  } catch (e) {}
+  writeJson(AUTH_KEY, { ...readJson(AUTH_KEY, {}), name })
+  return { name }
+}
+
+export async function disconnectDropbox() {
+  try { await rpc("auth/token/revoke", null) } catch (e) {}
+  for (const key of [AUTH_KEY, SEEN_KEY, SENT_KEY, LAST_SYNC_KEY, PENDING_KEY])
+    localStorage.removeItem(key)
+}
+
+// ---- calling Dropbox
+
+class DropboxError extends Error {
+  constructor(message, status, summary) {
+    super(message)
+    this.status = status
+    this.summary = summary || ""
+  }
+}
+
+async function accessToken(forceRefresh = false) {
+  const auth = readJson(AUTH_KEY, {})
+  if (!auth.refresh)
+    throw new DropboxError("not connected", 0, "not_connected")
+  if (!forceRefresh && auth.access && auth.expires > Date.now())
+    return auth.access
+  const response = await fetch("https://api.dropboxapi.com/oauth2/token", {
+    method : "POST",
+    headers : { "Content-Type" : "application/x-www-form-urlencoded" },
+    body : new URLSearchParams({ grant_type : "refresh_token", refresh_token : auth.refresh, client_id : APP_KEY }),
+  })
+  const json = await response.json().catch(() => ({}))
+  if (!json.access_token) {
+    if (json.error == "invalid_grant") {             // the user removed the app in Dropbox
+      localStorage.removeItem(AUTH_KEY)
+      throw new DropboxError("disconnected", response.status, "disconnected")
+    }
+    throw new DropboxError("token", response.status)
+  }
+  writeJson(AUTH_KEY, { ...auth, access : json.access_token, expires : Date.now() + (json.expires_in || 3600) * 1000 - 60000 })
+  return json.access_token
+}
+
+// one try, then a second with a fresh token if Dropbox said the token expired
+async function call(makeRequest) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const token = await accessToken(attempt > 0)
+    const response = await makeRequest(token)
+    if (response.status == 401 && attempt == 0)
+      continue
+    if (!response.ok) {
+      let summary = ""
+      try { summary = (await response.json()).error_summary || "" } catch (e) {}
+      throw new DropboxError("dropbox " + response.status, response.status, summary)
+    }
+    return response
+  }
+}
+
+async function rpc(endpoint, args) {
+  const response = await call((token) => fetch("https://api.dropboxapi.com/2/" + endpoint, {
+    method : "POST",
+    headers : { "Authorization" : "Bearer " + token, "Content-Type" : "application/json" },
+    body : JSON.stringify(args),
+  }))
+  const text = await response.text()
+  return text ? JSON.parse(text) : {}
+}
+
+// Dropbox-API-Arg is a header, so anything outside ASCII must be escaped
+function apiArg(args) {
+  return JSON.stringify(args).replace(/[\u007f-￿]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))
+}
+
+async function upload(path, text) {
+  await call((token) => fetch("https://content.dropboxapi.com/2/files/upload", {
+    method : "POST",
+    headers : { "Authorization" : "Bearer " + token, "Content-Type" : "application/octet-stream",
+                "Dropbox-API-Arg" : apiArg({ path, mode : "overwrite", mute : true }) },
+    body : new Blob([text]),
+  }))
+}
+
+async function download(path) {
+  const response = await call((token) => fetch("https://content.dropboxapi.com/2/files/download", {
+    method : "POST",
+    headers : { "Authorization" : "Bearer " + token, "Dropbox-API-Arg" : apiArg({ path }) },
+  }))
+  return response.text()
+}
+
+async function listAll(path) {
+  let result
+  try {
+    result = await rpc("files/list_folder", { path, recursive : true })
+  } catch (e) {
+    if (e.summary.startsWith("path/not_found"))
+      return []
+    throw e
+  }
+  const entries = [...result.entries]
+  while (result.has_more) {
+    result = await rpc("files/list_folder/continue", { cursor : result.cursor })
+    entries.push(...result.entries)
+  }
+  return entries.filter((e) => e[".tag"] == "file")
+}
+
+// ---- syncing
+
+export const monthOf = (time) => new Date(time).toISOString().slice(0, 7)
+
+let running = null
+
+// Reads the other devices' changes and sends this device's.
+// Resolves to { received, sent, settingsChanged } or { error : "message for the user" }.
+// Only one runs at a time; a second call waits for the first.
+export function syncNow() {
+  if (!running)
+    running = doSync().finally(() => { running = null })
+  return running
+}
+
+async function doSync() {
+  if (!isDropboxConnected())
+    return { error : "Dropbox isn't connected on this device." }
+  const device = thisDevice()
+  try {
+    // theirs
+    const seen = readJson(SEEN_KEY, {})
+    const files = await listAll(DEVICES)
+    const incoming = []
+    for (const file of files) {
+      const parts = file.path_lower.split("/")            // "", ".sync", "devices", id, name
+      if (parts.length != 5 || parts[3] == device.id || !parts[4].endsWith(".jsonl"))
+        continue
+      if (seen[file.path_lower] == file.rev)
+        continue
+      const text = await download(file.path_lower)
+      for (const line of text.split("\n"))
+        if (line.trim())
+          try { incoming.push(JSON.parse(line)) } catch (e) {}
+      seen[file.path_lower] = file.rev
+    }
+    const merged = incoming.length ? await mergeChanges(incoming) : { applied : 0, settingsChanged : false }
+    writeJson(SEEN_KEY, seen)
+
+    // ours: each month whose count of changes isn't what was last sent
+    await flushLog()
+    const sentCounts = readJson(SENT_KEY, {})
+    const byMonth = {}
+    for (const change of await allChanges())
+      if (change.d == device.id)
+        (byMonth[monthOf(change.t)] = byMonth[monthOf(change.t)] || []).push(change)
+    let sent = 0
+    for (const [month, changes] of Object.entries(byMonth)) {
+      if (sentCounts[month] == changes.length)
+        continue
+      changes.sort((a, b) => a.n - b.n)
+      await upload(DEVICES + "/" + device.id + "/" + month + ".jsonl", changes.map((c) => JSON.stringify(c)).join("\n") + "\n")
+      sent += changes.length - (sentCounts[month] || 0)
+      sentCounts[month] = changes.length
+      writeJson(SENT_KEY, sentCounts)
+    }
+    const now = Date.now()
+    if (sent > 0 || !lastSyncTime())
+      await upload(DEVICES + "/" + device.id + "/device.json", JSON.stringify({ name : device.name, synced : new Date(now).toISOString() }))
+    localStorage.setItem(LAST_SYNC_KEY, "" + now)
+    return { received : merged.applied, sent, settingsChanged : merged.settingsChanged }
+  } catch (e) {
+    if (e.summary == "disconnected")
+      return { error : "Dropbox has disconnected this device. Connect again to keep syncing." }
+    if (e instanceof DropboxError)
+      return { error : "Dropbox didn't accept the sync (" + (e.summary || e.status) + "). It will try again later." }
+    return { error : "Couldn't reach Dropbox. It will try again when you're online." }
+  }
+}
+
+// The names of the devices syncing through this Dropbox, this one included.
+export async function linkedDevices() {
+  const names = []
+  for (const file of await listAll(DEVICES))
+    if (file.name == "device.json")
+      try { names.push(JSON.parse(await download(file.path_lower)).name) } catch (e) {}
+  return names
+}
+
+// Syncs at startup, when the app comes back to the foreground, as it goes to
+// the background, and a little while after the user changes something.
+let uploadTimer = null
+let started = false
+
+export function startAutoSync() {
+  if (started)
+    return
+  started = true
+  onLocalChange(() => {
+    if (!isDropboxConnected())
+      return
+    clearTimeout(uploadTimer)
+    uploadTimer = setTimeout(() => syncNow(), UPLOAD_DELAY_MS)
+  })
+  document.addEventListener("visibilitychange", () => {
+    if (!isDropboxConnected())
+      return
+    clearTimeout(uploadTimer)
+    syncNow()
+  })
+  window.addEventListener("online", () => { if (isDropboxConnected()) syncNow() })
+  if (isDropboxConnected())
+    syncNow()
+}
