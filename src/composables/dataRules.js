@@ -11,6 +11,7 @@ import { savePuzzleSettings, saveRating, saveFavorites, loadDoOver, savedPuzzleD
          addHistory, allHistory, historyKey } from '@/composables/puzzleData.js'
 import { saveSettings, insertRun, savedProgress } from '@/composables/visualizationProgress.js'
 import { mergeGame, savedGames } from '@/composables/localGame.js'
+import { saveExplorerSettings } from '@/composables/explorerSettings.js'
 
 // localStorage keys logged as "option.<key>" / "secret.<key>" (connectionStore.js)
 export const SYNCED_OPTIONS = ["engineOptions", "lichessOptions", "friendOptions", "languageInUse",
@@ -51,6 +52,8 @@ for (const exercise of ["guarding", "static", "moves"])
 
 onAdd("games", (id, game) => mergeGame(game))
 
+onSet("explorer.settings", (rest, settings) => { if (settings) saveExplorerSettings(settings, false) })
+
 // ---- the first time: what's already on this device goes into the log
 
 onSeed(async () => {
@@ -80,6 +83,9 @@ onSeed(async () => {
     if (exercise != "settings" && Array.isArray(runs))
       for (const run of runs)
         logAdd("vis." + exercise, run.when || run.started || 0, run)
+
+  if (localStorage.getItem("explorerSettings"))
+    logSet("explorer.settings", JSON.parse(localStorage.getItem("explorerSettings")))
 
   for (const game of savedGames().slice().reverse())
     logAdd("games", game.gameid, game)

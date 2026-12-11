@@ -1,0 +1,118 @@
+// The opening explorer, from static files (see the doc "Opening explorer as
+// static files" and cli_build_explorer.php in the server repo): for a position,
+// the moves played in Lichess rapid games between players in the same 50-point
+// rating bucket, with wins and the Stockfish score at move 15.
+//
+// Files: index.json, openings.json, shards/ab/cd.json. A position's key is its
+// FEN without the move counters (chess.js writes en passant only when a capture
+// is possible, as the build does); the shard is FNV-1a of the key.
+
+const PUBLISHED = "https://verbalchess.github.io/explorer/"
+const BASE = import.meta.env.VITE_EXPLORER_URL || (import.meta.env.DEV ? "/explorer_sample/" : PUBLISHED)
+
+// the 15 bins of the move-15 score, from Black having won to White having won,
+// with ChessVis's weights for the one-number summary
+export const BIN_LABELS = ["Black won", "Black way ahead", "-5", "-4", "-3", "-2", "-1", "Even",
+                           "+1", "+2", "+3", "+4", "+5", "White way ahead", "White won"]
+export const BIN_WEIGHTS = [-6, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 6]
+export const BUCKET_SIZE = 50
+
+export function positionKey(fen) {
+  return fen.split(" ").slice(0, 4).join(" ")
+}
+
+export function fnv1a32(text) {
+  let hash = 0x811c9dc5
+  for (const byte of new TextEncoder().encode(text))
+    hash = Math.imul(hash ^ byte, 16777619) >>> 0
+  return hash
+}
+
+export function shardPath(key) {
+  const shard = fnv1a32(key) & 0xffff
+  const hex = (n) => n.toString(16).padStart(2, "0")
+  return "shards/" + hex(shard >> 8) + "/" + hex(shard & 0xff) + ".json"
+}
+
+let indexPromise = null
+let openingsPromise = null
+const shards = new Map()               // path -> promise of { key: rows }
+
+async function getJson(path, version) {
+  const response = await fetch(BASE + path + (version ? "?v=" + encodeURIComponent(version) : ""))
+  if (response.status == 404)
+    return null
+  if (!response.ok)
+    throw new Error("explorer " + response.status)
+  return response.json()
+}
+
+export function loadExplorerIndex() {
+  if (!indexPromise)
+    indexPromise = getJson("index.json").catch((e) => { indexPromise = null; throw e })
+  return indexPromise
+}
+
+// key -> opening name
+export async function loadOpenings() {
+  if (!openingsPromise)
+    openingsPromise = loadExplorerIndex().then((index) => getJson("openings.json", index && index.built))
+      .then((names) => names || {}).catch((e) => { openingsPromise = null; throw e })
+  return openingsPromise
+}
+
+// the rows for a position: [ [uci, bucket, whiteWins, blackWins, [bin, count, ...]], ... ]
+// (an empty list when the set has no moves for it)
+export async function positionRows(fen) {
+  const key = positionKey(fen)
+  const path = shardPath(key)
+  if (!shards.has(path)) {
+    const index = await loadExplorerIndex()
+    shards.set(path, getJson(path, index && index.built)
+      .then((shard) => (shard && shard.positions) || {})
+      .catch((e) => { shards.delete(path); throw e }))
+  }
+  return (await shards.get(path))[key] || []
+}
+
+// The moves within a rating range, as the explorer shows them. Per move:
+//   { uci, games, white, black, percent (of the position's games), whitePercent,
+//     bins : [15 counts], binTotal, binPercents : [15], score (weighted, -6..6) }
+// sorted by games. Rows outside [lowRating, highRating] are left out.
+export function summarizeMoves(rows, lowRating = 0, highRating = 4000) {
+  const lowBucket = Math.floor(lowRating / BUCKET_SIZE), highBucket = Math.floor(highRating / BUCKET_SIZE)
+  const byMove = new Map()
+  for (const [uci, bucket, white, black, pairs] of rows) {
+    if (bucket < lowBucket || bucket > highBucket)
+      continue
+    let move = byMove.get(uci)
+    if (!move) {
+      move = { uci, white : 0, black : 0, bins : new Array(15).fill(0) }
+      byMove.set(uci, move)
+    }
+    move.white += white
+    move.black += black
+    for (let i = 0; i + 1 < pairs.length; i += 2)
+      move.bins[pairs[i]] += pairs[i + 1]
+  }
+  const moves = [...byMove.values()]
+  const total = moves.reduce((sum, m) => sum + m.white + m.black, 0)
+  for (const m of moves) {
+    m.games = m.white + m.black
+    m.percent = total ? 100 * m.games / total : 0
+    m.whitePercent = m.games ? 100 * m.white / m.games : 0
+    m.binTotal = m.bins.reduce((a, b) => a + b, 0)
+    m.binPercents = m.bins.map((count) => m.binTotal ? 100 * count / m.binTotal : 0)
+    m.score = m.binTotal ? m.binPercents.reduce((sum, p, i) => sum + p * BIN_WEIGHTS[i], 0) / 100 : null
+  }
+  moves.sort((a, b) => b.games - a.games || (a.uci < b.uci ? -1 : 1))
+  return { moves, total }
+}
+
+// the lowest and highest rating in a set of rows (for the range control)
+export function ratingSpan(rows) {
+  if (!rows.length)
+    return null
+  const buckets = rows.map((r) => r[1])
+  return { low : Math.min(...buckets) * BUCKET_SIZE, high : Math.max(...buckets) * BUCKET_SIZE + BUCKET_SIZE - 1 }
+}
