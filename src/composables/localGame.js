@@ -28,6 +28,7 @@ import { useConnectionStore } from '@/stores/connectionStore'
 import { getStockfishMove, evaluatePosition } from '@/composables/stockfishEngine.js'
 import { ODDS_NONE, isValidOdds, oddsStartFen } from '@/composables/pieceOdds.js'
 import { openingBookMove } from '@/composables/openingBook.js'
+import { logAdd } from '@/composables/userData.js'
 
 // the book covers the first moves only (openings.json: 6 half-moves)
 const OPENING_BOOK_HALF_MOVES = 6
@@ -66,8 +67,25 @@ function archiveGame(game) {
   if (game == null || game.sans.length == 0)
     return
   const games = loadHistory().filter((g) => g.gameid != game.gameid)
-  games.unshift({ ...game, ended : Date.now(), result : gameResult(game) })
+  const archived = { ...game, ended : Date.now(), result : gameResult(game) }
+  games.unshift(archived)
   saveHistory(games)
+  logAdd("games", archived.gameid, archived)
+}
+
+// a game from another device: into its place, newest first
+export function mergeGame(game) {
+  if (!game || game.gameid == null)
+    return
+  const games = loadHistory().filter((g) => g.gameid != game.gameid)
+  games.push(game)
+  games.sort((a, b) => (b.ended || b.gameid) - (a.ended || a.gameid))
+  saveHistory(games)
+}
+
+// the games as saved (for the change log's first entries)
+export function savedGames() {
+  return loadHistory()
 }
 
 // A score as Game Review shows it, from White's point of view like the

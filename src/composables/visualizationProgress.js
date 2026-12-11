@@ -2,6 +2,8 @@
 // in both versions. ChessVis keeps the same counts on the server (guarding:
 // try_count, error_count); here each finished run is one entry.
 
+import { logSet, logAdd } from '@/composables/userData.js'
+
 const KEY = "visualizationProgress"
 const KEEP = 200            // most recent runs per exercise
 
@@ -28,6 +30,7 @@ export function saveGuardingSession(run) {
   runs.push(run)
   progress.guarding = runs.slice(-KEEP)
   save(progress)
+  logAdd("vis.guarding", run.started, run)
 }
 
 export function guardingSessions() {
@@ -42,6 +45,26 @@ export function saveRun(exercise, run) {
   runs.push(run)
   progress[exercise] = runs.slice(-KEEP)
   save(progress)
+  logAdd("vis." + exercise, runTime(run), run)
+}
+
+const runTime = (run) => run.when || run.started || 0
+
+// a run from another device: into its place by time, once
+export function insertRun(exercise, run) {
+  const progress = load()
+  const runs = Array.isArray(progress[exercise]) ? progress[exercise] : []
+  if (runs.some((r) => runTime(r) == runTime(run) && JSON.stringify(r) == JSON.stringify(run)))
+    return
+  runs.push(run)
+  runs.sort((a, b) => runTime(a) - runTime(b))
+  progress[exercise] = runs.slice(-KEEP)
+  save(progress)
+}
+
+// everything as saved (for the change log's first entries)
+export function savedProgress() {
+  return load()
 }
 
 export function runsOf(exercise) {
@@ -59,4 +82,5 @@ export function saveSettings(exercise, values) {
   const progress = load()
   progress.settings = { ...(progress.settings || {}), [exercise] : values }
   save(progress)
+  logSet("vis.settings." + exercise, values)
 }

@@ -1,0 +1,295 @@
+<template>
+  <ion-page id="datamenu-page">
+    <ion-content>
+
+      <div v-if="showState == SHOW_EXPLAINTOUR">
+        <ExplainTour :screen="explainTourScreen"
+                      :wordsSpoken="explainTourWordsSpoken"
+                      :wordsSpokenTrigger="explainTourWordsSpokenTrigger"
+                    @toolbar-click="explainTourToolbarClick" />
+      </div>
+
+      <div v-show="showState == SHOW_MENU">
+        <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
+        <ion-list id="data-menu-list" :style="styleMiddle">
+          <ion-item button @click="open('device')">
+            <ion-label class="ion-text-wrap">
+              1 - {{ deviceLabel }}: {{ deviceName }}
+              <div class="indent">{{ deviceDetail }}</div>
+            </ion-label>
+          </ion-item>
+          <ion-item v-if="renaming">
+            <ion-input ref="nameInput" v-model="newName" :aria-label="deviceLabel" :maxlength="40"
+                       @keyup.enter="saveName" />
+            <ion-button slot="end" @click="saveName">{{ saveLabel }}</ion-button>
+          </ion-item>
+          <ion-item button @click="open('save')">
+            <ion-label class="ion-text-wrap">
+              2 - {{ saveFileLabel }}
+              <div class="indent">{{ saveFileDetail }}</div>
+            </ion-label>
+          </ion-item>
+          <ion-item button @click="open('load')">
+            <ion-label class="ion-text-wrap">
+              3 - {{ loadFileLabel }}
+              <div class="indent">{{ loadFileDetail }}</div>
+            </ion-label>
+          </ion-item>
+          <input ref="fileInput" type="file" accept=".json,application/json" class="hidden-file" @change="fileChosen" />
+          <ion-item>
+            <ion-label class="ion-text-wrap" color="medium">
+              {{ syncLabel }}
+              <div class="indent">{{ syncDetail }}</div>
+            </ion-label>
+          </ion-item>
+          <ion-item class="text-message">
+            <ion-label class="ion-text-wrap" role="status" aria-live="polite">{{ message }}</ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-text-wrap" color="medium">{{ summary }}</ion-label>
+          </ion-item>
+        </ion-list>
+        <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
+      </div>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup>
+  // Your Data, Sync & Connections: the user's data as a file now (a backup, or
+  // to move it to another device), and the sync folder and API connections
+  // next. See userData.js and the doc "Your data in one place you own".
+
+  import { IonPage, IonContent, IonList, IonItem, IonLabel, IonInput, IonButton } from '@ionic/vue'
+  import { computed } from "@vue/reactivity"
+  import { ref, watch, nextTick } from 'vue'
+  import ToolBar from '@/components/ToolBar.vue'
+  import TopLine from '@/components/TopLine.vue'
+  import ExplainTour from '@/components/ExplainTour.vue'
+  import { useConnectionStore } from '@/stores/connectionStore'
+  import { useWindowSizeStore } from '@/stores/windowSizeStore'
+  import { doStartupCheck } from '@/composables/startupCheck.js'
+  import { translateEnglishWords, translatePhrase } from '@/composables/translation'
+  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
+  import { thisDevice, setDeviceName, exportFile, importFile, fileName, allChanges } from '@/composables/userData.js'
+  import { allHistory } from '@/composables/puzzleData.js'
+  import { savedGames } from '@/composables/localGame.js'
+
+  const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
+  const props = defineProps({
+    wordsSaid : { type : String, default : "" },
+    wordsSaidTrigger : { type : Number, default : 0 }
+  })
+  const wordsSaidTrigger = computed({ get() { return props.wordsSaidTrigger } })
+
+  const connectionStore = useConnectionStore()
+  const windowSizeStore = useWindowSizeStore()
+
+  const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))
+  const styleTopline = ref(buildStyleTopline(availableWidthHeight()))
+  const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
+
+  const topLineTitle = ref(translatePhrase("Your Data, Sync & Connections"))
+  const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
+  emit("mic-is-muted", microphoneIsMuted.value)
+
+  const deviceLabel = translatePhrase("This device")
+  const deviceDetail = translatePhrase("The name your other devices will see.")
+  const saveLabel = translateEnglishWords("Save")
+  const saveFileLabel = translatePhrase("Save my data to a file")
+  const saveFileDetail = translatePhrase("A backup, or to move your data to another device. It includes your Lichess sign-in, so keep it private.")
+  const loadFileLabel = translatePhrase("Load data from a file")
+  const loadFileDetail = translatePhrase("Adds the puzzles, games and history from a file saved on another device. For settings, the more recent change wins.")
+  const syncLabel = translatePhrase("Sync folder: coming next")
+  const syncDetail = translatePhrase("Keep your data in a folder you own, such as Dropbox or Google Drive, so every device stays up to date by itself.")
+
+  // numbered like the other lists ("command two"); the names work too
+  const wordlistMenu = "command scroll up down done explain ignore mute listen one two three device name save load file"
+  emit("word-list", wordlistMenu)
+
+  const deviceName = ref(thisDevice().name)
+  const renaming = ref(false)
+  const newName = ref("")
+  const nameInput = ref(null)
+  const fileInput = ref(null)
+  const message = ref("")
+  const summary = ref("")
+
+  const SHOW_MENU = 0
+  const SHOW_EXPLAINTOUR = 1
+  const showState = ref(SHOW_MENU)
+
+  const toolbarElements = [{ index : 0, label : translateEnglishWords("Explain"), disabled : false }]
+  const toolbarTrigger = ref(0)
+
+  const explainTourWordsSpoken = ref("")
+  const explainTourScreen = ref("")
+  const explainTourWordsSpokenTrigger = ref(0)
+
+  doStartupCheck(true, () => {})
+  showSummary()
+
+  watch(wordsSaidTrigger, () => processWords(props.wordsSaid))
+  watch(() => windowSizeStore.getWindowSize, () => {
+    styleToolbar.value = buildStyleToolbar(availableWidthHeight())
+    styleTopline.value = buildStyleTopline(availableWidthHeight())
+    styleMiddle.value = buildStyleMiddle(availableWidthHeight())
+  })
+
+  async function showSummary() {
+    try {
+      const [history, changes] = await Promise.all([allHistory(), allChanges()])
+      const devices = new Set(changes.map((c) => c.d)).size
+      summary.value = translatePhrase("On this device") + ": " + history.length + " " + translateEnglishWords("puzzles") + ", " +
+        savedGames().length + " " + translateEnglishWords("games") + ", " +
+        translatePhrase("data from") + " " + devices + " " + translateEnglishWords(devices == 1 ? "device" : "devices") + "."
+    } catch (e) {
+      summary.value = ""
+    }
+  }
+
+  function open(key) {
+    if (key == "device") {
+      renaming.value = !renaming.value
+      newName.value = deviceName.value
+      if (renaming.value)
+        nextTick(() => nameInput.value && nameInput.value.$el.setFocus())
+    }
+    else if (key == "save")
+      saveToFile()
+    else if (key == "load") {
+      message.value = ""
+      fileInput.value.value = ""
+      fileInput.value.click()
+    }
+  }
+
+  function saveName() {
+    deviceName.value = setDeviceName(newName.value).name
+    renaming.value = false
+    message.value = translatePhrase("This device is now called") + " " + deviceName.value + "."
+  }
+
+  async function saveToFile() {
+    message.value = translateEnglishWords("Saving") + "..."
+    try {
+      const data = await exportFile()
+      const name = fileName()
+      const blob = new Blob([JSON.stringify(data)], { type : "application/json" })
+      const file = new File([blob], name, { type : "application/json" })
+      // phones: the share sheet (Save to Files, Drive, email ...); computers: a download
+      if (/iPhone|iPad|Android/.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files : [file] })) {
+        try {
+          await navigator.share({ files : [file], title : name })
+          message.value = translatePhrase("Saved") + ": " + name
+        } catch (e) {
+          message.value = (e && e.name == "AbortError") ? translatePhrase("Not saved.") : translatePhrase("The file could not be saved.")
+        }
+        return
+      }
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = name
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 10000)
+      message.value = translatePhrase("Saved to your downloads") + ": " + name
+    } catch (e) {
+      message.value = translatePhrase("The file could not be saved.")
+    }
+  }
+
+  async function fileChosen() {
+    const file = fileInput.value.files && fileInput.value.files[0]
+    if (!file)
+      return
+    message.value = translateEnglishWords("Loading") + "..."
+    try {
+      const result = await importFile(await file.text())
+      if (result.applied == 0) {
+        message.value = translatePhrase("Everything in that file is already on this device.")
+        return
+      }
+      message.value = translatePhrase("Added") + " " + result.applied + " " + translatePhrase("changes from") + " " +
+        (result.from || translatePhrase("another device")) + ". " + translatePhrase("Restarting to use them") + "..."
+      // the options are read when the app starts
+      setTimeout(() => window.location.reload(), 2500)
+    } catch (e) {
+      message.value = (e && e.message == "not a Verbal Chess data file") ?
+        translatePhrase("That isn't a Verbal Chess data file.") : translatePhrase("The file could not be loaded.")
+    }
+  }
+
+  function setMuted(muted) {
+    microphoneIsMuted.value = muted
+    emit("mic-is-muted", muted)
+    connectionStore.setMicrophoneIsMuted(muted)
+  }
+
+  function toolbarClick() {
+    explainTourInitialize()
+  }
+
+  function toplineClick(whatClicked) {
+    if (whatClicked == "done")
+      emit("where-next", "/accountmenu")
+    else if (whatClicked == "microphone")
+      setMuted(!microphoneIsMuted.value)
+  }
+
+  function explainTourInitialize() {
+    showState.value = SHOW_EXPLAINTOUR
+    explainTourScreen.value = "data_menu"
+    emit("word-list", connectionStore.getExplainTourWords)
+  }
+
+  function explainTourToolbarClick(whatClicked) {
+    if (whatClicked == "mute") setMuted(true)
+    else if (whatClicked == "listen") setMuted(false)
+    else if (whatClicked == "done") {
+      showState.value = SHOW_MENU
+      emit("word-list", wordlistMenu)
+    }
+  }
+
+  function processWords(text) {
+    if (showState.value == SHOW_EXPLAINTOUR) {
+      explainTourWordsSpoken.value = text
+      explainTourWordsSpokenTrigger.value++
+      return
+    }
+    const words = text.toLowerCase().split(" ")
+    const at = words.indexOf("command")
+    if (at < 0)
+      return
+    const said = words.slice(at + 1)
+    const has = (word) => said.includes(word)
+    if (has("one") || has("device") || has("name")) {
+      open("device")
+      message.value = translatePhrase("Type the new name, then Save.")
+    }
+    else if (has("two") || has("save")) open("save")
+    else if (has("three") || has("load")) {
+      // a browser opens the file chooser only from a tap
+      message.value = translatePhrase("Tap Load data from a file, then choose the file.")
+    }
+    else if (has("explain")) explainTourInitialize()
+    else if (has("done")) emit("where-next", "/accountmenu")
+    else if (has("mute")) setMuted(true)
+    else if (has("listen")) setMuted(false)
+    else if (has("scroll")) scrollElement("data-menu-list", has("up") ? "up" : "down")
+  }
+</script>
+
+<style scoped>
+.indent {
+  margin-left: 16px;
+  font-size: 0.9em;
+  opacity: 0.8;
+}
+.hidden-file {
+  display: none;
+}
+</style>

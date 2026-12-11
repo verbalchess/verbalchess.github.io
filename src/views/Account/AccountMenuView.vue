@@ -42,6 +42,12 @@
           </ion-label>
         </ion-item>
 
+        <ion-item>
+          <ion-label @click="onClick('route','/datamenu')">
+            {{ translatePhrase("Your Data, Sync & Connections") }}
+          </ion-label>
+        </ion-item>
+
         <ion-item v-if="useServer">
           <ion-label @click="onClick('route','/cancel')">
             {{ translateEnglishWords("Cancel Subscription") }}
@@ -125,8 +131,8 @@
   // standalone mode has no accounts or subscriptions: those items and words are left out
   const useServer = connectionStore.getUseServer
   const wordlistMenu = useServer ?
-        "command log sign in register off contact terms board language explain ignore done cancel delete mute listen scroll down up" :
-        "command contact terms board language explain ignore done mute listen scroll down up";
+        "command log sign in register off contact terms board language data explain ignore done cancel delete mute listen scroll down up" :
+        "command contact terms board language data explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
@@ -301,6 +307,9 @@ function processWords(text) {
         case "board" :
           emit("where-next","/boardpreferences")
           break
+        case "data" :
+          emit("where-next","/datamenu")
+          break
         case "done" :
           emit("where-next","/")
           //router.replace({ path: "/"})
@@ -341,6 +350,8 @@ function parseMenuCommands(words,currentWordIndex) {
         return ["board",""]
       if (currentWord == "language")
         return ["language",""]
+      if (currentWord == "data")
+        return ["data",""]
       if (currentWord == "contact")
         return ["contact",""]
       if (currentWord == "cancel")
