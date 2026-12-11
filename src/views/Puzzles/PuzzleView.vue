@@ -17,13 +17,28 @@
                         @toolbar-click="multiOptionsToolbarClick" />
       </div>
       <div v-if="showState == SHOW_SINGLE_OPTION">
-        <SingleOption :displayArray="singleOptionArray"
+        <SingleOption :displayArray="singleOptionArray" :key="singleOptionTrigger"
                         :descriptionHeading="singleOptionHeading"
                         :initialSelected="singleOptionSelected"
                         :wordsSpoken="optionsWordsSpoken"
                         :wordsSpokenTrigger="optionsWordsSpokenTrigger"
                         @item-selected="singleOptionClick"
                         @toolbar-click="singleOptionToolbarClick"/>
+      </div>
+
+      <!-- Your rating (drift): a slider, as in ChessVis, or said -->
+      <div v-if="showState == SHOW_RATING_SLIDER" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+        <TopLine :style="styleTopline" :title="sliderTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="sliderTopline" />
+        <div :style="styleMiddle" class="pz-slider">
+          <div class="pz-slider-value" aria-live="polite">{{ sliderValue }}</div>
+          <ion-range :min="LOWEST_RATING" :max="HIGHEST_RATING" :step="1" :value="sliderValue" :pin="true"
+                     :aria-label="sliderTitle" @ionInput="(e) => sliderValue = e.detail.value" @ionChange="sliderChanged">
+            <div slot="start">{{ LOWEST_RATING }}</div>
+            <div slot="end">{{ HIGHEST_RATING }}</div>
+          </ion-range>
+          <p class="pz-slider-note">{{ sliderNote }}</p>
+        </div>
+        <ToolBar :style="styleToolbar" :elements="sliderToolbar" :trigger="sliderToolbarTrigger" @toolbar-click="sliderToolbarClick" />
       </div>
 
       <div v-if="showState == SHOW_CATEGORIES">
@@ -71,7 +86,7 @@
   // player's rating changes once per puzzle, and the history keeps it (so it's
   // never served again).
 
-  import { IonPage, IonContent } from '@ionic/vue'
+  import { IonPage, IonContent, IonRange } from '@ionic/vue'
   import { computed } from "@vue/reactivity"
   import { ref, watch, onMounted, nextTick } from 'vue'
   import { Chess } from 'chess.js'
@@ -97,7 +112,7 @@
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { analysePosition } from '@/composables/stockfishEngine.js'
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
-  import { numbersFromWords, RATING_WORD_LIST, wordsForNumber } from '@/composables/numberWords.js'
+  import { numbersFromWords, ratingFromWords, RATING_WORD_LIST, wordsForNumber } from '@/composables/numberWords.js'
   import { loadIndex, countPuzzles, nextPuzzle, ratePuzzle, NEW_RATING, LOWEST_RATING, HIGHEST_RATING,
            loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, loadFavorites, saveFavorites, loadDoOver, saveDoOver, playerColourOf,
            TIME_CONTROLS, timeBase, timeIncrement, timeText, timeLabel, VISUALIZE_CHOICES, visualizedStart, addHistory, doneIds } from '@/composables/puzzleData.js'
@@ -116,7 +131,8 @@
   const fileWords = connectionStore.getFileWords
   const languageInUse = connectionStore.getLanguageInUse
 
-  const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTI_OPTIONS = 2, SHOW_SINGLE_OPTION = 3, SHOW_CATEGORIES = 4
+  const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTI_OPTIONS = 2, SHOW_SINGLE_OPTION = 3, SHOW_CATEGORIES = 4,
+        SHOW_RATING_SLIDER = 5
   const showState = ref(SHOW_EXERCISE)
   const exercise = props.exercise
   const TITLES = { puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Puzzle Visualization", blindfold : "Blindfold Puzzles" }
@@ -957,13 +973,37 @@
       if (a && b) setRange(Math.min(a, b), Math.max(a, b), true)
     }
     else if (phase.value == READY && has("rating")) {
-      // "command rating seventeen hundred": start there and drift
-      const [a] = numbersFromWords(words)
-      if (a) setStart(a, true)
+      // "command rating seventeen twenty four" (or "seventeen hundred twenty four",
+      // or "one seven two four"): start there and drift
+      const rating = ratingFromWords(words)
+      if (rating) setStart(rating, true)
+      else say(translatePhrase("Say the rating again, for example: command rating seventeen twenty four."))
     }
   }
 
   function processWords(text) {
+    // a rating list: any way of saying the number ("eleven hundred", "one thousand one
+    // hundred", "seventeen twenty four", "one seven two four"). Lowest and Highest take
+    // the nearest hundred; Your rating takes the number as said.
+    if (showState.value == SHOW_SINGLE_OPTION && optionRows[singleOptionFor] && ["low", "high", "start"].includes(optionRows[singleOptionFor].key)) {
+      const option = optionRows[singleOptionFor]
+      const n = ratingFromWords(text.toLowerCase().split(" ").filter((w) => w != ""))
+      if (n) {
+        const values = option.values
+        let j = 0
+        values.forEach((v, k) => { if (Math.abs(v - n) < Math.abs(values[j] - n)) j = k })
+        singleOptionClick(j)
+        if (option.key == "start")
+          setStart(n, false)
+        singleOptionTrigger.value++
+        say(option.heading + ": " + (option.key == "start" ? n : values[j]))
+        return
+      }
+    }
+    if (showState.value == SHOW_RATING_SLIDER) {
+      sliderWords(text)
+      return
+    }
     if (showState.value == SHOW_MULTI_OPTIONS || showState.value == SHOW_SINGLE_OPTION || showState.value == SHOW_CATEGORIES) {
       optionsWordsSpoken.value = text
       optionsWordsSpokenTrigger.value++
@@ -1028,6 +1068,7 @@
       if (explainReturnTo == SHOW_MULTI_OPTIONS) showOptions()
       else if (explainReturnTo == SHOW_SINGLE_OPTION) multiOptionsClick(singleOptionFor)
       else if (explainReturnTo == SHOW_CATEGORIES) showState.value = SHOW_CATEGORIES
+      else if (explainReturnTo == SHOW_RATING_SLIDER) showRatingSlider()
       else {
         showState.value = SHOW_EXERCISE
         emit("word-list", wordlistExercise)
@@ -1042,17 +1083,21 @@
   const singleOptionArray = ref([])
   const singleOptionHeading = ref("")
   const singleOptionSelected = ref("")
+  const singleOptionTrigger = ref(0)          // a rating picked by voice: redraw the list with it ticked
   const optionsWordsSpoken = ref("")
   const optionsWordsSpokenTrigger = ref(0)
   var singleOptionFor = 0
   var optionRows = []
   const MODES = ["range", "drift"]
   const MODE_NAMES = { range : "Stay within a range", drift : "Start at a rating and drift" }
+  // a rating as usually said: "six hundred", "eleven hundred", "two thousand", "twenty one hundred"
+  const ratingWords = (n) => (n % 1000 == 0) ? wordsForNumber(n / 1000) + " thousand" : wordsForNumber(n / 100) + " hundred"
   const hundreds = (from, to) => Array.from({ length : (to - from) / 100 + 1 }, (_, i) => from + i * 100)
 
   function optionChoices() {
     const s = settings.value
-    const ratings = (list, word) => ({ display : list.map(String), displayWords : list.map((n) => word + " " + n), values : list })
+    // ratings are said as words ("eleven hundred"); processWords also reads other ways of saying them
+    const ratings = (list) => ({ display : list.map(String), displayWords : list.map(ratingWords), values : list })
     const rows = [{ key : "category", heading : translatePhrase("Category Groups"), headingWords : "category groups categories",
                     currentString : categoriesText() },
                   { key : "mode", heading : translateEnglishWords("Rating"), headingWords : "rating",
@@ -1082,13 +1127,13 @@
     }
     if (s.ratingMode == "range") {
       rows.push({ key : "low", heading : translateEnglishWords("Lowest"), headingWords : "lowest",
-                  ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING - 100), "lowest"), current : s.low, currentString : String(s.low) })
+                  ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING - 100)), current : s.low, currentString : String(s.low) })
       rows.push({ key : "high", heading : translateEnglishWords("Highest"), headingWords : "highest",
-                  ...ratings(hundreds(LOWEST_RATING + 100, HIGHEST_RATING), "highest"), current : s.high, currentString : String(s.high) })
+                  ...ratings(hundreds(LOWEST_RATING + 100, HIGHEST_RATING)), current : s.high, currentString : String(s.high) })
     }
     else
       rows.push({ key : "start", heading : translatePhrase("Your rating"), headingWords : "start",
-                  ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING), "start"),
+                  ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING)),
                   current : Math.round(player.r / 100) * 100, currentString : String(Math.round(player.r)) })
     optionRows = rows.map((row, i) => ({ ...row, index : i }))
     return optionRows
@@ -1102,9 +1147,55 @@
     showState.value = SHOW_MULTI_OPTIONS
   }
 
+  // ---- Your rating (drift): any rating, by the slider or said ("command seventeen twenty four")
+  const sliderTitle = translatePhrase("Your rating")
+  const sliderNote = translatePhrase("Move the slider, or say the rating: command seventeen twenty four.")
+  const sliderValue = ref(1500)
+  const sliderToolbar = [{ index : 0, label : translateEnglishWords("Done"), disabled : false },
+                         { index : 1, label : translateEnglishWords("Explain"), disabled : false }]
+  const sliderToolbarTrigger = ref(0)
+  function showRatingSlider() {
+    sliderValue.value = Math.round(player.r)
+    emit("word-list", "command done explain mute listen " + RATING_WORD_LIST)
+    showState.value = SHOW_RATING_SLIDER
+    say(sliderTitle + ": " + sliderValue.value + ". " + sliderNote)
+  }
+  function sliderChanged(e) {
+    sliderValue.value = e.detail.value
+    setStart(sliderValue.value, false)
+  }
+  function sliderDone() { showOptions() }
+  function sliderTopline(what) {
+    if (what == "done") sliderDone()
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
+  function sliderToolbarClick(i) {
+    if (i == 0) sliderDone()
+    else { explainReturnTo = SHOW_RATING_SLIDER; explainTourInitialize("options_single") }
+  }
+  function sliderWords(text) {
+    const words = text.toLowerCase().split(" ").filter((w) => w != "")
+    if (words.includes("done")) { sliderDone(); return }
+    if (words.includes("mute")) { setMuted(true); return }
+    if (words.includes("listen")) { setMuted(false); return }
+    if (words.includes("explain")) { sliderToolbarClick(1); return }
+    const rating = ratingFromWords(words)
+    if (rating) {
+      sliderValue.value = rating
+      setStart(rating, false)
+      say(sliderTitle + ": " + rating)
+    }
+    else
+      say(translatePhrase("Say the rating again, for example: command rating seventeen twenty four."))
+  }
+
   function multiOptionsClick(i) {
     singleOptionFor = i
     const option = optionChoices()[i]
+    if (option.key == "start") {
+      showRatingSlider()
+      return
+    }
     if (option.key == "category") {
       showState.value = SHOW_CATEGORIES
       return
@@ -1113,7 +1204,9 @@
     singleOptionArray.value = option.values.map((value, j) => ({ index : j, name : option.display[j],
         words : option.displayWords[j], id : value, radio : "" + value }))
     singleOptionSelected.value = "" + option.current
-    emit("word-list", buildWordListFromChoiceList(option.displayWords))
+    // ratings: every number word, since they can be said in several ways
+    const isRating = ["low", "high", "start"].includes(option.key)
+    emit("word-list", buildWordListFromChoiceList(option.displayWords) + (isRating ? " " + RATING_WORD_LIST : ""))
     showState.value = SHOW_SINGLE_OPTION
   }
 
@@ -1247,6 +1340,9 @@
 .pz-clock-low { color: #e05252; }
 .pz-line { font-size: 15px; margin: 2px 0; }
 .pz-pieces { font-size: 17px; margin: 8px 0; word-spacing: 2px; line-height: 1.5; }
+.pz-slider { padding: 24px 20px; text-align: center; }
+.pz-slider-value { font-size: 44px; font-weight: 700; margin: 12px 0 20px; }
+.pz-slider-note { margin-top: 24px; font-size: 16px; opacity: 0.85; }
 .pz-moves { font-size: 18px; font-weight: 600; margin: 10px 0; word-spacing: 3px; }
 .pz-visualize { font-size: 18px; margin: 10px 0 4px; word-spacing: 3px; }
 .pz-visualize-label { font-size: 15px; opacity: 0.85; margin-bottom: 4px; }

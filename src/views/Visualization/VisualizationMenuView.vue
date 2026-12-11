@@ -12,9 +12,9 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <ion-list id="visualization-menu-list" :style="styleMiddle">
-          <ion-item v-for="item in menuItems" :key="item.key" button @click="open(item.key)">
+          <ion-item v-for="(item, i) in menuItems" :key="item.key" button @click="open(item.key)">
             <ion-label class="ion-text-wrap">
-              {{ item.label }}
+              {{ i + 1 }} - {{ item.label }}
               <div class="indent">{{ item.detail }}</div>
             </ion-label>
           </ion-item>
@@ -63,7 +63,8 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const wordlistMenu = "command scroll up down done explain ignore mute listen guarding guard static board random location beginning specific pieces"
+  // numbered like the other lists ("command three"); the names work too
+  const wordlistMenu = "command scroll up down done explain ignore mute listen guarding guard static board random location beginning specific pieces one two three four five"
   emit("word-list", wordlistMenu)
 
   const menuItems = [
@@ -158,7 +159,10 @@
       return
     const said = words.slice(at + 1)
     const has = (word) => said.includes(word)
-    if (has("guarding") || has("guard")) open("guarding")
+    const NUMBERS = ["one", "two", "three", "four", "five"]
+    const n = NUMBERS.findIndex((w) => has(w))
+    if (n >= 0 && n < menuItems.length) open(menuItems[n].key)
+    else if (has("guarding") || has("guard")) open("guarding")
     else if (has("static")) open("static")
     else if (has("random") || has("location")) open("random")
     else if (has("beginning")) open("beginning")
