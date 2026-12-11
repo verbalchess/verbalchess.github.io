@@ -27,6 +27,7 @@ let applying = false                // applying another device's change: don't l
 let queue = Promise.resolve()       // writes to the log, in order
 
 const setAppliers = []              // [prefix, apply(rest, value)]
+const localChangeListeners = []     // told after this device records a change (sync uses it)
 const addAppliers = {}              // collection -> apply(id, value)
 
 // ---- this device
@@ -121,7 +122,13 @@ function record(change) {
     if (full.op == "set")
       tx.objectStore(REGISTERS).put({ p : full.p, t : full.t, d : full.d })
     await transactionDone(tx)
+    for (const listener of localChangeListeners)
+      try { listener(full) } catch (e) {}
   }).catch(() => {})
+}
+
+export function onLocalChange(listener) {
+  localChangeListeners.push(listener)
 }
 
 // a value where the latest change wins (null: removed)
@@ -178,12 +185,13 @@ function applyOne(change) {
 
 // Applies changes made elsewhere (from a file now, from the sync folder later).
 // Changes already here are skipped, so the same file can be loaded twice.
-// Returns { applied, skipped }.
+// Returns { applied, skipped, settingsChanged }: settingsChanged when an option or
+// sign-in changed, which the app reads only when it starts.
 export async function mergeChanges(changes) {
   await queue
   const db = await openDb()
   const sorted = changes.filter(isChange).sort((a, b) => a.t - b.t || (a.d < b.d ? -1 : a.d > b.d ? 1 : a.n - b.n))
-  let applied = 0, skipped = 0
+  let applied = 0, skipped = 0, settingsChanged = false
   for (const change of sorted) {
     const tx = db.transaction([CHANGES, REGISTERS], "readwrite")
     const changesStore = tx.objectStore(CHANGES), registers = tx.objectStore(REGISTERS)
@@ -202,11 +210,14 @@ export async function mergeChanges(changes) {
         registers.put({ p : change.p, t : change.t, d : change.d })
     }
     await transactionDone(tx)
-    if (use)
+    if (use) {
       applyOne(change)
+      if (change.op == "set" && (change.p.startsWith("option.") || change.p.startsWith("secret.")))
+        settingsChanged = true
+    }
     applied++
   }
-  return { applied, skipped }
+  return { applied, skipped, settingsChanged }
 }
 
 function isChange(c) {
