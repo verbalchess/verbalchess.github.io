@@ -62,10 +62,16 @@ export function countPuzzles(index, categories, low, high) {
 }
 
 // ---- chunks
+// Each file is kept by the app's offline cache once downloaded (vite.config.js,
+// "puzzle-files"), so puzzles already seen work without a connection, after a
+// restart too. The build's version (index.built, or its size for an older index)
+// goes on the address: a new build's files are new addresses, so old and new
+// files never mix, and the old ones age out of the cache.
+const buildVersion = (index) => encodeURIComponent(index.built || (index.total + "-" + index.chunk))
 const chunkCache = {}            // path -> Promise of puzzles
 function loadChunk(index, path) {
   if (!chunkCache[path])
-    chunkCache[path] = fetch(BASE + path).then((r) => {
+    chunkCache[path] = fetch(BASE + path + "?v=" + buildVersion(index)).then((r) => {
       if (!r.ok) throw new Error(path + ": " + r.status)
       return r.json()
     }).then((file) => file.puzzles.map((p) => ({
@@ -100,8 +106,10 @@ async function pickFrom(index, category, band, done, colour) {
       return fresh[Math.floor(Math.random() * fresh.length)]
     if (state.loaded >= source.chunks)
       return null
+    // (offline and not downloaded yet: the error goes to nextPuzzle, which tries other bands)
+    const puzzles = await loadChunk(index, source.folder + "/" + (state.loaded + 1) + ".json")
     state.loaded++
-    state.pool.push(...await loadChunk(index, source.folder + "/" + state.loaded + ".json"))
+    state.pool.push(...puzzles)
   }
 }
 
@@ -117,17 +125,30 @@ export async function nextPuzzle(categories, low, high, done, colour = "") {
       if (n > 0)
         options.push({ category, band, n })
     }
+  let failed = null
   while (options.length) {
     const total = options.reduce((sum, o) => sum + o.n, 0)
     let r = Math.random() * total, i = 0
     while (r >= options[i].n) { r -= options[i].n; i++ }
     const { category, band } = options[i]
-    const puzzle = await pickFrom(index, category, band, done, colour)
+    let puzzle
+    try {
+      puzzle = await pickFrom(index, category, band, done, colour)
+    }
+    catch (error) {
+      // this band's file can't be had (offline, not downloaded yet): try the others,
+      // which may be on the device already
+      failed = error
+      options.splice(i, 1)
+      continue
+    }
     if (puzzle && puzzle.rating >= low && puzzle.rating < high)
       return puzzle
     if (!puzzle)
       options.splice(i, 1)            // this band has nothing left for this category
   }
+  if (failed)
+    throw failed                      // nothing on the device: "could not be loaded"
   return null
 }
 
