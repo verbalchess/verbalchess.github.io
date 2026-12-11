@@ -22,15 +22,17 @@ Opening Explorer
 <section class="all">
 <h3>What the explorer shows</h3>
 <p>For the position on the board: the moves played in Lichess rapid games, how often White won, and how the games stood at move 15 by Stockfish. Only games between players of the same strength are counted (both within the same 50 points), since even a small rating gap swamps the difference an opening makes. The games shown are those at one level: Beginner (under 1200), Beginner+ (1200-1399), Intermediate (1400-1599), Advanced (1600-1799), Expert (1800-1999) or Master (2000 and up). Draws aren't counted.</p>
+<p>You play the side at the bottom of the board (Flip to play the other side). The list changes with whose turn it is:</p>
 <ul>
-  <li><b>Games</b> - how often the move was played here.</li>
-  <li><b>White</b> - how often White went on to win.</li>
-  <li><b>Score</b> - a summary of where the games stood at move 15: above zero, White was usually better; below, Black.</li>
+  <li><b>Your choice</b> (your turn): <b>Your games</b> is the same for every move, since the choice is yours: how often your games reach this position. <b>Here</b> is how often players at this level chose each move.</li>
+  <li><b>Opponent's choice</b> (their turn): <b>Your games</b> is how often your games reach each of their moves along this line, as in ChessVis. Your own moves don't lower it, since you choose them; only your opponents' choices do. <b>Here</b> is each move's share of the games in this position.</li>
+  <li><b>W++, W+, =, B+, B++</b> - how the games stood at move 15 by Stockfish, on average: White much better, White better, about equal, Black better, Black much better.</li>
+  <li><b>Games</b> - how many games (582K is 582 thousand).</li>
 </ul>
 <h3>Playing moves</h3>
 <p>Tap a move in the list, or say its number ("~command~ two"), to play it. You can also play any move on the board.</p>
 <h3>The chart</h3>
-<p>The chart compares moves: for each move with a tick, the share of games in each band at move 15, from Black having already won on the left, through even, to White having already won on the right. The top two moves are ticked to start with. Tap a tick box, or say "~command~ compare three", to add or remove a move.</p>
+<p>The chart compares moves: for each move with a tick, the share of games in each band at move 15, from Black having already won on the left (B#), through Black six points or more ahead (B--), one-point steps and about equal (=), to White six or more ahead (W++) and White having already won (W#) on the right. The top two moves are ticked to start with. Tap a tick box, or say "~command~ compare three", to add or remove a move.</p>
 <h3>The buttons</h3>
 <ul>
   <li><b>Back</b> - take the last move back.</li>

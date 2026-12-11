@@ -12,8 +12,9 @@ const BASE = import.meta.env.VITE_EXPLORER_URL || (import.meta.env.DEV ? "/explo
 
 // the 15 bins of the move-15 score, from Black having won to White having won,
 // with ChessVis's weights for the one-number summary
-export const BIN_LABELS = ["Black won", "Black way ahead", "-5", "-4", "-3", "-2", "-1", "Even",
-                           "+1", "+2", "+3", "+4", "+5", "White way ahead", "White won"]
+// (labels as in ChessVis: # won, -- / ++ six points or more)
+export const BIN_LABELS = ["B#", "B--", "-5", "-4", "-3", "-2", "-1", "=",
+                           "+1", "+2", "+3", "+4", "+5", "W++", "W#"]
 export const BIN_WEIGHTS = [-6, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 6]
 
 // the rating bands (index.json has them too): both players were in the same
@@ -26,6 +27,40 @@ export const BANDS = [
   { name : "Expert", from : 1800, to : 1999 },
   { name : "Master", from : 2000, to : null },
 ]
+
+// the weighted score as ChessVis shows it
+export function scoreSymbol(score) {
+  if (score == null) return ""
+  if (score >= 0.8) return "W++"
+  if (score >= 0.4) return "W+"
+  if (score > -0.4) return "="
+  if (score > -0.8) return "B+"
+  return "B++"
+}
+
+// 582K, 1.6M
+export function gamesText(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M"
+  if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K"
+  return "" + n
+}
+
+// How often a player of one colour reaches the end of a line, as ChessVis
+// works it out: the player's own moves are their choice, so only the
+// opponent's moves along the way count, each by its share of the games.
+// shareAt(fen, uci) gives a move's percent of a position's games.
+export async function linePercent(sans, playerIsWhite, shareAt, Chess) {
+  const replay = new Chess()
+  let percent = 100
+  for (const san of sans) {
+    const opponentMoves = (replay.turn() == "w") != playerIsWhite
+    const fen = replay.fen()
+    const move = replay.move(san)
+    if (opponentMoves)
+      percent = percent * (await shareAt(fen, move.from + move.to + (move.promotion || ""))) / 100
+  }
+  return percent
+}
 
 export function bandOf(rating) {
   const i = BANDS.findIndex((b) => (b.from == null || rating >= b.from) && (b.to == null || rating <= b.to))

@@ -37,11 +37,15 @@
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="ex-line" v-if="lineText">{{ lineText }}</div>
             <div class="ex-status" aria-live="polite">{{ status }}</div>
+            <div class="ex-whose" v-if="moves.length">{{ opponentsTurn ? opponentsChoice : yourChoice }}</div>
             <table class="ex-moves" v-if="moves.length">
               <thead>
                 <tr>
-                  <th></th><th></th><th class="ex-num">{{ gamesLabel }}</th>
-                  <th class="ex-num">{{ whiteLabel }}</th><th class="ex-num">{{ scoreLabel }}</th>
+                  <th></th><th></th>
+                  <th class="ex-num">{{ lineLabel }}</th>
+                  <th class="ex-num">{{ hereLabel }}</th>
+                  <th class="ex-sym"></th>
+                  <th class="ex-num">{{ gamesLabel }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -51,9 +55,10 @@
                            :aria-label="compareLabel + ' ' + m.san" />
                   </td>
                   <td class="ex-move" @click="playListed(i)">{{ i + 1 }}. {{ m.san }}</td>
+                  <td class="ex-num" @click="playListed(i)">{{ (opponentsTurn ? reachPercent * m.percent / 100 : reachPercent).toFixed(2) }}%</td>
                   <td class="ex-num" @click="playListed(i)">{{ m.percent.toFixed(1) }}%</td>
-                  <td class="ex-num" @click="playListed(i)">{{ Math.round(m.whitePercent) }}%</td>
-                  <td class="ex-num" @click="playListed(i)">{{ m.score == null ? "" : signed(m.score) }}</td>
+                  <td class="ex-sym" @click="playListed(i)">{{ scoreSymbol(m.score) }}</td>
+                  <td class="ex-num" @click="playListed(i)">{{ gamesText(m.games) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -95,7 +100,8 @@
            calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
   import { buildAvailableMoves } from '@/composables/blindfoldSupport.js'
   import { numbersFromWords } from '@/composables/numberWords.js'
-  import { positionRows, summarizeMoves, loadOpenings, loadExplorerIndex, positionKey, BIN_LABELS, BANDS, bandRange } from '@/composables/explorerData.js'
+  import { positionRows, summarizeMoves, loadOpenings, loadExplorerIndex, positionKey, BIN_LABELS, BANDS, bandRange,
+           scoreSymbol, gamesText, linePercent } from '@/composables/explorerData.js'
   import { loadExplorerSettings, saveExplorerSettings } from '@/composables/explorerSettings.js'
 
   ModuleRegistry.registerModules([BarSeriesModule, CategoryAxisModule, NumberAxisModule, LegendModule])
@@ -120,8 +126,10 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   const gamesLabel = translateEnglishWords("Games")
-  const whiteLabel = translateEnglishWords("White")
-  const scoreLabel = translateEnglishWords("Score")
+  const lineLabel = translatePhrase("Your games")
+  const hereLabel = translateEnglishWords("Here")
+  const opponentsChoice = translatePhrase("Opponent's choice: how often your games get here, and the share of games here")
+  const yourChoice = translatePhrase("Your choice: your games get here this often whichever you play; the share of games here")
   const compareLabel = translateEnglishWords("Compare")
   const levelTitle = translatePhrase("Players' Level")
   const levelNote = translatePhrase("The explorer shows games where both players were at this level. Tap the level next to it to add that one too. Your other devices get the same levels.")
@@ -144,6 +152,10 @@
   const status = ref("")
   const lineText = ref("")
   const chartOptions = ref(null)
+  // the side being played is the board's orientation; on the opponent's turn the
+  // list says how often the player's games reach each move (as in ChessVis)
+  const opponentsTurn = ref(false)
+  const reachPercent = ref(100)        // how often the player's games reach this position
   var openings = {}
   var openingName = ""
   var lastRows = []
@@ -232,6 +244,13 @@
       return
     }
     lastRows = rows
+    const playerIsWhite = orientation.value == "white"
+    opponentsTurn.value = (chess.turn() == "w") != playerIsWhite
+    try {
+      reachPercent.value = await linePercent(chess.history(), playerIsWhite, shareAt, Chess)
+    } catch (e) {
+      reachPercent.value = 0
+    }
     const { moves : found, total } = summarizeMoves(rows, settings.value.band, settings.value.bandTo)
     const picked = keepPicked || []
     const listed = found.slice(0, 12).map((m, i) => {
@@ -246,6 +265,13 @@
       ? (rows.length ? translatePhrase("No games at this level") + ": " + level : translatePhrase("No games reached this position."))
       : total.toLocaleString() + " " + translateEnglishWords("games") + ", " + level
     buildChart()
+  }
+
+  // a move's share of a position's games, at the levels shown
+  async function shareAt(fen, uci) {
+    const { moves : found } = summarizeMoves(await positionRows(fen), settings.value.band, settings.value.bandTo)
+    const move = found.find((m) => m.uci == uci)
+    return move ? move.percent : 0
   }
 
   function lineString() {
@@ -403,7 +429,10 @@
   function toolbarClick(index) {
     if (index == 0) back()
     else if (index == 1) restart()
-    else if (index == 2) orientation.value = orientation.value == "white" ? "black" : "white"
+    else if (index == 2) {
+      orientation.value = orientation.value == "white" ? "black" : "white"
+      showPosition(moves.value.filter((m) => m.selected).map((m) => m.uci))
+    }
     else if (index == 3) openLevel()
     else if (index == 4) explainTourInitialize()
   }
@@ -487,6 +516,8 @@
 .ex-moves td { padding: 3px 4px; cursor: pointer; }
 .ex-move { font-weight: bold; }
 .ex-num { text-align: right; }
+.ex-sym { text-align: center; font-weight: bold; }
+.ex-whose { font-size: 0.8em; opacity: 0.75; margin: 2px 0; }
 .ex-picked { background: rgba(120, 160, 255, 0.15); }
 .ex-chart { margin-top: 6px; }
 .ex-level-note { font-size: 0.85em; opacity: 0.75; }
