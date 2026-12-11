@@ -12,6 +12,10 @@ this repository and published automatically on every change to `main`.
 
 The iOS and Android apps and the Verbal Chess server are separate projects.
 
+**News about the programs:** sign up at
+[henryfeldman.substack.com](https://henryfeldman.substack.com).
+Questions, ideas, something missing? Just email me (see Contact in the app).
+
 ## Two modes
 
 | | **Server mode** | **Standalone mode** |
@@ -109,6 +113,8 @@ VITE_ALLOWED_HOSTS=your-name.ngrok-free.dev
   | `boardColors.js`, `pieceSprites.js` | board color schemes, piece styles (both modes) |
   | `whoGuardsWhom.js`, `visualizationProgress.js` | the Visualization exercises (both modes): Who's Guarding Whom, ported from ChessVis; progress on the device |
   | `puzzleData.js` | Puzzles: Lichess puzzles (CC0) chosen on the device by category and rating, the player's Glicko-2 rating, and the history (IndexedDB) so none repeat. The files come from `cli_build_puzzles.php` in the server repo, published as the `verbalchess/puzzles` repo; `public/puzzles_sample` is a small sample for development |
+  | `userData.js`, `dataRules.js` | the user's data as a change log on each device (IndexedDB), and what follows the user between devices (both modes). See the doc "Your data in one place you own" |
+  | `dropboxSync.js` | sync through the user's own Dropbox: each device's log as files in `Apps/Verbal Chess/.sync/devices/`, PKCE sign-in with offline access |
   | `boardRebuild.js`, `moveFollowing.js` | Static Board and Move Following: putting pieces back (tap or voice), and the games to follow, including Specific Pieces made up on the device. Their data, `public/static_boards`, `public/move_games` and `public/move_random`, comes from `cli_export_visualization.php` in the server repo |
 
 - Server calls go through `useGetData()` in `getData.js`. In standalone mode
