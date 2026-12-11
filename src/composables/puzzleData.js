@@ -13,6 +13,7 @@
 // A puzzle: [id, fen, moves, rating, [themes], [openings], pieces]
 
 import { Chess } from 'chess.js'
+import { logSet, logAdd } from '@/composables/userData.js'
 
 // where the puzzle files are: the verbalchess/puzzles repo, built from the whole
 // Lichess database and published by its workflow (both the github.io and the
@@ -228,6 +229,7 @@ export function savePuzzleSettings(exercise, settings) {
   const all = readAll()
   all.settings = { ...(all.settings || {}), [exercise] : settings }
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
+  logSet("puzzle.settings." + exercise, settings)
 }
 // Do over: puzzles from the history to be served again, first, in whichever
 // exercise comes next (each is the puzzle itself, as the history keeps it)
@@ -236,8 +238,17 @@ export function loadDoOver() {
 }
 export function saveDoOver(list) {
   const all = readAll()
+  const before = all.doOver || []
   all.doOver = list
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
+  // logged per puzzle, so a puzzle added on one device and another taken off
+  // on a second device both hold
+  for (const p of before)
+    if (!list.some((q) => q.id == p.id))
+      logSet("puzzle.doover." + p.id, null)
+  for (const p of list)
+    if (!before.some((q) => q.id == p.id))
+      logSet("puzzle.doover." + p.id, p)
 }
 
 // favorite categories: one list for every exercise
@@ -248,6 +259,7 @@ export function saveFavorites(favorites) {
   const all = readAll()
   all.favorites = favorites
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
+  logSet("puzzle.favorites", favorites)
 }
 export function loadRating(exercise) {
   return ((readAll().ratings || {})[exercise]) || null
@@ -256,7 +268,15 @@ export function saveRating(exercise, rating) {
   const all = readAll()
   all.ratings = { ...(all.ratings || {}), [exercise] : rating }
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
+  logSet("puzzle.rating." + exercise, rating)
 }
+
+// the puzzle settings as saved (for the change log's first entries)
+export function savedPuzzleData() {
+  return readAll()
+}
+
+export const historyKey = (entry) => entry.id + "|" + entry.when
 
 // ---- history (IndexedDB): every puzzle tried, in every exercise. One list,
 // as in ChessVis, so a puzzle done anywhere isn't served again.
@@ -279,6 +299,7 @@ function openDb() {
 }
 
 export async function addHistory(entry) {
+  logAdd("puzzles", historyKey(entry), entry)
   try {
     const db = await openDb()
     await new Promise((resolve, reject) => {

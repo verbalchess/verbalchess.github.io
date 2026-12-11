@@ -1,8 +1,16 @@
 import { defineStore } from "pinia";
+import { logSet } from "@/composables/userData.js";
 
 // The voices are kept apart for each mode: standalone can use the device's
 // own voices, which the server has no mp3 files for. Server mode keeps the
 // original names ("playerMp3Name" ...); standalone adds "Standalone".
+// a setting kept on the device and logged, so it follows the user to their
+// other devices (see userData.js); the value is logged as it's stored, a string
+function keepSynced(path, key, value) {
+  localStorage.setItem(key, value)
+  logSet(path, localStorage.getItem(key))
+}
+
 function voiceKey(name, useServer) {
   return useServer ? name : name + "Standalone"
 }
@@ -506,11 +514,11 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setEngineOptions(optionsJson) {
       this.engineOptions = optionsJson
-      localStorage.setItem("engineOptions",JSON.stringify(optionsJson))
+      keepSynced("option.engineOptions", "engineOptions", JSON.stringify(optionsJson))
     },
     setLichessOptions(optionsJson) {
       this.lichessOptions = optionsJson
-      localStorage.setItem("lichessOptions",JSON.stringify(optionsJson))
+      keepSynced("option.lichessOptions", "lichessOptions", JSON.stringify(optionsJson))
     },
     setEngineOpenGame(gameJson) {
       this.engineOpenGame = gameJson
@@ -521,7 +529,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setFriendOptions(friendJson) {
       this.friendOptions = friendJson
-      localStorage.setItem("friendOptions",JSON.stringify(friendJson))
+      keepSynced("option.friendOptions", "friendOptions", JSON.stringify(friendJson))
     },
     setFriendOpenGame(friendJson) {
       this.friendOpenGame = friendJson
@@ -627,11 +635,11 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setLichessAccessToken(token) {
       this.lichessAccessToken = token
-      localStorage.setItem("lichessAccessToken",token)
+      keepSynced("secret.lichessAccessToken", "lichessAccessToken", token)
     },
     setLichessUserid(userid) {
       this.lichessUserid = userid
-      localStorage.setItem("lichessUserid",userid)
+      keepSynced("secret.lichessUserid", "lichessUserid", userid)
     },
     setPlayComputerGameId(playComputerGameId) {
       this.playComputerGameId = playComputerGameId
@@ -657,11 +665,11 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setLanguageInUse(languageInUse) {
       this.languageInUse = languageInUse
-      localStorage.setItem("languageInUse",languageInUse)
+      keepSynced("option.languageInUse", "languageInUse", languageInUse)
     },
     setLanguageIncludingSystem(language) {
       this.languageIncludingSystem = language
-      localStorage.setItem("languageIncludingSystem",language)
+      keepSynced("option.languageIncludingSystem", "languageIncludingSystem", language)
     },
     setDeviceType(deviceType) {
       this.deviceType = deviceType
@@ -669,19 +677,19 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setDarkMode(darkmode) {
       this.darkmode = darkmode
-      localStorage.setItem("dark",darkmode)
+      keepSynced("option.dark", "dark", darkmode)
     },
     setPieceStyle(pieceStyle) {
       this.pieceStyle = pieceStyle
-      localStorage.setItem("pieceStyle",pieceStyle)
+      keepSynced("option.pieceStyle", "pieceStyle", pieceStyle)
     },
     setBoardColors(boardColors) {
       this.boardColors = boardColors
-      localStorage.setItem("boardColors",boardColors)
+      keepSynced("option.boardColors", "boardColors", boardColors)
     },
     setCoordinateLocation(coordinateLocation) {
       this.coordinateLocation = coordinateLocation
-      localStorage.setItem("coordinateLocation","" + coordinateLocation)
+      keepSynced("option.coordinateLocation", "coordinateLocation", "" + coordinateLocation)
     },
     setSeenTour(seenTour) {
       this.seenTour = seenTour
@@ -693,7 +701,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setFileWords(fileWords) {
       this.fileWords = fileWords
-      localStorage.setItem("fileWords","" + fileWords)
+      keepSynced("option.fileWords", "fileWords", "" + fileWords)
     },
     setIsSubscriber(isSubscriber) {
       this.isSubscriber = isSubscriber

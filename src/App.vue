@@ -126,6 +126,14 @@
       >
     </BoardPreferencesView>
   </div>
+  <div v-if="showState == SHOW_DATA_MENU" :key="showTrigger">
+    <DataMenuView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </DataMenuView>
+  </div>
   <div v-if="showState == SHOW_VOICES_MENU" :key="showTrigger">
     <VoicesMenuView 
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
@@ -389,6 +397,8 @@
   import RegisterView from '@/views/Account/RegisterView.vue';
   import SelectVoicesView from '@/views/Account/SelectVoicesView.vue';
   import VoicesMenuView from '@/views/Account/VoicesMenuView.vue';
+  import DataMenuView from '@/views/Account/DataMenuView.vue';
+  import { startUserData } from '@/composables/dataRules.js';
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
   import SubscribeBlurbView from '@/views/SubscribeBlurbView.vue';
   import StartASRView from '@/views/StartASRView.vue';
@@ -509,6 +519,7 @@
   const SHOW_PUZZLES = 80
   const SHOW_PUZZLE_MENU = 81
   const SHOW_PUZZLE_HISTORY = 82
+  const SHOW_DATA_MENU = 83
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1436,6 +1447,9 @@
       case "/voicesmenu" :
         showState.value = SHOW_VOICES_MENU
         break
+      case "/datamenu" :
+        showState.value = SHOW_DATA_MENU
+        break
       case "/selectlanguage" :
         showState.value = SHOW_SELECT_LANGUAGE
         break
@@ -1623,7 +1637,9 @@
   };
 
   onMounted(() => {
-    
+    // the first time: the data already on this device goes into the change log
+    startUserData()
+
     document.addEventListener('visibilitychange', async () => {
       if (!isInitialized) 
         return  // ← skip if first init hasn't completed yet
