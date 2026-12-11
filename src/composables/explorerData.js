@@ -157,8 +157,10 @@ export function summarizeMoves(rows, low, high = low) {
     m.games = m.white + m.black
     m.percent = total ? 100 * m.games / total : 0
     m.whitePercent = m.games ? 100 * m.white / m.games : 0
+    // as ChessVis (chessvis_opening_move.php and ExplorerView): each bin as a
+    // percent of the move's games, and the score their weighted sum / 100
     m.binTotal = m.bins.reduce((a, b) => a + b, 0)
-    m.binPercents = m.bins.map((count) => m.binTotal ? 100 * count / m.binTotal : 0)
+    m.binPercents = m.bins.map((count) => m.games ? 100 * count / m.games : 0)
     m.score = m.binTotal ? m.binPercents.reduce((sum, p, i) => sum + p * BIN_WEIGHTS[i], 0) / 100 : null
   }
   moves.sort((a, b) => b.games - a.games || (a.uci < b.uci ? -1 : 1))
