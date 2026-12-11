@@ -7728,6 +7728,14 @@ const phraseJson =
     "pt": "Diga a pontuação de novo, por exemplo: command rating dezessete vinte e quatro."
   },
   {
+    "en": "Move the slider, or say the rating: command seventeen twenty four.",
+    "es": "Mueve el deslizador o di la puntuación: command diecisiete veinticuatro.",
+    "fr": "Déplacez le curseur ou dites le classement : command dix-sept vingt-quatre.",
+    "de": "Verschiebe den Regler oder sag die Wertung: command siebzehn vierundzwanzig.",
+    "it": "Sposta il cursore o di' il punteggio: command diciassette ventiquattro.",
+    "pt": "Mova o controle ou diga a pontuação: command dezessete vinte e quatro."
+  },
+  {
     "en": "Use Voice",
     "es": "Usar voz",
     "fr": "Utiliser la voix",
