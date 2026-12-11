@@ -7728,6 +7728,22 @@ const phraseJson =
     "pt": "Estes problemas ainda não estão neste dispositivo. Ligue-se à internet para os descarregar, ou escolha uma faixa de pontuação que já jogou."
   },
   {
+    "en": "Say the rating again, for example: command rating seventeen twenty four.",
+    "es": "Di la puntuación otra vez, por ejemplo: command rating diecisiete veinticuatro.",
+    "fr": "Redites le classement, par exemple : command rating dix-sept vingt-quatre.",
+    "de": "Sag die Wertung noch einmal, zum Beispiel: command rating siebzehn vierundzwanzig.",
+    "it": "Ripeti il punteggio, per esempio: command rating diciassette ventiquattro.",
+    "pt": "Diga a pontuação de novo, por exemplo: command rating dezessete vinte e quatro."
+  },
+  {
+    "en": "Move the slider, or say the rating: command seventeen twenty four.",
+    "es": "Mueve el deslizador o di la puntuación: command diecisiete veinticuatro.",
+    "fr": "Déplacez le curseur ou dites le classement : command dix-sept vingt-quatre.",
+    "de": "Verschiebe den Regler oder sag die Wertung: command siebzehn vierundzwanzig.",
+    "it": "Sposta il cursore o di' il punteggio: command diciassette ventiquattro.",
+    "pt": "Mova o controle ou diga a pontuação: command dezessete vinte e quatro."
+  },
+  {
     "en": "Use Voice",
     "es": "Usar voz",
     "fr": "Utiliser la voix",
