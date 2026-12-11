@@ -99,7 +99,7 @@
   const saveFileLabel = translatePhrase("Save my data to a file")
   const saveFileDetail = translatePhrase("A backup, or to move your data to another device. It includes your Lichess sign-in, so keep it private.")
   const loadFileLabel = translatePhrase("Load data from a file")
-  const loadFileDetail = translatePhrase("Adds the data from a file saved on another device. Nothing on this device is lost.")
+  const loadFileDetail = translatePhrase("Adds the puzzles, games and history from a file saved on another device. For settings, the more recent change wins.")
   const syncLabel = translatePhrase("Sync folder: coming next")
   const syncDetail = translatePhrase("Keep your data in a folder you own, such as Dropbox or Google Drive, so every device stays up to date by itself.")
 
