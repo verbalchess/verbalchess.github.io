@@ -218,6 +218,23 @@ return {
             options: { cacheName: 'opening-book', expiration: { maxEntries: 1 } }
           },
           {
+            // Puzzles (verbalchess.github.io/puzzles/, or public/puzzles_sample in development):
+            // the index from the network when there is one, else the last copy kept
+            urlPattern: ({ url }) => /\/puzzles(_sample)?\/index\.json$/.test(url.pathname),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'puzzle-index', networkTimeoutSeconds: 5, expiration: { maxEntries: 2 },
+                       cacheableResponse: { statuses: [200] } }
+          },
+          {
+            // ... and every puzzle file kept once downloaded (about 750 KB each, a
+            // band of 5,000 puzzles; ?v= is the build, so a new build's files are
+            // fetched fresh and the old ones age out)
+            urlPattern: ({ url }) => /\/puzzles(_sample)?\/.+\.json$/.test(url.pathname) && !url.pathname.endsWith('/index.json'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'puzzle-files', expiration: { maxEntries: 300 },
+                       cacheableResponse: { statuses: [200] } }
+          },
+          {
             urlPattern: ({ url }) => /\/(vosk-model-[^/]+\.zip|model\.tar\.gz)$/.test(url.pathname),
             handler: 'CacheFirst',
             options: {

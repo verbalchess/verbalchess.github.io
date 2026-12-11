@@ -475,7 +475,9 @@
         found = await nextPuzzle(settings.value.categories, low() - 300, high() + 300, done, sessionColour)
     }
     catch (error) {
-      feedback.value = translatePhrase("The puzzles could not be loaded.")
+      // offline: the files kept on the device don't cover these options
+      feedback.value = navigator.onLine ? translatePhrase("The puzzles could not be loaded.")
+        : translatePhrase("These puzzles aren't on this device yet. Connect to the internet to download them, or choose a rating range you have played before.")
       say(feedback.value)
       return
     }

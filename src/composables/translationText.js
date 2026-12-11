@@ -7720,6 +7720,14 @@ const phraseJson =
     "pt": "Ative Usar voz para usar isto"
   },
   {
+    "en": "These puzzles aren't on this device yet. Connect to the internet to download them, or choose a rating range you have played before.",
+    "es": "Estos problemas aún no están en este dispositivo. Conéctate a internet para descargarlos, o elige un rango de puntuación que ya hayas jugado.",
+    "fr": "Ces problèmes ne sont pas encore sur cet appareil. Connectez-vous à internet pour les télécharger, ou choisissez une plage de classement déjà jouée.",
+    "de": "Diese Aufgaben sind noch nicht auf diesem Gerät. Verbinde dich mit dem Internet, um sie zu laden, oder wähle einen Wertungsbereich, den du schon gespielt hast.",
+    "it": "Questi problemi non sono ancora su questo dispositivo. Connettiti a internet per scaricarli, o scegli una fascia di punteggio già giocata.",
+    "pt": "Estes problemas ainda não estão neste dispositivo. Ligue-se à internet para os descarregar, ou escolha uma faixa de pontuação que já jogou."
+  },
+  {
     "en": "Say the rating again, for example: command rating seventeen twenty four.",
     "es": "Di la puntuación otra vez, por ejemplo: command rating diecisiete veinticuatro.",
     "fr": "Redites le classement, par exemple : command rating dix-sept vingt-quatre.",
