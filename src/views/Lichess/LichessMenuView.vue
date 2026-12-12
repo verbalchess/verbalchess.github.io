@@ -110,10 +110,12 @@ const props = defineProps({
   const connectionEndsSoon = ref(false)
   const WARN_DAYS = 14
 
-  // "Open Games List - (2)": the games in progress, as the Open Games screen lists them
+  // "Open Games List - (2) - Your move: 1": the games in progress, as the Open
+  // Games screen lists them, and how many are waiting on the user's move
   const OPEN_GAMES_INDEX = 5
   const OPEN_GAMES_MAX = 50            // Lichess lists at most 50
   var openGamesCount = null            // null until Lichess answers
+  var yourMoveCount = 0
 
   const lichessAccessToken = ref(connectionStore.getLichessAccessToken)
 
@@ -214,8 +216,11 @@ const props = defineProps({
     
     for (const i of MENU_ORDER) {
       var label = menuStrings[i]
-      if (i == OPEN_GAMES_INDEX && openGamesCount != null && lichessAccessToken.value != "")
+      if (i == OPEN_GAMES_INDEX && openGamesCount != null && lichessAccessToken.value != "") {
         label += " - (" + ((openGamesCount >= OPEN_GAMES_MAX) ? OPEN_GAMES_MAX + "+" : openGamesCount) + ")"
+        if (yourMoveCount > 0)
+          label += " - " + translatePhrase("Your move") + ": " + yourMoveCount
+      }
       menuItems.value.push( { index : i, label : label})
     }
 
@@ -596,6 +601,7 @@ const props = defineProps({
       if (json == null || !Array.isArray(json.nowPlaying))
         return                         // no count rather than a wrong one
       openGamesCount = json.nowPlaying.length
+      yourMoveCount = json.nowPlaying.filter((game) => game.isMyTurn).length
       buildMenu()
     })
   }
