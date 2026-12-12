@@ -54,8 +54,10 @@ export class Arrows extends Extension {
         arrowsGroup.setAttribute("data-arrow", arrow.from + arrow.to)
         arrowsGroup.setAttribute("class", "arrow " + arrow.type.class)
         const view = this.chessboard.view
-        const sqfrom = document.querySelectorAll('[data-square="' + arrow.from + '"]')[0]
-        const sqto = document.querySelectorAll('[data-square="' + arrow.to + '"]')[0]
+        // the squares' positions from this board's view: searching the page for
+        // [data-square] could find a piece (or another board) and fail on a redraw
+        const pointFrom = view.squareToPoint(arrow.from)
+        const pointTo = view.squareToPoint(arrow.to)
         const spriteUrl = this.chessboard.props.assetsCache ? "" : this.chessboard.props.assetsUrl +
             "extensions/arrows/" + this.props.sprite
         const defs = Svg.addElement(arrowsGroup, "defs")
@@ -77,10 +79,10 @@ export class Arrows extends Extension {
         })
 
 
-        const x1 = sqfrom.x.baseVal.value + (sqfrom.width.baseVal.value / 2)
-        const x2 = sqto.x.baseVal.value + (sqto.width.baseVal.value / 2)
-        const y1 = sqfrom.y.baseVal.value + (sqfrom.height.baseVal.value / 2)
-        const y2 = sqto.y.baseVal.value + (sqto.height.baseVal.value / 2)
+        const x1 = pointFrom.x + view.squareWidth / 2
+        const x2 = pointTo.x + view.squareWidth / 2
+        const y1 = pointFrom.y + view.squareHeight / 2
+        const y2 = pointTo.y + view.squareHeight / 2
 
         const width = ((view.scalingX + view.scalingY) / 2) * 4
         let lineFill = Svg.addElement(arrowsGroup, "line")
