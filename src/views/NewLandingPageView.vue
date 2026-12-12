@@ -56,20 +56,6 @@
       <!-- WIDE -->
 
       <div v-show="isWide">
-        <!-- the Android and iOS apps first: many people look for them; the note recommends this version -->
-        <div v-if="!fromMainPage" class="store-links">
-          <div class="store-buttons">
-            <ion-button shape="round" size="small" class="tall-button" @click="onClick('android')">
-              <ion-icon :icon="downloadOutline"></ion-icon>
-              {{ downloadAndroid }}
-            </ion-button>
-            <ion-button shape="round" size="small" class="tall-button" @click="onClick('ios')">
-              <ion-icon :icon="downloadOutline"></ion-icon>
-              {{ downloadIOS }}
-            </ion-button>
-          </div>
-          <ion-label class="install-hint">{{ recommendWeb }}</ion-label>
-        </div>
         <div class="big_font section_padding_top">
           {{ heroHeading }}
         </div>
@@ -96,25 +82,26 @@
             {{ goBack }}
           </ion-button>
         </div>
-        <img alt="whimsy on the chessboard" src="/img/landing_page/all_pieces.jpg" />
-      </div>
-
-      <!-- NARROW -->
-
-      <div v-show="!isWide">
+        <!-- the Android and iOS apps, which many people look for; the note recommends this version -->
         <div v-if="!fromMainPage" class="store-links">
           <div class="store-buttons">
-            <ion-button shape="round" size="small" class="smaller_font tall-button" @click="onClick('android')">
+            <ion-button shape="round" size="small" class="tall-button" @click="onClick('android')">
               <ion-icon :icon="downloadOutline"></ion-icon>
               {{ downloadAndroid }}
             </ion-button>
-            <ion-button shape="round" size="small" class="smaller_font tall-button" @click="onClick('ios')">
+            <ion-button shape="round" size="small" class="tall-button" @click="onClick('ios')">
               <ion-icon :icon="downloadOutline"></ion-icon>
               {{ downloadIOS }}
             </ion-button>
           </div>
           <ion-label class="install-hint">{{ recommendWeb }}</ion-label>
         </div>
+        <img alt="whimsy on the chessboard" src="/img/landing_page/all_pieces.jpg" />
+      </div>
+
+      <!-- NARROW -->
+
+      <div v-show="!isWide">
         <div class="big_font_small_screen section_padding_top">
           {{ heroHeading }}
         </div>
@@ -141,6 +128,19 @@
             <ion-icon :icon="arrowBackOutline"></ion-icon>
             {{ goBack }}
           </ion-button>
+        </div>
+        <div v-if="!fromMainPage" class="store-links">
+          <div class="store-buttons">
+            <ion-button shape="round" size="small" class="smaller_font tall-button" @click="onClick('android')">
+              <ion-icon :icon="downloadOutline"></ion-icon>
+              {{ downloadAndroid }}
+            </ion-button>
+            <ion-button shape="round" size="small" class="smaller_font tall-button" @click="onClick('ios')">
+              <ion-icon :icon="downloadOutline"></ion-icon>
+              {{ downloadIOS }}
+            </ion-button>
+          </div>
+          <ion-label class="install-hint">{{ recommendWeb }}</ion-label>
         </div>
         <img alt="whimsy on the chessboard" src="/img/landing_page/all_pieces.jpg" />
       </div>
@@ -1072,7 +1072,7 @@ function processWords(text) {
 }
 
 .store-links {
-  margin: 10px 0 4px;
+  margin: 4px 0 16px;
 }
 
 .store-buttons {
