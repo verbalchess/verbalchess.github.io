@@ -101,7 +101,7 @@
     if (square)
       nextTick(() => { squareMarks.value = [{ square, color }] })
   }
-  const ARROW_MS = 2000
+  const ARROW_MS = 1000                 // the first move's blue arrow
   var arrowTimer = null
   function showMove(fen, move) {
     // out and back, with a blue arrow for a moment
