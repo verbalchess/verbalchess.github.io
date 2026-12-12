@@ -70,6 +70,8 @@ export function bandOf(rating) {
 // the ratings of bands low..high (one band when high is left out)
 export function bandRange(low, high = low) {
   const from = BANDS[low].from, to = BANDS[high].to
+  if (from == null && to == null)
+    return "any rating"                     // every band: Beginner to Master
   return from == null ? "under " + (to + 1) : to == null ? from + "+" : from + "-" + to
 }
 
