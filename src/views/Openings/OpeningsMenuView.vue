@@ -66,8 +66,10 @@
     { label : translatePhrase("Daily Drill") + " (" + dueCount() + ")", words : ["drill", "daily"], where : "/repertoiredrill" },
     // the repertoires to a PGN file
     { label : translatePhrase("Export Repertoires"), words : ["export"], where : "/repertoireexport" },
+    // the player's own games, for Slice & Dice
+    { label : translatePhrase("My Games"), words : ["games", "my"], where : "/mygames" },
   ]
-  const WORDS = "command done explain mute listen one two three four five six seven explorer opening repertoires manager build builder tree viewer practice drill daily export"
+  const WORDS = "command done explain mute listen one two three four five six seven explorer opening repertoires manager build builder tree viewer practice drill daily export eight games my"
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1

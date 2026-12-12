@@ -8,6 +8,7 @@
 // options; the Lichess sign-in. Stays on each device: voices (each device has
 // its own), the server sign-in, screen layout, open games and tours.
 
+import { mergeSyncedGame, mergePulled, seedMyGames } from '@/composables/userGames.js'
 import { onSet, onAdd, onSeed, logSet, logAdd, seedOnce } from '@/composables/userData.js'
 import { savePuzzleSettings, saveRating, saveFavorites, loadDoOver, savedPuzzleData,
          addHistory, allHistory, historyKey } from '@/composables/puzzleData.js'
@@ -84,9 +85,15 @@ onSet("drill.", (rest, value) => {
     storeLine(rest.slice(0, at), rest.slice(at + 1), value, false)
 })
 
+// "myGames": the player's own games, once scored (userGames.js);
+// "mygames.pulled.<site>": how far each site has been pulled
+onAdd("myGames", (id, game) => { mergeSyncedGame(id, game) })
+onSet("mygames.pulled.", (site, value) => { mergePulled(site, value) })
+
 // ---- the first time: what's already on this device goes into the log
 
 onSeed(async () => {
+  await seedMyGames()
   for (const key of SYNCED_OPTIONS)
     if (localStorage.getItem(key) != null)
       logSet("option." + key, localStorage.getItem(key))

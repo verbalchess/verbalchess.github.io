@@ -248,7 +248,14 @@ const completeWordlist = [
  "words",
  "yes",
  "you",
- "zero"
+ "zero",
+ "total",
+ "blitz",
+ "classical",
+ "daily",
+ "analyze",
+ "year",
+ "rewind"
 ] 
 
 const rawJson = [
@@ -4130,6 +4137,54 @@ const rawJson = [
         "de": "PGN",
         "it": "PGN",
         "pt": "PGN"
+    },
+    {
+        "en": "total",
+        "es": "total",
+        "fr": "total",
+        "de": "gesamt",
+        "it": "totale",
+        "pt": "total"
+    },
+    {
+        "en": "blitz",
+        "es": "blitz",
+        "fr": "blitz",
+        "de": "Blitz",
+        "it": "blitz",
+        "pt": "blitz"
+    },
+    {
+        "en": "classical",
+        "es": "clásica",
+        "fr": "classique",
+        "de": "klassisch",
+        "it": "classica",
+        "pt": "clássica"
+    },
+    {
+        "en": "daily",
+        "es": "diaria",
+        "fr": "quotidienne",
+        "de": "täglich",
+        "it": "giornaliera",
+        "pt": "diária"
+    },
+    {
+        "en": "analyze",
+        "es": "analizar",
+        "fr": "analyser",
+        "de": "analysieren",
+        "it": "analizza",
+        "pt": "analisar"
+    },
+    {
+        "en": "rewind",
+        "es": "rebobinar",
+        "fr": "rembobiner",
+        "de": "zurückspulen",
+        "it": "riavvolgi",
+        "pt": "rebobinar"
     }
 ]
 
@@ -9043,6 +9098,182 @@ const phraseJson =
         "de": "Stripe-Konto verwalten",
         "it": "Gestisci account Stripe",
         "pt": "Gerenciar conta Stripe"
+    },
+    {
+        "en": "My Games",
+        "es": "Mis partidas",
+        "fr": "Mes parties",
+        "de": "Meine Partien",
+        "it": "Le mie partite",
+        "pt": "Minhas partidas"
+    },
+    {
+        "en": "downloading...",
+        "es": "descargando...",
+        "fr": "téléchargement...",
+        "de": "wird heruntergeladen...",
+        "it": "download in corso...",
+        "pt": "a descarregar..."
+    },
+    {
+        "en": "new games",
+        "es": "partidas nuevas",
+        "fr": "nouvelles parties",
+        "de": "neue Partien",
+        "it": "nuove partite",
+        "pt": "partidas novas"
+    },
+    {
+        "en": "Lichess can't be reached.",
+        "es": "No se puede conectar con Lichess.",
+        "fr": "Lichess est injoignable.",
+        "de": "Lichess ist nicht erreichbar.",
+        "it": "Lichess non è raggiungibile.",
+        "pt": "Não é possível aceder ao Lichess."
+    },
+    {
+        "en": "Chess.com can't be reached.",
+        "es": "No se puede conectar con Chess.com.",
+        "fr": "Chess.com est injoignable.",
+        "de": "Chess.com ist nicht erreichbar.",
+        "it": "Chess.com non è raggiungibile.",
+        "pt": "Não é possível aceder ao Chess.com."
+    },
+    {
+        "en": "Lichess asks us to wait a minute; try again then.",
+        "es": "Lichess pide esperar un minuto; inténtalo de nuevo entonces.",
+        "fr": "Lichess demande d'attendre une minute ; réessayez ensuite.",
+        "de": "Lichess bittet, eine Minute zu warten; versuche es dann erneut.",
+        "it": "Lichess chiede di attendere un minuto; riprova poi.",
+        "pt": "O Lichess pede para esperar um minuto; tente novamente depois."
+    },
+    {
+        "en": "No username.",
+        "es": "Sin nombre de usuario.",
+        "fr": "Pas de nom d'utilisateur.",
+        "de": "Kein Benutzername.",
+        "it": "Nessun nome utente.",
+        "pt": "Sem nome de usuário."
+    },
+    {
+        "en": "Analyzing Your Downloaded Games",
+        "es": "Analizando tus partidas descargadas",
+        "fr": "Analyse de vos parties téléchargées",
+        "de": "Analyse deiner heruntergeladenen Partien",
+        "it": "Analisi delle tue partite scaricate",
+        "pt": "Analisando suas partidas descarregadas"
+    },
+    {
+        "en": "Your Choice",
+        "es": "Tu elección",
+        "fr": "Votre choix",
+        "de": "Deine Wahl",
+        "it": "La tua scelta",
+        "pt": "Sua escolha"
+    },
+    {
+        "en": "Opponent's Choice",
+        "es": "Elección del rival",
+        "fr": "Choix de l'adversaire",
+        "de": "Wahl des Gegners",
+        "it": "Scelta dell'avversario",
+        "pt": "Escolha do adversário"
+    },
+    {
+        "en": "None of your games reached this position as",
+        "es": "Ninguna de tus partidas llegó a esta posición con",
+        "fr": "Aucune de vos parties n'a atteint cette position avec les",
+        "de": "Keine deiner Partien erreichte diese Stellung als",
+        "it": "Nessuna delle tue partite ha raggiunto questa posizione con il",
+        "pt": "Nenhuma das suas partidas chegou a esta posição com"
+    },
+    {
+        "en": "No games yet: pull them in My Games.",
+        "es": "Aún no hay partidas: descárgalas en Mis partidas.",
+        "fr": "Pas encore de parties : récupérez-les dans Mes parties.",
+        "de": "Noch keine Partien: hole sie in Meine Partien.",
+        "it": "Ancora nessuna partita: scaricale in Le mie partite.",
+        "pt": "Ainda não há partidas: descarregue-as em Minhas partidas."
+    },
+    {
+        "en": "of your games as",
+        "es": "de tus partidas con",
+        "fr": "de vos parties avec les",
+        "de": "deiner Partien als",
+        "it": "delle tue partite con il",
+        "pt": "das suas partidas com"
+    },
+    {
+        "en": "not scored by Stockfish yet.",
+        "es": "aún sin evaluar por Stockfish.",
+        "fr": "pas encore évaluées par Stockfish.",
+        "de": "noch nicht von Stockfish bewertet.",
+        "it": "non ancora valutate da Stockfish.",
+        "pt": "ainda não avaliadas pelo Stockfish."
+    },
+    {
+        "en": "User Name",
+        "es": "Nombre de usuario",
+        "fr": "Nom d'utilisateur",
+        "de": "Benutzername",
+        "it": "Nome utente",
+        "pt": "Nome de usuário"
+    },
+    {
+        "en": "Games waiting for a Stockfish score",
+        "es": "Partidas esperando la evaluación de Stockfish",
+        "fr": "Parties en attente d'une évaluation Stockfish",
+        "de": "Partien, die auf eine Stockfish-Bewertung warten",
+        "it": "Partite in attesa di una valutazione di Stockfish",
+        "pt": "Partidas aguardando avaliação do Stockfish"
+    },
+    {
+        "en": "not pulled yet",
+        "es": "aún no descargado",
+        "fr": "pas encore récupéré",
+        "de": "noch nicht geholt",
+        "it": "non ancora scaricato",
+        "pt": "ainda não descarregado"
+    },
+    {
+        "en": "pulled through",
+        "es": "descargado hasta",
+        "fr": "récupéré jusqu'au",
+        "de": "geholt bis",
+        "it": "scaricato fino al",
+        "pt": "descarregado até"
+    },
+    {
+        "en": "Type your Lichess user name first.",
+        "es": "Escribe primero tu nombre de usuario de Lichess.",
+        "fr": "Tapez d'abord votre nom d'utilisateur Lichess.",
+        "de": "Gib zuerst deinen Lichess-Benutzernamen ein.",
+        "it": "Scrivi prima il tuo nome utente Lichess.",
+        "pt": "Digite primeiro seu nome de usuário do Lichess."
+    },
+    {
+        "en": "Type your Chess.com user name first.",
+        "es": "Escribe primero tu nombre de usuario de Chess.com.",
+        "fr": "Tapez d'abord votre nom d'utilisateur Chess.com.",
+        "de": "Gib zuerst deinen Chess.com-Benutzernamen ein.",
+        "it": "Scrivi prima il tuo nome utente Chess.com.",
+        "pt": "Digite primeiro seu nome de usuário do Chess.com."
+    },
+    {
+        "en": "Pull Lichess Games",
+        "es": "Descargar partidas de Lichess",
+        "fr": "Récupérer les parties Lichess",
+        "de": "Lichess-Partien holen",
+        "it": "Scarica partite Lichess",
+        "pt": "Descarregar partidas do Lichess"
+    },
+    {
+        "en": "Pull Chess.com Games",
+        "es": "Descargar partidas de Chess.com",
+        "fr": "Récupérer les parties Chess.com",
+        "de": "Chess.com-Partien holen",
+        "it": "Scarica partite Chess.com",
+        "pt": "Descarregar partidas do Chess.com"
     }
 ]
 

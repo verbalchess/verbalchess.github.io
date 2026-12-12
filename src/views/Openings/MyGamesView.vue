@@ -1,0 +1,270 @@
+<template>
+  <ion-page id="my-games-page">
+    <ion-content>
+
+      <div v-if="showState == SHOW_EXPLAINTOUR">
+        <ExplainTour :screen="explainTourScreen"
+                      :wordsSpoken="explainTourWordsSpoken"
+                      :wordsSpokenTrigger="explainTourWordsSpokenTrigger"
+                    @toolbar-click="explainTourToolbarClick" />
+      </div>
+
+      <div v-show="showState == SHOW_GAMES" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+        <TopLine :style="styleTopline" :title="title" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
+        <div :style="styleMiddle" class="mg">
+          <div v-for="site in SITES" :key="site" class="mg-site">
+            <label class="mg-label" :for="'mg-' + site">{{ siteName(site) }} {{ userNameText }}</label>
+            <input :id="'mg-' + site" class="mg-input" type="text" autocomplete="off" autocapitalize="off"
+                   spellcheck="false" v-model="names[site]"
+                   @change="saveUsername(site, names[site].trim())" @keyup.enter="download(site)" />
+          </div>
+
+          <div class="mg-pulled" aria-live="polite">
+            <div v-for="site in SITES" :key="site"><b>{{ siteName(site) }}</b> {{ siteNote[site] }}</div>
+            <div>{{ waitingText }}: {{ waiting }}</div>
+          </div>
+
+          <table v-if="total > 0" class="mg-table">
+            <thead>
+              <tr><th></th><th v-for="speed in SPEEDS" :key="speed">{{ speedName(speed) }}</th><th>{{ totalText }}</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="site in SITES" :key="site">
+                <th>{{ siteName(site) }}</th>
+                <td v-for="speed in SPEEDS" :key="speed">{{ counts[site][speed] || "" }}</td>
+                <td>{{ counts[site].all || 0 }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="mg-status" aria-live="polite">{{ status }}</div>
+        </div>
+        <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
+      </div>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup>
+  // My Games, as ChessVis's download screen: the player's Lichess and
+  // Chess.com usernames, and Pull Lichess Games / Pull Chess.com Games, which
+  // bring their games onto this device (all of them the first time, then the
+  // new ones: userGames.js), how far each has been pulled, and how many games
+  // wait for a score. Stockfish scores them here, in the background, at move
+  // 15 (ChessVis does it on a server), while this screen is open. The table
+  // counts them by site and speed. Analyze: the games in the explorer
+  // ("Analyzing Your Downloaded Games").
+  //
+  // Voice: "command lichess", "command chess com", "command analyze",
+  // "command explain", "command done".
+
+  import { IonPage, IonContent } from '@ionic/vue'
+  import { ref, watch, onUnmounted } from 'vue'
+  import ToolBar from '@/components/ToolBar.vue'
+  import TopLine from '@/components/TopLine.vue'
+  import ExplainTour from '@/components/ExplainTour.vue'
+  import { useConnectionStore } from '@/stores/connectionStore'
+  import { useWindowSizeStore } from '@/stores/windowSizeStore'
+  import { translateEnglishWords, translatePhrase } from '@/composables/translation'
+  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
+  import { SITES, SPEEDS, loadUsernames, saveUsername, currentGames, downloadGames, siteMeta,
+           scoreGames, stopScoring, unscoredCount } from '@/composables/userGames.js'
+
+  const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
+  const props = defineProps({
+    wordsSaid : { type : String, default : "" },
+    wordsSaidTrigger : { type : Number, default : 0 }
+  })
+
+  const connectionStore = useConnectionStore()
+  const windowSizeStore = useWindowSizeStore()
+  const isDark = ref(connectionStore.getDarkmode != "light")
+  const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
+  emit("mic-is-muted", microphoneIsMuted.value)
+
+  const SHOW_GAMES = 0, SHOW_EXPLAINTOUR = 1
+  const showState = ref(SHOW_GAMES)
+  const title = translatePhrase("My Games")
+  const userNameText = translatePhrase("User Name")
+  const waitingText = translatePhrase("Games waiting for a Stockfish score")
+  const totalText = translateEnglishWords("Total")
+  const siteName = (site) => site == "lichess" ? "Lichess" : "Chess.com"
+  const speedName = (speed) => translateEnglishWords(speed.charAt(0).toUpperCase() + speed.slice(1))
+
+  const names = ref(loadUsernames())
+  const siteNote = ref({ lichess : "", chesscom : "" })
+  const counts = ref({ lichess : {}, chesscom : {} })
+  const total = ref(0)
+  const status = ref("")
+  const waiting = ref(0)
+  const busy = ref(false)
+
+  // as ChessVis: "pulled through 2026-02-02 17:41:01 (UTC)", "pulled through Year: 2024 Month: 2"
+  function pulledText(site, meta) {
+    if (!meta || !meta.since)
+      return translatePhrase("not pulled yet")
+    if (site == "lichess")
+      return translatePhrase("pulled through") + " " + new Date(meta.since).toISOString().slice(0, 19).replace("T", " ") + " (UTC)"
+    const [year, month] = meta.since.split("/")
+    return translatePhrase("pulled through") + " " + translateEnglishWords("Year") + ": " + year + " " +
+           translateEnglishWords("Month") + ": " + parseInt(month)
+  }
+
+  async function refresh() {
+    const games = await currentGames()
+    const c = { lichess : {}, chesscom : {} }
+    for (const g of games) {
+      c[g.site][g.speed] = (c[g.site][g.speed] || 0) + 1
+      c[g.site].all = (c[g.site].all || 0) + 1
+    }
+    counts.value = c
+    total.value = games.length
+    for (const site of SITES)
+      siteNote.value[site] = pulledText(site, await siteMeta(site))
+    waiting.value = await unscoredCount()
+    setToolbar()
+  }
+
+  async function download(site) {
+    if (busy.value)
+      return
+    const name = names.value[site].trim()
+    if (!name) {
+      status.value = translatePhrase(site == "lichess" ? "Type your Lichess user name first." : "Type your Chess.com user name first.")
+      say(status.value)
+      return
+    }
+    stopScoring()
+    busy.value = true
+    setToolbar()
+    saveUsername(site, name)
+    status.value = siteName(site) + ": " + translatePhrase("downloading...")
+    const result = await downloadGames(site, name, (p) => {
+      status.value = siteName(site) + ": " + p.games + " " + translateEnglishWords("games") + (p.note ? " (" + p.note + ")" : "")
+    })
+    busy.value = false
+    status.value = siteName(site) + ": " + (result.error ? translatePhrase(result.error) :
+                   (result.added || 0) + " " + translatePhrase("new games"))
+    say(status.value)
+    await refresh()
+    startScoring()
+  }
+
+  // ---- Stockfish scoring, in the background
+  async function startScoring() {
+    waiting.value = await unscoredCount()
+    if (waiting.value == 0)
+      return
+    await scoreGames((p) => { waiting.value = p.left })
+    waiting.value = await unscoredCount()
+  }
+  onUnmounted(stopScoring)
+
+  // ---- toolbar: Pull Lichess Games, Pull Chess.com Games, Analyze, Explain
+  const T_LICHESS = 0, T_CHESSCOM = 1, T_ANALYZE = 2, T_EXPLAIN = 3
+  const toolbarElements = ref([])
+  const toolbarTrigger = ref(0)
+  function setToolbar() {
+    toolbarElements.value = [
+      { index : T_LICHESS, label : translatePhrase("Pull Lichess Games"), disabled : busy.value },
+      { index : T_CHESSCOM, label : translatePhrase("Pull Chess.com Games"), disabled : busy.value },
+      { index : T_ANALYZE, label : translateEnglishWords("Analyze"), disabled : busy.value || total.value == 0 },
+      { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
+    ]
+    toolbarTrigger.value++
+  }
+
+  function toolbarClick(i) {
+    if (i == T_LICHESS) download("lichess")
+    else if (i == T_CHESSCOM) download("chesscom")
+    else if (i == T_ANALYZE) emit("where-next", "/mygamesanalysis")
+    else if (i == T_EXPLAIN) explainTourInitialize()
+  }
+
+  function setMuted(muted) {
+    microphoneIsMuted.value = muted
+    emit("mic-is-muted", muted)
+    connectionStore.setMicrophoneIsMuted(muted)
+  }
+
+  function toplineClick(what) {
+    if (what == "done") emit("where-next", "/openingsmenu")
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
+
+  function say(text) {
+    emit("string-to-speak", true, text)
+  }
+
+  // ---- explain
+  const explainTourWordsSpoken = ref("")
+  const explainTourScreen = ref("")
+  const explainTourWordsSpokenTrigger = ref(0)
+
+  function explainTourInitialize() {
+    showState.value = SHOW_EXPLAINTOUR
+    explainTourScreen.value = "my_games"
+    emit("word-list", connectionStore.getExplainTourWords)
+  }
+
+  function explainTourToolbarClick(what) {
+    if (what == "mute") setMuted(true)
+    else if (what == "listen") setMuted(false)
+    else if (what == "done") {
+      showState.value = SHOW_GAMES
+      emit("word-list", WORDS)
+    }
+  }
+
+  // ---- voice
+  const WORDS = "command lichess chess com dot pull analyze analysis explain done mute listen"
+  emit("word-list", WORDS)
+  watch(() => props.wordsSaidTrigger, () => {
+    const text = props.wordsSaid
+    if (showState.value == SHOW_EXPLAINTOUR) {
+      explainTourWordsSpoken.value = text
+      explainTourWordsSpokenTrigger.value++
+      return
+    }
+    const words = text.toLowerCase().split(" ")
+    const at = words.indexOf("command")
+    if (at < 0)
+      return
+    const said = words.slice(at + 1)
+    const has = (w) => said.includes(w)
+    if (has("lichess")) download("lichess")
+    else if (has("chess") || has("com")) download("chesscom")
+    else if ((has("analyze") || has("analysis")) && total.value) emit("where-next", "/mygamesanalysis")
+    else if (has("explain")) explainTourInitialize()
+    else if (has("done")) emit("where-next", "/openingsmenu")
+    else if (has("mute")) setMuted(true)
+    else if (has("listen")) setMuted(false)
+  })
+
+  // ---- layout
+  const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))
+  const styleTopline = ref(buildStyleTopline(availableWidthHeight()))
+  const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
+  watch(() => windowSizeStore.getWindowSize, () => {
+    styleToolbar.value = buildStyleToolbar(availableWidthHeight())
+    styleTopline.value = buildStyleTopline(availableWidthHeight())
+    styleMiddle.value = buildStyleMiddle(availableWidthHeight())
+  })
+
+  setToolbar()
+  refresh().then(startScoring)
+</script>
+
+<style scoped>
+.mg { overflow-y: auto; padding: 8px 12px; }
+.mg-site { margin-bottom: 14px; }
+.mg-label { display: block; font-weight: bold; margin-bottom: 4px; }
+.mg-input { width: 100%; max-width: 360px; font-size: 1.1em; padding: 6px 8px; border-radius: 4px;
+            border: 1px solid #9aa0a6; background: transparent; color: inherit; }
+.mg-pulled { margin: 4px 0 10px; line-height: 1.9; font-style: italic; }
+.mg-pulled b { font-style: italic; }
+.mg-table { border-collapse: collapse; margin: 6px 0 12px; }
+.mg-table th, .mg-table td { padding: 3px 10px; text-align: right; border-bottom: 1px dotted rgba(128, 128, 128, 0.5); }
+.mg-table th:first-child { text-align: left; }
+.mg-status { min-height: 1.4em; font-size: 0.95em; }
+</style>
