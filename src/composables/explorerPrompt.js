@@ -3,7 +3,10 @@
 // GENERATED from that PHP (personas, bucket labels and text kept as they are),
 // except: the rating range is the band's ("1400-1599", "under 1200",
 // "2000+"), the games are those whose two players were in the same 50-point
-// rating bucket, and a language other than English asks for the answer in it.
+// rating bucket, a language other than English asks for the answer in it,
+// and the end is friendlier: ChessVis needs exactly two last lines,
+// Recommend: / Avoid:, to read the answer; here the summary stays but nothing
+// reads it, and the player can go on asking the AI in the same chat.
 
 export const PERSONAS = [
   { value : "normal",        label : "Helpful Coach",       words : "helpful coach" },
@@ -170,27 +173,22 @@ Please analyze the candidate move(s) and provide:
    ${ratingRange} rated player, based solely on what the 
    outcome distribution reveals.
 
-4. After your written recommendation, end your entire response with exactly 
-   two lines in this exact format, each on its own separate line, with no 
-   other text after them:
-   Recommend: move1, move2, move3
-   Avoid: move4, move5, move6
-   List only the move(s) you are recommending or avoiding, using the exact 
-   move text as provided in the data. A move must not appear in both lines.
-   If you recommend only one move, list just that one. If none of the 
-   candidate moves are good, write:
-   Recommend: none
-   If you would avoid only one move, list just that one. If none of the 
-   candidate moves should be avoided, write:
-   Avoid: none
-   These two lines must be on separate lines, in this exact order, with 
-   nothing after them — not even a blank line.
-   
+4. Finish with a short summary, in the voice above, of the moves to play 
+   and the moves to avoid, using the exact move text as provided in the 
+   data, for example:
+   Recommend: move1, move2
+   Avoid: move3
+   If none of the candidate moves are good, or none should be avoided, 
+   say so. A move must not be in both.
+
 Keep your analysis conversational and practical. This is a club player, not 
 a grandmaster. Focus exclusively on what the data shows. If the data contradicts 
 common opening wisdom, say so and explain what the numbers actually show — 
 that is exactly what this tool is designed to reveal. Never justify a move 
-based on opening theory — only on the distribution.`
+based on opening theory — only on the distribution.
+
+The player may ask follow-up questions after your answer. Answer them in the 
+same voice and the same way: from the data above, not from opening theory.`
   if (language && language != "en")
     text += "\nWrite your whole answer in " + LANGUAGE_NAMES[language] + ".\n"
   return text
