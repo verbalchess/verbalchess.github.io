@@ -253,6 +253,46 @@ const completeWordlist = [
 
 const rawJson = [
     {
+        "en": "init",
+        "es": "inicio",
+        "fr": "début",
+        "de": "Start",
+        "it": "inizio",
+        "pt": "início"
+    },
+    {
+        "en": "trim",
+        "es": "recortar",
+        "fr": "élaguer",
+        "de": "kürzen",
+        "it": "pota",
+        "pt": "podar"
+    },
+    {
+        "en": "viewer",
+        "es": "visor",
+        "fr": "visionneuse",
+        "de": "Ansicht",
+        "it": "visualizzatore",
+        "pt": "visualizador"
+    },
+    {
+        "en": "forward",
+        "es": "adelante",
+        "fr": "avancer",
+        "de": "vor",
+        "it": "avanti",
+        "pt": "avançar"
+    },
+    {
+        "en": "comments",
+        "es": "comentarios",
+        "fr": "commentaires",
+        "de": "Kommentare",
+        "it": "commenti",
+        "pt": "comentários"
+    },
+    {
         "en": "manager",
         "es": "gestor",
         "fr": "gestionnaire",
@@ -4097,6 +4137,38 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Tree Viewer",
+        "es": "Visor del árbol",
+        "fr": "Visionneuse d'arbre",
+        "de": "Baumansicht",
+        "it": "Visualizzatore dell'albero",
+        "pt": "Visualizador da árvore"
+    },
+    {
+        "en": "Hide Comments",
+        "es": "Ocultar comentarios",
+        "fr": "Masquer les commentaires",
+        "de": "Kommentare ausblenden",
+        "it": "Nascondi commenti",
+        "pt": "Ocultar comentários"
+    },
+    {
+        "en": "Show Comments",
+        "es": "Mostrar comentarios",
+        "fr": "Afficher les commentaires",
+        "de": "Kommentare anzeigen",
+        "it": "Mostra commenti",
+        "pt": "Mostrar comentários"
+    },
+    {
+        "en": "Trim",
+        "es": "Recortar",
+        "fr": "Élaguer",
+        "de": "Kürzen",
+        "it": "Pota",
+        "pt": "Podar"
+    },
     {
         "en": "Build Repertoire",
         "es": "Construir repertorio",

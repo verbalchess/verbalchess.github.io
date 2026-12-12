@@ -52,7 +52,7 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   const topLineTitle = translatePhrase("Openings and Repertoires")
-  // Build and Practice work on the current repertoire (the one highlighted in
+  // Build, the Tree Viewer and Practice work on the current repertoire (the one highlighted in
   // Repertoires); with none, they go to Repertoires to pick one
   const current = currentRepertoire()
   const onCurrent = (label) => label + (current ? ": " + current.name : " - " + translatePhrase("pick one in Repertoires"))
@@ -60,11 +60,12 @@
     { label : translatePhrase("Opening Explorer"), words : ["explorer", "opening"], where : "/explorer" },
     { label : translateEnglishWords("Repertoires"), words : ["repertoires", "manager"], where : "/repertoires" },
     { label : onCurrent(translatePhrase("Build Repertoire")), words : ["build", "builder"], where : current ? "/repertoirebuild" : "/repertoires" },
+    { label : onCurrent(translatePhrase("Tree Viewer")), words : ["tree", "viewer"], where : current ? "/repertoiretree" : "/repertoires" },
     { label : onCurrent(translateEnglishWords("Practice")), words : ["practice"], where : current ? "/repertoirepractice" : "/repertoires" },
     // the lines due today from the repertoires ticked Drill
     { label : translatePhrase("Daily Drill") + " (" + dueCount() + ")", words : ["drill", "daily"], where : "/repertoiredrill" },
   ]
-  const WORDS = "command done explain mute listen one two three four five explorer opening repertoires manager build builder practice drill daily"
+  const WORDS = "command done explain mute listen one two three four five six explorer opening repertoires manager build builder tree viewer practice drill daily"
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1
