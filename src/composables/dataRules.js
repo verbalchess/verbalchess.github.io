@@ -2,7 +2,8 @@
 // is applied here. The change log itself is in userData.js.
 //
 // Follows the user: puzzle settings, ratings, favorites, do-overs and history;
-// Visualization runs and settings; played games; board, play and language
+// Visualization runs and settings; opening explorer settings and repertoires;
+// played games; board, play and language
 // options; the Lichess sign-in. Stays on each device: voices (each device has
 // its own), the server sign-in, screen layout, open games and tours.
 
@@ -12,6 +13,7 @@ import { savePuzzleSettings, saveRating, saveFavorites, loadDoOver, savedPuzzleD
 import { saveSettings, insertRun, savedProgress } from '@/composables/visualizationProgress.js'
 import { mergeGame, savedGames } from '@/composables/localGame.js'
 import { saveExplorerSettings } from '@/composables/explorerSettings.js'
+import { loadRepertoires, storeRepertoire } from '@/composables/repertoireData.js'
 
 // localStorage keys logged as "option.<key>" / "secret.<key>" (connectionStore.js)
 export const SYNCED_OPTIONS = ["engineOptions", "lichessOptions", "friendOptions", "languageInUse",
@@ -54,6 +56,13 @@ onAdd("games", (id, game) => mergeGame(game))
 
 onSet("explorer.settings", (rest, settings) => { if (settings) saveExplorerSettings(settings, false) })
 
+// "repertoire.<id>.info": a repertoire's name, colour, band, ... (null: deleted)
+onSet("repertoire.", (rest, value) => {
+  const [id, part] = rest.split(".")
+  if (id && part == "info")
+    storeRepertoire(id, value, false)
+})
+
 // ---- the first time: what's already on this device goes into the log
 
 onSeed(async () => {
@@ -86,6 +95,9 @@ onSeed(async () => {
 
   if (localStorage.getItem("explorerSettings"))
     logSet("explorer.settings", JSON.parse(localStorage.getItem("explorerSettings")))
+
+  for (const r of loadRepertoires())
+    logSet("repertoire." + r.id + ".info", r)
 
   for (const game of savedGames().slice().reverse())
     logAdd("games", game.gameid, game)

@@ -589,7 +589,7 @@
   }
 
   function toplineClick(what) {
-    if (what == "done") emit("where-next", "/")
+    if (what == "done") emit("where-next", "/openingsmenu")
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
 
@@ -658,7 +658,7 @@
     else if (has("ask")) askAI()
     else if (has("options") || has("option")) openOptions()
     else if (has("explain")) explainTourInitialize()
-    else if (has("done")) emit("where-next", "/")
+    else if (has("done")) emit("where-next", "/openingsmenu")
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
   }

@@ -1,0 +1,133 @@
+<template>
+  <ion-page id="openingsmenu-page">
+    <ion-content>
+
+      <div v-if="showState == SHOW_EXPLAINTOUR">
+        <ExplainTour :screen="explainTourScreen"
+                      :wordsSpoken="explainTourWordsSpoken"
+                      :wordsSpokenTrigger="explainTourWordsSpokenTrigger"
+                    @toolbar-click="explainTourToolbarClick" />
+      </div>
+
+      <div v-show="showState == SHOW_MENU">
+        <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
+        <ion-list id="openings-menu-list" :style="styleMiddle">
+          <ion-item v-for="(item, i) in menuItems" :key="i" button @click="go(i)">
+            <ion-label>{{ i + 1 }} - {{ item.label }}</ion-label>
+          </ion-item>
+        </ion-list>
+        <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="explainTourInitialize" />
+      </div>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup>
+  // Openings and Repertoires: the opening explorer and the repertoire manager
+  // (more to come), so the main menu stays short. Chosen by tapping, by
+  // number ("command two") or by name ("command repertoires").
+
+  import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
+  import { ref, watch } from 'vue'
+  import ToolBar from '@/components/ToolBar.vue'
+  import TopLine from '@/components/TopLine.vue'
+  import ExplainTour from '@/components/ExplainTour.vue'
+  import { useConnectionStore } from '@/stores/connectionStore'
+  import { useWindowSizeStore } from '@/stores/windowSizeStore'
+  import { translateEnglishWords, translatePhrase } from '@/composables/translation'
+  import { numbersFromWords } from '@/composables/numberWords.js'
+  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
+
+  const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
+  const props = defineProps({
+    wordsSaid : { type : String, default : "" },
+    wordsSaidTrigger : { type : Number, default : 0 }
+  })
+
+  const connectionStore = useConnectionStore()
+  const windowSizeStore = useWindowSizeStore()
+  const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
+  emit("mic-is-muted", microphoneIsMuted.value)
+
+  const topLineTitle = translatePhrase("Openings and Repertoires")
+  const menuItems = [
+    { label : translatePhrase("Opening Explorer"), words : ["explorer", "opening"], where : "/explorer" },
+    { label : translateEnglishWords("Repertoires"), words : ["repertoire", "repertoires"], where : "/repertoires" },
+  ]
+  const WORDS = "command done explain mute listen one two explorer opening repertoire repertoires"
+  emit("word-list", WORDS)
+
+  const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1
+  const showState = ref(SHOW_MENU)
+  const toolbarElements = [{ index : 0, label : translateEnglishWords("Explain"), disabled : false }]
+  const toolbarTrigger = ref(0)
+
+  const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))
+  const styleTopline = ref(buildStyleTopline(availableWidthHeight()))
+  const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
+  watch(() => windowSizeStore.getWindowSize, () => {
+    styleToolbar.value = buildStyleToolbar(availableWidthHeight())
+    styleTopline.value = buildStyleTopline(availableWidthHeight())
+    styleMiddle.value = buildStyleMiddle(availableWidthHeight())
+  })
+
+  function go(i) {
+    if (menuItems[i])
+      emit("where-next", menuItems[i].where)
+  }
+
+  function setMuted(muted) {
+    microphoneIsMuted.value = muted
+    emit("mic-is-muted", muted)
+    connectionStore.setMicrophoneIsMuted(muted)
+  }
+
+  function toplineClick(what) {
+    if (what == "done") emit("where-next", "/")
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
+
+  const explainTourWordsSpoken = ref("")
+  const explainTourScreen = ref("")
+  const explainTourWordsSpokenTrigger = ref(0)
+
+  function explainTourInitialize() {
+    showState.value = SHOW_EXPLAINTOUR
+    explainTourScreen.value = "openings_menu"
+    emit("word-list", connectionStore.getExplainTourWords)
+  }
+
+  function explainTourToolbarClick(what) {
+    if (what == "mute") setMuted(true)
+    else if (what == "listen") setMuted(false)
+    else if (what == "done") {
+      showState.value = SHOW_MENU
+      emit("word-list", WORDS)
+    }
+  }
+
+  watch(() => props.wordsSaidTrigger, () => {
+    const text = props.wordsSaid
+    if (showState.value == SHOW_EXPLAINTOUR) {
+      explainTourWordsSpoken.value = text
+      explainTourWordsSpokenTrigger.value++
+      return
+    }
+    const words = text.toLowerCase().split(" ")
+    const at = words.indexOf("command")
+    if (at < 0)
+      return
+    const said = words.slice(at + 1)
+    const has = (w) => said.includes(w)
+    const [n] = numbersFromWords(said)
+    if (n >= 1) go(n - 1)
+    else if (has("explain")) explainTourInitialize()
+    else if (has("done")) emit("where-next", "/")
+    else if (has("mute")) setMuted(true)
+    else if (has("listen")) setMuted(false)
+    else {
+      const i = menuItems.findIndex((m) => m.words.some(has))
+      if (i >= 0) go(i)
+    }
+  })
+</script>
