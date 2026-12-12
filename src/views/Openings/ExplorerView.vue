@@ -352,11 +352,14 @@
       data,
       background : { visible : false },
       height : chartHeight.value,
-      series : chosen.map((m) => ({ type : "bar", xKey : "bin", yKey : m.uci, yName : m.san })),
-      axes : [
-        { type : "category", position : "bottom", label : { rotation : -60, fontSize : 9, color : text } },
-        { type : "number", position : "left", label : { fontSize : 9, color : text, formatter : (p) => p.value + "%" } },
-      ],
+      // as ChessVis: hovering changes only the bar under the pointer, not the others
+      series : chosen.map((m) => ({ type : "bar", xKey : "bin", yKey : m.uci, yName : m.san,
+        highlight : { highlightedItem : { fill : "#ffd54a" }, unhighlightedItem : { opacity : 1 },
+                      highlightedSeries : { opacity : 1 }, unhighlightedSeries : { opacity : 1 }, bringToFront : false } })),
+      axes : {
+        x : { type : "category", position : "bottom", label : { fontSize : 10, color : text } },
+        y : { type : "number", position : "left", label : { fontSize : 10, color : text, formatter : (p) => p.value + "%" } },
+      },
       legend : { position : "top", item : { label : { color : text } } },
     }
   }
