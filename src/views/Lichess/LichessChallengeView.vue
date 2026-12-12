@@ -261,6 +261,14 @@
   var correspondenceCurrentValue = 1
   var correspondenceCurrentValueString = colorChoiceStrings[0]
 
+  // a friend challenge: a clock, or days per move (Lichess correspondence).
+  // Kept on this device in both modes (connectionStore lichessOptions.friend_days).
+  const friendDaysChoiceStrings = ["No - Use Time Control", ...correspondenceChoiceStrings]
+  const friendDaysChoiceWords = ["no", ...correspondenceChoiceWords]
+  const friendDaysChoiceValues = [ 0, ...correspondenceChoiceValues ]
+  var friendDaysCurrentValue = 0
+  var friendDaysCurrentValueString = ""
+
   // the robot opponent (composables/lichessBots.js), kept on this device in both modes
   var botCurrentValue = DEFAULT_BOT
   var botCurrentValueString = ""
@@ -284,6 +292,11 @@
   const correspondenceHeadingWords = ["color you play","time control","rated game","play keyword"]
   const correspondenceVarnames = ["color", "correspondence","rated","play_keyword"]
 
+  // days per move after the time control: one or the other is sent
+  const friendHeadings = ["Color You Play","Time Control","Days per Move","Rated Game ?","Play Keyword Required ?"]
+  const friendHeadingWords = ["color you play","time control","days","rated game","play keyword"]
+  const friendVarnames = ["color", "time_control","friend_days","rated","play_keyword"]
+
   const botHeadings = ["Robot Opponent", ...rapidHeadings]
   const botHeadingWords = ["robot opponent", ...rapidHeadingWords]
   const botVarnames = ["bot", ...rapidVarnames]
@@ -299,8 +312,12 @@
       useOptionHeadingWords = botHeadingWords
       useOptionVarnames = botVarnames
       break
-    case "rapid" :
     case "friend" :
+      useOptionHeadings = friendHeadings
+      useOptionHeadingWords = friendHeadingWords
+      useOptionVarnames = friendVarnames
+      break
+    case "rapid" :
     case "bot_video" :
       useOptionHeadings = rapidHeadings
       useOptionHeadingWords = rapidHeadingWords
@@ -943,6 +960,8 @@
     parameterString4.value = playKeywordCurrentValueString
     parameterString2.value = (challengeType == "correspondence") ? 
                 correspondenceCurrentValueString : timeControlCurrentValueString
+    if (challengeType == "friend" && friendDaysCurrentValue > 0)
+      parameterString2.value = friendDaysCurrentValueString + " " + translateEnglishWords("per move")
     if (challengeType == "bot") {
       parameterString5.value = botCurrentValueString
       if (!isBotAccount(botCurrentValue))   // Lichess AI games are never rated
@@ -975,6 +994,13 @@
       optionValue.unshift(BOT_CHOICES.map((c) => c.value))
       optionCurrent.unshift(botCurrentValue)
       optionValueStrings.unshift(botCurrentValueString)
+    }
+    if (challengeType == "friend") {
+      optionDisplay.splice(2, 0, friendDaysChoiceStrings)
+      optionDisplayWords.splice(2, 0, friendDaysChoiceWords)
+      optionValue.splice(2, 0, friendDaysChoiceValues)
+      optionCurrent.splice(2, 0, friendDaysCurrentValue)
+      optionValueStrings.splice(2, 0, friendDaysCurrentValueString)
     }
     
     multipleOptionsArray.value = []
@@ -1048,6 +1074,10 @@
     botCurrentValue = botChoice(connectionStore.getLichessOptions.bot).value
     botCurrentValueString = translateEnglishWords(botChoice(botCurrentValue).label)
 
+    const friendDaysIndex = getArrayIndexFromValueMatch(friendDaysChoiceValues, connectionStore.getLichessOptions.friend_days)
+    friendDaysCurrentValue = friendDaysChoiceValues[friendDaysIndex]
+    friendDaysCurrentValueString = translateEnglishWords(friendDaysChoiceStrings[friendDaysIndex])
+
     displayStatus()
     isLoading.value = false
   }
@@ -1079,8 +1109,9 @@
     }
 
     //console.log("Set Option ",formData)
-    if (fieldName == "bot") {            // kept on the device in both modes
-      connectionStore.setLichessOptions({ ...connectionStore.getLichessOptions, bot : value })
+    if (fieldName == "bot" || fieldName == "friend_days") {            // kept on the device in both modes
+      connectionStore.setLichessOptions({ ...connectionStore.getLichessOptions,
+                                          [fieldName] : (fieldName == "bot") ? value : parseInt(value) })
       setTimeout(() => getChallengeOptions(), 0)
       return
     }
@@ -1192,11 +1223,28 @@
     }
   }
 
+  // A clock challenge: the buttons come back now, and the screen waits for the
+  // friend (gameStart, challengeDeclined, or the timer when it expires).
+  // Days per move: the friend can accept any time, here or later; the game is
+  // then in Open Games. Lichess refuses some outright (e.g. a friend who takes
+  // no challenges), and says why.
   function processFriendChallengeResponse(json) {
     //console.log("************   Friend Challenge Response",json)
     toolbarElements.value[TOOLBAR_CHALLENGE].disabled = false
     toolbarElements.value[TOOLBAR_OPTIONS].disabled = false
     toolbarTrigger.value++
+    if (json.hasOwnProperty('error')) {
+      stopChallengeTimer()
+      if (json['lichessConnectionEnded'] == true) {
+        statusString.value = json['error']
+        return
+      }
+      const lichessMessage = json.error?.response?.data?.error
+      statusString.value = translateEnglishWords("Challenge Declined") + ((lichessMessage) ? " : " + lichessMessage : "")
+      return
+    }
+    if (friendDaysCurrentValue > 0)
+      statusString.value = translatePhrase("When Challenge Accepted, it will be in your 'Open Games' list")
   }
 
   function processRapidChallengeResponse(json) {
@@ -1253,13 +1301,20 @@
       "clock.limit" : seconds,
       "clock.increment" : increment
     }
+    if (friendDaysCurrentValue > 0)
+      formData = {
+        color : colorString,
+        rated : ratedString,
+        days : friendDaysCurrentValue
+      }
         
     //console.log("URL",urlStr)
     //console.log("formdata",formData)
     //console.log("accesstoken",lichessAccessToken)
 
     challengeIssued = true
-    startFriendChallengeTimer()
+    if (friendDaysCurrentValue == 0)     // a correspondence challenge doesn't expire
+      startFriendChallengeTimer()
     getLichessData(urlStr, lichessAccessToken,formData, processFriendChallengeResponse) 
   }
 
