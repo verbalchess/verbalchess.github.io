@@ -238,7 +238,7 @@
   </div>
   <div v-if="showState == SHOW_LICHESS_CHALLENGE" :key="showTrigger">
     <LichessChallengeView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
                   @where-next="whereNext"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
     >
