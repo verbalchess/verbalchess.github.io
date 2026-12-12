@@ -218,6 +218,22 @@ return {
             options: { cacheName: 'opening-book', expiration: { maxEntries: 1 } }
           },
           {
+            // the opening explorer (verbalchess.github.io/explorer/, or public/explorer_sample in
+            // development): the index from the network when there is one, else the last copy kept
+            urlPattern: ({ url }) => /\/explorer(_sample)?\/index\.json$/.test(url.pathname),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'explorer-index', networkTimeoutSeconds: 5, expiration: { maxEntries: 2 },
+                       cacheableResponse: { statuses: [200] } }
+          },
+          {
+            // ... and each shard of positions kept once looked at (about 15 KB each; ?v= is the
+            // build, so a new build is fetched fresh), so lines already explored work offline
+            urlPattern: ({ url }) => /\/explorer(_sample)?\/(shards\/.+|openings)\.json$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'explorer-files', expiration: { maxEntries: 3000 },
+                       cacheableResponse: { statuses: [200] } }
+          },
+          {
             // Puzzles (verbalchess.github.io/puzzles/, or public/puzzles_sample in development):
             // the index from the network when there is one, else the last copy kept
             urlPattern: ({ url }) => /\/puzzles(_sample)?\/index\.json$/.test(url.pathname),

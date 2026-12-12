@@ -1,0 +1,29 @@
+// The opening explorer's settings: the rating bands shown, band..bandTo (one
+// level, or neighbouring levels together). Kept on the device and
+// logged, so they follow the user to their other devices (see dataRules.js).
+// Until the user picks one, the band is the one their puzzle rating is in
+// (Intermediate if they have none).
+
+import { logSet } from '@/composables/userData.js'
+import { loadRating } from '@/composables/puzzleData.js'
+import { bandOf } from '@/composables/explorerData.js'
+
+const KEY = "explorerSettings"
+
+export function loadExplorerSettings() {
+  let saved = {}
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) {}
+  if (!Number.isInteger(saved.band)) {
+    const rating = loadRating("puzzles")
+    saved = { ...saved, band : rating && rating.r ? bandOf(rating.r) : 2 }
+  }
+  if (!Number.isInteger(saved.bandTo) || saved.bandTo < saved.band)
+    saved = { ...saved, bandTo : saved.band }
+  return saved
+}
+
+export function saveExplorerSettings(settings, log = true) {
+  try { localStorage.setItem(KEY, JSON.stringify(settings)) } catch (e) {}
+  if (log)
+    logSet("explorer.settings", settings)
+}

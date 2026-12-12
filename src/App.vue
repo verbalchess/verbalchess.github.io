@@ -126,6 +126,14 @@
       >
     </BoardPreferencesView>
   </div>
+  <div v-if="showState == SHOW_EXPLORER" :key="showTrigger">
+    <ExplorerView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </ExplorerView>
+  </div>
   <div v-if="showState == SHOW_DATA_MENU" :key="showTrigger">
     <DataMenuView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
@@ -398,6 +406,7 @@
   import SelectVoicesView from '@/views/Account/SelectVoicesView.vue';
   import VoicesMenuView from '@/views/Account/VoicesMenuView.vue';
   import DataMenuView from '@/views/Account/DataMenuView.vue';
+  import ExplorerView from '@/views/Openings/ExplorerView.vue';
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
@@ -521,6 +530,7 @@
   const SHOW_PUZZLE_MENU = 81
   const SHOW_PUZZLE_HISTORY = 82
   const SHOW_DATA_MENU = 83
+  const SHOW_EXPLORER = 84
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1457,6 +1467,9 @@
         break
       case "/datamenu" :
         showState.value = SHOW_DATA_MENU
+        break
+      case "/explorer" :
+        showState.value = SHOW_EXPLORER
         break
       case "/selectlanguage" :
         showState.value = SHOW_SELECT_LANGUAGE
