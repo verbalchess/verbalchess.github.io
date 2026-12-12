@@ -67,7 +67,7 @@
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
-  import { SITES, SPEEDS, loadUsernames, saveUsername, loadGames, downloadGames, siteMeta,
+  import { SITES, SPEEDS, loadUsernames, saveUsername, currentGames, downloadGames, siteMeta,
            scoreGames, stopScoring, unscoredCount } from '@/composables/userGames.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -111,7 +111,7 @@
   }
 
   async function refresh() {
-    const games = await loadGames()
+    const games = await currentGames()
     const c = { lichess : {}, chesscom : {} }
     for (const g of games) {
       c[g.site][g.speed] = (c[g.site][g.speed] || 0) + 1

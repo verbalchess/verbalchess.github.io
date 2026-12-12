@@ -1,23 +1,29 @@
 // The player's own games, from Lichess and Chess.com, for the analysis of
 // them (as ChessVis's "Analyzing Your Downloaded Games"): downloaded straight
-// from the sites' public APIs, kept on this device only (IndexedDB), all of
-// them the first time and then just the newer ones. The usernames are kept
-// with the explorer settings, so they follow the user.
+// from the sites' public APIs, all of them the first time and then just the
+// newer ones. The usernames are kept with the explorer settings.
 //
-// A game keeps only what the analysis needs: its first 30 half moves (to the
-// end of move 15), who played which colour, the result, the speed, and the
-// Stockfish score (White's view) after move 15, worked out on the device in
-// the background (scoreGames). ChessVis does that scoring on a server.
+// A game keeps only what the analysis needs: its first 15 moves (30 half
+// moves), the site's game id, the user name it was pulled for, the player's
+// colour, the result, the speed, rated, when, and the Stockfish score (White's
+// view) after move 15, worked out on the device that pulled it, in the
+// background (scoreGames; ChessVis does that on a server).
 //
-//   { id : "l:abcd1234" | "c:123456", site : "lichess" | "chesscom", url,
-//     white, black, whiteRating, blackRating, mine : "w" | "b",
-//     result : "w" | "b" | "d", speed, rated, time (ms), sans : [...],
-//     score : null | { type : "cp" | "mate", value } }
+// Kept in IndexedDB, and synced (logAdd "myGames") once it's final: scored,
+// or over before move 15. So the other devices get the games with their
+// scores and don't score them again. How far each site has been pulled is
+// synced too ("mygames.pulled.<site>"), so another device pulls only newer
+// games. A game is the site's game id, so one pulled twice is kept once.
+//
+//   { id : "l:abcd1234" | "c:123456", site : "lichess" | "chesscom",
+//     name (lower case), mine : "w" | "b", result : "w" | "b" | "d", speed,
+//     rated, time (ms), sans : [...], score : null | { type : "cp" | "mate", value } }
 
 import { Chess } from 'chess.js'
 import { evaluatePosition } from '@/composables/stockfishEngine.js'
 import { loadExplorerSettings, saveExplorerSettings } from '@/composables/explorerSettings.js'
 import { BIN_WEIGHTS } from '@/composables/explorerData.js'
+import { logAdd, logSet } from '@/composables/userData.js'
 
 export const SITES = ["lichess", "chesscom"]
 export const SCORE_PLY = 30          // after move 15, as the explorer
@@ -91,25 +97,6 @@ async function putAll(store, items) {
   }
 }
 
-async function clearSite(site) {
-  const games = (await getAll(GAMES)).filter((g) => g.site == site)
-  try {
-    const db = await openDb()
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction([GAMES, META], "readwrite")
-      for (const g of games)
-        tx.objectStore(GAMES).delete(g.id)
-      tx.objectStore(META).delete(site)
-      tx.oncomplete = resolve
-      tx.onerror = () => reject(tx.error)
-    })
-  } catch (e) {
-    for (const g of games)
-      memory.games.delete(g.id)
-    memory.meta.delete(site)
-  }
-}
-
 let cache = null                   // the games, once read
 export async function loadGames() {
   if (!cache)
@@ -117,17 +104,74 @@ export async function loadGames() {
   return cache
 }
 
+// the games pulled for the user names in use (another name's are kept, unused)
+export async function currentGames() {
+  const names = loadUsernames()
+  return (await loadGames()).filter((g) => g.name == (names[g.site] || "").toLowerCase())
+}
+
+const isFinal = (g) => !!g.score || g.sans.length < SCORE_PLY
+
+// what's synced: the game, its moves as one string
+function syncGame(g) {
+  logAdd("myGames", g.id, { site : g.site, name : g.name, mine : g.mine, result : g.result, speed : g.speed,
+                            rated : g.rated, time : g.time, moves : g.sans.join(" "), score : g.score })
+}
+
+// adds the games not here yet; resolves to how many were new
 async function addGames(games) {
-  await putAll(GAMES, games)
   const all = await loadGames()
-  const have = new Set(all.map((g) => g.id))
-  for (const g of games)
-    if (!have.has(g.id))
-      all.push(g)
+  const have = new Map(all.map((g) => [g.id, g]))
+  const fresh = games.filter((g) => !have.has(g.id))
+  await putAll(GAMES, fresh)
+  for (const g of fresh) {
+    all.push(g)
+    if (isFinal(g)) syncGame(g)
+  }
+  return fresh.length
+}
+
+// a game from another device (dataRules.js): added, or its score if this one has none
+export async function mergeSyncedGame(id, v) {
+  if (!v || !v.moves)
+    return
+  const g = { id, site : v.site, name : v.name, mine : v.mine, result : v.result, speed : v.speed,
+              rated : !!v.rated, time : v.time || 0, sans : v.moves.split(" "), score : v.score || null }
+  const all = await loadGames()
+  const here = all.find((x) => x.id == id)
+  if (here && (here.score || !g.score))
+    return
+  await putAll(GAMES, [g])
+  if (here) here.score = g.score
+  else all.push(g)
 }
 
 export async function siteMeta(site) {
   return (await getAll(META)).find((m) => m.site == site) || null
+}
+
+async function setMeta(site, name, since, log = true) {
+  await putAll(META, [{ site, name : name.toLowerCase(), since }])
+  if (log) logSet("mygames.pulled." + site, { name : name.toLowerCase(), since })
+}
+
+// how far another device pulled (dataRules.js): taken when it's further, or another name
+export async function mergePulled(site, v) {
+  if (!v || !SITES.includes(site))
+    return
+  const meta = await siteMeta(site)
+  if (!meta || meta.name != v.name || (v.since || "") > (meta.since || ""))
+    await setMeta(site, v.name, v.since, false)
+}
+
+// the first time the log is kept: what's here goes into it
+export async function seedMyGames() {
+  for (const g of await loadGames())
+    if (isFinal(g)) syncGame(g)
+  for (const site of SITES) {
+    const meta = await siteMeta(site)
+    if (meta) logSet("mygames.pulled." + site, { name : meta.name, since : meta.since })
+  }
 }
 
 // ---- reading the sites' games
@@ -181,10 +225,7 @@ export function fromLichess(j, name) {
   if (!sans)
     return null
   const speed = j.speed == "ultraBullet" ? "bullet" : j.speed == "correspondence" ? "daily" : j.speed
-  return { id : "l:" + j.id, site : "lichess", url : "https://lichess.org/" + j.id,
-           white : whiteName, black : blackName,
-           whiteRating : (white && white.rating) || 0, blackRating : (black && black.rating) || 0,
-           mine, result : j.winner == "white" ? "w" : j.winner == "black" ? "b" : "d",
+  return { id : "l:" + j.id, site : "lichess", name : name.toLowerCase(), mine, result : j.winner == "white" ? "w" : j.winner == "black" ? "b" : "d",
            speed, rated : !!j.rated, time : j.createdAt || j.lastMoveAt || 0,
            sans, score : null }
 }
@@ -206,10 +247,7 @@ export function fromChesscom(j, name) {
   const result = j.white.result == "win" ? "w" : j.black.result == "win" ? "b"
                : CHESSCOM_DRAWS.includes(j.white.result) ? "d" : (pgnTag(j.pgn, "Result") == "1-0" ? "w" : pgnTag(j.pgn, "Result") == "0-1" ? "b" : "d")
   const id = (j.url || "").split("/").pop() || j.uuid
-  return { id : "c:" + id, site : "chesscom", url : j.url,
-           white : j.white.username, black : j.black.username,
-           whiteRating : j.white.rating || 0, blackRating : j.black.rating || 0,
-           mine, result, speed, rated : !!j.rated, time : (j.end_time || 0) * 1000,
+  return { id : "c:" + id, site : "chesscom", name : name.toLowerCase(), mine, result, speed, rated : !!j.rated, time : (j.end_time || 0) * 1000,
            sans, score : null }
 }
 
@@ -235,10 +273,9 @@ async function downloadLichess(name, since, progress) {
   const decoder = new TextDecoder()
   let buffer = "", batch = [], added = 0, latest = since || 0, seen = 0
   const flush = async () => {
-    await addGames(batch)
-    added += batch.length
+    added += await addGames(batch)
     batch = []
-    await putAll(META, [{ site : "lichess", name, since : latest }])
+    await setMeta("lichess", name, latest)
   }
   for (;;) {
     const { value, done } = await reader.read()
@@ -285,49 +322,33 @@ async function downloadChesscom(name, since, progress) {
     } catch (e) {
       return { error : "Chess.com can't be reached.", added }
     }
-    const batch = games.map((j) => fromChesscom(j, name)).filter((g) => g)
-    const have = new Set((await loadGames()).map((g) => g.id))
-    added += batch.filter((g) => !have.has(g.id)).length
-    await addGames(batch)
+    added += await addGames(games.map((j) => fromChesscom(j, name)).filter((g) => g))
     seen += games.length
-    await putAll(META, [{ site : "chesscom", name, since : months[i].slice(-7) }])
+    await setMeta("chesscom", name, months[i].slice(-7))
     progress({ site : "chesscom", games : seen, note : months[i].slice(-7) })
   }
   return { added }
 }
 
 // Downloads the site's new games for name. A different name than last time
-// starts over (the other player's games are dropped).
+// starts from the beginning (the other player's games stay, unused).
 export async function downloadGames(site, name, progress = () => {}) {
   name = (name || "").trim()
   if (!name)
     return { error : "No username." }
-  let meta = await siteMeta(site)
-  if (meta && !same(meta.name, name)) {
-    await clearSite(site)
-    cache = null
-    meta = null
-  }
-  const since = meta ? meta.since : null
+  const meta = await siteMeta(site)
+  const since = meta && same(meta.name, name) ? meta.since : null
   return site == "lichess" ? downloadLichess(name, since, progress)
                            : downloadChesscom(name, since, progress)
 }
 
-export async function forgetSite(site) {
-  await clearSite(site)
-  cache = null
-}
-
-// ---- scoring: Stockfish on the device, after move 15. A position met before
-// (a transposition, or the same opening) is scored once.
+// ---- scoring: Stockfish on the device, after move 15
 
 const needsScore = (g) => g.sans.length >= SCORE_PLY && !g.score
 
 export async function unscoredCount() {
-  return (await loadGames()).filter(needsScore).length
+  return (await currentGames()).filter(needsScore).length
 }
-
-const fenKey = (chess) => chess.fen().split(" ").slice(0, 4).join(" ")
 
 let scoring = null
 // Scores the games not yet scored, newest first; progress({ done, left }) after
@@ -337,27 +358,19 @@ export function scoreGames(progress = () => {}) {
     return scoring
   let stopped = false
   const run = (async () => {
-    const all = await loadGames()
-    const games = all.filter(needsScore).sort((a, b) => b.time - a.time)
-    const known = new Map()
-    for (const g of all)
-      if (g.score) known.set(fenAfter(g.sans), g.score)
+    const games = (await currentGames()).filter(needsScore).sort((a, b) => b.time - a.time)
     let done = 0
     for (const g of games) {
       if (stopped) break
+      if (g.score) continue                   // from another device meanwhile
       const chess = new Chess()
       for (const san of g.sans.slice(0, SCORE_PLY)) chess.move(san)
-      const key = fenKey(chess)
-      let score = known.get(key)
-      if (!score) {
-        const s = await evaluatePosition(chess.fen())
-        if (!s) continue
-        // the engine's view is the side to move's (White, after Black's 15th)
-        score = { type : s.type, value : chess.turn() == "w" ? s.value : -s.value }
-        known.set(key, score)
-      }
-      g.score = score
+      const s = await evaluatePosition(chess.fen())
+      if (!s) continue
+      // the engine's view is the side to move's (White, after Black's 15th)
+      g.score = { type : s.type, value : chess.turn() == "w" ? s.value : -s.value }
       await putAll(GAMES, [g])
+      syncGame(g)
       done++
       progress({ done, left : games.length - done })
     }
@@ -372,11 +385,6 @@ export function stopScoring() {
   if (scoring) scoring.stop()
 }
 
-function fenAfter(sans) {
-  const chess = new Chess()
-  for (const san of sans.slice(0, SCORE_PLY)) chess.move(san)
-  return fenKey(chess)
-}
 
 // ---- the analysis: as the opening explorer, but over all the player's games
 // (no rating bands; won, lost and drawn alike). From the position after the

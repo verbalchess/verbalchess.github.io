@@ -153,7 +153,7 @@
   import { numbersFromWords } from '@/composables/numberWords.js'
   import { positionRows, summarizeMoves, loadOpenings, loadExplorerIndex, positionKey, BIN_LABELS, BANDS, bandRange,
            scoreSymbol, gamesText, linePercent } from '@/composables/explorerData.js'
-  import { loadGames, myGamesMoves } from '@/composables/userGames.js'
+  import { currentGames, myGamesMoves } from '@/composables/userGames.js'
   import { loadExplorerSettings, saveExplorerSettings } from '@/composables/explorerSettings.js'
 
   ModuleRegistry.registerModules([BarSeriesModule, CategoryAxisModule, NumberAxisModule, LegendModule])
@@ -336,7 +336,7 @@
 
   async function start() {
     if (myGames) {
-      myGamesList = await loadGames()
+      myGamesList = await currentGames()
       try { openings = await loadOpenings() } catch (e) {}        // the names only
       showPosition()
       return
