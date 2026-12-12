@@ -480,6 +480,8 @@
     try { played = test.move(move) } catch (e) { return false }
     const uci = played.from + played.to + (played.promotion || "")
     const playersTurn = chess.turn() == repertoire.color
+    if (!repertoire.locked)
+      addLineSoFar()
     const here = movesAt(repertoire.id, chess.fen())
     if (repertoire.locked || here.some((m) => m.uci == uci)) {
       if (repertoire.locked && !here.some((m) => m.uci == uci))
@@ -499,6 +501,24 @@
     addMove(repertoire.id, chess.fen(), { uci, san : played.san }, playersTurn)
     repertoireChanged()
     return playOnBoard(move)
+  }
+
+  // The moves on the board so far that aren't in the repertoire yet go in
+  // first: the board can be somewhere the repertoire hasn't been (a gap
+  // tapped in the tree), and a move added there would otherwise be dropped,
+  // as the start doesn't reach it. A different move of the repertoire's own
+  // on the way is left as it is.
+  function addLineSoFar() {
+    for (const m of chess.history({ verbose : true })) {
+      const uci = m.from + m.to + (m.promotion || "")
+      const here = movesAt(repertoire.id, m.before)
+      if (here.some((r) => r.uci == uci))
+        continue
+      const playersMove = m.color == repertoire.color
+      if (playersMove && here.length)
+        return
+      addMove(repertoire.id, m.before, { uci, san : m.san }, playersMove)
+    }
   }
 
   function repertoireChanged() {
