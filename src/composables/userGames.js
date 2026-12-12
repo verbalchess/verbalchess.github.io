@@ -28,7 +28,8 @@ import { logAdd, logSet } from '@/composables/userData.js'
 export const SITES = ["lichess", "chesscom"]
 export const SCORE_PLY = 30          // after move 15, as the explorer
 const KEEP_PLIES = SCORE_PLY
-export const SPEEDS = ["bullet", "blitz", "rapid", "classical", "daily"]
+// bullet and ultra-bullet games are skipped: too fast to say much about an opening
+export const SPEEDS = ["blitz", "rapid", "classical", "daily"]
 
 // ---- usernames (with the explorer settings, so they sync)
 
@@ -107,7 +108,7 @@ export async function loadGames() {
 // the games pulled for the user names in use (another name's are kept, unused)
 export async function currentGames() {
   const names = loadUsernames()
-  return (await loadGames()).filter((g) => g.name == (names[g.site] || "").toLowerCase())
+  return (await loadGames()).filter((g) => g.name == (names[g.site] || "").toLowerCase() && SPEEDS.includes(g.speed))
 }
 
 const isFinal = (g) => !!g.score || g.sans.length < SCORE_PLY
@@ -215,7 +216,7 @@ function pgnTag(pgn, name) {
 
 // one Lichess game (the export API's ndjson) for the player, or null to skip it
 export function fromLichess(j, name) {
-  if (j.variant != "standard" || j.initialFen || !j.moves)
+  if (j.variant != "standard" || j.initialFen || !j.moves || j.speed == "bullet" || j.speed == "ultraBullet")
     return null
   const white = j.players && j.players.white, black = j.players && j.players.black
   const whiteName = white && white.user ? white.user.name : (white && white.aiLevel ? "Stockfish " + white.aiLevel : "?")
@@ -224,7 +225,7 @@ export function fromLichess(j, name) {
   const sans = mine && firstSans(j.moves.split(" "))
   if (!sans)
     return null
-  const speed = j.speed == "ultraBullet" ? "bullet" : j.speed == "correspondence" ? "daily" : j.speed
+  const speed = j.speed == "correspondence" ? "daily" : j.speed
   return { id : "l:" + j.id, site : "lichess", name : name.toLowerCase(), mine, result : j.winner == "white" ? "w" : j.winner == "black" ? "b" : "d",
            speed, rated : !!j.rated, time : j.createdAt || j.lastMoveAt || 0,
            sans, score : null }
@@ -244,6 +245,8 @@ export function fromChesscom(j, name) {
     const [base, inc] = (j.time_control || "").split("+").map((x) => parseInt(x) || 0)
     speed = base ? speedOf(base, inc || 0) : (j.time_class || "rapid")
   }
+  if (speed == "bullet")
+    return null
   const result = j.white.result == "win" ? "w" : j.black.result == "win" ? "b"
                : CHESSCOM_DRAWS.includes(j.white.result) ? "d" : (pgnTag(j.pgn, "Result") == "1-0" ? "w" : pgnTag(j.pgn, "Result") == "0-1" ? "b" : "d")
   const id = (j.url || "").split("/").pop() || j.uuid
@@ -256,6 +259,7 @@ export function fromChesscom(j, name) {
 
 async function downloadLichess(name, since, progress) {
   const params = "?moves=true&pgnInJson=false&tags=false&clocks=false&evals=false&opening=false&sort=dateAsc" +
+                 "&perfType=blitz,rapid,classical,correspondence" +
                  (since ? "&since=" + (since + 1) : "")
   const headers = { Accept : "application/x-ndjson" }
   const token = localStorage.getItem("lichessAccessToken")

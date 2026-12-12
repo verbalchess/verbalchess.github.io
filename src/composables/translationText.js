@@ -250,7 +250,6 @@ const completeWordlist = [
  "you",
  "zero",
  "total",
- "bullet",
  "blitz",
  "classical",
  "daily",
@@ -4146,14 +4145,6 @@ const rawJson = [
         "de": "gesamt",
         "it": "totale",
         "pt": "total"
-    },
-    {
-        "en": "bullet",
-        "es": "bala",
-        "fr": "bullet",
-        "de": "Bullet",
-        "it": "bullet",
-        "pt": "bullet"
     },
     {
         "en": "blitz",
