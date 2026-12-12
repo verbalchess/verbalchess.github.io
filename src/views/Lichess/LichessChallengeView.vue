@@ -875,8 +875,9 @@
     const d = describeChallenge(c)
     incomingChallenge.value = c
     incomingTitle.value = d.who + " " + translatePhrase("challenges you")
-    incomingDetails.value = translatePhrase(d.time) + ", " + translateEnglishWords(d.rated) + ", " +
-                            translatePhrase("you play") + " " + translatePhrase(d.color) + "."
+    // the time and colour are built from words in the word table ("10 minutes + 5 seconds")
+    incomingDetails.value = translateEnglishWords(d.time) + ", " + translateEnglishWords(d.rated) + ", " +
+                            translatePhrase("you play") + " " + translateEnglishWords(d.color) + "."
     incomingStatus.value = ""
     incomingBusy.value = false
     emit("word-list", wordlistIncoming)

@@ -29,6 +29,7 @@ const completeWordlist = [
  "a",
  "abort",
  "accept",
+ "decline",
  "invite",
  "account",
  "address",
@@ -251,6 +252,22 @@ const completeWordlist = [
 ] 
 
 const rawJson = [
+    {
+        "en": "decline",
+        "es": "rechazar",
+        "fr": "refuser",
+        "de": "ablehnen",
+        "it": "rifiuta",
+        "pt": "recusar"
+    },
+    {
+        "en": "clock",
+        "es": "reloj",
+        "fr": "pendule",
+        "de": "Uhr",
+        "it": "orologio",
+        "pt": "relógio"
+    },
     {
         "en": "invite",
         "es": "invitar",
@@ -3728,6 +3745,30 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Say: command accept, or command decline.",
+        "es": "Di: comando aceptar, o comando rechazar.",
+        "fr": "Dites : commande accepter, ou commande refuser.",
+        "de": "Sag: Befehl akzeptieren, oder Befehl ablehnen.",
+        "it": "Di': comando accetta, o comando rifiuta.",
+        "pt": "Diga: comando aceitar, ou comando recusar."
+    },
+    {
+        "en": "challenges you",
+        "es": "te reta",
+        "fr": "vous défie",
+        "de": "fordert dich heraus",
+        "it": "ti sfida",
+        "pt": "desafia você"
+    },
+    {
+        "en": "you play",
+        "es": "juegas con",
+        "fr": "vous jouez les",
+        "de": "du spielst",
+        "it": "giochi con il",
+        "pt": "você joga de"
+    },
     {
         "en": "Your move",
         "es": "Te toca",

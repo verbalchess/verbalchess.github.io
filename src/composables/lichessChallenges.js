@@ -40,6 +40,6 @@ export function describeChallenge(c) {
   else
   if (tc.type == "correspondence")
     time = tc.daysPerTurn + (tc.daysPerTurn == 1 ? " day" : " days") + " per move"
-  const mine = c.color == "white" ? "Black" : c.color == "black" ? "White" : "a random colour"
+  const mine = c.color == "white" ? "Black" : c.color == "black" ? "White" : "Random Color"
   return { who, time, rated : c.rated ? "rated" : "casual", color : mine }
 }

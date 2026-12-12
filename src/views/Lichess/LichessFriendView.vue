@@ -350,8 +350,16 @@
       return
     }
 
+    // Lichess answers one line per person followed (ndjson); following just
+    // one, the answer is a single line of JSON, which arrives already parsed
     var ids = []
-    const friends = json.split("\n");
+    if (json != null && typeof json == "object") {
+      if (json.hasOwnProperty('id'))
+        ids.push(json['id'])
+      getOnlineFriends(ids.join(","))
+      return
+    }
+    const friends = (typeof json == "string") ? json.split("\n") : [];
     //console.log("***** Friends",friends)
     if (friends.length == 0)
             return;
