@@ -36,6 +36,16 @@
                       @toolbar-click="singleOptionToolbarClick" />
       </div>
 
+      <!-- the builder: a comment for the move just played (typed) -->
+      <div v-if="showState == SHOW_COMMENT" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+        <TopLine :style="styleTopline" :title="commentTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="commentTopline"/>
+        <div :style="styleMiddle" class="ex-comment-edit">
+          <textarea ref="commentInput" class="ex-comment-input" maxlength="500" v-model="commentText" :aria-label="commentTitle"></textarea>
+          <p class="ex-comment-note">{{ commentNote }}</p>
+        </div>
+        <ToolBar :style="styleToolbar" :elements="commentToolbar" :trigger="toolbarTrigger" @toolbar-click="commentDone" />
+      </div>
+
       <div v-show="showState == SHOW_EXPLORER">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <div :style="styleMiddle">
@@ -49,6 +59,7 @@
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
            <div :style="styleInfo">
             <div class="ex-line" v-if="lineText">{{ lineText }}</div>
+            <div class="ex-comment" v-if="building && comment">{{ comment }}</div>
             <div class="ex-status" aria-live="polite">{{ status }}</div>
            </div>
            <div :style="styleList">
@@ -56,7 +67,9 @@
             <div class="ex-whose" v-if="moves.length">{{ opponentsTurn ? opponentsChoice : yourChoice }}</div>
             <table class="ex-moves" v-if="moves.length">
               <tbody>
-                <tr v-for="(m, i) in moves" :key="m.uci" :class="{ 'ex-picked' : m.selected }">
+                <tr v-for="(m, i) in moves" :key="m.uci"
+                    :class="{ 'ex-picked' : m.selected, 'ex-mine' : m.mine, 'ex-needed' : m.needed, 'ex-answered' : m.answered,
+                              'ex-plain' : building && !m.needed && !m.mine }">
                   <td>
                     <input type="checkbox" :checked="m.selected" @change="toggleCompare(i)"
                            :aria-label="compareLabel + ' ' + m.san" />
@@ -69,7 +82,11 @@
               </tbody>
             </table>
            </div>
-            <div class="ex-chart" :style="styleChart" v-if="chartOptions">
+            <!-- the builder can show the repertoire's tree in the chart's place -->
+            <div class="ex-chart ex-tree" :style="styleChart" v-if="building && showTree">
+              <RepertoireTree :repertoireId="props.repertoireId" :line="lineSans" :version="treeVersion" @go="goToLine" />
+            </div>
+            <div class="ex-chart" :style="styleChart" v-else-if="chartOptions">
               <ag-charts :options="chartOptions" />
             </div>
           </div>
@@ -87,10 +104,20 @@
   // games stood at move 15 by Stockfish. Tapping a move (or saying its number)
   // plays it; its checkbox (or "compare" and its number) puts it on the chart,
   // the top two to start with. Any move can also be played on the board.
+  //
+  // Opened on a repertoire (props.repertoireId) it's the repertoire builder,
+  // as ChessVis's: the board is the repertoire's side and its rating bands;
+  // a move played is added to the repertoire at once (changing the
+  // repertoire's move asks first, by a Yes / No list that can be spoken);
+  // the list marks the repertoire's move on its turn, and on the opponent's
+  // turn the moves still needing an answer at or above the Percent Target
+  // (bold) and those answered (italic). Tree shows the repertoire's moves in
+  // the chart's place. Comment types a note on the move just played; Options
+  // also removes it (and the moves after it).
 
   import { IonPage, IonContent } from '@ionic/vue'
   import { computed } from "@vue/reactivity"
-  import { ref, watch } from 'vue'
+  import { ref, watch, nextTick } from 'vue'
   import { Chess } from 'chess.js'
   import { AgCharts } from 'ag-charts-vue3'
   import { ModuleRegistry, BarSeriesModule, CategoryAxisModule, NumberAxisModule, LegendModule } from 'ag-charts-community'
@@ -102,6 +129,8 @@
   import MultiOptions from '@/components/MultiOptions.vue'
   import SingleOption from '@/components/SingleOption.vue'
   import RatingBandPicker from '@/components/RatingBandPicker.vue'
+  import RepertoireTree from '@/components/RepertoireTree.vue'
+  import { loadRepertoires, movesAt, addMove, removeMove, movesDropped, setComment, nextKey } from '@/composables/repertoireData.js'
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import { buildExplorerPrompt, PERSONAS } from '@/composables/explorerPrompt.js'
   import { useConnectionStore } from '@/stores/connectionStore'
@@ -121,7 +150,8 @@
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
-    wordsSaidTrigger : { type : Number, default : 0 }
+    wordsSaidTrigger : { type : Number, default : 0 },
+    repertoireId : { type : String, default : "" }      // the builder: this repertoire
   })
   const wordsSaidTrigger = computed({ get() { return props.wordsSaidTrigger } })
 
@@ -129,7 +159,8 @@
   const windowSizeStore = useWindowSizeStore()
   const isDark = ref(connectionStore.getDarkmode != "light")
 
-  const SHOW_EXPLORER = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTIPLE_OPTIONS = 2, SHOW_SINGLE_OPTION = 3, SHOW_BAND_PICKER = 4
+  const SHOW_EXPLORER = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTIPLE_OPTIONS = 2, SHOW_SINGLE_OPTION = 3, SHOW_BAND_PICKER = 4,
+        SHOW_COMMENT = 5
   const showState = ref(SHOW_EXPLORER)
 
   const TITLE = translatePhrase("Opening Explorer")
@@ -141,10 +172,18 @@
   const yourChoice = translatePhrase("% of games - Your Choice")
   const compareLabel = translateEnglishWords("Compare")
 
+  // ---- the builder: the repertoire being built (none: the explorer)
+  const building = props.repertoireId != ""
+  var repertoire = building ? loadRepertoires().find((r) => r.id == props.repertoireId) : null
+  if (building && !repertoire)
+    emit("where-next", "/repertoires")
+  const exitTo = building ? "/repertoires" : "/openingsmenu"
+
   // ---- voice: a move's number plays it; "compare" and a number puts it on the chart
-  const WORDS = "command back flip turn ask options option compare explain done mute listen " +
-                "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +
-                "sixteen seventeen eighteen nineteen twenty thirty"
+  const NUMBER_WORDS = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +
+                       "sixteen seventeen eighteen nineteen twenty thirty"
+  const WORDS = building ? "command back tree graph comment options option remove compare explain done mute listen " + NUMBER_WORDS
+                         : "command back flip turn ask options option compare explain done mute listen " + NUMBER_WORDS
   emit("word-list", WORDS)
 
   // ---- the line being explored
@@ -152,7 +191,8 @@
   var chess = new Chess()
   var history = []                     // per move played: the moves picked for the chart before it
   const boardFen = ref(START)
-  const orientation = ref("white")
+  const orientation = ref(building && repertoire && repertoire.color == "b" ? "black" : "white")
+  const lineSans = ref([])
   const availableMoves = ref([])
   const moves = ref([])                // the explorer's moves for this position
   const status = ref("")
@@ -167,6 +207,10 @@
   var lastRows = []
 
   const settings = ref(loadExplorerSettings())
+
+  // the rating bands shown: the repertoire's in the builder, the explorer's otherwise
+  const bands = () => building ? { band : repertoire.band, bandTo : repertoire.bandTo }
+                               : { band : settings.value.band, bandTo : settings.value.bandTo }
 
   // ---- screen
   const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))
@@ -245,14 +289,23 @@
   updateWidthHeights()
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
 
-  const TOOLBAR_BACK = 0, TOOLBAR_FLIP = 1, TOOLBAR_AI = 2, TOOLBAR_OPTIONS = 3, TOOLBAR_EXPLAIN = 4
-  const toolbarElements = ref([
+  const TOOLBAR_BACK = 0, TOOLBAR_FLIP = 1, TOOLBAR_AI = 2, TOOLBAR_OPTIONS = 3, TOOLBAR_EXPLAIN = 4,
+        TOOLBAR_TREE = 5, TOOLBAR_COMMENT = 6
+  // the builder: Back, Tree / Graph, Comment, Options, Explain
+  const toolbarElements = ref(building ? [
+    { index : TOOLBAR_BACK, label : translateEnglishWords("Back"), disabled : true },
+    { index : TOOLBAR_TREE, label : translateEnglishWords("Tree"), disabled : false },
+    { index : TOOLBAR_COMMENT, label : translateEnglishWords("Comment"), disabled : true },
+    { index : TOOLBAR_OPTIONS, label : translateEnglishWords("Options"), disabled : false },
+    { index : TOOLBAR_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
+  ] : [
     { index : TOOLBAR_BACK, label : translateEnglishWords("Back"), disabled : true },     // at the starting position
     { index : TOOLBAR_FLIP, label : translateEnglishWords("Flip"), disabled : false },
     { index : TOOLBAR_AI, label : "AI", disabled : false },
     { index : TOOLBAR_OPTIONS, label : translateEnglishWords("Options"), disabled : false },
     { index : TOOLBAR_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
   ])
+  const toolbarAt = (index) => toolbarElements.value.find((t) => t.index == index)
   const toolbarTrigger = ref(0)
 
   doStartupCheck(true, () => {})
@@ -280,14 +333,21 @@
   async function showPosition(keepPicked = null) {
     boardFen.value = chess.fen()
     // nothing to take back at the starting position
-    toolbarElements.value[TOOLBAR_BACK].disabled = history.length == 0
+    toolbarAt(TOOLBAR_BACK).disabled = history.length == 0
+    lineSans.value = chess.history()
+    if (building) {
+      // a comment goes on a repertoire move: the one just played
+      const last = lastRepertoireMove()
+      toolbarAt(TOOLBAR_COMMENT).disabled = !last || repertoire.locked
+      comment.value = last ? last.comment : ""
+    }
     toolbarTrigger.value++
     availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
     lineText.value = lineString()
     const name = openings[positionKey(chess.fen())]
     if (name)
       openingName = name
-    topLineTitle.value = openingName || TITLE
+    topLineTitle.value = building ? repertoire.name + (openingName ? " - " + openingName : "") : (openingName || TITLE)
     let rows
     try {
       rows = await positionRows(chess.fen())
@@ -298,20 +358,21 @@
       return
     }
     lastRows = rows
-    const playerIsWhite = orientation.value == "white"
+    const playerIsWhite = building ? repertoire.color == "w" : orientation.value == "white"
     opponentsTurn.value = (chess.turn() == "w") != playerIsWhite
     try {
       reachPercent.value = await linePercent(chess.history(), playerIsWhite, shareAt, Chess)
     } catch (e) {
       reachPercent.value = 0
     }
-    const { moves : found, total } = summarizeMoves(rows, settings.value.band, settings.value.bandTo)
+    const { band, bandTo } = bands()
+    const { moves : found, total } = summarizeMoves(rows, band, bandTo)
     const picked = keepPicked || []
     const listed = found.slice(0, 30).map((m, i) => {
       const test = new Chess(chess.fen())
       let san = m.uci
       try { san = test.move({ from : m.uci.slice(0, 2), to : m.uci.slice(2, 4), promotion : m.uci[4] }).san } catch (e) {}
-      return { ...m, san, selected : picked.length ? picked.includes(m.uci) : i < 2 }
+      return { ...m, san, selected : picked.length ? picked.includes(m.uci) : i < 2, ...coverage(m) }
     })
     moves.value = listed
     const level = levelName()
@@ -321,9 +382,30 @@
     buildChart()
   }
 
+  // The builder's marks for a listed move: the repertoire's move on its turn
+  // (mine); on the opponent's, answered by the repertoire (answered), or not
+  // yet and played in at least the Percent Target of the player's games (needed).
+  function coverage(m) {
+    if (!building)
+      return {}
+    const fen = chess.fen()
+    if (!opponentsTurn.value)
+      return { mine : movesAt(repertoire.id, fen).some((r) => r.uci == m.uci) }
+    let answered = false
+    try { answered = movesAt(repertoire.id, nextFen(fen, m.uci)).length > 0 } catch (e) {}
+    const share = reachPercent.value * m.percent / 100
+    return { answered, needed : !answered && share >= repertoire.percent }
+  }
+
+  function nextFen(fen, uci) {
+    const test = new Chess(fen)
+    test.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] })
+    return test.fen()
+  }
+
   // a move's share of a position's games, at the levels shown
   async function shareAt(fen, uci) {
-    const { moves : found } = summarizeMoves(await positionRows(fen), settings.value.band, settings.value.bandTo)
+    const { moves : found } = summarizeMoves(await positionRows(fen), bands().band, bands().bandTo)
     const move = found.find((m) => m.uci == uci)
     return move ? move.percent : 0
   }
@@ -368,6 +450,12 @@
   // ---- playing and comparing
 
   function play(move) {
+    if (building)
+      return buildMove(move)
+    return playOnBoard(move)
+  }
+
+  function playOnBoard(move) {
     const before = moves.value.filter((m) => m.selected).map((m) => m.uci)
     try {
       chess.move(move)
@@ -377,6 +465,159 @@
     history.push(before)
     showPosition()
     return true
+  }
+
+  // ---- the builder: a move played goes into the repertoire
+
+  var pendingMove = null           // a change of the repertoire's move, waiting for Yes / No
+
+  function buildMove(move) {
+    const test = new Chess(chess.fen())
+    let played
+    try { played = test.move(move) } catch (e) { return false }
+    const uci = played.from + played.to + (played.promotion || "")
+    const playersTurn = chess.turn() == repertoire.color
+    const here = movesAt(repertoire.id, chess.fen())
+    if (repertoire.locked || here.some((m) => m.uci == uci)) {
+      if (repertoire.locked && !here.some((m) => m.uci == uci))
+        status.value = translatePhrase("Locked: untick Lock to change it.")
+      return playOnBoard(move)              // looking around: nothing changes
+    }
+    if (playersTurn && here.length) {
+      // changing the repertoire's move: asked first, in a list that can be spoken
+      const old = here[0]
+      const dropped = movesDropped(repertoire.id, chess.fen(), old.uci) - 1
+      pendingMove = { move, uci, san : played.san }
+      askYesNo(translatePhrase("Change your move from") + " " + old.san + " " + translateEnglishWords("to") + " " + played.san + "?" +
+               (dropped > 0 ? " " + dropped + " " + translatePhrase("moves after it will be dropped. This can't be undone.") : ""),
+               "change")
+      return true
+    }
+    addMove(repertoire.id, chess.fen(), { uci, san : played.san }, playersTurn)
+    repertoireChanged()
+    return playOnBoard(move)
+  }
+
+  function repertoireChanged() {
+    repertoire = loadRepertoires().find((r) => r.id == repertoire.id) || repertoire
+    treeVersion.value++
+  }
+
+  // the repertoire's move that led here, if the last move played is one
+  function lastRepertoireMove() {
+    const sans = chess.history({ verbose : true })
+    if (!sans.length)
+      return null
+    const last = sans[sans.length - 1]
+    const uci = last.from + last.to + (last.promotion || "")
+    return movesAt(repertoire.id, last.before).find((m) => m.uci == uci) || null
+  }
+
+  // ---- Yes / No, for changing or removing a move (a pop-up can't be spoken)
+  var asking = null                // "change" or "remove"
+
+  function askYesNo(question, what) {
+    asking = what
+    singleOptionHeading.value = question
+    singleOptionArray.value = [{ index : 0, name : translateEnglishWords("Yes"), id : "yes", words : "yes", radio : "yes" },
+                               { index : 1, name : translateEnglishWords("No"), id : "no", words : "no", radio : "no" }]
+    singleOptionSelected.value = ""
+    showState.value = SHOW_SINGLE_OPTION
+    emit("word-list", buildWordListFromChoiceList(["yes", "no"]))
+    emit("string-to-speak", true, question)
+  }
+
+  function answered(yes) {
+    const what = asking
+    asking = null
+    showState.value = SHOW_EXPLORER
+    emit("word-list", WORDS)
+    if (what == "change" && pendingMove) {
+      const p = pendingMove
+      pendingMove = null
+      if (yes) {
+        addMove(repertoire.id, chess.fen(), { uci : p.uci, san : p.san }, true)
+        repertoireChanged()
+        playOnBoard(p.move)
+        return
+      }
+    }
+    if (what == "remove" && yes) {
+      const sans = chess.history({ verbose : true })
+      const last = sans[sans.length - 1]
+      removeMove(repertoire.id, last.before, last.from + last.to + (last.promotion || ""))
+      repertoireChanged()
+      back()
+      return
+    }
+    showPosition(moves.value.filter((m) => m.selected).map((m) => m.uci))
+  }
+
+  function askRemove() {
+    const last = lastRepertoireMove()
+    if (!last || repertoire.locked) {
+      status.value = repertoire.locked ? translatePhrase("Locked: untick Lock to change it.")
+                                       : translatePhrase("The last move isn't in the repertoire.")
+      backToExplorer()
+      return
+    }
+    const sans = chess.history({ verbose : true })
+    const dropped = movesDropped(repertoire.id, sans[sans.length - 1].before, last.uci) - 1
+    askYesNo(translatePhrase("Remove") + " " + last.san + "?" +
+             (dropped > 0 ? " " + dropped + " " + translatePhrase("moves after it will be dropped. This can't be undone.") : ""),
+             "remove")
+  }
+
+  // ---- the builder's tree, in the chart's place (RepertoireTree.vue)
+  const showTree = ref(false)
+  const treeVersion = ref(0)
+
+  function toggleTree() {
+    showTree.value = !showTree.value
+    toolbarAt(TOOLBAR_TREE).label = translateEnglishWords(showTree.value ? "Graph" : "Tree")
+    toolbarTrigger.value++
+  }
+
+  // a move tapped in the tree: the line to it
+  function goToLine(sans) {
+    chess = new Chess()
+    for (const san of sans)
+      chess.move(san)
+    history = sans.map(() => [])
+    recomputeOpening()
+    showPosition()
+  }
+
+  // ---- the builder: a comment on the move just played
+  const comment = ref("")
+  const commentText = ref("")
+  const commentInput = ref(null)
+  const commentTitle = translateEnglishWords("Comment")
+  const commentNote = translatePhrase("A note on this move, then Done.")
+  const commentToolbar = [{ index : 0, label : translateEnglishWords("Done"), disabled : false }]
+
+  function openComment() {
+    const last = lastRepertoireMove()
+    if (!last || repertoire.locked)
+      return
+    commentText.value = last.comment || ""
+    showState.value = SHOW_COMMENT
+    emit("word-list", "command done")
+    nextTick(() => commentInput.value && commentInput.value.focus())
+  }
+
+  function commentDone() {
+    const last = lastRepertoireMove()
+    const sans = chess.history({ verbose : true })
+    if (last && sans.length)
+      setComment(repertoire.id, sans[sans.length - 1].before, last.uci, commentText.value.trim())
+    repertoireChanged()
+    backToExplorer()
+  }
+
+  function commentTopline(what) {
+    if (what == "done") commentDone()
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
 
   function playListed(i) {
@@ -424,7 +665,7 @@
 
   // "Intermediate (1400-1599)", "Beginner+ and Intermediate (1200-1599)", "Beginner - Advanced (under 1800)"
   function levelName() {
-    const { band, bandTo } = settings.value
+    const { band, bandTo } = bands()
     const names = []
     for (let i = band; i <= bandTo; i++)
       names.push(translatePhrase(BANDS[i].name))
@@ -444,13 +685,19 @@
   // ---- Options: Rating Band is checkboxes (RatingBandPicker.vue), Persona a
   // list to choose from; FEN and PGN to Clipboard copy at once and stay on the list
 
-  const OPTIONS = [
-    { heading : "Rating Band", words : "rating band" },
-    { heading : "Persona", words : "persona" },
-    { heading : "FEN to Clipboard", words : "fen" },
-    { heading : "PGN to Clipboard", words : "pgn" },
+  // the builder: the rating bands are the repertoire's, and the persona is
+  // the explorer's (its AI); it removes a move instead
+  const OPTION_BAND = 0, OPTION_PERSONA = 1, OPTION_FEN = 2, OPTION_PGN = 3, OPTION_REMOVE = 4
+  const OPTIONS = building ? [
+    { key : OPTION_FEN, heading : "FEN to Clipboard", words : "fen" },
+    { key : OPTION_PGN, heading : "PGN to Clipboard", words : "pgn" },
+    { key : OPTION_REMOVE, heading : "Remove Move", words : "remove" },
+  ] : [
+    { key : OPTION_BAND, heading : "Rating Band", words : "rating band" },
+    { key : OPTION_PERSONA, heading : "Persona", words : "persona" },
+    { key : OPTION_FEN, heading : "FEN to Clipboard", words : "fen" },
+    { key : OPTION_PGN, heading : "PGN to Clipboard", words : "pgn" },
   ]
-  const OPTION_BAND = 0, OPTION_PERSONA = 1, OPTION_FEN = 2, OPTION_PGN = 3
 
   const multipleOptionsArray = ref([])
   const multiOptionsWordsSpoken = ref("")
@@ -461,23 +708,30 @@
   const singleOptionWordsSpoken = ref("")
   const singleOptionWordsSpokenTrigger = ref(0)
   var singleOptionWhich = OPTION_PERSONA
-  var copiedNote = ["", "", "", ""]         // "Copied" under FEN / PGN once done
+  var copiedNote = ["", "", "", "", ""]     // "Copied" under FEN / PGN once done
 
   function optionChoices(which) {
     return PERSONAS.map((p) => ({ name : translatePhrase(p.label), words : p.words, value : p.value }))
   }
 
   function openOptions() {
-    const current = [levelName(), translatePhrase(personaOf(settings.value.persona).label), copiedNote[OPTION_FEN], copiedNote[OPTION_PGN]]
+    const last = building ? lastRepertoireMove() : null
+    const current = [levelName(), translatePhrase(personaOf(settings.value.persona).label), copiedNote[OPTION_FEN], copiedNote[OPTION_PGN],
+                     last ? last.san : translatePhrase("The last move isn't in the repertoire.")]
     multipleOptionsArray.value = OPTIONS.map((o, i) => ({
-      index : i, heading : translatePhrase(o.heading), headingWords : o.words, varname : "" + i,
-      display : [], displayWords : [], values : [], current : "", currentString : current[i]
+      index : i, heading : translatePhrase(o.heading), headingWords : o.words, varname : "" + o.key,
+      display : [], displayWords : [], values : [], current : "", currentString : current[o.key]
     }))
     showState.value = SHOW_MULTIPLE_OPTIONS
     emit("word-list", buildWordListFromChoiceList(OPTIONS.map((o) => o.words)))
   }
 
-  async function multipleOptionSelected(i) {
+  async function multipleOptionSelected(shown) {
+    const i = OPTIONS[shown].key
+    if (i == OPTION_REMOVE) {
+      askRemove()
+      return
+    }
     if (i == OPTION_FEN || i == OPTION_PGN) {
       // the PGN without chess.js's empty "?" headers: just the moves, as sites import it
       const copied = await copyText(i == OPTION_FEN ? chess.fen() : chess.pgn().replace(/^\[.*\]\s*$/gm, "").trim())
@@ -489,9 +743,9 @@
       showState.value = SHOW_BAND_PICKER
       return
     }
-    singleOptionWhich = i
+    singleOptionWhich = shown
     const choices = optionChoices(i)
-    singleOptionHeading.value = translatePhrase(OPTIONS[i].heading)
+    singleOptionHeading.value = translatePhrase(OPTIONS[shown].heading)
     singleOptionArray.value = choices.map((c, j) => ({ index : j, name : c.name, id : c.value, words : c.words, radio : c.value }))
     singleOptionSelected.value = personaOf(settings.value.persona).value
     showState.value = SHOW_SINGLE_OPTION
@@ -501,6 +755,10 @@
   function singleOptionClick(j) {
     const value = singleOptionArray.value[j].radio
     singleOptionSelected.value = value
+    if (asking) {
+      answered(value == "yes")
+      return
+    }
     saveSettings({ persona : value })
   }
 
@@ -517,8 +775,10 @@
   }
 
   function singleOptionToolbarClick(what) {
-    if (optionsToolbar(what))
-      openOptions()
+    if (!optionsToolbar(what))
+      return
+    if (asking) answered(false)       // Done: the same as No
+    else openOptions()
   }
 
   const bandWordsSpoken = ref("")
@@ -532,7 +792,7 @@
   }
 
   function backToExplorer() {
-    copiedNote = ["", "", "", ""]
+    copiedNote = ["", "", "", "", ""]
     showState.value = SHOW_EXPLORER
     emit("word-list", WORDS)
     showPosition(moves.value.filter((m) => m.selected).map((m) => m.uci))
@@ -578,6 +838,8 @@
       showPosition(moves.value.filter((m) => m.selected).map((m) => m.uci))
     }
     else if (index == TOOLBAR_AI) askAI()
+    else if (index == TOOLBAR_TREE) toggleTree()
+    else if (index == TOOLBAR_COMMENT) openComment()
     else if (index == TOOLBAR_OPTIONS) openOptions()
     else if (index == TOOLBAR_EXPLAIN) explainTourInitialize()
   }
@@ -589,7 +851,7 @@
   }
 
   function toplineClick(what) {
-    if (what == "done") emit("where-next", "/openingsmenu")
+    if (what == "done") emit("where-next", exitTo)
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
 
@@ -600,7 +862,7 @@
   // the explorer's page, or the options' pages; Done goes back to where it was asked
   var explainFrom = SHOW_EXPLORER
 
-  function explainTourInitialize(screen = "opening_explorer") {
+  function explainTourInitialize(screen = building ? "repertoire_builder" : "opening_explorer") {
     explainFrom = showState.value
     showState.value = SHOW_EXPLAINTOUR
     explainTourScreen.value = screen
@@ -613,6 +875,7 @@
     else if (what == "done") {
       if (explainFrom == SHOW_MULTIPLE_OPTIONS) openOptions()
       else if (explainFrom == SHOW_BAND_PICKER) showState.value = SHOW_BAND_PICKER
+      else if (explainFrom == SHOW_SINGLE_OPTION && asking) showState.value = SHOW_SINGLE_OPTION
       else if (explainFrom == SHOW_SINGLE_OPTION) multipleOptionSelected(singleOptionWhich)
       else {
         showState.value = SHOW_EXPLORER
@@ -627,6 +890,10 @@
     if (showState.value == SHOW_EXPLAINTOUR) {
       explainTourWordsSpoken.value = text
       explainTourWordsSpokenTrigger.value++
+      return
+    }
+    if (showState.value == SHOW_COMMENT) {
+      if (text.toLowerCase().split(" ").includes("done")) commentDone()
       return
     }
     if (showState.value == SHOW_MULTIPLE_OPTIONS) {
@@ -654,11 +921,14 @@
     if (has("compare") && numbers.length) toggleCompare(numbers[0] - 1)
     else if (numbers.length) playListed(numbers[0] - 1)
     else if (has("back")) back()
-    else if (has("flip") || has("turn")) toolbarClick(TOOLBAR_FLIP)
-    else if (has("ask")) askAI()
+    else if (!building && (has("flip") || has("turn"))) toolbarClick(TOOLBAR_FLIP)
+    else if (!building && has("ask")) askAI()
+    else if (building && (has("tree") || has("graph"))) toggleTree()
+    else if (building && has("comment")) openComment()
+    else if (building && has("remove")) askRemove()
     else if (has("options") || has("option")) openOptions()
     else if (has("explain")) explainTourInitialize()
-    else if (has("done")) emit("where-next", "/openingsmenu")
+    else if (has("done")) emit("where-next", exitTo)
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
   }
@@ -676,4 +946,16 @@
 .ex-whose { background: #3b3486; color: #ffffff; text-align: center; font-size: 1.05em; padding: 6px 4px; margin: 2px 0 4px; }
 .ex-picked { background: rgba(120, 160, 255, 0.15); }
 .ex-chart { margin-top: 6px; }
+/* the builder's marks: needs an answer (bold), answered (italic), the repertoire's move (boxed) */
+.ex-plain .ex-move, .ex-answered .ex-move { font-weight: normal; }
+.ex-needed td { font-weight: bold; }
+.ex-answered td { font-style: italic; }
+.ex-mine td { border-top: 2px solid #9aa0a6; border-bottom: 2px solid #9aa0a6; background: rgba(160, 160, 160, 0.25); }
+.ex-mine td:first-child { border-left: 2px solid #9aa0a6; }
+.ex-mine td:last-child { border-right: 2px solid #9aa0a6; }
+.ex-comment { font-size: 0.85em; font-style: italic; margin-bottom: 2px; }
+.ex-tree { overflow-y: auto; }
+.ex-comment-edit { padding: 16px; }
+.ex-comment-input { width: 100%; max-width: 600px; min-height: 120px; font-size: 1.1em; padding: 8px; }
+.ex-comment-note { opacity: 0.75; margin-top: 8px; }
 </style>

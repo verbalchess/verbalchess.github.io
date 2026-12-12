@@ -5,10 +5,30 @@
 //     rating bands, explorerData.js BANDS), percent (the target, e.g. 1 for 1%),
 //     created, updated (ms) }
 //
-// Logged per repertoire as "repertoire.<id>.info"; deleting logs null. The
-// moves (repertoire.<id>.pos.<position>) come with the repertoire builder.
+// Logged per repertoire as "repertoire.<id>.info"; deleting logs null.
+//
+// The moves are kept per position, as ChessVis's fenid4 does, so a
+// transposition is the same position: { "<position key>" : [{ uci, san, comment }] }
+// (explorerData.js positionKey). On the repertoire's side a position has one
+// move, on the opponent's side any number. Logged per position as
+// "repertoire.<id>.pos.<position key>" (null when it has none), so two
+// devices editing different lines merge. A position the start no longer
+// reaches (its line was replaced or removed) is dropped.
 
+import { Chess } from 'chess.js'
 import { logSet } from '@/composables/userData.js'
+import { positionKey } from '@/composables/explorerData.js'
+
+export const START_KEY = positionKey(new Chess().fen())
+
+// the repertoire the builder opens on (the manager's Build)
+const BUILDING_KEY = "repertoireBuilding"
+export function setBuilding(id) {
+  try { localStorage.setItem(BUILDING_KEY, id) } catch (e) {}
+}
+export function buildingId() {
+  try { return localStorage.getItem(BUILDING_KEY) || "" } catch (e) { return "" }
+}
 
 const KEY = "repertoires"
 
@@ -57,6 +77,9 @@ export function saveRepertoire(info) {
 }
 
 export function deleteRepertoire(id) {
+  for (const key of Object.keys(loadMoves(id)))
+    storePosition(id, key, null)
+  try { localStorage.removeItem(MOVES_KEY + id) } catch (e) {}
   storeRepertoire(id, null)
 }
 
@@ -93,5 +116,118 @@ export function copyRepertoire(info) {
   const now = Date.now()
   const copy = { ...info, id : newId(), name, locked : false, created : now, updated : now }
   storeRepertoire(copy.id, copy)
+  for (const [key, moves] of Object.entries(loadMoves(info.id)))
+    storePosition(copy.id, key, moves)
   return copy
+}
+
+// ---- the moves
+
+const MOVES_KEY = "repertoireMoves."
+
+export function loadMoves(id) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(MOVES_KEY + id))
+    return (saved && typeof saved == "object") ? saved : {}
+  } catch (e) {
+    return {}
+  }
+}
+
+// one position's moves (or none: null / []); log false when from another device
+export function storePosition(id, key, moves, log = true) {
+  const all = loadMoves(id)
+  if (moves && moves.length)
+    all[key] = moves
+  else
+    delete all[key]
+  try { localStorage.setItem(MOVES_KEY + id, JSON.stringify(all)) } catch (e) {}
+  if (log)
+    logSet("repertoire." + id + ".pos." + key, (moves && moves.length) ? moves : null)
+}
+
+export function movesAt(id, fen) {
+  return loadMoves(id)[positionKey(fen)] || []
+}
+
+// the position a move leads to
+export function nextKey(key, uci) {
+  const chess = new Chess(key + " 0 1")
+  chess.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] })
+  return positionKey(chess.fen())
+}
+
+// the positions the start reaches along the repertoire's moves
+function reachable(all) {
+  const seen = new Set()
+  const stack = [START_KEY]
+  while (stack.length) {
+    const key = stack.pop()
+    if (seen.has(key))
+      continue
+    seen.add(key)
+    for (const m of all[key] || []) {
+      try { stack.push(nextKey(key, m.uci)) } catch (e) {}
+    }
+  }
+  return seen
+}
+
+// moves (a position's list) changed: write them, and drop what's no longer reached
+function update(id, key, moves) {
+  const all = loadMoves(id)
+  const changed = { [key] : moves }
+  const next = { ...all, [key] : moves }
+  const reached = reachable(next)
+  for (const k of Object.keys(next))
+    if (k != key && !reached.has(k))
+      changed[k] = null
+  for (const [k, list] of Object.entries(changed))
+    storePosition(id, k, list)
+  touch(id)
+}
+
+function touch(id) {
+  const info = loadRepertoires().find((r) => r.id == id)
+  if (info)
+    saveRepertoire(info)
+}
+
+// How many of the repertoire's moves go when this move goes (it and the
+// moves after it that the start reaches no other way).
+export function movesDropped(id, fen, uci) {
+  const all = loadMoves(id)
+  const key = positionKey(fen)
+  const next = { ...all, [key] : (all[key] || []).filter((m) => m.uci != uci) }
+  const reached = reachable(next)
+  let count = 1
+  for (const [k, list] of Object.entries(next))
+    if (!reached.has(k))
+      count += list.length
+  return count
+}
+
+// A move played in the builder. On the repertoire's side it replaces the
+// move there (ask first: movesDropped); on the opponent's it's added.
+export function addMove(id, fen, move, playersTurn) {
+  const key = positionKey(fen)
+  const list = loadMoves(id)[key] || []
+  const found = list.find((m) => m.uci == move.uci)
+  if (found)
+    return
+  const entry = { uci : move.uci, san : move.san, comment : "" }
+  update(id, key, playersTurn ? [entry] : [...list, entry])
+}
+
+// a move and the moves after it that nothing else reaches
+export function removeMove(id, fen, uci) {
+  const key = positionKey(fen)
+  update(id, key, (loadMoves(id)[key] || []).filter((m) => m.uci != uci))
+}
+
+export function setComment(id, fen, uci, comment) {
+  const key = positionKey(fen)
+  const list = (loadMoves(id)[key] || []).map((m) => m.uci == uci ? { ...m, comment } : m)
+  storePosition(id, key, list)
+  touch(id)
 }
