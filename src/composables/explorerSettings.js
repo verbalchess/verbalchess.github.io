@@ -1,5 +1,6 @@
 // The opening explorer's settings: the rating bands shown, band..bandTo (one
-// level, or neighbouring levels together). Kept on the device and
+// band; a range saved by an earlier version still works), and persona, who
+// answers the AI prompt (explorerPrompt.js PERSONAS; Helpful Coach until chosen). Kept on the device and
 // logged, so they follow the user to their other devices (see dataRules.js).
 // Until the user picks one, the band is the one their puzzle rating is in
 // (Intermediate if they have none).
