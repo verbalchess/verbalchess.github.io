@@ -3,7 +3,7 @@
 //
 // Follows the user: puzzle settings, ratings, favorites, do-overs and history;
 // Visualization runs and settings; opening explorer settings, repertoires and
-// their drill schedules;
+// their drill schedules, drill and practice attempts;
 // played games; board, play and language
 // options; the Lichess sign-in. Stays on each device: voices (each device has
 // its own), the server sign-in, screen layout, open games and tours.
@@ -14,8 +14,9 @@ import { savePuzzleSettings, saveRating, saveFavorites, loadDoOver, savedPuzzleD
 import { saveSettings, insertRun, savedProgress } from '@/composables/visualizationProgress.js'
 import { mergeGame, savedGames } from '@/composables/localGame.js'
 import { saveExplorerSettings } from '@/composables/explorerSettings.js'
-import { loadRepertoires, storeRepertoire, loadMoves, storePosition } from '@/composables/repertoireData.js'
+import { loadRepertoires, storeRepertoire, loadMoves, storePosition, setCurrent, currentId } from '@/composables/repertoireData.js'
 import { loadSchedule, storeLine } from '@/composables/drillData.js'
+import { loadAttempts, mergeAttempt } from '@/composables/attemptsData.js'
 
 // localStorage keys logged as "option.<key>" / "secret.<key>" (connectionStore.js)
 export const SYNCED_OPTIONS = ["engineOptions", "lichessOptions", "friendOptions", "languageInUse",
@@ -61,12 +62,20 @@ onSet("explorer.settings", (rest, settings) => { if (settings) saveExplorerSetti
 // "repertoire.<id>.info": a repertoire's name, colour, band, ... (null: deleted)
 // "repertoire.<id>.pos.<position>": the repertoire's moves in a position (null: none)
 onSet("repertoire.", (rest, value) => {
+  if (rest == "current") {            // the manager's highlighted repertoire
+    setCurrent(value, false)
+    return
+  }
   const [id, part] = rest.split(".", 2)
   if (id && part == "info")
     storeRepertoire(id, value, false)
   else if (id && part == "pos")
     storePosition(id, rest.slice(id.length + ".pos.".length), value, false)
 })
+
+// each drill line and practice game played (attemptsData.js)
+onAdd("drillAttempts", (id, entry) => mergeAttempt("drillAttempts", entry))
+onAdd("practiceAttempts", (id, entry) => mergeAttempt("practiceAttempts", entry))
 
 // "drill.<id>.<line>": when a repertoire's line is next due in the daily drill
 onSet("drill.", (rest, value) => {
@@ -108,6 +117,8 @@ onSeed(async () => {
   if (localStorage.getItem("explorerSettings"))
     logSet("explorer.settings", JSON.parse(localStorage.getItem("explorerSettings")))
 
+  if (currentId())
+    logSet("repertoire.current", currentId())
   for (const r of loadRepertoires()) {
     logSet("repertoire." + r.id + ".info", r)
     for (const [key, moves] of Object.entries(loadMoves(r.id)))
@@ -115,6 +126,10 @@ onSeed(async () => {
     for (const [line, entry] of Object.entries(loadSchedule(r.id)))
       logSet("drill." + r.id + "." + line, entry)
   }
+
+  for (const collection of ["drillAttempts", "practiceAttempts"])
+    for (const entry of loadAttempts(collection).slice().reverse())
+      logAdd(collection, entry.id, entry)
 
   for (const game of savedGames().slice().reverse())
     logAdd("games", game.gameid, game)

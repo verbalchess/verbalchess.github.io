@@ -180,7 +180,7 @@
   var repertoire = building ? loadRepertoires().find((r) => r.id == props.repertoireId) : null
   if (building && !repertoire)
     emit("where-next", "/repertoires")
-  const exitTo = building ? "/repertoires" : "/openingsmenu"
+  const exitTo = "/openingsmenu"         // the builder opens from the Openings menu too
 
   // ---- voice: a move's number plays it; "compare" and a number puts it on the chart
   const NUMBER_WORDS = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +

@@ -253,6 +253,22 @@ const completeWordlist = [
 
 const rawJson = [
     {
+        "en": "manager",
+        "es": "gestor",
+        "fr": "gestionnaire",
+        "de": "Verwaltung",
+        "it": "gestore",
+        "pt": "gestor"
+    },
+    {
+        "en": "builder",
+        "es": "constructor",
+        "fr": "constructeur",
+        "de": "Aufbau",
+        "it": "costruttore",
+        "pt": "construtor"
+    },
+    {
         "en": "score",
         "es": "puntuación",
         "fr": "score",
@@ -4081,6 +4097,30 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Build Repertoire",
+        "es": "Construir repertorio",
+        "fr": "Construire le répertoire",
+        "de": "Repertoire aufbauen",
+        "it": "Costruisci repertorio",
+        "pt": "Construir repertório"
+    },
+    {
+        "en": "pick one in Repertoires",
+        "es": "elige uno en Repertorios",
+        "fr": "choisissez-en un dans Répertoires",
+        "de": "wähle eines unter Repertoires",
+        "it": "scegline uno in Repertori",
+        "pt": "escolha um em Repertórios"
+    },
+    {
+        "en": "Highlight a repertoire with moves in Repertoires first.",
+        "es": "Primero marca en Repertorios un repertorio con jugadas.",
+        "fr": "Sélectionnez d'abord un répertoire avec des coups dans Répertoires.",
+        "de": "Markiere zuerst unter Repertoires ein Repertoire mit Zügen.",
+        "it": "Prima evidenzia in Repertori un repertorio con mosse.",
+        "pt": "Primeiro destaque em Repertórios um repertório com lances."
+    },
     {
         "en": "Practice which repertoire?",
         "es": "¿Qué repertorio practicar?",
