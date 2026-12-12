@@ -173,7 +173,7 @@ export const useConnectionStore = defineStore('connectionStore', {
         // the server's defaults for a new user; anything missing from the saved
         // options (e.g. saved by an earlier version) comes from these, so a
         // challenge never goes out without a clock
-        const defaults = { color : "r", time_control : 1005, rated : 0, correspondence : 3, bot : "ai1", coordinate : "" }
+        const defaults = { color : "r", time_control : 1005, rated : 0, correspondence : 3, bot : "ai1", coordinate : "", friend_days : 0 }
         var saved = null
         try {
           saved = JSON.parse(localStorage.getItem("lichessOptions"))

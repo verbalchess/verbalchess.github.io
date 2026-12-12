@@ -251,6 +251,22 @@ const completeWordlist = [
 
 const rawJson = [
     {
+        "en": "per",
+        "es": "por",
+        "fr": "par",
+        "de": "pro",
+        "it": "per",
+        "pt": "por"
+    },
+    {
+        "en": "use",
+        "es": "usar",
+        "fr": "utiliser",
+        "de": "verwenden",
+        "it": "usare",
+        "pt": "usar"
+    },
+    {
         "en": "blindfold",
         "es": "ciegas",
         "fr": "aveugle",
