@@ -84,7 +84,8 @@
            </div>
             <!-- the builder can show the repertoire's tree in the chart's place -->
             <div class="ex-chart ex-tree" :style="styleChart" v-if="building && showTree">
-              <RepertoireTree :repertoireId="props.repertoireId" :line="lineSans" :version="treeVersion" @go="goToLine" />
+              <RepertoireTree :repertoireId="props.repertoireId" :line="lineSans" :version="treeVersion"
+                              :coverage="treeCoverage()" @go="goToLine" />
             </div>
             <div class="ex-chart" :style="styleChart" v-else-if="chartOptions">
               <ag-charts :options="chartOptions" />
@@ -104,6 +105,8 @@
   // games stood at move 15 by Stockfish. Tapping a move (or saying its number)
   // plays it; its checkbox (or "compare" and its number) puts it on the chart,
   // the top two to start with. Any move can also be played on the board.
+  // (The builder's Options also has Coverage in Tree: the tree with each
+  // opponent move's % of games, and the gaps still to answer.)
   //
   // Opened on a repertoire (props.repertoireId) it's the repertoire builder,
   // as ChessVis's: the board is the repertoire's side and its rating bands;
@@ -687,8 +690,9 @@
 
   // the builder: the rating bands are the repertoire's, and the persona is
   // the explorer's (its AI); it removes a move instead
-  const OPTION_BAND = 0, OPTION_PERSONA = 1, OPTION_FEN = 2, OPTION_PGN = 3, OPTION_REMOVE = 4
+  const OPTION_BAND = 0, OPTION_PERSONA = 1, OPTION_FEN = 2, OPTION_PGN = 3, OPTION_REMOVE = 4, OPTION_COVERAGE = 5
   const OPTIONS = building ? [
+    { key : OPTION_COVERAGE, heading : "Coverage in Tree", words : "coverage" },
     { key : OPTION_FEN, heading : "FEN to Clipboard", words : "fen" },
     { key : OPTION_PGN, heading : "PGN to Clipboard", words : "pgn" },
     { key : OPTION_REMOVE, heading : "Remove Move", words : "remove" },
@@ -708,7 +712,10 @@
   const singleOptionWordsSpoken = ref("")
   const singleOptionWordsSpokenTrigger = ref(0)
   var singleOptionWhich = OPTION_PERSONA
-  var copiedNote = ["", "", "", "", ""]     // "Copied" under FEN / PGN once done
+  var copiedNote = ["", "", "", "", "", ""]   // "Copied" under FEN / PGN once done
+
+  // the builder's tree shows the % of games and the gaps (explorer settings, so it follows the user)
+  const treeCoverage = () => settings.value.treeCoverage !== false
 
   function optionChoices(which) {
     return PERSONAS.map((p) => ({ name : translatePhrase(p.label), words : p.words, value : p.value }))
@@ -717,7 +724,8 @@
   function openOptions() {
     const last = building ? lastRepertoireMove() : null
     const current = [levelName(), translatePhrase(personaOf(settings.value.persona).label), copiedNote[OPTION_FEN], copiedNote[OPTION_PGN],
-                     last ? last.san : translatePhrase("The last move isn't in the repertoire.")]
+                     last ? last.san : translatePhrase("The last move isn't in the repertoire."),
+                     translateEnglishWords(treeCoverage() ? "Yes" : "No")]
     multipleOptionsArray.value = OPTIONS.map((o, i) => ({
       index : i, heading : translatePhrase(o.heading), headingWords : o.words, varname : "" + o.key,
       display : [], displayWords : [], values : [], current : "", currentString : current[o.key]
@@ -730,6 +738,11 @@
     const i = OPTIONS[shown].key
     if (i == OPTION_REMOVE) {
       askRemove()
+      return
+    }
+    if (i == OPTION_COVERAGE) {          // Yes / No: a tap changes it
+      saveSettings({ treeCoverage : !treeCoverage() })
+      openOptions()
       return
     }
     if (i == OPTION_FEN || i == OPTION_PGN) {
@@ -792,7 +805,7 @@
   }
 
   function backToExplorer() {
-    copiedNote = ["", "", "", "", ""]
+    copiedNote = ["", "", "", "", "", ""]
     showState.value = SHOW_EXPLORER
     emit("word-list", WORDS)
     showPosition(moves.value.filter((m) => m.selected).map((m) => m.uci))
