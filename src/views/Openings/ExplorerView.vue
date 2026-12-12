@@ -52,16 +52,9 @@
             <div class="ex-status" aria-live="polite">{{ status }}</div>
            </div>
            <div :style="styleList">
+            <!-- as ChessVis: whose choice it is, in a bar over the list -->
             <div class="ex-whose" v-if="moves.length">{{ opponentsTurn ? opponentsChoice : yourChoice }}</div>
             <table class="ex-moves" v-if="moves.length">
-              <thead>
-                <tr>
-                  <th></th><th></th>
-                  <th class="ex-num">{{ lineLabel }}</th>
-                  <th class="ex-sym"></th>
-                  <th class="ex-num">{{ gamesLabel }}</th>
-                </tr>
-              </thead>
               <tbody>
                 <tr v-for="(m, i) in moves" :key="m.uci" :class="{ 'ex-picked' : m.selected }">
                   <td>
@@ -144,10 +137,8 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const gamesLabel = translateEnglishWords("Games")
-  const lineLabel = translatePhrase("Your games")
-  const opponentsChoice = translatePhrase("Opponent's choice: how often your games get here")
-  const yourChoice = translatePhrase("Your choice: your games get here this often whichever you play")
+  const opponentsChoice = translatePhrase("% of games - Opponent's Choice")
+  const yourChoice = translatePhrase("% of games - Your Choice")
   const compareLabel = translateEnglishWords("Compare")
 
   // ---- voice: a move's number plays it; "compare" and a number puts it on the chart
@@ -326,7 +317,7 @@
     const level = levelName()
     status.value = total == 0
       ? (rows.length ? translatePhrase("No games at this level") + ": " + level : translatePhrase("No games reached this position."))
-      : total.toLocaleString() + " " + translateEnglishWords("games") + ", " + level
+      : (chess.history().length == 0 ? level : "")       // the rating band at the starting position only
     buildChart()
   }
 
@@ -682,7 +673,7 @@
 .ex-move { font-weight: bold; }
 .ex-num { text-align: right; }
 .ex-sym { text-align: center; font-weight: bold; }
-.ex-whose { font-size: 0.8em; opacity: 0.75; margin: 2px 0; }
+.ex-whose { background: #3b3486; color: #ffffff; text-align: center; font-size: 1.05em; padding: 6px 4px; margin: 2px 0 4px; }
 .ex-picked { background: rgba(120, 160, 255, 0.15); }
 .ex-chart { margin-top: 6px; }
 </style>
