@@ -780,7 +780,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
     const colorToMove = (plyCount % 2) ? "b" : "w"
 
     // build move stack since Lichess always sends us the UCI from initial fen
+    // (every gameState has the whole game, so the stack starts again each time)
     chess.load(INITIAL_FEN)
+    moveStackChessJS = []
     var lastMoveChessJS = null
     if (moves != "") {
       for (var i=0; i < moveArray.length; i++) {
@@ -1329,8 +1331,10 @@ function calculateLandscapeWidthHeights(availableSpace) {
 
   })
 
+  // Lichess lets a game be aborted only until both players have moved; after
+  // that it answers 400 to abort, and the game must be resigned.
   function canAbortGame() {
-    return (moveStackChessJS.length <= 2)
+    return (moveStackChessJS.length < 2)
   }
 
   function buildfirstMoveNote() {
