@@ -253,6 +253,14 @@ const completeWordlist = [
 
 const rawJson = [
     {
+        "en": "coverage",
+        "es": "cobertura",
+        "fr": "couverture",
+        "de": "Abdeckung",
+        "it": "copertura",
+        "pt": "cobertura"
+    },
+    {
         "en": "tree",
         "es": "árbol",
         "fr": "arbre",
@@ -4041,6 +4049,22 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Coverage in Tree",
+        "es": "Cobertura en el árbol",
+        "fr": "Couverture dans l'arbre",
+        "de": "Abdeckung im Baum",
+        "it": "Copertura nell'albero",
+        "pt": "Cobertura na árvore"
+    },
+    {
+        "en": "Working out the coverage...",
+        "es": "Calculando la cobertura...",
+        "fr": "Calcul de la couverture...",
+        "de": "Abdeckung wird berechnet...",
+        "it": "Calcolo della copertura...",
+        "pt": "Calculando a cobertura..."
+    },
     {
         "en": "Change your move from",
         "es": "Cambiar tu jugada de",

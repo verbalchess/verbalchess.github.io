@@ -1,15 +1,17 @@
 <template>
   <div class="rt" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
-    <div v-if="rows.length == 0" class="rt-empty">{{ emptyText }}</div>
+    <div v-if="working" class="rt-empty" aria-live="polite">{{ workingText }}</div>
+    <div v-if="rows.length == 0 && !working" class="rt-empty">{{ emptyText }}</div>
     <div v-for="(row, r) in rows" :key="r" class="rt-row" :style="{ 'padding-left' : (row.indent * 18 + 4) + 'px' }">
       <template v-for="(item, i) in row.items" :key="i">
         <span v-if="item.toggle" class="rt-toggle" role="button" tabindex="0"
               :aria-label="(item.open ? closeLabel : openLabel)"
               @click="toggle(item.toggle)" @keyup.enter="toggle(item.toggle)">{{ item.open ? "(-)" : "(+)" }}</span>
         <span v-else class="rt-move" role="button" tabindex="0"
-              :class="{ 'rt-mine' : item.mine, 'rt-here' : item.here, 'rt-note' : item.comment }"
+              :class="{ 'rt-mine' : item.mine, 'rt-here' : item.here, 'rt-note' : item.comment, 'rt-gap' : item.gap }"
               :title="item.comment || ''"
-              @click="emit('go', item.path)" @keyup.enter="emit('go', item.path)">{{ item.text }}</span>
+              @click="emit('go', item.path)" @keyup.enter="emit('go', item.path)">{{ item.text }}<span
+                v-if="item.percent != null" class="rt-percent"> {{ item.percent }}</span><span v-if="item.gap" class="rt-ask"> ?</span></span>
         <span v-if="item.transposed" class="rt-transposed">{{ transposedText }}</span>
       </template>
     </div>
@@ -25,6 +27,13 @@
   // the order players at the repertoire's ratings play them. A position the
   // tree has already shown along another line (a transposition) isn't shown
   // again.
+  //
+  // With coverage on (the builder's Coverage in Tree), each opponent move
+  // shows its % of games (how often the player's games get there), and the
+  // gaps show in place, bold with a "?": replies played in at least the
+  // repertoire's Percent Target with no answer yet, whether or not they're in
+  // the repertoire. That needs the explorer's data for every opponent
+  // position, fetched the first time.
 
   import { ref, watch } from 'vue'
   import { Chess } from 'chess.js'
@@ -36,7 +45,8 @@
   const props = defineProps({
     repertoireId : String,
     line : Array,             // the moves (SAN) to the position on the board
-    version : Number          // goes up when the repertoire changes
+    version : Number,         // goes up when the repertoire changes
+    coverage : Boolean        // % of games and the gaps
   })
   const emit = defineEmits(['go'])
 
@@ -45,6 +55,8 @@
   const transposedText = "(" + translatePhrase("transposition") + ")"
   const openLabel = translatePhrase("Open branch")
   const closeLabel = translatePhrase("Close branch")
+  const workingText = translatePhrase("Working out the coverage...")
+  const working = ref(false)
 
   const rows = ref([])
   const closed = ref(new Set())     // the branches closed, by the moves to them
@@ -59,19 +71,18 @@
     const all = loadMoves(props.repertoireId)
     const shown = new Set()
 
-    async function order(fen, list) {
-      if (list.length < 2)
-        return list
+    // a position's moves at the repertoire's ratings: uci -> { games, percent }
+    async function explorerMoves(fen) {
       try {
         const { moves } = summarizeMoves(await positionRows(fen), repertoire.band, repertoire.bandTo)
-        const games = Object.fromEntries(moves.map((m) => [m.uci, m.games]))
-        return list.slice().sort((a, b) => (games[b.uci] || 0) - (games[a.uci] || 0))
+        return Object.fromEntries(moves.map((m) => [m.uci, m]))
       } catch (e) {
-        return list
+        return {}
       }
     }
 
-    async function segment(chess, path) {
+    // reach: the % of the player's games that get to chess's position
+    async function segment(chess, path, reach) {
       const seg = { moves : [], branch : null, id : path.join(" ") }
       for (;;) {
         const key = positionKey(chess.fen())
@@ -81,9 +92,29 @@
           return seg
         }
         shown.add(key)
-        const list = await order(chess.fen(), all[key] || [])
-        if (list.length == 0)
+        const opponentsTurn = (chess.turn() == "w") != (repertoire.color == "w")
+        let list = (all[key] || []).map((m) => ({ ...m }))
+        let stats = {}
+        if (list.length > 1 || (props.coverage && opponentsTurn))
+          stats = await explorerMoves(chess.fen())
+        if (props.coverage && opponentsTurn) {
+          // the opponent's replies here: the repertoire's, and the gaps
+          for (const m of list)
+            m.reach = reach * (stats[m.uci] ? stats[m.uci].percent : 0) / 100
+          for (const [uci, st] of Object.entries(stats)) {
+            const share = reach * st.percent / 100
+            if (share >= repertoire.percent && !list.some((m) => m.uci == uci))
+              list.push({ uci, comment : "", reach : share, gap : true })
+          }
+        }
+        if (list.length > 1)
+          list.sort((a, b) => ((stats[b.uci] || {}).games || 0) - ((stats[a.uci] || {}).games || 0))
+        if (list.length == 0) {
+          // the player's turn with no answer, in a line at or above the target
+          if (props.coverage && !opponentsTurn && seg.moves.length && reach >= repertoire.percent)
+            seg.moves[seg.moves.length - 1].gap = true
           return seg
+        }
         if (list.length > 1) {
           seg.id = path.join(" ")
           seg.branch = []
@@ -92,7 +123,8 @@
             const node = moveNode(next, m, path, repertoire)
             if (!node)
               continue
-            const child = await segment(next, [...path, node.san])
+            const child = m.gap ? { moves : [], branch : null, id : "" }
+                                : await segment(next, [...path, node.san], m.reach != null ? m.reach : reach)
             child.moves.unshift(node)
             seg.branch.push(child)
           }
@@ -103,10 +135,14 @@
           return seg
         path = [...path, node.san]
         seg.moves.push(node)
+        if (list[0].gap)
+          return seg                 // not in the repertoire: the line stops at the gap
+        if (list[0].reach != null)
+          reach = list[0].reach
       }
     }
 
-    return segment(new Chess(), [])
+    return segment(new Chess(), [], 100)
   }
 
   // plays the move on chess; null if it can't be played
@@ -116,7 +152,8 @@
     let played
     try { played = chess.move({ from : m.uci.slice(0, 2), to : m.uci.slice(2, 4), promotion : m.uci[4] }) } catch (e) { return null }
     return { san : played.san, uci : m.uci, path : [...path, played.san], white, number,
-             mine : (white ? "w" : "b") == repertoire.color, comment : m.comment || "" }
+             mine : (white ? "w" : "b") == repertoire.color, comment : m.comment || "",
+             reach : m.reach, gap : !!m.gap }
   }
 
   // ---- rows to show: a closed branch goes on along its first reply
@@ -128,7 +165,8 @@
         const first = items.length == 0
         const text = m.white ? m.number + ". " + m.san : (first ? m.number + "... " + m.san : m.san)
         items.push({ text, path : m.path, mine : m.mine, comment : m.comment, transposed : m.transposed,
-                     here : m.path.join(" ") == here })
+                     here : m.path.join(" ") == here, gap : m.gap,
+                     percent : (props.coverage && m.reach != null) ? percentText(m.reach) : null })
       }
       if (!seg.branch || seg.branch.length == 0) {
         out.push({ indent, items })
@@ -149,9 +187,19 @@
     return out
   }
 
+  // "21.3%", "0.42%"
+  const percentText = (p) => (p >= 10 ? p.toFixed(1) : p >= 1 ? p.toFixed(1) : p.toFixed(2)) + "%"
+
   var lastTree = null
+  var building = 0
   async function refresh() {
-    lastTree = await build()
+    const mine = ++building
+    working.value = props.coverage
+    const tree = await build()
+    if (mine != building)
+      return                  // a newer refresh is under way
+    lastTree = tree
+    working.value = false
     rows.value = flatten(lastTree)
   }
 
@@ -164,6 +212,7 @@
   }
 
   watch(() => props.version, refresh)
+  watch(() => props.coverage, refresh)
   watch(() => (props.line || []).join(" "), () => { rows.value = flatten(lastTree) })
   refresh()
 </script>
@@ -175,6 +224,10 @@
 .rt-mine { font-weight: bold; }
 .rt-here { outline: 2px solid #9aa0a6; border-radius: 3px; padding: 0 2px; }
 .rt-note { text-decoration: underline dotted; }
+.rt-gap { font-weight: bold; color: #ff8a80; }
+.rt-ask { font-weight: bold; color: #ff8a80; }
+.rt.text-light .rt-gap, .rt.text-light .rt-ask { color: #c62828; }
+.rt-percent { font-size: 0.85em; opacity: 0.8; margin-left: 4px; }
 .rt-toggle { color: #f5d742; font-weight: bold; margin-right: 8px; cursor: pointer; }
 .rt-transposed { opacity: 0.7; font-size: 0.85em; margin-right: 8px; }
 .rt-empty { opacity: 0.8; padding: 8px; }
