@@ -23,8 +23,8 @@
 </template>
 
 <script setup>
-  // Openings and Repertoires: the opening explorer and the repertoire manager
-  // (more to come), so the main menu stays short. Chosen by tapping, by
+  // Openings and Repertoires: the opening explorer, the repertoire manager
+  // and the daily drill, so the main menu stays short. Chosen by tapping, by
   // number ("command two") or by name ("command repertoires").
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
@@ -36,6 +36,7 @@
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { numbersFromWords } from '@/composables/numberWords.js'
+  import { dueCount } from '@/composables/drillData.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
@@ -53,8 +54,10 @@
   const menuItems = [
     { label : translatePhrase("Opening Explorer"), words : ["explorer", "opening"], where : "/explorer" },
     { label : translateEnglishWords("Repertoires"), words : ["repertoire", "repertoires"], where : "/repertoires" },
+    // the lines due today from the repertoires ticked Drill
+    { label : translatePhrase("Daily Drill") + " (" + dueCount() + ")", words : ["drill", "daily"], where : "/repertoiredrill" },
   ]
-  const WORDS = "command done explain mute listen one two explorer opening repertoire repertoires"
+  const WORDS = "command done explain mute listen one two three explorer opening repertoire repertoires drill daily"
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1

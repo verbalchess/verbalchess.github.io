@@ -253,6 +253,30 @@ const completeWordlist = [
 
 const rawJson = [
     {
+        "en": "lines",
+        "es": "líneas",
+        "fr": "lignes",
+        "de": "Linien",
+        "it": "linee",
+        "pt": "linhas"
+    },
+    {
+        "en": "filter",
+        "es": "filtro",
+        "fr": "filtre",
+        "de": "Filter",
+        "it": "filtro",
+        "pt": "filtro"
+    },
+    {
+        "en": "rep",
+        "es": "rep",
+        "fr": "rép",
+        "de": "Rep",
+        "it": "rep",
+        "pt": "rep"
+    },
+    {
         "en": "coverage",
         "es": "cobertura",
         "fr": "couverture",
@@ -4049,6 +4073,118 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Daily Drill",
+        "es": "Práctica diaria",
+        "fr": "Entraînement du jour",
+        "de": "Tägliches Training",
+        "it": "Allenamento quotidiano",
+        "pt": "Treino diário"
+    },
+    {
+        "en": "Nothing to drill today.",
+        "es": "Nada que practicar hoy.",
+        "fr": "Rien à travailler aujourd'hui.",
+        "de": "Heute nichts zu trainieren.",
+        "it": "Niente da allenare oggi.",
+        "pt": "Nada para treinar hoje."
+    },
+    {
+        "en": "Tick Drill on a repertoire with moves, in Repertoires. New lines are due at once; the rest come back when they're due.",
+        "es": "Marca Práctica en un repertorio con jugadas, en Repertorios. Las líneas nuevas tocan enseguida; las demás vuelven cuando les toca.",
+        "fr": "Cochez Entraînement sur un répertoire avec des coups, dans Répertoires. Les nouvelles lignes sont à faire tout de suite ; les autres reviennent à leur date.",
+        "de": "Hake Training bei einem Repertoire mit Zügen an, unter Repertoires. Neue Linien sind sofort dran, die anderen kommen wieder, wenn sie fällig sind.",
+        "it": "Spunta Allenamento su un repertorio con mosse, in Repertori. Le linee nuove vanno fatte subito; le altre tornano alla loro data.",
+        "pt": "Marque Treino num repertório com lances, em Repertórios. Linhas novas ficam para já; as outras voltam na data delas."
+    },
+    {
+        "en": "path to learn",
+        "es": "línea por aprender",
+        "fr": "ligne à apprendre",
+        "de": "Linie zu lernen",
+        "it": "linea da imparare",
+        "pt": "linha para aprender"
+    },
+    {
+        "en": "paths to learn",
+        "es": "líneas por aprender",
+        "fr": "lignes à apprendre",
+        "de": "Linien zu lernen",
+        "it": "linee da imparare",
+        "pt": "linhas para aprender"
+    },
+    {
+        "en": "with",
+        "es": "con",
+        "fr": "avec",
+        "de": "mit",
+        "it": "con",
+        "pt": "com"
+    },
+    {
+        "en": "Not that piece. Try again.",
+        "es": "Esa pieza no. Inténtalo de nuevo.",
+        "fr": "Pas cette pièce. Réessayez.",
+        "de": "Nicht diese Figur. Versuch es noch einmal.",
+        "it": "Non quel pezzo. Riprova.",
+        "pt": "Essa peça não. Tente de novo."
+    },
+    {
+        "en": "Right piece, not that square. Try again.",
+        "es": "Pieza correcta, casilla no. Inténtalo de nuevo.",
+        "fr": "Bonne pièce, mauvaise case. Réessayez.",
+        "de": "Richtige Figur, falsches Feld. Versuch es noch einmal.",
+        "it": "Pezzo giusto, casa sbagliata. Riprova.",
+        "pt": "Peça certa, casa errada. Tente de novo."
+    },
+    {
+        "en": "Line done, with a mistake.",
+        "es": "Línea terminada, con un error.",
+        "fr": "Ligne terminée, avec une erreur.",
+        "de": "Linie fertig, mit einem Fehler.",
+        "it": "Linea finita, con un errore.",
+        "pt": "Linha concluída, com um erro."
+    },
+    {
+        "en": "Line done, no mistakes.",
+        "es": "Línea terminada, sin errores.",
+        "fr": "Ligne terminée, sans erreur.",
+        "de": "Linie fertig, ohne Fehler.",
+        "it": "Linea finita, senza errori.",
+        "pt": "Linha concluída, sem erros."
+    },
+    {
+        "en": "Again in",
+        "es": "Otra vez en",
+        "fr": "À revoir dans",
+        "de": "Wieder in",
+        "it": "Di nuovo tra",
+        "pt": "De novo em"
+    },
+    {
+        "en": "Drill done.",
+        "es": "Práctica terminada.",
+        "fr": "Entraînement terminé.",
+        "de": "Training fertig.",
+        "it": "Allenamento finito.",
+        "pt": "Treino concluído."
+    },
+    {
+        "en": "with no mistakes.",
+        "es": "sin errores.",
+        "fr": "sans erreur.",
+        "de": "ohne Fehler.",
+        "it": "senza errori.",
+        "pt": "sem erros."
+    },
+    {
+        "en": "Next-Rep",
+        "es": "Siguiente rep.",
+        "fr": "Rép. suivant",
+        "de": "Nächstes Rep.",
+        "it": "Rep. successivo",
+        "pt": "Próximo rep."
+    },
     {
         "en": "Coverage in Tree",
         "es": "Cobertura en el árbol",

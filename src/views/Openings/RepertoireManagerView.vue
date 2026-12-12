@@ -90,6 +90,7 @@
   import { loadExplorerSettings } from '@/composables/explorerSettings.js'
   import { loadRepertoires, saveRepertoire, newRepertoire, copyRepertoire, deleteRepertoire,
            defaultName, PERCENT_TARGETS, gamesInText, setBuilding, loadMoves } from '@/composables/repertoireData.js'
+  import { forgetSchedule } from '@/composables/drillData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -400,6 +401,7 @@
         const r = selected()
         if (r && !r.locked) {
           deleteRepertoire(r.id)
+          forgetSchedule(r.id)
           say(translateEnglishWords("Deleted") + ": " + r.name)
         }
         selectedId.value = null
