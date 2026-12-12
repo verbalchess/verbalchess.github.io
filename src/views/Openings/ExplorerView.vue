@@ -34,9 +34,14 @@
                           :flagBadMove="false" :canPromoteToAnyPiece="true" @board-move="boardMove" />
           </div>
 
+          <!-- portrait: one scrolling area under the board; landscape (as ChessVis): the line
+               under the board, the list a strip in the middle, the chart the rest -->
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+           <div :style="styleInfo">
             <div class="ex-line" v-if="lineText">{{ lineText }}</div>
             <div class="ex-status" aria-live="polite">{{ status }}</div>
+           </div>
+           <div :style="styleList">
             <div class="ex-whose" v-if="moves.length">{{ opponentsTurn ? opponentsChoice : yourChoice }}</div>
             <table class="ex-moves" v-if="moves.length">
               <thead>
@@ -62,7 +67,8 @@
                 </tr>
               </tbody>
             </table>
-            <div class="ex-chart" v-if="chartOptions">
+           </div>
+            <div class="ex-chart" :style="styleChart" v-if="chartOptions">
               <ag-charts :options="chartOptions" />
             </div>
           </div>
@@ -137,7 +143,8 @@
 
   // ---- voice: a move's number plays it; "compare" and a number puts it on the chart
   const WORDS = "command back start flip turn level compare explain done mute listen " +
-                "one two three four five six seven eight nine ten eleven twelve"
+                "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +
+                "sixteen seventeen eighteen nineteen twenty thirty"
   const LEVEL_WORDS = "command one two three four five six and beginner plus intermediate advanced expert master done cancel"
   emit("word-list", WORDS)
 
@@ -168,6 +175,10 @@
   const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
   const styleBoard = ref({ position : "absolute", top : "0px", left : "0px", width : "0px", height : "0px" })
   const styleTextArea = ref({ position : "absolute", "overflow-y" : "auto", top : "0px", left : "0px", width : "0px", height : "0px" })
+  const styleInfo = ref({})
+  const styleList = ref({})
+  const styleChart = ref({})
+  const chartHeight = ref(230)
   const boardSize = ref(100)
   const BELOW_BOARD = 260
 
@@ -177,18 +188,41 @@
     styleTopline.value = buildStyleTopline(space)
     styleMiddle.value = buildStyleMiddle(space)
     const portrait = isScreenPortraitOrientation(space)
-    const boardSpace = portrait
-      ? { width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }
-      : { width : space.width * 0.45, height : space.height - space.topIndent - 56, isPortrait : false }
-    const rect = calculateChessBoardRect(boardSpace, 1.0)
-    boardSize.value = rect.height
-    const left = rect.x + space.leftRightIndent
-    styleBoard.value = { ...styleBoard.value, top : rect.y + "px", left : left + "px", width : rect.width + "px", height : rect.height + "px" }
-    styleTextArea.value = portrait
-      ? { ...styleTextArea.value, top : (rect.y + rect.height + 8) + "px", left : space.leftRightIndent + "px",
-          width : (space.width - space.leftRightIndent * 2) + "px", height : (space.height - rect.y - rect.height - 8 - 56) + "px" }
-      : { ...styleTextArea.value, top : "0px", left : (left + rect.width + space.leftRightIndent) + "px",
-          width : (space.width - left - rect.width - space.leftRightIndent * 2) + "px", height : (space.height - 56) + "px" }
+    const middleHeight = space.height - 56
+    if (portrait) {
+      const rect = calculateChessBoardRect({ width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }, 1.0)
+      boardSize.value = rect.height
+      const left = rect.x + space.leftRightIndent
+      styleBoard.value = { ...styleBoard.value, top : rect.y + "px", left : left + "px", width : rect.width + "px", height : rect.height + "px" }
+      styleTextArea.value = { position : "absolute", "overflow-y" : "auto", top : (rect.y + rect.height + 8) + "px", left : space.leftRightIndent + "px",
+          width : (space.width - space.leftRightIndent * 2) + "px", height : (middleHeight - rect.y - rect.height - 8) + "px" }
+      styleInfo.value = {}
+      styleList.value = {}
+      styleChart.value = {}
+      chartHeight.value = 230
+    }
+    else {
+      // the board at most a quarter of the width and three quarters of the height
+      const side = Math.floor(Math.min(space.width * 0.25, middleHeight * 0.75))
+      const left = space.leftRightIndent
+      boardSize.value = side
+      styleBoard.value = { ...styleBoard.value, top : "0px", left : left + "px", width : side + "px", height : side + "px" }
+      // the area right of and under the board; it lets taps through to the board
+      styleTextArea.value = { position : "absolute", top : "0px", left : "0px", width : space.width + "px", height : middleHeight + "px",
+                              "pointer-events" : "none", background : "transparent" }
+      const listLeft = left + side + 10
+      const listWidth = Math.max(300, Math.floor(space.width * 0.24))
+      styleInfo.value = { position : "absolute", top : (side + 6) + "px", left : left + "px", width : side + "px",
+                          height : (middleHeight - side - 6) + "px", "overflow-y" : "auto", "pointer-events" : "auto" }
+      styleList.value = { position : "absolute", top : "0px", left : listLeft + "px", width : listWidth + "px",
+                          height : middleHeight + "px", "overflow-y" : "auto", "pointer-events" : "auto" }
+      const chartLeft = listLeft + listWidth + 10
+      styleChart.value = { position : "absolute", top : "0px", left : chartLeft + "px", width : (space.width - chartLeft - space.leftRightIndent) + "px",
+                           height : middleHeight + "px", "pointer-events" : "auto", "margin-top" : "0px" }
+      chartHeight.value = middleHeight - 4
+    }
+    if (chartOptions.value)
+      buildChart()
   }
   updateWidthHeights()
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
@@ -253,7 +287,7 @@
     }
     const { moves : found, total } = summarizeMoves(rows, settings.value.band, settings.value.bandTo)
     const picked = keepPicked || []
-    const listed = found.slice(0, 12).map((m, i) => {
+    const listed = found.slice(0, 30).map((m, i) => {
       const test = new Chess(chess.fen())
       let san = m.uci
       try { san = test.move({ from : m.uci.slice(0, 2), to : m.uci.slice(2, 4), promotion : m.uci[4] }).san } catch (e) {}
@@ -298,7 +332,7 @@
     chartOptions.value = {
       data,
       background : { visible : false },
-      height : 230,
+      height : chartHeight.value,
       series : chosen.map((m) => ({ type : "bar", xKey : "bin", yKey : m.uci, yName : m.san })),
       axes : [
         { type : "category", position : "bottom", label : { rotation : -60, fontSize : 9, color : text } },
