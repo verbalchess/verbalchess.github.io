@@ -3729,6 +3729,14 @@ const rawJson = [
 const phraseJson = 
 [
     {
+        "en": "Your move",
+        "es": "Te toca",
+        "fr": "À vous de jouer",
+        "de": "Du bist am Zug",
+        "it": "Tocca a te",
+        "pt": "Sua vez"
+    },
+    {
         "en": "Friends can play you from this link:",
         "es": "Tus amigos pueden jugar contigo desde este enlace:",
         "fr": "Vos amis peuvent jouer contre vous avec ce lien :",
