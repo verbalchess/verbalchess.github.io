@@ -325,13 +325,14 @@
 
   // the repertoire's lines are all done: Next-Rep goes on to the next one
   var repDone = false
+  // (as ChessVis: star sparkles, and the paths line says so)
   function repertoireDone() {
     repDone = true
     busy = false
-    feedback.value = translatePhrase("Repertoire done. Next-Rep for the next one.")
-    feedbackClass.value = "dr-good"
+    pathsText.value = translatePhrase("All Done with Repertoire. Tap 'Next-Rep'")
+    showConfetti(false)
     setToolbar()
-    say(feedback.value)
+    say(feedback.value + " " + pathsText.value)
   }
 
   function nextRepertoire() {
