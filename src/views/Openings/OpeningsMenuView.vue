@@ -64,8 +64,10 @@
     { label : onCurrent(translateEnglishWords("Practice")), words : ["practice"], where : current ? "/repertoirepractice" : "/repertoires" },
     // the lines due today from the repertoires ticked Drill
     { label : translatePhrase("Daily Drill") + " (" + dueCount() + ")", words : ["drill", "daily"], where : "/repertoiredrill" },
+    // the repertoires to a PGN file
+    { label : translatePhrase("Export Repertoires"), words : ["export"], where : "/repertoireexport" },
   ]
-  const WORDS = "command done explain mute listen one two three four five six explorer opening repertoires manager build builder tree viewer practice drill daily"
+  const WORDS = "command done explain mute listen one two three four five six seven explorer opening repertoires manager build builder tree viewer practice drill daily export"
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1

@@ -4138,6 +4138,54 @@ const rawJson = [
 const phraseJson = 
 [
     {
+        "en": "Export Repertoires",
+        "es": "Exportar repertorios",
+        "fr": "Exporter les répertoires",
+        "de": "Repertoires exportieren",
+        "it": "Esporta repertori",
+        "pt": "Exportar repertórios"
+    },
+    {
+        "en": "Select For Export",
+        "es": "Elegir para exportar",
+        "fr": "Choisir pour l'export",
+        "de": "Zum Export auswählen",
+        "it": "Scegli da esportare",
+        "pt": "Escolher para exportar"
+    },
+    {
+        "en": "Select-All",
+        "es": "Marcar todo",
+        "fr": "Tout cocher",
+        "de": "Alle auswählen",
+        "it": "Seleziona tutto",
+        "pt": "Marcar tudo"
+    },
+    {
+        "en": "All ticked.",
+        "es": "Todos marcados.",
+        "fr": "Tous cochés.",
+        "de": "Alle angehakt.",
+        "it": "Tutti spuntati.",
+        "pt": "Todos marcados."
+    },
+    {
+        "en": "All unticked.",
+        "es": "Todos desmarcados.",
+        "fr": "Tous décochés.",
+        "de": "Alle abgewählt.",
+        "it": "Tutti deselezionati.",
+        "pt": "Todos desmarcados."
+    },
+    {
+        "en": "Nothing to download: tick a repertoire with moves.",
+        "es": "Nada que descargar: marca un repertorio con jugadas.",
+        "fr": "Rien à télécharger : cochez un répertoire avec des coups.",
+        "de": "Nichts herunterzuladen: hake ein Repertoire mit Zügen an.",
+        "it": "Niente da scaricare: spunta un repertorio con mosse.",
+        "pt": "Nada para baixar: marque um repertório com lances."
+    },
+    {
         "en": "Tree Viewer",
         "es": "Visor del árbol",
         "fr": "Visionneuse d'arbre",
