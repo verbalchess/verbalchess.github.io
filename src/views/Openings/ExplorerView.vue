@@ -58,7 +58,6 @@
                 <tr>
                   <th></th><th></th>
                   <th class="ex-num">{{ lineLabel }}</th>
-                  <th class="ex-num">{{ hereLabel }}</th>
                   <th class="ex-sym"></th>
                   <th class="ex-num">{{ gamesLabel }}</th>
                 </tr>
@@ -71,7 +70,6 @@
                   </td>
                   <td class="ex-move" @click="playListed(i)">{{ i + 1 }}. {{ m.san }}</td>
                   <td class="ex-num" @click="playListed(i)">{{ (opponentsTurn ? reachPercent * m.percent / 100 : reachPercent).toFixed(2) }}%</td>
-                  <td class="ex-num" @click="playListed(i)">{{ m.percent.toFixed(1) }}%</td>
                   <td class="ex-sym" @click="playListed(i)">{{ scoreSymbol(m.score) }}</td>
                   <td class="ex-num" @click="playListed(i)">{{ gamesText(m.games) }}</td>
                 </tr>
@@ -148,9 +146,8 @@
 
   const gamesLabel = translateEnglishWords("Games")
   const lineLabel = translatePhrase("Your games")
-  const hereLabel = translateEnglishWords("Here")
-  const opponentsChoice = translatePhrase("Opponent's choice: how often your games get here, and the share of games here")
-  const yourChoice = translatePhrase("Your choice: your games get here this often whichever you play; the share of games here")
+  const opponentsChoice = translatePhrase("Opponent's choice: how often your games get here")
+  const yourChoice = translatePhrase("Your choice: your games get here this often whichever you play")
   const compareLabel = translateEnglishWords("Compare")
 
   // ---- voice: a move's number plays it; "compare" and a number puts it on the chart

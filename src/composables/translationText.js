@@ -3906,6 +3906,22 @@ const rawJson = [
 const phraseJson = 
 [
     {
+        "en": "Opponent's choice: how often your games get here",
+        "es": "Elige el rival: con qué frecuencia tus partidas llegan aquí",
+        "fr": "Choix de l'adversaire : à quelle fréquence vos parties arrivent ici",
+        "de": "Wahl des Gegners: wie oft deine Partien hierher kommen",
+        "it": "Scelta dell'avversario: quanto spesso le tue partite arrivano qui",
+        "pt": "Escolha do adversário: com que frequência suas partidas chegam aqui"
+    },
+    {
+        "en": "Your choice: your games get here this often whichever you play",
+        "es": "Eliges tú: tus partidas llegan aquí con esta frecuencia juegues lo que juegues",
+        "fr": "Votre choix : vos parties arrivent ici aussi souvent quel que soit votre coup",
+        "de": "Deine Wahl: deine Partien kommen so oft hierher, egal was du spielst",
+        "it": "Scelta tua: le tue partite arrivano qui così spesso qualunque mossa giochi",
+        "pt": "Sua escolha: suas partidas chegam aqui com esta frequência, jogue o que jogar"
+    },
+    {
         "en": "Only the lowest or highest band can be unticked, so the bands stay next to each other.",
         "es": "Solo se puede desmarcar la franja más baja o la más alta, para que las franjas sigan juntas.",
         "fr": "Seule la tranche la plus basse ou la plus haute peut être décochée, pour que les tranches restent voisines.",
