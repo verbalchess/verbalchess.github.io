@@ -26,7 +26,7 @@
           <div :style="styleTree" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="tv-status" aria-live="polite" v-if="status">{{ status }}</div>
             <RepertoireTree v-if="repertoire" :repertoireId="repertoire.id" :line="line" :version="treeVersion"
-                            :coverage="false" :showComments="showComments" :showInit="true"
+                            :coverage="false" :showComments="showComments" :showInit="true" :startClosed="true"
                             @go="goTo" @branch="atBranch" />
           </div>
         </div>
@@ -38,7 +38,8 @@
 
 <script setup>
   // The Tree Viewer, as ChessVis's: the current repertoire's whole tree beside
-  // the board, from Init (the starting position). Each branch is indented under
+  // the board, from Init (the starting position), every branch closed to begin
+  // with: one line, each move the most played reply. Each branch is indented under
   // the move it comes from, and a line too long for the width goes on further
   // in. Comments show in italics, in braces (Hide Comments / Show Comments).
   // Tapping a move shows its position; tapping (+) or (-) opens or closes the
