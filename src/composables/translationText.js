@@ -253,6 +253,70 @@ const completeWordlist = [
 
 const rawJson = [
     {
+        "en": "init",
+        "es": "inicio",
+        "fr": "début",
+        "de": "Start",
+        "it": "inizio",
+        "pt": "início"
+    },
+    {
+        "en": "trim",
+        "es": "recortar",
+        "fr": "élaguer",
+        "de": "kürzen",
+        "it": "pota",
+        "pt": "podar"
+    },
+    {
+        "en": "viewer",
+        "es": "visor",
+        "fr": "visionneuse",
+        "de": "Ansicht",
+        "it": "visualizzatore",
+        "pt": "visualizador"
+    },
+    {
+        "en": "forward",
+        "es": "adelante",
+        "fr": "avancer",
+        "de": "vor",
+        "it": "avanti",
+        "pt": "avançar"
+    },
+    {
+        "en": "comments",
+        "es": "comentarios",
+        "fr": "commentaires",
+        "de": "Kommentare",
+        "it": "commenti",
+        "pt": "comentários"
+    },
+    {
+        "en": "manager",
+        "es": "gestor",
+        "fr": "gestionnaire",
+        "de": "Verwaltung",
+        "it": "gestore",
+        "pt": "gestor"
+    },
+    {
+        "en": "builder",
+        "es": "constructor",
+        "fr": "constructeur",
+        "de": "Aufbau",
+        "it": "costruttore",
+        "pt": "construtor"
+    },
+    {
+        "en": "score",
+        "es": "puntuación",
+        "fr": "score",
+        "de": "Bewertung",
+        "it": "punteggio",
+        "pt": "avaliação"
+    },
+    {
         "en": "lines",
         "es": "líneas",
         "fr": "lignes",
@@ -4073,6 +4137,150 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Tree Viewer",
+        "es": "Visor del árbol",
+        "fr": "Visionneuse d'arbre",
+        "de": "Baumansicht",
+        "it": "Visualizzatore dell'albero",
+        "pt": "Visualizador da árvore"
+    },
+    {
+        "en": "Hide Comments",
+        "es": "Ocultar comentarios",
+        "fr": "Masquer les commentaires",
+        "de": "Kommentare ausblenden",
+        "it": "Nascondi commenti",
+        "pt": "Ocultar comentários"
+    },
+    {
+        "en": "Show Comments",
+        "es": "Mostrar comentarios",
+        "fr": "Afficher les commentaires",
+        "de": "Kommentare anzeigen",
+        "it": "Mostra commenti",
+        "pt": "Mostrar comentários"
+    },
+    {
+        "en": "Trim",
+        "es": "Recortar",
+        "fr": "Élaguer",
+        "de": "Kürzen",
+        "it": "Pota",
+        "pt": "Podar"
+    },
+    {
+        "en": "Build Repertoire",
+        "es": "Construir repertorio",
+        "fr": "Construire le répertoire",
+        "de": "Repertoire aufbauen",
+        "it": "Costruisci repertorio",
+        "pt": "Construir repertório"
+    },
+    {
+        "en": "pick one in Repertoires",
+        "es": "elige uno en Repertorios",
+        "fr": "choisissez-en un dans Répertoires",
+        "de": "wähle eines unter Repertoires",
+        "it": "scegline uno in Repertori",
+        "pt": "escolha um em Repertórios"
+    },
+    {
+        "en": "Highlight a repertoire with moves in Repertoires first.",
+        "es": "Primero marca en Repertorios un repertorio con jugadas.",
+        "fr": "Sélectionnez d'abord un répertoire avec des coups dans Répertoires.",
+        "de": "Markiere zuerst unter Repertoires ein Repertoire mit Zügen.",
+        "it": "Prima evidenzia in Repertori un repertorio con mosse.",
+        "pt": "Primeiro destaque em Repertórios um repertório com lances."
+    },
+    {
+        "en": "Practice which repertoire?",
+        "es": "¿Qué repertorio practicar?",
+        "fr": "Quel répertoire travailler ?",
+        "de": "Welches Repertoire üben?",
+        "it": "Quale repertorio provare?",
+        "pt": "Praticar qual repertório?"
+    },
+    {
+        "en": "No repertoire has moves yet. Build one in Repertoires.",
+        "es": "Ningún repertorio tiene jugadas aún. Construye uno en Repertorios.",
+        "fr": "Aucun répertoire n'a encore de coups. Construisez-en un dans Répertoires.",
+        "de": "Noch kein Repertoire hat Züge. Baue eines unter Repertoires.",
+        "it": "Nessun repertorio ha ancora mosse. Costruiscine uno in Repertori.",
+        "pt": "Nenhum repertório tem lances ainda. Construa um em Repertórios."
+    },
+    {
+        "en": "Tap the move to start from.",
+        "es": "Toca la jugada desde la que empezar.",
+        "fr": "Touchez le coup d'où partir.",
+        "de": "Tippe auf den Zug, ab dem es losgeht.",
+        "it": "Tocca la mossa da cui partire.",
+        "pt": "Toque no lance de onde começar."
+    },
+    {
+        "en": "Your move, from the repertoire.",
+        "es": "Tu jugada, del repertorio.",
+        "fr": "À vous, coup du répertoire.",
+        "de": "Dein Zug, aus dem Repertoire.",
+        "it": "Tocca a te, mossa del repertorio.",
+        "pt": "Sua vez, lance do repertório."
+    },
+    {
+        "en": "Past the repertoire: your move.",
+        "es": "Fuera del repertorio: tu jugada.",
+        "fr": "Hors du répertoire : à vous.",
+        "de": "Nach dem Repertoire: dein Zug.",
+        "it": "Oltre il repertorio: tocca a te.",
+        "pt": "Fora do repertório: sua vez."
+    },
+    {
+        "en": "In the repertoire.",
+        "es": "En el repertorio.",
+        "fr": "Dans le répertoire.",
+        "de": "Im Repertoire.",
+        "it": "Nel repertorio.",
+        "pt": "No repertório."
+    },
+    {
+        "en": "Past the repertoire: the opponent plays what players at this rating play.",
+        "es": "Fuera del repertorio: el rival juega lo que se juega a este nivel.",
+        "fr": "Hors du répertoire : l'adversaire joue ce qu'on joue à ce niveau.",
+        "de": "Nach dem Repertoire: der Gegner spielt, was auf diesem Niveau gespielt wird.",
+        "it": "Oltre il repertorio: l'avversario gioca ciò che si gioca a questo livello.",
+        "pt": "Fora do repertório: o adversário joga o que se joga neste nível."
+    },
+    {
+        "en": "Past the opening data: Stockfish plays.",
+        "es": "Fuera de los datos de apertura: juega Stockfish.",
+        "fr": "Hors des données d'ouverture : Stockfish joue.",
+        "de": "Nach den Eröffnungsdaten: Stockfish spielt.",
+        "it": "Oltre i dati d'apertura: gioca Stockfish.",
+        "pt": "Fora dos dados de abertura: o Stockfish joga."
+    },
+    {
+        "en": "The opponent has no move here.",
+        "es": "El rival no tiene jugada aquí.",
+        "fr": "L'adversaire n'a pas de coup ici.",
+        "de": "Der Gegner hat hier keinen Zug.",
+        "it": "L'avversario non ha mosse qui.",
+        "pt": "O adversário não tem lance aqui."
+    },
+    {
+        "en": "Checkmate",
+        "es": "Jaque mate",
+        "fr": "Échec et mat",
+        "de": "Schachmatt",
+        "it": "Scacco matto",
+        "pt": "Xeque-mate"
+    },
+    {
+        "en": "Pick Begin",
+        "es": "Elegir inicio",
+        "fr": "Choisir le début",
+        "de": "Anfang wählen",
+        "it": "Scegli l'inizio",
+        "pt": "Escolher início"
+    },
     {
         "en": "All Done with Repertoire. Tap 'Next-Rep'",
         "es": "Repertorio terminado. Pulsa 'Siguiente rep.'",

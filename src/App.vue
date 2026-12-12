@@ -151,7 +151,7 @@
     </RepertoireManagerView>
   </div>
   <div v-if="showState == SHOW_REPERTOIRE_BUILD" :key="showTrigger">
-    <ExplorerView :repertoireId="buildingId()"
+    <ExplorerView :repertoireId="currentId()"
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
                   @where-next="whereNext"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
@@ -165,6 +165,22 @@
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
       >
     </DrillView>
+  </div>
+  <div v-if="showState == SHOW_REPERTOIRE_PRACTICE" :key="showTrigger">
+    <PracticeView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </PracticeView>
+  </div>
+  <div v-if="showState == SHOW_REPERTOIRE_TREE" :key="showTrigger">
+    <TreeViewerView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </TreeViewerView>
   </div>
   <div v-if="showState == SHOW_DATA_MENU" :key="showTrigger">
     <DataMenuView
@@ -443,7 +459,9 @@
   import OpeningsMenuView from '@/views/Openings/OpeningsMenuView.vue';
   import RepertoireManagerView from '@/views/Openings/RepertoireManagerView.vue';
   import DrillView from '@/views/Openings/DrillView.vue';
-  import { buildingId } from '@/composables/repertoireData.js';
+  import PracticeView from '@/views/Openings/PracticeView.vue';
+  import TreeViewerView from '@/views/Openings/TreeViewerView.vue';
+  import { currentId } from '@/composables/repertoireData.js';
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
@@ -572,6 +590,8 @@
   const SHOW_REPERTOIRES = 86
   const SHOW_REPERTOIRE_BUILD = 87
   const SHOW_REPERTOIRE_DRILL = 88
+  const SHOW_REPERTOIRE_PRACTICE = 89
+  const SHOW_REPERTOIRE_TREE = 90
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1533,6 +1553,12 @@
         break
       case "/repertoiredrill" :
         showState.value = SHOW_REPERTOIRE_DRILL
+        break
+      case "/repertoirepractice" :
+        showState.value = SHOW_REPERTOIRE_PRACTICE
+        break
+      case "/repertoiretree" :
+        showState.value = SHOW_REPERTOIRE_TREE
         break
       case "/selectlanguage" :
         showState.value = SHOW_SELECT_LANGUAGE

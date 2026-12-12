@@ -21,13 +21,22 @@ import { positionKey } from '@/composables/explorerData.js'
 
 export const START_KEY = positionKey(new Chess().fen())
 
-// the repertoire the builder opens on (the manager's Build)
-const BUILDING_KEY = "repertoireBuilding"
-export function setBuilding(id) {
-  try { localStorage.setItem(BUILDING_KEY, id) } catch (e) {}
+// The current repertoire, as ChessVis's: the row highlighted in the manager.
+// The builder and Practice work on it. Logged ("repertoire.current"), so it
+// follows the user, as ChessVis keeps it with the account.
+const CURRENT_KEY = "repertoireCurrent"
+export function setCurrent(id, log = true) {
+  try { localStorage.setItem(CURRENT_KEY, id || "") } catch (e) {}
+  if (log)
+    logSet("repertoire.current", id || null)
 }
-export function buildingId() {
-  try { return localStorage.getItem(BUILDING_KEY) || "" } catch (e) { return "" }
+export function currentId() {
+  try { return localStorage.getItem(CURRENT_KEY) || "" } catch (e) { return "" }
+}
+// the current repertoire, if it still exists
+export function currentRepertoire() {
+  const id = currentId()
+  return id ? (loadRepertoires().find((r) => r.id == id) || null) : null
 }
 
 const KEY = "repertoires"

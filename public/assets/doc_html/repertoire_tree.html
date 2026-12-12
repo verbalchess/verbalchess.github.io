@@ -1,0 +1,39 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Tree Viewer
+</section>
+<section class="all">
+<h3>The repertoire's tree</h3>
+<p>The current repertoire (the one highlighted in Repertoires), all of it, beside the board. It starts at <b>Init</b>, the starting position. Where a line has several replies, each reply starts a line of its own, indented under the move it answers; a line too long for the width goes on further in. Comments show in italics, in braces.</p>
+<ul>
+  <li><b>Tap a move</b> to see its position on the board.</li>
+  <li><b>(-)</b> closes a branch and <b>(+)</b> opens it; either one also goes to the branch's position and shows its moves as arrows on the board. Closed, the line goes on with the most played reply.</li>
+</ul>
+<h3>The buttons</h3>
+<ul>
+  <li><b>&lt;</b> and <b>&gt;</b> - one move back, one move on (on: the repertoire's move, or the most played reply).</li>
+  <li><b>Hide Comments</b> / <b>Show Comments</b> - the comments in the tree.</li>
+  <li><b>Trim</b> - takes the move on the board out of the repertoire, with the moves after it. It asks first (Yes or No). Not in a locked repertoire.</li>
+</ul>
+<h3>By voice</h3>
+<p>"~command~ back", "~command~ next", "~command~ start", "~command~ comments", "~command~ trim", "~command~ done".</p>
+</section>
+</body>
+</html>
