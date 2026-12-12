@@ -59,14 +59,15 @@
 <script setup>
   // The repertoire manager, as ChessVis's: the user's repertoires in a table
   // (Drill, Color, Name, Rating, Percent Target, Lock, Last Update), and Add,
-  // Edit, Copy, Delete. A repertoire's settings are a two-level list, as
+  // Build (the explorer, building its moves), Edit, Copy. A repertoire's
+  // settings, and Delete, are a two-level list, as
   // elsewhere: Name (typed), Color, Rating Band (bands next to each other, as
   // in the explorer), Percent Target, Drill and Lock. A locked repertoire
   // can't be changed or deleted until it's unlocked; it can be copied.
   //
   // Voice: "command three" picks the third repertoire; "command drill three"
-  // and "command lock three" tick or untick; "command add", "command edit",
-  // "command copy", "command delete" (with a number, or the one picked).
+  // and "command lock three" tick or untick; "command add", "command build",
+  // "command edit", "command copy", "command delete" (with a number, or the one picked).
 
   import { IonPage, IonContent } from '@ionic/vue'
   import { ref, watch, nextTick } from 'vue'
@@ -88,7 +89,7 @@
   import { BANDS, bandRange } from '@/composables/explorerData.js'
   import { loadExplorerSettings } from '@/composables/explorerSettings.js'
   import { loadRepertoires, saveRepertoire, newRepertoire, copyRepertoire, deleteRepertoire,
-           defaultName, PERCENT_TARGETS, gamesInText } from '@/composables/repertoireData.js'
+           defaultName, PERCENT_TARGETS, gamesInText, setBuilding, loadMoves } from '@/composables/repertoireData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -220,8 +221,8 @@
     say(r.name + ": " + translateEnglishWords(field == "drill" ? "Drill" : "Lock") + " " + yesNo(!r[field]))
   }
 
-  // ---- toolbar: Add, Edit, Copy, Delete, Explain
-  const T_ADD = 0, T_EDIT = 1, T_COPY = 2, T_DELETE = 3, T_EXPLAIN = 4
+  // ---- toolbar: Add, Build, Edit, Copy, Explain (Delete is in Edit's list)
+  const T_ADD = 0, T_BUILD = 1, T_EDIT = 2, T_COPY = 3, T_EXPLAIN = 4
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   const nameToolbar = [{ index : 0, label : translateEnglishWords("Done"), disabled : false }]
@@ -230,9 +231,9 @@
     const r = selected()
     toolbarElements.value = [
       { index : T_ADD, label : translateEnglishWords("Add"), disabled : false },
+      { index : T_BUILD, label : translateEnglishWords("Build"), disabled : !r },
       { index : T_EDIT, label : translateEnglishWords("Edit"), disabled : !r },
       { index : T_COPY, label : translateEnglishWords("Copy"), disabled : !r },
-      { index : T_DELETE, label : translateEnglishWords("Delete"), disabled : !r || r.locked },   // unlock first
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
     ]
     toolbarTrigger.value++
@@ -241,9 +242,9 @@
   function toolbarClick(i) {
     status.value = ""
     if (i == T_ADD) add()
+    else if (i == T_BUILD) build()
     else if (i == T_EDIT) edit()
     else if (i == T_COPY) copy()
-    else if (i == T_DELETE) confirmDelete()
     else if (i == T_EXPLAIN) explainTourInitialize("repertoire_manager")
   }
 
@@ -268,6 +269,15 @@
     openName()
   }
 
+  // the explorer, building this repertoire's moves
+  function build() {
+    const r = selected()
+    if (!r)
+      return
+    setBuilding(r.id)
+    emit("where-next", "/repertoirebuild")
+  }
+
   function edit() {
     const r = selected()
     if (!r)
@@ -278,8 +288,10 @@
 
   // ---- delete: asked first, as Yes / No
   var asking = null            // "delete", or null for a setting's choices
+  var deleteFromOptions = false   // asked from Edit's list (No goes back there), or by voice from the table
 
-  function confirmDelete() {
+  function confirmDelete(fromOptions = false) {
+    deleteFromOptions = fromOptions
     const r = selected()
     if (!r)
       return
@@ -306,6 +318,7 @@
     { key : "percent", heading : "Percent Target", words : "percent target" },
     { key : "drill", heading : "Drill", words : "drill" },
     { key : "locked", heading : "Lock", words : "lock" },
+    { key : "delete", heading : "Delete", words : "delete" },
   ]
   const multipleOptionsArray = ref([])
   const optionsWordsSpoken = ref("")
@@ -315,9 +328,14 @@
   const singleOptionSelected = ref("")
   var singleOptionKey = null
 
-  // a locked repertoire shows only Drill and Lock
+  // a locked repertoire shows only Drill and Lock (no Delete)
   function shownOptions() {
     return editing.locked ? OPTIONS.filter((o) => o.key == "drill" || o.key == "locked") : OPTIONS
+  }
+
+  // "12 moves" under Delete
+  function moveCount(id) {
+    return Object.values(loadMoves(id)).reduce((n, list) => n + list.length, 0)
   }
 
   function optionValue(key) {
@@ -327,6 +345,7 @@
     if (key == "band") return bandsText(r)
     if (key == "percent") return percentText(r.percent)
     if (key == "drill") return yesNo(r.drill)
+    if (key == "delete") return moveCount(r.id) + " " + translateEnglishWords("moves")
     return r.locked ? yesNo(true) + " - " + translatePhrase("Locked: untick Lock to change it.") : yesNo(false)
   }
 
@@ -352,6 +371,7 @@
   function optionSelected(i) {
     const key = shownOptions()[i].key
     if (key == "name") { openName(); return }
+    if (key == "delete") { confirmDelete(true); return }
     if (key == "band") { showState.value = SHOW_BAND_PICKER; return }
     if (key == "drill" || key == "locked") {          // Yes / No: a tap changes it
       change({ [key] : !editing[key] })
@@ -384,8 +404,10 @@
         }
         selectedId.value = null
         refresh()
+        backToList()
       }
-      backToList()
+      else if (deleteFromOptions) openOptions()
+      else backToList()
       return
     }
     if (singleOptionKey == "color") {
@@ -416,7 +438,7 @@
     else if (what == "listen") setMuted(false)
     else if (what == "explain") explainTourInitialize("options_single")
     else if (what == "done") {
-      if (asking == "delete") { asking = null; backToList() }
+      if (asking == "delete") { asking = null; deleteFromOptions ? openOptions() : backToList() }
       else openOptions()
     }
   }
@@ -495,7 +517,7 @@
     emit("string-to-speak", true, text)
   }
 
-  const WORDS = "command scroll up down add edit copy delete drill lock explain done mute listen " +
+  const WORDS = "command scroll up down add build edit copy delete drill lock explain done mute listen " +
                 "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +
                 "sixteen seventeen eighteen nineteen twenty thirty"
   emit("word-list", WORDS)
@@ -529,6 +551,7 @@
       pick(row.id)
     status.value = ""
     if (has("add")) add()
+    else if (has("build")) build()
     else if (has("drill") || has("lock")) {
       const target = row || selected()
       if (target)
@@ -536,7 +559,7 @@
     }
     else if (has("edit")) edit()
     else if (has("copy")) copy()
-    else if (has("delete")) confirmDelete()
+    else if (has("delete")) { if (selected()) { editing = selected(); confirmDelete() } }
     else if (has("explain")) explainTourInitialize("repertoire_manager")
     else if (has("done")) emit("where-next", "/openingsmenu")
     else if (has("mute")) setMuted(true)

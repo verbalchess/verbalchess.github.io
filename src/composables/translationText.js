@@ -253,6 +253,38 @@ const completeWordlist = [
 
 const rawJson = [
     {
+        "en": "tree",
+        "es": "árbol",
+        "fr": "arbre",
+        "de": "Baum",
+        "it": "albero",
+        "pt": "árvore"
+    },
+    {
+        "en": "graph",
+        "es": "gráfico",
+        "fr": "graphique",
+        "de": "Grafik",
+        "it": "grafico",
+        "pt": "gráfico"
+    },
+    {
+        "en": "comment",
+        "es": "comentario",
+        "fr": "commentaire",
+        "de": "Kommentar",
+        "it": "commento",
+        "pt": "comentário"
+    },
+    {
+        "en": "build",
+        "es": "construir",
+        "fr": "construire",
+        "de": "aufbauen",
+        "it": "costruisci",
+        "pt": "construir"
+    },
+    {
         "en": "drill",
         "es": "práctica",
         "fr": "entraînement",
@@ -4009,6 +4041,86 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Change your move from",
+        "es": "Cambiar tu jugada de",
+        "fr": "Changer votre coup de",
+        "de": "Deinen Zug ändern von",
+        "it": "Cambiare la tua mossa da",
+        "pt": "Mudar seu lance de"
+    },
+    {
+        "en": "moves after it will be dropped. This can't be undone.",
+        "es": "jugadas posteriores se eliminarán. No se puede deshacer.",
+        "fr": "coups suivants seront supprimés. C'est irréversible.",
+        "de": "Züge danach werden entfernt. Das lässt sich nicht rückgängig machen.",
+        "it": "mosse successive saranno eliminate. Non si può annullare.",
+        "pt": "lances seguintes serão removidos. Isso não pode ser desfeito."
+    },
+    {
+        "en": "Remove",
+        "es": "Quitar",
+        "fr": "Retirer",
+        "de": "Entfernen",
+        "it": "Rimuovere",
+        "pt": "Remover"
+    },
+    {
+        "en": "Remove Move",
+        "es": "Quitar jugada",
+        "fr": "Retirer le coup",
+        "de": "Zug entfernen",
+        "it": "Rimuovi mossa",
+        "pt": "Remover lance"
+    },
+    {
+        "en": "The last move isn't in the repertoire.",
+        "es": "La última jugada no está en el repertorio.",
+        "fr": "Le dernier coup n'est pas dans le répertoire.",
+        "de": "Der letzte Zug ist nicht im Repertoire.",
+        "it": "L'ultima mossa non è nel repertorio.",
+        "pt": "O último lance não está no repertório."
+    },
+    {
+        "en": "A note on this move, then Done.",
+        "es": "Una nota sobre esta jugada y luego Hecho.",
+        "fr": "Une note sur ce coup, puis Terminé.",
+        "de": "Eine Notiz zu diesem Zug, dann Fertig.",
+        "it": "Una nota su questa mossa, poi Fatto.",
+        "pt": "Uma nota sobre este lance e depois Concluído."
+    },
+    {
+        "en": "No moves yet. Play a move on the board or from the list to add it.",
+        "es": "Aún no hay jugadas. Juega una en el tablero o en la lista para añadirla.",
+        "fr": "Pas encore de coups. Jouez un coup sur l'échiquier ou dans la liste pour l'ajouter.",
+        "de": "Noch keine Züge. Spiele einen Zug auf dem Brett oder aus der Liste, um ihn hinzuzufügen.",
+        "it": "Ancora nessuna mossa. Gioca una mossa sulla scacchiera o dall'elenco per aggiungerla.",
+        "pt": "Ainda não há lances. Jogue um no tabuleiro ou na lista para adicioná-lo."
+    },
+    {
+        "en": "transposition",
+        "es": "transposición",
+        "fr": "transposition",
+        "de": "Zugumstellung",
+        "it": "trasposizione",
+        "pt": "transposição"
+    },
+    {
+        "en": "Open branch",
+        "es": "Abrir rama",
+        "fr": "Ouvrir la branche",
+        "de": "Zweig öffnen",
+        "it": "Apri ramo",
+        "pt": "Abrir ramo"
+    },
+    {
+        "en": "Close branch",
+        "es": "Cerrar rama",
+        "fr": "Fermer la branche",
+        "de": "Zweig schließen",
+        "it": "Chiudi ramo",
+        "pt": "Fechar ramo"
+    },
     {
         "en": "Openings and Repertoires",
         "es": "Aperturas y repertorios",
