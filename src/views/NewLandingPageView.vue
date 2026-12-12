@@ -82,6 +82,20 @@
             {{ goBack }}
           </ion-button>
         </div>
+        <!-- the Android and iOS apps, which many people look for; the note recommends this version -->
+        <div v-if="!fromMainPage" class="store-links">
+          <div class="store-buttons">
+            <ion-button shape="round" size="small" class="tall-button" @click="onClick('android')">
+              <ion-icon :icon="downloadOutline"></ion-icon>
+              {{ downloadAndroid }}
+            </ion-button>
+            <ion-button shape="round" size="small" class="tall-button" @click="onClick('ios')">
+              <ion-icon :icon="downloadOutline"></ion-icon>
+              {{ downloadIOS }}
+            </ion-button>
+          </div>
+          <ion-label class="install-hint">{{ recommendWeb }}</ion-label>
+        </div>
         <img alt="whimsy on the chessboard" src="/img/landing_page/all_pieces.jpg" />
       </div>
 
@@ -114,6 +128,19 @@
             <ion-icon :icon="arrowBackOutline"></ion-icon>
             {{ goBack }}
           </ion-button>
+        </div>
+        <div v-if="!fromMainPage" class="store-links">
+          <div class="store-buttons">
+            <ion-button shape="round" size="small" class="smaller_font tall-button" @click="onClick('android')">
+              <ion-icon :icon="downloadOutline"></ion-icon>
+              {{ downloadAndroid }}
+            </ion-button>
+            <ion-button shape="round" size="small" class="smaller_font tall-button" @click="onClick('ios')">
+              <ion-icon :icon="downloadOutline"></ion-icon>
+              {{ downloadIOS }}
+            </ion-button>
+          </div>
+          <ion-label class="install-hint">{{ recommendWeb }}</ion-label>
         </div>
         <img alt="whimsy on the chessboard" src="/img/landing_page/all_pieces.jpg" />
       </div>
@@ -690,6 +717,7 @@
   const switchLater = ref("")
   const goBack = ref("")
   const stillNative = ref("")
+  const recommendWeb = ref("")
   const openSource = ref("")
 
   const startPlayingButton = ref("")
@@ -809,6 +837,7 @@
       switchLater.value = translatePhrase("You can switch any time: Use Voice, under Preferences.")
       goBack.value = translatePhrase("Go Back")
       stillNative.value = translatePhrase("Still using the Android or iOS app?")
+      recommendWeb.value = translatePhrase("We recommend this web version: it gets the newest features first.")
       openSource.value = translatePhrase("Verbal Chess is open source (MIT license):")
 
       startPlayingButton.value =translatePhrase("Start Playing Now")
@@ -1040,6 +1069,17 @@ function processWords(text) {
   font-size: 13px;
   color: black;
   margin-top: 0px;
+}
+
+.store-links {
+  margin: 4px 0 16px;
+}
+
+.store-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
 .start-buttons {
