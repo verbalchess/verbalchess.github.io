@@ -37,6 +37,12 @@
             <span class="ion-text-wrap">{{ enableSpeechButton }}</span>
           </ion-button>
         </ion-item>
+        <!-- a Lichess game waiting on the user's move (composables/lichessYourMove.js) -->
+        <ion-item v-if="yourMoveText != ''" aria-live="polite">
+          <ion-label color="danger" @click="goToYourMove()">
+            <b>{{ yourMoveText }}</b>
+          </ion-label>
+        </ion-item>
         <ion-item>
           <ion-label @click="onClick('/accountmenu')">
             {{ youLoginRegisterText }}
@@ -142,6 +148,7 @@ import TopLine from '@/components/TopLine.vue'
 import { voiceAddMicrophoneSupport } from '@/composables/voicesSupport.js'
 import { getURLContents } from '@/composables/getData.js'
 import { useGetData } from '@/composables/getData.js'
+import { lichessGamesWaiting, yourMoveAnnounced } from '@/composables/lichessYourMove.js'
 
 import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
@@ -201,8 +208,8 @@ const audioCanBeHeard = ref(connectionStore.audioCanBeHeard)
 const enableSpeechButton = ref(translatePhrase("For this device, you must click this button to allow program to speak"))
 
 const wordlistMainMenu = connectionStore.getUseServer ?
-  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer ignore mute listen show landing return done install" :
-  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer ignore mute listen show landing return done install"   // standalone: no accounts or subscriptions
+  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer ignore mute listen show landing return done install move" :
+  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer ignore mute listen show landing return done install move"   // standalone: no accounts or subscriptions
 const wordlistTrigger = ref(0)
 
 const disableAudioCanBeHeard = ref(false)
@@ -406,7 +413,42 @@ var playerVoiceNumber = -1
     }
   }
 
+  // ---- Lichess games waiting on the user's move: one opens the game, more
+  // than one Open Games. Said once per game while the app is open.
+
+  const yourMoveText = ref("")
+  var yourMoveGames = []
+
+  function checkYourMove() {
+    lichessGamesWaiting(connectionStore.getLichessAccessToken, (games) => {
+      yourMoveGames = games
+      if (games.length == 0)
+        yourMoveText.value = ""
+      else
+      if (games.length == 1)
+        yourMoveText.value = translatePhrase("It's your move against") + " " + games[0].opponent
+      else
+        yourMoveText.value = translatePhrase("It's your move in your Lichess games") + " (" + games.length + ")"
+      const notSaidYet = games.filter((g) => !yourMoveAnnounced.has(g.gameId))
+      if (notSaidYet.length > 0) {
+        games.forEach((g) => yourMoveAnnounced.add(g.gameId))
+        emit("string-to-speak", true, yourMoveText.value + ". " + translatePhrase("Say: command move."))
+      }
+    })
+  }
+
+  function goToYourMove() {
+    if (yourMoveGames.length == 1) {
+      connectionStore.setLichessGameId(yourMoveGames[0].gameId + ",/")
+      emit("where-next","/lichessplay")
+    }
+    else
+    if (yourMoveGames.length > 1)
+      emit("where-next","/lichessopen")
+  }
+
   onMounted(() => {
+    checkYourMove()
 
     // give it a 500ms for the installable flag to get set
     
@@ -468,6 +510,7 @@ function afterStartupCallbackRoutine(stuffChanged) {
                 connectionStore.getSubscriberExpireDisplayString
 
   checkForForceTour()
+  checkYourMove()          // the hosted version's startup check can bring the Lichess token
 }
 
 function checkForForceTour() {
@@ -655,6 +698,9 @@ function mainMenuProcessWord(returnArray) {
       if (preview)
         emit("where-next","/explorer")
       break
+    case "move" :
+      goToYourMove()
+      break
     case "lichess" :
       //console.log("LICHESS MENU")
       emit("where-next","/lichessmenu")
@@ -735,6 +781,9 @@ function parseCommands(words,currentWordIndex) {
       }
       if (currentWord == "install") {
           return ["install",""]
+      }
+      if (currentWord == "move") {
+          return ["move",""]
       }
       if (currentWord == "done") {
           return ["done",""]

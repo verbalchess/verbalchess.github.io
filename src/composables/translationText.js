@@ -3729,6 +3729,30 @@ const rawJson = [
 const phraseJson = 
 [
     {
+        "en": "It's your move against",
+        "es": "Te toca mover contra",
+        "fr": "C'est à vous de jouer contre",
+        "de": "Du bist am Zug gegen",
+        "it": "Tocca a te muovere contro",
+        "pt": "É a sua vez de jogar contra"
+    },
+    {
+        "en": "It's your move in your Lichess games",
+        "es": "Te toca mover en tus partidas de Lichess",
+        "fr": "C'est à vous de jouer dans vos parties Lichess",
+        "de": "Du bist am Zug in deinen Lichess-Partien",
+        "it": "Tocca a te muovere nelle tue partite su Lichess",
+        "pt": "É a sua vez nas suas partidas do Lichess"
+    },
+    {
+        "en": "Say: command move.",
+        "es": "Di: comando movimiento.",
+        "fr": "Dites : commande coup.",
+        "de": "Sag: Befehl Zug.",
+        "it": "Di': comando mossa.",
+        "pt": "Diga: comando mover."
+    },
+    {
         "en": "Friends can play you from this link:",
         "es": "Tus amigos pueden jugar contigo desde este enlace:",
         "fr": "Vos amis peuvent jouer contre vous avec ce lien :",
