@@ -253,6 +253,166 @@ const completeWordlist = [
 
 const rawJson = [
     {
+        "en": "band",
+        "es": "franja",
+        "fr": "tranche",
+        "de": "Band",
+        "it": "fascia",
+        "pt": "faixa"
+    },
+    {
+        "en": "persona",
+        "es": "personaje",
+        "fr": "personnage",
+        "de": "Persona",
+        "it": "personaggio",
+        "pt": "persona"
+    },
+    {
+        "en": "fen",
+        "es": "fen",
+        "fr": "fen",
+        "de": "fen",
+        "it": "fen",
+        "pt": "fen"
+    },
+    {
+        "en": "ask",
+        "es": "preguntar",
+        "fr": "demander",
+        "de": "fragen",
+        "it": "chiedi",
+        "pt": "perguntar"
+    },
+    {
+        "en": "beginner",
+        "es": "principiante",
+        "fr": "débutant",
+        "de": "Anfänger",
+        "it": "principiante",
+        "pt": "iniciante"
+    },
+    {
+        "en": "plus",
+        "es": "más",
+        "fr": "plus",
+        "de": "plus",
+        "it": "più",
+        "pt": "mais"
+    },
+    {
+        "en": "intermediate",
+        "es": "intermedio",
+        "fr": "intermédiaire",
+        "de": "Fortgeschrittene",
+        "it": "intermedio",
+        "pt": "intermediário"
+    },
+    {
+        "en": "expert",
+        "es": "experto",
+        "fr": "expert",
+        "de": "Experte",
+        "it": "esperto",
+        "pt": "especialista"
+    },
+    {
+        "en": "master",
+        "es": "maestro",
+        "fr": "maître",
+        "de": "Meister",
+        "it": "maestro",
+        "pt": "mestre"
+    },
+    {
+        "en": "helpful",
+        "es": "amable",
+        "fr": "bienveillant",
+        "de": "hilfsbereit",
+        "it": "gentile",
+        "pt": "prestativo"
+    },
+    {
+        "en": "park",
+        "es": "parque",
+        "fr": "parc",
+        "de": "Park",
+        "it": "parco",
+        "pt": "parque"
+    },
+    {
+        "en": "hustler",
+        "es": "buscavidas",
+        "fr": "arnaqueur",
+        "de": "Abzocker",
+        "it": "imbroglione",
+        "pt": "malandro"
+    },
+    {
+        "en": "kid",
+        "es": "niño",
+        "fr": "enfant",
+        "de": "Kind",
+        "it": "bambino",
+        "pt": "criança"
+    },
+    {
+        "en": "coach",
+        "es": "entrenador",
+        "fr": "entraîneur",
+        "de": "Trainer",
+        "it": "allenatore",
+        "pt": "treinador"
+    },
+    {
+        "en": "stern",
+        "es": "severo",
+        "fr": "sévère",
+        "de": "streng",
+        "it": "severo",
+        "pt": "severo"
+    },
+    {
+        "en": "soviet",
+        "es": "soviética",
+        "fr": "soviétique",
+        "de": "sowjetische",
+        "it": "sovietica",
+        "pt": "soviética"
+    },
+    {
+        "en": "school",
+        "es": "escuela",
+        "fr": "école",
+        "de": "Schule",
+        "it": "scuola",
+        "pt": "escola"
+    },
+    {
+        "en": "swashbuckling",
+        "es": "espadachín",
+        "fr": "panache",
+        "de": "verwegen",
+        "it": "spavaldo",
+        "pt": "espadachim"
+    },
+    {
+        "en": "morphy",
+        "es": "morphy",
+        "fr": "morphy",
+        "de": "morphy",
+        "it": "morphy",
+        "pt": "morphy"
+    },
+    {
+        "en": "shakespeare",
+        "es": "shakespeare",
+        "fr": "shakespeare",
+        "de": "shakespeare",
+        "it": "shakespeare",
+        "pt": "shakespeare"
+    },
+    {
         "en": "decline",
         "es": "rechazar",
         "fr": "refuser",
@@ -3745,6 +3905,126 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Rating Band",
+        "es": "Franja de rating",
+        "fr": "Tranche de classement",
+        "de": "Wertungsbereich",
+        "it": "Fascia di rating",
+        "pt": "Faixa de rating"
+    },
+    {
+        "en": "Persona",
+        "es": "Personaje",
+        "fr": "Personnage",
+        "de": "Persona",
+        "it": "Personaggio",
+        "pt": "Persona"
+    },
+    {
+        "en": "FEN to Clipboard",
+        "es": "FEN al portapapeles",
+        "fr": "FEN dans le presse-papiers",
+        "de": "FEN in die Zwischenablage",
+        "it": "FEN negli appunti",
+        "pt": "FEN para a área de transferência"
+    },
+    {
+        "en": "PGN to Clipboard",
+        "es": "PGN al portapapeles",
+        "fr": "PGN dans le presse-papiers",
+        "de": "PGN in die Zwischenablage",
+        "it": "PGN negli appunti",
+        "pt": "PGN para a área de transferência"
+    },
+    {
+        "en": "Helpful Coach",
+        "es": "Entrenador amable",
+        "fr": "Entraîneur bienveillant",
+        "de": "Hilfsbereiter Trainer",
+        "it": "Allenatore gentile",
+        "pt": "Treinador prestativo"
+    },
+    {
+        "en": "Park Hustler",
+        "es": "Buscavidas del parque",
+        "fr": "Arnaqueur du parc",
+        "de": "Park-Abzocker",
+        "it": "Imbroglione del parco",
+        "pt": "Malandro do parque"
+    },
+    {
+        "en": "Kid Coach",
+        "es": "Entrenador para niños",
+        "fr": "Entraîneur pour enfants",
+        "de": "Kindertrainer",
+        "it": "Allenatore per bambini",
+        "pt": "Treinador infantil"
+    },
+    {
+        "en": "Stern Soviet School",
+        "es": "Severa escuela soviética",
+        "fr": "Sévère école soviétique",
+        "de": "Strenge sowjetische Schule",
+        "it": "Severa scuola sovietica",
+        "pt": "Severa escola soviética"
+    },
+    {
+        "en": "Swashbuckling",
+        "es": "Espadachín",
+        "fr": "Panache",
+        "de": "Verwegen",
+        "it": "Spavaldo",
+        "pt": "Espadachim"
+    },
+    {
+        "en": "Morphy",
+        "es": "Morphy",
+        "fr": "Morphy",
+        "de": "Morphy",
+        "it": "Morphy",
+        "pt": "Morphy"
+    },
+    {
+        "en": "Shakespeare's Coach",
+        "es": "El entrenador de Shakespeare",
+        "fr": "L'entraîneur de Shakespeare",
+        "de": "Shakespeares Trainer",
+        "it": "L'allenatore di Shakespeare",
+        "pt": "O treinador de Shakespeare"
+    },
+    {
+        "en": "Couldn't copy",
+        "es": "No se pudo copiar",
+        "fr": "Impossible de copier",
+        "de": "Kopieren fehlgeschlagen",
+        "it": "Impossibile copiare",
+        "pt": "Não foi possível copiar"
+    },
+    {
+        "en": "Couldn't copy the AI prompt.",
+        "es": "No se pudo copiar la consulta para la IA.",
+        "fr": "Impossible de copier la demande pour l'IA.",
+        "de": "Die KI-Anfrage konnte nicht kopiert werden.",
+        "it": "Impossibile copiare la richiesta per l'IA.",
+        "pt": "Não foi possível copiar o pedido para a IA."
+    },
+    {
+        "en": "Tick a move on the list to ask the AI about it.",
+        "es": "Marca una jugada de la lista para preguntarle a la IA.",
+        "fr": "Cochez un coup de la liste pour interroger l'IA.",
+        "de": "Hake einen Zug in der Liste an, um die KI danach zu fragen.",
+        "it": "Spunta una mossa dell'elenco per chiedere all'IA.",
+        "pt": "Marque um lance da lista para perguntar à IA."
+    },
+    {
+        "en": "AI prompt copied. Paste it into ChatGPT, Claude or another AI.",
+        "es": "Consulta para la IA copiada. Pégala en ChatGPT, Claude u otra IA.",
+        "fr": "Demande pour l'IA copiée. Collez-la dans ChatGPT, Claude ou une autre IA.",
+        "de": "KI-Anfrage kopiert. Füge sie in ChatGPT, Claude oder eine andere KI ein.",
+        "it": "Richiesta per l'IA copiata. Incollala in ChatGPT, Claude o un'altra IA.",
+        "pt": "Pedido para a IA copiado. Cole-o no ChatGPT, Claude ou outra IA."
+    },
     {
         "en": "Say: command accept, or command decline.",
         "es": "Di: comando aceptar, o comando rechazar.",

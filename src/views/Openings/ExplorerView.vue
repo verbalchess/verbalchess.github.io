@@ -9,21 +9,23 @@
                     @toolbar-click="explainTourToolbarClick" />
       </div>
 
-      <!-- the level: which band of players' games to show -->
-      <div v-if="showState == SHOW_LEVEL" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
-        <TopLine :style="styleTopline" :title="levelTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="levelTopline" />
-        <ion-list :style="styleMiddle">
-          <ion-item v-for="(b, i) in BANDS" :key="i" button @click="tapLevel(i)" :class="{ 'ex-picked' : inLevels(i) }">
-            <ion-label class="ion-text-wrap">
-              {{ i + 1 }} - {{ translatePhrase(b.name) }} ({{ bandRange(i) }})
-              <div class="ex-level-note" v-if="inLevels(i)">{{ currentLabel }}</div>
-            </ion-label>
-          </ion-item>
-          <ion-item>
-            <ion-label class="ion-text-wrap ex-level-note">{{ levelNote }}</ion-label>
-          </ion-item>
-        </ion-list>
-        <ToolBar :style="styleToolbar" :elements="levelToolbar" :trigger="levelToolbarTrigger" @toolbar-click="levelTopline('done')" />
+      <!-- Options, two levels as elsewhere in the app: the list of options, then one option's choices -->
+      <div v-if="showState == SHOW_MULTIPLE_OPTIONS">
+        <MultiOptions :displayArray="multipleOptionsArray"
+                      :wordsSpoken="multiOptionsWordsSpoken"
+                      :wordsSpokenTrigger="multiOptionsWordsSpokenTrigger"
+                      @item-selected="multipleOptionSelected"
+                      @toolbar-click="multiOptionsToolbarClick" />
+      </div>
+
+      <div v-if="showState == SHOW_SINGLE_OPTION">
+        <SingleOption :displayArray="singleOptionArray"
+                      :descriptionHeading="singleOptionHeading"
+                      :initialSelected="singleOptionSelected"
+                      :wordsSpoken="singleOptionWordsSpoken"
+                      :wordsSpokenTrigger="singleOptionWordsSpokenTrigger"
+                      @item-selected="singleOptionClick"
+                      @toolbar-click="singleOptionToolbarClick" />
       </div>
 
       <div v-show="showState == SHOW_EXPLORER">
@@ -87,7 +89,7 @@
   // plays it; its checkbox (or "compare" and its number) puts it on the chart,
   // the top two to start with. Any move can also be played on the board.
 
-  import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
+  import { IonPage, IonContent } from '@ionic/vue'
   import { computed } from "@vue/reactivity"
   import { ref, watch } from 'vue'
   import { Chess } from 'chess.js'
@@ -98,6 +100,10 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import MultiOptions from '@/components/MultiOptions.vue'
+  import SingleOption from '@/components/SingleOption.vue'
+  import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
+  import { buildExplorerPrompt, PERSONAS } from '@/composables/explorerPrompt.js'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
@@ -123,7 +129,7 @@
   const windowSizeStore = useWindowSizeStore()
   const isDark = ref(connectionStore.getDarkmode != "light")
 
-  const SHOW_EXPLORER = 0, SHOW_EXPLAINTOUR = 1, SHOW_LEVEL = 2
+  const SHOW_EXPLORER = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTIPLE_OPTIONS = 2, SHOW_SINGLE_OPTION = 3
   const showState = ref(SHOW_EXPLORER)
 
   const TITLE = translatePhrase("Opening Explorer")
@@ -137,15 +143,11 @@
   const opponentsChoice = translatePhrase("Opponent's choice: how often your games get here, and the share of games here")
   const yourChoice = translatePhrase("Your choice: your games get here this often whichever you play; the share of games here")
   const compareLabel = translateEnglishWords("Compare")
-  const levelTitle = translatePhrase("Players' Level")
-  const levelNote = translatePhrase("The explorer shows games where both players were at this level. Tap the level next to it to add that one too. Your other devices get the same levels.")
-  const currentLabel = translatePhrase("Showing now")
 
   // ---- voice: a move's number plays it; "compare" and a number puts it on the chart
-  const WORDS = "command back start flip turn level compare explain done mute listen " +
+  const WORDS = "command back flip turn ask options option compare explain done mute listen " +
                 "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +
                 "sixteen seventeen eighteen nineteen twenty thirty"
-  const LEVEL_WORDS = "command one two three four five six and beginner plus intermediate advanced expert master done cancel"
   emit("word-list", WORDS)
 
   // ---- the line being explored
@@ -246,16 +248,15 @@
   updateWidthHeights()
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
 
-  const toolbarElements = [
-    { index : 0, label : translateEnglishWords("Back"), disabled : false },
-    { index : 1, label : translateEnglishWords("Start"), disabled : false },
-    { index : 2, label : translateEnglishWords("Flip"), disabled : false },
-    { index : 3, label : translateEnglishWords("Level"), disabled : false },
-    { index : 4, label : translateEnglishWords("Explain"), disabled : false },
-  ]
+  const TOOLBAR_BACK = 0, TOOLBAR_FLIP = 1, TOOLBAR_AI = 2, TOOLBAR_OPTIONS = 3, TOOLBAR_EXPLAIN = 4
+  const toolbarElements = ref([
+    { index : TOOLBAR_BACK, label : translateEnglishWords("Back"), disabled : true },     // at the starting position
+    { index : TOOLBAR_FLIP, label : translateEnglishWords("Flip"), disabled : false },
+    { index : TOOLBAR_AI, label : "AI", disabled : false },
+    { index : TOOLBAR_OPTIONS, label : translateEnglishWords("Options"), disabled : false },
+    { index : TOOLBAR_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
+  ])
   const toolbarTrigger = ref(0)
-  const levelToolbar = [{ index : 0, label : translateEnglishWords("Done"), disabled : false }]
-  const levelToolbarTrigger = ref(0)
 
   doStartupCheck(true, () => {})
   start()
@@ -281,6 +282,9 @@
 
   async function showPosition(keepPicked = null) {
     boardFen.value = chess.fen()
+    // nothing to take back at the starting position
+    toolbarElements.value[TOOLBAR_BACK].disabled = history.length == 0
+    toolbarTrigger.value++
     availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
     lineText.value = lineString()
     const name = openings[positionKey(chess.fen())]
@@ -407,13 +411,6 @@
     showPosition(picked)
   }
 
-  function restart() {
-    chess = new Chess()
-    history = []
-    openingName = ""
-    showPosition()
-  }
-
   // after taking a move back, the name is the last one along the line
   function recomputeOpening() {
     const replay = new Chess()
@@ -426,16 +423,10 @@
     }
   }
 
-  // ---- the level
+  // ---- the rating band: which players' games are shown (explorerSettings.js)
 
-  function openLevel() {
-    showState.value = SHOW_LEVEL
-    emit("word-list", LEVEL_WORDS)
-  }
-
-  const inLevels = (i) => i >= settings.value.band && i <= settings.value.bandTo
-
-  // "Beginner+ and Intermediate (1200-1599)"
+  // "Beginner+ and Intermediate (1200-1599)": a range saved by an earlier
+  // version is still shown as one; a choice in Options is one band
   function levelName() {
     const { band, bandTo } = settings.value
     const names = []
@@ -445,52 +436,145 @@
     return joined + " (" + bandRange(band, bandTo) + ")"
   }
 
-  function setLevels(band, bandTo) {
-    settings.value = { ...settings.value, band, bandTo }
+  function saveSettings(changes) {
+    settings.value = { ...settings.value, ...changes }
     saveExplorerSettings(settings.value)
   }
 
-  // a level next to the ones shown is added; an end of several is taken off;
-  // any other level is shown by itself
-  function tapLevel(i) {
-    const { band, bandTo } = settings.value
-    if (i == band - 1) setLevels(i, bandTo)
-    else if (i == bandTo + 1) setLevels(band, i)
-    else if (band < bandTo && i == band) setLevels(band + 1, bandTo)
-    else if (band < bandTo && i == bandTo) setLevels(band, bandTo - 1)
-    else setLevels(i, i)
+  const personaOf = (value) => PERSONAS.find((p) => p.value == value) || PERSONAS[0]
+
+  // ---- Options: Rating Band and Persona are lists to choose from; FEN and
+  // PGN to Clipboard copy at once and stay on the list
+
+  const BAND_WORDS = ["beginner", "beginner plus", "intermediate", "advanced", "expert", "master"]
+  const OPTIONS = [
+    { heading : "Rating Band", words : "rating band" },
+    { heading : "Persona", words : "persona" },
+    { heading : "FEN to Clipboard", words : "fen" },
+    { heading : "PGN to Clipboard", words : "pgn" },
+  ]
+  const OPTION_BAND = 0, OPTION_PERSONA = 1, OPTION_FEN = 2, OPTION_PGN = 3
+
+  const multipleOptionsArray = ref([])
+  const multiOptionsWordsSpoken = ref("")
+  const multiOptionsWordsSpokenTrigger = ref(0)
+  const singleOptionArray = ref([])
+  const singleOptionHeading = ref("")
+  const singleOptionSelected = ref("")
+  const singleOptionWordsSpoken = ref("")
+  const singleOptionWordsSpokenTrigger = ref(0)
+  var singleOptionWhich = OPTION_BAND
+  var copiedNote = ["", "", "", ""]         // "Copied" under FEN / PGN once done
+
+  function optionChoices(which) {
+    if (which == OPTION_BAND)
+      return BANDS.map((b, i) => ({ name : translatePhrase(b.name) + " (" + bandRange(i) + ")", words : BAND_WORDS[i], value : "" + i }))
+    return PERSONAS.map((p) => ({ name : translatePhrase(p.label), words : p.words, value : p.value }))
   }
 
-  // by voice: one level, or several ("two and three"): the levels from the lowest said to the highest
-  function chooseLevels(list) {
-    const valid = list.filter((i) => i >= 0 && i < BANDS.length)
-    if (!valid.length)
-      return
-    setLevels(Math.min(...valid), Math.max(...valid))
-    levelTopline("done")
+  function openOptions() {
+    const current = [levelName(), translatePhrase(personaOf(settings.value.persona).label), copiedNote[OPTION_FEN], copiedNote[OPTION_PGN]]
+    multipleOptionsArray.value = OPTIONS.map((o, i) => ({
+      index : i, heading : translatePhrase(o.heading), headingWords : o.words, varname : "" + i,
+      display : [], displayWords : [], values : [], current : "", currentString : current[i]
+    }))
+    showState.value = SHOW_MULTIPLE_OPTIONS
+    emit("word-list", buildWordListFromChoiceList(OPTIONS.map((o) => o.words)))
   }
 
-  function levelTopline(what) {
-    if (what == "microphone") {
-      setMuted(!microphoneIsMuted.value)
+  async function multipleOptionSelected(i) {
+    if (i == OPTION_FEN || i == OPTION_PGN) {
+      // the PGN without chess.js's empty "?" headers: just the moves, as sites import it
+      const copied = await copyText(i == OPTION_FEN ? chess.fen() : chess.pgn().replace(/^\[.*\]\s*$/gm, "").trim())
+      copiedNote[i] = copied ? translateEnglishWords("Copied") : translatePhrase("Couldn't copy")
+      openOptions()
       return
     }
+    singleOptionWhich = i
+    const choices = optionChoices(i)
+    singleOptionHeading.value = translatePhrase(OPTIONS[i].heading)
+    singleOptionArray.value = choices.map((c, j) => ({ index : j, name : c.name, id : c.value, words : c.words, radio : c.value }))
+    singleOptionSelected.value = (i == OPTION_BAND) ? (settings.value.band == settings.value.bandTo ? "" + settings.value.band : "")
+                                                    : personaOf(settings.value.persona).value
+    showState.value = SHOW_SINGLE_OPTION
+    emit("word-list", buildWordListFromChoiceList(choices.map((c) => c.words)))
+  }
+
+  function singleOptionClick(j) {
+    const value = singleOptionArray.value[j].radio
+    singleOptionSelected.value = value
+    if (singleOptionWhich == OPTION_BAND)
+      saveSettings({ band : parseInt(value), bandTo : parseInt(value) })
+    else
+      saveSettings({ persona : value })
+  }
+
+  function optionsToolbar(what) {
+    if (what == "mute") setMuted(true)
+    else if (what == "listen") setMuted(false)
+    else if (what == "explain") explainTourInitialize(showState.value == SHOW_SINGLE_OPTION ? "options_single" : "options_multiple")
+    return what == "done"
+  }
+
+  function multiOptionsToolbarClick(what) {
+    if (optionsToolbar(what))
+      backToExplorer()
+  }
+
+  function singleOptionToolbarClick(what) {
+    if (optionsToolbar(what))
+      openOptions()
+  }
+
+  function backToExplorer() {
+    copiedNote = ["", "", "", ""]
     showState.value = SHOW_EXPLORER
     emit("word-list", WORDS)
     showPosition(moves.value.filter((m) => m.selected).map((m) => m.uci))
   }
 
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch (e) {
+      return false
+    }
+  }
+
+  // ---- AI: a prompt for the ticked moves (ChessVis's), copied to paste into any AI
+
+  async function askAI() {
+    const chosen = moves.value.filter((m) => m.selected && m.binTotal > 0)
+    if (!chosen.length) {
+      status.value = translatePhrase("Tick a move on the list to ask the AI about it.")
+      return
+    }
+    const prompt = buildExplorerPrompt({
+      persona : personaOf(settings.value.persona).value,
+      ratingRange : bandRange(settings.value.band, settings.value.bandTo),
+      color : chess.turn() == "w" ? "White" : "Black",
+      openingName : openingName,
+      movesPlayed : chess.history(),
+      moves : chosen.map((m) => ({ san : m.san, gamesText : gamesText(m.games), binPercents : m.binPercents })),
+      language : connectionStore.getLanguageInUse || "en"
+    })
+    status.value = (await copyText(prompt))
+      ? translatePhrase("AI prompt copied. Paste it into ChatGPT, Claude or another AI.")
+      : translatePhrase("Couldn't copy the AI prompt.")
+  }
+
   // ---- toolbar, top line, explain, voice
 
   function toolbarClick(index) {
-    if (index == 0) back()
-    else if (index == 1) restart()
-    else if (index == 2) {
+    if (index == TOOLBAR_BACK) back()
+    else if (index == TOOLBAR_FLIP) {
       orientation.value = orientation.value == "white" ? "black" : "white"
       showPosition(moves.value.filter((m) => m.selected).map((m) => m.uci))
     }
-    else if (index == 3) openLevel()
-    else if (index == 4) explainTourInitialize()
+    else if (index == TOOLBAR_AI) askAI()
+    else if (index == TOOLBAR_OPTIONS) openOptions()
+    else if (index == TOOLBAR_EXPLAIN) explainTourInitialize()
   }
 
   function setMuted(muted) {
@@ -508,9 +592,13 @@
   const explainTourScreen = ref("")
   const explainTourWordsSpokenTrigger = ref(0)
 
-  function explainTourInitialize() {
+  // the explorer's page, or the options' pages; Done goes back to where it was asked
+  var explainFrom = SHOW_EXPLORER
+
+  function explainTourInitialize(screen = "opening_explorer") {
+    explainFrom = showState.value
     showState.value = SHOW_EXPLAINTOUR
-    explainTourScreen.value = "opening_explorer"
+    explainTourScreen.value = screen
     emit("word-list", connectionStore.getExplainTourWords)
   }
 
@@ -518,8 +606,12 @@
     if (what == "mute") setMuted(true)
     else if (what == "listen") setMuted(false)
     else if (what == "done") {
-      showState.value = SHOW_EXPLORER
-      emit("word-list", WORDS)
+      if (explainFrom == SHOW_MULTIPLE_OPTIONS) openOptions()
+      else if (explainFrom == SHOW_SINGLE_OPTION) multipleOptionSelected(singleOptionWhich)
+      else {
+        showState.value = SHOW_EXPLORER
+        emit("word-list", WORDS)
+      }
     }
   }
 
@@ -531,32 +623,29 @@
       explainTourWordsSpokenTrigger.value++
       return
     }
+    if (showState.value == SHOW_MULTIPLE_OPTIONS) {
+      multiOptionsWordsSpoken.value = text
+      multiOptionsWordsSpokenTrigger.value++
+      return
+    }
+    if (showState.value == SHOW_SINGLE_OPTION) {
+      singleOptionWordsSpoken.value = text
+      singleOptionWordsSpokenTrigger.value++
+      return
+    }
     const words = text.toLowerCase().split(" ")
     const at = words.indexOf("command")
     if (at < 0)
       return
     const said = words.slice(at + 1)
     const has = (word) => said.includes(word)
-    if (showState.value == SHOW_LEVEL) {
-      const n = numbersFromWords(said)
-      const named = []
-      said.forEach((word, j) => {
-        if (word == "beginner") named.push(said[j + 1] == "plus" ? 1 : 0)
-        const k = ["intermediate", "advanced", "expert", "master"].indexOf(word)
-        if (k >= 0) named.push(k + 2)
-      })
-      if (n.length) chooseLevels(n.map((x) => x - 1))
-      else if (named.length) chooseLevels(named)
-      else if (has("cancel") || has("done")) levelTopline("done")
-      return
-    }
     const numbers = numbersFromWords(said)
     if (has("compare") && numbers.length) toggleCompare(numbers[0] - 1)
     else if (numbers.length) playListed(numbers[0] - 1)
     else if (has("back")) back()
-    else if (has("start")) restart()
-    else if (has("flip") || has("turn")) toolbarClick(2)
-    else if (has("level")) openLevel()
+    else if (has("flip") || has("turn")) toolbarClick(TOOLBAR_FLIP)
+    else if (has("ask")) askAI()
+    else if (has("options") || has("option")) openOptions()
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/")
     else if (has("mute")) setMuted(true)
@@ -576,5 +665,4 @@
 .ex-whose { font-size: 0.8em; opacity: 0.75; margin: 2px 0; }
 .ex-picked { background: rgba(120, 160, 255, 0.15); }
 .ex-chart { margin-top: 6px; }
-.ex-level-note { font-size: 0.85em; opacity: 0.75; }
 </style>
