@@ -2,16 +2,20 @@
   <div class="rt" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
     <div v-if="working" class="rt-empty" aria-live="polite">{{ workingText }}</div>
     <div v-if="rows.length == 0 && !working" class="rt-empty">{{ emptyText }}</div>
-    <div v-for="(row, r) in rows" :key="r" class="rt-row" :style="{ 'padding-left' : (row.indent * 18 + 4) + 'px' }">
+    <!-- each row indented by its depth; a row that wraps goes on further in -->
+    <div v-for="(row, r) in rows" :key="r" class="rt-row" :style="{ 'padding-left' : (row.indent * 22 + 20) + 'px' }">
+      <span v-if="r == 0 && props.showInit" class="rt-move rt-init" :class="{ 'rt-here' : (props.line || []).length == 0 }"
+            role="button" tabindex="0" @click="emit('go', [])" @keyup.enter="emit('go', [])">{{ initLabel }}</span>
       <template v-for="(item, i) in row.items" :key="i">
         <span v-if="item.toggle" class="rt-toggle" role="button" tabindex="0"
               :aria-label="(item.open ? closeLabel : openLabel)"
               @click="toggle(item.toggle)" @keyup.enter="toggle(item.toggle)">{{ item.open ? "(-)" : "(+)" }}</span>
         <span v-else class="rt-move" role="button" tabindex="0"
-              :class="{ 'rt-mine' : item.mine, 'rt-here' : item.here, 'rt-note' : item.comment, 'rt-gap' : item.gap }"
+              :class="{ 'rt-mine' : item.mine, 'rt-here' : item.here, 'rt-note' : item.comment && !props.showComments, 'rt-gap' : item.gap }"
               :title="item.comment || ''"
               @click="emit('go', item.path)" @keyup.enter="emit('go', item.path)">{{ item.text }}<span
                 v-if="item.percent != null" class="rt-percent"> {{ item.percent }}</span><span v-if="item.gap" class="rt-ask"> ?</span></span>
+        <span v-if="item.comment && props.showComments && !item.toggle" class="rt-comment">{ {{ item.comment }} }</span>
         <span v-if="item.transposed" class="rt-transposed">{{ transposedText }}</span>
       </template>
     </div>
@@ -38,7 +42,7 @@
   import { ref, watch } from 'vue'
   import { Chess } from 'chess.js'
   import { useConnectionStore } from '@/stores/connectionStore'
-  import { translatePhrase } from '@/composables/translation'
+  import { translatePhrase, translateEnglishWords } from '@/composables/translation'
   import { loadRepertoires, loadMoves, START_KEY } from '@/composables/repertoireData.js'
   import { positionKey, positionRows, summarizeMoves } from '@/composables/explorerData.js'
 
@@ -46,15 +50,19 @@
     repertoireId : String,
     line : Array,             // the moves (SAN) to the position on the board
     version : Number,         // goes up when the repertoire changes
-    coverage : Boolean        // % of games and the gaps
+    coverage : Boolean,       // % of games and the gaps
+    showComments : Boolean,   // the moves' comments, in italics (the Tree Viewer)
+    showInit : Boolean        // "Init" first, for the starting position (the Tree Viewer)
   })
-  const emit = defineEmits(['go'])
+  // go: a move tapped (the moves to it); branch: a (+) / (-) tapped (the moves to the branch)
+  const emit = defineEmits(['go', 'branch'])
 
   const isDark = ref(useConnectionStore().getDarkmode != "light")
   const emptyText = translatePhrase("No moves yet. Play a move on the board or from the list to add it.")
   const transposedText = "(" + translatePhrase("transposition") + ")"
   const openLabel = translatePhrase("Open branch")
   const closeLabel = translatePhrase("Close branch")
+  const initLabel = translateEnglishWords("Init")
   const workingText = translatePhrase("Working out the coverage...")
   const working = ref(false)
 
@@ -204,6 +212,7 @@
   }
 
   function toggle(id) {
+    emit("branch", id == "" ? [] : id.split(" "))
     const next = new Set(closed.value)
     if (next.has(id)) next.delete(id)
     else next.add(id)
@@ -219,7 +228,9 @@
 
 <style scoped>
 .rt { font-size: 1em; line-height: 1.8; }
-.rt-row { border-bottom: 1px dotted rgba(128, 128, 128, 0.5); padding: 2px 0; }
+.rt-row { border-bottom: 1px dotted rgba(128, 128, 128, 0.5); padding: 2px 0; text-indent: -16px; }
+.rt-comment { font-style: italic; margin-right: 8px; opacity: 0.9; }
+.rt-init { margin-right: 10px; }
 .rt-move { margin-right: 8px; cursor: pointer; white-space: nowrap; }
 .rt-mine { font-weight: bold; }
 .rt-here { outline: 2px solid #9aa0a6; border-radius: 3px; padding: 0 2px; }
