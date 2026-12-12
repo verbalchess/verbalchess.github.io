@@ -20,7 +20,14 @@
           <div :style="styleInfo" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <!-- as ChessVis: the repertoire, then how many paths and the first move to play -->
             <div class="dr-heading" v-if="heading">{{ heading }}</div>
-            <div class="dr-paths" v-if="pathsText">{{ pathsText }}</div>
+            <!-- as ChessVis: thumbs up when a repertoire is done, two stars each side when the day's done -->
+            <div class="dr-paths" v-if="pathsText">
+              <span v-if="showThumb == 'done'"><ion-icon aria-hidden="true" :icon="thumbsUp" />&nbsp;</span>
+              <span v-if="showThumb == 'alldone'"><ion-icon aria-hidden="true" :icon="star" />&nbsp;<ion-icon aria-hidden="true" :icon="star" />&nbsp;</span>
+              {{ pathsText }}
+              <span v-if="showThumb == 'done'">&nbsp;<ion-icon aria-hidden="true" :icon="thumbsUp" /></span>
+              <span v-if="showThumb == 'alldone'">&nbsp;<ion-icon aria-hidden="true" :icon="star" />&nbsp;<ion-icon aria-hidden="true" :icon="star" /></span>
+            </div>
             <div class="dr-line" v-if="lineText">{{ lineText }}</div>
             <div class="dr-moves" v-if="movesText">{{ movesText }}</div>
             <div class="dr-comment" v-if="comment">{{ comment }}</div>
@@ -49,7 +56,8 @@
   // Voice: moves as in a game ("e4", "knight f3"), "command hint",
   // "command next", "command explain", "command done".
 
-  import { IonPage, IonContent } from '@ionic/vue'
+  import { IonPage, IonContent, IonIcon } from '@ionic/vue'
+  import { thumbsUp, star } from 'ionicons/icons'
   import { ref, watch, nextTick } from 'vue'
   import { Chess } from 'chess.js'
   import CMChessboard from '@/components/CMChessboard.vue'
@@ -325,11 +333,13 @@
 
   // the repertoire's lines are all done: Next-Rep goes on to the next one
   var repDone = false
+  const showThumb = ref("")          // "done", "alldone" or "" (the icons by the paths line)
   // (as ChessVis: star sparkles, and the paths line says so)
   function repertoireDone() {
     repDone = true
     busy = false
     pathsText.value = translatePhrase("All Done with Repertoire. Tap 'Next-Rep'")
+    showThumb.value = "done"
     showConfetti(false)
     setToolbar()
     say(feedback.value + " " + pathsText.value)
@@ -339,6 +349,7 @@
     if (!repDone)
       return
     repDone = false
+    showThumb.value = ""
     repIndex++
     startRepertoire()
   }
@@ -349,8 +360,9 @@
     line = null
     busy = false
     availableMoves.value = []
-    heading.value = translatePhrase("All Done for the Day!")
-    pathsText.value = ""
+    // as ChessVis: the repertoire's description stays, and the status line says it, between stars
+    pathsText.value = translatePhrase("All Done for the Day!")
+    showThumb.value = "alldone"
     lineText.value = ""
     movesText.value = ""
     comment.value = ""
@@ -359,7 +371,7 @@
     feedbackClass.value = ""
     showConfetti(true)
     setToolbar()
-    say(heading.value + " " + feedback.value)
+    say(pathsText.value + " " + feedback.value)
   }
 
   // ---- toolbar: Hint, Next-Rep, Explain
@@ -495,6 +507,7 @@
 <style scoped>
 .dr-heading { background: #3b3486; color: #ffffff; padding: 6px 8px; font-size: 1.05em; }
 .dr-paths { padding: 6px 8px 2px; font-weight: bold; }
+.dr-paths ion-icon { vertical-align: -2px; color: #f5d742; }
 .dr-line { padding: 2px 8px; opacity: 0.85; }
 .dr-moves { padding: 6px 8px; }
 .dr-comment { padding: 2px 8px; font-style: italic; }
