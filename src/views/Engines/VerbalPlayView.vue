@@ -60,6 +60,7 @@
 <script setup>
 
   import { IonPage, IonContent  } from '@ionic/vue';
+  import { showConfetti } from '@/composables/celebrate.js'
 
   import CMChessboard from '@/components/CMChessboard.vue'
   import { Chess, validateFen } from 'chess.js'
@@ -792,6 +793,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
     const speakString = buildVerbalSan(oneMove.chessJS,fileWords)
     //console.log("SPEAK STRING",speakString)
     saySomething(true,speakString)
+    // the player mates the engine (Play Computer or Blindfold): kings and queens, as ChessVis
+    if (oneMove.san.includes("#"))
+      showConfetti(true)
 
     moveHistoryFens.push(oneMove.fen)
     moveHistorySans.push(oneMove.san)

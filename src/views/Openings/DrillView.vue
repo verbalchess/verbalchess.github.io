@@ -65,7 +65,7 @@
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
   import { bandRange } from '@/composables/explorerData.js'
   import { todaysDrill, recordLine } from '@/composables/drillData.js'
-  import party from 'party-js'
+  import { showConfetti } from '@/composables/celebrate.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -343,32 +343,7 @@
     startRepertoire()
   }
 
-  // everything due today is done: as ChessVis (RepDrillView showConfetti), the
-  // whole app sparkles with kings and queens (party-js 2)
-  const PIECES = import.meta.env.BASE_URL + "img/chesspieces/wikipedia/"
-  function showConfetti(doAllDone) {
-    const element = document.getElementById("app")
-    if (!element)
-      return
-    party.resolvableShapes["whiteKing"] = "<img src='" + PIECES + "wK.svg'/>"
-    party.resolvableShapes["whiteQueen"] = "<img src='" + PIECES + "wQ.svg'/>"
-    party.resolvableShapes["blackKing"] = "<img src='" + PIECES + "bK.svg'/>"
-    party.resolvableShapes["blackQueen"] = "<img src='" + PIECES + "bQ.svg'/>"
-    try {
-      if (doAllDone)
-        party.sparkles(element, {
-          count : party.variation.range(100, 200),
-          speed : party.variation.range(5, 20),
-          shapes : ["whiteKing", "whiteQueen", "blackKing", "blackQueen"]
-        })
-      else
-        party.sparkles(element, {
-          count : party.variation.range(100, 200),
-          speed : party.variation.range(5, 20),
-        })
-    } catch (e) {}
-  }
-
+  // everything due today is done: kings and queens (celebrate.js, as ChessVis)
   function allDone() {
     finished = true
     line = null
