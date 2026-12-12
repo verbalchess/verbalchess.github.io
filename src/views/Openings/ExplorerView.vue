@@ -249,13 +249,13 @@
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
 
   const TOOLBAR_BACK = 0, TOOLBAR_FLIP = 1, TOOLBAR_AI = 2, TOOLBAR_OPTIONS = 3, TOOLBAR_EXPLAIN = 4
-  const toolbarElements = [
-    { index : TOOLBAR_BACK, label : translateEnglishWords("Back"), disabled : false },
+  const toolbarElements = ref([
+    { index : TOOLBAR_BACK, label : translateEnglishWords("Back"), disabled : true },     // at the starting position
     { index : TOOLBAR_FLIP, label : translateEnglishWords("Flip"), disabled : false },
     { index : TOOLBAR_AI, label : "AI", disabled : false },
     { index : TOOLBAR_OPTIONS, label : translateEnglishWords("Options"), disabled : false },
     { index : TOOLBAR_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
-  ]
+  ])
   const toolbarTrigger = ref(0)
 
   doStartupCheck(true, () => {})
@@ -282,6 +282,9 @@
 
   async function showPosition(keepPicked = null) {
     boardFen.value = chess.fen()
+    // nothing to take back at the starting position
+    toolbarElements.value[TOOLBAR_BACK].disabled = history.length == 0
+    toolbarTrigger.value++
     availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
     lineText.value = lineString()
     const name = openings[positionKey(chess.fen())]
