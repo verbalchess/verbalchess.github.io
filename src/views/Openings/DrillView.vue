@@ -25,10 +25,6 @@
             <div class="dr-moves" v-if="movesText">{{ movesText }}</div>
             <div class="dr-comment" v-if="comment">{{ comment }}</div>
             <div class="dr-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
-            <!-- the end of the day's drill: the king's sparkles (as ChessVis) -->
-            <div class="dr-celebrate" v-if="allDoneShown" aria-hidden="true">
-              <img ref="kingImage" class="dr-king" :src="kingSrc" alt="" />
-            </div>
           </div>
         </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
@@ -48,7 +44,7 @@
   // line counts as wrong; an illegal move doesn't count. Hint shows the move
   // (and counts as wrong). A finished line's last square shows green for a
   // second; a finished repertoire waits for Next-Rep; the end of the day's
-  // lines says so, with the king's sparkles.
+  // lines says so, with kings and queens sparkling (as ChessVis).
   //
   // Voice: moves as in a game ("e4", "knight f3"), "command hint",
   // "command next", "command explain", "command done".
@@ -69,7 +65,7 @@
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
   import { bandRange } from '@/composables/explorerData.js'
   import { todaysDrill, recordLine } from '@/composables/drillData.js'
-  import { sparkles } from 'party-js'
+  import party from 'party-js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -346,18 +342,32 @@
     startRepertoire()
   }
 
-  // everything due today is done: as ChessVis, a king that sparkles (party-js)
-  const allDoneShown = ref(false)
-  const kingImage = ref(null)
-  const kingSrc = import.meta.env.BASE_URL + "img/chesspieces/wikipedia/wK.svg"
-  function sparkleKing() {
-    nextTick(() => {
-      for (const delay of [0, 700, 1400])
-        setTimeout(() => {
-          try { if (kingImage.value) sparkles(kingImage.value, { count : 30 }) } catch (e) {}
-        }, delay)
-    })
+  // everything due today is done: as ChessVis (RepDrillView showConfetti), the
+  // whole app sparkles with kings and queens (party-js 2)
+  const PIECES = import.meta.env.BASE_URL + "img/chesspieces/wikipedia/"
+  function showConfetti(doAllDone) {
+    const element = document.getElementById("app")
+    if (!element)
+      return
+    party.resolvableShapes["whiteKing"] = "<img src='" + PIECES + "wK.svg'/>"
+    party.resolvableShapes["whiteQueen"] = "<img src='" + PIECES + "wQ.svg'/>"
+    party.resolvableShapes["blackKing"] = "<img src='" + PIECES + "bK.svg'/>"
+    party.resolvableShapes["blackQueen"] = "<img src='" + PIECES + "bQ.svg'/>"
+    try {
+      if (doAllDone)
+        party.sparkles(element, {
+          count : party.variation.range(100, 200),
+          speed : party.variation.range(5, 20),
+          shapes : ["whiteKing", "whiteQueen", "blackKing", "blackQueen"]
+        })
+      else
+        party.sparkles(element, {
+          count : party.variation.range(100, 200),
+          speed : party.variation.range(5, 20),
+        })
+    } catch (e) {}
   }
+
   function allDone() {
     finished = true
     line = null
@@ -371,8 +381,7 @@
     feedback.value = linesDone + " " + translateEnglishWords(linesDone == 1 ? "line" : "lines") + ", " +
                      linesRight + " " + translatePhrase("with no mistakes.")
     feedbackClass.value = ""
-    allDoneShown.value = true
-    sparkleKing()
+    showConfetti(true)
     setToolbar()
     say(heading.value + " " + feedback.value)
   }
@@ -515,7 +524,5 @@
 .dr-comment { padding: 2px 8px; font-style: italic; }
 .dr-feedback { padding: 6px 8px; min-height: 1.5em; }
 .dr-bad { color: #e57373; font-weight: bold; }
-.dr-celebrate { display: flex; justify-content: center; padding: 16px; }
-.dr-king { width: 120px; height: 120px; }
 .dr-good { color: #81c784; font-weight: bold; }
 </style>
