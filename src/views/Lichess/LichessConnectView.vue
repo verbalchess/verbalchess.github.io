@@ -35,6 +35,7 @@
 
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import { startLichessLogin, finishLichessLogin, isReturnFromLichess } from '@/composables/lichessLogin.js'
+  import { pendingLichessInvite, lichessInviteDestination, clearLichessInvite } from '@/composables/lichessInvite.js'
   import { useGetData, getWebSiteURL } from '../../composables/getData.js'
   import SingleOption from '@/components/SingleOption.vue'
   import { parseWordsSaid , parseGeneralWordsSaid } from '@/composables/wordlistSupport.js'
@@ -68,6 +69,16 @@
   const title = ref("Connect to Lichess")
   const message = ref("Say 'command connect' to bring up a lichess.org screen where you'll indicate to Lichess that 'Verbal Chess' has permission to play using your Lichess account. (Some browser's require an actual 'click' on the 'Connect' button to bring up the Lichess webpage.)<p>Note: the speech recognizer doesn't help with the Lichess Login.")
 
+  // came from an invite link (composables/lichessInvite.js): the challenge comes next
+  const invitedBy = pendingLichessInvite()
+  if (invitedBy != "")
+    message.value = "To play '" + invitedBy + "', connect Verbal Chess to your Lichess account first.<p>" + message.value
+
+  // after connecting: the invite's challenge, or the Lichess menu
+  function whereAfterConnecting() {
+    return (pendingLichessInvite() != "") ? lichessInviteDestination() : "/lichessmenu"
+  }
+
   const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))
   const styleTopline = ref(buildStyleTopline(availableWidthHeight()))
   const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
@@ -98,6 +109,10 @@
   function afterStartupCallbackRoutine(stuffChanged) {
     if (isReturnFromLichess())
       completeLichessLogin()
+    else
+    // an invite, and the hosted version's startup check found this account's token
+    if (invitedBy != "" && connectionStore.getLichessAccessToken != "")
+      emit("where-next",whereAfterConnecting())
   }
 
 
@@ -194,6 +209,7 @@
         connectToLichess()
         break
       case "done" :
+        clearLichessInvite()        // not connecting: the invite is dropped
         emit("where-next","/lichessmenu")
         //router.replace({ path: "/lichessmenu"})
         break
@@ -230,7 +246,7 @@
     if (!connectionStore.getUseServer) {
       title.value = "Connected"
       message.value = "Verbal Chess is connected to your Lichess account '" + result.lichessUserid + "'."
-      emit("where-next","/lichessmenu")
+      emit("where-next",whereAfterConnecting())
       return
     }
     useGetData("getweb_verbal_lichess_save_token.php", { t: result.token }, (json) => {
@@ -238,7 +254,7 @@
         console.log("Lichess token not saved on the server", json)
       title.value = "Connected"
       message.value = "Verbal Chess is connected to your Lichess account '" + result.lichessUserid + "'."
-      emit("where-next","/lichessmenu")
+      emit("where-next",whereAfterConnecting())
     })
   }
 

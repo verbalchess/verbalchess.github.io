@@ -29,6 +29,7 @@ const completeWordlist = [
  "a",
  "abort",
  "accept",
+ "invite",
  "account",
  "address",
  "alfa",
@@ -250,6 +251,30 @@ const completeWordlist = [
 ] 
 
 const rawJson = [
+    {
+        "en": "invite",
+        "es": "invitar",
+        "fr": "inviter",
+        "de": "einladen",
+        "it": "invitare",
+        "pt": "convidar"
+    },
+    {
+        "en": "link",
+        "es": "enlace",
+        "fr": "lien",
+        "de": "Link",
+        "it": "link",
+        "pt": "link"
+    },
+    {
+        "en": "copied",
+        "es": "copiado",
+        "fr": "copié",
+        "de": "kopiert",
+        "it": "copiato",
+        "pt": "copiado"
+    },
     {
         "en": "per",
         "es": "por",
@@ -3703,6 +3728,30 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Friends can play you from this link:",
+        "es": "Tus amigos pueden jugar contigo desde este enlace:",
+        "fr": "Vos amis peuvent jouer contre vous avec ce lien :",
+        "de": "Freunde können über diesen Link gegen dich spielen:",
+        "it": "Gli amici possono giocare con te da questo link:",
+        "pt": "Seus amigos podem jogar com você por este link:"
+    },
+    {
+        "en": "Play me on Lichess with Verbal Chess:",
+        "es": "Juega conmigo en Lichess con Verbal Chess:",
+        "fr": "Joue contre moi sur Lichess avec Verbal Chess :",
+        "de": "Spiel gegen mich auf Lichess mit Verbal Chess:",
+        "it": "Gioca con me su Lichess con Verbal Chess:",
+        "pt": "Jogue comigo no Lichess com o Verbal Chess:"
+    },
+    {
+        "en": "Copy the link above to send it.",
+        "es": "Copia el enlace de arriba para enviarlo.",
+        "fr": "Copiez le lien ci-dessus pour l'envoyer.",
+        "de": "Kopiere den Link oben, um ihn zu senden.",
+        "it": "Copia il link qui sopra per inviarlo.",
+        "pt": "Copie o link acima para enviá-lo."
+    },
     {
         "en": "Missing",
         "es": "Falta",
