@@ -248,7 +248,13 @@ const completeWordlist = [
  "words",
  "yes",
  "you",
- "zero"
+ "zero",
+ "username",
+ "total",
+ "bullet",
+ "blitz",
+ "classical",
+ "daily"
 ] 
 
 const rawJson = [
@@ -4130,7 +4136,55 @@ const rawJson = [
         "de": "PGN",
         "it": "PGN",
         "pt": "PGN"
-    }
+    },
+  {
+    "en": "username",
+    "es": "nombre de usuario",
+    "fr": "nom d'utilisateur",
+    "de": "Benutzername",
+    "it": "nome utente",
+    "pt": "nome de usuário"
+  },
+  {
+    "en": "total",
+    "es": "total",
+    "fr": "total",
+    "de": "gesamt",
+    "it": "totale",
+    "pt": "total"
+  },
+  {
+    "en": "bullet",
+    "es": "bala",
+    "fr": "bullet",
+    "de": "Bullet",
+    "it": "bullet",
+    "pt": "bullet"
+  },
+  {
+    "en": "blitz",
+    "es": "blitz",
+    "fr": "blitz",
+    "de": "Blitz",
+    "it": "blitz",
+    "pt": "blitz"
+  },
+  {
+    "en": "classical",
+    "es": "clásica",
+    "fr": "classique",
+    "de": "klassisch",
+    "it": "classica",
+    "pt": "clássica"
+  },
+  {
+    "en": "daily",
+    "es": "diaria",
+    "fr": "quotidienne",
+    "de": "täglich",
+    "it": "giornaliera",
+    "pt": "diária"
+  }
 ]
 
 /* Last word */
@@ -9043,6 +9097,110 @@ const phraseJson =
         "de": "Stripe-Konto verwalten",
         "it": "Gestisci account Stripe",
         "pt": "Gerenciar conta Stripe"
+    },
+    {
+      "en": "My Games",
+      "es": "Mis partidas",
+      "fr": "Mes parties",
+      "de": "Meine Partien",
+      "it": "Le mie partite",
+      "pt": "Minhas partidas"
+    },
+    {
+      "en": "Downloaded for",
+      "es": "Descargado para",
+      "fr": "Téléchargé pour",
+      "de": "Heruntergeladen für",
+      "it": "Scaricato per",
+      "pt": "Descarregado para"
+    },
+    {
+      "en": "newest game",
+      "es": "partida más reciente",
+      "fr": "partie la plus récente",
+      "de": "neueste Partie",
+      "it": "partita più recente",
+      "pt": "partida mais recente"
+    },
+    {
+      "en": "Type your Lichess or Chess.com username first.",
+      "es": "Escribe primero tu nombre de usuario de Lichess o Chess.com.",
+      "fr": "Tapez d'abord votre nom d'utilisateur Lichess ou Chess.com.",
+      "de": "Gib zuerst deinen Lichess- oder Chess.com-Benutzernamen ein.",
+      "it": "Scrivi prima il tuo nome utente Lichess o Chess.com.",
+      "pt": "Digite primeiro seu nome de usuário do Lichess ou Chess.com."
+    },
+    {
+      "en": "downloading...",
+      "es": "descargando...",
+      "fr": "téléchargement...",
+      "de": "wird heruntergeladen...",
+      "it": "download in corso...",
+      "pt": "a descarregar..."
+    },
+    {
+      "en": "new games",
+      "es": "partidas nuevas",
+      "fr": "nouvelles parties",
+      "de": "neue Partien",
+      "it": "nuove partite",
+      "pt": "partidas novas"
+    },
+    {
+      "en": "All games scored.",
+      "es": "Todas las partidas evaluadas.",
+      "fr": "Toutes les parties évaluées.",
+      "de": "Alle Partien bewertet.",
+      "it": "Tutte le partite valutate.",
+      "pt": "Todas as partidas avaliadas."
+    },
+    {
+      "en": "Stockfish is scoring the games",
+      "es": "Stockfish está evaluando las partidas",
+      "fr": "Stockfish évalue les parties",
+      "de": "Stockfish bewertet die Partien",
+      "it": "Stockfish sta valutando le partite",
+      "pt": "O Stockfish está a avaliar as partidas"
+    },
+    {
+      "en": "to go",
+      "es": "por hacer",
+      "fr": "restantes",
+      "de": "übrig",
+      "it": "rimanenti",
+      "pt": "restantes"
+    },
+    {
+      "en": "Lichess can't be reached.",
+      "es": "No se puede conectar con Lichess.",
+      "fr": "Lichess est injoignable.",
+      "de": "Lichess ist nicht erreichbar.",
+      "it": "Lichess non è raggiungibile.",
+      "pt": "Não é possível aceder ao Lichess."
+    },
+    {
+      "en": "Chess.com can't be reached.",
+      "es": "No se puede conectar con Chess.com.",
+      "fr": "Chess.com est injoignable.",
+      "de": "Chess.com ist nicht erreichbar.",
+      "it": "Chess.com non è raggiungibile.",
+      "pt": "Não é possível aceder ao Chess.com."
+    },
+    {
+      "en": "Lichess asks us to wait a minute; try again then.",
+      "es": "Lichess pide esperar un minuto; inténtalo de nuevo entonces.",
+      "fr": "Lichess demande d'attendre une minute ; réessayez ensuite.",
+      "de": "Lichess bittet, eine Minute zu warten; versuche es dann erneut.",
+      "it": "Lichess chiede di attendere un minuto; riprova poi.",
+      "pt": "O Lichess pede para esperar um minuto; tente novamente depois."
+    },
+    {
+      "en": "No username.",
+      "es": "Sin nombre de usuario.",
+      "fr": "Pas de nom d'utilisateur.",
+      "de": "Kein Benutzername.",
+      "it": "Nessun nome utente.",
+      "pt": "Sem nome de usuário."
     }
 ]
 
