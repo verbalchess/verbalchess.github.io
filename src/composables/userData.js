@@ -17,7 +17,7 @@
 
 const DB_NAME = "verbalchess-data"
 const CHANGES = "changes"           // every change from every device, key [d, n]
-const REGISTERS = "registers"       // per "set" path, the change now in force: { p, t, d }
+const REGISTERS = "registers"       // per "set" path, the change now in force: { p, t, d, n }
 const DEVICE_KEY = "dataDevice"     // { id, name } in localStorage
 const SEQUENCE_KEY = "dataSequence" // the last n used on this device
 export const FILE_FORMAT = "verbal-chess-data"
@@ -120,7 +120,7 @@ function record(change) {
     const tx = db.transaction([CHANGES, REGISTERS], "readwrite")
     tx.objectStore(CHANGES).put(full)
     if (full.op == "set")
-      tx.objectStore(REGISTERS).put({ p : full.p, t : full.t, d : full.d })
+      tx.objectStore(REGISTERS).put({ p : full.p, t : full.t, d : full.d, n : full.n })
     await transactionDone(tx)
     for (const listener of localChangeListeners)
       try { listener(full) } catch (e) {}
@@ -157,13 +157,18 @@ export function onAdd(collection, apply) {
   addAppliers[collection] = apply
 }
 
-// is change a newer than register b? (the time, then the device id to settle a tie)
+// Is change a newer than register b? The time; in the same millisecond, the
+// device id, and on the same device its number (a device often saves the
+// same thing twice in one millisecond: the second must win everywhere).
+// A register written before registers kept n counts as older.
 export function isNewer(a, b) {
   if (!b)
     return true
   if (a.t != b.t)
     return a.t > b.t
-  return a.d > b.d
+  if (a.d != b.d)
+    return a.d > b.d
+  return a.n > (Number.isInteger(b.n) ? b.n : -1)
 }
 
 function applyOne(change) {
@@ -207,7 +212,7 @@ export async function mergeChanges(changes) {
       const register = await requestPromise(registers.get(change.p))
       use = isNewer(change, register)
       if (use)
-        registers.put({ p : change.p, t : change.t, d : change.d })
+        registers.put({ p : change.p, t : change.t, d : change.d, n : change.n })
     }
     await transactionDone(tx)
     if (use) {
