@@ -58,6 +58,10 @@
           </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
       </div>
+        <!-- a friend's challenge, arriving on this screen's event stream -->
+        <IncomingChallenge v-if="incomingChallenge" :title="incomingTitle" :details="incomingDetails"
+                           :status="incomingStatus" :busy="incomingBusy" :useVoice="connectionStore.getUseVoice != 'no'"
+                           :isDark="connectionStore.getDarkmode != 'light'" @answer="answerChallenge" />
       </ion-content>
   </ion-page>
   
@@ -89,8 +93,10 @@
   import MultiOptions from '@/components/MultiOptions.vue'
   import SingleOption from '@/components/SingleOption.vue'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation.js';
+  import IncomingChallenge from '@/components/IncomingChallenge.vue'
+  import { acceptChallenge, declineChallenge, isChallengeForMe, describeChallenge } from '@/composables/lichessChallenges.js'
 
-  const emit = defineEmits(['where-next','word-list','mic-is-muted'])
+  const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-speak'])
 
   const props = defineProps({
       wordsSaid : {
@@ -401,6 +407,8 @@
 
   // END ****************** MOVED FROM AsyncLichessStream
 
+  var pendingEventText = ""
+
   function receivedEventString(string) {
     //console.log("***** GOT EVENT STRING ->",challengeIssued,string)
 
@@ -417,18 +425,26 @@
     if (string == "\n")
       return
 
-    // ignore any strings until "Challenge" issued.  (can be list of already open games)
-    if (challengeIssued == false)
-      return
-
-    const events = string.split("\n");
+    // a line can arrive in two pieces: keep the unfinished end for next time
+    const events = (pendingEventText + string).split("\n");
+    pendingEventText = events.pop()
     //console.log("***** Events",events)
-    if (events.length == 0)
-      return;
     for (var i=0; i < events.length; i++) {
       if (events[i].length == 0)
         continue
-      const oneEvent = JSON.parse(events[i])
+      var oneEvent
+      try {
+        oneEvent = JSON.parse(events[i])
+      } catch (e) {
+        continue
+      }
+      // until this user's challenge is issued, only friends' challenges count: when the
+      // stream opens Lichess also lists games already in progress, which mustn't start here
+      if (challengeIssued == false && !["challenge", "challengeCanceled", "challengeDeclined"].includes(oneEvent['type']))
+        continue
+      if (challengeIssued == false && oneEvent['type'] == "challengeDeclined" &&
+          !(incomingChallenge.value && oneEvent['challenge']?.['id'] == incomingChallenge.value.id))
+        continue
       //console.log("*** event ",i,oneEvent)
       if (oneEvent.hasOwnProperty('type')) {
         switch (oneEvent['type']) {
@@ -444,10 +460,19 @@
           case "gameFinish" :
             break
           case "challenge" :
+            // a friend's challenge to this user (Lichess also sends this user's own)
+            if (isChallengeForMe(oneEvent, connectionStore.getLichessUserid))
+              incomingChallengeArrived(oneEvent['challenge'])
             break
           case "challengeCanceled" :
+            if (incomingChallenge.value && oneEvent['challenge']?.['id'] == incomingChallenge.value.id)
+              closeIncoming()
             break
           case "challengeDeclined" :
+            if (incomingChallenge.value && oneEvent['challenge']?.['id'] == incomingChallenge.value.id) {
+              closeIncoming()
+              break
+            }
             // a bot says why (already in the player's language): "This time control is too fast for me" ...
             stopChallengeTimer()
             const reason = oneEvent['challenge']?.['declineReason']
@@ -809,7 +834,89 @@
     }
   }
 
+  // ---- a friend's challenge (composables/lichessChallenges.js)
+  //
+  // Shown over this screen and spoken; while it shows, the words are accept,
+  // decline, mute and listen. Accept starts the game (its id is the
+  // challenge's); Decline tells the friend. Variants other than standard chess
+  // are declined for the user, as Verbal Chess plays standard chess.
+
+  const incomingChallenge = ref(null)
+  const incomingTitle = ref("")
+  const incomingDetails = ref("")
+  const incomingStatus = ref("")
+  const incomingBusy = ref(false)
+  const wordlistIncoming = "command accept decline mute listen"
+
+  function incomingChallengeArrived(c) {
+    if (c.variant && c.variant.key && c.variant.key != "standard") {
+      declineChallenge(lichessAccessToken, c.id, "standard")
+      return
+    }
+    if (incomingChallenge.value && incomingChallenge.value.id == c.id)
+      return
+    const d = describeChallenge(c)
+    incomingChallenge.value = c
+    incomingTitle.value = d.who + " " + translatePhrase("challenges you")
+    incomingDetails.value = translatePhrase(d.time) + ", " + translateEnglishWords(d.rated) + ", " +
+                            translatePhrase("you play") + " " + translatePhrase(d.color) + "."
+    incomingStatus.value = ""
+    incomingBusy.value = false
+    emit("word-list", wordlistIncoming)
+    emit("string-to-speak", true, incomingTitle.value + ". " + incomingDetails.value + " " +
+                                  translatePhrase("Say: command accept, or command decline."))
+  }
+
+  function closeIncoming() {
+    incomingChallenge.value = null
+    emit("word-list", wordlist.value)
+  }
+
+  async function answerChallenge(answer) {
+    const c = incomingChallenge.value
+    if (!c || incomingBusy.value)
+      return
+    incomingBusy.value = true
+    let ok = false
+    try {
+      ok = (answer == "accept") ? await acceptChallenge(lichessAccessToken, c.id) : await declineChallenge(lichessAccessToken, c.id)
+    } catch (e) {}
+    if (!ok) {
+      incomingBusy.value = false
+      incomingStatus.value = translatePhrase("Lichess didn't take that. The challenge may have been withdrawn.")
+      return
+    }
+    closeIncoming()
+    if (answer == "accept") {
+      stopChallengeTimer()
+      playGame(c.id)
+    }
+  }
+
+  function processIncomingWords(text) {
+    const words = text.toLowerCase().split(" ")
+    const at = words.indexOf("command")
+    if (at < 0)
+      return
+    const said = words.slice(at + 1)
+    if (said.includes("accept"))
+      answerChallenge("accept")
+    else
+    if (said.includes("decline"))
+      answerChallenge("decline")
+    else
+    if (said.includes("mute") || said.includes("listen")) {
+      microphoneIsMuted.value = said.includes("mute")
+      emit("mic-is-muted", microphoneIsMuted.value)
+      connectionStore.setMicrophoneIsMuted(microphoneIsMuted.value)
+    }
+  }
+
   function processWords(text) {
+    if (incomingChallenge.value) {
+      processIncomingWords(text)
+      return
+    }
        switch (showState.value) {
       case SHOW_EXPLAINTOUR :
         //console.log("*** words for explain tour",text)

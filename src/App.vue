@@ -238,7 +238,7 @@
   </div>
   <div v-if="showState == SHOW_LICHESS_CHALLENGE" :key="showTrigger">
     <LichessChallengeView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
                   @where-next="whereNext"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
     >
@@ -350,11 +350,6 @@
     >
     </StripeSuccessView>
   </div>
-
-  <!-- a friend's challenge on Lichess, over any screen (composables/lichessEvents.js) -->
-  <IncomingChallenge v-if="incomingChallenge" :title="incomingTitle" :details="incomingDetails"
-                     :status="incomingStatus" :busy="incomingBusy" :useVoice="voiceIsOn()"
-                     :isDark="connectionStore.getDarkmode != 'light'" @answer="answerChallenge" />
   </ion-page>
   </ion-app>
 </template>
@@ -414,9 +409,6 @@
   import ExplorerView from '@/views/Openings/ExplorerView.vue';
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
-  import IncomingChallenge from '@/components/IncomingChallenge.vue';
-  import { startLichessEvents, onLichessEvent, setLichessEventsPaused, acceptChallenge, declineChallenge,
-           describeChallenge, isChallengeForMe } from '@/composables/lichessEvents.js';
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
   import SubscribeBlurbView from '@/views/SubscribeBlurbView.vue';
   import StartASRView from '@/views/StartASRView.vue';
@@ -1279,9 +1271,6 @@
           }
         }   
         else
-          if (text != "" && text != "[unk]" && incomingChallenge.value)
-            challengeWords(text)
-        else
           if (text != "" && text != "[unk]") {
                   //console.log("**********************.  result",text)
                   wordsSaid.value = (showState.value == SHOW_RECOGNIZER_DEMO) ? 
@@ -1668,104 +1657,10 @@
     }
   };
 
-  // ---- a friend's challenge on Lichess (composables/lichessEvents.js)
-  //
-  // Lichess sends it on the event stream; it shows over any screen, and is
-  // spoken when voice is on. Accept starts the game (the game's id is the
-  // challenge's); Decline tells the friend. Other variants than standard
-  // chess are declined for the user, as Verbal Chess plays standard chess.
-
-  const incomingChallenge = ref(null)
-  const incomingTitle = ref("")
-  const incomingDetails = ref("")
-  const incomingStatus = ref("")
-  const incomingBusy = ref(false)
-  var wordlistBeforeChallenge = null
-
-  onLichessEvent((event) => {
-    if (isChallengeForMe(event, connectionStore.getLichessUserid)) {
-      const c = event.challenge
-      if (c.variant && c.variant.key && c.variant.key != "standard") {
-        declineChallenge(c.id, "standard")
-        return
-      }
-      if (incomingChallenge.value && incomingChallenge.value.id == c.id)
-        return
-      showChallenge(c)
-    }
-    else
-    if ((event.type == "challengeCanceled" || event.type == "challengeDeclined") && incomingChallenge.value &&
-        event.challenge && event.challenge.id == incomingChallenge.value.id)
-      closeChallenge()
-  })
-
-  // the challenge and game screens have their own Lichess streams
-  watch(showState, (state) => setLichessEventsPaused(state == SHOW_LICHESS_CHALLENGE || state == SHOW_LICHESS_PLAY))
-
-  function showChallenge(c) {
-    const d = describeChallenge(c)
-    incomingChallenge.value = c
-    incomingTitle.value = d.who + " " + translatePhrase("challenges you")
-    incomingDetails.value = translatePhrase(d.time) + ", " + translateEnglishWords(d.rated) + ", " +
-                            translatePhrase("you play") + " " + translatePhrase(d.color) + "."
-    incomingStatus.value = ""
-    incomingBusy.value = false
-    if (wordlistBeforeChallenge == null)
-      wordlistBeforeChallenge = currentWordlist.value
-    newWordList("command accept decline mute listen")
-    stringToSpeak(true, incomingTitle.value + ". " + incomingDetails.value + " " +
-                        translatePhrase("Say: command accept, or command decline."))
-  }
-
-  function closeChallenge() {
-    incomingChallenge.value = null
-    if (wordlistBeforeChallenge != null) {
-      newWordList(wordlistBeforeChallenge)
-      wordlistBeforeChallenge = null
-    }
-  }
-
-  function challengeWords(text) {
-    const words = text.toLowerCase().split(" ")
-    const at = words.indexOf("command")
-    if (at < 0)
-      return
-    const said = words.slice(at + 1)
-    if (said.includes("accept"))
-      answerChallenge("accept")
-    else
-    if (said.includes("decline"))
-      answerChallenge("decline")
-  }
-
-  async function answerChallenge(answer) {
-    const c = incomingChallenge.value
-    if (!c || incomingBusy.value)
-      return
-    incomingBusy.value = true
-    let ok = false
-    try {
-      ok = answer == "accept" ? await acceptChallenge(c.id) : await declineChallenge(c.id)
-    } catch (e) {}
-    if (!ok) {
-      incomingBusy.value = false
-      incomingStatus.value = translatePhrase("Lichess didn't take that. The challenge may have been withdrawn.")
-      return
-    }
-    closeChallenge()
-    if (answer == "accept") {
-      connectionStore.setLichessGameId(c.id + ",/lichessmenu")
-      whereNext("/lichessplay")
-    }
-  }
-
   onMounted(() => {
     // the first time: the data already on this device goes into the change log;
     // then sync with Dropbox, if this device is connected
     startUserData().then(() => startAutoSync())
-
-    // challenges from friends on Lichess, wherever the user is in the app
-    startLichessEvents(() => connectionStore.getLichessAccessToken)
 
     document.addEventListener('visibilitychange', async () => {
       if (!isInitialized) 
