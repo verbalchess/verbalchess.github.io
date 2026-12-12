@@ -26,6 +26,7 @@
   // The repertoire as a tree, as ChessVis's Tree: each line of moves, and where
   // the opponent has several replies in the repertoire, a branch that (-)
   // closes and (+) opens. Closed, the line goes on with the most played reply.
+  // All open to begin with, or all closed with startClosed (the Tree Viewer).
   // The repertoire's own moves are bold; the position on the board is marked;
   // tapping a move goes to it (emit "go" with the moves to it). Replies are in
   // the order players at the repertoire's ratings play them. A position the
@@ -52,7 +53,8 @@
     version : Number,         // goes up when the repertoire changes
     coverage : Boolean,       // % of games and the gaps
     showComments : Boolean,   // the moves' comments, in italics (the Tree Viewer)
-    showInit : Boolean        // "Init" first, for the starting position (the Tree Viewer)
+    showInit : Boolean,       // "Init" first, for the starting position (the Tree Viewer)
+    startClosed : Boolean     // every branch closed to begin with (the Tree Viewer)
   })
   // go: a move tapped (the moves to it); branch: a (+) / (-) tapped (the moves to the branch)
   const emit = defineEmits(['go', 'branch'])
@@ -67,7 +69,10 @@
   const working = ref(false)
 
   const rows = ref([])
-  const closed = ref(new Set())     // the branches closed, by the moves to them
+  // the branches tapped, by the moves to them: closed ones, or with
+  // startClosed, opened ones
+  const toggled = ref(new Set())
+  const isOpen = (id) => toggled.value.has(id) == !!props.startClosed
 
   // ---- the tree: segments of moves, ending where the opponent's replies branch
   // segment = { moves : [{ san, uci, path, white, number, mine, comment }], branch : [segment] | null, id }
@@ -180,7 +185,7 @@
         out.push({ indent, items })
         return
       }
-      const open = !closed.value.has(seg.id)
+      const open = isOpen(seg.id)
       items.push({ toggle : seg.id, open })
       if (!open) {
         add(seg.branch[0], indent, items)
@@ -213,10 +218,10 @@
 
   function toggle(id) {
     emit("branch", id == "" ? [] : id.split(" "))
-    const next = new Set(closed.value)
+    const next = new Set(toggled.value)
     if (next.has(id)) next.delete(id)
     else next.add(id)
-    closed.value = next
+    toggled.value = next
     rows.value = flatten(lastTree)
   }
 
