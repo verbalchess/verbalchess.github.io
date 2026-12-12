@@ -253,6 +253,110 @@ const completeWordlist = [
 
 const rawJson = [
     {
+        "en": "drill",
+        "es": "práctica",
+        "fr": "entraînement",
+        "de": "Training",
+        "it": "allenamento",
+        "pt": "treino"
+    },
+    {
+        "en": "lock",
+        "es": "bloquear",
+        "fr": "verrouiller",
+        "de": "sperren",
+        "it": "blocca",
+        "pt": "bloquear"
+    },
+    {
+        "en": "locked",
+        "es": "bloqueado",
+        "fr": "verrouillé",
+        "de": "gesperrt",
+        "it": "bloccato",
+        "pt": "bloqueado"
+    },
+    {
+        "en": "add",
+        "es": "añadir",
+        "fr": "ajouter",
+        "de": "hinzufügen",
+        "it": "aggiungi",
+        "pt": "adicionar"
+    },
+    {
+        "en": "edit",
+        "es": "editar",
+        "fr": "modifier",
+        "de": "bearbeiten",
+        "it": "modifica",
+        "pt": "editar"
+    },
+    {
+        "en": "copy",
+        "es": "copiar",
+        "fr": "copier",
+        "de": "kopieren",
+        "it": "copia",
+        "pt": "copiar"
+    },
+    {
+        "en": "deleted",
+        "es": "borrado",
+        "fr": "supprimé",
+        "de": "gelöscht",
+        "it": "eliminato",
+        "pt": "apagado"
+    },
+    {
+        "en": "repertoires",
+        "es": "repertorios",
+        "fr": "répertoires",
+        "de": "Repertoires",
+        "it": "repertori",
+        "pt": "repertórios"
+    },
+    {
+        "en": "repertoire",
+        "es": "repertorio",
+        "fr": "répertoire",
+        "de": "Repertoire",
+        "it": "repertorio",
+        "pt": "repertório"
+    },
+    {
+        "en": "percent",
+        "es": "porcentaje",
+        "fr": "pourcentage",
+        "de": "Prozent",
+        "it": "percentuale",
+        "pt": "porcentagem"
+    },
+    {
+        "en": "target",
+        "es": "objetivo",
+        "fr": "objectif",
+        "de": "Ziel",
+        "it": "obiettivo",
+        "pt": "meta"
+    },
+    {
+        "en": "thousand",
+        "es": "mil",
+        "fr": "mille",
+        "de": "tausend",
+        "it": "mille",
+        "pt": "mil"
+    },
+    {
+        "en": "hundred",
+        "es": "cien",
+        "fr": "cent",
+        "de": "hundert",
+        "it": "cento",
+        "pt": "cem"
+    },
+    {
         "en": "band",
         "es": "franja",
         "fr": "tranche",
@@ -3905,6 +4009,62 @@ const rawJson = [
 
 const phraseJson = 
 [
+    {
+        "en": "Openings and Repertoires",
+        "es": "Aperturas y repertorios",
+        "fr": "Ouvertures et répertoires",
+        "de": "Eröffnungen und Repertoires",
+        "it": "Aperture e repertori",
+        "pt": "Aberturas e repertórios"
+    },
+    {
+        "en": "Percent Target",
+        "es": "Porcentaje objetivo",
+        "fr": "Pourcentage cible",
+        "de": "Zielprozentsatz",
+        "it": "Percentuale obiettivo",
+        "pt": "Porcentagem alvo"
+    },
+    {
+        "en": "Last Update",
+        "es": "Última modificación",
+        "fr": "Dernière modification",
+        "de": "Zuletzt geändert",
+        "it": "Ultima modifica",
+        "pt": "Última alteração"
+    },
+    {
+        "en": "1 game in",
+        "es": "1 partida de cada",
+        "fr": "1 partie sur",
+        "de": "1 Partie von",
+        "it": "1 partita su",
+        "pt": "1 partida em"
+    },
+    {
+        "en": "Type a name, then Done.",
+        "es": "Escribe un nombre y pulsa Hecho.",
+        "fr": "Tapez un nom, puis Terminé.",
+        "de": "Gib einen Namen ein, dann Fertig.",
+        "it": "Scrivi un nome, poi Fatto.",
+        "pt": "Digite um nome e depois Concluído."
+    },
+    {
+        "en": "No repertoires yet. Tap Add to make one.",
+        "es": "Aún no hay repertorios. Pulsa Añadir para crear uno.",
+        "fr": "Pas encore de répertoire. Touchez Ajouter pour en créer un.",
+        "de": "Noch keine Repertoires. Tippe auf Hinzufügen, um eines anzulegen.",
+        "it": "Ancora nessun repertorio. Tocca Aggiungi per crearne uno.",
+        "pt": "Ainda não há repertórios. Toque em Adicionar para criar um."
+    },
+    {
+        "en": "Locked: untick Lock to change it.",
+        "es": "Bloqueado: desmarca Bloquear para cambiarlo.",
+        "fr": "Verrouillé : décochez Verrouiller pour le modifier.",
+        "de": "Gesperrt: Sperren abwählen, um es zu ändern.",
+        "it": "Bloccato: togli la spunta a Blocca per modificarlo.",
+        "pt": "Bloqueado: desmarque Bloquear para alterá-lo."
+    },
     {
         "en": "% of games - Your Choice",
         "es": "% de partidas - Eliges tú",

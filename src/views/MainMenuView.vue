@@ -64,7 +64,7 @@
           </ion-label>
         </ion-item>
         <ion-item v-if="preview">
-          <ion-label @click="onClick('/explorer')">
+          <ion-label @click="onClick('/openingsmenu')">
             {{ openingsString }}
           </ion-label>
         </ion-item>
@@ -201,8 +201,8 @@ const audioCanBeHeard = ref(connectionStore.audioCanBeHeard)
 const enableSpeechButton = ref(translatePhrase("For this device, you must click this button to allow program to speak"))
 
 const wordlistMainMenu = connectionStore.getUseServer ?
-  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer ignore mute listen show landing return done install" :
-  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer ignore mute listen show landing return done install"   // standalone: no accounts or subscriptions
+  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires ignore mute listen show landing return done install" :
+  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires ignore mute listen show landing return done install"   // standalone: no accounts or subscriptions
 const wordlistTrigger = ref(0)
 
 const disableAudioCanBeHeard = ref(false)
@@ -230,7 +230,7 @@ const playEnginesString = ref(translateEnglishWords("Play Engines & Friends"))
 const preview = connectionStore.getPreview
 const visualizationString = ref(translateEnglishWords("Visualization"))
 const puzzlesString = ref(translateEnglishWords("Puzzles"))
-const openingsString = ref(translatePhrase("Opening Explorer"))
+const openingsString = ref(translatePhrase("Openings and Repertoires"))
 const showLandingPageString = ref(translateEnglishWords("Show Landing Page"))
 
 // touch only: no "Say 'Command Explain'" line
@@ -653,7 +653,7 @@ function mainMenuProcessWord(returnArray) {
       break
     case "explorer" :
       if (preview)
-        emit("where-next","/explorer")
+        emit("where-next","/openingsmenu")
       break
     case "lichess" :
       //console.log("LICHESS MENU")
@@ -764,7 +764,8 @@ function parseCommands(words,currentWordIndex) {
       if (currentWord == "visualization") {
           return ["visualization",""]
       }
-      if (currentWord == "opening" || currentWord == "openings" || currentWord == "explorer")
+      if (currentWord == "opening" || currentWord == "openings" || currentWord == "explorer" ||
+          currentWord == "repertoire" || currentWord == "repertoires")
           return ["explorer",""]
       if (currentWord == "puzzle" || currentWord == "puzzles") {
           return ["puzzles",""]

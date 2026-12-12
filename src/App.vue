@@ -134,6 +134,22 @@
       >
     </ExplorerView>
   </div>
+  <div v-if="showState == SHOW_OPENINGS_MENU" :key="showTrigger">
+    <OpeningsMenuView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </OpeningsMenuView>
+  </div>
+  <div v-if="showState == SHOW_REPERTOIRES" :key="showTrigger">
+    <RepertoireManagerView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </RepertoireManagerView>
+  </div>
   <div v-if="showState == SHOW_DATA_MENU" :key="showTrigger">
     <DataMenuView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
@@ -408,6 +424,8 @@
   import VoicesMenuView from '@/views/Account/VoicesMenuView.vue';
   import DataMenuView from '@/views/Account/DataMenuView.vue';
   import ExplorerView from '@/views/Openings/ExplorerView.vue';
+  import OpeningsMenuView from '@/views/Openings/OpeningsMenuView.vue';
+  import RepertoireManagerView from '@/views/Openings/RepertoireManagerView.vue';
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
@@ -532,6 +550,8 @@
   const SHOW_PUZZLE_HISTORY = 82
   const SHOW_DATA_MENU = 83
   const SHOW_EXPLORER = 84
+  const SHOW_OPENINGS_MENU = 85
+  const SHOW_REPERTOIRES = 86
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1481,6 +1501,12 @@
         break
       case "/explorer" :
         showState.value = SHOW_EXPLORER
+        break
+      case "/openingsmenu" :
+        showState.value = SHOW_OPENINGS_MENU
+        break
+      case "/repertoires" :
+        showState.value = SHOW_REPERTOIRES
         break
       case "/selectlanguage" :
         showState.value = SHOW_SELECT_LANGUAGE
