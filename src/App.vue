@@ -182,6 +182,14 @@
       >
     </TreeViewerView>
   </div>
+  <div v-if="showState == SHOW_REPERTOIRE_EXPORT" :key="showTrigger">
+    <RepertoireExportView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </RepertoireExportView>
+  </div>
   <div v-if="showState == SHOW_DATA_MENU" :key="showTrigger">
     <DataMenuView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
@@ -461,6 +469,7 @@
   import DrillView from '@/views/Openings/DrillView.vue';
   import PracticeView from '@/views/Openings/PracticeView.vue';
   import TreeViewerView from '@/views/Openings/TreeViewerView.vue';
+  import RepertoireExportView from '@/views/Openings/RepertoireExportView.vue';
   import { currentId } from '@/composables/repertoireData.js';
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
@@ -592,6 +601,7 @@
   const SHOW_REPERTOIRE_DRILL = 88
   const SHOW_REPERTOIRE_PRACTICE = 89
   const SHOW_REPERTOIRE_TREE = 90
+  const SHOW_REPERTOIRE_EXPORT = 91
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1559,6 +1569,9 @@
         break
       case "/repertoiretree" :
         showState.value = SHOW_REPERTOIRE_TREE
+        break
+      case "/repertoireexport" :
+        showState.value = SHOW_REPERTOIRE_EXPORT
         break
       case "/selectlanguage" :
         showState.value = SHOW_SELECT_LANGUAGE
