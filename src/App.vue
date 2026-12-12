@@ -128,7 +128,7 @@
   </div>
   <div v-if="showState == SHOW_EXPLORER" :key="showTrigger">
     <ExplorerView
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
                   @where-next="whereNext"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
       >
