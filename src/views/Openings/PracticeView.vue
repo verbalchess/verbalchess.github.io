@@ -9,13 +9,6 @@
                     @toolbar-click="explainTourToolbarClick" />
       </div>
 
-      <!-- which repertoire: chosen by tapping, number or name -->
-      <div v-if="showState == SHOW_PICK">
-        <SingleOption :displayArray="pickArray" :descriptionHeading="pickHeading" :initialSelected="''"
-                      :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
-                      @item-selected="pickRepertoire" @toolbar-click="pickToolbarClick" />
-      </div>
-
       <div v-show="showState == SHOW_PRACTICE || showState == SHOW_BEGIN">
         <TopLine :style="styleTopline" :title="title" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <div :style="styleMiddle">
@@ -48,7 +41,8 @@
 </template>
 
 <script setup>
-  // Practice, as ChessVis's: a repertoire played as a game to move 12.
+  // Practice, as ChessVis's: the current repertoire (highlighted in
+  // Repertoires) played as a game to move 12.
   //   - While the repertoire has a move for the player, that's the move to
   //     play: a legal wrong move goes back with its square red (as in the
   //     drill); an illegal one doesn't count. Hint shows it.
@@ -72,7 +66,6 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
-  import SingleOption from '@/components/SingleOption.vue'
   import RepertoireTree from '@/components/RepertoireTree.vue'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
@@ -81,10 +74,10 @@
            isScreenPortraitOrientation } from '@/composables/screenSize'
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
-  import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import { bandRange, positionRows, summarizeMoves } from '@/composables/explorerData.js'
-  import { loadRepertoires, loadMoves, movesAt } from '@/composables/repertoireData.js'
+  import { currentRepertoire, loadMoves, movesAt } from '@/composables/repertoireData.js'
   import { getStockfishMove, evaluatePosition, warmUpStockfish } from '@/composables/stockfishEngine.js'
+  import { recordPracticeAttempt } from '@/composables/attemptsData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -99,8 +92,8 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const SHOW_PICK = 0, SHOW_PRACTICE = 1, SHOW_BEGIN = 2, SHOW_EXPLAINTOUR = 3
-  const showState = ref(SHOW_PICK)
+  const SHOW_PRACTICE = 1, SHOW_BEGIN = 2, SHOW_EXPLAINTOUR = 3
+  const showState = ref(SHOW_PRACTICE)
   const title = translateEnglishWords("Practice")
   const LAST_MOVE = 12                // as ChessVis: practice runs to move 12
   const STOCKFISH_SKILL = 20          // past the opening data: Stockfish at full strength
@@ -151,40 +144,22 @@
     emit("string-to-speak", true, text)
   }
 
-  // ---- choosing the repertoire: those with moves
-  const pickHeading = translatePhrase("Practice which repertoire?")
-  const pickArray = ref([])
-  const optionsWordsSpoken = ref("")
-  const optionsWordsSpokenTrigger = ref(0)
-  var choices = []
-
-  function openPick() {
-    choices = loadRepertoires().filter((r) => Object.keys(loadMoves(r.id)).length > 0)
-    pickArray.value = choices.map((r, i) => ({ index : i, name : r.name + " (" + colourName(r.color) + ")", id : r.id,
-                                               words : r.name.toLowerCase().replace(/[^a-z ]/g, " "), radio : r.id }))
-    showState.value = SHOW_PICK
-    emit("word-list", buildWordListFromChoiceList(pickArray.value.map((c) => c.words)))
-    if (choices.length == 0)
-      say(translatePhrase("No repertoire has moves yet. Build one in Repertoires."))
-  }
-
-  function pickRepertoire(i) {
-    repertoire = choices[i]
-    if (!repertoire)
+  // ---- the repertoire: the current one (highlighted in Repertoires), as ChessVis
+  function startCurrent() {
+    repertoire = currentRepertoire()
+    if (!repertoire || Object.keys(loadMoves(repertoire.id)).length == 0) {
+      repertoire = null
+      heading.value = translateEnglishWords("Practice")
+      feedback.value = translatePhrase("Highlight a repertoire with moves in Repertoires first.")
+      setToolbar()
+      say(feedback.value)
       return
+    }
     orientation.value = repertoire.color == "w" ? "white" : "black"
     heading.value = repertoire.name + ", " + translateEnglishWords("Rating") + ": " + bandRange(repertoire.band, repertoire.bandTo)
     begin = []
-    showState.value = SHOW_PRACTICE
     emit("word-list", WORDS)
     startPractice()
-  }
-
-  function pickToolbarClick(what) {
-    if (what == "done") emit("where-next", "/openingsmenu")
-    else if (what == "mute") setMuted(true)
-    else if (what == "listen") setMuted(false)
-    else if (what == "explain") explainTourInitialize()
   }
 
   // ---- practising
@@ -194,6 +169,8 @@
   var busy = false
   var finished = false
   var played = 0                       // the player's moves this time (Pick Begin only before the first)
+  var moveLog = []                     // this attempt's moves, kept when it ends: { san, by, source }
+  var mistakes = 0, hints = 0
 
   function startPractice() {
     chess = new Chess()
@@ -202,6 +179,9 @@
     finished = false
     busy = false
     played = 0
+    moveLog = []
+    mistakes = 0
+    hints = 0
     movesText.value = numberedLine(chess)
     comment.value = ""
     feedback.value = ""
@@ -274,23 +254,26 @@
     availableMoves.value = []
     const fen = chess.fen()
     const started = Date.now()
-    let uci = "", source = ""
+    let uci = "", source = "", kind = ""
     const replies = movesAt(repertoire.id, fen)
     const stats = await explorerGames(fen)
     if (replies.length) {
       const games = Object.fromEntries(stats.map((m) => [m.uci, m.games]))
       uci = pickWeighted(replies.map((m) => ({ uci : m.uci, games : games[m.uci] || 0 }))).uci
       source = translatePhrase("In the repertoire.")
+      kind = "repertoire"
     }
     else {
       const popular = stats.filter((m) => m.games >= 5)
       if (popular.reduce((n, m) => n + m.games, 0) >= 100) {
         uci = pickWeighted(popular).uci
         source = translatePhrase("Past the repertoire: the opponent plays what players at this rating play.")
+        kind = "opening"
       }
       else {
         try { uci = (await getStockfishMove(fen, STOCKFISH_SKILL)).move } catch (e) { uci = "" }
         source = translatePhrase("Past the opening data: Stockfish plays.")
+        kind = "stockfish"
       }
     }
     if (finished || chess.fen() != fen)
@@ -308,6 +291,7 @@
         return
       }
       animateFen.value = [fen, chess.fen()]
+      moveLog.push({ san : move.san, by : "opponent", source : kind })
       movesText.value = numberedLine(chess)
       const note = movesAt(repertoire.id, fen).find((m) => m.uci == uci)
       comment.value = note ? note.comment : ""
@@ -330,6 +314,7 @@
       return
     }
     const move = chess.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
+    moveLog.push({ san : move.san, by : "player", source : mine.length ? "repertoire" : "free" })
     showFen(chess.fen())
     markSquares([])
     movesText.value = numberedLine(chess)
@@ -344,6 +329,7 @@
 
   // as the drill: the piece goes back; the wrong piece's square red, or the right piece's wrong square
   function wrongMove(chosen, expected) {
+    mistakes++
     const wrongPiece = chosen.from != expected.slice(0, 2)
     showFen(chess.fen())
     markSquares([{ square : wrongPiece ? chosen.from : chosen.to, color : "red" }])
@@ -361,6 +347,7 @@
     const mine = movesAt(repertoire.id, chess.fen())
     if (!mine.length)
       return
+    hints++
     showMove(chess.fen(), mine[0].uci)
     feedback.value = translateEnglishWords("Hint") + ": " + mine[0].san
     feedbackClass.value = ""
@@ -380,18 +367,25 @@
           marks.push({ square : p.square, color : p.color == repertoire.color ? "green" : "red" })
     markSquares(marks)
     stage.value = ""
-    let text = ""
+    let text = "", end = "move12", saved = null
     if (chess.isCheckmate())
-      text = translatePhrase("Checkmate") + ": " + colourName(chess.turn() == "w" ? "b" : "w") + " " + translatePhrase("wins") + "."
+      { text = translatePhrase("Checkmate") + ": " + colourName(chess.turn() == "w" ? "b" : "w") + " " + translatePhrase("wins") + "."; end = "mate" }
     else if (chess.isDraw() || chess.isStalemate())
-      text = translateEnglishWords("Draw") + "."
+      { text = translateEnglishWords("Draw") + "."; end = "draw" }
     else {
       let score = null
       try { score = await evaluatePosition(chess.fen()) } catch (e) {}
+      if (score)
+        saved = { type : score.type, value : chess.turn() == "w" ? score.value : -score.value }
       text = "*** " + translateEnglishWords("Move") + " : " + Math.min(chess.moveNumber() - 1, LAST_MOVE) + " " +
              translateEnglishWords("Score") + ": " + scoreWords(score)
     }
     scoreText.value = text
+    // kept, as ChessVis keeps each practice
+    recordPracticeAttempt({ repertoire : repertoire.id, name : repertoire.name, color : repertoire.color,
+                            band : repertoire.band, bandTo : repertoire.bandTo, percent : repertoire.percent,
+                            begin : begin.slice(), moves : moveLog.slice(), mistakes, hints,
+                            end, score : saved, scoreText : text.replace("*** ", "") })
     say(text.replace("***", ""))
   }
 
@@ -465,7 +459,7 @@
       return
     }
     finished = true
-    openPick()
+    emit("where-next", "/openingsmenu")
   }
 
   function toplineClick(what) {
@@ -477,7 +471,7 @@
   const explainTourWordsSpoken = ref("")
   const explainTourScreen = ref("")
   const explainTourWordsSpokenTrigger = ref(0)
-  var explainFrom = SHOW_PICK
+  var explainFrom = SHOW_PRACTICE
 
   function explainTourInitialize() {
     explainFrom = showState.value
@@ -490,11 +484,8 @@
     if (what == "mute") setMuted(true)
     else if (what == "listen") setMuted(false)
     else if (what == "done") {
-      if (explainFrom == SHOW_PICK) openPick()
-      else {
-        showState.value = explainFrom
-        emit("word-list", WORDS)
-      }
+      showState.value = explainFrom
+      emit("word-list", WORDS)
     }
   }
 
@@ -506,11 +497,6 @@
     if (showState.value == SHOW_EXPLAINTOUR) {
       explainTourWordsSpoken.value = text
       explainTourWordsSpokenTrigger.value++
-      return
-    }
-    if (showState.value == SHOW_PICK) {
-      optionsWordsSpoken.value = text
-      optionsWordsSpokenTrigger.value++
       return
     }
     const words = text.toLowerCase().split(" ").filter((w) => w != "")
@@ -574,7 +560,7 @@
 
   warmUpStockfish()
   setToolbar()
-  openPick()
+  startCurrent()
 </script>
 
 <style scoped>

@@ -151,7 +151,7 @@
     </RepertoireManagerView>
   </div>
   <div v-if="showState == SHOW_REPERTOIRE_BUILD" :key="showTrigger">
-    <ExplorerView :repertoireId="buildingId()"
+    <ExplorerView :repertoireId="currentId()"
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
                   @where-next="whereNext"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
@@ -452,7 +452,7 @@
   import RepertoireManagerView from '@/views/Openings/RepertoireManagerView.vue';
   import DrillView from '@/views/Openings/DrillView.vue';
   import PracticeView from '@/views/Openings/PracticeView.vue';
-  import { buildingId } from '@/composables/repertoireData.js';
+  import { currentId } from '@/composables/repertoireData.js';
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
