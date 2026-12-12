@@ -72,6 +72,7 @@
 <script setup>
 
   import { IonPage, IonContent  } from '@ionic/vue';
+  import { showConfetti } from '@/composables/celebrate.js'
   import { computed } from "@vue/reactivity"
 
   import CMChessboard from '@/components/CMChessboard.vue'
@@ -736,9 +737,17 @@ function calculateLandscapeWidthHeights(availableSpace) {
   
   }
 
+  // a game seen in progress here that the player then wins: kings and queens (as ChessVis)
+  var sawGameInProgress = false
+  var celebrated = false
+
   function parseGameOver(status,winner) {
     availableMoves.value = []
     gameTimerIsCountingDown = false
+    if (sawGameInProgress && !celebrated && winner != "" && winner.charAt(0) == playingColorString) {
+      celebrated = true
+      showConfetti(true)
+    }
 
     saySomething(true,translateEnglishWords("Game Over"))
     const displayWinner = (winner != "") ? "  " + translateEnglishWords("Winner") + ":" + winner : ""
@@ -890,6 +899,8 @@ function calculateLandscapeWidthHeights(availableSpace) {
         }
         gameTimerIsCountingDown = true
     }
+    if (status == "started")
+      sawGameInProgress = true
     if (status != "started") {
       isDoneWithLichessStream = true
       parseGameOver(status,winner)
