@@ -25,6 +25,10 @@
             <div class="dr-moves" v-if="movesText">{{ movesText }}</div>
             <div class="dr-comment" v-if="comment">{{ comment }}</div>
             <div class="dr-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
+            <!-- the end of the day's drill: the king's sparkles (as ChessVis) -->
+            <div class="dr-celebrate" v-if="allDoneShown" aria-hidden="true">
+              <img ref="kingImage" class="dr-king" :src="kingSrc" alt="" />
+            </div>
           </div>
         </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
@@ -42,7 +46,9 @@
   // line to line. A legal move that isn't the repertoire's goes back, with the
   // wrong piece's square red (or, the right piece, the wrong square), and the
   // line counts as wrong; an illegal move doesn't count. Hint shows the move
-  // (and counts as wrong); Next-Rep skips the rest of the repertoire's lines.
+  // (and counts as wrong). A finished line's last square shows green for a
+  // second; a finished repertoire waits for Next-Rep; the end of the day's
+  // lines says so, with the king's sparkles.
   //
   // Voice: moves as in a game ("e4", "knight f3"), "command hint",
   // "command next", "command explain", "command done".
@@ -63,6 +69,7 @@
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
   import { bandRange } from '@/composables/explorerData.js'
   import { todaysDrill, recordLine } from '@/composables/drillData.js'
+  import { sparkles } from 'party-js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -185,7 +192,10 @@
     firstPlayerPly = line.moves.findIndex((m) => m.color == repertoire.color)
     const first = line.moves[firstPlayerPly]
     const at = new Chess(first.before)
-    pathsText.value = lines.length + " " + translatePhrase(lines.length == 1 ? "path to learn" : "paths to learn") +
+    // as ChessVis: the paths still to do, and the last one cheered on
+    const left = lines.length - lineIndex
+    pathsText.value = (left == 1 ? translatePhrase("Just one more path!!")
+                                 : left + " " + translatePhrase("paths to learn")) +
                       " -- " + translateEnglishWords("play") + ": " + numbered(at, first.san)
     lineText.value = translateEnglishWords("Line") + " " + (lineIndex + 1) + " " + translateEnglishWords("of") + " " + lines.length
     setToolbar()
@@ -297,29 +307,63 @@
                      translatePhrase("Again in") + " " + days + " " + translateEnglishWords(days == 1 ? "day" : "days") + "."
     feedbackClass.value = lineWrong ? "dr-bad" : "dr-good"
     say(feedback.value)
+    // the line's last square green for a second, then the next line
+    const last = line.moves[line.moves.length - 1]
+    markSquare(last.uci.slice(2, 4), "green")
     const thisLine = line
     setTimeout(() => {
       if (line != thisLine)
         return
+      markSquare("", "")
       lineIndex++
       if (lineIndex < queue[repIndex].lines.length)
         startLine()
       else
-        nextRepertoire()
-    }, 2000)
+      if (repIndex < queue.length - 1)
+        repertoireDone()
+      else
+        allDone()
+    }, LINE_DONE_MS)
+  }
+  const LINE_DONE_MS = 1000
+
+  // the repertoire's lines are all done: Next-Rep goes on to the next one
+  var repDone = false
+  function repertoireDone() {
+    repDone = true
+    busy = false
+    feedback.value = translatePhrase("Repertoire done. Next-Rep for the next one.")
+    feedbackClass.value = "dr-good"
+    setToolbar()
+    say(feedback.value)
   }
 
   function nextRepertoire() {
-    repIndex++
-    if (repIndex < queue.length) {
-      startRepertoire()
+    if (!repDone)
       return
-    }
+    repDone = false
+    repIndex++
+    startRepertoire()
+  }
+
+  // everything due today is done: as ChessVis, a king that sparkles (party-js)
+  const allDoneShown = ref(false)
+  const kingImage = ref(null)
+  const kingSrc = import.meta.env.BASE_URL + "img/chesspieces/wikipedia/wK.svg"
+  function sparkleKing() {
+    nextTick(() => {
+      for (const delay of [0, 700, 1400])
+        setTimeout(() => {
+          try { if (kingImage.value) sparkles(kingImage.value, { count : 30 }) } catch (e) {}
+        }, delay)
+    })
+  }
+  function allDone() {
     finished = true
     line = null
     busy = false
     availableMoves.value = []
-    heading.value = translatePhrase("Drill done.")
+    heading.value = translatePhrase("All Done for the Day!")
     pathsText.value = ""
     lineText.value = ""
     movesText.value = ""
@@ -327,6 +371,8 @@
     feedback.value = linesDone + " " + translateEnglishWords(linesDone == 1 ? "line" : "lines") + ", " +
                      linesRight + " " + translatePhrase("with no mistakes.")
     feedbackClass.value = ""
+    allDoneShown.value = true
+    sparkleKing()
     setToolbar()
     say(heading.value + " " + feedback.value)
   }
@@ -337,8 +383,9 @@
   const toolbarTrigger = ref(0)
   function setToolbar() {
     toolbarElements.value = [
-      { index : T_HINT, label : translateEnglishWords("Hint"), disabled : finished },
-      { index : T_NEXT, label : translatePhrase("Next-Rep"), disabled : finished },
+      { index : T_HINT, label : translateEnglishWords("Hint"), disabled : finished || repDone },
+      // only once the repertoire's lines are all done (the drill doesn't go on by itself)
+      { index : T_NEXT, label : translatePhrase("Next-Rep"), disabled : !repDone },
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
     ]
     toolbarTrigger.value++
@@ -346,16 +393,8 @@
 
   function toolbarClick(i) {
     if (i == T_HINT) hint()
-    else if (i == T_NEXT) skipRepertoire()
+    else if (i == T_NEXT) nextRepertoire()
     else if (i == T_EXPLAIN) explainTourInitialize()
-  }
-
-  // the rest of this repertoire's lines wait for another day (not counted)
-  function skipRepertoire() {
-    if (finished)
-      return
-    line = null
-    nextRepertoire()
   }
 
   function setMuted(muted) {
@@ -412,7 +451,7 @@
       const said = words.slice(at + 1)
       const has = (w) => said.includes(w)
       if (has("hint")) hint()
-      else if (has("next")) skipRepertoire()
+      else if (has("next")) nextRepertoire()
       else if (has("explain")) explainTourInitialize()
       else if (has("done")) done()
       else if (has("mute")) setMuted(true)
@@ -476,5 +515,7 @@
 .dr-comment { padding: 2px 8px; font-style: italic; }
 .dr-feedback { padding: 6px 8px; min-height: 1.5em; }
 .dr-bad { color: #e57373; font-weight: bold; }
+.dr-celebrate { display: flex; justify-content: center; padding: 16px; }
+.dr-king { width: 120px; height: 120px; }
 .dr-good { color: #81c784; font-weight: bold; }
 </style>

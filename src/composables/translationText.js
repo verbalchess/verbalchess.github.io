@@ -4074,6 +4074,30 @@ const rawJson = [
 const phraseJson = 
 [
     {
+        "en": "Just one more path!!",
+        "es": "¡¡Solo una línea más!!",
+        "fr": "Plus qu'une ligne !!",
+        "de": "Nur noch eine Linie!!",
+        "it": "Solo un'altra linea!!",
+        "pt": "Só mais uma linha!!"
+    },
+    {
+        "en": "Repertoire done. Next-Rep for the next one.",
+        "es": "Repertorio terminado. Siguiente rep. para el próximo.",
+        "fr": "Répertoire terminé. Rép. suivant pour le prochain.",
+        "de": "Repertoire fertig. Nächstes Rep. für das nächste.",
+        "it": "Repertorio finito. Rep. successivo per il prossimo.",
+        "pt": "Repertório concluído. Próximo rep. para o seguinte."
+    },
+    {
+        "en": "All Done for the Day!",
+        "es": "¡Todo hecho por hoy!",
+        "fr": "Tout est fait pour aujourd'hui !",
+        "de": "Alles erledigt für heute!",
+        "it": "Tutto fatto per oggi!",
+        "pt": "Tudo feito por hoje!"
+    },
+    {
         "en": "Daily Drill",
         "es": "Práctica diaria",
         "fr": "Entraînement du jour",
