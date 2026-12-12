@@ -246,7 +246,7 @@
   </div>
   <div v-if="showState == SHOW_LICHESS_FRIENDS" :key="showTrigger">
     <LichessFriendView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
                   @where-next="whereNext"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
     >
@@ -359,6 +359,7 @@
 <script setup>
   import { speakWithDeviceVoice, DEVICE_VENDOR } from '@/composables/deviceVoices.js'
   import { isReturnFromLichess, LICHESS_RETURN_ACTION } from '@/composables/lichessLogin.js'
+  import { LICHESS_INVITE_ACTION, isLichessUsername, setLichessInvite, lichessInviteDestination } from '@/composables/lichessInvite.js'
 
   import { setInterval, setTimeout, clearInterval, clearTimeout } from 'requestanimationframe-timer';
   import { useGetData, generateErrorAlertText } from '@/composables/getData.js'
@@ -568,6 +569,11 @@
       urlAction = DROPBOX_RETURN_ACTION
     if (urlAction == null && isReturnFromLichess())
       urlAction = LICHESS_RETURN_ACTION
+    // ?play=<lichess user>: an invite to play that user (composables/lichessInvite.js)
+    if (urlAction == null && isLichessUsername(urlParams.get("play"))) {
+      setLichessInvite(urlParams.get("play"))
+      urlAction = LICHESS_INVITE_ACTION
+    }
 
     // ?a=server / ?a=standalone switch between the hosted version and the one
     // that works on the device alone, in development only (a production build
@@ -1394,6 +1400,11 @@
             showState.value = SHOW_LICHESS_CONNECT
             break
 
+          // ?play=<lichess user>: the challenge screen, or Lichess Connect first
+          case LICHESS_INVITE_ACTION :
+            whereNext(lichessInviteDestination())
+            break
+
           // back from Dropbox (see composables/dropboxSync.js): the data page finishes connecting
           case "dropbox_connected" :
             showState.value = SHOW_DATA_MENU
@@ -1750,6 +1761,9 @@
       if (urlAction == "play" || urlAction == "android" || urlAction == "ios")
         startOnLandingPage = "no"
     }
+    // an invite link goes straight to the challenge, not the landing page
+    if (urlAction == LICHESS_INVITE_ACTION)
+      startOnLandingPage = "no"
     
     // once a user plays a game, the "startOn..." flag is set to "no"
     // and the user will start within the program
