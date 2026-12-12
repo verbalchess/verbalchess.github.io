@@ -180,7 +180,6 @@
   const styleChart = ref({})
   const chartHeight = ref(230)
   const boardSize = ref(100)
-  const BELOW_BOARD = 260
 
   function updateWidthHeights() {
     const space = availableWidthHeight()
@@ -190,16 +189,36 @@
     const portrait = isScreenPortraitOrientation(space)
     const middleHeight = space.height - 56
     if (portrait) {
-      const rect = calculateChessBoardRect({ width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }, 1.0)
-      boardSize.value = rect.height
-      const left = rect.x + space.leftRightIndent
-      styleBoard.value = { ...styleBoard.value, top : rect.y + "px", left : left + "px", width : rect.width + "px", height : rect.height + "px" }
-      styleTextArea.value = { position : "absolute", "overflow-y" : "auto", top : (rect.y + rect.height + 8) + "px", left : space.leftRightIndent + "px",
-          width : (space.width - space.leftRightIndent * 2) + "px", height : (middleHeight - rect.y - rect.height - 8) + "px" }
-      styleInfo.value = {}
-      styleList.value = {}
-      styleChart.value = {}
-      chartHeight.value = 230
+      // as ChessVis: the board at most 40% of the height, centred, the line and
+      // status under it; below, the list as wide as it needs and the chart the rest.
+      // On a phone there isn't room for both side by side: the list, then the chart.
+      const side = Math.floor(Math.min(space.width - space.leftRightIndent * 2, middleHeight * 0.4))
+      boardSize.value = side
+      styleBoard.value = { ...styleBoard.value, top : "0px", left : Math.floor((space.width - side) / 2) + "px", width : side + "px", height : side + "px" }
+      const left = space.leftRightIndent
+      const width = space.width - left * 2
+      const infoTop = side + 4, infoHeight = 40
+      const restTop = infoTop + infoHeight, restHeight = middleHeight - restTop
+      const LIST_WIDTH = 340
+      if (width >= LIST_WIDTH + 300) {
+        styleTextArea.value = { position : "absolute", top : "0px", left : "0px", width : space.width + "px", height : middleHeight + "px",
+                                "pointer-events" : "none", background : "transparent" }
+        styleInfo.value = { position : "absolute", top : infoTop + "px", left : left + "px", width : width + "px", height : infoHeight + "px",
+                            overflow : "hidden", "pointer-events" : "auto" }
+        styleList.value = { position : "absolute", top : restTop + "px", left : left + "px", width : LIST_WIDTH + "px",
+                            height : restHeight + "px", "overflow-y" : "auto", "pointer-events" : "auto" }
+        styleChart.value = { position : "absolute", top : restTop + "px", left : (left + LIST_WIDTH + 10) + "px",
+                             width : (width - LIST_WIDTH - 10) + "px", height : restHeight + "px", "pointer-events" : "auto", "margin-top" : "0px" }
+        chartHeight.value = restHeight - 4
+      }
+      else {
+        styleTextArea.value = { position : "absolute", "overflow-y" : "auto", top : infoTop + "px", left : left + "px",
+                                width : width + "px", height : (middleHeight - infoTop) + "px" }
+        styleInfo.value = {}
+        styleList.value = {}
+        styleChart.value = {}
+        chartHeight.value = Math.max(220, Math.min(320, restHeight - 40))
+      }
     }
     else {
       // the board at most a quarter of the width and three quarters of the height
