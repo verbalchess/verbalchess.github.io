@@ -23,8 +23,8 @@
 </template>
 
 <script setup>
-  // Openings and Repertoires: the opening explorer, the repertoire manager
-  // and the daily drill, so the main menu stays short. Chosen by tapping, by
+  // Openings and Repertoires: the opening explorer, the repertoire manager,
+  // the daily drill and practice, so the main menu stays short. Chosen by tapping, by
   // number ("command two") or by name ("command repertoires").
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
@@ -56,8 +56,9 @@
     { label : translateEnglishWords("Repertoires"), words : ["repertoire", "repertoires"], where : "/repertoires" },
     // the lines due today from the repertoires ticked Drill
     { label : translatePhrase("Daily Drill") + " (" + dueCount() + ")", words : ["drill", "daily"], where : "/repertoiredrill" },
+    { label : translateEnglishWords("Practice"), words : ["practice"], where : "/repertoirepractice" },
   ]
-  const WORDS = "command done explain mute listen one two three explorer opening repertoire repertoires drill daily"
+  const WORDS = "command done explain mute listen one two three four explorer opening repertoire repertoires drill daily practice"
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1
