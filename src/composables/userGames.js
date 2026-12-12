@@ -1,27 +1,27 @@
-// The player's own games, from Lichess and Chess.com, for Slice & Dice (as
-// ChessVis's chessvis_download_process_user_games.php and user_slice_dice):
-// downloaded straight from the sites' public APIs, kept on this device only
-// (IndexedDB), all of them the first time and then just the newer ones. The
-// usernames are kept with the explorer settings, so they follow the user.
+// The player's own games, from Lichess and Chess.com, for the analysis of
+// them (as ChessVis's "Analyzing Your Downloaded Games"): downloaded straight
+// from the sites' public APIs, kept on this device only (IndexedDB), all of
+// them the first time and then just the newer ones. The usernames are kept
+// with the explorer settings, so they follow the user.
 //
-// A game keeps only what Slice & Dice needs: its first 42 half moves (to the
-// end of move 21), who played which colour, the result, the speed, and the
-// Stockfish score (White's view) after moves 9, 12, 15, 18 and 21, worked out
-// on the device in the background (scoreGames).
+// A game keeps only what the analysis needs: its first 30 half moves (to the
+// end of move 15), who played which colour, the result, the speed, and the
+// Stockfish score (White's view) after move 15, worked out on the device in
+// the background (scoreGames). ChessVis does that scoring on a server.
 //
 //   { id : "l:abcd1234" | "c:123456", site : "lichess" | "chesscom", url,
 //     white, black, whiteRating, blackRating, mine : "w" | "b",
 //     result : "w" | "b" | "d", speed, rated, time (ms), sans : [...],
-//     scores : [null | { type : "cp" | "mate", value }, x5] }
+//     score : null | { type : "cp" | "mate", value } }
 
 import { Chess } from 'chess.js'
 import { evaluatePosition } from '@/composables/stockfishEngine.js'
 import { loadExplorerSettings, saveExplorerSettings } from '@/composables/explorerSettings.js'
+import { BIN_WEIGHTS } from '@/composables/explorerData.js'
 
 export const SITES = ["lichess", "chesscom"]
-export const SCORE_PLIES = [18, 24, 30, 36, 42]        // after moves 9, 12, 15, 18, 21
-export const SCORE_MOVES = [9, 12, 15, 18, 21]
-const KEEP_PLIES = 42
+export const SCORE_PLY = 30          // after move 15, as the explorer
+const KEEP_PLIES = SCORE_PLY
 export const SPEEDS = ["bullet", "blitz", "rapid", "classical", "daily"]
 
 // ---- usernames (with the explorer settings, so they sync)
@@ -186,7 +186,7 @@ export function fromLichess(j, name) {
            whiteRating : (white && white.rating) || 0, blackRating : (black && black.rating) || 0,
            mine, result : j.winner == "white" ? "w" : j.winner == "black" ? "b" : "d",
            speed, rated : !!j.rated, time : j.createdAt || j.lastMoveAt || 0,
-           sans, scores : [null, null, null, null, null] }
+           sans, score : null }
 }
 
 // one Chess.com game (the monthly archive's JSON) for the player, or null to skip it
@@ -210,7 +210,7 @@ export function fromChesscom(j, name) {
            white : j.white.username, black : j.black.username,
            whiteRating : j.white.rating || 0, blackRating : j.black.rating || 0,
            mine, result, speed, rated : !!j.rated, time : (j.end_time || 0) * 1000,
-           sans, scores : [null, null, null, null, null] }
+           sans, score : null }
 }
 
 // ---- downloading. progress({ site, games, note }) as it goes. Resolves to
@@ -318,49 +318,46 @@ export async function forgetSite(site) {
   cache = null
 }
 
-// ---- scoring: Stockfish on the device, after moves 9, 12, 15, 18 and 21.
-// Draws aren't counted in Slice & Dice (as ChessVis), so they aren't scored.
-// A position met before (a transposition, or the same opening) is scored once.
+// ---- scoring: Stockfish on the device, after move 15. A position met before
+// (a transposition, or the same opening) is scored once.
 
-const needsScore = (g) => g.result != "d" && SCORE_PLIES.some((p, i) => g.sans.length >= p && !g.scores[i])
+const needsScore = (g) => g.sans.length >= SCORE_PLY && !g.score
 
 export async function unscoredCount() {
   return (await loadGames()).filter(needsScore).length
 }
 
+const fenKey = (chess) => chess.fen().split(" ").slice(0, 4).join(" ")
+
 let scoring = null
 // Scores the games not yet scored, newest first; progress({ done, left }) after
-// each game. stop() ends it after the position under way. One run at a time.
+// each game. stopScoring() ends it after the position under way. One run at a time.
 export function scoreGames(progress = () => {}) {
   if (scoring)
     return scoring
   let stopped = false
   const run = (async () => {
-    const games = (await loadGames()).filter(needsScore).sort((a, b) => b.time - a.time)
+    const all = await loadGames()
+    const games = all.filter(needsScore).sort((a, b) => b.time - a.time)
     const known = new Map()
-    for (const g of await loadGames())
-      SCORE_PLIES.forEach((p, i) => { if (g.scores[i]) known.set(fenAfter(g.sans, p), g.scores[i]) })
+    for (const g of all)
+      if (g.score) known.set(fenAfter(g.sans), g.score)
     let done = 0
     for (const g of games) {
       if (stopped) break
       const chess = new Chess()
-      for (let ply = 1; ply <= g.sans.length && !stopped; ply++) {
-        chess.move(g.sans[ply - 1])
-        const i = SCORE_PLIES.indexOf(ply)
-        if (i < 0 || g.scores[i]) continue
-        const key = chess.fen().split(" ").slice(0, 4).join(" ")
-        let score = known.get(key)
-        if (!score) {
-          const s = await evaluatePosition(chess.fen())
-          if (!s) continue
-          // White to move after Black's move: the engine's view is White's
-          score = { type : s.type, value : chess.turn() == "w" ? s.value : -s.value }
-          known.set(key, score)
-        }
-        g.scores = g.scores.slice()
-        g.scores[i] = score
+      for (const san of g.sans.slice(0, SCORE_PLY)) chess.move(san)
+      const key = fenKey(chess)
+      let score = known.get(key)
+      if (!score) {
+        const s = await evaluatePosition(chess.fen())
+        if (!s) continue
+        // the engine's view is the side to move's (White, after Black's 15th)
+        score = { type : s.type, value : chess.turn() == "w" ? s.value : -s.value }
+        known.set(key, score)
       }
-      if (!stopped || g.scores.some((s) => s)) await putAll(GAMES, [g])
+      g.score = score
+      await putAll(GAMES, [g])
       done++
       progress({ done, left : games.length - done })
     }
@@ -375,24 +372,25 @@ export function stopScoring() {
   if (scoring) scoring.stop()
 }
 
-function fenAfter(sans, plies) {
+function fenAfter(sans) {
   const chess = new Chess()
-  for (const san of sans.slice(0, plies)) chess.move(san)
-  return chess.fen().split(" ").slice(0, 4).join(" ")
+  for (const san of sans.slice(0, SCORE_PLY)) chess.move(san)
+  return fenKey(chess)
 }
 
-// ---- Slice & Dice (as ChessVis's user_slice_dice): from the position after
-// the moves `line`, the player's games as `color` that went on from there,
-// draws left out, by the next move. For each move: games, White's wins and
-// Black's, and for each of the five scored moves the share of games (%) in
-// each of the 15 bins, from Black having won to White having won.
-// Bins: 0 Black won before then, 1 -5.5 or less (or Black mates), 2..6 -5..-1,
-// 7 within half a pawn, 8..12 +1..+5, 13 +5.5 or more (or White mates),
-// 14 White won before then. Games not scored yet are left out (as ChessVis).
+// ---- the analysis: as the opening explorer, but over all the player's games
+// (no rating bands; won, lost and drawn alike). From the position after the
+// moves `line`, the player's games as `color` that went on from there, by the
+// next move, each with the share of its games in each of the explorer's 15
+// bins of the move-15 score (explorerData.js BIN_LABELS). A game over before
+// move 15 goes in B# or W# for a win, = for a draw; a mate on the board at
+// move 15 in B-- or W++. Games not scored yet are left out of the bins.
+// Returns { moves : [{ uci, san, games, percent, bins, binTotal,
+// binPercents, score }], total, unscored }, as summarizeMoves.
 
-export function scoreBin(score, whiteWon) {
+export function scoreBin(score) {
   if (score.type == "mate")
-    return whiteWon ? 13 : 1
+    return score.value > 0 ? 13 : 1
   const v = score.value
   if (v >= -50 && v <= 50) return 7
   if (v <= -550) return 1
@@ -400,36 +398,43 @@ export function scoreBin(score, whiteWon) {
   return v > 50 ? Math.floor((v - 50) / 100) + 8 : 6 - Math.floor((-v - 50) / 100)
 }
 
-export function sliceDice(games, line, color, filter = {}) {
+export function gameBin(g) {
+  if (g.sans.length < SCORE_PLY)
+    return g.result == "w" ? 14 : g.result == "b" ? 0 : 7
+  return g.score ? scoreBin(g.score) : null
+}
+
+export function myGamesMoves(games, line, color) {
   const n = line.length
   const byMove = new Map()
   let unscored = 0
   for (const g of games) {
-    if (g.mine != color || g.result == "d" || g.sans.length <= n) continue
-    if (filter.site && g.site != filter.site) continue
-    if (filter.speeds && filter.speeds.length && !filter.speeds.includes(g.speed)) continue
-    if (filter.rated && !g.rated) continue
+    if (g.mine != color || g.sans.length <= n) continue
     let same = true
     for (let i = 0; i < n && same; i++)
       same = g.sans[i] == line[i]
     if (!same) continue
-    const whiteWon = g.result == "w"
     const san = g.sans[n]
     let m = byMove.get(san)
-    if (!m) byMove.set(san, m = { san, games : 0, whiteWins : 0, blackWins : 0, unscored : 0,
-                                  counts : SCORE_PLIES.map(() => new Array(15).fill(0)) })
-    // a game counts once every move it reached is scored
-    const reached = SCORE_PLIES.map((p) => g.sans.length >= p)
-    if (reached.some((r, i) => r && !g.scores[i])) { m.unscored++; unscored++; continue }
+    if (!m) byMove.set(san, m = { san, games : 0, bins : new Array(15).fill(0) })
     m.games++
-    if (whiteWon) m.whiteWins++; else m.blackWins++
-    SCORE_PLIES.forEach((p, i) => {
-      const bin = reached[i] ? scoreBin(g.scores[i], whiteWon) : (whiteWon ? 14 : 0)
-      m.counts[i][bin]++
-    })
+    const bin = gameBin(g)
+    if (bin == null) unscored++
+    else m.bins[bin]++
   }
-  const moves = [...byMove.values()].sort((a, b) => (b.games + b.unscored) - (a.games + a.unscored))
-  for (const m of moves)
-    m.percents = m.counts.map((bins) => bins.map((c) => m.games ? Math.round(c / m.games * 10000) / 100 : 0))
-  return { moves, unscored }
+  const moves = [...byMove.values()]
+  const total = moves.reduce((sum, m) => sum + m.games, 0)
+  const chess = new Chess()
+  for (const san of line) chess.move(san)
+  for (const m of moves) {
+    const test = new Chess(chess.fen())
+    const played = test.move(m.san)
+    m.uci = played.from + played.to + (played.promotion || "")
+    m.percent = total ? 100 * m.games / total : 0
+    m.binTotal = m.bins.reduce((a, b) => a + b, 0)
+    m.binPercents = m.bins.map((count) => m.binTotal ? 100 * count / m.binTotal : 0)
+    m.score = m.binTotal ? m.binPercents.reduce((sum, p, i) => sum + p * BIN_WEIGHTS[i], 0) / 100 : null
+  }
+  moves.sort((a, b) => b.games - a.games || (a.san < b.san ? -1 : 1))
+  return { moves, total, unscored }
 }

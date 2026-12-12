@@ -64,7 +64,8 @@
            </div>
            <div :style="styleList">
             <!-- as ChessVis: whose choice it is, in a bar over the list -->
-            <div class="ex-whose" v-if="moves.length">{{ opponentsTurn ? opponentsChoice : yourChoice }}</div>
+            <div class="ex-whose" v-if="moves.length">{{ myGames ? (opponentsTurn ? opponentsChoiceMine : yourChoiceMine)
+                                                          : (opponentsTurn ? opponentsChoice : yourChoice) }}</div>
             <table class="ex-moves" v-if="moves.length">
               <tbody>
                 <tr v-for="(m, i) in moves" :key="m.uci"
@@ -75,7 +76,7 @@
                            :aria-label="compareLabel + ' ' + m.san" />
                   </td>
                   <td class="ex-move" @click="playListed(i)">{{ i + 1 }}. {{ m.san }}</td>
-                  <td class="ex-num" @click="playListed(i)">{{ (opponentsTurn ? reachPercent * m.percent / 100 : reachPercent).toFixed(2) }}%</td>
+                  <td class="ex-num" v-if="!myGames" @click="playListed(i)">{{ (opponentsTurn ? reachPercent * m.percent / 100 : reachPercent).toFixed(2) }}%</td>
                   <td class="ex-sym" @click="playListed(i)">{{ scoreSymbol(m.score) }}</td>
                   <td class="ex-num" @click="playListed(i)">{{ gamesText(m.games) }}</td>
                 </tr>
@@ -117,6 +118,12 @@
   // (bold) and those answered (italic). Tree shows the repertoire's moves in
   // the chart's place. Comment types a note on the move just played; Options
   // also removes it (and the moves after it).
+  //
+  // With props.myGames it's ChessVis's "Analyzing Your Downloaded Games": the
+  // same list and chart over all the player's own games (My Games,
+  // userGames.js), no rating bands, the side being the board's orientation
+  // (Flip); Back, Rewind (to the start), Flip and Explain; Done goes back to
+  // My Games.
 
   import { IonPage, IonContent } from '@ionic/vue'
   import { computed } from "@vue/reactivity"
@@ -146,6 +153,7 @@
   import { numbersFromWords } from '@/composables/numberWords.js'
   import { positionRows, summarizeMoves, loadOpenings, loadExplorerIndex, positionKey, BIN_LABELS, BANDS, bandRange,
            scoreSymbol, gamesText, linePercent } from '@/composables/explorerData.js'
+  import { loadGames, myGamesMoves } from '@/composables/userGames.js'
   import { loadExplorerSettings, saveExplorerSettings } from '@/composables/explorerSettings.js'
 
   ModuleRegistry.registerModules([BarSeriesModule, CategoryAxisModule, NumberAxisModule, LegendModule])
@@ -154,7 +162,8 @@
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
     wordsSaidTrigger : { type : Number, default : 0 },
-    repertoireId : { type : String, default : "" }      // the builder: this repertoire
+    repertoireId : { type : String, default : "" },     // the builder: this repertoire
+    myGames : { type : Boolean, default : false }       // the player's own games (My Games)
   })
   const wordsSaidTrigger = computed({ get() { return props.wordsSaidTrigger } })
 
@@ -166,13 +175,16 @@
         SHOW_COMMENT = 5
   const showState = ref(SHOW_EXPLORER)
 
-  const TITLE = translatePhrase("Opening Explorer")
+  const myGames = props.myGames
+  const TITLE = translatePhrase(myGames ? "Analyzing Your Downloaded Games" : "Opening Explorer")
   const topLineTitle = ref(TITLE)
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
   const opponentsChoice = translatePhrase("% of games - Opponent's Choice")
   const yourChoice = translatePhrase("% of games - Your Choice")
+  const opponentsChoiceMine = translatePhrase("Opponent's Choice")
+  const yourChoiceMine = translatePhrase("Your Choice")
   const compareLabel = translateEnglishWords("Compare")
 
   // ---- the builder: the repertoire being built (none: the explorer)
@@ -180,13 +192,14 @@
   var repertoire = building ? loadRepertoires().find((r) => r.id == props.repertoireId) : null
   if (building && !repertoire)
     emit("where-next", "/repertoires")
-  const exitTo = "/openingsmenu"         // the builder opens from the Openings menu too
+  const exitTo = myGames ? "/mygames" : "/openingsmenu"   // the builder opens from the Openings menu too
 
   // ---- voice: a move's number plays it; "compare" and a number puts it on the chart
   const NUMBER_WORDS = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +
                        "sixteen seventeen eighteen nineteen twenty thirty"
   const WORDS = building ? "command back tree graph comment options option remove compare explain done mute listen " + NUMBER_WORDS
-                         : "command back flip turn ask options option compare explain done mute listen " + NUMBER_WORDS
+              : myGames ? "command back rewind start flip turn compare explain done mute listen " + NUMBER_WORDS
+                        : "command back flip turn ask options option compare explain done mute listen " + NUMBER_WORDS
   emit("word-list", WORDS)
 
   // ---- the line being explored
@@ -208,6 +221,7 @@
   var openings = {}
   var openingName = ""
   var lastRows = []
+  var myGamesList = []                 // My Games: the player's games (userGames.js)
 
   const settings = ref(loadExplorerSettings())
 
@@ -293,13 +307,19 @@
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
 
   const TOOLBAR_BACK = 0, TOOLBAR_FLIP = 1, TOOLBAR_AI = 2, TOOLBAR_OPTIONS = 3, TOOLBAR_EXPLAIN = 4,
-        TOOLBAR_TREE = 5, TOOLBAR_COMMENT = 6
+        TOOLBAR_TREE = 5, TOOLBAR_COMMENT = 6, TOOLBAR_REWIND = 7
   // the builder: Back, Tree / Graph, Comment, Options, Explain
   const toolbarElements = ref(building ? [
     { index : TOOLBAR_BACK, label : translateEnglishWords("Back"), disabled : true },
     { index : TOOLBAR_TREE, label : translateEnglishWords("Tree"), disabled : false },
     { index : TOOLBAR_COMMENT, label : translateEnglishWords("Comment"), disabled : true },
     { index : TOOLBAR_OPTIONS, label : translateEnglishWords("Options"), disabled : false },
+    { index : TOOLBAR_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
+  ] : myGames ? [
+    // My Games: Back, Rewind, Flip, Explain
+    { index : TOOLBAR_BACK, label : translateEnglishWords("Back"), disabled : true },
+    { index : TOOLBAR_REWIND, label : translateEnglishWords("Rewind"), disabled : true },
+    { index : TOOLBAR_FLIP, label : translateEnglishWords("Flip"), disabled : false },
     { index : TOOLBAR_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
   ] : [
     { index : TOOLBAR_BACK, label : translateEnglishWords("Back"), disabled : true },     // at the starting position
@@ -315,6 +335,12 @@
   start()
 
   async function start() {
+    if (myGames) {
+      myGamesList = await loadGames()
+      try { openings = await loadOpenings() } catch (e) {}        // the names only
+      showPosition()
+      return
+    }
     try {
       const index = await loadExplorerIndex()
       if (!index) {
@@ -337,6 +363,8 @@
     boardFen.value = chess.fen()
     // nothing to take back at the starting position
     toolbarAt(TOOLBAR_BACK).disabled = history.length == 0
+    if (myGames)
+      toolbarAt(TOOLBAR_REWIND).disabled = history.length == 0
     lineSans.value = chess.history()
     if (building) {
       // a comment goes on a repertoire move: the one just played
@@ -351,6 +379,8 @@
     if (name)
       openingName = name
     topLineTitle.value = building ? repertoire.name + (openingName ? " - " + openingName : "") : (openingName || TITLE)
+    if (myGames)
+      return showMyGames(keepPicked)
     let rows
     try {
       rows = await positionRows(chess.fen())
@@ -382,6 +412,22 @@
     status.value = total == 0
       ? (rows.length ? translatePhrase("No games at this level") + ": " + level : translatePhrase("No games reached this position."))
       : (chess.history().length == 0 ? level : "")       // the rating band at the starting position only
+    buildChart()
+  }
+
+  // My Games: the player's games from here, as the board's side
+  function showMyGames(keepPicked) {
+    const color = orientation.value == "white" ? "w" : "b"
+    opponentsTurn.value = chess.turn() != color
+    const { moves : found, total, unscored } = myGamesMoves(myGamesList, chess.history(), color)
+    const picked = keepPicked || []
+    moves.value = found.slice(0, 30).map((m, i) => ({ ...m, selected : picked.length ? picked.includes(m.uci) : i < 2 }))
+    const side = translateEnglishWords(color == "w" ? "White" : "Black")
+    status.value = total == 0
+      ? (myGamesList.length ? translatePhrase("None of your games reached this position as") + " " + side + "."
+                            : translatePhrase("No games yet: pull them in My Games."))
+      : (chess.history().length == 0 ? total + " " + translatePhrase("of your games as") + " " + side : "") +
+        (unscored ? (chess.history().length == 0 ? ". " : "") + unscored + " " + translatePhrase("not scored by Stockfish yet.") : "")
     buildChart()
   }
 
@@ -672,6 +718,17 @@
     showPosition(picked)
   }
 
+  // My Games: back to the starting position
+  function rewind() {
+    if (!history.length)
+      return
+    const picked = history[0]
+    chess = new Chess()
+    history = []
+    openingName = ""
+    showPosition(picked)
+  }
+
   // after taking a move back, the name is the last one along the line
   function recomputeOpening() {
     const replay = new Chess()
@@ -866,6 +923,7 @@
 
   function toolbarClick(index) {
     if (index == TOOLBAR_BACK) back()
+    else if (index == TOOLBAR_REWIND) rewind()
     else if (index == TOOLBAR_FLIP) {
       orientation.value = orientation.value == "white" ? "black" : "white"
       showPosition(moves.value.filter((m) => m.selected).map((m) => m.uci))
@@ -895,7 +953,7 @@
   // the explorer's page, or the options' pages; Done goes back to where it was asked
   var explainFrom = SHOW_EXPLORER
 
-  function explainTourInitialize(screen = building ? "repertoire_builder" : "opening_explorer") {
+  function explainTourInitialize(screen = building ? "repertoire_builder" : myGames ? "my_games_analysis" : "opening_explorer") {
     explainFrom = showState.value
     showState.value = SHOW_EXPLAINTOUR
     explainTourScreen.value = screen
@@ -954,12 +1012,13 @@
     if (has("compare") && numbers.length) toggleCompare(numbers[0] - 1)
     else if (numbers.length) playListed(numbers[0] - 1)
     else if (has("back")) back()
+    else if (myGames && (has("rewind") || has("start"))) rewind()
     else if (!building && (has("flip") || has("turn"))) toolbarClick(TOOLBAR_FLIP)
-    else if (!building && has("ask")) askAI()
+    else if (!building && !myGames && has("ask")) askAI()
     else if (building && (has("tree") || has("graph"))) toggleTree()
     else if (building && has("comment")) openComment()
     else if (building && has("remove")) askRemove()
-    else if (has("options") || has("option")) openOptions()
+    else if (!myGames && (has("options") || has("option"))) openOptions()
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", exitTo)
     else if (has("mute")) setMuted(true)

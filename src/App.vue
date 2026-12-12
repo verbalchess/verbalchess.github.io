@@ -158,6 +158,14 @@
       >
     </ExplorerView>
   </div>
+  <div v-if="showState == SHOW_MY_GAMES_ANALYSIS" :key="showTrigger">
+    <ExplorerView :myGames="true"
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </ExplorerView>
+  </div>
   <div v-if="showState == SHOW_REPERTOIRE_DRILL" :key="showTrigger">
     <DrillView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
@@ -612,6 +620,7 @@
   const SHOW_REPERTOIRE_TREE = 90
   const SHOW_REPERTOIRE_EXPORT = 91
   const SHOW_MY_GAMES = 92
+  const SHOW_MY_GAMES_ANALYSIS = 93
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1585,6 +1594,9 @@
         break
       case "/mygames" :
         showState.value = SHOW_MY_GAMES
+        break
+      case "/mygamesanalysis" :
+        showState.value = SHOW_MY_GAMES_ANALYSIS
         break
       case "/selectlanguage" :
         showState.value = SHOW_SELECT_LANGUAGE

@@ -13,11 +13,15 @@
         <TopLine :style="styleTopline" :title="title" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <div :style="styleMiddle" class="mg">
           <div v-for="site in SITES" :key="site" class="mg-site">
-            <label class="mg-label" :for="'mg-' + site">{{ siteName(site) }}</label>
+            <label class="mg-label" :for="'mg-' + site">{{ siteName(site) }} {{ userNameText }}</label>
             <input :id="'mg-' + site" class="mg-input" type="text" autocomplete="off" autocapitalize="off"
-                   spellcheck="false" :placeholder="usernameText" v-model="names[site]"
-                   @change="saveUsername(site, names[site].trim())" @keyup.enter="download()" />
-            <div class="mg-note">{{ siteNote[site] }}</div>
+                   spellcheck="false" v-model="names[site]"
+                   @change="saveUsername(site, names[site].trim())" @keyup.enter="download(site)" />
+          </div>
+
+          <div class="mg-pulled" aria-live="polite">
+            <div v-for="site in SITES" :key="site"><b>{{ siteName(site) }}</b> {{ siteNote[site] }}</div>
+            <div>{{ waitingText }}: {{ waiting }}</div>
           </div>
 
           <table v-if="total > 0" class="mg-table">
@@ -34,7 +38,6 @@
           </table>
 
           <div class="mg-status" aria-live="polite">{{ status }}</div>
-          <div class="mg-status" aria-live="polite">{{ scoreStatus }}</div>
         </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
       </div>
@@ -43,14 +46,17 @@
 </template>
 
 <script setup>
-  // My Games: the player's Lichess and Chess.com usernames, and Download,
-  // which brings their games onto this device (all of them the first time,
-  // then the new ones: userGames.js). The table counts them by site and speed.
-  // Then Stockfish scores them here, in the background, after moves 9, 12, 15,
-  // 18 and 21, for Slice & Dice (draws aren't scored, as they aren't counted).
-  // Scoring goes on while this screen or Slice & Dice is open.
+  // My Games, as ChessVis's download screen: the player's Lichess and
+  // Chess.com usernames, and Pull Lichess Games / Pull Chess.com Games, which
+  // bring their games onto this device (all of them the first time, then the
+  // new ones: userGames.js), how far each has been pulled, and how many games
+  // wait for a score. Stockfish scores them here, in the background, at move
+  // 15 (ChessVis does it on a server), while this screen is open. The table
+  // counts them by site and speed. Analyze: the games in the explorer
+  // ("Analyzing Your Downloaded Games").
   //
-  // Voice: "command download", "command explain", "command done".
+  // Voice: "command lichess", "command chess com", "command analyze",
+  // "command explain", "command done".
 
   import { IonPage, IonContent } from '@ionic/vue'
   import { ref, watch, onUnmounted } from 'vue'
@@ -79,7 +85,8 @@
   const SHOW_GAMES = 0, SHOW_EXPLAINTOUR = 1
   const showState = ref(SHOW_GAMES)
   const title = translatePhrase("My Games")
-  const usernameText = translateEnglishWords("Username")
+  const userNameText = translatePhrase("User Name")
+  const waitingText = translatePhrase("Games waiting for a Stockfish score")
   const totalText = translateEnglishWords("Total")
   const siteName = (site) => site == "lichess" ? "Lichess" : "Chess.com"
   const speedName = (speed) => translateEnglishWords(speed.charAt(0).toUpperCase() + speed.slice(1))
@@ -89,12 +96,18 @@
   const counts = ref({ lichess : {}, chesscom : {} })
   const total = ref(0)
   const status = ref("")
-  const scoreStatus = ref("")
+  const waiting = ref(0)
   const busy = ref(false)
 
-  function dateText(ms) {
-    const d = new Date(ms), two = (n) => String(n).padStart(2, "0")
-    return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate())
+  // as ChessVis: "pulled through 2026-02-02 17:41:01 (UTC)", "pulled through Year: 2024 Month: 2"
+  function pulledText(site, meta) {
+    if (!meta || !meta.since)
+      return translatePhrase("not pulled yet")
+    if (site == "lichess")
+      return translatePhrase("pulled through") + " " + new Date(meta.since).toISOString().slice(0, 19).replace("T", " ") + " (UTC)"
+    const [year, month] = meta.since.split("/")
+    return translatePhrase("pulled through") + " " + translateEnglishWords("Year") + ": " + year + " " +
+           translateEnglishWords("Month") + ": " + parseInt(month)
   }
 
   async function refresh() {
@@ -106,40 +119,32 @@
     }
     counts.value = c
     total.value = games.length
-    for (const site of SITES) {
-      const meta = await siteMeta(site)
-      const newest = games.filter((g) => g.site == site).reduce((t, g) => Math.max(t, g.time), 0)
-      siteNote.value[site] = meta ? translatePhrase("Downloaded for") + " " + meta.name +
-                                    (newest ? ", " + translatePhrase("newest game") + " " + dateText(newest) : "") : ""
-    }
+    for (const site of SITES)
+      siteNote.value[site] = pulledText(site, await siteMeta(site))
+    waiting.value = await unscoredCount()
     setToolbar()
   }
 
-  async function download() {
+  async function download(site) {
     if (busy.value)
       return
-    const sites = SITES.filter((site) => names.value[site].trim())
-    if (sites.length == 0) {
-      status.value = translatePhrase("Type your Lichess or Chess.com username first.")
+    const name = names.value[site].trim()
+    if (!name) {
+      status.value = translatePhrase(site == "lichess" ? "Type your Lichess user name first." : "Type your Chess.com user name first.")
       say(status.value)
       return
     }
     stopScoring()
     busy.value = true
     setToolbar()
-    const done = []
-    for (const site of sites) {
-      saveUsername(site, names.value[site].trim())
-      status.value = siteName(site) + ": " + translatePhrase("downloading...")
-      const result = await downloadGames(site, names.value[site], (p) => {
-        status.value = siteName(site) + ": " + p.games + " " + translateEnglishWords("games") + (p.note ? " (" + p.note + ")" : "")
-      })
-      done.push(siteName(site) + ": " + (result.error ? translatePhrase(result.error) :
-                (result.added || 0) + " " + translatePhrase("new games")))
-      await refresh()
-    }
+    saveUsername(site, name)
+    status.value = siteName(site) + ": " + translatePhrase("downloading...")
+    const result = await downloadGames(site, name, (p) => {
+      status.value = siteName(site) + ": " + p.games + " " + translateEnglishWords("games") + (p.note ? " (" + p.note + ")" : "")
+    })
     busy.value = false
-    status.value = done.join(". ")
+    status.value = siteName(site) + ": " + (result.error ? translatePhrase(result.error) :
+                   (result.added || 0) + " " + translatePhrase("new games"))
     say(status.value)
     await refresh()
     startScoring()
@@ -147,34 +152,32 @@
 
   // ---- Stockfish scoring, in the background
   async function startScoring() {
-    const left = await unscoredCount()
-    if (left == 0) {
-      scoreStatus.value = total.value ? translatePhrase("All games scored.") : ""
+    waiting.value = await unscoredCount()
+    if (waiting.value == 0)
       return
-    }
-    scoreStatus.value = translatePhrase("Stockfish is scoring the games") + ": " + left + " " + translatePhrase("to go")
-    await scoreGames((p) => {
-      scoreStatus.value = translatePhrase("Stockfish is scoring the games") + ": " + p.left + " " + translatePhrase("to go")
-    })
-    const after = await unscoredCount()
-    if (after == 0) scoreStatus.value = translatePhrase("All games scored.")
+    await scoreGames((p) => { waiting.value = p.left })
+    waiting.value = await unscoredCount()
   }
   onUnmounted(stopScoring)
 
-  // ---- toolbar: Download, Explain (Slice & Dice to come)
-  const T_DOWNLOAD = 0, T_EXPLAIN = 2
+  // ---- toolbar: Pull Lichess Games, Pull Chess.com Games, Analyze, Explain
+  const T_LICHESS = 0, T_CHESSCOM = 1, T_ANALYZE = 2, T_EXPLAIN = 3
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   function setToolbar() {
     toolbarElements.value = [
-      { index : T_DOWNLOAD, label : translateEnglishWords("Download"), disabled : busy.value },
+      { index : T_LICHESS, label : translatePhrase("Pull Lichess Games"), disabled : busy.value },
+      { index : T_CHESSCOM, label : translatePhrase("Pull Chess.com Games"), disabled : busy.value },
+      { index : T_ANALYZE, label : translateEnglishWords("Analyze"), disabled : busy.value || total.value == 0 },
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
     ]
     toolbarTrigger.value++
   }
 
   function toolbarClick(i) {
-    if (i == T_DOWNLOAD) download()
+    if (i == T_LICHESS) download("lichess")
+    else if (i == T_CHESSCOM) download("chesscom")
+    else if (i == T_ANALYZE) emit("where-next", "/mygamesanalysis")
     else if (i == T_EXPLAIN) explainTourInitialize()
   }
 
@@ -214,7 +217,7 @@
   }
 
   // ---- voice
-  const WORDS = "command download explain done mute listen"
+  const WORDS = "command lichess chess com dot pull analyze analysis explain done mute listen"
   emit("word-list", WORDS)
   watch(() => props.wordsSaidTrigger, () => {
     const text = props.wordsSaid
@@ -229,7 +232,9 @@
       return
     const said = words.slice(at + 1)
     const has = (w) => said.includes(w)
-    if (has("download")) download()
+    if (has("lichess")) download("lichess")
+    else if (has("chess") || has("com")) download("chesscom")
+    else if ((has("analyze") || has("analysis")) && total.value) emit("where-next", "/mygamesanalysis")
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/openingsmenu")
     else if (has("mute")) setMuted(true)
@@ -256,7 +261,8 @@
 .mg-label { display: block; font-weight: bold; margin-bottom: 4px; }
 .mg-input { width: 100%; max-width: 360px; font-size: 1.1em; padding: 6px 8px; border-radius: 4px;
             border: 1px solid #9aa0a6; background: transparent; color: inherit; }
-.mg-note { font-size: 0.85em; opacity: 0.8; margin-top: 3px; min-height: 1.2em; }
+.mg-pulled { margin: 4px 0 10px; line-height: 1.9; font-style: italic; }
+.mg-pulled b { font-style: italic; }
 .mg-table { border-collapse: collapse; margin: 6px 0 12px; }
 .mg-table th, .mg-table td { padding: 3px 10px; text-align: right; border-bottom: 1px dotted rgba(128, 128, 128, 0.5); }
 .mg-table th:first-child { text-align: left; }
