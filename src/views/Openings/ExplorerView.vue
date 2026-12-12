@@ -18,6 +18,14 @@
                       @toolbar-click="multiOptionsToolbarClick" />
       </div>
 
+      <!-- Rating Band: checkboxes, bands next to each other (RatingBandPicker.vue) -->
+      <div v-if="showState == SHOW_BAND_PICKER">
+        <RatingBandPicker :band="settings.band" :bandTo="settings.bandTo"
+                          :wordsSpoken="bandWordsSpoken" :wordsSpokenTrigger="bandWordsSpokenTrigger"
+                          @change="(band, bandTo) => saveSettings({ band, bandTo })" @toolbar-click="bandPickerToolbarClick"
+                          @word-list="(list) => emit('word-list', list)" @string-to-speak="(a, text) => emit('string-to-speak', true, text)" />
+      </div>
+
       <div v-if="showState == SHOW_SINGLE_OPTION">
         <SingleOption :displayArray="singleOptionArray"
                       :descriptionHeading="singleOptionHeading"
@@ -102,6 +110,7 @@
   import ExplainTour from '@/components/ExplainTour.vue'
   import MultiOptions from '@/components/MultiOptions.vue'
   import SingleOption from '@/components/SingleOption.vue'
+  import RatingBandPicker from '@/components/RatingBandPicker.vue'
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import { buildExplorerPrompt, PERSONAS } from '@/composables/explorerPrompt.js'
   import { useConnectionStore } from '@/stores/connectionStore'
@@ -118,7 +127,7 @@
 
   ModuleRegistry.registerModules([BarSeriesModule, CategoryAxisModule, NumberAxisModule, LegendModule])
 
-  const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
+  const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
     wordsSaidTrigger : { type : Number, default : 0 }
@@ -129,7 +138,7 @@
   const windowSizeStore = useWindowSizeStore()
   const isDark = ref(connectionStore.getDarkmode != "light")
 
-  const SHOW_EXPLORER = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTIPLE_OPTIONS = 2, SHOW_SINGLE_OPTION = 3
+  const SHOW_EXPLORER = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTIPLE_OPTIONS = 2, SHOW_SINGLE_OPTION = 3, SHOW_BAND_PICKER = 4
   const showState = ref(SHOW_EXPLORER)
 
   const TITLE = translatePhrase("Opening Explorer")
@@ -425,14 +434,15 @@
 
   // ---- the rating band: which players' games are shown (explorerSettings.js)
 
-  // "Beginner+ and Intermediate (1200-1599)": a range saved by an earlier
-  // version is still shown as one; a choice in Options is one band
+  // "Intermediate (1400-1599)", "Beginner+ and Intermediate (1200-1599)", "Beginner - Advanced (under 1800)"
   function levelName() {
     const { band, bandTo } = settings.value
     const names = []
     for (let i = band; i <= bandTo; i++)
       names.push(translatePhrase(BANDS[i].name))
-    const joined = names.length > 1 ? names.slice(0, -1).join(", ") + " " + translateEnglishWords("and") + " " + names[names.length - 1] : names[0]
+    // two: "Beginner+ and Intermediate"; more: "Beginner - Advanced"
+    const joined = names.length > 2 ? names[0] + " - " + names[names.length - 1]
+                 : names.length == 2 ? names[0] + " " + translateEnglishWords("and") + " " + names[1] : names[0]
     return joined + " (" + bandRange(band, bandTo) + ")"
   }
 
@@ -443,10 +453,9 @@
 
   const personaOf = (value) => PERSONAS.find((p) => p.value == value) || PERSONAS[0]
 
-  // ---- Options: Rating Band and Persona are lists to choose from; FEN and
-  // PGN to Clipboard copy at once and stay on the list
+  // ---- Options: Rating Band is checkboxes (RatingBandPicker.vue), Persona a
+  // list to choose from; FEN and PGN to Clipboard copy at once and stay on the list
 
-  const BAND_WORDS = ["beginner", "beginner plus", "intermediate", "advanced", "expert", "master"]
   const OPTIONS = [
     { heading : "Rating Band", words : "rating band" },
     { heading : "Persona", words : "persona" },
@@ -463,12 +472,10 @@
   const singleOptionSelected = ref("")
   const singleOptionWordsSpoken = ref("")
   const singleOptionWordsSpokenTrigger = ref(0)
-  var singleOptionWhich = OPTION_BAND
+  var singleOptionWhich = OPTION_PERSONA
   var copiedNote = ["", "", "", ""]         // "Copied" under FEN / PGN once done
 
   function optionChoices(which) {
-    if (which == OPTION_BAND)
-      return BANDS.map((b, i) => ({ name : translatePhrase(b.name) + " (" + bandRange(i) + ")", words : BAND_WORDS[i], value : "" + i }))
     return PERSONAS.map((p) => ({ name : translatePhrase(p.label), words : p.words, value : p.value }))
   }
 
@@ -490,12 +497,15 @@
       openOptions()
       return
     }
+    if (i == OPTION_BAND) {
+      showState.value = SHOW_BAND_PICKER
+      return
+    }
     singleOptionWhich = i
     const choices = optionChoices(i)
     singleOptionHeading.value = translatePhrase(OPTIONS[i].heading)
     singleOptionArray.value = choices.map((c, j) => ({ index : j, name : c.name, id : c.value, words : c.words, radio : c.value }))
-    singleOptionSelected.value = (i == OPTION_BAND) ? (settings.value.band == settings.value.bandTo ? "" + settings.value.band : "")
-                                                    : personaOf(settings.value.persona).value
+    singleOptionSelected.value = personaOf(settings.value.persona).value
     showState.value = SHOW_SINGLE_OPTION
     emit("word-list", buildWordListFromChoiceList(choices.map((c) => c.words)))
   }
@@ -503,10 +513,7 @@
   function singleOptionClick(j) {
     const value = singleOptionArray.value[j].radio
     singleOptionSelected.value = value
-    if (singleOptionWhich == OPTION_BAND)
-      saveSettings({ band : parseInt(value), bandTo : parseInt(value) })
-    else
-      saveSettings({ persona : value })
+    saveSettings({ persona : value })
   }
 
   function optionsToolbar(what) {
@@ -524,6 +531,16 @@
   function singleOptionToolbarClick(what) {
     if (optionsToolbar(what))
       openOptions()
+  }
+
+  const bandWordsSpoken = ref("")
+  const bandWordsSpokenTrigger = ref(0)
+
+  function bandPickerToolbarClick(what) {
+    if (what == "mute") setMuted(true)
+    else if (what == "listen") setMuted(false)
+    else if (what == "explain") explainTourInitialize()
+    else if (what == "done") openOptions()
   }
 
   function backToExplorer() {
@@ -607,6 +624,7 @@
     else if (what == "listen") setMuted(false)
     else if (what == "done") {
       if (explainFrom == SHOW_MULTIPLE_OPTIONS) openOptions()
+      else if (explainFrom == SHOW_BAND_PICKER) showState.value = SHOW_BAND_PICKER
       else if (explainFrom == SHOW_SINGLE_OPTION) multipleOptionSelected(singleOptionWhich)
       else {
         showState.value = SHOW_EXPLORER
@@ -631,6 +649,11 @@
     if (showState.value == SHOW_SINGLE_OPTION) {
       singleOptionWordsSpoken.value = text
       singleOptionWordsSpokenTrigger.value++
+      return
+    }
+    if (showState.value == SHOW_BAND_PICKER) {
+      bandWordsSpoken.value = text
+      bandWordsSpokenTrigger.value++
       return
     }
     const words = text.toLowerCase().split(" ")

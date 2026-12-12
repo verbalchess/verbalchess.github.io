@@ -3906,6 +3906,14 @@ const rawJson = [
 const phraseJson = 
 [
     {
+        "en": "Only the lowest or highest band can be unticked, so the bands stay next to each other.",
+        "es": "Solo se puede desmarcar la franja más baja o la más alta, para que las franjas sigan juntas.",
+        "fr": "Seule la tranche la plus basse ou la plus haute peut être décochée, pour que les tranches restent voisines.",
+        "de": "Nur der niedrigste oder höchste Bereich kann abgewählt werden, damit die Bereiche nebeneinander bleiben.",
+        "it": "Solo la fascia più bassa o più alta può essere deselezionata, così le fasce restano vicine.",
+        "pt": "Só a faixa mais baixa ou a mais alta pode ser desmarcada, para que as faixas fiquem juntas."
+    },
+    {
         "en": "Rating Band",
         "es": "Franja de rating",
         "fr": "Tranche de classement",
