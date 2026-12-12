@@ -23,8 +23,8 @@
 </template>
 
 <script setup>
-  // Openings and Repertoires: the opening explorer, the repertoire manager
-  // and the daily drill, so the main menu stays short. Chosen by tapping, by
+  // Openings and Repertoires: the opening explorer, the repertoire manager,
+  // the daily drill and practice, so the main menu stays short. Chosen by tapping, by
   // number ("command two") or by name ("command repertoires").
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
@@ -37,6 +37,7 @@
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { numbersFromWords } from '@/composables/numberWords.js'
   import { dueCount } from '@/composables/drillData.js'
+  import { currentRepertoire } from '@/composables/repertoireData.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
@@ -51,13 +52,19 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   const topLineTitle = translatePhrase("Openings and Repertoires")
+  // Build and Practice work on the current repertoire (the one highlighted in
+  // Repertoires); with none, they go to Repertoires to pick one
+  const current = currentRepertoire()
+  const onCurrent = (label) => label + (current ? ": " + current.name : " - " + translatePhrase("pick one in Repertoires"))
   const menuItems = [
     { label : translatePhrase("Opening Explorer"), words : ["explorer", "opening"], where : "/explorer" },
-    { label : translateEnglishWords("Repertoires"), words : ["repertoire", "repertoires"], where : "/repertoires" },
+    { label : translateEnglishWords("Repertoires"), words : ["repertoires", "manager"], where : "/repertoires" },
+    { label : onCurrent(translatePhrase("Build Repertoire")), words : ["build", "builder"], where : current ? "/repertoirebuild" : "/repertoires" },
+    { label : onCurrent(translateEnglishWords("Practice")), words : ["practice"], where : current ? "/repertoirepractice" : "/repertoires" },
     // the lines due today from the repertoires ticked Drill
     { label : translatePhrase("Daily Drill") + " (" + dueCount() + ")", words : ["drill", "daily"], where : "/repertoiredrill" },
   ]
-  const WORDS = "command done explain mute listen one two three explorer opening repertoire repertoires drill daily"
+  const WORDS = "command done explain mute listen one two three four five explorer opening repertoires manager build builder practice drill daily"
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1

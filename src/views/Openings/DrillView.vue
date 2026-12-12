@@ -73,6 +73,7 @@
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
   import { bandRange } from '@/composables/explorerData.js'
   import { todaysDrill, recordLine } from '@/composables/drillData.js'
+  import { recordDrillAttempt } from '@/composables/attemptsData.js'
   import { showConfetti } from '@/composables/celebrate.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -152,6 +153,7 @@
   var chess = new Chess()
   var ply = 0
   var lineWrong = false
+  var lineMistakes = 0, lineHints = 0     // kept with the attempt
   var busy = false
   var firstPlayerPly = -1
   var linesDone = 0, linesRight = 0
@@ -186,6 +188,8 @@
     chess = new Chess()
     ply = 0
     lineWrong = false
+    lineMistakes = 0
+    lineHints = 0
     busy = false
     movesText.value = ""
     comment.value = ""
@@ -274,6 +278,7 @@
   const WRONG_SHOWN_MS = 1500
   function wrongMove(chosen, expected) {
     lineWrong = true
+    lineMistakes++
     const wrongPiece = chosen.from != expected.uci.slice(0, 2)
     showFen(chess.fen())                       // a dragged piece goes back
     markSquare(wrongPiece ? chosen.from : chosen.to, "red")
@@ -291,6 +296,7 @@
     if (!m || m.color != repertoire.color)
       return
     lineWrong = true
+    lineHints++
     showMove(chess.fen(), m)
     const test = new Chess(chess.fen())
     const move = test.move({ from : m.uci.slice(0, 2), to : m.uci.slice(2, 4), promotion : m.uci[4] })
@@ -303,6 +309,9 @@
     busy = true
     availableMoves.value = []
     const entry = recordLine(repertoire.id, line.key, lineWrong)
+    recordDrillAttempt({ repertoire : repertoire.id, name : repertoire.name, color : repertoire.color, line : line.key,
+                         sans : line.moves.map((m) => m.san), wrong : lineWrong, mistakes : lineMistakes, hints : lineHints,
+                         box : entry.box, due : entry.due })
     linesDone++
     if (!lineWrong)
       linesRight++

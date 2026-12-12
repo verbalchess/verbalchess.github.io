@@ -59,15 +59,17 @@
 <script setup>
   // The repertoire manager, as ChessVis's: the user's repertoires in a table
   // (Drill, Color, Name, Rating, Percent Target, Lock, Last Update), and Add,
-  // Build (the explorer, building its moves), Edit, Copy. A repertoire's
+  // Edit, Copy. A repertoire's
   // settings, and Delete, are a two-level list, as
   // elsewhere: Name (typed), Color, Rating Band (bands next to each other, as
   // in the explorer), Percent Target, Drill and Lock. A locked repertoire
   // can't be changed or deleted until it's unlocked; it can be copied.
   //
   // Voice: "command three" picks the third repertoire; "command drill three"
-  // and "command lock three" tick or untick; "command add", "command build",
-  // "command edit", "command copy", "command delete" (with a number, or the one picked).
+  // and "command lock three" tick or untick; "command add", "command edit",
+  // "command copy", "command delete" (with a number, or the one picked).
+  // The highlighted repertoire is the current one: the builder and Practice
+  // (Openings and Repertoires) work on it.
 
   import { IonPage, IonContent } from '@ionic/vue'
   import { ref, watch, nextTick } from 'vue'
@@ -89,7 +91,7 @@
   import { BANDS, bandRange } from '@/composables/explorerData.js'
   import { loadExplorerSettings } from '@/composables/explorerSettings.js'
   import { loadRepertoires, saveRepertoire, newRepertoire, copyRepertoire, deleteRepertoire,
-           defaultName, PERCENT_TARGETS, gamesInText, setBuilding, loadMoves } from '@/composables/repertoireData.js'
+           defaultName, PERCENT_TARGETS, gamesInText, setCurrent, currentId, loadMoves } from '@/composables/repertoireData.js'
   import { forgetSchedule } from '@/composables/drillData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -132,7 +134,10 @@
   const rowData = ref([])
   var gridApi = null
   var columnApi = null
-  const selectedId = ref(null)
+  // the highlighted row is the current repertoire (repertoireData.js), which
+  // the builder and Practice work on; it's kept, and comes back highlighted
+  const selectedId = ref(currentId() || null)
+  watch(selectedId, (id) => { if (id != currentId()) setCurrent(id) })
   const selected = () => rowData.value.find((r) => r.id == selectedId.value) || null
 
   function checkboxCell(field, label) {
@@ -222,8 +227,9 @@
     say(r.name + ": " + translateEnglishWords(field == "drill" ? "Drill" : "Lock") + " " + yesNo(!r[field]))
   }
 
-  // ---- toolbar: Add, Build, Edit, Copy, Explain (Delete is in Edit's list)
-  const T_ADD = 0, T_BUILD = 1, T_EDIT = 2, T_COPY = 3, T_EXPLAIN = 4
+  // ---- toolbar: Add, Edit, Copy, Explain (Delete is in Edit's list; the
+  // builder and Practice are in the Openings menu, on the highlighted one)
+  const T_ADD = 0, T_EDIT = 2, T_COPY = 3, T_EXPLAIN = 4
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   const nameToolbar = [{ index : 0, label : translateEnglishWords("Done"), disabled : false }]
@@ -232,7 +238,6 @@
     const r = selected()
     toolbarElements.value = [
       { index : T_ADD, label : translateEnglishWords("Add"), disabled : false },
-      { index : T_BUILD, label : translateEnglishWords("Build"), disabled : !r },
       { index : T_EDIT, label : translateEnglishWords("Edit"), disabled : !r },
       { index : T_COPY, label : translateEnglishWords("Copy"), disabled : !r },
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
@@ -243,7 +248,6 @@
   function toolbarClick(i) {
     status.value = ""
     if (i == T_ADD) add()
-    else if (i == T_BUILD) build()
     else if (i == T_EDIT) edit()
     else if (i == T_COPY) copy()
     else if (i == T_EXPLAIN) explainTourInitialize("repertoire_manager")
@@ -268,15 +272,6 @@
     refresh()
     editing = c
     openName()
-  }
-
-  // the explorer, building this repertoire's moves
-  function build() {
-    const r = selected()
-    if (!r)
-      return
-    setBuilding(r.id)
-    emit("where-next", "/repertoirebuild")
   }
 
   function edit() {
@@ -519,7 +514,7 @@
     emit("string-to-speak", true, text)
   }
 
-  const WORDS = "command scroll up down add build edit copy delete drill lock explain done mute listen " +
+  const WORDS = "command scroll up down add edit copy delete drill lock explain done mute listen " +
                 "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +
                 "sixteen seventeen eighteen nineteen twenty thirty"
   emit("word-list", WORDS)
@@ -553,7 +548,6 @@
       pick(row.id)
     status.value = ""
     if (has("add")) add()
-    else if (has("build")) build()
     else if (has("drill") || has("lock")) {
       const target = row || selected()
       if (target)
