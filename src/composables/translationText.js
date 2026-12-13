@@ -9938,6 +9938,54 @@ const phraseJson =
         "de": "Keine TURN-Serveradresse.",
         "it": "Nessun indirizzo del server TURN.",
         "pt": "Sem endereço de servidor TURN."
+    },
+    {
+        "en": "Friends, open games, arena",
+        "es": "Amigos, partidas abiertas, arena",
+        "fr": "Amis, parties ouvertes, arène",
+        "de": "Freunde, offene Partien, Arena",
+        "it": "Amici, partite aperte, arena",
+        "pt": "Amigos, partidas abertas, arena"
+    },
+    {
+        "en": "The computer, friends, blindfold",
+        "es": "El ordenador, amigos, a ciegas",
+        "fr": "L'ordinateur, des amis, à l'aveugle",
+        "de": "Der Computer, Freunde, blind",
+        "it": "Il computer, amici, alla cieca",
+        "pt": "O computador, amigos, às cegas"
+    },
+    {
+        "en": "Static board, guarding, moves",
+        "es": "Tablero fijo, defensas, jugadas",
+        "fr": "Échiquier fixe, protections, coups",
+        "de": "Festes Brett, Deckungen, Züge",
+        "it": "Scacchiera fissa, difese, mosse",
+        "pt": "Tabuleiro fixo, defesas, lances"
+    },
+    {
+        "en": "Timed, blindfold, visualized",
+        "es": "Cronometrados, a ciegas, visualizados",
+        "fr": "Chronométrés, à l'aveugle, visualisés",
+        "de": "Auf Zeit, blind, visualisiert",
+        "it": "A tempo, alla cieca, visualizzati",
+        "pt": "Cronometrados, às cegas, visualizados"
+    },
+    {
+        "en": "Explorer, repertoires, drill",
+        "es": "Explorador, repertorios, práctica",
+        "fr": "Explorateur, répertoires, entraînement",
+        "de": "Explorer, Repertoires, Training",
+        "it": "Esploratore, repertori, allenamento",
+        "pt": "Explorador, repertórios, treino"
+    },
+    {
+        "en": "A shared board with your coach",
+        "es": "Un tablero compartido con tu entrenador",
+        "fr": "Un échiquier partagé avec votre entraîneur",
+        "de": "Ein gemeinsames Brett mit deinem Trainer",
+        "it": "Una scacchiera condivisa con il tuo allenatore",
+        "pt": "Um tabuleiro partilhado com o seu treinador"
     }
 ]
 

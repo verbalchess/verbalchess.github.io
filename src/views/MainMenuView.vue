@@ -37,6 +37,9 @@
             <span class="ion-text-wrap">{{ enableSpeechButton }}</span>
           </ion-button>
         </ion-item>
+        <!-- voice off: big tiles to tap, as Chessvis AI; voice on: the list -->
+        <MenuTiles v-if="!voiceOn" :items="mainTiles" tone="red" @pick="mainTilePicked" />
+        <template v-if="voiceOn">
         <ion-item>
           <ion-label @click="onClick('/accountmenu')">
             {{ youLoginRegisterText }}
@@ -108,6 +111,7 @@
             {{ translatePhrase("Return To IOS Version") }}
           </ion-label>
         </ion-item>
+        </template>
         <ion-item v-if="voiceOn">
           <ion-label color="danger">
             <h3>
@@ -152,6 +156,7 @@ import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHei
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
 
 import ExplainTour from '@/components/ExplainTour.vue'
+import MenuTiles from '@/components/MenuTiles.vue'
 
 const emit = defineEmits(['where-next','word-list','mic-is-muted','attempt-audio-resume','string-to-speak'])
 
@@ -495,6 +500,36 @@ function checkForForceTour() {
             explainTourInitialize(true)
       }
     }
+}
+
+// the same choices as the list, as tiles (voice off), with a line under the main ones
+const mainTiles = computed(() => {
+  const tiles = [
+    { label : youLoginRegisterText.value, go : "/accountmenu" },
+    { label : playLichessString.value, sub : translatePhrase("Friends, open games, arena"), go : "/lichessmenu" },
+    { label : playEnginesString.value, sub : translatePhrase("The computer, friends, blindfold"), go : "/enginemenu" },
+  ]
+  if (preview) {
+    tiles.push({ label : visualizationString.value, sub : translatePhrase("Static board, guarding, moves"), go : "/visualizationmenu" })
+    tiles.push({ label : puzzlesString.value, sub : translatePhrase("Timed, blindfold, visualized"), go : "/puzzlemenu" })
+    tiles.push({ label : openingsString.value, sub : translatePhrase("Explorer, repertoires, drill"), go : "/openingsmenu" })
+    tiles.push({ label : learnString.value, sub : translatePhrase("A shared board with your coach"), go : "/learnwithcoach" })
+  }
+  if (connectionStore.getUseServer)
+    tiles.push({ label : isSubscriberDisabledFlag.value ? subscribeText.value + "!" : subscriberText.value,
+                 sub : isSubscriberDisabledFlag.value ? "" : subscriptionExpireText.value, go : "/subscribe" })
+  tiles.push({ label : showLandingPageString.value, go : "/landingpage" })
+  if (showIOSTile.value || isInstallable.value)
+    tiles.push({ label : translateEnglishWords("Install App"), go : "install" })
+  if (isUrlFromAndroid.value)
+    tiles.push({ label : translatePhrase("Return To Android Version"), go : "android" })
+  if (isUrlFromIOS.value)
+    tiles.push({ label : translatePhrase("Return To IOS Version"), go : "IOS" })
+  return tiles
+})
+
+function mainTilePicked(i) {
+  onClick(mainTiles.value[i].go)
 }
 
 function onClick(path,puzzleOption) {

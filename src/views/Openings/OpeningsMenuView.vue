@@ -12,9 +12,12 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <ion-list id="openings-menu-list" :style="styleMiddle">
+          <MenuTiles v-if="tiles" :items="menuItems" @pick="go" />
+          <template v-if="!tiles">
           <ion-item v-for="(item, i) in menuItems" :key="i" button @click="go(i)">
             <ion-label>{{ i + 1 }} - {{ item.label }}</ion-label>
           </ion-item>
+          </template>
         </ion-list>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="explainTourInitialize" />
       </div>
@@ -32,6 +35,7 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import MenuTiles from '@/components/MenuTiles.vue'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
@@ -47,6 +51,8 @@
   })
 
   const connectionStore = useConnectionStore()
+  // voice off: the menu as big tiles to tap (MenuTiles); voice on: the numbered list
+  const tiles = connectionStore.getUseVoice == "no"
   const windowSizeStore = useWindowSizeStore()
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
