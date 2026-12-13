@@ -455,6 +455,7 @@
   import { usePwaStore } from '@/stores/pwaStore';
 
   import { doStartupCheck } from '@/composables/startupCheck.js'
+  import { rememberScreen, screenToResume } from '@/composables/resumeScreen.js'
 
   import { translateEnglishWords, translateForeignWords, setTranslationLanguage, translatePhrase } from '@/composables/translation';
   import { getCompleteWordlist } from "@/composables/translationText";
@@ -1453,12 +1454,23 @@
   // });
 
   // the account and subscription screens need the server
+  // the main menu shows the tour the first time and when the version's first two numbers change
+  // (MainMenuView checkForForceTour), so it opens first then
+  function mainMenuTourDue() {
+    if (connectionStore.getSeenTour != "y")
+      return true
+    const previous = connectionStore.getPreviouslySeenProgramVersion.split(".")
+    const current = connectionStore.getVersion.split(".")
+    return previous[0] != current[0] || previous[1] != current[1]
+  }
+
   const SERVER_ONLY_SCREENS = [ "/login", "/logoff", "/register", "/cancel", "/delete_account", "/subscribe" ]
 
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
     if (!connectionStore.getUseServer && SERVER_ONLY_SCREENS.includes(destination))
       destination = "/"         // standalone has no accounts or subscriptions: the main menu
+    rememberScreen(destination)
     switch (destination) {
       case "initAudio" :
         startAudioContext();
@@ -1480,6 +1492,12 @@
         console.log("*** ASR is done ****")
         mainScreenMessage.value = ""
         if (urlAction == null) {
+          // voice off: back to the screen it was left on (the main menu when its tour is due)
+          const resume = voiceIsOn() || mainMenuTourDue() ? "/" : screenToResume()
+          if (resume != "/") {
+            whereNext(resume)
+            return
+          }
           showState.value = SHOW_MAIN
           break
         }

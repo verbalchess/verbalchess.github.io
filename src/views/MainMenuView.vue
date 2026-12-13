@@ -38,7 +38,7 @@
           </ion-button>
         </ion-item>
         <!-- voice off: big tiles to tap, as Chessvis AI; voice on: the list -->
-        <MenuTiles v-if="!voiceOn" :items="mainTiles" tone="red" @pick="mainTilePicked" />
+        <MenuTiles remember="main" v-if="!voiceOn" :items="mainTiles" tone="red" @pick="mainTilePicked" />
         <template v-if="voiceOn">
         <ion-item>
           <ion-label @click="onClick('/accountmenu')">
@@ -502,19 +502,24 @@ function checkForForceTour() {
     }
 }
 
-// the same choices as the list, as tiles (voice off), with a line under the main ones
+// the same choices as the list, as tiles (voice off), with a line under the main ones.
+// Tiles have their own names and order: with voice on, the list's names are the words said.
 const mainTiles = computed(() => {
+  const useServer = connectionStore.getUseServer
   const tiles = [
-    { label : youLoginRegisterText.value, go : "/accountmenu" },
-    { label : playLichessString.value, sub : translatePhrase("Friends, open games, arena"), go : "/lichessmenu" },
-    { label : playEnginesString.value, sub : translatePhrase("The computer, friends, blindfold"), go : "/enginemenu" },
+    { label : translatePhrase("Lichess Play"), sub : translatePhrase("Challenge Player Everywhere"), go : "/lichessmenu" },
+    { label : translatePhrase("Play Computer & Blindfold"),
+      sub : useServer ? translatePhrase("The computer, friends, blindfold") : translatePhrase("Play Stockfish - even or with odds"),
+      go : "/enginemenu" },
   ]
   if (preview) {
-    tiles.push({ label : visualizationString.value, sub : translatePhrase("Static board, guarding, moves"), go : "/visualizationmenu" })
-    tiles.push({ label : puzzlesString.value, sub : translatePhrase("Timed, blindfold, visualized"), go : "/puzzlemenu" })
-    tiles.push({ label : openingsString.value, sub : translatePhrase("Explorer, repertoires, drill"), go : "/openingsmenu" })
+    tiles.push({ label : puzzlesString.value, sub : translatePhrase("5M Puzzles From Lichess"), go : "/puzzlemenu" })
+    tiles.push({ label : visualizationString.value, sub : translatePhrase("Who's Guarding Whom"), go : "/visualizationmenu" })
+    tiles.push({ label : translatePhrase("Openings & Repertoires"), sub : translatePhrase("Explorer, repertoires, drill"), go : "/openingsmenu" })
     tiles.push({ label : learnString.value, sub : translatePhrase("A shared board with your coach"), go : "/learnwithcoach" })
   }
+  // standalone: "Preferences" (no accounts); with the server, sign-in is there too
+  tiles.push({ label : useServer ? youLoginRegisterText.value : translateEnglishWords("Preferences"), go : "/accountmenu" })
   if (connectionStore.getUseServer)
     tiles.push({ label : isSubscriberDisabledFlag.value ? subscribeText.value + "!" : subscriberText.value,
                  sub : isSubscriberDisabledFlag.value ? "" : subscriptionExpireText.value, go : "/subscribe" })

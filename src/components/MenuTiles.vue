@@ -1,12 +1,12 @@
 <template>
   <!-- A menu as big tiles, as Chessvis AI's: for tapping (voice off). With voice
        on, the menus stay plain numbered lists, which are easier to say. -->
-  <div class="mt-grid" :class="'mt-' + tone" :style="{ 'grid-template-columns' : 'repeat(' + columns + ', 1fr)' }"
+  <div ref="grid" class="mt-grid" :class="'mt-' + tone" :style="{ 'grid-template-columns' : 'repeat(' + columns + ', 1fr)' }"
        role="list">
     <div v-for="(item, i) in shown" :key="i" role="listitem" class="mt-cell">
       <button type="button" class="mt-tile" :class="{ 'mt-highlight' : item.highlight }" :disabled="item.disabled"
               :aria-pressed="item.highlight === undefined ? undefined : (item.highlight ? 'true' : 'false')"
-              :aria-label="item.sub ? item.label + '. ' + item.sub : item.label" @click="emit('pick', i)">
+              :aria-label="item.sub ? item.label + '. ' + item.sub : item.label" @click="picked(i)">
         <span class="mt-label" aria-hidden="true">{{ item.label }}</span>
         <span v-if="item.sub" class="mt-sub" aria-hidden="true">{{ item.sub }}</span>
         <!-- something more in the tile (a choice's preview picture) -->
@@ -20,17 +20,50 @@
   // items: [{ label, sub (optional, a line under it), disabled, highlight }]
   // tone: "red" (the main menu, as Chessvis AI's) or "navy" (the menus under it)
   // split: a label's part after " - " or ": " goes on the line under (menus; not options)
+  // remember: a name for the menu; the tile picked last is scrolled into view
+  //   when the menu opens again (coming back to it, or on the next run)
   // Emits pick(index).
-  import { computed } from 'vue'
+  import { computed, ref, onMounted, nextTick } from 'vue'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
 
   const props = defineProps({
     items : { type : Array, default : () => [] },
     tone : { type : String, default : "navy" },
-    split : { type : Boolean, default : true }
+    split : { type : Boolean, default : true },
+    remember : { type : String, default : "" }
   })
   const emit = defineEmits(['pick'])
   const windowSizeStore = useWindowSizeStore()
+  const grid = ref(null)
+
+  // { menu name : { label, index } } of the tile picked last in each menu (this device)
+  const LAST_PICKED_KEY = "menuTilesLastPicked"
+  function lastPicked() {
+    try { return JSON.parse(localStorage.getItem(LAST_PICKED_KEY)) || {} } catch (e) { return {} }
+  }
+
+  function picked(i) {
+    if (props.remember) {
+      const all = lastPicked()
+      all[props.remember] = { label : props.items[i]?.label, index : i }
+      try { localStorage.setItem(LAST_PICKED_KEY, JSON.stringify(all)) } catch (e) {}
+    }
+    emit('pick', i)
+  }
+
+  // by its label (a menu's tiles can change: preview, signed in), else where it was
+  // (a label with a count in it, as "Daily Drill (3)")
+  onMounted(async () => {
+    const last = props.remember ? lastPicked()[props.remember] : null
+    if (!last)
+      return
+    let i = props.items.findIndex((item) => item.label == last.label)
+    if (i < 0)
+      i = Math.min(last.index, props.items.length - 1)
+    await nextTick()
+    // after the page is laid out
+    requestAnimationFrame(() => grid.value?.querySelectorAll(".mt-cell")[i]?.scrollIntoView({ block : "nearest" }))
+  })
 
   // "Build Repertoire - pick one in Repertoires", "Practice: Scotch": the part
   // after the dash or colon goes on the line under (when there's no line given)
