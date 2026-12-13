@@ -5481,6 +5481,14 @@ const phraseJson =
         "pt": "Peça pendurada"
     },
     {
+        "en": "1 move hanging piece",
+        "es": "Pieza colgada en 1 jugada",
+        "fr": "Pièce en prise en 1 coup",
+        "de": "Hängende Figur in 1 Zug",
+        "it": "Pezzo in presa in 1 mossa",
+        "pt": "Peça pendurada em 1 lance"
+    },
+    {
         "en": "Kingside attack",
         "es": "Ataque en el flanco de rey",
         "fr": "Attaque à l'aile roi",
@@ -6439,6 +6447,14 @@ const phraseJson =
         "de": "Nur ein Zug ist zu finden.",
         "it": "Una sola mossa da trovare.",
         "pt": "Apenas um lance para encontrar."
+    },
+    {
+        "en": "One move: take the piece left free (no mates).",
+        "es": "Una jugada: captura la pieza que quedó libre (sin mates).",
+        "fr": "Un coup : prenez la pièce laissée en prise (sans mats).",
+        "de": "Ein Zug: Schlage die frei gelassene Figur (ohne Matts).",
+        "it": "Una mossa: cattura il pezzo lasciato libero (niente matti).",
+        "pt": "Um lance: capture a peça deixada livre (sem mates)."
     },
     {
         "en": "Two moves to find.",
