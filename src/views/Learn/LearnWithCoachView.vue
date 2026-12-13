@@ -85,18 +85,25 @@
             <div v-show="showState == SHOW_SETUP || inRoom">
               <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                             :setSquareColor="squareColors" :arrows="arrows" :sideCarPiece="sideCarPiece"
-                            :doEmitEveryMove="showState == SHOW_SETUP"
+                            :doEmitEveryMove="showState == SHOW_SETUP" :sparePieces="showState == SHOW_SETUP ? 'static' : ''"
                             :flagBadMove="false" :canPromoteToAnyPiece="true"
                             @board-move="boardMove" @move-made="moveMade" />
             </div>
             <div v-show="showState == SHOW_ROOM && !inRoom" class="lc-waiting">{{ waitingText }}</div>
           </div>
 
-          <!-- setting up: the pieces to put on the board -->
+          <!-- setting up: the pieces to put on the board, as the Static Board's
+               (white over black, then Move and Remove) -->
           <div v-if="showState == SHOW_SETUP" :style="stylePicker">
-            <CMChessboard :fen="pickerFen" :isPiecePicker="true" orientation="white" :flagBadMove="true"
-                          :setSquareColor="pickerColors" :boardSize="pickerSize" @board-move="pickPiece" />
-            <p class="lc-setup-note">{{ setupNote }}</p>
+            <div class="lc-palette" role="group" :aria-label="paletteLabel">
+              <button v-for="code in PALETTE" :key="code" type="button" class="lc-piece"
+                      :class="{ 'lc-picked' : picked == code, 'lc-tool' : TOOLS.includes(code) }"
+                      :aria-pressed="picked == code ? 'true' : 'false'" :aria-label="toolLabel(code)" @click="pick(code)">
+                <svg v-if="!TOOLS.includes(code)" viewBox="0 0 40 40" class="lc-piece-image" aria-hidden="true"><use :href="'#' + code"/></svg>
+                <span v-else class="lc-tool-label" aria-hidden="true">{{ code == "move" ? "&#x2725;" : "&#x2715;" }}<br><small>{{ toolLabel(code) }}</small></span>
+              </button>
+            </div>
+            <p class="lc-setup-note" aria-live="polite">{{ setupNote }}</p>
           </div>
 
           <div v-show="showState == SHOW_ROOM" :style="styleSide" class="lc-side">
@@ -706,7 +713,7 @@
   }
 
   function moveMade(fen, square) {
-    if (showState.value == SHOW_SETUP) { setupChanged(fen); return }
+    if (showState.value == SHOW_SETUP) { setupChanged(fen, square); return }
     if (fen == "markup" && markup.value.on) markSquare(square)
   }
 
@@ -770,21 +777,30 @@
   // board, then squares (a square with the same piece loses it); Board Source
   // (the starting position, an empty board, a position from the clipboard),
   // who is to move, Paste Game (a game from the clipboard), Done
-  const PICKER_PORTRAIT = "rnbqkp2/RNBQKP2/8/8/8/8/8/8 w - - 0 1"
-  const PICKER_LANDSCAPE = "rR6/nN6/bB6/qQ6/kK6/pP6/8/8 w - - 0 1"
-  const pickerFen = ref(PICKER_PORTRAIT)
-  const pickerColors = ref([])
-  const pickerSize = ref(100)
   const setupNote = ref("")
   let setupPlacement = ""
   let setupWhiteToMove = true
   let setupValid = false
 
-  const PICKS_PORTRAIT = { a8 : "br", b8 : "bn", c8 : "bb", d8 : "bq", e8 : "bk", f8 : "bp",
-                           a7 : "wr", b7 : "wn", c7 : "wb", d7 : "wq", e7 : "wk", f7 : "wp" }
-  const PICKS_LANDSCAPE = { a8 : "br", a7 : "bn", a6 : "bb", a5 : "bq", a4 : "bk", a3 : "bp",
-                            b8 : "wr", b7 : "wn", b6 : "wb", b5 : "wq", b4 : "wk", b3 : "wp" }
   let portrait = true
+
+  // the palette, as the Static Board's: a piece (tap squares to put it down;
+  // a square with the same piece loses it), Move (drag a piece) or Remove
+  const TOOLS = ["move", "erase"]
+  const PALETTE = ["wk", "wq", "wr", "wb", "wn", "wp", "move", "bk", "bq", "br", "bb", "bn", "bp", "erase"]
+  const PIECE_NAMES = { k : "King", q : "Queen", r : "Rook", b : "Bishop", n : "Knight", p : "Pawn" }
+  const toolLabel = (code) => code == "move" ? translateEnglishWords("Move") : code == "erase" ? translateEnglishWords("Remove") :
+                              translateEnglishWords(code[0] == "w" ? "White" : "Black") + " " + translateEnglishWords(PIECE_NAMES[code[1]])
+  const paletteLabel = translatePhrase("Choose a piece, then tap a square")
+  const picked = ref("wp")
+  function pick(code) {
+    picked.value = code
+    setupTools()
+  }
+  function setupTools() {
+    sideCarPiece.value = picked.value == "move" ? "" : picked.value == "erase" ? "markup" : picked.value
+    availableMoves.value = picked.value == "move" ? [{ from : "any", to : "any" }] : []
+  }
 
   function openSetup() {
     arrowFrom = ""
@@ -792,36 +808,23 @@
     arrows.value = []
     showState.value = SHOW_SETUP
     layout()
-    refreshPicker()
-    sideCarPiece.value = ""
     setupPlacement = chess.fen().split(" ")[0]
     setupWhiteToMove = chess.turn() == "w"
-    availableMoves.value = [{ from : "any" }]
+    setupTools()
     checkSetup()
     setToolbar()
     emit("word-list", "command board source turn white black paste game done explain mute listen")
   }
 
-  // The picker board starts with the usual position and takes its own once
-  // it's there (a changed value each time: a space more or less); it's made
-  // again whenever the setup screen comes back (from Board Source)
-  function refreshPicker() {
-    pickerColors.value = []
-    sideCarPiece.value = ""
-    nextTick(() => setTimeout(() => {
-      const wanted = portrait ? PICKER_PORTRAIT : PICKER_LANDSCAPE
-      pickerFen.value = pickerFen.value == wanted + " " ? wanted : wanted + " "
-    }, 50))
-  }
-
-  function pickPiece(i, fromUCI) {
-    const piece = (portrait ? PICKS_PORTRAIT : PICKS_LANDSCAPE)[fromUCI]
-    if (!piece) return
-    if (sideCarPiece.value == piece) { sideCarPiece.value = ""; pickerColors.value = [] }
-    else { sideCarPiece.value = piece; pickerColors.value = []; nextTick(() => { pickerColors.value = [{ square : fromUCI, color : "red" }] }) }
-  }
-
-  function setupChanged(fen) {
+  function setupChanged(fen, square) {
+    if (fen == "markup") {               // Remove: the square tapped loses its piece
+      const c = new Chess()
+      try { c.load(setupPlacement + " w - - 0 1", { skipValidation : true }) } catch (e) { return }
+      if (!c.get(square)) return
+      c.remove(square)
+      loadSetupFen(c.fen().split(" ")[0] + " " + (setupWhiteToMove ? "w" : "b") + " - - 0 1")
+      return
+    }
     setupPlacement = fen.split(" ")[0]
     checkSetup()
   }
@@ -853,7 +856,7 @@
 
   async function boardSourceChosen(which) {
     showState.value = SHOW_SETUP
-    refreshPicker()
+    setupTools()
     if (which == "initial") loadSetupFen(INITIAL_FEN)
     else if (which == "empty") loadSetupFen(EMPTY_FEN)
     else if (which == "paste") {
@@ -1256,8 +1259,7 @@
       const below = { position : "absolute", top : (side + 8) + "px", left : left + "px", width : (space.width - left * 2) + "px",
                       height : (middleHeight - side - 8) + "px" }
       styleSide.value = below
-      pickerSize.value = Math.floor(Math.min(space.width - left * 2, (middleHeight - side - 40) * 4))
-      stylePicker.value = { ...below, height : Math.floor(pickerSize.value / 4 + 40) + "px", overflow : "hidden" }
+      stylePicker.value = { ...below, "overflow-y" : "auto" }
     }
     else {
       const side = Math.floor(Math.min(space.width * 0.5, middleHeight * 0.95))
@@ -1266,12 +1268,11 @@
       const beside = { position : "absolute", top : "0px", left : (left + side + 16) + "px", width : (space.width - side - left * 2 - 16) + "px",
                        height : middleHeight + "px" }
       styleSide.value = beside
-      pickerSize.value = Math.floor(Math.min(side, (space.width - side - left * 2 - 16) * 4))
-      stylePicker.value = { ...beside, width : Math.floor(pickerSize.value / 4 + 8) + "px", overflow : "hidden" }
+      stylePicker.value = { ...beside, "overflow-y" : "auto" }
     }
   }
   layout()
-  watch(() => windowSizeStore.getWindowSize, () => { layout(); if (showState.value == SHOW_SETUP) pickerFen.value = portrait ? PICKER_PORTRAIT : PICKER_LANDSCAPE })
+  watch(() => windowSizeStore.getWindowSize, layout)
 
   setJoinToolbar()
 </script>
@@ -1303,7 +1304,16 @@
 .lc-send { display: flex; gap: 6px; }
 .lc-chat-input { flex: 1; font-size: 1em; padding: 6px 8px; border-radius: 4px; border: 1px solid #9aa0a6; background: transparent; color: inherit; }
 .lc-send-button { font-size: 1.2em; padding: 0 12px; border-radius: 4px; border: 1px solid #9aa0a6; background: transparent; color: inherit; }
-.lc-setup-note { margin: 4px; }
+.lc-setup-note { margin: 8px 4px; }
+/* as the Static Board's: white pieces over black ones, 2 x 6, then Move and Remove */
+.lc-palette { display: grid; grid-template-columns: repeat(6, 1fr) 0.9fr; gap: 4px; max-width: 420px; }
+.lc-piece { aspect-ratio: 1; border: 1px dotted currentColor; border-radius: 4px; background: #c8c8c8; color: #222; padding: 2px;
+            font-size: 20px; display: flex; align-items: center; justify-content: center; }
+.lc-piece.lc-tool { aspect-ratio: auto; }
+.lc-picked { background: #5470a8; color: #fff; border-style: solid; }
+.lc-piece-image { width: 100%; height: 100%; }
+.lc-tool-label { line-height: 1.1; }
+.lc-tool-label small { font-size: 11px; }
 .lc-check { display: inline-flex; align-items: center; gap: 6px; margin: 4px 14px 8px 0; font-size: 1.05em; }
 .lc-check input { width: 20px; height: 20px; }
 .lc-note { opacity: 0.8; font-size: 0.9em; max-width: 640px; }
