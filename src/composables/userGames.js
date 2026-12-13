@@ -30,6 +30,8 @@ export const SCORE_PLY = 30          // after move 15, as the explorer
 const KEEP_PLIES = SCORE_PLY
 // bullet and ultra-bullet games are skipped: too fast to say much about an opening
 export const SPEEDS = ["blitz", "rapid", "classical", "daily"]
+// games over before move 5 (resigned, aborted, lost on time) say nothing either
+export const MIN_PLIES = 10
 
 // ---- usernames (with the explorer settings, so they sync)
 
@@ -149,7 +151,7 @@ export async function loadGames() {
 // the games pulled for the user names in use (another name's are kept, unused)
 export async function currentGames() {
   const names = loadUsernames()
-  return (await loadGames()).filter((g) => g.name == (names[g.site] || "").toLowerCase() && SPEEDS.includes(g.speed))
+  return (await loadGames()).filter((g) => g.name == (names[g.site] || "").toLowerCase() && SPEEDS.includes(g.speed) && g.sans.length >= MIN_PLIES)
 }
 
 const isFinal = (g) => !!g.score || g.sans.length < SCORE_PLY
@@ -270,7 +272,7 @@ export function fromLichess(j, name) {
   const blackName = black && black.user ? black.user.name : (black && black.aiLevel ? "Stockfish " + black.aiLevel : "?")
   const mine = same(whiteName, name) ? "w" : same(blackName, name) ? "b" : null
   const sans = mine && firstSans(j.moves.split(" "))
-  if (!sans)
+  if (!sans || sans.length < MIN_PLIES)
     return null
   const speed = j.speed == "correspondence" ? "daily" : j.speed
   return { id : "l:" + j.id, site : "lichess", name : name.toLowerCase(), mine, result : j.winner == "white" ? "w" : j.winner == "black" ? "b" : "d",
@@ -285,7 +287,7 @@ export function fromChesscom(j, name) {
     return null
   const mine = same(j.white && j.white.username, name) ? "w" : same(j.black && j.black.username, name) ? "b" : null
   const sans = mine && firstSans(pgnSans(j.pgn))
-  if (!sans)
+  if (!sans || sans.length < MIN_PLIES)
     return null
   let speed = j.time_class
   if (speed != "daily") {
