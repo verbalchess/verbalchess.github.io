@@ -268,7 +268,10 @@ const completeWordlist = [
  "yellow",
  "green",
  "red",
- "student"
+ "student",
+ "test",
+ "password",
+ "students"
 ] 
 
 const rawJson = [
@@ -4286,6 +4289,22 @@ const rawJson = [
         "de": "Schüler",
         "it": "studente",
         "pt": "aluno"
+    },
+    {
+        "en": "test",
+        "es": "probar",
+        "fr": "tester",
+        "de": "testen",
+        "it": "prova",
+        "pt": "testar"
+    },
+    {
+        "en": "students",
+        "es": "alumnos",
+        "fr": "élèves",
+        "de": "Schüler",
+        "it": "studenti",
+        "pt": "alunos"
     }
 ]
 
@@ -9743,6 +9762,182 @@ const phraseJson =
         "de": "Erklären",
         "it": "Spiega",
         "pt": "Explicar"
+    },
+    {
+        "en": "Voice Relay",
+        "es": "Relé de voz",
+        "fr": "Relais vocal",
+        "de": "Sprach-Relay",
+        "it": "Relay vocale",
+        "pt": "Relé de voz"
+    },
+    {
+        "en": "Enable Voice Chat",
+        "es": "Activar el chat de voz",
+        "fr": "Activer le chat vocal",
+        "de": "Sprachchat aktivieren",
+        "it": "Attiva la chat vocale",
+        "pt": "Ativar o chat de voz"
+    },
+    {
+        "en": "With voice chat on, the app doesn't listen for moves or commands in the room: tap, and Done to leave.",
+        "es": "Con el chat de voz activado, la aplicación no escucha jugadas ni órdenes en la sala: toca la pantalla, y Hecho para salir.",
+        "fr": "Avec le chat vocal, l'application n'écoute ni coups ni commandes dans la salle : touchez l'écran, et Terminé pour sortir.",
+        "de": "Mit Sprachchat hört die App im Raum nicht auf Züge oder Befehle: tippen, und Fertig zum Verlassen.",
+        "it": "Con la chat vocale attiva, l'app non ascolta mosse né comandi nella stanza: tocca, e Fatto per uscire.",
+        "pt": "Com o chat de voz ativado, a aplicação não ouve lances nem comandos na sala: toque, e Concluído para sair."
+    },
+    {
+        "en": "Mic On",
+        "es": "Micro activado",
+        "fr": "Micro activé",
+        "de": "Mikro an",
+        "it": "Microfono attivo",
+        "pt": "Microfone ligado"
+    },
+    {
+        "en": "Mic Off",
+        "es": "Micro desactivado",
+        "fr": "Micro coupé",
+        "de": "Mikro aus",
+        "it": "Microfono spento",
+        "pt": "Microfone desligado"
+    },
+    {
+        "en": "The microphone can't be used, so voice chat is off.",
+        "es": "No se puede usar el micrófono, así que el chat de voz está desactivado.",
+        "fr": "Le micro ne peut pas être utilisé, le chat vocal est donc coupé.",
+        "de": "Das Mikrofon kann nicht verwendet werden, daher ist der Sprachchat aus.",
+        "it": "Il microfono non può essere usato, quindi la chat vocale è spenta.",
+        "pt": "O microfone não pode ser usado, por isso o chat de voz está desligado."
+    },
+    {
+        "en": "Voice chat",
+        "es": "Chat de voz",
+        "fr": "Chat vocal",
+        "de": "Sprachchat",
+        "it": "Chat vocale",
+        "pt": "Chat de voz"
+    },
+    {
+        "en": "your microphone is off",
+        "es": "tu micrófono está apagado",
+        "fr": "votre micro est coupé",
+        "de": "dein Mikrofon ist aus",
+        "it": "il tuo microfono è spento",
+        "pt": "o seu microfone está desligado"
+    },
+    {
+        "en": "waiting for the others' voices",
+        "es": "esperando las voces de los demás",
+        "fr": "en attente des voix des autres",
+        "de": "warten auf die Stimmen der anderen",
+        "it": "in attesa delle voci degli altri",
+        "pt": "aguardando as vozes dos outros"
+    },
+    {
+        "en": "talking with the coach",
+        "es": "hablando con el entrenador",
+        "fr": "en conversation avec l'entraîneur",
+        "de": "im Gespräch mit dem Trainer",
+        "it": "in conversazione con l'allenatore",
+        "pt": "a falar com o treinador"
+    },
+    {
+        "en": "TURN server",
+        "es": "Servidor TURN",
+        "fr": "Serveur TURN",
+        "de": "TURN-Server",
+        "it": "Server TURN",
+        "pt": "Servidor TURN"
+    },
+    {
+        "en": "A relay carries the voice chat and the board between networks that can't reach each other directly (some school, office and mobile networks). Only the coach needs one.",
+        "es": "Un relé lleva el chat de voz y el tablero entre redes que no pueden conectarse directamente (algunas redes de escuelas, oficinas y móviles). Solo lo necesita el entrenador.",
+        "fr": "Un relais transmet le chat vocal et l'échiquier entre des réseaux qui ne peuvent pas se joindre directement (certains réseaux d'école, de bureau ou mobiles). Seul l'entraîneur en a besoin.",
+        "de": "Ein Relay überträgt Sprachchat und Brett zwischen Netzen, die sich nicht direkt erreichen (manche Schul-, Büro- und Mobilfunknetze). Nur der Trainer braucht eines.",
+        "it": "Un relay trasporta la chat vocale e la scacchiera tra reti che non si raggiungono direttamente (alcune reti di scuole, uffici e mobili). Serve solo all'allenatore.",
+        "pt": "Um relé leva o chat de voz e o tabuleiro entre redes que não se alcançam diretamente (algumas redes de escolas, escritórios e móveis). Só o treinador precisa de um."
+    },
+    {
+        "en": "From your Twilio console: the Account SID, and an API key's SID and secret (or leave API Key SID empty and use the Auth Token).",
+        "es": "De tu consola de Twilio: el Account SID y el SID y el secreto de una clave API (o deja vacío API Key SID y usa el Auth Token).",
+        "fr": "Depuis votre console Twilio : l'Account SID, et le SID et le secret d'une clé API (ou laissez API Key SID vide et utilisez l'Auth Token).",
+        "de": "Aus deiner Twilio-Konsole: die Account SID sowie SID und Secret eines API-Schlüssels (oder API Key SID leer lassen und das Auth Token verwenden).",
+        "it": "Dalla tua console Twilio: l'Account SID, e SID e segreto di una chiave API (oppure lascia vuoto API Key SID e usa l'Auth Token).",
+        "pt": "Da sua consola Twilio: o Account SID, e o SID e o segredo de uma chave API (ou deixe API Key SID vazio e use o Auth Token)."
+    },
+    {
+        "en": "These stay on this device only.",
+        "es": "Esto se queda solo en este dispositivo.",
+        "fr": "Ces informations restent sur cet appareil uniquement.",
+        "de": "Diese bleiben nur auf diesem Gerät.",
+        "it": "Questi restano solo su questo dispositivo.",
+        "pt": "Isto fica apenas neste dispositivo."
+    },
+    {
+        "en": "Secret or Auth Token",
+        "es": "Secreto o Auth Token",
+        "fr": "Secret ou Auth Token",
+        "de": "Secret oder Auth Token",
+        "it": "Segreto o Auth Token",
+        "pt": "Segredo ou Auth Token"
+    },
+    {
+        "en": "Checking...",
+        "es": "Comprobando...",
+        "fr": "Vérification...",
+        "de": "Wird geprüft...",
+        "it": "Verifica...",
+        "pt": "A verificar..."
+    },
+    {
+        "en": "Relay servers",
+        "es": "Servidores de relé",
+        "fr": "Serveurs relais",
+        "de": "Relay-Server",
+        "it": "Server relay",
+        "pt": "Servidores de relé"
+    },
+    {
+        "en": "No relay: the devices connect directly.",
+        "es": "Sin relé: los dispositivos se conectan directamente.",
+        "fr": "Pas de relais : les appareils se connectent directement.",
+        "de": "Kein Relay: die Geräte verbinden sich direkt.",
+        "it": "Nessun relay: i dispositivi si collegano direttamente.",
+        "pt": "Sem relé: os dispositivos ligam-se diretamente."
+    },
+    {
+        "en": "Twilio can't be reached from here.",
+        "es": "No se puede acceder a Twilio desde aquí.",
+        "fr": "Twilio est injoignable d'ici.",
+        "de": "Twilio ist von hier aus nicht erreichbar.",
+        "it": "Twilio non è raggiungibile da qui.",
+        "pt": "Não é possível aceder ao Twilio a partir daqui."
+    },
+    {
+        "en": "Twilio didn't accept the details.",
+        "es": "Twilio no aceptó los datos.",
+        "fr": "Twilio n'a pas accepté les informations.",
+        "de": "Twilio hat die Angaben nicht akzeptiert.",
+        "it": "Twilio non ha accettato i dati.",
+        "pt": "O Twilio não aceitou os dados."
+    },
+    {
+        "en": "The Twilio details aren't complete.",
+        "es": "Los datos de Twilio no están completos.",
+        "fr": "Les informations Twilio sont incomplètes.",
+        "de": "Die Twilio-Angaben sind unvollständig.",
+        "it": "I dati di Twilio non sono completi.",
+        "pt": "Os dados do Twilio não estão completos."
+    },
+    {
+        "en": "No TURN server address.",
+        "es": "No hay dirección de servidor TURN.",
+        "fr": "Pas d'adresse de serveur TURN.",
+        "de": "Keine TURN-Serveradresse.",
+        "it": "Nessun indirizzo del server TURN.",
+        "pt": "Sem endereço de servidor TURN."
     }
 ]
 

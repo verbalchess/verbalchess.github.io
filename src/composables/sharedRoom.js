@@ -17,6 +17,13 @@
 //   room.sendTo(id, msg)    coach: to one student
 //   room.leave()
 //
+// Voice chat (voice : the microphone's stream, or null): the coach's device
+// calls each student who has voice chat on too, so the coach hears every
+// student and each student hears the coach, as ChessVis. onAudio(id, stream)
+// gives a stream to play, onAudioGone(id) says it ended. The coach's relay
+// servers (TURN, iceServers) go to each student before the call, so the
+// voice gets through where a direct connection can't be made.
+//
 // Statuses: "connecting", "open" (coach in the room), "waiting" (student:
 // no coach yet), "connected" (student: in the room), "lost" (student: the
 // coach went; trying again), "taken" (coach: the room is open on another
@@ -56,7 +63,8 @@ export function newId() {
   return (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/-/g, "")
 }
 
-export function joinRoom({ role, email, room, name, uuid, iceServers = [], onMessage, onStatus, onPeer = () => {} }) {
+export function joinRoom({ role, email, room, name, uuid, iceServers = [], voice = null, onMessage, onStatus, onPeer = () => {},
+                           onAudio = () => {}, onAudioGone = () => {} }) {
   let peer = null
   let left = false
   let timers = []
@@ -64,7 +72,7 @@ export function joinRoom({ role, email, room, name, uuid, iceServers = [], onMes
   const status = (s, detail) => { if (!left) onStatus(s, detail) }
 
   // ---- the coach: the room
-  const students = new Map()          // peer id -> { conn, name, uuid, seen }
+  const students = new Map()          // peer id -> { conn, name, uuid, seen, call }
 
   function coachSide(id) {
     peer = new Peer(id, peerOptions(iceServers))
@@ -81,9 +89,13 @@ export function joinRoom({ role, email, room, name, uuid, iceServers = [], onMes
     peer.on("connection", (conn) => {
       conn.on("open", () => {
         const meta = conn.metadata || {}
-        const info = { conn, name : meta.name || "?", uuid : meta.uuid || conn.peer, seen : Date.now() }
+        const info = { conn, name : meta.name || "?", uuid : meta.uuid || conn.peer, seen : Date.now(), call : null }
         students.set(conn.peer, info)
+        // the relay servers first (the student's device uses them for the call)
+        if (iceServers.length) safeSend(conn, { t : "ice", iceServers })
         onPeer("join", { id : conn.peer, name : info.name, uuid : info.uuid })
+        if (voice && meta.voice)
+          setTimeout(() => callStudent(conn.peer), 1000)
       })
       conn.on("data", (msg) => {
         const info = students.get(conn.peer)
@@ -94,6 +106,7 @@ export function joinRoom({ role, email, room, name, uuid, iceServers = [], onMes
       const gone = () => {
         const info = students.get(conn.peer)
         if (!info) return
+        endCall(conn.peer, info)
         students.delete(conn.peer)
         onPeer("leave", { id : conn.peer, name : info.name, uuid : info.uuid })
       }
@@ -105,6 +118,7 @@ export function joinRoom({ role, email, room, name, uuid, iceServers = [], onMes
       for (const [id, info] of students) {
         if (now - info.seen > SILENT_MS) {
           try { info.conn.close() } catch (e) {}
+          endCall(id, info)
           students.delete(id)
           onPeer("leave", { id, name : info.name, uuid : info.uuid })
         }
@@ -113,14 +127,43 @@ export function joinRoom({ role, email, room, name, uuid, iceServers = [], onMes
     }, PING_MS)
   }
 
+  function callStudent(id) {
+    const info = students.get(id)
+    if (left || !info || !peer || info.call) return
+    const call = peer.call(id, voice, { metadata : { voice : true } })
+    if (!call) return
+    info.call = call
+    call.on("stream", (stream) => onAudio(id, stream))
+    call.on("close", () => { if (info.call == call) { info.call = null; onAudioGone(id) } })
+    call.on("error", () => { if (info.call == call) { info.call = null; onAudioGone(id) } })
+  }
+
+  function endCall(id, info) {
+    if (!info.call) return
+    try { info.call.close() } catch (e) {}
+    info.call = null
+    onAudioGone(id)
+  }
+
   // ---- a student: a connection to the coach's device
   let toCoach = null
+  let coachCall = null
   let coachSeen = 0
   let retry = null
 
   function studentSide(id) {
     peer = new Peer(undefined, peerOptions(iceServers))
     peer.on("open", () => connect(id))
+    // the coach's call: answered with the microphone (voice chat on) or not at all
+    peer.on("call", (call) => {
+      if (!voice) { try { call.close() } catch (e) {} ; return }
+      if (coachCall) try { coachCall.close() } catch (e) {}
+      coachCall = call
+      call.answer(voice)
+      call.on("stream", (stream) => onAudio("coach", stream))
+      call.on("close", () => { if (coachCall == call) { coachCall = null; onAudioGone("coach") } })
+      call.on("error", () => { if (coachCall == call) { coachCall = null; onAudioGone("coach") } })
+    })
     peer.on("error", (err) => {
       if (err.type == "peer-unavailable") { status("waiting"); later(() => connect(id)) }
       else if (err.type == "network" || err.type == "server-error" || err.type == "socket-error" || err.type == "socket-closed")
@@ -145,7 +188,7 @@ export function joinRoom({ role, email, room, name, uuid, iceServers = [], onMes
       if (!left && !toCoach) later(() => connect(id))
       return
     }
-    const conn = peer.connect(id, { reliable : true, metadata : { name, uuid } })
+    const conn = peer.connect(id, { reliable : true, metadata : { name, uuid, voice : !!voice } })
     let opened = false
     conn.on("open", () => {
       opened = true
@@ -156,6 +199,11 @@ export function joinRoom({ role, email, room, name, uuid, iceServers = [], onMes
     conn.on("data", (msg) => {
       coachSeen = Date.now()
       if (msg && msg.t == "ping") return
+      // the coach's relay servers, for the coming call
+      if (msg && msg.t == "ice") {
+        if (peer && peer.options) peer.options.config = { ...(peer.options.config || {}), iceServers : [...peerOptions().config.iceServers, ...msg.iceServers] }
+        return
+      }
       onMessage(msg, id)
     })
     conn.on("close", () => { if (toCoach == conn) lost(id) })
@@ -169,6 +217,7 @@ export function joinRoom({ role, email, room, name, uuid, iceServers = [], onMes
     if (left) return
     try { toCoach && toCoach.close() } catch (e) {}
     toCoach = null
+    if (coachCall) { try { coachCall.close() } catch (e) {} ; coachCall = null; onAudioGone("coach") }
     status("lost")
     later(() => connect(id))
   }
@@ -201,7 +250,8 @@ export function joinRoom({ role, email, room, name, uuid, iceServers = [], onMes
       timers.forEach(clearInterval)
       clearTimeout(retry)
       try { if (toCoach) toCoach.close() } catch (e) {}
-      for (const info of students.values()) try { info.conn.close() } catch (e) {}
+      try { if (coachCall) coachCall.close() } catch (e) {}
+      for (const info of students.values()) { try { if (info.call) info.call.close() } catch (e) {} ; try { info.conn.close() } catch (e) {} }
       students.clear()
       try { if (peer) peer.destroy() } catch (e) {}
       peer = null
