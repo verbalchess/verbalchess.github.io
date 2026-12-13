@@ -4,8 +4,8 @@
 // Follows the user: puzzle settings, ratings, favorites, do-overs and history;
 // Visualization runs and settings; opening explorer settings, repertoires and
 // their drill schedules, drill and practice attempts;
-// played games; board, play and language
-// options; the Lichess sign-in. Stays on each device: voices (each device has
+// played games; what was pulled from ChessVis; board, play and language
+// options; the Lichess sign-in. Stays on each device: the ChessVis sign-in; voices (each device has
 // its own), the server sign-in, screen layout, open games and tours.
 
 import { mergeSyncedGame, mergePulled, seedMyGames } from '@/composables/userGames.js'
@@ -18,6 +18,7 @@ import { saveExplorerSettings } from '@/composables/explorerSettings.js'
 import { loadRepertoires, storeRepertoire, loadMoves, storePosition, setCurrent, currentId } from '@/composables/repertoireData.js'
 import { loadSchedule, storeLine } from '@/composables/drillData.js'
 import { loadAttempts, mergeAttempt } from '@/composables/attemptsData.js'
+import { storePulled } from '@/composables/chessvisImport.js'
 
 // localStorage keys logged as "option.<key>" / "secret.<key>" (connectionStore.js)
 export const SYNCED_OPTIONS = ["engineOptions", "lichessOptions", "friendOptions", "languageInUse",
@@ -73,6 +74,9 @@ onSet("repertoire.", (rest, value) => {
   else if (id && part == "pos")
     storePosition(id, rest.slice(id.length + ".pos.".length), value, false)
 })
+
+// "chessvis.pulled.<key>": the version of a ChessVis repertoire last pulled (chessvisImport.js)
+onSet("chessvis.pulled.", (key, version) => storePulled(key, version, false))
 
 // each drill line and practice game played (attemptsData.js)
 onAdd("drillAttempts", (id, entry) => mergeAttempt("drillAttempts", entry))

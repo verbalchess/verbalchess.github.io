@@ -82,7 +82,25 @@ export function storeRepertoire(id, info, log = true) {
 }
 
 export function saveRepertoire(info) {
+  // a copy pulled from ChessVis whose name or colour is changed here becomes the user's own
+  const old = info.chessvis ? readAll()[info.id] : null
+  if (old && (info.name != old.name || info.color != old.color))
+    info = detachPulled(info)
   storeRepertoire(info.id, { ...info, updated : Date.now() })
+}
+
+// Pulled from ChessVis (chessvisImport.js): { ..., name : "Scotch (ChessVis)",
+// chessvis : { key, version } }. Edited here (its moves, comments, name or colour),
+// it becomes the user's own: "(ChessVis)" comes off the name, and pulling again
+// leaves it alone (a newer ChessVis version comes in as a new copy).
+export const PULLED_SUFFIX = " (ChessVis)"
+export function detachPulled(info) {
+  if (!info.chessvis)
+    return info
+  const { chessvis, ...own } = info
+  if (own.name.endsWith(PULLED_SUFFIX))
+    own.name = own.name.slice(0, -PULLED_SUFFIX.length)
+  return own
 }
 
 export function deleteRepertoire(id) {
@@ -92,7 +110,7 @@ export function deleteRepertoire(id) {
   storeRepertoire(id, null)
 }
 
-function newId() {
+export function newId() {
   const bytes = new Uint8Array(6)
   crypto.getRandomValues(bytes)
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")
@@ -123,7 +141,7 @@ export function copyRepertoire(info) {
   for (let n = 2; used.has(name); n++)
     name = "Copy " + n + " of " + info.name
   const now = Date.now()
-  const copy = { ...info, id : newId(), name, locked : false, created : now, updated : now }
+  const copy = { ...detachPulled(info), id : newId(), name, locked : false, created : now, updated : now }
   storeRepertoire(copy.id, copy)
   for (const [key, moves] of Object.entries(loadMoves(info.id)))
     storePosition(copy.id, key, moves)
@@ -199,7 +217,7 @@ function update(id, key, moves) {
 function touch(id) {
   const info = loadRepertoires().find((r) => r.id == id)
   if (info)
-    saveRepertoire(info)
+    saveRepertoire(detachPulled(info))
 }
 
 // How many of the repertoire's moves go when this move goes (it and the

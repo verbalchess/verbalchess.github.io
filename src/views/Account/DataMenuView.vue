@@ -54,6 +54,28 @@
               <div class="indent">{{ disconnectDetail }}</div>
             </ion-label>
           </ion-item>
+          <!-- the repertoires from ChessVis (the server version's account), and again any time -->
+          <ion-item button @click="open('chessvis')">
+            <ion-label class="ion-text-wrap">
+              {{ connected ? 6 : 5 }} - {{ chessvisLabel }}
+              <div class="indent">{{ chessvisDetail }}</div>
+              <div v-if="chessvisSignedIn" class="indent">{{ signedInAs }} {{ chessvisAccount }}</div>
+            </ion-label>
+            <ion-button v-if="chessvisSignedIn" slot="end" size="small" fill="outline" @click.stop="signOutChessvis">
+              {{ signOutLabel }}
+            </ion-button>
+          </ion-item>
+          <template v-if="signingIn">
+            <ion-item>
+              <ion-input ref="emailInput" v-model="chessvisEmailText" type="email" autocomplete="username"
+                         :label="emailLabel" label-placement="stacked" />
+            </ion-item>
+            <ion-item>
+              <ion-input v-model="chessvisPassword" type="password" autocomplete="current-password"
+                         :label="passwordLabel" label-placement="stacked" @keyup.enter="signInChessvis" />
+              <ion-button slot="end" :disabled="busy" @click="signInChessvis">{{ signInLabel }}</ion-button>
+            </ion-item>
+          </template>
           <ion-item class="text-message">
             <ion-label class="ion-text-wrap" role="status" aria-live="polite">{{ message }}</ion-label>
           </ion-item>
@@ -85,6 +107,8 @@
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
   import { thisDevice, setDeviceName, exportFile, importFile, fileName, allChanges } from '@/composables/userData.js'
   import { allHistory } from '@/composables/puzzleData.js'
+  import { chessvisSignIn, chessvisSignOut, chessvisEmail, isChessvisSignedIn,
+           pullChessvisData } from '@/composables/chessvisImport.js'
   import { savedGames } from '@/composables/localGame.js'
   import { isDropboxConnected, dropboxAccountName, lastSyncTime, startDropboxConnect, finishDropboxConnect,
            isReturnFromDropbox, disconnectDropbox, syncNow, linkedDevices } from '@/composables/dropboxSync.js'
@@ -120,8 +144,16 @@
   const disconnectLabel = translatePhrase("Disconnect Dropbox")
   const disconnectDetail = translatePhrase("Stops syncing on this device. Your data stays here and in your Dropbox.")
 
+  const chessvisLabel = translatePhrase("Get my ChessVis data")
+  const chessvisDetail = translatePhrase("Your repertoires from ChessVis.com and the Verbal Chess server, as \"Name (ChessVis)\". Do it again any time for their latest changes. A copy you edit here becomes your own.")
+  const signedInAs = translatePhrase("Signed in as")
+  const signOutLabel = translatePhrase("Sign out")
+  const emailLabel = translatePhrase("ChessVis email")
+  const passwordLabel = translatePhrase("Password")
+  const signInLabel = translatePhrase("Sign in")
+
   // numbered like the other lists ("command two"); the names work too
-  const wordlistMenu = "command scroll up down done explain ignore mute listen one two three four five device name save load file dropbox sync connect disconnect"
+  const wordlistMenu = "command scroll up down done explain ignore mute listen one two three four five six device name save load file dropbox sync connect disconnect chessvis"
   emit("word-list", wordlistMenu)
 
   const deviceName = ref(thisDevice().name)
@@ -144,6 +176,14 @@
   const explainTourWordsSpokenTrigger = ref(0)
 
   const connected = ref(isDropboxConnected())
+
+  const chessvisSignedIn = ref(isChessvisSignedIn())
+  const chessvisAccount = ref(chessvisEmail())
+  const signingIn = ref(false)
+  const chessvisEmailText = ref("")
+  const chessvisPassword = ref("")
+  const emailInput = ref(null)
+  const busy = ref(false)
   const syncStatus = ref("")
   const syncing = ref(false)
 
@@ -241,11 +281,74 @@
         message.value = translatePhrase("Dropbox is disconnected on this device. Your data is still here and in your Dropbox.")
       })
     }
+    else if (key == "chessvis") {
+      if (chessvisSignedIn.value)
+        getChessvisData()
+      else {
+        signingIn.value = !signingIn.value
+        message.value = signingIn.value ? translatePhrase("Sign in with your ChessVis or Verbal Chess server account.") : ""
+        if (signingIn.value)
+          nextTick(() => emailInput.value && emailInput.value.$el.setFocus())
+      }
+    }
     else if (key == "load") {
       message.value = ""
       fileInput.value.value = ""
       fileInput.value.click()
     }
+  }
+
+  async function signInChessvis() {
+    if (busy.value || !chessvisEmailText.value.trim() || !chessvisPassword.value)
+      return
+    busy.value = true
+    message.value = translatePhrase("Signing in") + "..."
+    const problem = await chessvisSignIn(chessvisEmailText.value, chessvisPassword.value)
+    busy.value = false
+    if (problem) {
+      message.value = problem == "email" ? translatePhrase("There's no ChessVis account with that email.") :
+                      problem == "password" ? translatePhrase("That password isn't right.") :
+                      translatePhrase("ChessVis can't be reached right now. Try again later.")
+      return
+    }
+    chessvisPassword.value = ""
+    signingIn.value = false
+    chessvisSignedIn.value = true
+    chessvisAccount.value = chessvisEmail()
+    await getChessvisData()
+  }
+
+  function signOutChessvis() {
+    chessvisSignOut()
+    chessvisSignedIn.value = false
+    chessvisAccount.value = ""
+    message.value = translatePhrase("Signed out of ChessVis on this device. What you got from it stays here.")
+  }
+
+  async function getChessvisData() {
+    if (busy.value)
+      return
+    busy.value = true
+    message.value = translatePhrase("Getting your ChessVis data") + "..."
+    const result = await pullChessvisData()
+    busy.value = false
+    if (result.error == "signin") {
+      chessvisSignedIn.value = false
+      signingIn.value = true
+      message.value = translatePhrase("Please sign in to ChessVis again.")
+      return
+    }
+    if (result.error) {
+      message.value = translatePhrase("ChessVis can't be reached right now. Try again later.")
+      return
+    }
+    if (result.added + result.updated + result.removed == 0) {
+      message.value = translatePhrase("Your repertoires here are up to date with ChessVis.")
+      return
+    }
+    message.value = translatePhrase("Repertoires from ChessVis") + ": " +
+      result.added + " " + translateEnglishWords("new") + ", " + result.updated + " " + translatePhrase("updated") + ", " +
+      result.removed + " " + translateEnglishWords("removed") + ". " + translatePhrase("They're with your other repertoires.")
   }
 
   function saveName() {
@@ -359,6 +462,7 @@
       // a browser opens the file chooser only from a tap
       message.value = translatePhrase("Tap Load data from a file, then choose the file.")
     }
+    else if (has("chessvis") || (has("six") && connected.value) || (has("five") && !connected.value)) open("chessvis")
     else if (has("disconnect") || (has("five") && connected.value)) open("disconnect")
     else if (has("four") || has("dropbox") || has("sync") || has("connect")) open(connected.value ? "sync" : "connect")
     else if (has("explain")) explainTourInitialize()
