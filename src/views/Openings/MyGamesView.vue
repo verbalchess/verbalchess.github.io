@@ -16,12 +16,12 @@
             <label class="mg-label" :for="'mg-' + site">{{ siteName(site) }} {{ userNameText }}</label>
             <input :id="'mg-' + site" class="mg-input" type="text" autocomplete="off" autocapitalize="off"
                    spellcheck="false" v-model="names[site]"
-                   @change="saveUsername(site, names[site].trim())" @keyup.enter="download(site)" />
+                   @change="nameChanged(site)" @keyup.enter="download(site)" />
           </div>
 
           <div class="mg-pulled" aria-live="polite">
             <div v-for="site in SITES" :key="site"><b>{{ siteName(site) }}</b> {{ siteNote[site] }}</div>
-            <div>{{ waitingText }}: {{ waiting }}</div>
+            <div>{{ waitingText }}: {{ waiting }}<span v-if="waiting && estimate"> ({{ estimate }})</span></div>
           </div>
 
           <table v-if="total > 0" class="mg-table">
@@ -67,7 +67,7 @@
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
-  import { SITES, SPEEDS, loadUsernames, saveUsername, currentGames, downloadGames, siteMeta,
+  import { SITES, SPEEDS, loadUsernames, changeUsername, currentGames, downloadGames, siteMeta,
            scoreGames, stopScoring, unscoredCount } from '@/composables/userGames.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -97,6 +97,7 @@
   const total = ref(0)
   const status = ref("")
   const waiting = ref(0)
+  const estimate = ref("")         // the scoring time left, once a game has been scored
   const busy = ref(false)
 
   // as ChessVis: "pulled through 2026-02-02 17:41:01 (UTC)", "pulled through Year: 2024 Month: 2"
@@ -137,7 +138,7 @@
     stopScoring()
     busy.value = true
     setToolbar()
-    saveUsername(site, name)
+    await nameChanged(site)
     status.value = siteName(site) + ": " + translatePhrase("downloading...")
     const result = await downloadGames(site, name, (p) => {
       status.value = siteName(site) + ": " + p.games + " " + translateEnglishWords("games") + (p.note ? " (" + p.note + ")" : "")
@@ -150,13 +151,40 @@
     startScoring()
   }
 
+  // A new user name: the old name's games are removed (here and on the other
+  // devices), and the site is pulled from the beginning
+  async function nameChanged(site) {
+    const removed = await changeUsername(site, names.value[site])
+    if (removed) {
+      status.value = siteName(site) + ": " + removed + " " + translatePhrase("games of the old user name removed.")
+      say(status.value)
+    }
+    await refresh()
+  }
+
   // ---- Stockfish scoring, in the background
   async function startScoring() {
     waiting.value = await unscoredCount()
+    estimate.value = ""
     if (waiting.value == 0)
       return
-    await scoreGames((p) => { waiting.value = p.left })
+    await scoreGames((p) => {
+      waiting.value = p.left
+      estimate.value = timeLeft(p.left * p.msEach)
+    })
     waiting.value = await unscoredCount()
+  }
+
+  // "about 25 minutes", "about 2 hours 10 minutes", "under a minute"
+  function timeLeft(ms) {
+    const minutes = Math.round(ms / 60000)
+    if (minutes < 1)
+      return translatePhrase("under a minute")
+    const hours = Math.floor(minutes / 60), rest = minutes % 60
+    const part = (n, one, many) => n + " " + translateEnglishWords(n == 1 ? one : many)
+    return translateEnglishWords("about") + " " +
+           (hours ? part(hours, "hour", "hours") + (rest ? " " : "") : "") +
+           (rest || !hours ? part(rest, "minute", "minutes") : "")
   }
   onUnmounted(stopScoring)
 
