@@ -12,12 +12,15 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <ion-list id="visualization-menu-list" :style="styleMiddle">
+          <MenuTiles v-if="tiles" :items="menuItems" @pick="(i) => open(menuItems[i].key)" />
+          <template v-if="!tiles">
           <ion-item v-for="(item, i) in menuItems" :key="item.key" button @click="open(item.key)">
             <ion-label class="ion-text-wrap">
               {{ i + 1 }} - {{ item.label }}
               <div class="indent">{{ item.detail }}</div>
             </ion-label>
           </ion-item>
+          </template>
           <ion-item class="text-message">
             <ion-label class="ion-text-wrap" color="medium">{{ lastRunText }}</ion-label>
           </ion-item>
@@ -38,6 +41,7 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import MenuTiles from '@/components/MenuTiles.vue'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
@@ -53,6 +57,8 @@
   const wordsSaidTrigger = computed({ get() { return props.wordsSaidTrigger } })
 
   const connectionStore = useConnectionStore()
+  // voice off: the menu as big tiles to tap (MenuTiles); voice on: the numbered list
+  const tiles = connectionStore.getUseVoice == "no"
   const windowSizeStore = useWindowSizeStore()
 
   const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))

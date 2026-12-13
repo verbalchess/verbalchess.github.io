@@ -14,6 +14,8 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <ion-list id="engine-menu-list" :style="styleMiddle">
+          <MenuTiles v-if="tiles" :items="menuItems" @pick="(i) => onClick(menuItems[i].index)" />
+          <template v-if="!tiles">
           <ion-item v-for="item in menuItems" v-bind:key="item.index" @click="onClick(item.index)">
             <div v-if="item.dim">
               <ion-label class="dimmed-label"><i>{{ item.label }}</i></ion-label>
@@ -22,6 +24,7 @@
               <ion-label >{{ item.label }}</ion-label>
              </div>
           </ion-item>
+          </template>
           <ion-item class="text-message">
             <ion-label color="danger">
               {{ textMessage }}
@@ -55,6 +58,7 @@
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
 
   import ExplainTour from '@/components/ExplainTour.vue'
+  import MenuTiles from '@/components/MenuTiles.vue'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
 
@@ -73,6 +77,8 @@
   const wordsSaidTrigger = computed({get() {return props.wordsSaidTrigger}})
 
   const connectionStore = useConnectionStore()  
+  // voice off: the menu as big tiles to tap (MenuTiles); voice on: the numbered list
+  const tiles = connectionStore.getUseVoice == "no"
   const windowSizeStore = useWindowSizeStore()
 
   const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))

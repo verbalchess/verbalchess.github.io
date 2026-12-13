@@ -30,11 +30,14 @@
               <h1>*** You Must Connect to Lichess First ***</h1>
             </ion-label>
           </ion-item>
+          <MenuTiles v-if="tiles" :items="menuItems" @pick="(i) => onClick(menuItems[i].index)" />
+          <template v-if="!tiles">
           <ion-item  v-for="item in menuItems" v-bind:key="item.index" @click="onClick(item.index)">
             <ion-label>
               {{ item.label }}
             </ion-label>
           </ion-item>
+          </template>
           <!-- information, not a menu item -->
           <ion-item v-if="lichessAccessToken.length > 0 && connectionInfo != ''" lines="none">
             <ion-label color="danger" class="ion-text-wrap">
@@ -57,6 +60,7 @@
 
   import { ref, watch } from 'vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import MenuTiles from '@/components/MenuTiles.vue'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import { useConnectionStore } from '@/stores/connectionStore';
@@ -90,6 +94,8 @@ const props = defineProps({
   const wordsSaidTrigger = computed({get() {return props.wordsSaidTrigger}})
 
   const connectionStore = useConnectionStore()
+  // voice off: the menu as big tiles to tap (MenuTiles); voice on: the numbered list
+  const tiles = connectionStore.getUseVoice == "no"
   const windowSizeStore = useWindowSizeStore()
 
   const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))
