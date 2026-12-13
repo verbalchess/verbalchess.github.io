@@ -1,0 +1,35 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Voice Relay
+</section>
+<section class="all">
+<h3>For networks that can't reach each other</h3>
+<p>The coach's and students' devices normally connect straight to each other. Some networks (schools, offices, some mobile networks) don't allow that; a relay (a TURN server) carries the voice chat and the board between them instead. Only the coach needs one: the coach's device passes it on to the students.</p>
+<ul>
+  <li><b>None</b>: no relay; most home networks don't need one.</li>
+  <li><b>Twilio</b>, as ChessVis: from your Twilio console, the <b>Account SID</b>, and an API key's <b>SID</b> and <b>secret</b>. (Or leave API Key SID empty and use the account's Auth Token; an API key is better, since it can be withdrawn on its own.)</li>
+  <li><b>TURN server</b>: the address (turn:…), user name and password from any TURN provider.</li>
+</ul>
+<p><b>Test</b> checks the details now. They stay on this device only; they aren't sent to your other devices.</p>
+<h3>By voice</h3>
+<p>"~command~ test", "~command~ done".</p>
+</section>
+</body>
+</html>

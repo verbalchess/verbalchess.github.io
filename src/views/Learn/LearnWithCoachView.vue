@@ -38,9 +38,43 @@
             <input id="lc-room" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" v-model="roomName" /></label>
           <label class="lc-field"><span>{{ yourNameText }}</span>
             <input id="lc-name" type="text" autocomplete="name" v-model="displayName" /></label>
+          <label class="lc-check"><input id="lc-voice" type="checkbox" v-model="voiceWanted" /> <i>{{ voiceChatText }}</i></label>
+          <p class="lc-note" v-if="voiceWanted">{{ voiceNote }}</p>
           <p class="lc-status" aria-live="polite">{{ joinStatus }}</p>
         </div>
         <ToolBar :style="styleToolbar" :elements="joinToolbar" :trigger="toolbarTrigger" @toolbar-click="joinToolbarClick" />
+      </div>
+
+      <!-- the coach's relay (TURN) servers, for the voice chat and strict networks -->
+      <div v-show="showState == SHOW_RELAY" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+        <TopLine :style="styleTopline" :title="relayTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="relayTopline"/>
+        <div :style="styleMiddle" class="lc-join">
+          <p>{{ relayIntro }}</p>
+          <div class="lc-row">
+            <label v-for="m in RELAY_MODES" :key="m.value" class="lc-check">
+              <input type="radio" name="lc-relay" :value="m.value" v-model="relay.mode" /> {{ m.label }}</label>
+          </div>
+          <div v-if="relay.mode == 'twilio'">
+            <label class="lc-field"><span>Account SID</span>
+              <input id="lc-twilio-account" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" v-model="relay.accountSid" /></label>
+            <label class="lc-field"><span>API Key SID</span>
+              <input id="lc-twilio-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" v-model="relay.keySid" /></label>
+            <label class="lc-field"><span>{{ secretText }}</span>
+              <input id="lc-twilio-secret" type="password" autocomplete="off" v-model="relay.secret" /></label>
+            <p class="lc-note">{{ twilioNote }}</p>
+          </div>
+          <div v-if="relay.mode == 'manual'">
+            <label class="lc-field"><span>TURN URL</span>
+              <input id="lc-turn-urls" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="turn:example.com:3478" v-model="relay.urls" /></label>
+            <label class="lc-field"><span>{{ userNameText }}</span>
+              <input id="lc-turn-user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" v-model="relay.username" /></label>
+            <label class="lc-field"><span>{{ passwordText }}</span>
+              <input id="lc-turn-password" type="password" autocomplete="off" v-model="relay.credential" /></label>
+          </div>
+          <p class="lc-note">{{ relayKeptNote }}</p>
+          <p class="lc-status-ok" aria-live="polite">{{ relayStatus }}</p>
+        </div>
+        <ToolBar :style="styleToolbar" :elements="relayToolbar" :trigger="toolbarTrigger" @toolbar-click="relayToolbarClick" />
       </div>
 
       <!-- the room, and setting up the board (the same board, pieces beside it) -->
@@ -51,18 +85,25 @@
             <div v-show="showState == SHOW_SETUP || inRoom">
               <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                             :setSquareColor="squareColors" :arrows="arrows" :sideCarPiece="sideCarPiece"
-                            :doEmitEveryMove="showState == SHOW_SETUP"
+                            :doEmitEveryMove="showState == SHOW_SETUP" :sparePieces="showState == SHOW_SETUP ? 'static' : ''"
                             :flagBadMove="false" :canPromoteToAnyPiece="true"
                             @board-move="boardMove" @move-made="moveMade" />
             </div>
             <div v-show="showState == SHOW_ROOM && !inRoom" class="lc-waiting">{{ waitingText }}</div>
           </div>
 
-          <!-- setting up: the pieces to put on the board -->
+          <!-- setting up: the pieces to put on the board, as the Static Board's
+               (white over black, then Move and Remove) -->
           <div v-if="showState == SHOW_SETUP" :style="stylePicker">
-            <CMChessboard :fen="pickerFen" :isPiecePicker="true" orientation="white" :flagBadMove="true"
-                          :setSquareColor="pickerColors" :boardSize="pickerSize" @board-move="pickPiece" />
-            <p class="lc-setup-note">{{ setupNote }}</p>
+            <div class="lc-palette" role="group" :aria-label="paletteLabel">
+              <button v-for="code in PALETTE" :key="code" type="button" class="lc-piece"
+                      :class="{ 'lc-picked' : picked == code, 'lc-tool' : TOOLS.includes(code) }"
+                      :aria-pressed="picked == code ? 'true' : 'false'" :aria-label="toolLabel(code)" @click="pick(code)">
+                <svg v-if="!TOOLS.includes(code)" viewBox="0 0 40 40" class="lc-piece-image" aria-hidden="true"><use :href="'#' + code"/></svg>
+                <span v-else class="lc-tool-label" aria-hidden="true">{{ code == "move" ? "&#x2725;" : "&#x2715;" }}<br><small>{{ toolLabel(code) }}</small></span>
+              </button>
+            </div>
+            <p class="lc-setup-note" aria-live="polite">{{ setupNote }}</p>
           </div>
 
           <div v-show="showState == SHOW_ROOM" :style="styleSide" class="lc-side">
@@ -75,6 +116,7 @@
             </div>
             <div v-if="isCoach && engineOn" class="lc-engine" aria-live="polite">{{ engineText }}</div>
             <div v-if="timerShown" class="lc-timer">{{ timerText }}</div>
+            <div v-if="voiceStream" class="lc-voice" aria-live="polite">{{ voiceLine }}</div>
 
             <!-- the moves, as one line (tap a move to go to it), or the Mark-Up choices -->
             <div v-if="!markup.on" class="lc-moves">
@@ -96,11 +138,15 @@
               <input class="lc-chat-input" type="text" :placeholder="chatPlaceholder" v-model="chatText"
                      @keyup.enter="sendChat" :aria-label="chatPlaceholder" />
               <button class="lc-send-button" @click="sendChat" :aria-label="sendText">&#10148;</button>
+              <button v-if="voiceStream" class="lc-send-button" :class="{ 'lc-mic-off' : micOff }" @click="toggleMic"
+                      :aria-label="micOff ? unmuteMicText : muteMicText">{{ micOff ? unmuteMicText : muteMicText }}</button>
             </div>
           </div>
         </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
       </div>
+      <!-- the voices heard (voice chat): one audio element for each -->
+      <div ref="audioBox" class="lc-audio" aria-hidden="true"></div>
     </ion-content>
   </ion-page>
 </template>
@@ -127,6 +173,12 @@
   // "knight f3"), "command back / forward / markup / game / options / flip /
   // explain / done". A spoken move the same as the one just played by someone
   // else (the speaker heard through a microphone) isn't played again.
+  //
+  // Voice chat (Enable Voice Chat), as ChessVis: the coach hears every
+  // student, each student hears the coach. While it's on, nothing is listened
+  // for: the conversation isn't commands, so it's tap, and Done to leave. The
+  // coach's Voice Relay (Twilio, or a TURN server; turnServers.js) carries the
+  // voice and the board between networks that can't reach each other.
 
   import { IonPage, IonContent } from '@ionic/vue'
   import { ref, computed, watch, nextTick, onUnmounted } from 'vue'
@@ -147,6 +199,7 @@
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import { analyseLines } from '@/composables/stockfishEngine.js'
   import { joinRoom, newId } from '@/composables/sharedRoom.js'
+  import { loadRelay, saveRelay, relayServers } from '@/composables/turnServers.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -161,7 +214,7 @@
   emit("mic-is-muted", microphoneIsMuted.value)
   const fileWords = connectionStore.getSayFileWords
 
-  const SHOW_JOIN = 0, SHOW_ROOM = 1, SHOW_SETUP = 2, SHOW_EXPLAINTOUR = 3, SHOW_MULTIPLE_OPTIONS = 4, SHOW_SINGLE_OPTION = 5
+  const SHOW_JOIN = 0, SHOW_ROOM = 1, SHOW_SETUP = 2, SHOW_EXPLAINTOUR = 3, SHOW_MULTIPLE_OPTIONS = 4, SHOW_SINGLE_OPTION = 5, SHOW_RELAY = 6
   const showState = ref(SHOW_JOIN)
 
   const INITIAL_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
@@ -174,6 +227,10 @@
   const yourNameText = translatePhrase("Your Name")
   const chatPlaceholder = translatePhrase("Enter Chat Message")
   const sendText = translateEnglishWords("Send")
+  const voiceChatText = translatePhrase("Enable Voice Chat")
+  const voiceNote = translatePhrase("With voice chat on, the app doesn't listen for moves or commands in the room: tap, and Done to leave.")
+  const muteMicText = translatePhrase("Mic On")
+  const unmuteMicText = translatePhrase("Mic Off")
 
   // ---- the join screen (the entries are kept on this device for next time)
   const stored = (key) => { try { return localStorage.getItem(key) || "" } catch (e) { return "" } }
@@ -183,7 +240,7 @@
   const displayName = ref(stored("learnDisplayName"))
   const joinStatus = ref("")
 
-  const J_STUDENT = 0, J_COACH = 1, J_EXPLAIN = 2
+  const J_STUDENT = 0, J_COACH = 1, J_RELAY = 3, J_EXPLAIN = 2
   const joinToolbar = ref([])
   const toolbarTrigger = ref(0)
   function setJoinToolbar() {
@@ -191,6 +248,7 @@
     joinToolbar.value = [
       { index : J_STUDENT, label : translatePhrase("Enter Room As Student"), disabled : !ready },
       { index : J_COACH, label : translatePhrase("Enter Room As Coach"), disabled : !ready },
+      { index : J_RELAY, label : translatePhrase("Voice Relay"), disabled : false },
       { index : J_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
     ]
     toolbarTrigger.value++
@@ -200,6 +258,7 @@
   function joinToolbarClick(i) {
     if (i == J_STUDENT) enterRoom("student")
     else if (i == J_COACH) enterRoom("coach")
+    else if (i == J_RELAY) openRelay()
     else if (i == J_EXPLAIN) explainTourInitialize("learn_join")
   }
 
@@ -226,7 +285,9 @@
   const timer = ref({ running : false, seconds : 0 })
   let chatId = 0
 
-  function enterRoom(as) {
+  async function enterRoom(as) {
+    if (entering) return
+    entering = true
     store("learnCoachEmail", email.value.trim())
     store("learnRoomName", roomName.value.trim())
     store("learnDisplayName", displayName.value.trim())
@@ -242,13 +303,95 @@
     welcomeText.value = translatePhrase("Welcome to") + " " + roomName.value.trim()
     waitingText.value = translatePhrase("Connecting...")
     joinStatus.value = ""
+    // voice chat: the microphone first (and then no listening for commands);
+    // the coach's relay servers
+    await startVoice()
+    let iceServers = []
+    if (as == "coach") {
+      const r = await relayServers()
+      iceServers = r.iceServers
+      if (r.error) relayProblem = translatePhrase("Voice Relay") + ": " + translatePhrase(r.error)
+    }
+    entering = false
     showState.value = SHOW_ROOM
     showPosition(true)
     renderMarks()
     setToolbar()
     emit("word-list", roomWords())
+    if (relayProblem) { addChat({ name : "", uuid : "", kind : "event", text : relayProblem }); relayProblem = "" }
     room = joinRoom({ role : as, email : email.value, room : roomName.value, name : displayName.value.trim(), uuid : myUuid,
-                      onMessage : received, onStatus : roomStatus, onPeer : peerChange })
+                      iceServers, voice : voiceStream.value, onMessage : received, onStatus : roomStatus, onPeer : peerChange,
+                      onAudio : playAudio, onAudioGone : stopAudio })
+  }
+  let entering = false
+  let relayProblem = ""
+
+  // ---- voice chat, as ChessVis's: the coach hears every student, each student
+  // hears the coach. While it's on, nothing is listened for (no voice commands
+  // or moves): the microphone is the conversation's.
+  const voiceWanted = ref(stored("learnVoiceChat") == "yes")
+  watch(voiceWanted, () => store("learnVoiceChat", voiceWanted.value ? "yes" : "no"))
+  const voiceStream = ref(null)
+  const micOff = ref(false)
+  const voices = ref(new Map())          // id -> audio element
+  const audioBox = ref(null)
+  const voiceLine = ref("")
+  let mutedBeforeVoice = null
+
+  async function startVoice() {
+    voiceStream.value = null
+    if (!voiceWanted.value) return
+    try {
+      voiceStream.value = await navigator.mediaDevices.getUserMedia({ audio : { echoCancellation : true, noiseSuppression : true }, video : false })
+      micOff.value = false
+      mutedBeforeVoice = microphoneIsMuted.value
+      setMuted(true)                    // no voice commands while talking
+      showVoiceLine()
+    } catch (e) {
+      relayProblem = translatePhrase("The microphone can't be used, so voice chat is off.")
+    }
+  }
+
+  function stopVoice() {
+    if (voiceStream.value) voiceStream.value.getTracks().forEach((t) => t.stop())
+    voiceStream.value = null
+    for (const id of [...voices.value.keys()]) stopAudio(id)
+    if (mutedBeforeVoice !== null) { setMuted(mutedBeforeVoice); mutedBeforeVoice = null }
+  }
+
+  function playAudio(id, stream) {
+    stopAudio(id)
+    const audio = document.createElement("audio")
+    audio.autoplay = true
+    audio.setAttribute("playsinline", "")
+    audio.srcObject = stream
+    if (audioBox.value) audioBox.value.appendChild(audio)
+    audio.play().catch(() => {})
+    voices.value.set(id, audio)
+    showVoiceLine()
+  }
+
+  function stopAudio(id) {
+    const audio = voices.value.get(id)
+    if (!audio) return
+    audio.srcObject = null
+    audio.remove()
+    voices.value.delete(id)
+    showVoiceLine()
+  }
+
+  function showVoiceLine() {
+    const n = voices.value.size
+    voiceLine.value = translatePhrase("Voice chat") + ": " + (micOff.value ? translatePhrase("your microphone is off") + ", " : "") +
+      (n == 0 ? translatePhrase("waiting for the others' voices")
+              : isCoach.value ? n + " " + translateEnglishWords(n == 1 ? "student" : "students") : translatePhrase("talking with the coach"))
+  }
+
+  function toggleMic() {
+    if (!voiceStream.value) return
+    micOff.value = !micOff.value
+    voiceStream.value.getAudioTracks().forEach((t) => { t.enabled = !micOff.value })
+    showVoiceLine()
   }
 
   function roomStatus(status, detail) {
@@ -570,7 +713,7 @@
   }
 
   function moveMade(fen, square) {
-    if (showState.value == SHOW_SETUP) { setupChanged(fen); return }
+    if (showState.value == SHOW_SETUP) { setupChanged(fen, square); return }
     if (fen == "markup" && markup.value.on) markSquare(square)
   }
 
@@ -634,21 +777,30 @@
   // board, then squares (a square with the same piece loses it); Board Source
   // (the starting position, an empty board, a position from the clipboard),
   // who is to move, Paste Game (a game from the clipboard), Done
-  const PICKER_PORTRAIT = "rnbqkp2/RNBQKP2/8/8/8/8/8/8 w - - 0 1"
-  const PICKER_LANDSCAPE = "rR6/nN6/bB6/qQ6/kK6/pP6/8/8 w - - 0 1"
-  const pickerFen = ref(PICKER_PORTRAIT)
-  const pickerColors = ref([])
-  const pickerSize = ref(100)
   const setupNote = ref("")
   let setupPlacement = ""
   let setupWhiteToMove = true
   let setupValid = false
 
-  const PICKS_PORTRAIT = { a8 : "br", b8 : "bn", c8 : "bb", d8 : "bq", e8 : "bk", f8 : "bp",
-                           a7 : "wr", b7 : "wn", c7 : "wb", d7 : "wq", e7 : "wk", f7 : "wp" }
-  const PICKS_LANDSCAPE = { a8 : "br", a7 : "bn", a6 : "bb", a5 : "bq", a4 : "bk", a3 : "bp",
-                            b8 : "wr", b7 : "wn", b6 : "wb", b5 : "wq", b4 : "wk", b3 : "wp" }
   let portrait = true
+
+  // the palette, as the Static Board's: a piece (tap squares to put it down;
+  // a square with the same piece loses it), Move (drag a piece) or Remove
+  const TOOLS = ["move", "erase"]
+  const PALETTE = ["wk", "wq", "wr", "wb", "wn", "wp", "move", "bk", "bq", "br", "bb", "bn", "bp", "erase"]
+  const PIECE_NAMES = { k : "King", q : "Queen", r : "Rook", b : "Bishop", n : "Knight", p : "Pawn" }
+  const toolLabel = (code) => code == "move" ? translateEnglishWords("Move") : code == "erase" ? translateEnglishWords("Remove") :
+                              translateEnglishWords(code[0] == "w" ? "White" : "Black") + " " + translateEnglishWords(PIECE_NAMES[code[1]])
+  const paletteLabel = translatePhrase("Choose a piece, then tap a square")
+  const picked = ref("wp")
+  function pick(code) {
+    picked.value = code
+    setupTools()
+  }
+  function setupTools() {
+    sideCarPiece.value = picked.value == "move" ? "" : picked.value == "erase" ? "markup" : picked.value
+    availableMoves.value = picked.value == "move" ? [{ from : "any", to : "any" }] : []
+  }
 
   function openSetup() {
     arrowFrom = ""
@@ -656,36 +808,23 @@
     arrows.value = []
     showState.value = SHOW_SETUP
     layout()
-    refreshPicker()
-    sideCarPiece.value = ""
     setupPlacement = chess.fen().split(" ")[0]
     setupWhiteToMove = chess.turn() == "w"
-    availableMoves.value = [{ from : "any" }]
+    setupTools()
     checkSetup()
     setToolbar()
     emit("word-list", "command board source turn white black paste game done explain mute listen")
   }
 
-  // The picker board starts with the usual position and takes its own once
-  // it's there (a changed value each time: a space more or less); it's made
-  // again whenever the setup screen comes back (from Board Source)
-  function refreshPicker() {
-    pickerColors.value = []
-    sideCarPiece.value = ""
-    nextTick(() => setTimeout(() => {
-      const wanted = portrait ? PICKER_PORTRAIT : PICKER_LANDSCAPE
-      pickerFen.value = pickerFen.value == wanted + " " ? wanted : wanted + " "
-    }, 50))
-  }
-
-  function pickPiece(i, fromUCI) {
-    const piece = (portrait ? PICKS_PORTRAIT : PICKS_LANDSCAPE)[fromUCI]
-    if (!piece) return
-    if (sideCarPiece.value == piece) { sideCarPiece.value = ""; pickerColors.value = [] }
-    else { sideCarPiece.value = piece; pickerColors.value = []; nextTick(() => { pickerColors.value = [{ square : fromUCI, color : "red" }] }) }
-  }
-
-  function setupChanged(fen) {
+  function setupChanged(fen, square) {
+    if (fen == "markup") {               // Remove: the square tapped loses its piece
+      const c = new Chess()
+      try { c.load(setupPlacement + " w - - 0 1", { skipValidation : true }) } catch (e) { return }
+      if (!c.get(square)) return
+      c.remove(square)
+      loadSetupFen(c.fen().split(" ")[0] + " " + (setupWhiteToMove ? "w" : "b") + " - - 0 1")
+      return
+    }
     setupPlacement = fen.split(" ")[0]
     checkSetup()
   }
@@ -717,7 +856,7 @@
 
   async function boardSourceChosen(which) {
     showState.value = SHOW_SETUP
-    refreshPicker()
+    setupTools()
     if (which == "initial") loadSetupFen(INITIAL_FEN)
     else if (which == "empty") loadSetupFen(EMPTY_FEN)
     else if (which == "paste") {
@@ -817,6 +956,7 @@
     }
     clearInterval(timerTick)
     clearInterval(timerShare)
+    stopVoice()
     inRoom.value = false
     showState.value = SHOW_JOIN
     joinStatus.value = why
@@ -824,7 +964,57 @@
     setJoinToolbar()
     emit("word-list", JOIN_WORDS)
   }
-  onUnmounted(() => { if (room) room.leave(); clearInterval(timerTick); clearInterval(timerShare) })
+  onUnmounted(() => { if (room) room.leave(); clearInterval(timerTick); clearInterval(timerShare); stopVoice() })
+
+  // ---- the coach's Voice Relay: Twilio (as ChessVis) or a TURN server typed
+  // in, kept on this device only. Test asks Twilio for the servers now.
+  const relay = ref(loadRelay())
+  const relayStatus = ref("")
+  const RELAY_MODES = [{ value : "none", label : translateEnglishWords("None") }, { value : "twilio", label : "Twilio" },
+                       { value : "manual", label : translatePhrase("TURN server") }]
+  const relayTitle = translatePhrase("Voice Relay")
+  const relayIntro = translatePhrase("A relay carries the voice chat and the board between networks that can't reach each other directly (some school, office and mobile networks). Only the coach needs one.")
+  const twilioNote = translatePhrase("From your Twilio console: the Account SID, and an API key's SID and secret (or leave API Key SID empty and use the Auth Token).")
+  const relayKeptNote = translatePhrase("These stay on this device only.")
+  const secretText = translatePhrase("Secret or Auth Token")
+  const userNameText = translatePhrase("User Name")
+  const passwordText = translateEnglishWords("Password")
+  const R_TEST = 0, R_DONE = 1, R_EXPLAIN = 2
+  const relayToolbar = ref([
+    { index : R_TEST, label : translateEnglishWords("Test"), disabled : false },
+    { index : R_DONE, label : translateEnglishWords("Done"), disabled : false },
+    { index : R_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
+  ])
+  watch(relay, () => saveRelay(relay.value), { deep : true })
+
+  function openRelay() {
+    relay.value = loadRelay()
+    relayStatus.value = ""
+    showState.value = SHOW_RELAY
+    emit("word-list", "command test done explain mute listen")
+  }
+  async function testRelay() {
+    relayStatus.value = translatePhrase("Checking...")
+    const r = await relayServers(relay.value)
+    relayStatus.value = r.error ? translatePhrase(r.error)
+                      : r.iceServers.length ? translatePhrase("Relay servers") + ": " + r.iceServers.length
+                      : translatePhrase("No relay: the devices connect directly.")
+    say(relayStatus.value)
+  }
+  function relayToolbarClick(i) {
+    if (i == R_TEST) testRelay()
+    else if (i == R_DONE) closeRelay()
+    else if (i == R_EXPLAIN) explainTourInitialize("learn_relay")
+  }
+  function closeRelay() {
+    showState.value = SHOW_JOIN
+    emit("word-list", JOIN_WORDS)
+    setJoinToolbar()
+  }
+  function relayTopline(what) {
+    if (what == "done") closeRelay()
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
 
   // ---- Options (the Coach / Student button), as ChessVis's
   const speakChat = ref(stored("learnSpeakChat") != "no")
@@ -960,12 +1150,13 @@
     else if (what == "done") {
       showState.value = explainFrom
       if (explainFrom == SHOW_JOIN) emit("word-list", JOIN_WORDS)
+      else if (explainFrom == SHOW_RELAY) emit("word-list", "command test done explain mute listen")
       else backToRoom()
     }
   }
 
   // ---- voice
-  const JOIN_WORDS = "command student coach explain done mute listen"
+  const JOIN_WORDS = "command student coach relay explain done mute listen"
   const roomWords = () => buildWordList("computer", connectionStore.getLanguageInUse) +
                           " command back forward markup mark moves game options coach student flip explain done mute listen"
   emit("word-list", JOIN_WORDS)
@@ -974,6 +1165,8 @@
   watch(() => props.wordsSaidTrigger, () => processWords(props.wordsSaid))
 
   function processWords(text) {
+    if (voiceStream.value && showState.value != SHOW_JOIN)
+      return                            // voice chat: the conversation isn't commands
     if (showState.value == SHOW_EXPLAINTOUR) {
       explainTourWordsSpoken.value = text
       explainTourWordsSpokenTrigger.value++
@@ -989,9 +1182,15 @@
     if (at >= 0) {
       const said = words.slice(at + 1)
       const has = (w) => said.includes(w)
-      if (showState.value == SHOW_JOIN) {
+      if (showState.value == SHOW_RELAY) {
+        if (has("test")) testRelay()
+        else if (has("explain")) explainTourInitialize("learn_relay")
+        else if (has("done")) closeRelay()
+      }
+      else if (showState.value == SHOW_JOIN) {
         if (has("student") && joinToolbar.value[J_STUDENT] && !joinToolbar.value[J_STUDENT].disabled) enterRoom("student")
         else if (has("coach") && joinToolbar.value[J_COACH] && !joinToolbar.value[J_COACH].disabled) enterRoom("coach")
+        else if (has("relay")) openRelay()
         else if (has("explain")) explainTourInitialize("learn_join")
         else if (has("done")) emit("where-next", "/")
       }
@@ -1060,8 +1259,7 @@
       const below = { position : "absolute", top : (side + 8) + "px", left : left + "px", width : (space.width - left * 2) + "px",
                       height : (middleHeight - side - 8) + "px" }
       styleSide.value = below
-      pickerSize.value = Math.floor(Math.min(space.width - left * 2, (middleHeight - side - 40) * 4))
-      stylePicker.value = { ...below, height : Math.floor(pickerSize.value / 4 + 40) + "px", overflow : "hidden" }
+      stylePicker.value = { ...below, "overflow-y" : "auto" }
     }
     else {
       const side = Math.floor(Math.min(space.width * 0.5, middleHeight * 0.95))
@@ -1070,12 +1268,11 @@
       const beside = { position : "absolute", top : "0px", left : (left + side + 16) + "px", width : (space.width - side - left * 2 - 16) + "px",
                        height : middleHeight + "px" }
       styleSide.value = beside
-      pickerSize.value = Math.floor(Math.min(side, (space.width - side - left * 2 - 16) * 4))
-      stylePicker.value = { ...beside, width : Math.floor(pickerSize.value / 4 + 8) + "px", overflow : "hidden" }
+      stylePicker.value = { ...beside, "overflow-y" : "auto" }
     }
   }
   layout()
-  watch(() => windowSizeStore.getWindowSize, () => { layout(); if (showState.value == SHOW_SETUP) pickerFen.value = portrait ? PICKER_PORTRAIT : PICKER_LANDSCAPE })
+  watch(() => windowSizeStore.getWindowSize, layout)
 
   setJoinToolbar()
 </script>
@@ -1107,5 +1304,22 @@
 .lc-send { display: flex; gap: 6px; }
 .lc-chat-input { flex: 1; font-size: 1em; padding: 6px 8px; border-radius: 4px; border: 1px solid #9aa0a6; background: transparent; color: inherit; }
 .lc-send-button { font-size: 1.2em; padding: 0 12px; border-radius: 4px; border: 1px solid #9aa0a6; background: transparent; color: inherit; }
-.lc-setup-note { margin: 4px; }
+.lc-setup-note { margin: 8px 4px; }
+/* as the Static Board's: white pieces over black ones, 2 x 6, then Move and Remove */
+.lc-palette { display: grid; grid-template-columns: repeat(6, 1fr) 0.9fr; gap: 4px; max-width: 420px; }
+.lc-piece { aspect-ratio: 1; border: 1px dotted currentColor; border-radius: 4px; background: #c8c8c8; color: #222; padding: 2px;
+            font-size: 20px; display: flex; align-items: center; justify-content: center; }
+.lc-piece.lc-tool { aspect-ratio: auto; }
+.lc-picked { background: #5470a8; color: #fff; border-style: solid; }
+.lc-piece-image { width: 100%; height: 100%; }
+.lc-tool-label { line-height: 1.1; }
+.lc-tool-label small { font-size: 11px; }
+.lc-check { display: inline-flex; align-items: center; gap: 6px; margin: 4px 14px 8px 0; font-size: 1.05em; }
+.lc-check input { width: 20px; height: 20px; }
+.lc-note { opacity: 0.8; font-size: 0.9em; max-width: 640px; }
+.lc-status-ok { min-height: 1.4em; font-weight: bold; }
+.lc-row { display: flex; flex-wrap: wrap; }
+.lc-voice { background: #2e7d32; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 0.95em; }
+.lc-mic-off { background: #e5534b; color: #fff; }
+.lc-audio { display: none; }
 </style>
