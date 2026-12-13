@@ -198,6 +198,14 @@
       >
     </RepertoireExportView>
   </div>
+  <div v-if="showState == SHOW_LEARN_WITH_COACH" :key="showTrigger">
+    <LearnWithCoachView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </LearnWithCoachView>
+  </div>
   <div v-if="showState == SHOW_MY_GAMES" :key="showTrigger">
     <MyGamesView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
@@ -487,6 +495,7 @@
   import TreeViewerView from '@/views/Openings/TreeViewerView.vue';
   import RepertoireExportView from '@/views/Openings/RepertoireExportView.vue';
   import MyGamesView from '@/views/Openings/MyGamesView.vue';
+  import LearnWithCoachView from '@/views/Learn/LearnWithCoachView.vue';
   import { currentId } from '@/composables/repertoireData.js';
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
@@ -621,6 +630,7 @@
   const SHOW_REPERTOIRE_EXPORT = 91
   const SHOW_MY_GAMES = 92
   const SHOW_MY_GAMES_ANALYSIS = 93
+  const SHOW_LEARN_WITH_COACH = 94
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1597,6 +1607,9 @@
         break
       case "/mygamesanalysis" :
         showState.value = SHOW_MY_GAMES_ANALYSIS
+        break
+      case "/learnwithcoach" :
+        showState.value = SHOW_LEARN_WITH_COACH
         break
       case "/selectlanguage" :
         showState.value = SHOW_SELECT_LANGUAGE

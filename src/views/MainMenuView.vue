@@ -68,6 +68,11 @@
             {{ openingsString }}
           </ion-label>
         </ion-item>
+        <ion-item v-if="preview">
+          <ion-label @click="onClick('/learnwithcoach')">
+            {{ learnString }}
+          </ion-label>
+        </ion-item>
         <ion-item v-if="connectionStore.getUseServer">
         <ion-label @click="onClick('/subscribe')">
           <span v-show="isSubscriberDisabledFlag">{{ subscribeText }}!</span>
@@ -201,8 +206,8 @@ const audioCanBeHeard = ref(connectionStore.audioCanBeHeard)
 const enableSpeechButton = ref(translatePhrase("For this device, you must click this button to allow program to speak"))
 
 const wordlistMainMenu = connectionStore.getUseServer ?
-  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires ignore mute listen show landing return done install" :
-  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires ignore mute listen show landing return done install"   // standalone: no accounts or subscriptions
+  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson ignore mute listen show landing return done install" :
+  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson ignore mute listen show landing return done install"   // standalone: no accounts or subscriptions
 const wordlistTrigger = ref(0)
 
 const disableAudioCanBeHeard = ref(false)
@@ -231,6 +236,7 @@ const preview = connectionStore.getPreview
 const visualizationString = ref(translateEnglishWords("Visualization"))
 const puzzlesString = ref(translateEnglishWords("Puzzles"))
 const openingsString = ref(translatePhrase("Openings and Repertoires"))
+const learnString = ref(translatePhrase("Learn With Coach"))
 const showLandingPageString = ref(translateEnglishWords("Show Landing Page"))
 
 // touch only: no "Say 'Command Explain'" line
@@ -655,6 +661,10 @@ function mainMenuProcessWord(returnArray) {
       if (preview)
         emit("where-next","/openingsmenu")
       break
+    case "learn" :
+      if (preview)
+        emit("where-next","/learnwithcoach")
+      break
     case "lichess" :
       //console.log("LICHESS MENU")
       emit("where-next","/lichessmenu")
@@ -767,6 +777,9 @@ function parseCommands(words,currentWordIndex) {
       if (currentWord == "opening" || currentWord == "openings" || currentWord == "explorer" ||
           currentWord == "repertoire" || currentWord == "repertoires")
           return ["explorer",""]
+      if (currentWord == "learn" || currentWord == "coach" || currentWord == "lesson") {
+          return ["learn",""]
+      }
       if (currentWord == "puzzle" || currentWord == "puzzles") {
           return ["puzzles",""]
       }

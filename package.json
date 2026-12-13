@@ -1,6 +1,6 @@
 {
   "name": "verbal",
-  "version": "3.5.96",
+  "version": "3.5.97",
   "private": true,
   "scripts": {
     "preview": "vite preview",
@@ -42,6 +42,7 @@
     "ionicons": "^8.0.13",
     "jquery": "^3.6.1",
     "party-js": "^2.2.0",
+    "peerjs": "^1.5.5",
     "pinia": "^2.0.23",
     "requestanimationframe-timer": "^3.0.3",
     "uuid": "^9.0.0",
