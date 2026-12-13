@@ -255,7 +255,11 @@ const completeWordlist = [
  "daily",
  "analyze",
  "year",
- "rewind"
+ "rewind",
+ "about",
+ "minute",
+ "hour",
+ "hours"
 ] 
 
 const rawJson = [
@@ -4185,6 +4189,30 @@ const rawJson = [
         "de": "zurückspulen",
         "it": "riavvolgi",
         "pt": "rebobinar"
+    },
+    {
+        "en": "about",
+        "es": "unos",
+        "fr": "environ",
+        "de": "etwa",
+        "it": "circa",
+        "pt": "cerca de"
+    },
+    {
+        "en": "hour",
+        "es": "hora",
+        "fr": "heure",
+        "de": "Stunde",
+        "it": "ora",
+        "pt": "hora"
+    },
+    {
+        "en": "hours",
+        "es": "horas",
+        "fr": "heures",
+        "de": "Stunden",
+        "it": "ore",
+        "pt": "horas"
     }
 ]
 
@@ -9274,6 +9302,22 @@ const phraseJson =
         "de": "Chess.com-Partien holen",
         "it": "Scarica partite Chess.com",
         "pt": "Descarregar partidas do Chess.com"
+    },
+    {
+        "en": "under a minute",
+        "es": "menos de un minuto",
+        "fr": "moins d'une minute",
+        "de": "unter einer Minute",
+        "it": "meno di un minuto",
+        "pt": "menos de um minuto"
+    },
+    {
+        "en": "games of the old user name removed.",
+        "es": "partidas del nombre de usuario anterior eliminadas.",
+        "fr": "parties de l'ancien nom d'utilisateur supprimées.",
+        "de": "Partien des alten Benutzernamens entfernt.",
+        "it": "partite del vecchio nome utente rimosse.",
+        "pt": "partidas do nome de usuário anterior removidas."
     }
 ]
 

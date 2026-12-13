@@ -98,6 +98,47 @@ async function putAll(store, items) {
   }
 }
 
+// drops the site's games pulled for another name than keep, here (not logged:
+// each device does it when it learns of the new name)
+async function dropOtherNames(site, keep) {
+  keep = (keep || "").toLowerCase()
+  const all = await loadGames()
+  const gone = all.filter((g) => g.site == site && g.name != keep)
+  if (gone.length == 0)
+    return 0
+  try {
+    const db = await openDb()
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(GAMES, "readwrite")
+      for (const g of gone)
+        tx.objectStore(GAMES).delete(g.id)
+      tx.oncomplete = resolve
+      tx.onerror = () => reject(tx.error)
+    })
+  } catch (e) {
+    for (const g of gone)
+      memory.games.delete(g.id)
+  }
+  const ids = new Set(gone.map((g) => g.id))
+  cache = all.filter((g) => !ids.has(g.id))
+  return gone.length
+}
+
+// A new user name for the site: the old name's games are removed, here and
+// (through the synced "pulled" record, now for the new name and not pulled
+// yet) on the other devices. Resolves to how many games were removed.
+export async function changeUsername(site, name) {
+  name = (name || "").trim()
+  if ((loadUsernames()[site] || "").toLowerCase() == name.toLowerCase())
+    return 0
+  saveUsername(site, name)
+  const removed = await dropOtherNames(site, name)
+  const meta = await siteMeta(site)
+  if (meta || removed)
+    await setMeta(site, name, null)
+  return removed
+}
+
 let cache = null                   // the games, once read
 export async function loadGames() {
   if (!cache)
@@ -138,6 +179,9 @@ export async function mergeSyncedGame(id, v) {
     return
   const g = { id, site : v.site, name : v.name, mine : v.mine, result : v.result, speed : v.speed,
               rated : !!v.rated, time : v.time || 0, sans : v.moves.split(" "), score : v.score || null }
+  const meta = await siteMeta(v.site)
+  if (meta && meta.name != v.name)
+    return                                    // pulled for a name no longer used
   const all = await loadGames()
   const here = all.find((x) => x.id == id)
   if (here && (here.score || !g.score))
@@ -161,8 +205,11 @@ export async function mergePulled(site, v) {
   if (!v || !SITES.includes(site))
     return
   const meta = await siteMeta(site)
-  if (!meta || meta.name != v.name || (v.since || "") > (meta.since || ""))
-    await setMeta(site, v.name, v.since, false)
+  if (meta && meta.name == v.name && !((v.since || "") > (meta.since || "")))
+    return
+  if (!meta || meta.name != v.name)
+    await dropOtherNames(site, v.name)        // another name: its games go
+  await setMeta(site, v.name, v.since, false)
 }
 
 // the first time the log is kept: what's here goes into it
@@ -364,6 +411,7 @@ export function scoreGames(progress = () => {}) {
   const run = (async () => {
     const games = (await currentGames()).filter(needsScore).sort((a, b) => b.time - a.time)
     let done = 0
+    const started = Date.now()
     for (const g of games) {
       if (stopped) break
       if (g.score) continue                   // from another device meanwhile
@@ -376,7 +424,8 @@ export function scoreGames(progress = () => {}) {
       await putAll(GAMES, [g])
       syncGame(g)
       done++
-      progress({ done, left : games.length - done })
+      // msEach: the time a game has taken so far, for the estimate
+      progress({ done, left : games.length - done, msEach : (Date.now() - started) / done })
     }
     scoring = null
     return done
