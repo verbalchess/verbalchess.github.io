@@ -67,7 +67,7 @@
         <TopLine :style="styleTopline" :title="boardPreferenceTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
 
         <!-- voice off: the four options as tiles, each with its value -->
-        <MenuTiles v-if="tiles" id="board-menu" :style="styleMiddle" :split="false" :items="optionTiles"
+        <MenuTiles remember="boardpreferences" v-if="tiles" id="board-menu" :style="styleMiddle" :split="false" :items="optionTiles"
                    @pick="(i) => onClick('list', optionTiles[i].option)" />
         <ion-list v-else id="board-menu" :style="styleMiddle">
 

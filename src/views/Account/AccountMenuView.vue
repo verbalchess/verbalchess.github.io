@@ -13,7 +13,7 @@
         <TopLine :style="styleTopline" :title="accountMenuString" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
 
         <!-- voice off: tiles to tap; voice on: the list -->
-        <MenuTiles v-if="tiles" id="account-menu" :style="styleMiddle" :split="false" :items="accountTiles"
+        <MenuTiles remember="account" v-if="tiles" id="account-menu" :style="styleMiddle" :split="false" :items="accountTiles"
                    @pick="(i) => onClick(accountTiles[i].type, accountTiles[i].go)" />
         <ion-list v-else id="account-menu" :style="styleMiddle">
 
@@ -128,15 +128,16 @@
   const isDark = ref(connectionStore.getDarkmode != "light")
   const coordinate = ref(connectionStore.getCoordinateLocation)
   
-  const accountMenuString = translatePhrase("Account Menu")
-
   const wordlistTrigger = ref(0)
 
   // standalone mode has no accounts or subscriptions: those items and words are left out
   const useServer = connectionStore.getUseServer
 
-  // the same choices as tiles (voice off)
+  // the same choices as tiles (voice off), with shorter names
   const tiles = connectionStore.getUseVoice == "no"
+
+  // voice off, standalone: "Preferences" (as the main menu's tile)
+  const accountMenuString = (tiles && !useServer) ? translateEnglishWords("Preferences") : translatePhrase("Account Menu")
   const accountTiles = computed(() => {
     const list = []
     if (useServer && dummyRef.value != 0) {
@@ -145,8 +146,8 @@
     }
     if (useServer && dummyRef.value == 0)
       list.push({ label : translateEnglishWords("Sign off"), type : "route", go : "/logoff" })
-    list.push({ label : translateEnglishWords("Board & Play Preferences"), type : "route", go : "/boardpreferences" })
-    list.push({ label : translateEnglishWords("Language , Voice Selection & Recognizer Practice"), type : "route", go : "/voicesmenu" })
+    list.push({ label : translatePhrase("Board & Pieces"), type : "route", go : "/boardpreferences" })
+    list.push({ label : translatePhrase("Language & Toggle Speech Recognition"), type : "route", go : "/voicesmenu" })
     list.push({ label : translatePhrase("Your Data, Sync & Connections"), type : "route", go : "/datamenu" })
     if (useServer) {
       list.push({ label : translateEnglishWords("Cancel Subscription"), type : "route", go : "/cancel" })

@@ -12,7 +12,7 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <ion-list id="openings-menu-list" :style="styleMiddle">
-          <MenuTiles v-if="tiles" :items="menuItems" @pick="go" />
+          <MenuTiles remember="openings" v-if="tiles" :items="menuItems" @pick="go" />
           <template v-if="!tiles">
           <ion-item v-for="(item, i) in menuItems" :key="i" button @click="go(i)">
             <ion-label>{{ i + 1 }} - {{ item.label }}</ion-label>
@@ -57,24 +57,27 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const topLineTitle = translatePhrase("Openings and Repertoires")
+  const topLineTitle = tiles ? translatePhrase("Openings & Repertoires") : translatePhrase("Openings and Repertoires")
   // Build, the Tree Viewer and Practice work on the current repertoire (the one highlighted in
   // Repertoires); with none, they go to Repertoires to pick one
   const current = currentRepertoire()
-  const onCurrent = (label) => label + (current ? ": " + current.name : " - " + translatePhrase("pick one in Repertoires"))
-  const menuItems = [
-    { label : translatePhrase("Opening Explorer"), words : ["explorer", "opening"], where : "/explorer" },
-    { label : translateEnglishWords("Repertoires"), words : ["repertoires", "manager"], where : "/repertoires" },
-    { label : onCurrent(translatePhrase("Build Repertoire")), words : ["build", "builder"], where : current ? "/repertoirebuild" : "/repertoires" },
-    { label : onCurrent(translatePhrase("Tree Viewer")), words : ["tree", "viewer"], where : current ? "/repertoiretree" : "/repertoires" },
-    { label : onCurrent(translateEnglishWords("Practice")), words : ["practice"], where : current ? "/repertoirepractice" : "/repertoires" },
-    // the lines due today from the repertoires ticked Drill
-    { label : translatePhrase("Daily Drill") + " (" + dueCount() + ")", words : ["drill", "daily"], where : "/repertoiredrill" },
-    // the repertoires to a PGN file
-    { label : translatePhrase("Export Repertoires"), words : ["export"], where : "/repertoireexport" },
-    // the player's own games, for Slice & Dice
-    { label : translatePhrase("My Games"), words : ["games", "my"], where : "/mygames" },
-  ]
+  const pickOne = tiles ? translatePhrase("pick one in Repertoire Manager") : translatePhrase("pick one in Repertoires")
+  const onCurrent = (label) => label + (current ? ": " + current.name : " - " + pickOne)
+  const explorer = { label : translatePhrase("Opening Explorer"), words : ["explorer", "opening"], where : "/explorer" }
+  const repertoires = { label : tiles ? translatePhrase("Repertoire Manager") : translateEnglishWords("Repertoires"),
+                        words : ["repertoires", "manager"], where : "/repertoires" }
+  const build = { label : onCurrent(translatePhrase("Build Repertoire")), words : ["build", "builder"], where : current ? "/repertoirebuild" : "/repertoires" }
+  const tree = { label : onCurrent(translatePhrase("Tree Viewer")), words : ["tree", "viewer"], where : current ? "/repertoiretree" : "/repertoires" }
+  const practice = { label : onCurrent(translateEnglishWords("Practice")), words : ["practice"], where : current ? "/repertoirepractice" : "/repertoires" }
+  // the lines due today from the repertoires ticked Drill
+  const drill = { label : translatePhrase("Daily Drill") + " (" + dueCount() + ")", words : ["drill", "daily"], where : "/repertoiredrill" }
+  // the repertoires to a PGN file
+  const exportPgn = { label : translatePhrase("Export Repertoires"), words : ["export"], where : "/repertoireexport" }
+  // the player's own games, for Slice & Dice
+  const myGames = { label : tiles ? translatePhrase("Analyze My Games") : translatePhrase("My Games"), words : ["games", "my"], where : "/mygames" }
+  // voice on: the numbers said stay as they were; voice off: Daily Drill before Practice
+  const menuItems = tiles ? [explorer, repertoires, build, tree, drill, practice, exportPgn, myGames] :
+                            [explorer, repertoires, build, tree, practice, drill, exportPgn, myGames]
   const WORDS = "command done explain mute listen one two three four five six seven explorer opening repertoires manager build builder tree viewer practice drill daily export eight games my"
   emit("word-list", WORDS)
 

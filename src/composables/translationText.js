@@ -10002,6 +10002,102 @@ const phraseJson =
         "de": "Ein gemeinsames Brett mit deinem Trainer",
         "it": "Una scacchiera condivisa con il tuo allenatore",
         "pt": "Um tabuleiro partilhado com o seu treinador"
+    },
+    {
+        "en": "Lichess Play",
+        "es": "Jugar en Lichess",
+        "fr": "Jouer sur Lichess",
+        "de": "Auf Lichess spielen",
+        "it": "Gioca su Lichess",
+        "pt": "Jogar no Lichess"
+    },
+    {
+        "en": "Challenge Player Everywhere",
+        "es": "Desafía a jugadores de todo el mundo",
+        "fr": "Défiez des joueurs du monde entier",
+        "de": "Fordere Spieler überall heraus",
+        "it": "Sfida giocatori ovunque",
+        "pt": "Desafie jogadores de todo o mundo"
+    },
+    {
+        "en": "Play Computer & Blindfold",
+        "es": "Jugar contra el ordenador y a ciegas",
+        "fr": "Jouer contre l'ordinateur et à l'aveugle",
+        "de": "Gegen den Computer und blind spielen",
+        "it": "Gioca contro il computer e alla cieca",
+        "pt": "Jogar contra o computador e às cegas"
+    },
+    {
+        "en": "Play Stockfish - even or with odds",
+        "es": "Juega contra Stockfish, igualado o con ventaja",
+        "fr": "Jouez contre Stockfish, à égalité ou avec avantage",
+        "de": "Spiele gegen Stockfish, ausgeglichen oder mit Vorgabe",
+        "it": "Gioca contro Stockfish, alla pari o con vantaggio",
+        "pt": "Jogue contra o Stockfish, igualado ou com vantagem"
+    },
+    {
+        "en": "5M Puzzles From Lichess",
+        "es": "5 millones de problemas de Lichess",
+        "fr": "5 millions de problèmes de Lichess",
+        "de": "5 Millionen Aufgaben von Lichess",
+        "it": "5 milioni di problemi da Lichess",
+        "pt": "5 milhões de problemas do Lichess"
+    },
+    {
+        "en": "Openings & Repertoires",
+        "es": "Aperturas y repertorios",
+        "fr": "Ouvertures et répertoires",
+        "de": "Eröffnungen & Repertoires",
+        "it": "Aperture e repertori",
+        "pt": "Aberturas e repertórios"
+    },
+    {
+        "en": "Board & Pieces",
+        "es": "Tablero y piezas",
+        "fr": "Échiquier et pièces",
+        "de": "Brett & Figuren",
+        "it": "Scacchiera e pezzi",
+        "pt": "Tabuleiro e peças"
+    },
+    {
+        "en": "Language & Toggle Speech Recognition",
+        "es": "Idioma y activar o desactivar el reconocimiento de voz",
+        "fr": "Langue et activer ou désactiver la reconnaissance vocale",
+        "de": "Sprache & Spracherkennung ein- oder ausschalten",
+        "it": "Lingua e attiva o disattiva il riconoscimento vocale",
+        "pt": "Idioma e ativar ou desativar o reconhecimento de voz"
+    },
+    {
+        "en": "Standalone: the Stockfish engine runs on this device. It can give piece odds when needed.",
+        "es": "Independiente: el motor Stockfish funciona en este dispositivo. Puede dar ventaja de piezas cuando haga falta.",
+        "fr": "Autonome : le moteur Stockfish fonctionne sur cet appareil. Il peut rendre des pièces si nécessaire.",
+        "de": "Eigenständig: Die Stockfish-Engine läuft auf diesem Gerät. Bei Bedarf kann sie Figuren vorgeben.",
+        "it": "Autonomo: il motore Stockfish funziona su questo dispositivo. Può concedere pezzi di vantaggio quando serve.",
+        "pt": "Independente: o motor Stockfish funciona neste dispositivo. Pode dar vantagem de peças quando necessário."
+    },
+    {
+        "en": "Repertoire Manager",
+        "es": "Gestor de repertorios",
+        "fr": "Gestionnaire de répertoires",
+        "de": "Repertoire-Verwaltung",
+        "it": "Gestione repertori",
+        "pt": "Gestor de repertórios"
+    },
+    {
+        "en": "pick one in Repertoire Manager",
+        "es": "elige uno en el Gestor de repertorios",
+        "fr": "choisissez-en un dans le Gestionnaire de répertoires",
+        "de": "wähle eines in der Repertoire-Verwaltung",
+        "it": "scegline uno in Gestione repertori",
+        "pt": "escolha um no Gestor de repertórios"
+    },
+    {
+        "en": "Analyze My Games",
+        "es": "Analizar mis partidas",
+        "fr": "Analyser mes parties",
+        "de": "Meine Partien analysieren",
+        "it": "Analizza le mie partite",
+        "pt": "Analisar as minhas partidas"
     }
 ]
 

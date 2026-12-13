@@ -30,7 +30,7 @@
               <h1>*** You Must Connect to Lichess First ***</h1>
             </ion-label>
           </ion-item>
-          <MenuTiles v-if="tiles" :items="menuItems" @pick="(i) => onClick(menuItems[i].index)" />
+          <MenuTiles remember="lichess" v-if="tiles" :items="menuItems" @pick="(i) => onClick(menuItems[i].index)" />
           <template v-if="!tiles">
           <ion-item  v-for="item in menuItems" v-bind:key="item.index" @click="onClick(item.index)">
             <ion-label>

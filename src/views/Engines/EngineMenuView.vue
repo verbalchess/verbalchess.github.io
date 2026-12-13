@@ -14,7 +14,7 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <ion-list id="engine-menu-list" :style="styleMiddle">
-          <MenuTiles v-if="tiles" :items="menuItems" @pick="(i) => onClick(menuItems[i].index)" />
+          <MenuTiles remember="engines" v-if="tiles" :items="menuItems" @pick="(i) => onClick(menuItems[i].index)" />
           <template v-if="!tiles">
           <ion-item v-for="item in menuItems" v-bind:key="item.index" @click="onClick(item.index)">
             <div v-if="item.dim">
@@ -105,7 +105,7 @@
   const subscriberMessage = translatePhrase("Thanks for being a Subscriber! -- You have access to Komodo, Stockfish Maia Engines at all skill levels. Plus All Blindfold Stepping Stones. And the new, 'Play Friend'")
   const freeMessage = translatePhrase("Your free account gives access to the Komodo Engine at its easiest setting only. For blindfold chess, you'll have two 'stepping stone' levels. See the 'Subscribe' screen for all the subscriber benefits")
 
-  const standaloneMessage = translatePhrase("Standalone: Stockfish plays on this device, at every skill level, with all the blindfold stepping stones. Your games are kept on this device.")
+  const standaloneMessage = translatePhrase("Standalone: the Stockfish engine runs on this device. It can give piece odds when needed.")
   const textMessage = ref(!connectionStore.getUseServer ? standaloneMessage :
                           (isSubscriber == 1) ? subscriberMessage : freeMessage)
 
@@ -133,10 +133,12 @@
   const TOOLBAR_EXPLAIN = 0
   const TOOLBAR_SUBSCRIBE = 1
 
+  // standalone has no subscriptions: no Subscribe button
   const toolbarElements = [
     { index : TOOLBAR_EXPLAIN, label : translateEnglishWords("Explain") ,disabled : false},
-    { index : TOOLBAR_SUBSCRIBE, label : translateEnglishWords("Subscribe") ,disabled : (isSubscriber == 1 || !connectionStore.getUseServer)},
   ]
+  if (connectionStore.getUseServer)
+    toolbarElements.push({ index : TOOLBAR_SUBSCRIBE, label : translateEnglishWords("Subscribe") ,disabled : (isSubscriber == 1)})
 
   const toolbarTrigger = ref(0)
 
