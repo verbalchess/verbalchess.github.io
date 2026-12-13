@@ -1,0 +1,42 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+In the Room
+</section>
+<section class="all">
+<h3>One board for everyone</h3>
+<p>Everyone in the room sees the same board and can change it: a move made, <b>Back</b> or <b>Forward</b>, or a tap on a move in the list shows on every device. A move other than the next one starts a new line from there.</p>
+<ul>
+  <li><b>Mark-Up</b> switches everyone to marking the board: pick a colour, then <b>Fill</b> or <b>Border</b> a square, or <b>Arrow</b> (two squares). A square tapped again with the same mark loses it; <b>Clear</b> takes all the marks off. <b>Moves</b> goes back to moving.</li>
+  <li><b>Game</b>: after a game is pasted, going back to it from a side line, where it was left.</li>
+  <li>The chat is under the board or beside it; others' messages and moves are read aloud.</li>
+</ul>
+<h3>Coach / Student</h3>
+<ul>
+  <li><b>Start Session Timer</b> (the coach): a clock everyone sees.</li>
+  <li><b>Start Engine Score Display</b> (the coach): Stockfish's three best moves and their scores, worked out on the coach's device. Students don't see them.</li>
+  <li><b>Set Up Board</b>: pick a piece from the pieces beside the board, then tap squares (a square with the same piece loses it). <b>Board Source</b> starts from the usual position, an empty board, or a position (FEN) copied to the clipboard; <b>White to Move</b> changes whose turn it is; <b>Paste Game</b> takes a game (PGN) from the clipboard.</li>
+  <li><b>Copy to Clipboard</b>: the moves as a PGN. <b>Flip Board</b> turns your board only. <b>Speak Chat</b> turns reading the chat aloud on or off.</li>
+  <li><b>Leave Room</b>, or Done. When the coach leaves, the students wait for the coach to come back; the coach's device keeps the room for 30 minutes.</li>
+</ul>
+<h3>By voice</h3>
+<p>Moves as in a game ("e4", "knight f3"). A move heard just after someone else played the same move isn't played again. "~command~ back", "~command~ forward", "~command~ markup", "~command~ game", "~command~ options", "~command~ flip", "~command~ done".</p>
+</section>
+</body>
+</html>

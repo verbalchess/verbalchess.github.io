@@ -259,7 +259,16 @@ const completeWordlist = [
  "about",
  "minute",
  "hour",
- "hours"
+ "hours",
+ "says",
+ "fill",
+ "border",
+ "arrow",
+ "blue",
+ "yellow",
+ "green",
+ "red",
+ "student"
 ] 
 
 const rawJson = [
@@ -4213,6 +4222,70 @@ const rawJson = [
         "de": "Stunden",
         "it": "ore",
         "pt": "horas"
+    },
+    {
+        "en": "says",
+        "es": "dice",
+        "fr": "dit",
+        "de": "sagt",
+        "it": "dice",
+        "pt": "diz"
+    },
+    {
+        "en": "fill",
+        "es": "rellenar",
+        "fr": "remplir",
+        "de": "füllen",
+        "it": "riempi",
+        "pt": "preencher"
+    },
+    {
+        "en": "border",
+        "es": "borde",
+        "fr": "bordure",
+        "de": "Rahmen",
+        "it": "bordo",
+        "pt": "borda"
+    },
+    {
+        "en": "arrow",
+        "es": "flecha",
+        "fr": "flèche",
+        "de": "Pfeil",
+        "it": "freccia",
+        "pt": "seta"
+    },
+    {
+        "en": "yellow",
+        "es": "amarillo",
+        "fr": "jaune",
+        "de": "gelb",
+        "it": "giallo",
+        "pt": "amarelo"
+    },
+    {
+        "en": "green",
+        "es": "verde",
+        "fr": "vert",
+        "de": "grün",
+        "it": "verde",
+        "pt": "verde"
+    },
+    {
+        "en": "red",
+        "es": "rojo",
+        "fr": "rouge",
+        "de": "rot",
+        "it": "rosso",
+        "pt": "vermelho"
+    },
+    {
+        "en": "student",
+        "es": "alumno",
+        "fr": "élève",
+        "de": "Schüler",
+        "it": "studente",
+        "pt": "aluno"
     }
 ]
 
@@ -9318,6 +9391,358 @@ const phraseJson =
         "de": "Partien des alten Benutzernamens entfernt.",
         "it": "partite del vecchio nome utente rimosse.",
         "pt": "partidas do nome de usuário anterior removidas."
+    },
+    {
+        "en": "Learn With Coach",
+        "es": "Aprender con el entrenador",
+        "fr": "Apprendre avec un entraîneur",
+        "de": "Mit dem Trainer lernen",
+        "it": "Impara con l'allenatore",
+        "pt": "Aprender com o treinador"
+    },
+    {
+        "en": "Let's Start Learning!",
+        "es": "¡Empecemos a aprender!",
+        "fr": "Commençons à apprendre !",
+        "de": "Lass uns anfangen zu lernen!",
+        "it": "Iniziamo a imparare!",
+        "pt": "Vamos começar a aprender!"
+    },
+    {
+        "en": "Coach Email",
+        "es": "Correo del entrenador",
+        "fr": "E-mail de l'entraîneur",
+        "de": "E-Mail des Trainers",
+        "it": "Email dell'allenatore",
+        "pt": "E-mail do treinador"
+    },
+    {
+        "en": "Room Name",
+        "es": "Nombre de la sala",
+        "fr": "Nom de la salle",
+        "de": "Raumname",
+        "it": "Nome della stanza",
+        "pt": "Nome da sala"
+    },
+    {
+        "en": "Your Name",
+        "es": "Tu nombre",
+        "fr": "Votre nom",
+        "de": "Dein Name",
+        "it": "Il tuo nome",
+        "pt": "Seu nome"
+    },
+    {
+        "en": "Enter Chat Message",
+        "es": "Escribe un mensaje",
+        "fr": "Saisissez un message",
+        "de": "Nachricht eingeben",
+        "it": "Scrivi un messaggio",
+        "pt": "Digite uma mensagem"
+    },
+    {
+        "en": "Enter Room As Student",
+        "es": "Entrar como alumno",
+        "fr": "Entrer comme élève",
+        "de": "Als Schüler eintreten",
+        "it": "Entra come studente",
+        "pt": "Entrar como aluno"
+    },
+    {
+        "en": "Enter Room As Coach",
+        "es": "Entrar como entrenador",
+        "fr": "Entrer comme entraîneur",
+        "de": "Als Trainer eintreten",
+        "it": "Entra come allenatore",
+        "pt": "Entrar como treinador"
+    },
+    {
+        "en": "This room is already open with this coach email, on another device.",
+        "es": "Esta sala ya está abierta con este correo de entrenador en otro dispositivo.",
+        "fr": "Cette salle est déjà ouverte avec cet e-mail d'entraîneur, sur un autre appareil.",
+        "de": "Dieser Raum ist mit dieser Trainer-E-Mail bereits auf einem anderen Gerät geöffnet.",
+        "it": "Questa stanza è già aperta con questa email dell'allenatore, su un altro dispositivo.",
+        "pt": "Esta sala já está aberta com este e-mail de treinador, noutro dispositivo."
+    },
+    {
+        "en": "Waiting for Coach to enter room",
+        "es": "Esperando a que el entrenador entre en la sala",
+        "fr": "En attente de l'entraîneur",
+        "de": "Warten, bis der Trainer den Raum betritt",
+        "it": "In attesa che l'allenatore entri nella stanza",
+        "pt": "Aguardando o treinador entrar na sala"
+    },
+    {
+        "en": "The coach has left. Waiting for the coach to come back...",
+        "es": "El entrenador se ha ido. Esperando a que vuelva...",
+        "fr": "L'entraîneur est parti. En attente de son retour...",
+        "de": "Der Trainer ist gegangen. Warten auf seine Rückkehr...",
+        "it": "L'allenatore è uscito. In attesa che torni...",
+        "pt": "O treinador saiu. Aguardando o seu regresso..."
+    },
+    {
+        "en": "Can't connect.",
+        "es": "No se puede conectar.",
+        "fr": "Connexion impossible.",
+        "de": "Keine Verbindung möglich.",
+        "it": "Impossibile connettersi.",
+        "pt": "Não é possível ligar."
+    },
+    {
+        "en": "The connection service can't be reached.",
+        "es": "No se puede acceder al servicio de conexión.",
+        "fr": "Le service de connexion est injoignable.",
+        "de": "Der Verbindungsdienst ist nicht erreichbar.",
+        "it": "Il servizio di connessione non è raggiungibile.",
+        "pt": "Não é possível aceder ao serviço de ligação."
+    },
+    {
+        "en": "Welcome to",
+        "es": "Bienvenido a",
+        "fr": "Bienvenue dans",
+        "de": "Willkommen in",
+        "it": "Benvenuto in",
+        "pt": "Bem-vindo a"
+    },
+    {
+        "en": "Connecting...",
+        "es": "Conectando...",
+        "fr": "Connexion...",
+        "de": "Verbinden...",
+        "it": "Connessione...",
+        "pt": "A ligar..."
+    },
+    {
+        "en": "joined the room as coach",
+        "es": "entró en la sala como entrenador",
+        "fr": "est entré comme entraîneur",
+        "de": "hat den Raum als Trainer betreten",
+        "it": "è entrato come allenatore",
+        "pt": "entrou na sala como treinador"
+    },
+    {
+        "en": "joined the room as student",
+        "es": "entró en la sala como alumno",
+        "fr": "est entré comme élève",
+        "de": "hat den Raum als Schüler betreten",
+        "it": "è entrato come studente",
+        "pt": "entrou na sala como aluno"
+    },
+    {
+        "en": "left the room",
+        "es": "salió de la sala",
+        "fr": "a quitté la salle",
+        "de": "hat den Raum verlassen",
+        "it": "ha lasciato la stanza",
+        "pt": "saiu da sala"
+    },
+    {
+        "en": "Mark-Up",
+        "es": "Marcar",
+        "fr": "Annoter",
+        "de": "Markieren",
+        "it": "Evidenzia",
+        "pt": "Marcar"
+    },
+    {
+        "en": "Moves",
+        "es": "Jugadas",
+        "fr": "Coups",
+        "de": "Züge",
+        "it": "Mosse",
+        "pt": "Lances"
+    },
+    {
+        "en": "a new position",
+        "es": "una nueva posición",
+        "fr": "une nouvelle position",
+        "de": "eine neue Stellung",
+        "it": "una nuova posizione",
+        "pt": "uma nova posição"
+    },
+    {
+        "en": "the starting position",
+        "es": "la posición inicial",
+        "fr": "la position de départ",
+        "de": "die Ausgangsstellung",
+        "it": "la posizione iniziale",
+        "pt": "a posição inicial"
+    },
+    {
+        "en": "Calculating...",
+        "es": "Calculando...",
+        "fr": "Calcul...",
+        "de": "Berechnung...",
+        "it": "Calcolo...",
+        "pt": "A calcular..."
+    },
+    {
+        "en": "White to move.",
+        "es": "Juegan blancas.",
+        "fr": "Les blancs jouent.",
+        "de": "Weiß am Zug.",
+        "it": "Muove il bianco.",
+        "pt": "Jogam as brancas."
+    },
+    {
+        "en": "Black to move.",
+        "es": "Juegan negras.",
+        "fr": "Les noirs jouent.",
+        "de": "Schwarz am Zug.",
+        "it": "Muove il nero.",
+        "pt": "Jogam as pretas."
+    },
+    {
+        "en": "White to Move",
+        "es": "Juegan blancas",
+        "fr": "Trait aux blancs",
+        "de": "Weiß am Zug",
+        "it": "Muove il bianco",
+        "pt": "Jogam as brancas"
+    },
+    {
+        "en": "Black to Move",
+        "es": "Juegan negras",
+        "fr": "Trait aux noirs",
+        "de": "Schwarz am Zug",
+        "it": "Muove il nero",
+        "pt": "Jogam as pretas"
+    },
+    {
+        "en": "Not a legal position yet.",
+        "es": "Aún no es una posición legal.",
+        "fr": "Ce n'est pas encore une position légale.",
+        "de": "Noch keine gültige Stellung.",
+        "it": "Non è ancora una posizione legale.",
+        "pt": "Ainda não é uma posição legal."
+    },
+    {
+        "en": "The clipboard doesn't have a position (FEN).",
+        "es": "El portapapeles no tiene una posición (FEN).",
+        "fr": "Le presse-papiers ne contient pas de position (FEN).",
+        "de": "Die Zwischenablage enthält keine Stellung (FEN).",
+        "it": "Gli appunti non contengono una posizione (FEN).",
+        "pt": "A área de transferência não tem uma posição (FEN)."
+    },
+    {
+        "en": "The clipboard doesn't have a game (PGN).",
+        "es": "El portapapeles no tiene una partida (PGN).",
+        "fr": "Le presse-papiers ne contient pas de partie (PGN).",
+        "de": "Die Zwischenablage enthält keine Partie (PGN).",
+        "it": "Gli appunti non contengono una partita (PGN).",
+        "pt": "A área de transferência não tem uma partida (PGN)."
+    },
+    {
+        "en": "Board Source",
+        "es": "Origen del tablero",
+        "fr": "Source de l'échiquier",
+        "de": "Brettquelle",
+        "it": "Origine della scacchiera",
+        "pt": "Origem do tabuleiro"
+    },
+    {
+        "en": "Paste Game",
+        "es": "Pegar partida",
+        "fr": "Coller une partie",
+        "de": "Partie einfügen",
+        "it": "Incolla partita",
+        "pt": "Colar partida"
+    },
+    {
+        "en": "Start Session Timer",
+        "es": "Iniciar el temporizador",
+        "fr": "Démarrer le minuteur",
+        "de": "Sitzungstimer starten",
+        "it": "Avvia il timer",
+        "pt": "Iniciar o cronómetro"
+    },
+    {
+        "en": "Stop Session Timer",
+        "es": "Detener el temporizador",
+        "fr": "Arrêter le minuteur",
+        "de": "Sitzungstimer stoppen",
+        "it": "Ferma il timer",
+        "pt": "Parar o cronómetro"
+    },
+    {
+        "en": "Start Engine Score Display",
+        "es": "Mostrar las evaluaciones del motor",
+        "fr": "Afficher les évaluations du moteur",
+        "de": "Engine-Bewertungen anzeigen",
+        "it": "Mostra le valutazioni del motore",
+        "pt": "Mostrar as avaliações do motor"
+    },
+    {
+        "en": "Stop Engine Score Display",
+        "es": "Ocultar las evaluaciones del motor",
+        "fr": "Masquer les évaluations du moteur",
+        "de": "Engine-Bewertungen ausblenden",
+        "it": "Nascondi le valutazioni del motore",
+        "pt": "Ocultar as avaliações do motor"
+    },
+    {
+        "en": "Set Up Board",
+        "es": "Preparar el tablero",
+        "fr": "Préparer l'échiquier",
+        "de": "Brett aufstellen",
+        "it": "Prepara la scacchiera",
+        "pt": "Preparar o tabuleiro"
+    },
+    {
+        "en": "Copy to Clipboard",
+        "es": "Copiar al portapapeles",
+        "fr": "Copier dans le presse-papiers",
+        "de": "In die Zwischenablage kopieren",
+        "it": "Copia negli appunti",
+        "pt": "Copiar para a área de transferência"
+    },
+    {
+        "en": "Flip Board",
+        "es": "Girar el tablero",
+        "fr": "Retourner l'échiquier",
+        "de": "Brett drehen",
+        "it": "Gira la scacchiera",
+        "pt": "Virar o tabuleiro"
+    },
+    {
+        "en": "Speak Chat",
+        "es": "Leer el chat en voz alta",
+        "fr": "Lire le chat à voix haute",
+        "de": "Chat vorlesen",
+        "it": "Leggi la chat ad alta voce",
+        "pt": "Ler o chat em voz alta"
+    },
+    {
+        "en": "Leave Room",
+        "es": "Salir de la sala",
+        "fr": "Quitter la salle",
+        "de": "Raum verlassen",
+        "it": "Esci dalla stanza",
+        "pt": "Sair da sala"
+    },
+    {
+        "en": "Initial Board",
+        "es": "Posición inicial",
+        "fr": "Position initiale",
+        "de": "Ausgangsstellung",
+        "it": "Posizione iniziale",
+        "pt": "Posição inicial"
+    },
+    {
+        "en": "Paste FEN from Clipboard",
+        "es": "Pegar FEN del portapapeles",
+        "fr": "Coller le FEN du presse-papiers",
+        "de": "FEN aus der Zwischenablage einfügen",
+        "it": "Incolla FEN dagli appunti",
+        "pt": "Colar FEN da área de transferência"
+    },
+    {
+        "en": "Explain",
+        "es": "Explicar",
+        "fr": "Expliquer",
+        "de": "Erklären",
+        "it": "Spiega",
+        "pt": "Explicar"
     }
 ]
 
