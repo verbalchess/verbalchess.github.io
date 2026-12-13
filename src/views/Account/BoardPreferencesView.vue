@@ -66,7 +66,10 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="boardPreferenceTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
 
-        <ion-list id="board-menu" :style="styleMiddle">
+        <!-- voice off: the four options as tiles, each with its value -->
+        <MenuTiles v-if="tiles" id="board-menu" :style="styleMiddle" :split="false" :items="optionTiles"
+                   @pick="(i) => onClick('list', optionTiles[i].option)" />
+        <ion-list v-else id="board-menu" :style="styleMiddle">
 
         <ion-item>
           <ion-label @click="onClick('list','boardcolors')">
@@ -120,6 +123,7 @@
   import { useGetData, generateErrorAlertText } from '../../composables/getData.js'
   import { parseWordsSaid , buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import SingleOption from '@/components/SingleOption.vue'
+  import MenuTiles from '@/components/MenuTiles.vue'
   import BoardSwatch from '@/components/BoardSwatch.vue'
   import PieceSwatch from '@/components/PieceSwatch.vue'
   import { PIECE_STYLES } from '@/composables/pieceSprites.js'
@@ -204,6 +208,16 @@
   const boardColorsOptionWordsSpokenTrigger = ref(0)
 
   const pieceStyleString = ref("")
+
+  // as tiles (voice off): each option with its value, without the value's voice number
+  const tiles = connectionStore.getUseVoice == "no"
+  const plain = (value) => String(value || "").replace(/^\d+\s*-\s*/, "")
+  const optionTiles = computed(() => [
+    { label : translateEnglishWords("Board Colors"), sub : plain(boardColorString.value), option : "boardcolors" },
+    { label : translateEnglishWords("Piece Style"), sub : plain(pieceStyleString.value), option : "piecestyle" },
+    { label : translateEnglishWords("Board Coordinates"), sub : plain(coordinateLocationString.value), option : "coordinates" },
+    { label : translatePhrase("File Words - instead of letters"), sub : plain(fileWordString.value), option : "filewords" },
+  ])
   const pieceStyleOptionHeading = ref("")
   const pieceStyleOptionArray = ref([])
   var pieceStyleOptionDisplayWordsArray = []

@@ -23,7 +23,10 @@
 
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
-        <ion-list id="voice-menu-list" :style="styleMiddle">
+        <!-- voice off: the options as tiles, each with its value; voice on: the list -->
+        <MenuTiles v-if="!voiceOn" id="voice-menu-list" :style="styleMiddle" :split="false" :items="voiceTiles"
+                   @pick="voiceTilePicked" />
+        <ion-list v-else id="voice-menu-list" :style="styleMiddle">
        
           <ion-item>
             <ion-label @click="doUseVoice()">
@@ -86,6 +89,7 @@
 
   import ExplainTour from '@/components/ExplainTour.vue'
   import SingleOption from '@/components/SingleOption.vue'
+  import MenuTiles from '@/components/MenuTiles.vue'
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
@@ -209,6 +213,20 @@
   }
 
   const playerVoiceName = ref( connectionStore.getPlayerMp3Name )
+
+  // as tiles (voice off): each option with its value; the voice ones greyed out, as in the list
+  const voiceTiles = computed(() => [
+    { label : translatePhrase("Use Voice"), sub : useVoiceString.value },
+    { label : translateEnglishWords("Language"), sub : languageString.value },
+    { label : translateEnglishWords("Speaking Voices"), sub : turnOnVoice, disabled : !voiceOn },
+    { label : translateEnglishWords("Speech Recognizer Practice"), sub : turnOnVoice, disabled : !voiceOn },
+  ])
+  function voiceTilePicked(i) {
+    if (i == 0) doUseVoice()
+    else if (i == 1) onClick('/selectlanguage')
+    else if (i == 2) onClick('/selectvoices')
+    else onClick('/recognizerdemo')
+  }
   const playerVoiceLang = ref( connectionStore.getPlayerMp3Lang )
   const playerVoiceVendor = ref( connectionStore.getPlayerMp3Vendor)
   const opponentVoiceName = ref( connectionStore.getOpponentMp3Name )
