@@ -12,7 +12,10 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="accountMenuString" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
 
-        <ion-list id="account-menu" :style="styleMiddle">
+        <!-- voice off: tiles to tap; voice on: the list -->
+        <MenuTiles v-if="tiles" id="account-menu" :style="styleMiddle" :split="false" :items="accountTiles"
+                   @pick="(i) => onClick(accountTiles[i].type, accountTiles[i].go)" />
+        <ion-list v-else id="account-menu" :style="styleMiddle">
 
         <ion-item v-if="useServer && dummyRef != 0">
           <ion-label @click="onClick('route','/login')">
@@ -96,6 +99,7 @@
   import { useGetData, generateErrorAlertText } from '../../composables/getData.js'
   import { parseWordsSaid , buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import SingleOption from '@/components/SingleOption.vue'
+  import MenuTiles from '@/components/MenuTiles.vue'
 
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
@@ -130,6 +134,28 @@
 
   // standalone mode has no accounts or subscriptions: those items and words are left out
   const useServer = connectionStore.getUseServer
+
+  // the same choices as tiles (voice off)
+  const tiles = connectionStore.getUseVoice == "no"
+  const accountTiles = computed(() => {
+    const list = []
+    if (useServer && dummyRef.value != 0) {
+      list.push({ label : translateEnglishWords("Sign in"), type : "route", go : "/login" })
+      list.push({ label : translateEnglishWords("Register"), type : "route", go : "/register" })
+    }
+    if (useServer && dummyRef.value == 0)
+      list.push({ label : translateEnglishWords("Sign off"), type : "route", go : "/logoff" })
+    list.push({ label : translateEnglishWords("Board & Play Preferences"), type : "route", go : "/boardpreferences" })
+    list.push({ label : translateEnglishWords("Language , Voice Selection & Recognizer Practice"), type : "route", go : "/voicesmenu" })
+    list.push({ label : translatePhrase("Your Data, Sync & Connections"), type : "route", go : "/datamenu" })
+    if (useServer) {
+      list.push({ label : translateEnglishWords("Cancel Subscription"), type : "route", go : "/cancel" })
+      list.push({ label : translateEnglishWords("Delete Account"), type : "route", go : "/delete_account" })
+    }
+    list.push({ label : translateEnglishWords("Contact"), type : "list", go : "contact" })
+    list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
+    return list
+  })
   const wordlistMenu = useServer ?
         "command log sign in register off contact terms board language data explain ignore done cancel delete mute listen scroll down up" :
         "command contact terms board language data explain ignore done mute listen scroll down up";

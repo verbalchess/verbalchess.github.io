@@ -1,6 +1,10 @@
 <template>
   <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
-  <ion-list id="multiple-option" :style="styleMiddle">
+  <!-- voice off: the options as tiles, each with its current value -->
+  <MenuTiles v-if="tiles" id="multiple-option" :style="styleMiddle" :split="false"
+             :items="displayArray.map((item) => ({ label : item.heading, sub : String(item.currentString || '').replace(/^\d+\s*-\s*/, '') }))"
+             @pick="(i) => onClick(displayArray[i].index)" />
+  <ion-list v-else id="multiple-option" :style="styleMiddle">
     <ion-item v-for="item in displayArray"  @click="onClick(item.index)" v-bind:key="item.index"
                   :class="{ 
                   'text-light' : isDark,
@@ -18,6 +22,7 @@
 
   import { IonPage, IonContent,IonList,IonItem,IonLabel  } from '@ionic/vue';
   import TopLine from '@/components/TopLine.vue'
+  import MenuTiles from '@/components/MenuTiles.vue'
 
   import { computed } from "@vue/reactivity"
   import { ref , watch } from 'vue'
@@ -33,6 +38,7 @@
 
   const topLineTitle = ref(translateEnglishWords("Options"))
   const connectionStore = useConnectionStore()
+  const tiles = connectionStore.getUseVoice == "no"
 
   const windowSizeStore = useWindowSizeStore()
 
