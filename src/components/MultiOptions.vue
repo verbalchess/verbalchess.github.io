@@ -2,7 +2,7 @@
   <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
   <!-- voice off: the options as tiles, each with its current value -->
   <MenuTiles v-if="tiles" id="multiple-option" :style="styleMiddle" :split="false"
-             :items="displayArray.map((item) => ({ label : item.heading, sub : item.currentString }))"
+             :items="displayArray.map((item) => ({ label : item.heading, sub : String(item.currentString || '').replace(/^\d+\s*-\s*/, '') }))"
              @pick="(i) => onClick(displayArray[i].index)" />
   <ion-list v-else id="multiple-option" :style="styleMiddle">
     <ion-item v-for="item in displayArray"  @click="onClick(item.index)" v-bind:key="item.index"

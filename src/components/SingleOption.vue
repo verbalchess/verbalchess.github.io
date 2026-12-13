@@ -1,12 +1,6 @@
 <template>
   <TopLine :style="styleTopline" :title="props.descriptionHeading" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
-  <!-- voice off: the choices as tiles, the current one outlined -->
-  <MenuTiles v-if="tiles" id="single-option" :style="styleMiddle" :split="false"
-             :items="props.displayArray.map((item) => ({ label : tileName(item.name), highlight : item.radio == selectedItem }))"
-             @pick="tilePicked">
-    <template v-if="$slots.preview" #extra="{ index }"><slot name="preview" :item="props.displayArray[index]" /></template>
-  </MenuTiles>
-  <ion-list v-else id="single-option" :style="styleMiddle">
+  <ion-list id="single-option" :style="styleMiddle">
 
      <ion-radio-group :value="selectedItem" @ionChange="onClick($event)" >
       <div v-for="(item,i) in props.displayArray" :key="item.radio">
@@ -30,7 +24,6 @@
 
   import { IonPage, IonContent,IonList,IonItem,IonLabel , IonRadio,IonRadioGroup } from '@ionic/vue';
   import TopLine from '@/components/TopLine.vue'
-  import MenuTiles from '@/components/MenuTiles.vue'
 
   import { computed } from "@vue/reactivity"
   import { useConnectionStore } from '@/stores/connectionStore';
@@ -76,13 +69,6 @@ import { translateEnglishWords } from '@/composables/translation';
   const emit = defineEmits(['item-selected','toolbar-click'])
 
   const selectedItem = ref(props.initialSelected)
-  const tiles = connectionStore.getUseVoice == "no"
-  // a choice's number ("3 - Lichess Night") is for saying it; a tile doesn't need it
-  const tileName = (name) => String(name).replace(/^\d+\s*-\s*/, "")
-  function tilePicked(i) {
-    selectedItem.value = props.displayArray[i].radio
-    emit('item-selected', i)
-  }
 
   var displayWordsArray = []
   for (var i=0; i < props.displayArray.length; i++)
