@@ -5481,12 +5481,12 @@ const phraseJson =
         "pt": "Peça pendurada"
     },
     {
-        "en": "Hanging Pieces",
-        "es": "Piezas colgadas",
-        "fr": "Pièces en prise",
-        "de": "Hängende Figuren",
-        "it": "Pezzi in presa",
-        "pt": "Peças penduradas"
+        "en": "1 move hanging piece",
+        "es": "Pieza colgada en 1 jugada",
+        "fr": "Pièce en prise en 1 coup",
+        "de": "Hängende Figur in 1 Zug",
+        "it": "Pezzo in presa in 1 mossa",
+        "pt": "Peça pendurada em 1 lance"
     },
     {
         "en": "Kingside attack",

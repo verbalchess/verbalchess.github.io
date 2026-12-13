@@ -28,7 +28,7 @@ const THEMES = {
   exposedKing : ["Exposed king", "A king with few defenders, often heading for mate."],
   fork : ["Fork", "One piece attacks two at once."],
   hangingPiece : ["Hanging piece", "A piece left unguarded, free to take."],
-  hangingPieces : ["Hanging Pieces", "One move: take the piece left free (no mates)."],
+  hangingPieces : ["1 move hanging piece", "One move: take the piece left free (no mates)."],
   kingsideAttack : ["Kingside attack", "An attack on a king that castled short."],
   pin : ["Pin", "A piece can't move without exposing a more valuable one behind it."],
   queensideAttack : ["Queenside attack", "An attack on a king that castled long."],
