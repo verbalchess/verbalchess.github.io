@@ -11,7 +11,7 @@
 
       <div v-show="showState == SHOW_GAMES" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
         <TopLine :style="styleTopline" :title="title" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
-        <div :style="styleMiddle" class="mg">
+        <div id="my-games-list" :style="styleMiddle" class="mg">
           <div v-for="site in SITES" :key="site" class="mg-site">
             <label class="mg-label" :for="'mg-' + site">{{ siteName(site) }} {{ userNameText }}</label>
             <input :id="'mg-' + site" class="mg-input" type="text" autocomplete="off" autocapitalize="off"
@@ -66,7 +66,7 @@
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
-  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
+  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
   import { SITES, SPEEDS, loadUsernames, changeUsername, currentGames, downloadGames, siteMeta,
            scoreGames, stopScoring, unscoredCount } from '@/composables/userGames.js'
 
@@ -245,7 +245,7 @@
   }
 
   // ---- voice
-  const WORDS = "command lichess chess com dot pull analyze analysis explain done mute listen"
+  const WORDS = "command lichess chess com dot pull analyze analysis explain done mute listen scroll up down"
   emit("word-list", WORDS)
   watch(() => props.wordsSaidTrigger, () => {
     const text = props.wordsSaid
@@ -260,7 +260,8 @@
       return
     const said = words.slice(at + 1)
     const has = (w) => said.includes(w)
-    if (has("lichess")) download("lichess")
+    if (has("scroll")) scrollElement("my-games-list", has("up") ? "up" : "down")
+    else if (has("lichess")) download("lichess")
     else if (has("chess") || has("com")) download("chesscom")
     else if ((has("analyze") || has("analysis")) && total.value) emit("where-next", "/mygamesanalysis")
     else if (has("explain")) explainTourInitialize()

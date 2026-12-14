@@ -79,7 +79,7 @@
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
-  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
+  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
   import { allHistory, loadDoOver, saveDoOver, timeLabel } from '@/composables/puzzleData.js'
   import { categoryName } from '@/composables/puzzleCategories.js'
   import { numbersFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
@@ -112,7 +112,7 @@
     return m ? translateEnglishWords(timeLabel(Number(m[1]) * 100 + Number(m[2] || 0))) : text
   }
 
-  const wordlistHistory = "command read more do over download options option explain done mute listen " + RATING_WORD_LIST
+  const wordlistHistory = "command read more do over download options option explain done mute listen scroll up down " + RATING_WORD_LIST
   emit("word-list", wordlistHistory)
 
   // ---- the history and the filters
@@ -120,7 +120,7 @@
   const queued = ref(loadDoOver().map((p) => p.id))
   const PERIODS = [["today", "Today", 1], ["week", "Last 7 days", 7], ["month", "Last 30 days", 30],
                    ["year", "Last year", 365], ["lifetime", "Lifetime", 0]]
-  const EXERCISE_NAMES = { all : "All puzzle types", puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Puzzle Visualization", timedvisualized : "Timed Puzzle Visualization", blindfold : "Blindfold Puzzles" }
+  const EXERCISE_NAMES = { all : "All puzzle types", puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Visualization Puzzles", timedvisualized : "Timed Visualization Puzzles", blindfold : "Blindfold Puzzles" }
   const visualizeName = (n) => translatePhrase("Visualize") + " " + (n == 0 ? translatePhrase("No Visualized Moves").toLowerCase()
         : n == 1 ? translatePhrase("Half Move").toLowerCase() : (n / 2) + " " + translatePhrase(n == 2 ? "Full Move" : "Full Moves").toLowerCase())
   const RESULTS = [["all", "All results"], ["solved", "Solved"], ["missed", "Not solved"]]
@@ -292,6 +292,7 @@
     if (has("explain")) explainTourInitialize("puzzle_history")
     else if (has("done")) emit("where-next", "/puzzlemenu")
     else if (has("mute")) setMuted(true)
+    else if (has("scroll")) scrollElement("puzzle-history-list", has("up") ? "up" : "down")
     else if (has("listen")) setMuted(false)
     else if (has("download")) download()
     else if (has("options") || has("option")) showOptions()

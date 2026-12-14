@@ -56,7 +56,7 @@
 
           <!-- portrait: one scrolling area under the board; landscape (as ChessVis): the line
                under the board, the list a strip in the middle, the chart the rest -->
-          <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+          <div id="explorer-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
            <div :style="styleInfo">
             <div class="ex-line" v-if="lineText">{{ lineText }}</div>
             <div class="ex-comment" v-if="building && comment">{{ comment }}</div>
@@ -64,7 +64,7 @@
             <!-- after AI: what was copied and what to do with it, so it's noticed -->
             <div class="ex-ai-note" v-if="aiNote" role="status">{{ aiNote }}</div>
            </div>
-           <div :style="styleList">
+           <div id="explorer-list" :style="styleList">
             <!-- as ChessVis: whose choice it is, in a bar over the list -->
             <div class="ex-whose" v-if="moves.length">{{ myGames ? (opponentsTurn ? opponentsChoiceMine : yourChoiceMine)
                                                           : (opponentsTurn ? opponentsChoice : yourChoice) }}</div>
@@ -150,7 +150,7 @@
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { buildStyleToolbar, buildStyleTopline, availableWidthHeight, buildStyleMiddle,
-           calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
+           calculateChessBoardRect, isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
   import { buildAvailableMoves } from '@/composables/blindfoldSupport.js'
   import { numbersFromWords } from '@/composables/numberWords.js'
   import { positionRows, summarizeMoves, loadOpenings, loadExplorerIndex, positionKey, BIN_LABELS, BANDS, bandRange,
@@ -199,9 +199,9 @@
   // ---- voice: a move's number plays it; "compare" and a number puts it on the chart
   const NUMBER_WORDS = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +
                        "sixteen seventeen eighteen nineteen twenty thirty"
-  const WORDS = building ? "command back tree graph comment options option remove compare explain done mute listen " + NUMBER_WORDS
-              : myGames ? "command back rewind start flip turn compare explain done mute listen " + NUMBER_WORDS
-                        : "command back flip turn ask options option compare explain done mute listen " + NUMBER_WORDS
+  const WORDS = building ? "command back tree graph comment options option remove compare explain done mute listen scroll up down " + NUMBER_WORDS
+              : myGames ? "command back rewind start flip turn compare explain done mute listen scroll up down " + NUMBER_WORDS
+                        : "command back flip turn ask options option compare explain done mute listen scroll up down " + NUMBER_WORDS
   emit("word-list", WORDS)
 
   // ---- the line being explored
@@ -1059,6 +1059,11 @@
     else if (has("done")) emit("where-next", exitTo)
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
+    else if (has("scroll")) {
+      // landscape: the list beside the chart scrolls; portrait: the whole area under the board
+      const list = document.getElementById("explorer-list")
+      scrollElement(list && list.scrollHeight > list.clientHeight ? "explorer-list" : "explorer-text", has("up") ? "up" : "down")
+    }
   }
 </script>
 

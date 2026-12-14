@@ -16,7 +16,7 @@
           <template v-if="!tiles">
           <ion-item v-for="(item, i) in menuItems" :key="item.key" button @click="open(item.key)">
             <ion-label class="ion-text-wrap">
-              {{ i + 1 }} - {{ item.label }}
+              {{ item.label }}
               <div class="indent">{{ item.detail }}</div>
             </ion-label>
           </ion-item>
@@ -48,7 +48,6 @@
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
   import { loadRating } from '@/composables/puzzleData.js'
-  import { numbersFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
   const props = defineProps({
@@ -70,7 +69,8 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const wordlistMenu = "command scroll up down done explain ignore mute listen puzzles puzzle history " + RATING_WORD_LIST
+  // each exercise by name (no numbers): puzzle(s), visualization (visualize, visualized), timed, blindfold, history
+  const wordlistMenu = "command scroll up down done explain ignore mute listen puzzles puzzle history visualization visualize visualized timed blindfold"
   emit("word-list", wordlistMenu)
 
   const ratingText = (exercise) => {
@@ -80,7 +80,7 @@
   const menuItems = [
     { key : "puzzles", label : translatePhrase("Puzzles"),
       detail : translatePhrase("Find the best move in positions from real games.") + " " + ratingText("puzzles") },
-    { key : "visualized", label : translatePhrase("Puzzle Visualization"),
+    { key : "visualized", label : translatePhrase("Visualization Puzzles"),
       detail : translatePhrase("The board is shown some moves earlier: follow them in your head, then solve.") + " " + ratingText("visualized") },
     { key : "timed", label : translatePhrase("Timed Puzzles"),
       detail : translatePhrase("The same, against the clock.") + " " + ratingText("timed") },
@@ -164,9 +164,11 @@
       return
     const said = words.slice(at + 1)
     const has = (word) => said.includes(word)
-    const [n] = numbersFromWords(said)
-    if (n >= 1 && n <= menuItems.length) open(menuItems[n - 1].key)
-    else if (has("history")) open("history")
+    // (the names before "puzzles": "command timed puzzles" is Timed)
+    if (has("history")) open("history")
+    else if (has("visualization") || has("visualize") || has("visualized")) open("visualized")
+    else if (has("timed")) open("timed")
+    else if (has("blindfold")) open("blindfold")
     else if (has("puzzles") || has("puzzle")) open("puzzles")
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/")

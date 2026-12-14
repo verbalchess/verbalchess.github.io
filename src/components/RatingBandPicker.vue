@@ -29,7 +29,7 @@
   import { ref, watch } from 'vue'
   import TopLine from '@/components/TopLine.vue'
   import ToolBar from '@/components/ToolBar.vue'
-  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
+  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
@@ -102,7 +102,7 @@
   const toolbarTrigger = ref(0)
 
   // ---- voice
-  emit("word-list", "command done explain mute listen and to one two three four five six " + BAND_WORDS.join(" "))
+  emit("word-list", "command done explain mute listen scroll up down and to one two three four five six " + BAND_WORDS.join(" "))
 
   function say(text) {
     emit("string-to-speak", true, text)
@@ -124,6 +124,7 @@
     if (has("explain")) { emit("toolbar-click", "explain"); return }
     if (has("mute")) { emit("toolbar-click", "mute"); return }
     if (has("listen")) { emit("toolbar-click", "listen"); return }
+    if (has("scroll")) { scrollElement("rating-bands", has("up") ? "up" : "down"); return }
     // bands by name (or by number, as before)
     let picked = numbersFromWords(said).map((n) => n - 1)
     said.forEach((word) => {

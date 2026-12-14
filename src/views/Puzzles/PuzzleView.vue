@@ -155,7 +155,7 @@
         SHOW_RATING_SLIDER = 5
   const showState = ref(SHOW_EXERCISE)
   const exercise = props.exercise
-  const TITLES = { puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Puzzle Visualization", blindfold : "Blindfold Puzzles" }
+  const TITLES = { puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Visualization Puzzles", blindfold : "Blindfold Puzzles" }
   // blindfold: the same puzzles, with the pieces shown as discs (or not at all)
   // and their squares listed; Reveal, Explore and the end of the puzzle show
   // the regular pieces again
@@ -654,7 +654,7 @@
     }
     if (ply >= puzzle.moves.length || test.isCheckmate()) {
       markSquare(move.to, "green")          // the final move is right (the heading says whether it counted)
-      finish(!failed, spoken(move) + ". ")
+      finish(!failed, spoken(move) + ". ", spoken(move) + ". ")
       return
     }
     // a visualized puzzle: the board doesn't move, so the square shows green for a moment
@@ -674,7 +674,7 @@
       const reply = playUci(puzzle.moves[ply], true)
       busy = false
       yourTurn(spoken(move) + ". " + translatePhrase("Good move!") + " " + colourName(reply.color) + ": " + spoken(reply) + ".")
-      sayAloud(translatePhrase("Good move!") + " " + colourName(reply.color) + ": " + spoken(reply) + ".")
+      sayAloud(spoken(move) + ". " + translatePhrase("Good move!") + " " + colourName(reply.color) + ": " + spoken(reply) + ".")
     }, frozen.value ? VISUAL_MARK_MS : 600)
   }
 
@@ -830,6 +830,7 @@
   function startExplore() {
     if (busy || !puzzle || !startFen)
       return
+    sayAloud(translateEnglishWords("Explore") + ".")
     if (phase.value == SOLVING)
       record(false)                    // exploring before finishing: not solved
     clockStop()
@@ -971,7 +972,8 @@
                  puzzle : { fen : puzzle.fen, moves : puzzle.moves, themes : puzzle.themes, openings : puzzle.openings, pieces : puzzle.pieces } })
   }
 
-  function finish(solved, said) {
+  // playerMove: the player's last move, said before "Puzzle done" (none after Give Up or time)
+  function finish(solved, said, playerMove = "") {
     clockStop()
     record(solved)
     phase.value = RESULT
@@ -985,7 +987,7 @@
     infoLines.value = [translatePhrase("Puzzle rating") + ": " + puzzle.rating]
     setToolbar()
     say(said + heading.value + " " + feedback.value + ". " + translatePhrase("Say command next for the next puzzle."))
-    sayAloud(heading.value)
+    sayAloud(playerMove + translatePhrase("Puzzle done."))
   }
 
   function readBoard() {
@@ -1152,7 +1154,7 @@
     const rows = [{ key : "category", heading : translatePhrase("Category Groups"), headingWords : "category groups categories",
                     currentString : categoriesText() },
                   { key : "mode", heading : translateEnglishWords("Rating"), headingWords : "rating",
-                    display : MODES.map((m) => translatePhrase(MODE_NAMES[m])), displayWords : ["range", "drift"], values : MODES,
+                    display : MODES.map((m) => translatePhrase(MODE_NAMES[m])), displayWords : ["stay range", "start drift"], values : MODES,
                     current : s.ratingMode, currentString : translatePhrase(MODE_NAMES[s.ratingMode]) }]
     if (blindfold)
       rows.push({ key : "pieces", heading : translatePhrase("Blindfold Level"), headingWords : "blindfold level blind pieces",

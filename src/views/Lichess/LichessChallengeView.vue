@@ -205,7 +205,7 @@
   const styleTopline = ref(buildStyleTopline(availableWidthHeight()))
   const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
 
-  const wordlistChallenge = "command challenge option options explain done mute listen"
+  const wordlistChallenge = "command challenge option options explain done mute listen scroll up down"
   const wordlistExplain = "command done"
   const wordlistTrigger = ref(0)
   const wordlist = ref(wordlistChallenge)

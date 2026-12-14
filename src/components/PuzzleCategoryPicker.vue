@@ -56,7 +56,7 @@
   import { ref, watch } from 'vue'
   import TopLine from '@/components/TopLine.vue'
   import ToolBar from '@/components/ToolBar.vue'
-  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
+  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
@@ -76,7 +76,7 @@
   const windowSizeStore = useWindowSizeStore()
   const isDark = ref(connectionStore.getDarkmode != "light")
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
-  const topLineTitle = ref(translateEnglishWords("Categories"))
+  const topLineTitle = ref(translatePhrase("Category Groups"))
   const clearLabel = translatePhrase("Clear selection")
   const favoriteLabel = translateEnglishWords("Favorite")
   const summaryLabel = translateEnglishWords("Selected")
@@ -187,7 +187,7 @@
   // ---- voice
   // the group names are in it too: groups are opened by name ("command mates"),
   // and the recognizer only hears the words on this list
-  const wordList = "command done clear selected explain mute listen favorite favorites " +
+  const wordList = "command done clear selected explain mute listen favorite favorites scroll up down " +
         [...new Set(shownGroups.value.flatMap((g) => g.label.toLowerCase().split(" ")))].join(" ") + " " +
         RATING_WORD_LIST.replace(/ hundred| thousand/g, "")
   emit("word-list", wordList)
@@ -223,6 +223,7 @@
     if (has("mute")) { emit("toolbar-click", "mute"); return }
     if (has("listen")) { emit("toolbar-click", "listen"); return }
     if (has("clear")) { clearSelection(); return }
+    if (has("scroll")) { scrollElement("puzzle-categories", has("up") ? "up" : "down"); return }
     if (has("selected")) { openAt(1); return }
     // level 1: a group, by its name (the most words matched; English or translated)
     if (openGroup.value == null) {

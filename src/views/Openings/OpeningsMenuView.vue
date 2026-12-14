@@ -42,7 +42,7 @@
   import { numbersFromWords } from '@/composables/numberWords.js'
   import { dueCount } from '@/composables/drillData.js'
   import { currentRepertoire } from '@/composables/repertoireData.js'
-  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
+  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
   const props = defineProps({
@@ -78,7 +78,7 @@
   // voice on: the numbers said stay as they were; voice off: Daily Drill before Practice
   const menuItems = tiles ? [explorer, repertoires, build, tree, drill, practice, exportPgn, myGames] :
                             [explorer, repertoires, build, tree, practice, drill, exportPgn, myGames]
-  const WORDS = "command done explain mute listen one two three four five six seven explorer opening repertoires manager build builder tree viewer practice drill daily export eight games my"
+  const WORDS = "command done explain mute listen scroll up down one two three four five six seven explorer opening repertoires manager build builder tree viewer practice drill daily export eight games my"
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1
@@ -144,7 +144,8 @@
     const said = words.slice(at + 1)
     const has = (w) => said.includes(w)
     const [n] = numbersFromWords(said)
-    if (n >= 1) go(n - 1)
+    if (has("scroll")) scrollElement("openings-menu-list", has("up") ? "up" : "down")
+    else if (n >= 1) go(n - 1)
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/")
     else if (has("mute")) setMuted(true)
