@@ -37,6 +37,12 @@
             <span class="ion-text-wrap">{{ enableSpeechButton }}</span>
           </ion-button>
         </ion-item>
+        <!-- news not seen yet (What's New, preview): the newest, tap to read -->
+        <ion-item v-if="preview && unseenTitle" button class="news-banner" @click="onClick('/whatsnew')">
+          <ion-label class="ion-text-wrap">
+            <b>{{ whatsNewString }}:</b> {{ unseenTitle }}
+          </ion-label>
+        </ion-item>
         <!-- voice off: big tiles to tap, as Chessvis AI; voice on: the list -->
         <MenuTiles remember="main" v-if="!voiceOn" :items="mainTiles" tone="red" @pick="mainTilePicked" />
         <template v-if="voiceOn">
@@ -55,15 +61,21 @@
             {{ playEnginesString }}
           </ion-label>
         </ion-item>
-        <!-- not public yet: only with ?preview=on (see connectionStore getPreview) -->
-        <ion-item v-if="preview">
+        <!-- not public yet: only with ?preview=on (see connectionStore getPreview).
+             Visualization and Puzzles are only in Standalone; the server version links to it -->
+        <ion-item v-if="standaloneOnly">
           <ion-label @click="onClick('/visualizationmenu')">
             {{ visualizationString }}
           </ion-label>
         </ion-item>
-        <ion-item v-if="preview">
+        <ion-item v-if="standaloneOnly">
           <ion-label @click="onClick('/puzzlemenu')">
             {{ puzzlesString }}
+          </ion-label>
+        </ion-item>
+        <ion-item v-if="preview && connectionStore.getUseServer">
+          <ion-label @click="onClick('standalone')">
+            {{ inStandaloneString }}
           </ion-label>
         </ion-item>
         <ion-item v-if="preview">
@@ -81,6 +93,11 @@
           <span v-show="isSubscriberDisabledFlag">{{ subscribeText }}!</span>
           <span v-show="!isSubscriberDisabledFlag">{{ subscriberText }}: {{ subscriptionExpireText }}</span>
           
+        </ion-label>
+        </ion-item>
+        <ion-item v-if="preview">
+        <ion-label @click="onClick('/whatsnew')">
+          {{ whatsNewString }}
         </ion-label>
         </ion-item>
         <ion-item>
@@ -157,6 +174,7 @@ import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHei
 
 import ExplainTour from '@/components/ExplainTour.vue'
 import MenuTiles from '@/components/MenuTiles.vue'
+import { readNews, unseenNews } from '@/composables/news.js'
 
 const emit = defineEmits(['where-next','word-list','mic-is-muted','attempt-audio-resume','string-to-speak'])
 
@@ -211,8 +229,8 @@ const audioCanBeHeard = ref(connectionStore.audioCanBeHeard)
 const enableSpeechButton = ref(translatePhrase("For this device, you must click this button to allow program to speak"))
 
 const wordlistMainMenu = connectionStore.getUseServer ?
-  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson ignore mute listen show landing return done install" :
-  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson ignore mute listen show landing return done install"   // standalone: no accounts or subscriptions
+  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done install" :
+  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done install"   // standalone: no accounts or subscriptions
 const wordlistTrigger = ref(0)
 
 const disableAudioCanBeHeard = ref(false)
@@ -238,6 +256,18 @@ function dismissSafariTip() {
 const playLichessString = ref(translateEnglishWords("Play on line - Lichess"))
 const playEnginesString = ref(translateEnglishWords("Play Engines & Friends"))
 const preview = connectionStore.getPreview
+// Puzzles and Visualization: only in Standalone (still preview)
+const standaloneOnly = preview && !connectionStore.getUseServer
+const STANDALONE_URL = "https://verbalchess.github.io/"
+const inStandaloneString = ref(translatePhrase("Puzzles & Visualization: free in Verbal Chess Standalone"))
+const whatsNewString = ref(translatePhrase("What's New"))
+// the newest news not seen yet (composables/news.js), for the line at the top
+const unseenTitle = ref("")
+if (preview)
+  readNews().then(() => {
+    const unseen = unseenNews()
+    unseenTitle.value = (unseen.length > 0) ? unseen[0].title : ""
+  })
 const visualizationString = ref(translateEnglishWords("Visualization"))
 const puzzlesString = ref(translateEnglishWords("Puzzles"))
 const openingsString = ref(translatePhrase("Openings and Repertoires"))
@@ -513,8 +543,12 @@ const mainTiles = computed(() => {
       go : "/enginemenu" },
   ]
   if (preview) {
-    tiles.push({ label : puzzlesString.value, sub : translatePhrase("5M Puzzles From Lichess"), go : "/puzzlemenu" })
-    tiles.push({ label : visualizationString.value, sub : translatePhrase("Who's Guarding Whom"), go : "/visualizationmenu" })
+    if (standaloneOnly) {
+      tiles.push({ label : puzzlesString.value, sub : translatePhrase("5M Puzzles From Lichess"), go : "/puzzlemenu" })
+      tiles.push({ label : visualizationString.value, sub : translatePhrase("Who's Guarding Whom"), go : "/visualizationmenu" })
+    }
+    else
+      tiles.push({ label : translatePhrase("Puzzles & Visualization"), sub : translatePhrase("Free in Verbal Chess Standalone"), go : "standalone" })
     tiles.push({ label : translatePhrase("Openings & Repertoires"), sub : translatePhrase("Explorer, repertoires, drill"), go : "/openingsmenu" })
     tiles.push({ label : learnString.value, sub : translatePhrase("A shared board with your coach"), go : "/learnwithcoach" })
   }
@@ -523,6 +557,8 @@ const mainTiles = computed(() => {
   if (connectionStore.getUseServer)
     tiles.push({ label : isSubscriberDisabledFlag.value ? subscribeText.value + "!" : subscriberText.value,
                  sub : isSubscriberDisabledFlag.value ? "" : subscriptionExpireText.value, go : "/subscribe" })
+  if (preview)
+    tiles.push({ label : whatsNewString.value, sub : unseenTitle.value, go : "/whatsnew" })
   tiles.push({ label : showLandingPageString.value, go : "/landingpage" })
   if (showIOSTile.value || isInstallable.value)
     tiles.push({ label : translateEnglishWords("Install App"), go : "install" })
@@ -549,6 +585,12 @@ function onClick(path,puzzleOption) {
       console.log("Install APP")
       pwaStore.installApp()
     }
+    return
+  }
+
+  // the server version: Puzzles and Visualization are in Standalone
+  if (path == "standalone") {
+    window.open(STANDALONE_URL, "_blank", "noopener")
     return
   }
 
@@ -690,12 +732,16 @@ function mainMenuProcessWord(returnArray) {
       emit("where-next","/enginemenu")
       break
     case "visualization" :
-      if (preview)
-        emit("where-next","/visualizationmenu")
-      break
     case "puzzles" :
+      if (standaloneOnly)
+        emit("where-next", (returnArray[0] == "puzzles") ? "/puzzlemenu" : "/visualizationmenu")
+      else
       if (preview)
-        emit("where-next","/puzzlemenu")
+        onClick("standalone")
+      break
+    case "news" :
+      if (preview)
+        emit("where-next","/whatsnew")
       break
     case "explorer" :
       if (preview)
@@ -823,6 +869,9 @@ function parseCommands(words,currentWordIndex) {
       if (currentWord == "puzzle" || currentWord == "puzzles") {
           return ["puzzles",""]
       }
+      if (currentWord == "new" || currentWord == "news") {
+          return ["news",""]
+      }
       if (currentWord == "support") {
           return ["support",""]
       }
@@ -894,6 +943,11 @@ function startTimer() {
 </script>
 
 <style scoped>
+.news-banner {
+  --background : var(--ion-color-warning-tint);
+  --color : var(--ion-color-warning-contrast);
+}
+
 
 .enable-audio-item {
  --padding-start: 0;

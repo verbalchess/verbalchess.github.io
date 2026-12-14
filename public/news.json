@@ -1,0 +1,21 @@
+{
+  "items" : [
+    {
+      "id" : "2026-12-standalone",
+      "date" : "2026-12-14",
+      "audience" : "server",
+      "title" : "Verbal Chess Standalone: free, on your device",
+      "text" : "Verbal Chess now also runs entirely on your phone or computer: free, with no account, and it works offline. It has everything you use here, plus Puzzles and Visualization (Who's Guarding Whom), which are only in Standalone.\n\nYour repertoires come with you: in Standalone, open Preferences, then Your Data, Sync & Connections, and choose Get my ChessVis data.",
+      "link" : "https://verbalchess.github.io/",
+      "linkText" : "Open Verbal Chess Standalone"
+    },
+    {
+      "id" : "2026-12-substack",
+      "date" : "2026-12-14",
+      "title" : "Follow Verbal Chess on Substack",
+      "text" : "News about Verbal Chess, and what's coming next.",
+      "link" : "https://henryfeldman.substack.com",
+      "linkText" : "Henry Feldman on Substack"
+    }
+  ]
+}

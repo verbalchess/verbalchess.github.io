@@ -10322,6 +10322,54 @@ const phraseJson =
         "de": "fünfzig Züge ohne Schlagen oder Bauernzug",
         "it": "cinquanta mosse senza catture né mosse di pedone",
         "pt": "cinquenta lances sem captura nem movimento de peão"
+    },
+    {
+        "en": "What's New",
+        "es": "Novedades",
+        "fr": "Nouveautés",
+        "de": "Neuigkeiten",
+        "it": "Novità",
+        "pt": "Novidades"
+    },
+    {
+        "en": "No news right now.",
+        "es": "No hay novedades por ahora.",
+        "fr": "Pas de nouvelles pour le moment.",
+        "de": "Gerade keine Neuigkeiten.",
+        "it": "Nessuna novità per ora.",
+        "pt": "Sem novidades por agora."
+    },
+    {
+        "en": "Henry Feldman on Substack: news about Verbal Chess",
+        "es": "Henry Feldman en Substack: novedades de Verbal Chess",
+        "fr": "Henry Feldman sur Substack : les nouvelles de Verbal Chess",
+        "de": "Henry Feldman auf Substack: Neuigkeiten zu Verbal Chess",
+        "it": "Henry Feldman su Substack: novità su Verbal Chess",
+        "pt": "Henry Feldman no Substack: novidades do Verbal Chess"
+    },
+    {
+        "en": "Puzzles & Visualization: free in Verbal Chess Standalone",
+        "es": "Problemas y visualización: gratis en Verbal Chess Standalone",
+        "fr": "Problèmes et visualisation : gratuits dans Verbal Chess Standalone",
+        "de": "Aufgaben & Visualisierung: kostenlos in Verbal Chess Standalone",
+        "it": "Problemi e visualizzazione: gratis in Verbal Chess Standalone",
+        "pt": "Problemas e visualização: grátis no Verbal Chess Standalone"
+    },
+    {
+        "en": "Puzzles & Visualization",
+        "es": "Problemas y visualización",
+        "fr": "Problèmes et visualisation",
+        "de": "Aufgaben & Visualisierung",
+        "it": "Problemi e visualizzazione",
+        "pt": "Problemas e visualização"
+    },
+    {
+        "en": "Free in Verbal Chess Standalone",
+        "es": "Gratis en Verbal Chess Standalone",
+        "fr": "Gratuit dans Verbal Chess Standalone",
+        "de": "Kostenlos in Verbal Chess Standalone",
+        "it": "Gratis in Verbal Chess Standalone",
+        "pt": "Grátis no Verbal Chess Standalone"
     }
 ]
 
