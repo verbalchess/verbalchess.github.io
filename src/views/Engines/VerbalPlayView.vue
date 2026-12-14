@@ -272,11 +272,11 @@ const props = defineProps({
   // standalone mode has only Stockfish, running on the device, and adds piece odds
   const useServer = connectionStore.getUseServer
     
-  const blindnessHeadings = ["Blindness Difficulty","Engine for Opponent Moves", "Engine Strength - Skill", "Color You Play", "Play Keyword Required ?"]
+  const blindnessHeadings = ["Blindness Difficulty","Engine for Opponent Moves", "Engine Strength", "Color You Play", "Play Keyword Required ?"]
   const blindnessHeadingWords = ["blindness difficulty blind","engine for opponent moves","engine strength skill","color","play"]
   const blindnessVarnames = ["blindness", "engine", "skill", "color", "play_keyword"]
 
-  const computerHeadings = ["Engine for Opponent Moves", "Engine Strength - Skill", "Color You Play", "Play Keyword Required ?"]
+  const computerHeadings = ["Engine for Opponent Moves", "Engine Strength", "Color You Play", "Play Keyword Required ?"]
   const computerHeadingWords = ["engine for opponent moves","engine strength skill","color","play"]
   const computerVarnames = ["engine", "skill", "color", "play_keyword"]
 

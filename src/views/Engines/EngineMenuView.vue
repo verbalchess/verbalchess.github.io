@@ -294,7 +294,8 @@
         emit("where-next","/verbalplay")
         break
       case "friend" :
-        if (isSubscriber == 1)
+        // two players on this device: nothing from the server, so standalone has it too
+        if (isSubscriber == 1 || !connectionStore.getUseServer)
           emit("where-next","/friendplay")
         break
       case "history" :

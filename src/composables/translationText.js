@@ -4305,6 +4305,14 @@ const rawJson = [
         "de": "Schüler",
         "it": "studenti",
         "pt": "alunos"
+    },
+    {
+        "en": "novice",
+        "es": "novato",
+        "fr": "novice",
+        "de": "Neuling",
+        "it": "novizio",
+        "pt": "novato"
     }
 ]
 
@@ -10386,6 +10394,86 @@ const phraseJson =
         "de": "Spiele gegen Stockfish und Maia",
         "it": "Gioca contro Stockfish e Maia",
         "pt": "Jogue contra o Stockfish e o Maia"
+    },
+    {
+        "en": "This puzzle is from before puzzles were kept in the history, so it can't be done over.",
+        "es": "Este problema es de antes de que se guardaran en el historial, así que no se puede repetir.",
+        "fr": "Ce problème date d'avant leur enregistrement dans l'historique : il ne peut pas être refait.",
+        "de": "Diese Aufgabe stammt aus der Zeit, bevor Aufgaben im Verlauf gespeichert wurden, und kann nicht wiederholt werden.",
+        "it": "Questo problema è di prima che venissero salvati nella cronologia, quindi non si può rifare.",
+        "pt": "Este problema é de antes de serem guardados no histórico, por isso não pode ser repetido."
+    },
+    {
+        "en": "Added to Do over: it comes first the next time you start puzzles, or tap Do Over Now.",
+        "es": "Añadido a Repetir: saldrá primero la próxima vez que empieces problemas, o toca Repetir ahora.",
+        "fr": "Ajouté à Refaire : il viendra en premier la prochaine fois que vous commencerez des problèmes, ou touchez Refaire maintenant.",
+        "de": "Zu Wiederholen hinzugefügt: Sie kommt beim nächsten Start der Aufgaben zuerst, oder tippe auf Jetzt wiederholen.",
+        "it": "Aggiunto a Rifai: verrà per primo la prossima volta che inizi i problemi, oppure tocca Rifai ora.",
+        "pt": "Adicionado a Repetir: aparece primeiro da próxima vez que começar problemas, ou toque em Repetir agora."
+    },
+    {
+        "en": "Taken off Do over.",
+        "es": "Quitado de Repetir.",
+        "fr": "Retiré de Refaire.",
+        "de": "Aus Wiederholen entfernt.",
+        "it": "Tolto da Rifai.",
+        "pt": "Retirado de Repetir."
+    },
+    {
+        "en": "Waiting",
+        "es": "En espera",
+        "fr": "En attente",
+        "de": "Wartend",
+        "it": "In attesa",
+        "pt": "Em espera"
+    },
+    {
+        "en": "Do Over Now",
+        "es": "Repetir ahora",
+        "fr": "Refaire maintenant",
+        "de": "Jetzt wiederholen",
+        "it": "Rifai ora",
+        "pt": "Repetir agora"
+    },
+    {
+        "en": "Challenge Players Everywhere",
+        "es": "Desafía a jugadores de todo el mundo",
+        "fr": "Défiez des joueurs du monde entier",
+        "de": "Fordere Spieler überall heraus",
+        "it": "Sfida giocatori ovunque",
+        "pt": "Desafie jogadores de todo o mundo"
+    },
+    {
+        "en": "Explore and Build Repertoires",
+        "es": "Explora y crea repertorios",
+        "fr": "Explorez et construisez des répertoires",
+        "de": "Erkunde und baue Repertoires",
+        "it": "Esplora e costruisci repertori",
+        "pt": "Explore e construa repertórios"
+    },
+    {
+        "en": "AI Persona",
+        "es": "Personaje de la IA",
+        "fr": "Persona de l'IA",
+        "de": "KI-Persona",
+        "it": "Persona dell'IA",
+        "pt": "Persona da IA"
+    },
+    {
+        "en": "Novice",
+        "es": "Novato",
+        "fr": "Novice",
+        "de": "Neuling",
+        "it": "Novizio",
+        "pt": "Novato"
+    },
+    {
+        "en": "Beginner",
+        "es": "Principiante",
+        "fr": "Débutant",
+        "de": "Anfänger",
+        "it": "Principiante",
+        "pt": "Iniciante"
     }
 ]
 

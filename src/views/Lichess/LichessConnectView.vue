@@ -67,7 +67,11 @@
   const wordlistTrigger = ref(0)
 
   const title = ref("Connect to Lichess")
-  const message = ref("Say 'command connect' to bring up a lichess.org screen where you'll indicate to Lichess that 'Verbal Chess' has permission to play using your Lichess account. (Some browser's require an actual 'click' on the 'Connect' button to bring up the Lichess webpage.)<p>Note: the speech recognizer doesn't help with the Lichess Login.")
+  // voice off: tap rather than say
+  const message = ref((connectionStore.getUseVoice == "no" ? "Tap 'Connect'" : "Say 'command connect'") +
+                      " to bring up a lichess.org screen where you'll indicate to Lichess that 'Verbal Chess' has permission to play using your Lichess account." +
+                      (connectionStore.getUseVoice == "no" ? "" :
+                       " (Some browser's require an actual 'click' on the 'Connect' button to bring up the Lichess webpage.)<p>Note: the speech recognizer doesn't help with the Lichess Login."))
 
   // came from an invite link (composables/lichessInvite.js): the challenge comes next
   const invitedBy = pendingLichessInvite()

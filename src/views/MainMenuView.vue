@@ -548,9 +548,9 @@ const mainTiles = computed(() => {
                sub : useServer ? translatePhrase("The computer, friends, blindfold") :
                      preview ? translatePhrase("Play Stockfish and Maia") : translatePhrase("Play Stockfish - even or with odds"),
                go : "/enginemenu" })
-  tiles.push({ label : translatePhrase("Play Lichess"), sub : translatePhrase("Challenge Player Everywhere"), go : "/lichessmenu" })
+  tiles.push({ label : translatePhrase("Play Lichess"), sub : translatePhrase("Challenge Players Everywhere"), go : "/lichessmenu" })
   if (preview) {
-    tiles.push({ label : translatePhrase("Openings & Repertoires"), sub : translatePhrase("Explorer, repertoires, drill"), go : "/openingsmenu" })
+    tiles.push({ label : translatePhrase("Openings & Repertoires"), sub : translatePhrase("Explore and Build Repertoires"), go : "/openingsmenu" })
     tiles.push({ label : learnString.value, sub : translatePhrase("A shared board with your coach"), go : "/learnwithcoach" })
   }
   // standalone: "Preferences" (no accounts); with the server, sign-in is there too
