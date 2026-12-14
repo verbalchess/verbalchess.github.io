@@ -10,8 +10,67 @@
       </div>
 
       <div v-show="showState == SHOW_MENU">
-        <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
-        <ion-list id="data-menu-list" :style="styleMiddle">
+        <TopLine :style="styleTopline" :title="panel ? panelTitles[panel] : topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
+        <input ref="fileInput" type="file" accept=".json,application/json" class="hidden-file" @change="fileChosen" />
+
+        <!-- voice off: four tiles, each opening a page that explains it, with its buttons -->
+        <div v-if="tiles && panel == null" :style="styleMiddle">
+          <MenuTiles remember="data" :split="false" :items="dataTiles" @pick="(i) => openPanel(dataTiles[i].go)" />
+          <p class="data-summary">{{ summary }}</p>
+        </div>
+        <div v-else-if="tiles" :style="styleMiddle" class="data-panel">
+          <template v-if="panel == 'device'">
+            <p>{{ deviceDetail }}</p>
+            <ion-item>
+              <ion-input ref="nameInput" v-model="newName" :label="deviceLabel" label-placement="stacked" :maxlength="40"
+                         @keyup.enter="saveName" />
+            </ion-item>
+            <ion-button expand="block" @click="saveName">{{ saveLabel }}</ion-button>
+          </template>
+          <template v-if="panel == 'file'">
+            <h3>{{ saveFileLabel }}</h3>
+            <p>{{ saveFileDetail }}</p>
+            <ion-button expand="block" @click="open('save')">{{ saveFileLabel }}</ion-button>
+            <h3>{{ loadFileLabel }}</h3>
+            <p>{{ loadFileDetail }}</p>
+            <ion-button expand="block" fill="outline" @click="open('load')">{{ loadFileLabel }}</ion-button>
+          </template>
+          <template v-if="panel == 'dropbox'">
+            <p>{{ connectDetail }}</p>
+            <template v-if="!connected">
+              <ion-button expand="block" @click="open('connect')">{{ connectLabel }}</ion-button>
+            </template>
+            <template v-else>
+              <p><b>{{ syncStatus }}</b></p>
+              <ion-button expand="block" :disabled="syncing" @click="open('sync')">{{ syncNowLabel }}</ion-button>
+              <p>{{ disconnectDetail }}</p>
+              <ion-button expand="block" fill="outline" @click="open('disconnect')">{{ disconnectLabel }}</ion-button>
+            </template>
+          </template>
+          <template v-if="panel == 'chessvis'">
+            <p>{{ chessvisDetail }}</p>
+            <template v-if="chessvisSignedIn">
+              <p><b>{{ signedInAs }} {{ chessvisAccount }}</b></p>
+              <ion-button expand="block" :disabled="busy" @click="getChessvisData">{{ chessvisLabel }}</ion-button>
+              <ion-button expand="block" fill="outline" @click="signOutChessvis">{{ signOutLabel }}</ion-button>
+            </template>
+            <template v-else>
+              <p>{{ signInFirst }}</p>
+              <ion-item>
+                <ion-input ref="emailInput" v-model="chessvisEmailText" type="email" autocomplete="username"
+                           :label="emailLabel" label-placement="stacked" />
+              </ion-item>
+              <ion-item>
+                <ion-input v-model="chessvisPassword" type="password" autocomplete="current-password"
+                           :label="passwordLabel" label-placement="stacked" @keyup.enter="signInChessvis" />
+              </ion-item>
+              <ion-button expand="block" :disabled="busy" @click="signInChessvis">{{ signInAndGet }}</ion-button>
+            </template>
+          </template>
+          <p class="data-message" role="status" aria-live="polite" v-if="message">{{ message }}</p>
+        </div>
+
+        <ion-list v-else id="data-menu-list" :style="styleMiddle">
           <ion-item button @click="open('device')">
             <ion-label class="ion-text-wrap">
               1 - {{ deviceLabel }}: {{ deviceName }}
@@ -35,7 +94,6 @@
               <div class="indent">{{ loadFileDetail }}</div>
             </ion-label>
           </ion-item>
-          <input ref="fileInput" type="file" accept=".json,application/json" class="hidden-file" @change="fileChosen" />
           <ion-item v-if="!connected" button @click="open('connect')">
             <ion-label class="ion-text-wrap">
               4 - {{ connectLabel }}
@@ -100,6 +158,7 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import MenuTiles from '@/components/MenuTiles.vue'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
@@ -151,6 +210,30 @@
   const emailLabel = translatePhrase("ChessVis email")
   const passwordLabel = translatePhrase("Password")
   const signInLabel = translatePhrase("Sign in")
+
+  // voice off: tiles, each opening a page (panel) that explains it, with its buttons
+  const tiles = connectionStore.getUseVoice == "no"
+  const panel = ref(null)
+  const panelTitles = {
+    device : translatePhrase("This device"),
+    file : translatePhrase("Save & Load a File"),
+    dropbox : translatePhrase("Dropbox Sync"),
+    chessvis : translatePhrase("Get my ChessVis data"),
+  }
+  const signInFirst = translatePhrase("Sign in with your ChessVis or Verbal Chess server account.")
+  const signInAndGet = translatePhrase("Sign in and get my data")
+  const dataTiles = computed(() => [
+    { label : panelTitles.device, sub : deviceName.value, go : "device" },
+    { label : panelTitles.file, sub : translatePhrase("A backup, or to move your data to another device"), go : "file" },
+    { label : panelTitles.dropbox, sub : connected.value ? translatePhrase("Connected to Dropbox") : translatePhrase("Keeps your devices up to date"), go : "dropbox" },
+    { label : panelTitles.chessvis, sub : chessvisSignedIn.value ? signedInAs + " " + chessvisAccount.value : translatePhrase("Your repertoires from ChessVis"), go : "chessvis" },
+  ])
+  function openPanel(which) {
+    panel.value = which
+    message.value = ""
+    if (which == "device")
+      newName.value = deviceName.value
+  }
 
   // numbered like the other lists ("command two"); the names work too
   const wordlistMenu = "command scroll up down done explain ignore mute listen one two three four five six device name save load file dropbox sync connect disconnect chessvis"
@@ -420,6 +503,12 @@
   }
 
   function toplineClick(whatClicked) {
+    if (whatClicked == "done" && panel.value) {
+      panel.value = null
+      message.value = ""
+      showSummary()
+    }
+    else
     if (whatClicked == "done")
       emit("where-next", "/accountmenu")
     else if (whatClicked == "microphone")
@@ -481,5 +570,27 @@
 }
 .hidden-file {
   display: none;
+}
+.data-summary {
+  margin: 12px 16px;
+  font-size: 0.9em;
+  opacity: 0.8;
+}
+.data-panel {
+  padding: 4px 16px;
+}
+.data-panel h3 {
+  margin: 18px 0 4px;
+  font-size: 1.05em;
+  font-weight: 700;
+}
+.data-panel ion-button {
+  margin: 8px 0;
+}
+.data-message {
+  margin-top: 14px;
+  padding: 8px 10px;
+  font-weight: 600;
+  border-left: 4px solid var(--ion-color-primary);
 }
 </style>
