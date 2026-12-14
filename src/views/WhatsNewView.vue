@@ -35,7 +35,7 @@
 <script setup>
   // What's New: the announcements in news.json (composables/news.js), newest first;
   // the ones not seen before are marked New, and opening this screen marks them seen.
-  // The Substack link is always at the bottom. Voice: "command substack", "command done".
+  // The Substack link is always at the bottom. Voice: "command news" (or "substack"), "command done".
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel, IonBadge } from '@ionic/vue'
   import { ref, watch, computed } from 'vue'
@@ -63,7 +63,7 @@
   const newText = translateEnglishWords("New")
   const substackText = translatePhrase("Henry Feldman on Substack: news about Verbal Chess")
 
-  const WORDS = "command done mute listen substack ignore scroll up down"
+  const WORDS = "command done mute listen substack news ignore scroll up down"
   emit("word-list", WORDS)
 
   const TOOLBAR_SUBSTACK = 0
@@ -120,7 +120,8 @@
       return
     const said = words.slice(at + 1)
     if (said.includes("done")) emit("where-next", "/")
-    else if (said.includes("substack")) openSubstack()
+    // (no speech model has "substack": "news", from its line, works too)
+    else if (said.includes("substack") || said.includes("news")) openSubstack()
     else if (said.includes("mute")) setMuted(true)
     else if (said.includes("scroll")) scrollElement("whatsnew-list", said.includes("up") ? "up" : "down")
     else if (said.includes("listen")) setMuted(false)

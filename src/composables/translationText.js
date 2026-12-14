@@ -463,9 +463,9 @@ const rawJson = [
         "en": "repertoires",
         "es": "repertorios",
         "fr": "répertoires",
-        "de": "Repertoires",
+        "de": "Repertoire",
         "it": "repertori",
-        "pt": "repertórios"
+        "pt": "repertório"
     },
     {
         "en": "repertoire",
@@ -519,7 +519,7 @@ const rawJson = [
         "en": "persona",
         "es": "personaje",
         "fr": "personnage",
-        "de": "Persona",
+        "de": "Persönlichkeit",
         "it": "personaggio",
         "pt": "persona"
     },
@@ -597,7 +597,7 @@ const rawJson = [
     },
     {
         "en": "hustler",
-        "es": "buscavidas",
+        "es": "tramposo",
         "fr": "arnaqueur",
         "de": "Abzocker",
         "it": "imbroglione",
@@ -3807,7 +3807,7 @@ const rawJson = [
         "en": "timed",
         "es": "con tiempo",
         "fr": "chronométré",
-        "de": "zeitbegrenzt",
+        "de": "zeitlimit",
         "it": "a tempo",
         "pt": "cronometrado"
     },
@@ -4196,9 +4196,9 @@ const rawJson = [
     },
     {
         "en": "rewind",
-        "es": "rebobinar",
+        "es": "retroceder",
         "fr": "rembobiner",
-        "de": "zurückspulen",
+        "de": "anfang",
         "it": "riavvolgi",
         "pt": "rebobinar"
     },
@@ -4393,6 +4393,246 @@ const rawJson = [
         "de": "verbindungen",
         "it": "connessioni",
         "pt": "conexões"
+    },
+    {
+        "en": "analysis",
+        "es": "análisis",
+        "fr": "analyse",
+        "de": "analyse",
+        "it": "analisi",
+        "pt": "análise"
+    },
+    {
+        "en": "category",
+        "es": "categoría",
+        "fr": "catégorie",
+        "de": "kategorie",
+        "it": "categoria",
+        "pt": "categoria"
+    },
+    {
+        "en": "chat",
+        "es": "chat",
+        "fr": "chat",
+        "de": "chat",
+        "it": "chat",
+        "pt": "chat"
+    },
+    {
+        "en": "clipboard",
+        "es": "portapapeles",
+        "fr": "presse",
+        "de": "zwischenablage",
+        "it": "appunti",
+        "pt": "transferência"
+    },
+    {
+        "en": "com",
+        "es": "com",
+        "fr": "com",
+        "de": "com",
+        "it": "com",
+        "pt": "com"
+    },
+    {
+        "en": "device",
+        "es": "dispositivo",
+        "fr": "appareil",
+        "de": "gerät",
+        "it": "dispositivo",
+        "pt": "dispositivo"
+    },
+    {
+        "en": "dot",
+        "es": "punto",
+        "fr": "point",
+        "de": "punkt",
+        "it": "punto",
+        "pt": "ponto"
+    },
+    {
+        "en": "dropbox",
+        "es": "dropbox",
+        "fr": "dropbox",
+        "de": "dropbox",
+        "it": "dropbox",
+        "pt": "dropbox"
+    },
+    {
+        "en": "explorer",
+        "es": "explorador",
+        "fr": "explorateur",
+        "de": "explorer",
+        "it": "esploratore",
+        "pt": "explorador"
+    },
+    {
+        "en": "groups",
+        "es": "grupos",
+        "fr": "groupes",
+        "de": "gruppen",
+        "it": "gruppi",
+        "pt": "grupos"
+    },
+    {
+        "en": "initial",
+        "es": "inicial",
+        "fr": "initiale",
+        "de": "ausgang",
+        "it": "iniziale",
+        "pt": "inicial"
+    },
+    {
+        "en": "learn",
+        "es": "aprender",
+        "fr": "apprendre",
+        "de": "lernen",
+        "it": "impara",
+        "pt": "aprender"
+    },
+    {
+        "en": "lesson",
+        "es": "lección",
+        "fr": "leçon",
+        "de": "lektion",
+        "it": "lezione",
+        "pt": "lição"
+    },
+    {
+        "en": "level",
+        "es": "nivel",
+        "fr": "niveau",
+        "de": "stufe",
+        "it": "livello",
+        "pt": "nível"
+    },
+    {
+        "en": "load",
+        "es": "cargar",
+        "fr": "charger",
+        "de": "laden",
+        "it": "carica",
+        "pt": "carregar"
+    },
+    {
+        "en": "mark",
+        "es": "marcar",
+        "fr": "marquer",
+        "de": "markieren",
+        "it": "segna",
+        "pt": "marcar"
+    },
+    {
+        "en": "markup",
+        "es": "marcas",
+        "fr": "annotations",
+        "de": "markierungen",
+        "it": "annotazioni",
+        "pt": "marcações"
+    },
+    {
+        "en": "opening",
+        "es": "apertura",
+        "fr": "ouverture",
+        "de": "eröffnung",
+        "it": "apertura",
+        "pt": "abertura"
+    },
+    {
+        "en": "paste",
+        "es": "pegar",
+        "fr": "coller",
+        "de": "einfügen",
+        "it": "incolla",
+        "pt": "colar"
+    },
+    {
+        "en": "period",
+        "es": "periodo",
+        "fr": "période",
+        "de": "zeitraum",
+        "it": "periodo",
+        "pt": "período"
+    },
+    {
+        "en": "pull",
+        "es": "descargar",
+        "fr": "récupérer",
+        "de": "holen",
+        "it": "scarica",
+        "pt": "descarregar"
+    },
+    {
+        "en": "relay",
+        "es": "retransmitir",
+        "fr": "relais",
+        "de": "relais",
+        "it": "ritrasmissione",
+        "pt": "retransmitir"
+    },
+    {
+        "en": "room",
+        "es": "sala",
+        "fr": "salle",
+        "de": "raum",
+        "it": "stanza",
+        "pt": "sala"
+    },
+    {
+        "en": "save",
+        "es": "guardar",
+        "fr": "enregistrer",
+        "de": "speichern",
+        "it": "salva",
+        "pt": "guardar"
+    },
+    {
+        "en": "scores",
+        "es": "evaluaciones",
+        "fr": "évaluations",
+        "de": "bewertungen",
+        "it": "valutazioni",
+        "pt": "avaliações"
+    },
+    {
+        "en": "speak",
+        "es": "hablar",
+        "fr": "parler",
+        "de": "sprechen",
+        "it": "parla",
+        "pt": "falar"
+    },
+    {
+        "en": "substack",
+        "es": "substack",
+        "fr": "substack",
+        "de": "substack",
+        "it": "substack",
+        "pt": "substack"
+    },
+    {
+        "en": "turn",
+        "es": "girar",
+        "fr": "tourner",
+        "de": "drehen",
+        "it": "gira",
+        "pt": "girar"
+    },
+    {
+        "en": "type",
+        "es": "tipo",
+        "fr": "type",
+        "de": "art",
+        "it": "tipo",
+        "pt": "tipo"
+    },
+    {
+        "en": "news",
+        "es": "noticias",
+        "fr": "nouvelles",
+        "de": "neuigkeiten",
+        "it": "notizie",
+        "pt": "notícias"
     }
 ]
 
@@ -11442,6 +11682,14 @@ const phraseJson =
         "de": "Start Linie",
         "it": "Inizio linea",
         "pt": "Início da linha"
+    },
+    {
+        "en": "Your repertoires, puzzle history, games and Visualization history from ChessVis.com and Verbal Chess Classic. Repertoires come in as \"Name (ChessVis)\"; a copy you edit here becomes your own. Do it again any time: only what's new comes in. Your settings here stay as they are.",
+        "es": "Tus repertorios, historial de problemas, partidas e historial de Visualización de ChessVis.com y Verbal Chess Classic. Los repertorios llegan como \"Nombre (ChessVis)\"; una copia que edites aquí pasa a ser tuya. Hazlo de nuevo cuando quieras: solo llega lo nuevo. Tus ajustes aquí no cambian.",
+        "fr": "Vos répertoires, historique de problèmes, parties et historique de Visualisation depuis ChessVis.com et Verbal Chess Classic. Les répertoires arrivent sous le nom \"Nom (ChessVis)\" ; une copie modifiée ici devient la vôtre. Recommencez quand vous voulez : seul le nouveau arrive. Vos réglages ici restent tels quels.",
+        "de": "Deine Repertoires, Aufgabenverlauf, Partien und Visualisierungsverlauf von ChessVis.com und Verbal Chess Classic. Repertoires kommen als \"Name (ChessVis)\"; eine hier bearbeitete Kopie wird deine eigene. Jederzeit wiederholbar: nur Neues kommt hinzu. Deine Einstellungen hier bleiben, wie sie sind.",
+        "it": "I tuoi repertori, la cronologia dei problemi, le partite e la cronologia di Visualizzazione da ChessVis.com e Verbal Chess Classic. I repertori arrivano come \"Nome (ChessVis)\"; una copia modificata qui diventa tua. Rifallo quando vuoi: arriva solo ciò che è nuovo. Le tue impostazioni qui restano come sono.",
+        "pt": "Os teus repertórios, histórico de problemas, partidas e histórico de Visualização do ChessVis.com e do Verbal Chess Classic. Os repertórios chegam como \"Nome (ChessVis)\"; uma cópia que edites aqui passa a ser tua. Faz de novo quando quiseres: só chega o que é novo. As tuas definições aqui ficam como estão."
     }
 ]
 
