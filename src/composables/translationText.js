@@ -4633,6 +4633,22 @@ const rawJson = [
         "de": "neuigkeiten",
         "it": "notizie",
         "pt": "notícias"
+    },
+    {
+        "en": "commands",
+        "es": "comandos",
+        "fr": "commandes",
+        "de": "befehle",
+        "it": "comandi",
+        "pt": "comandos"
+    },
+    {
+        "en": "number",
+        "es": "número",
+        "fr": "numéro",
+        "de": "nummer",
+        "it": "numero",
+        "pt": "número"
     }
 ]
 
