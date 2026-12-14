@@ -64,6 +64,12 @@
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
     </PuzzleMenuView>
   </div>
+  <div v-if="showState == SHOW_WHATS_NEW" :key="showTrigger">
+    <WhatsNewView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
+    </WhatsNewView>
+  </div>
   <div v-if="showState == SHOW_PUZZLE_HISTORY" :key="showTrigger">
     <PuzzleHistoryView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
                   @where-next="whereNext"
@@ -469,6 +475,7 @@
   import PuzzleView from '@/views/Puzzles/PuzzleView.vue';
   import PuzzleMenuView from '@/views/Puzzles/PuzzleMenuView.vue';
   import PuzzleHistoryView from '@/views/Puzzles/PuzzleHistoryView.vue';
+  import WhatsNewView from '@/views/WhatsNewView.vue';
   import VerbalPlayView from '@/views/Engines/VerbalPlayView.vue';
   import FriendPlayView from '@/views/Engines/FriendPlayView.vue';
   import GameHistoryView from '@/views/Engines/GameHistoryView.vue';
@@ -632,6 +639,7 @@
   const SHOW_MY_GAMES = 92
   const SHOW_MY_GAMES_ANALYSIS = 93
   const SHOW_LEARN_WITH_COACH = 94
+  const SHOW_WHATS_NEW = 95
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1465,11 +1473,17 @@
   }
 
   const SERVER_ONLY_SCREENS = [ "/login", "/logoff", "/register", "/cancel", "/delete_account", "/subscribe" ]
+  // Puzzles and Visualization are only in Standalone (the server version links to it)
+  const STANDALONE_ONLY_SCREENS = [ "/puzzlemenu", "/puzzlehistory", "/puzzles/puzzles", "/puzzles/timed",
+        "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
+        "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific" ]
 
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
     if (!connectionStore.getUseServer && SERVER_ONLY_SCREENS.includes(destination))
       destination = "/"         // standalone has no accounts or subscriptions: the main menu
+    if (connectionStore.getUseServer && STANDALONE_ONLY_SCREENS.includes(destination))
+      destination = "/"
     rememberScreen(destination)
     switch (destination) {
       case "initAudio" :
@@ -1564,6 +1578,9 @@
         break
       case "/puzzlehistory" :
         showState.value = SHOW_PUZZLE_HISTORY
+        break
+      case "/whatsnew" :
+        showState.value = SHOW_WHATS_NEW
         break
       case "/puzzles/puzzles" :
       case "/puzzles/timed" :

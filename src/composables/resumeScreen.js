@@ -18,7 +18,7 @@ const AS_ITSELF = [
   "/gamehistory",
   "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
   "/repertoirepractice", "/mygames",
-  "/selectlanguage", "/selectvoices",
+  "/selectlanguage", "/selectvoices", "/whatsnew",
 ]
 
 const AS_PARENT = {
