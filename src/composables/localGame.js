@@ -272,8 +272,8 @@ export async function localEngineMove(formData, callback) {
     return
   }
 
-  // a short full-strength look scores the engine's own move (the client
-  // waits 2.5 seconds before showing it anyway)
+  // a short full-strength look scores the engine's own move (the client shows
+  // the move 2.5 seconds after the player's, so this costs nothing until then)
   let engineScore = ""
   if (chess.isCheckmate())
     engineScore = "##"
