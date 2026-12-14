@@ -10098,6 +10098,158 @@ const phraseJson =
         "de": "Meine Partien analysieren",
         "it": "Analizza le mie partite",
         "pt": "Analisar as minhas partidas"
+    },
+    {
+        "en": "Get my ChessVis data",
+        "es": "Obtener mis datos de ChessVis",
+        "fr": "Récupérer mes données ChessVis",
+        "de": "Meine ChessVis-Daten holen",
+        "it": "Prendi i miei dati di ChessVis",
+        "pt": "Obter os meus dados do ChessVis"
+    },
+    {
+        "en": "Your repertoires from ChessVis.com and the Verbal Chess server, as \"Name (ChessVis)\". Do it again any time for their latest changes. A copy you edit here becomes your own.",
+        "es": "Tus repertorios de ChessVis.com y del servidor de Verbal Chess, como \"Nombre (ChessVis)\". Hazlo de nuevo cuando quieras para tener sus últimos cambios. Una copia que edites aquí pasa a ser tuya.",
+        "fr": "Vos répertoires de ChessVis.com et du serveur Verbal Chess, sous le nom « Nom (ChessVis) ». Recommencez quand vous voulez pour avoir leurs dernières modifications. Une copie que vous modifiez ici devient la vôtre.",
+        "de": "Deine Repertoires von ChessVis.com und dem Verbal-Chess-Server, als „Name (ChessVis)“. Wiederhole es jederzeit für die neuesten Änderungen. Eine Kopie, die du hier bearbeitest, gehört dann dir.",
+        "it": "I tuoi repertori da ChessVis.com e dal server di Verbal Chess, come \"Nome (ChessVis)\". Ripeti quando vuoi per avere le ultime modifiche. Una copia che modifichi qui diventa tua.",
+        "pt": "Os seus repertórios do ChessVis.com e do servidor do Verbal Chess, como \"Nome (ChessVis)\". Repita quando quiser para ter as últimas alterações. Uma cópia que editar aqui passa a ser sua."
+    },
+    {
+        "en": "Signed in as",
+        "es": "Sesión iniciada como",
+        "fr": "Connecté en tant que",
+        "de": "Angemeldet als",
+        "it": "Accesso effettuato come",
+        "pt": "Sessão iniciada como"
+    },
+    {
+        "en": "Sign out",
+        "es": "Cerrar sesión",
+        "fr": "Se déconnecter",
+        "de": "Abmelden",
+        "it": "Esci",
+        "pt": "Terminar sessão"
+    },
+    {
+        "en": "ChessVis email",
+        "es": "Correo de ChessVis",
+        "fr": "E-mail ChessVis",
+        "de": "ChessVis-E-Mail",
+        "it": "Email di ChessVis",
+        "pt": "Email do ChessVis"
+    },
+    {
+        "en": "Password",
+        "es": "Contraseña",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "it": "Password",
+        "pt": "Palavra-passe"
+    },
+    {
+        "en": "Sign in",
+        "es": "Iniciar sesión",
+        "fr": "Se connecter",
+        "de": "Anmelden",
+        "it": "Accedi",
+        "pt": "Iniciar sessão"
+    },
+    {
+        "en": "Sign in with your ChessVis or Verbal Chess server account.",
+        "es": "Inicia sesión con tu cuenta de ChessVis o del servidor de Verbal Chess.",
+        "fr": "Connectez-vous avec votre compte ChessVis ou du serveur Verbal Chess.",
+        "de": "Melde dich mit deinem Konto bei ChessVis oder dem Verbal-Chess-Server an.",
+        "it": "Accedi con il tuo account di ChessVis o del server di Verbal Chess.",
+        "pt": "Inicie sessão com a sua conta do ChessVis ou do servidor do Verbal Chess."
+    },
+    {
+        "en": "Signing in",
+        "es": "Iniciando sesión",
+        "fr": "Connexion",
+        "de": "Anmeldung läuft",
+        "it": "Accesso in corso",
+        "pt": "A iniciar sessão"
+    },
+    {
+        "en": "There's no ChessVis account with that email.",
+        "es": "No hay ninguna cuenta de ChessVis con ese correo.",
+        "fr": "Aucun compte ChessVis n'a cet e-mail.",
+        "de": "Es gibt kein ChessVis-Konto mit dieser E-Mail.",
+        "it": "Non c'è nessun account ChessVis con questa email.",
+        "pt": "Não existe nenhuma conta ChessVis com esse email."
+    },
+    {
+        "en": "That password isn't right.",
+        "es": "Esa contraseña no es correcta.",
+        "fr": "Ce mot de passe n'est pas le bon.",
+        "de": "Das Passwort stimmt nicht.",
+        "it": "La password non è corretta.",
+        "pt": "Essa palavra-passe não está correta."
+    },
+    {
+        "en": "ChessVis can't be reached right now. Try again later.",
+        "es": "No se puede conectar con ChessVis ahora. Inténtalo más tarde.",
+        "fr": "ChessVis est injoignable pour le moment. Réessayez plus tard.",
+        "de": "ChessVis ist gerade nicht erreichbar. Versuche es später noch einmal.",
+        "it": "ChessVis non è raggiungibile ora. Riprova più tardi.",
+        "pt": "Não é possível contactar o ChessVis agora. Tente mais tarde."
+    },
+    {
+        "en": "Signed out of ChessVis on this device. What you got from it stays here.",
+        "es": "Sesión de ChessVis cerrada en este dispositivo. Lo que obtuviste se queda aquí.",
+        "fr": "Déconnecté de ChessVis sur cet appareil. Ce que vous en avez récupéré reste ici.",
+        "de": "Auf diesem Gerät von ChessVis abgemeldet. Was du von dort geholt hast, bleibt hier.",
+        "it": "Uscito da ChessVis su questo dispositivo. Quello che hai preso resta qui.",
+        "pt": "Sessão do ChessVis terminada neste dispositivo. O que obteve fica aqui."
+    },
+    {
+        "en": "Getting your ChessVis data",
+        "es": "Obteniendo tus datos de ChessVis",
+        "fr": "Récupération de vos données ChessVis",
+        "de": "Deine ChessVis-Daten werden geholt",
+        "it": "Recupero dei tuoi dati di ChessVis",
+        "pt": "A obter os seus dados do ChessVis"
+    },
+    {
+        "en": "Please sign in to ChessVis again.",
+        "es": "Vuelve a iniciar sesión en ChessVis.",
+        "fr": "Veuillez vous reconnecter à ChessVis.",
+        "de": "Bitte melde dich erneut bei ChessVis an.",
+        "it": "Accedi di nuovo a ChessVis.",
+        "pt": "Inicie sessão no ChessVis novamente."
+    },
+    {
+        "en": "Your repertoires here are up to date with ChessVis.",
+        "es": "Tus repertorios aquí están al día con ChessVis.",
+        "fr": "Vos répertoires ici sont à jour avec ChessVis.",
+        "de": "Deine Repertoires hier sind auf dem Stand von ChessVis.",
+        "it": "I tuoi repertori qui sono aggiornati con ChessVis.",
+        "pt": "Os seus repertórios aqui estão atualizados com o ChessVis."
+    },
+    {
+        "en": "Repertoires from ChessVis",
+        "es": "Repertorios de ChessVis",
+        "fr": "Répertoires de ChessVis",
+        "de": "Repertoires von ChessVis",
+        "it": "Repertori da ChessVis",
+        "pt": "Repertórios do ChessVis"
+    },
+    {
+        "en": "updated",
+        "es": "actualizados",
+        "fr": "mis à jour",
+        "de": "aktualisiert",
+        "it": "aggiornati",
+        "pt": "atualizados"
+    },
+    {
+        "en": "They're with your other repertoires.",
+        "es": "Están con tus otros repertorios.",
+        "fr": "Ils sont avec vos autres répertoires.",
+        "de": "Sie sind bei deinen anderen Repertoires.",
+        "it": "Sono con gli altri tuoi repertori.",
+        "pt": "Estão com os seus outros repertórios."
     }
 ]
 
