@@ -223,7 +223,7 @@
     link.click()
     link.remove()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-    say(translatePhrase("Downloaded") + ": " + filtered.value.length + " " + translateEnglishWords("puzzles"))
+    say(translatePhrase("Downloaded") + ": " + filtered.value.length + " " + translateEnglishWords("puzzles"), true)   // stays on (speech sheet)
   }
 
   // ---- toolbar: Download, Options, Explain

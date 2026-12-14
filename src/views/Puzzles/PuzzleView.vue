@@ -75,7 +75,7 @@
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :animateSequence="animateSequence" :hint="hintFens" @move-animated="moveAnimated"
-                          :flagBadMove="false" :canPromoteToAnyPiece="false" :setSquareColor="squareMarks" @board-move="boardMove"
+                          :flagBadMove="true" :canPromoteToAnyPiece="false" :setSquareColor="squareMarks" @board-move="boardMove"
                           :reportFromTo="frozen" :resetFromTo="resetFromTo" @board-from-to-tap="fromToTap" :arrows="hintArrows"
                           :pieceSet="pieceSet" />
           </div>
@@ -131,7 +131,7 @@
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { analysePosition } from '@/composables/stockfishEngine.js'
-  import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
+  import { fenToPosition, positionWords, squareWords } from '@/composables/boardRebuild.js'
   import { numbersFromWords, ratingFromWords, RATING_WORD_LIST, wordsForNumber } from '@/composables/numberWords.js'
   import { loadIndex, countPuzzles, nextPuzzle, ratePuzzle, NEW_RATING, LOWEST_RATING, HIGHEST_RATING,
            loadPuzzleSettings, savePuzzleSettings, loadRating, saveRating, loadFavorites, saveFavorites, loadDoOver, saveDoOver, playerColourOf,
@@ -287,6 +287,7 @@
     const options = availableMoves.value.map((m, i) => ({ m : m.chessJS, i })).filter(({ m }) => m.from == fromUci && m.to == toUci)
     if (options.length == 0) {
       say(translatePhrase("That move isn't possible in the puzzle position."))
+      sayAloud(squareWords(fromUci, fileWords) + ", " + squareWords(toUci, fileWords) + ". " + translatePhrase("Not possible."))
       return
     }
     boardMove(options[0].i)
@@ -301,6 +302,9 @@
   // asked: an answer to Describe or Repeat, spoken even while Puzzles is quiet (App.vue QUIET_SCREENS)
   // a line the player asked for (Read, List, Time...): spoken even while this screen is quiet
   const sayAsked = (text) => say(text, true)
+  // a line that stays on (Henry's "Puzzles: what gets spoken" sheet, Dec 2026); the
+  // rest of this screen's lines are kept in the code but not spoken (App.vue QUIET_SCREENS)
+  const sayAloud = (text) => say(text, true)
   function say(text, asked = false) {
     lastSpoken = text
     emit('string-to-speak', true, text, asked)
@@ -500,14 +504,14 @@
       // offline: the files kept on the device don't cover these options
       feedback.value = navigator.onLine ? translatePhrase("The puzzles could not be loaded.")
         : translatePhrase("These puzzles aren't on this device yet. Connect to the internet to download them, or choose a rating range you have played before.")
-      say(feedback.value)
+      sayAloud(feedback.value)
       return
     }
     if (!found) {
       ready()                            // (after: ready() clears the feedback)
       feedback.value = translatePhrase("No puzzles are left for these options.") + " " + translatePhrase("Change the options to find more.")
       feedbackClass.value = "pz-bad"
-      say(feedback.value)
+      sayAloud(feedback.value)
       return
     }
     puzzle = found
@@ -553,6 +557,7 @@
       busy = false
       yourTurn(translatePhrase("Puzzle rating") + " " + puzzle.rating + ". " + translatePhrase("You play") + " " +
                colourName(playerColour) + ". " + colourName(move.color) + ": " + spoken(move) + ".")
+      sayAloud(translatePhrase("You play") + " " + colourName(playerColour) + ".")
     }, 700)
   }
 
@@ -589,6 +594,7 @@
     yourTurn(note + translatePhrase("Puzzle rating") + " " + puzzle.rating + ". " + translatePhrase("You play") + " " +
              colourName(playerColour) + ". " +
              (visualizeUcis.length ? visualizeLabel + ": " + spokenMoves(shownFen, visualizeUcis) + "." : colourName(opponent.color) + ": " + spoken(opponent) + "."))
+    sayAloud(translatePhrase("You play") + " " + colourName(playerColour) + ".")
   }
 
   // play a move of the solution on the board (animated) and move on
@@ -616,7 +622,13 @@
   }
 
   // a move by the player, from the board or by voice (an index into availableMoves)
-  function boardMove(i) {
+  function boardMove(i, fromUci, toUci) {
+    // a move the board refused (-2: no such move; it marks the square red)
+    if (i == -2) {
+      if ((phase.value == SOLVING || phase.value == EXPLORE) && !busy && fromUci && toUci)
+        sayAloud(squareWords(fromUci, fileWords) + ", " + squareWords(toUci, fileWords) + ". " + translatePhrase("Not possible."))
+      return
+    }
     if (phase.value == EXPLORE && i != null && i >= 0 && i < availableMoves.value.length) {
       exploreMove(i)
       return
@@ -662,6 +674,7 @@
       const reply = playUci(puzzle.moves[ply], true)
       busy = false
       yourTurn(spoken(move) + ". " + translatePhrase("Good move!") + " " + colourName(reply.color) + ": " + spoken(reply) + ".")
+      sayAloud(translatePhrase("Good move!") + " " + colourName(reply.color) + ": " + spoken(reply) + ".")
     }, frozen.value ? VISUAL_MARK_MS : 600)
   }
 
@@ -684,6 +697,7 @@
     feedback.value = translatePhrase("Not the move. Try again, or give up.")
     feedbackClass.value = "pz-bad"
     say(spoken(chosen) + ". " + translatePhrase("Not the move. Try again, or give up."))
+    sayAloud(spoken(chosen) + ". " + translatePhrase("Wrong, try again."))
     const thisPuzzle = puzzle
     setTimeout(() => {
       if (puzzle != thisPuzzle || phase.value != SOLVING)
@@ -716,7 +730,7 @@
     }
     feedback.value = translatePhrase("Hint") + ": " + move.san
     feedbackClass.value = ""
-    say(translatePhrase("Hint") + ": " + spoken(move) + ".")
+    sayAsked(translatePhrase("Hint") + ": " + spoken(move) + ".")
   }
 
   // Give Up: straight to the end, with the solution listed and said
@@ -731,6 +745,7 @@
     markSquare("", "")
     frozen.value = false
     showFen(chess.fen())
+    sayAloud(translatePhrase("Revealing puzzle."))
     finish(false, sans.length ? translatePhrase("The solution") + ": " + sans.map(spoken).join(", ") + ". " : "")
   }
 
@@ -779,6 +794,7 @@
       fens.push(chess.fen())
     }
     revealing = { sans, puzzle }
+    sayAloud(translatePhrase("Revealing puzzle."))
     if (pieceSet.value != "regular") {
       blindPieces(false)                 // (the board is rebuilt with the regular pieces first)
       nextTick(() => { animateSequence.value = fens })
@@ -854,8 +870,13 @@
       exploreInfo.value = chess.isCheckmate() ? translatePhrase("Checkmate.") : translatePhrase("The game is over.")
       infoLines.value = [exploreInfo.value]
       if (speakIt) say(said + exploreInfo.value)
+      if (speakIt && said && !said.startsWith(translateEnglishWords("Back")))
+        sayAloud(said + (chess.isCheckmate() ? translatePhrase("Checkmate.") : ""))
       return
     }
+    // the move just played, with its colour (the player plays both sides here)
+    if (speakIt && said && !said.startsWith(translateEnglishWords("Back")))
+      sayAloud(said)
     infoLines.value = [translatePhrase("Thinking") + "..."]
     let result = null
     try { result = await analysePosition(fen) } catch (error) { result = null }
@@ -915,7 +936,7 @@
       hintFens.value = [suggestion.fen, suggestion.after]
       infoLines.value = [colourName(suggestion.move.color) + ": " + suggestion.move.san + " / " +
                          scoreWords(suggestion.score, chess.turn(), false)]
-      say(colourName(suggestion.move.color) + ": " + spoken(suggestion.move) + ".")
+      sayAsked(colourName(suggestion.move.color) + ": " + spoken(suggestion.move) + ".")
     }
   }
 
@@ -964,6 +985,7 @@
     infoLines.value = [translatePhrase("Puzzle rating") + ": " + puzzle.rating]
     setToolbar()
     say(said + heading.value + " " + feedback.value + ". " + translatePhrase("Say command next for the next puzzle."))
+    sayAloud(heading.value)
   }
 
   function readBoard() {
@@ -1049,7 +1071,12 @@
     const result = parseGameWordsSaid(words.join(" "), true, false, availableMoves, "no")
     switch (result[0]) {
       case "play" : boardMove(result[1]); break     // in Explore, any legal move
-      case "ambiguous" : feedback.value = result[1]; say(result[2]); break
+      case "ambiguous" :
+        feedback.value = result[1]; say(result[2])
+        // what was heard, then not possible (castling, when either side could be meant: ambiguous)
+        if (result[1].startsWith("Castle")) sayAloud(translateEnglishWords("Castle") + ". " + translatePhrase("Ambiguous") + ".")
+        else sayAloud(String(result[2]).split("\t").pop() + ". " + translatePhrase("Not possible."))
+        break
       case "describe" :
         say(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, frozen.value ? shownFen : chess.fen()), true)
         break
@@ -1380,6 +1407,9 @@
       return
     introPending = false
     say(topLineTitle.value + ". " + infoLines.value.join(". ") + ". " + translatePhrase("Say command start when ready."))
+    const INVITES = { visualized : "Shall we solve a visualization puzzle?", timed : "Shall we solve a timed puzzle?",
+                      timedvisualized : "Shall we solve a timed puzzle?", blindfold : "Shall we solve a blindfold puzzle?" }
+    sayAloud(translatePhrase(INVITES[exercise] || "Shall we solve a puzzle?"))
   }
   onMounted(() => nextTick(() => {
     showFen(boardFen.value)
