@@ -398,7 +398,25 @@
     const moveElement = document.getElementById("move" + id)
     //console.log("move Element",moveElement)
     if (moveElement != null)
-      moveElement.scrollIntoView()
+      scrollMoveIntoView(moveElement)
+  }
+
+  // Centre the move in the move list by scrolling only the list. (scrollIntoView
+  // also scrolls the page around it, which pushed the board up near the game's end,
+  // where the list can't scroll any further.)
+  function scrollMoveIntoView(moveElement) {
+    let list = moveElement.parentElement
+    while (list && list != document.body) {
+      const overflow = getComputedStyle(list).overflowY
+      if ((overflow == "auto" || overflow == "scroll") && list.scrollHeight > list.clientHeight)
+        break
+      list = list.parentElement
+    }
+    if (!list || list == document.body)
+      return
+    const listBox = list.getBoundingClientRect()
+    const moveBox = moveElement.getBoundingClientRect()
+    list.scrollTop += (moveBox.top + moveBox.height / 2) - (listBox.top + listBox.height / 2)
   }
 
   // START Explain Tour Routines

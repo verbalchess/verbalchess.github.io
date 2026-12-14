@@ -216,7 +216,7 @@
   const panel = ref(null)
   const panelTitles = {
     device : translatePhrase("This device"),
-    file : translatePhrase("Save & Load a File"),
+    file : translatePhrase("Save/Load User Data File"),
     dropbox : translatePhrase("Dropbox Sync"),
     chessvis : translatePhrase("Get my ChessVis data"),
   }
@@ -224,9 +224,9 @@
   const signInAndGet = translatePhrase("Sign in and get my data")
   const dataTiles = computed(() => [
     { label : panelTitles.device, sub : deviceName.value, go : "device" },
-    { label : panelTitles.file, sub : translatePhrase("A backup, or to move your data to another device"), go : "file" },
+    { label : panelTitles.file, sub : translatePhrase("Make a backup or manually move results to another device"), go : "file" },
     { label : panelTitles.dropbox, sub : connected.value ? translatePhrase("Connected to Dropbox") : translatePhrase("Keeps your devices up to date"), go : "dropbox" },
-    { label : panelTitles.chessvis, sub : chessvisSignedIn.value ? signedInAs + " " + chessvisAccount.value : translatePhrase("Repertoires, puzzles, games and more"), go : "chessvis" },
+    { label : panelTitles.chessvis, sub : translatePhrase("Import repertoires and history files"), go : "chessvis" },
   ])
   function openPanel(which) {
     panel.value = which
