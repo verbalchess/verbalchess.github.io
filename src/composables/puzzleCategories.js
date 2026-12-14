@@ -75,7 +75,6 @@ const THEMES = {
   castling : ["Castling", "Castle to safety, or to bring a rook into play."],
   enPassant : ["En passant", "Capture a pawn that just moved two squares."],
   promotion : ["Promotion", "Promote a pawn."],
-  underPromotion : ["Underpromotion", "Promote to a knight, bishop or rook."],
   // goals
   equality : ["Equality", "Save a lost position: hold the draw or the balance."],
   advantage : ["Advantage", "Win a clear advantage."],
@@ -104,7 +103,7 @@ export const GROUPS = [
       "anastasiaMate", "arabianMate", "backRankMate", "balestraMate", "blindSwineMate", "bodenMate", "cornerMate",
       "doubleBishopMate", "dovetailMate", "epauletteMate", "hookMate", "killBoxMate", "morphysMate", "operaMate",
       "pillsburysMate", "smotheredMate", "swallowstailMate", "triangleMate", "vukovicMate"] },
-  { key : "special", label : "Special Moves", categories : ["castling", "enPassant", "promotion", "underPromotion"] },
+  { key : "special", label : "Special Moves", categories : ["castling", "enPassant", "promotion"] },
   { key : "goals", label : "Goals", categories : ["equality", "advantage", "crushing", "mate"] },
   { key : "lengths", label : "Lengths", categories : ["oneMove", "short", "long", "veryLong"] },
   { key : "origin", label : "Origin", categories : ["master", "masterVsMaster", "superGM"] },
