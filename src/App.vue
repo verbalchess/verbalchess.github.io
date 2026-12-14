@@ -1473,10 +1473,13 @@
   }
 
   const SERVER_ONLY_SCREENS = [ "/login", "/logoff", "/register", "/cancel", "/delete_account", "/subscribe" ]
-  // Puzzles and Visualization are only in Standalone (the server version links to it)
+  // Puzzles, Visualization, Openings and Learn With Coach are only in Standalone
+  // (the server version links to it)
   const STANDALONE_ONLY_SCREENS = [ "/puzzlemenu", "/puzzlehistory", "/puzzles/puzzles", "/puzzles/timed",
         "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
-        "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific" ]
+        "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
+        "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
+        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/learnwithcoach" ]
 
   function whereNext(destination) {
     //console.log("******* Destination ",destination)

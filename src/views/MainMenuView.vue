@@ -56,7 +56,8 @@
           </ion-label>
         </ion-item>
         <!-- not public yet: only with ?preview=on (see connectionStore getPreview).
-             Visualization and Puzzles are only in Standalone; the server version links to it -->
+             Visualization, Puzzles, Openings and Learn With Coach are only in Standalone;
+             the server version links to it -->
         <ion-item v-if="standaloneOnly">
           <ion-label @click="onClick('/visualizationmenu')">
             {{ visualizationString }}
@@ -72,12 +73,12 @@
             {{ inStandaloneString }}
           </ion-label>
         </ion-item>
-        <ion-item v-if="preview">
+        <ion-item v-if="standaloneOnly">
           <ion-label @click="onClick('/openingsmenu')">
             {{ openingsString }}
           </ion-label>
         </ion-item>
-        <ion-item v-if="preview">
+        <ion-item v-if="standaloneOnly">
           <ion-label @click="onClick('/learnwithcoach')">
             {{ learnString }}
           </ion-label>
@@ -250,10 +251,11 @@ function dismissSafariTip() {
 const playLichessString = ref(translateEnglishWords("Play on line - Lichess"))
 const playEnginesString = ref(translateEnglishWords("Play Engines & Friends"))
 const preview = connectionStore.getPreview
-// Puzzles and Visualization: only in Standalone (still preview)
+// Puzzles, Visualization, Openings and Learn With Coach: only in Standalone (still preview);
+// the server version has Play Computer and Lichess, and a link to Standalone
 const standaloneOnly = preview && !connectionStore.getUseServer
 const STANDALONE_URL = "https://verbalchess.github.io/"
-const inStandaloneString = ref(translatePhrase("Puzzles & Visualization: free in Verbal Chess Standalone"))
+const inStandaloneString = ref(translatePhrase("Puzzles, Visualization, Openings & Coach: free in Verbal Chess Standalone"))
 const whatsNewString = ref(translatePhrase("What's New"))
 // after What's New: the newest headline not seen yet, in bold (composables/news.js),
 // or else the date of the latest news
@@ -541,7 +543,7 @@ const mainTiles = computed(() => {
       tiles.push({ label : visualizationString.value, sub : translatePhrase("Who's Guarding Whom"), go : "/visualizationmenu" })
     }
     else
-      tiles.push({ label : translatePhrase("Puzzles & Visualization"), sub : translatePhrase("Free in Verbal Chess Standalone"), go : "standalone" })
+      tiles.push({ label : translatePhrase("Puzzles, Visualization, Openings & Coach"), sub : translatePhrase("Free in Verbal Chess Standalone"), go : "standalone" })
   }
   // Maia is on the device with preview (composables/maiaEngine.js)
   tiles.push({ label : translatePhrase("Play Computer"),
@@ -549,7 +551,7 @@ const mainTiles = computed(() => {
                      preview ? translatePhrase("Play Stockfish and Maia") : translatePhrase("Play Stockfish - even or with odds"),
                go : "/enginemenu" })
   tiles.push({ label : translatePhrase("Play Lichess"), sub : translatePhrase("Challenge Players Everywhere"), go : "/lichessmenu" })
-  if (preview) {
+  if (standaloneOnly) {
     tiles.push({ label : translatePhrase("Openings & Repertoires"), sub : translatePhrase("Explore and Build Repertoires"), go : "/openingsmenu" })
     tiles.push({ label : learnString.value, sub : translatePhrase("A shared board with your coach"), go : "/learnwithcoach" })
   }
@@ -744,12 +746,12 @@ function mainMenuProcessWord(returnArray) {
         emit("where-next","/whatsnew")
       break
     case "explorer" :
-      if (preview)
-        emit("where-next","/openingsmenu")
-      break
     case "learn" :
+      if (standaloneOnly)
+        emit("where-next", (returnArray[0] == "explorer") ? "/openingsmenu" : "/learnwithcoach")
+      else
       if (preview)
-        emit("where-next","/learnwithcoach")
+        onClick("standalone")
       break
     case "lichess" :
       //console.log("LICHESS MENU")

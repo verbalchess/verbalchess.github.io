@@ -225,12 +225,15 @@
         explainTourInitialize("contact",null)
         break;
       case "terms" :
-        explainTourInitialize("terms_of_service",null)
+        explainTourInitialize(termsPage,null)
         break;
     }
   }
 
   // START Explain Tour Routines
+
+  // Standalone: its own short, friendly terms (free, the data stays on the device)
+  const termsPage = useServer ? "terms_of_service" : "terms_standalone"
 
   function explainTourInitialize(page,html) {
     showState.value = SHOW_EXPLAINTOUR
@@ -317,7 +320,7 @@ function processWords(text) {
           explainTourInitialize("contact",null)
           break
         case "terms" :
-          explainTourInitialize("terms_of_service",null)
+          explainTourInitialize(termsPage,null)
           break
         case "cancel" :
           emit("where-next","/cancel")
