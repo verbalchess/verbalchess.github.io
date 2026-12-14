@@ -11308,12 +11308,12 @@ const phraseJson =
         "pt": "diga ou toque na casa de origem e na de destino, por exemplo: a3 b4"
     },
     {
-        "en": "Name the from and to squares.",
-        "es": "Di la casilla de origen y la de destino.",
-        "fr": "Dites la case de départ puis celle d'arrivée.",
-        "de": "Nenne Start- und Zielfeld.",
-        "it": "Di' la casa di partenza e quella di arrivo.",
-        "pt": "Diga a casa de origem e a de destino."
+        "en": "Say the from square, then the to square.",
+        "es": "Di la casilla de origen, luego la de destino.",
+        "fr": "Dites la case de départ, puis la case d'arrivée.",
+        "de": "Sag das Startfeld, dann das Zielfeld.",
+        "it": "Di' la casa di partenza, poi quella di arrivo.",
+        "pt": "Diga a casa de origem, depois a de destino."
     }
 ]
 

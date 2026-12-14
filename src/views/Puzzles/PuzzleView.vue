@@ -595,10 +595,10 @@
     yourTurn(note + translatePhrase("Puzzle rating") + " " + puzzle.rating + ". " + translatePhrase("You play") + " " +
              colourName(playerColour) + ". " +
              (visualizeUcis.length ? visualizeLabel + ": " + spokenMoves(shownFen, visualizeUcis) + "." : colourName(opponent.color) + ": " + spoken(opponent) + ".") +
-             " " + translatePhrase("Name the from and to squares."))
+             " " + translatePhrase("Say the from square, then the to square."))
     // moves are said as squares only ("a three b four"): said aloud with the first puzzle of the visit
     sayAloud(translatePhrase("You play") + " " + colourName(playerColour) + "." +
-             (toldSquares ? "" : " " + translatePhrase("Name the from and to squares.")))
+             (toldSquares ? "" : " " + translatePhrase("Say the from square, then the to square.")))
     toldSquares = true
   }
 
@@ -1085,7 +1085,7 @@
     const result = parseGameWordsSaid(words.join(" "), true, false, availableMoves, "no")
     if (visualizing && (result[0] == "play" || result[0] == "ambiguous")) {
       // a move said another way ("rook h four", "castle"): only the squares count here
-      sayAsked(translatePhrase("Name the from and to squares."))
+      sayAsked(translatePhrase("Say the from square, then the to square."))
       return
     }
     switch (result[0]) {
