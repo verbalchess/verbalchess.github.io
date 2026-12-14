@@ -811,21 +811,21 @@
   const personaOf = (value) => PERSONAS.find((p) => p.value == value) || PERSONAS[0]
 
   // ---- Options: Rating Band is checkboxes (RatingBandPicker.vue), Persona a
-  // list to choose from; FEN and PGN to Clipboard copy at once and stay on the list
+  // list to choose from; Board Position (FEN) and Game (PGN) to Clipboard copy at once and stay on the list
 
   // the builder: the rating bands are the repertoire's, and the persona is
   // the explorer's (its AI); it removes a move instead
   const OPTION_BAND = 0, OPTION_PERSONA = 1, OPTION_FEN = 2, OPTION_PGN = 3, OPTION_REMOVE = 4, OPTION_COVERAGE = 5
   const OPTIONS = building ? [
     { key : OPTION_COVERAGE, heading : "Coverage in Tree", words : "coverage" },
-    { key : OPTION_FEN, heading : "FEN to Clipboard", words : "fen" },
-    { key : OPTION_PGN, heading : "PGN to Clipboard", words : "pgn" },
+    { key : OPTION_FEN, heading : "Board Position to Clipboard", words : "board" },
+    { key : OPTION_PGN, heading : "Game to Clipboard", words : "game" },
     { key : OPTION_REMOVE, heading : "Remove Move", words : "remove" },
   ] : [
     { key : OPTION_BAND, heading : "Rating Band", words : "rating band" },
     { key : OPTION_PERSONA, heading : "AI Persona", words : "persona" },
-    { key : OPTION_FEN, heading : "FEN to Clipboard", words : "fen" },
-    { key : OPTION_PGN, heading : "PGN to Clipboard", words : "pgn" },
+    { key : OPTION_FEN, heading : "Board Position to Clipboard", words : "board" },
+    { key : OPTION_PGN, heading : "Game to Clipboard", words : "game" },
   ]
 
   const multipleOptionsArray = ref([])
