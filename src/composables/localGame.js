@@ -51,6 +51,14 @@ function saveHistory(games) {
   localStorage.setItem(HISTORY_KEY, JSON.stringify(games.slice(0, MAX_HISTORY_GAMES)))
 }
 
+// The game's position has come up three times (a draw). chess.js can't tell from
+// a FEN alone, which has no history: counted from the game's positions.
+function repeatedThrice(game) {
+  const key = (fen) => fen.split(" ").slice(0, 4).join(" ")
+  const now = key(game.fen)
+  return [startFenOf(game), ...game.fens].filter((fen) => key(fen) == now).length >= 3
+}
+
 // "1-0", "0-1", "1/2-1/2", or "*" when the game stopped before its end
 function gameResult(game) {
   if (game.sans.length == 0)
@@ -58,7 +66,7 @@ function gameResult(game) {
   const chess = new Chess(game.fen)
   if (chess.isCheckmate())
     return (chess.turn() == "w") ? "0-1" : "1-0"
-  if (chess.isDraw() || chess.isStalemate())
+  if (chess.isDraw() || chess.isStalemate() || repeatedThrice(game))
     return "1/2-1/2"
   return "*"
 }
@@ -227,7 +235,7 @@ export async function localEngineMove(formData, callback) {
   }
 
   const chess = new Chess(formData.fen)
-  if (chess.isGameOver()) {
+  if (chess.isGameOver() || (playerMoved && repeatedThrice(game))) {
     if (playerMoved)
       game.scores[game.scores.length - 1] = chess.isCheckmate() ? "##" : "draw"
     connectionStore.setEngineOpenGame(game)
@@ -278,7 +286,8 @@ export async function localEngineMove(formData, callback) {
   if (chess.isCheckmate())
     engineScore = "##"
   else
-  if (chess.isDraw() || chess.isStalemate())
+  if (chess.isDraw() || chess.isStalemate() ||
+      repeatedThrice({ ...game, fen : move.after, fens : [...game.fens, move.after] }))
     engineScore = "draw"
   else {
     try {

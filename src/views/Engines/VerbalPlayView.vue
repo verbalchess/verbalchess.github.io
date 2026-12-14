@@ -1103,6 +1103,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
     var engineSan = ""
     var engineFen = engineMoveJson['engine_fen']
 
+    // the player's move ended the game: checkmate, stalemate or a draw
+    if (handleGameOver(fenOfCurrentBoard, false))
+      return
     if (engineFen == "")
       return
 
@@ -1160,6 +1163,47 @@ function calculateLandscapeWidthHeights(availableSpace) {
 
     toolbarElements.value[TOOLBAR_REPLAY_REVIEW].disabled = moveHistoryFens.length == 0
     toolbarTrigger.value++
+
+    // the engine's move ended the game
+    handleGameOver(engineFen, true)
+  }
+
+  // If the game is over in `fen` (the position after the player's move, or after the
+  // engine's: engineMoved), says how it ended, shows the board (blindfold), and ends
+  // the game, so it isn't offered to be continued (the device's games go to Game
+  // History). As ChessVis's BlindfoldPlayView handleGameOver. True if it was over.
+  function handleGameOver(fen, engineMoved) {
+    const position = new Chess(fen)
+    // (a position from a FEN has no history: repetitions are counted from the game's)
+    const key = (f) => f.split(" ").slice(0, 4).join(" ")
+    const repeated = [gameStartFen, ...moveHistoryFens].filter((f) => key(f) == key(fen)).length >= 3
+    if (!position.isGameOver() && !repeated)
+      return false
+
+    let result = ""
+    if (position.isCheckmate())
+      result = engineMoved ? translatePhrase("You Got Checkmated") : translatePhrase("You Checkmated") + "!"
+    else
+    if (position.isStalemate())
+      result = translatePhrase("Stalemate")
+    else
+      result = translatePhrase("Draw") + ": " +
+               (repeated ? translatePhrase("the same position three times") :
+                position.isInsufficientMaterial() ? translatePhrase("not enough pieces to checkmate") :
+                translatePhrase("fifty moves without a capture or a pawn move"))
+
+    // after the move (its own line is already there, and said first)
+    textareaMessage.value += "<br><b>" + result + "</b>"
+    saySomething(false, result)
+
+    if (blindnessLevel >= 2 && !isRevealed) {
+      isRevealed = true
+      setPieces(0)
+    }
+
+    availableMoves.value = []
+    setEndGame()
+    return true
   }
 
   function processOpenGameJsonResponse (json) {
@@ -1497,7 +1541,12 @@ function calculateLandscapeWidthHeights(availableSpace) {
     }
 
     engineMoveJson = json
-   
+
+    // the player's move ended the game (no engine move): said at once
+    if (json['engine_fen'] == "") {
+      applyEngineMove()
+      return
+    }
     runDelayAfterReceiveEngineMove()
 
   }
