@@ -73,7 +73,7 @@
         <ion-list v-else id="data-menu-list" :style="styleMiddle">
           <ion-item button @click="open('device')">
             <ion-label class="ion-text-wrap">
-              1 - {{ deviceLabel }}: {{ deviceName }}
+              {{ deviceLabel }}: {{ deviceName }}
               <div class="indent">{{ deviceDetail }}</div>
             </ion-label>
           </ion-item>
@@ -84,38 +84,38 @@
           </ion-item>
           <ion-item button @click="open('save')">
             <ion-label class="ion-text-wrap">
-              2 - {{ saveFileLabel }}
+              {{ saveFileLabel }}
               <div class="indent">{{ saveFileDetail }}</div>
             </ion-label>
           </ion-item>
           <ion-item button @click="open('load')">
             <ion-label class="ion-text-wrap">
-              3 - {{ loadFileLabel }}
+              {{ loadFileLabel }}
               <div class="indent">{{ loadFileDetail }}</div>
             </ion-label>
           </ion-item>
           <ion-item v-if="!connected" button @click="open('connect')">
             <ion-label class="ion-text-wrap">
-              4 - {{ connectLabel }}
+              {{ connectLabel }}
               <div class="indent">{{ connectDetail }}</div>
             </ion-label>
           </ion-item>
           <ion-item v-if="connected" button @click="open('sync')">
             <ion-label class="ion-text-wrap">
-              4 - {{ syncNowLabel }}
+              {{ syncNowLabel }}
               <div class="indent">{{ syncStatus }}</div>
             </ion-label>
           </ion-item>
           <ion-item v-if="connected" button @click="open('disconnect')">
             <ion-label class="ion-text-wrap">
-              5 - {{ disconnectLabel }}
+              {{ disconnectLabel }}
               <div class="indent">{{ disconnectDetail }}</div>
             </ion-label>
           </ion-item>
           <!-- the repertoires from ChessVis (the server version's account), and again any time -->
           <ion-item button @click="open('chessvis')">
             <ion-label class="ion-text-wrap">
-              {{ connected ? 6 : 5 }} - {{ chessvisLabel }}
+              {{ chessvisLabel }}
               <div class="indent">{{ chessvisDetail }}</div>
               <div v-if="chessvisSignedIn" class="indent">{{ signedInAs }} {{ chessvisAccount }}</div>
             </ion-label>
@@ -236,7 +236,8 @@
   }
 
   // numbered like the other lists ("command two"); the names work too
-  const wordlistMenu = "command scroll up down done explain ignore mute listen one two three four five six device name save load file dropbox sync connect disconnect chessvis"
+  // chosen by the first word of each line (this, save, load, sync, disconnect, get); no numbers
+  const wordlistMenu = "command scroll up down done explain ignore mute listen this device name save load file dropbox sync connect disconnect get chessvis"
   emit("word-list", wordlistMenu)
 
   const deviceName = ref(thisDevice().name)
@@ -552,18 +553,18 @@
       return
     const said = words.slice(at + 1)
     const has = (word) => said.includes(word)
-    if (has("one") || has("device") || has("name")) {
+    if (has("this") || has("device") || has("name")) {
       open("device")
       message.value = translatePhrase("Type the new name, then Save.")
     }
-    else if (has("two") || has("save")) open("save")
-    else if (has("three") || has("load")) {
+    else if (has("save")) open("save")
+    else if (has("load")) {
       // a browser opens the file chooser only from a tap
       message.value = translatePhrase("Tap Load data from a file, then choose the file.")
     }
-    else if (has("chessvis") || (has("six") && connected.value) || (has("five") && !connected.value)) open("chessvis")
-    else if (has("disconnect") || (has("five") && connected.value)) open("disconnect")
-    else if (has("four") || has("dropbox") || has("sync") || has("connect")) open(connected.value ? "sync" : "connect")
+    else if (has("get") || has("chessvis")) open("chessvis")
+    else if (has("disconnect")) { if (connected.value) open("disconnect") }
+    else if (has("dropbox") || has("sync") || has("connect")) open(connected.value ? "sync" : "connect")
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/accountmenu")
     else if (has("mute")) setMuted(true)

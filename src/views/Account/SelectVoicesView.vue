@@ -120,7 +120,9 @@
     { index : TOOLBAR_EXPLAINTOUR, label : translateEnglishWords("Explain") ,disabled : false},
   ])
 
-  if (isMe)
+  // MP3 (building the server's voice clips): hidden for now; the code stays
+  const SHOW_MP3 = false
+  if (isMe && SHOW_MP3)
     toolbarElements.value.push( { index : TOOLBAR_BUILDMP3, label : "MP3" ,disabled : true})
 
   const toolbarTrigger = ref(0)
@@ -310,7 +312,7 @@
     toolbarElements.value[TOOLBAR_SET_PLAYER].disabled = false
     toolbarElements.value[TOOLBAR_SET_OPPONENT].disabled = false
 
-    if (isMe)
+    if (isMe && SHOW_MP3)
       toolbarElements.value[TOOLBAR_BUILDMP3].disabled = false
 
     toolbarTrigger.value++

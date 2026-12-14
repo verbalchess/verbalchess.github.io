@@ -330,7 +330,7 @@ const dummyRef = ref(connectionStore.getDummy)
 // standalone has no accounts: only preferences and support
 function accountMenuText() {
   if (!connectionStore.getUseServer)
-    return translateEnglishWords("Preferences & Support")
+    return translateEnglishWords("Preferences")
   return (dummyRef.value == 0) ? myAccountString.value : registerSigninString.value
 }
 const youLoginRegisterText = ref(accountMenuText())

@@ -245,7 +245,7 @@
   }
 
   // ---- voice
-  const WORDS = "command lichess chess com dot pull analyze analysis explain done mute listen scroll up down"
+  const WORDS = "command lichess lee chess com dot pull analyze analysis explain done mute listen scroll up down"
   emit("word-list", WORDS)
   watch(() => props.wordsSaidTrigger, () => {
     const text = props.wordsSaid
@@ -261,7 +261,8 @@
     const said = words.slice(at + 1)
     const has = (w) => said.includes(w)
     if (has("scroll")) scrollElement("my-games-list", has("up") ? "up" : "down")
-    else if (has("lichess")) download("lichess")
+    // "pull lee chess" (the recognizer hears Lichess as "lee chess") before "chess" (Chess.com)
+    else if (has("lichess") || has("lee")) download("lichess")
     else if (has("chess") || has("com")) download("chesscom")
     else if ((has("analyze") || has("analysis")) && total.value) emit("where-next", "/mygamesanalysis")
     else if (has("explain")) explainTourInitialize()
