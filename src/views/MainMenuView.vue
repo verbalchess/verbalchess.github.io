@@ -561,7 +561,7 @@ const mainTiles = computed(() => {
   if (preview)
     tiles.push({ label : whatsNewString.value, sub : unseenTitle.value || lastNewsDate.value,
                  subBold : !!unseenTitle.value, go : "/whatsnew" })
-  tiles.push({ label : showLandingPageString.value, go : "/landingpage" })
+  // (Show Landing Page: in Preferences, voice off)
   if (showIOSTile.value || isInstallable.value)
     tiles.push({ label : translateEnglishWords("Install App"), go : "install" })
   if (isUrlFromAndroid.value)

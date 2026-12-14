@@ -155,6 +155,8 @@
     }
     list.push({ label : translateEnglishWords("Contact"), type : "list", go : "contact" })
     list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
+    // here rather than on the main menu (voice off), which keeps to 8 tiles
+    list.push({ label : translateEnglishWords("Show Landing Page"), type : "route", go : "/landingpage" })
     return list
   })
   const wordlistMenu = useServer ?
