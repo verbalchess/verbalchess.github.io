@@ -103,11 +103,15 @@ const cursors = {}               // folder -> { loaded : chunks read, pool : puz
 // the colour the player has in a puzzle (the opponent moves first)
 export const playerColourOf = (puzzle) => puzzle.fen.split(" ")[1] == "w" ? "b" : "w"
 
+// one of the player's moves (2nd, 4th, ...) promotes to other than a queen: the app
+// promotes only to a queen, so it can't be solved (newer puzzle builds leave these out)
+const underpromotes = (p) => p.moves.some((m, i) => i % 2 == 1 && m.length == 5 && m[4] != "q")
+
 async function pickFrom(index, category, band, done, colour) {
   const source = sourceFor(index, category, band)
   const state = cursors[source.folder] || (cursors[source.folder] = { loaded : 0, pool : [] })
   for (;;) {
-    const fresh = state.pool.filter((p) => !done.has(p.id) && matches(p, category) && (!colour || playerColourOf(p) == colour))
+    const fresh = state.pool.filter((p) => !done.has(p.id) && !underpromotes(p) && matches(p, category) && (!colour || playerColourOf(p) == colour))
     if (fresh.length)
       return fresh[Math.floor(Math.random() * fresh.length)]
     if (state.loaded >= source.chunks)

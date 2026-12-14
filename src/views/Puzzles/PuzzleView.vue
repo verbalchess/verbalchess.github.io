@@ -75,7 +75,7 @@
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :animateSequence="animateSequence" :hint="hintFens" @move-animated="moveAnimated"
-                          :flagBadMove="false" :canPromoteToAnyPiece="true" :setSquareColor="squareMarks" @board-move="boardMove"
+                          :flagBadMove="false" :canPromoteToAnyPiece="false" :setSquareColor="squareMarks" @board-move="boardMove"
                           :reportFromTo="frozen" :resetFromTo="resetFromTo" @board-from-to-tap="fromToTap" :arrows="hintArrows"
                           :pieceSet="pieceSet" />
           </div>
@@ -282,15 +282,14 @@
     }
     tapFrom = ""
     markSquare("", "")
-    // the legal move from-to in the real position (a promotion: the solution's piece, else a queen)
+    // the legal move from-to in the real position (promotions are always to a queen,
+    // as in Play Computer: the puzzles that need another piece aren't published)
     const options = availableMoves.value.map((m, i) => ({ m : m.chessJS, i })).filter(({ m }) => m.from == fromUci && m.to == toUci)
     if (options.length == 0) {
       say(translatePhrase("That move isn't possible in the puzzle position."))
       return
     }
-    const expected = puzzle.moves[ply] || ""
-    const pick = options.find(({ m }) => (m.promotion || "") == (expected.slice(0, 4) == fromUci + toUci ? (expected[4] || "") : "q")) || options[0]
-    boardMove(pick.i)
+    boardMove(options[0].i)
   }
   const boardSize = ref(100)
   const heading = ref("")
@@ -606,7 +605,7 @@
 
   function yourTurn(text) {
     listPieces()
-    availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
+    availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
     setToolbar()
     if (timed && (settings.value.timerStarts == 0 || clockStarted))
       clockRun()
@@ -692,7 +691,7 @@
       else
         showFen(shownFen)                // (a dragged piece on the frozen board goes back)
       busy = false
-      availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
+      availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
       setToolbar()
     }, frozen.value ? VISUAL_MARK_MS : WRONG_SHOWN_MS)
   }
@@ -844,7 +843,7 @@
   // showMove: show (and say) its move, out and back
   async function exploreShow(speakIt, said, showMove) {
     movesText.value = exploreMovesText()
-    availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
+    availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
     setToolbar()
     const fen = chess.fen()
     if (chess.isGameOver()) {
