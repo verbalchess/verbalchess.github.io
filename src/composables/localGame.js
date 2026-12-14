@@ -26,6 +26,7 @@
 import { Chess } from 'chess.js'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { getStockfishMove, evaluatePosition } from '@/composables/stockfishEngine.js'
+import { getMaiaMove, maiaRating } from '@/composables/maiaEngine.js'
 import { ODDS_NONE, isValidOdds, oddsStartFen } from '@/composables/pieceOdds.js'
 import { openingBookMove } from '@/composables/openingBook.js'
 import { logAdd } from '@/composables/userData.js'
@@ -116,12 +117,20 @@ function dateString(milliseconds) {
          twoDigits(d.getHours()) + ":" + twoDigits(d.getMinutes()) + ":" + twoDigits(d.getSeconds())
 }
 
+// The engine options' engine: 1 Stockfish, 3 Maia (as the server numbers them).
+// Maia is a preview (?preview=on); without it, Stockfish.
+const ENGINE_STOCKFISH = 1
+const ENGINE_MAIA = 3
+function engineNumber(options) {
+  return (options.engine == ENGINE_MAIA && useConnectionStore().getPreview) ? ENGINE_MAIA : ENGINE_STOCKFISH
+}
+
 export function localUserInfo(formData, callback) {
   const options = useConnectionStore().getEngineOptions
   callback({
     blindness_number : options.blindness,
     color_number : options.color,
-    engine_number : 1,                 // Stockfish
+    engine_number : engineNumber(options),
     skill_number : options.skill,
     play_keyword : options.play_keyword,
     odds_value : isValidOdds(options.odds) ? options.odds : ODDS_NONE
@@ -139,7 +148,7 @@ export function localSetOption(formData, callback) {
     options.odds = isValidOdds(formData.value) ? formData.value : ODDS_NONE
   else
   if (name == "engine")
-    options.engine = 1                 // only Stockfish runs on the device
+    options.engine = (formData.value == ENGINE_MAIA) ? ENGINE_MAIA : ENGINE_STOCKFISH
   else
     options[name] = parseInt(formData.value)
   connectionStore.setEngineOptions(options)
@@ -164,6 +173,7 @@ export function localCreateGame(formData, callback) {
     white : options.color,
     play_keyword : options.play_keyword,
     skill : options.skill,
+    engine : (engineNumber(options) == ENGINE_MAIA) ? "maia" : "stockfish",
     odds : odds,
     start_fen : startFen,              // the position before the first move
     fen : startFen,                    // the position now
@@ -232,11 +242,17 @@ export async function localEngineMove(formData, callback) {
     // score isn't a real evaluation.)
     if (playerMoved)
       game.scores[game.scores.length - 1] = scoreString(await evaluatePosition(formData.fen), formData.fen)
-    // the first moves from the opening book, so games don't all start alike
-    if (game.sans.length < OPENING_BOOK_HALF_MOVES)
-      uci = await openingBookMove(formData.fen, game.skill, game.odds, game.white != 1) || ""
-    if (uci == "")
-      uci = (await getStockfishMove(formData.fen, game.skill)).move
+    if (game.engine == "maia")
+      // Maia plays a person's opening too (and doesn't play the same game twice:
+      // maiaEngine.js chooses among the moves people play)
+      uci = await getMaiaMove(formData.fen, maiaRating(game.skill), [startFenOf(game), ...game.fens].slice(0, -1))
+    else {
+      // the first moves from the opening book, so games don't all start alike
+      if (game.sans.length < OPENING_BOOK_HALF_MOVES)
+        uci = await openingBookMove(formData.fen, game.skill, game.odds, game.white != 1) || ""
+      if (uci == "")
+        uci = (await getStockfishMove(formData.fen, game.skill)).move
+    }
   } catch (e) {
     connectionStore.setEngineOpenGame(game)
     callback({ error : "The chess engine on this device didn't start: " + e.message })
@@ -355,7 +371,7 @@ export function localGameHistory(formData, callback) {
     blindness : listed.map((g) => g.level).join("\t"),
     moves : listed.map((g) => Math.ceil(g.sans.length / 2)).join("\t"),
     skills : listed.map((g) => g.skill).join("\t"),
-    engine : listed.map(() => "StockFish").join("\t"),
+    engine : listed.map((g) => (g.engine == "maia") ? "Maia" : "StockFish").join("\t"),
     date : listed.map((g) => dateString(g.gameid)).join("\t"),
     color : listed.map((g) => g.white).join("\t"),
     score : listed.map((g) => g.result).join("\t"),     // the result: no engine scores on the device

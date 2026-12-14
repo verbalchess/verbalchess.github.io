@@ -1,6 +1,6 @@
 {
   "name": "verbal",
-  "version": "3.5.103",
+  "version": "3.5.104",
   "private": true,
   "scripts": {
     "preview": "vite preview",
@@ -41,6 +41,8 @@
     "filepond-plugin-image-preview": "^4.6.11",
     "ionicons": "^8.0.13",
     "jquery": "^3.6.1",
+    "maia3-js": "0.2.0",
+    "onnxruntime-web": "1.24.3",
     "party-js": "^2.2.0",
     "peerjs": "^1.5.5",
     "pinia": "^2.0.23",
