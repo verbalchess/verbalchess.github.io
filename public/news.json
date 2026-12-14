@@ -1,21 +1,21 @@
 {
-  "items" : [
+  "items": [
     {
-      "id" : "2026-12-standalone",
-      "date" : "2026-12-14",
-      "audience" : "server",
-      "title" : "Verbal Chess Standalone: free, on your device",
-      "text" : "Verbal Chess now also runs entirely on your phone or computer: free, with no account, and it works offline. It has everything you use here, plus Puzzles, Visualization (Who's Guarding Whom), Openings & Repertoires and Learn With Coach, which are only in Standalone.\n\nYour repertoires come with you: in Standalone, open Preferences, then Your Data, Sync & Connections, and choose Get my ChessVis data.",
-      "link" : "https://verbalchess.github.io/",
-      "linkText" : "Open Verbal Chess Standalone"
+      "id": "2026-12-standalone",
+      "date": "2026-12-14",
+      "audience": "server",
+      "title": "The new Verbal Chess: free, on your device",
+      "text": "Verbal Chess now runs entirely on your phone or computer: free, with no account, and it works offline. It has everything you use here, plus Puzzles, Visualization (Who's Guarding Whom), Openings & Repertoires and Learn With Coach, which are only in the new Verbal Chess. This version is now called Verbal Chess Classic.\n\nYour repertoires come with you: in the new Verbal Chess, open Preferences, then Your Data, Sync & Connections, and choose Get my ChessVis data.",
+      "link": "https://verbalchess.github.io/",
+      "linkText": "Open the new Verbal Chess"
     },
     {
-      "id" : "2026-12-substack",
-      "date" : "2026-12-14",
-      "title" : "Follow Verbal Chess on Substack",
-      "text" : "News about Verbal Chess, and what's coming next.",
-      "link" : "https://henryfeldman.substack.com",
-      "linkText" : "Henry Feldman on Substack"
+      "id": "2026-12-substack",
+      "date": "2026-12-14",
+      "title": "Follow Verbal Chess on Substack",
+      "text": "News about Verbal Chess, and what's coming next.",
+      "link": "https://henryfeldman.substack.com",
+      "linkText": "Henry Feldman on Substack"
     }
   ]
 }

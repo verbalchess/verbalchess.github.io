@@ -155,8 +155,8 @@
   const TOOLBAR_FIRST = 0
   const TOOLBAR_BACK = 1
   const TOOLBAR_NEXT = 2
-  const TOOLBAR_LAST = 3
-  const TOOLBAR_EXPLORE = 4
+  // (Last is said, "command last": the toolbar has Explore and Explain instead)
+  const TOOLBAR_EXPLORE = 3
   const TOOLBAR_EXPLAIN = 12
   const TOOLBAR_TAKE_BACK = 10
   const TOOLBAR_GAME = 11
@@ -165,9 +165,10 @@
     { index : TOOLBAR_FIRST, label : translateEnglishWords("First") ,disabled : true},
     { index : TOOLBAR_BACK, label : translateEnglishWords("Back") ,disabled : true},
     { index : TOOLBAR_NEXT, label : translateEnglishWords("Next") ,disabled : false},
-    { index : TOOLBAR_LAST, label : translateEnglishWords("Last") ,disabled : false},
     { index : TOOLBAR_EXPLORE, label : translateEnglishWords("Explore") ,disabled : false},
+    { index : TOOLBAR_EXPLAIN, label : translateEnglishWords("Explain") ,disabled : false},
   ])
+  var atLastMove = false            // Next (and "command last") have nothing to do
   // while exploring: take back a move, back to the game, Explain
   const exploreToolbar = ref([
     { index : TOOLBAR_TAKE_BACK, label : translatePhrase("Take Back") ,disabled : true},
@@ -382,7 +383,7 @@
     toolbarElements.value[TOOLBAR_FIRST].disabled = (selectedMoveColor == "" &&  selectedMoveIndex == -1)
     toolbarElements.value[TOOLBAR_BACK].disabled = toolbarElements.value[TOOLBAR_FIRST].disabled
 
-    var atLastMove = false
+    atLastMove = false
     if (selectedMoveIndex == moveList.value.length - 1)
       if (moveList.value[index].blackFen == undefined || moveList.value[index].blackFen == "")
         atLastMove = true
@@ -390,8 +391,7 @@
         if (selectedMoveColor == "black")
           atLastMove = true
     
-    toolbarElements.value[TOOLBAR_LAST].disabled = atLastMove
-    toolbarElements.value[TOOLBAR_NEXT].disabled = toolbarElements.value[TOOLBAR_LAST].disabled
+    toolbarElements.value[TOOLBAR_NEXT].disabled = atLastMove
     toolbarTrigger.value++
 
     const id = (color == "" || index < 0) ? 0 : index
@@ -463,9 +463,6 @@
         break
       case TOOLBAR_NEXT :
         processWords("command next")
-        break
-      case TOOLBAR_LAST :
-        processWords("command last")
         break
       case TOOLBAR_EXPLAIN :
         processWords("command explain")
@@ -715,7 +712,7 @@
             onClick("white",selectedMoveIndex + 1)
         break
       case "last" :
-        if (toolbarElements.value[TOOLBAR_LAST].disabled == true)
+        if (atLastMove)
           break
         const lastMoveColor = (moveList.value[moveList.value.length - 1].blackFen != undefined &&
                   moveList.value[moveList.value.length - 1].blackFen != "") ? "black" : "white"

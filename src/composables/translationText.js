@@ -10076,12 +10076,12 @@ const phraseJson =
         "pt": "Idioma e ativar ou desativar o reconhecimento de voz"
     },
     {
-        "en": "Standalone: the Stockfish engine runs on this device. It can give piece odds when needed.",
-        "es": "Independiente: el motor Stockfish funciona en este dispositivo. Puede dar ventaja de piezas cuando haga falta.",
-        "fr": "Autonome : le moteur Stockfish fonctionne sur cet appareil. Il peut rendre des pièces si nécessaire.",
-        "de": "Eigenständig: Die Stockfish-Engine läuft auf diesem Gerät. Bei Bedarf kann sie Figuren vorgeben.",
-        "it": "Autonomo: il motore Stockfish funziona su questo dispositivo. Può concedere pezzi di vantaggio quando serve.",
-        "pt": "Independente: o motor Stockfish funciona neste dispositivo. Pode dar vantagem de peças quando necessário."
+        "en": "The Stockfish engine runs on this device. It can give piece odds when needed.",
+        "es": "El motor Stockfish funciona en este dispositivo. Puede dar ventaja de piezas cuando haga falta.",
+        "fr": "Le moteur Stockfish fonctionne sur cet appareil. Il peut rendre des pièces si nécessaire.",
+        "de": "Die Stockfish-Engine läuft auf diesem Gerät. Bei Bedarf kann sie Figuren vorgeben.",
+        "it": "Il motore Stockfish funziona su questo dispositivo. Può concedere pezzi di vantaggio quando serve.",
+        "pt": "O motor Stockfish funciona neste dispositivo. Pode dar vantagem de peças quando necessário."
     },
     {
         "en": "Repertoire Manager",
@@ -10116,12 +10116,12 @@ const phraseJson =
         "pt": "Obter os meus dados do ChessVis"
     },
     {
-        "en": "Your repertoires from ChessVis.com and the Verbal Chess server, as \"Name (ChessVis)\". Do it again any time for their latest changes. A copy you edit here becomes your own.",
-        "es": "Tus repertorios de ChessVis.com y del servidor de Verbal Chess, como \"Nombre (ChessVis)\". Hazlo de nuevo cuando quieras para tener sus últimos cambios. Una copia que edites aquí pasa a ser tuya.",
-        "fr": "Vos répertoires de ChessVis.com et du serveur Verbal Chess, sous le nom « Nom (ChessVis) ». Recommencez quand vous voulez pour avoir leurs dernières modifications. Une copie que vous modifiez ici devient la vôtre.",
-        "de": "Deine Repertoires von ChessVis.com und dem Verbal-Chess-Server, als „Name (ChessVis)“. Wiederhole es jederzeit für die neuesten Änderungen. Eine Kopie, die du hier bearbeitest, gehört dann dir.",
-        "it": "I tuoi repertori da ChessVis.com e dal server di Verbal Chess, come \"Nome (ChessVis)\". Ripeti quando vuoi per avere le ultime modifiche. Una copia che modifichi qui diventa tua.",
-        "pt": "Os seus repertórios do ChessVis.com e do servidor do Verbal Chess, como \"Nome (ChessVis)\". Repita quando quiser para ter as últimas alterações. Uma cópia que editar aqui passa a ser sua."
+        "en": "Your repertoires from ChessVis.com and Verbal Chess Classic, as \"Name (ChessVis)\". Do it again any time for their latest changes. A copy you edit here becomes your own.",
+        "es": "Tus repertorios de ChessVis.com y Verbal Chess Classic, como \"Nombre (ChessVis)\". Hazlo de nuevo cuando quieras para tener sus últimos cambios. Una copia que edites aquí pasa a ser tuya.",
+        "fr": "Vos répertoires de ChessVis.com et de Verbal Chess Classic, sous le nom « Nom (ChessVis) ». Recommencez quand vous voulez pour avoir leurs dernières modifications. Une copie que vous modifiez ici devient la vôtre.",
+        "de": "Deine Repertoires von ChessVis.com und Verbal Chess Classic, als „Name (ChessVis)“. Wiederhole es jederzeit für die neuesten Änderungen. Eine Kopie, die du hier bearbeitest, gehört dann dir.",
+        "it": "I tuoi repertori da ChessVis.com e Verbal Chess Classic, come \"Nome (ChessVis)\". Ripeti quando vuoi per avere le ultime modifiche. Una copia che modifichi qui diventa tua.",
+        "pt": "Os seus repertórios do ChessVis.com e do Verbal Chess Classic, como \"Nome (ChessVis)\". Repita quando quiser para ter as últimas alterações. Uma cópia que editar aqui passa a ser sua."
     },
     {
         "en": "Signed in as",
@@ -10164,12 +10164,12 @@ const phraseJson =
         "pt": "Iniciar sessão"
     },
     {
-        "en": "Sign in with your ChessVis or Verbal Chess server account.",
-        "es": "Inicia sesión con tu cuenta de ChessVis o del servidor de Verbal Chess.",
-        "fr": "Connectez-vous avec votre compte ChessVis ou du serveur Verbal Chess.",
-        "de": "Melde dich mit deinem Konto bei ChessVis oder dem Verbal-Chess-Server an.",
-        "it": "Accedi con il tuo account di ChessVis o del server di Verbal Chess.",
-        "pt": "Inicie sessão com a sua conta do ChessVis ou do servidor do Verbal Chess."
+        "en": "Sign in with your ChessVis or Verbal Chess Classic account.",
+        "es": "Inicia sesión con tu cuenta de ChessVis o de Verbal Chess Classic.",
+        "fr": "Connectez-vous avec votre compte ChessVis ou Verbal Chess Classic.",
+        "de": "Melde dich mit deinem Konto bei ChessVis oder Verbal Chess Classic an.",
+        "it": "Accedi con il tuo account di ChessVis o di Verbal Chess Classic.",
+        "pt": "Inicie sessão com a sua conta do ChessVis ou do Verbal Chess Classic."
     },
     {
         "en": "Signing in",
@@ -10372,12 +10372,12 @@ const phraseJson =
         "pt": "Problemas e visualização"
     },
     {
-        "en": "Free in Verbal Chess Standalone",
-        "es": "Gratis en Verbal Chess Standalone",
-        "fr": "Gratuit dans Verbal Chess Standalone",
-        "de": "Kostenlos in Verbal Chess Standalone",
-        "it": "Gratis in Verbal Chess Standalone",
-        "pt": "Grátis no Verbal Chess Standalone"
+        "en": "Free in the new Verbal Chess",
+        "es": "Gratis en el nuevo Verbal Chess",
+        "fr": "Gratuit dans le nouveau Verbal Chess",
+        "de": "Kostenlos im neuen Verbal Chess",
+        "it": "Gratis nel nuovo Verbal Chess",
+        "pt": "Grátis no novo Verbal Chess"
     },
     {
         "en": "Play Lichess",
@@ -10604,12 +10604,12 @@ const phraseJson =
         "pt": "Problemas, visualização, aberturas e treinador"
     },
     {
-        "en": "Puzzles, Visualization, Openings & Coach: free in Verbal Chess Standalone",
-        "es": "Problemas, visualización, aperturas y entrenador: gratis en Verbal Chess Standalone",
-        "fr": "Problèmes, visualisation, ouvertures et coach : gratuits dans Verbal Chess Standalone",
-        "de": "Aufgaben, Visualisierung, Eröffnungen & Trainer: kostenlos in Verbal Chess Standalone",
-        "it": "Problemi, visualizzazione, aperture e coach: gratis in Verbal Chess Standalone",
-        "pt": "Problemas, visualização, aberturas e treinador: grátis no Verbal Chess Standalone"
+        "en": "Puzzles, Visualization, Openings & Coach: free in the new Verbal Chess",
+        "es": "Problemas, visualización, aperturas y entrenador: gratis en el nuevo Verbal Chess",
+        "fr": "Problèmes, visualisation, ouvertures et coach : gratuits dans le nouveau Verbal Chess",
+        "de": "Aufgaben, Visualisierung, Eröffnungen & Trainer: kostenlos im neuen Verbal Chess",
+        "it": "Problemi, visualizzazione, aperture e coach: gratis nel nuovo Verbal Chess",
+        "pt": "Problemas, visualização, aberturas e treinador: grátis no novo Verbal Chess"
     },
     {
         "en": "Take Back",

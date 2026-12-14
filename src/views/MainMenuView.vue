@@ -56,7 +56,7 @@
           </ion-label>
         </ion-item>
         <!-- not public yet: only with ?preview=on (see connectionStore getPreview).
-             Visualization, Puzzles, Openings and Learn With Coach are only in Standalone;
+             Visualization, Puzzles, Openings and Learn With Coach are only in Standalone (the new Verbal Chess);
              the server version links to it -->
         <ion-item v-if="standaloneOnly">
           <ion-label @click="onClick('/visualizationmenu')">
@@ -210,9 +210,9 @@ const wordsSaidTrigger = computed({get() {return props.wordsSaidTrigger}})
 
 const connectionStore = useConnectionStore()
 
-// "Verbal Chess (Standalone)" when working without the server
-const mainTitle = connectionStore.getUseServer ? "Verbal Chess" :
-                                  "Verbal Chess " + translatePhrase("(Standalone)")
+// the free version, everything on the device, is "Verbal Chess"; the server
+// version is now "Verbal Chess Classic"
+const mainTitle = connectionStore.getUseServer ? "Verbal Chess Classic" : "Verbal Chess"
 const windowSizeStore = useWindowSizeStore()
 
 var url_a = localStorage.getItem("url_a")
@@ -255,7 +255,7 @@ const preview = connectionStore.getPreview
 // the server version has Play Computer and Lichess, and a link to Standalone
 const standaloneOnly = preview && !connectionStore.getUseServer
 const STANDALONE_URL = "https://verbalchess.github.io/"
-const inStandaloneString = ref(translatePhrase("Puzzles, Visualization, Openings & Coach: free in Verbal Chess Standalone"))
+const inStandaloneString = ref(translatePhrase("Puzzles, Visualization, Openings & Coach: free in the new Verbal Chess"))
 const whatsNewString = ref(translatePhrase("What's New"))
 // after What's New: the newest headline not seen yet, in bold (composables/news.js),
 // or else the date of the latest news
@@ -543,7 +543,7 @@ const mainTiles = computed(() => {
       tiles.push({ label : visualizationString.value, sub : translatePhrase("Who's Guarding Whom"), go : "/visualizationmenu" })
     }
     else
-      tiles.push({ label : translatePhrase("Puzzles, Visualization, Openings & Coach"), sub : translatePhrase("Free in Verbal Chess Standalone"), go : "standalone" })
+      tiles.push({ label : translatePhrase("Puzzles, Visualization, Openings & Coach"), sub : translatePhrase("Free in the new Verbal Chess"), go : "standalone" })
   }
   // Maia is on the device with preview (composables/maiaEngine.js)
   tiles.push({ label : translatePhrase("Play Computer"),

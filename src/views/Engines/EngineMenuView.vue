@@ -105,7 +105,7 @@
   const subscriberMessage = translatePhrase("Thanks for being a Subscriber! -- You have access to Komodo, Stockfish Maia Engines at all skill levels. Plus All Blindfold Stepping Stones. And the new, 'Play Friend'")
   const freeMessage = translatePhrase("Your free account gives access to the Komodo Engine at its easiest setting only. For blindfold chess, you'll have two 'stepping stone' levels. See the 'Subscribe' screen for all the subscriber benefits")
 
-  const standaloneMessage = translatePhrase("Standalone: the Stockfish engine runs on this device. It can give piece odds when needed.")
+  const standaloneMessage = translatePhrase("The Stockfish engine runs on this device. It can give piece odds when needed.")
   const textMessage = ref(!connectionStore.getUseServer ? standaloneMessage :
                           (isSubscriber == 1) ? subscriberMessage : freeMessage)
 
