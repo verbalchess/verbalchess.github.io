@@ -77,7 +77,7 @@
                     <input type="checkbox" :checked="m.selected" @change="toggleCompare(i)"
                            :aria-label="compareLabel + ' ' + m.san" />
                   </td>
-                  <td class="ex-move" @click="playListed(i)">{{ i + 1 }}. {{ m.san }}</td>
+                  <td class="ex-move" @click="playListed(i)">{{ m.san }}</td>
                   <td class="ex-num" v-if="!myGames" @click="playListed(i)">{{ (opponentsTurn ? reachPercent * m.percent / 100 : reachPercent).toFixed(2) }}%</td>
                   <td class="ex-sym" @click="playListed(i)">{{ scoreSymbol(m.score) }}</td>
                   <td class="ex-num" @click="playListed(i)">{{ gamesText(m.games) }}</td>
@@ -105,8 +105,8 @@
   // The opening explorer, from ChessVis, on static files (explorerData.js):
   // for the position on the board, the moves played in Lichess rapid games
   // between players of the same strength, how often White won, and how the
-  // games stood at move 15 by Stockfish. Tapping a move (or saying its number)
-  // plays it; its checkbox (or "compare" and its number) puts it on the chart,
+  // games stood at move 15 by Stockfish. Tapping a move
+  // plays it ("play" and the move, by voice); its checkbox (or "compare" and the move) puts it on the chart,
   // the top two to start with. Any move can also be played on the board.
   // (The builder's Options also has Coverage in Tree: the tree with each
   // opponent move's % of games, and the gaps still to answer.)
@@ -152,7 +152,7 @@
   import { buildStyleToolbar, buildStyleTopline, availableWidthHeight, buildStyleMiddle,
            calculateChessBoardRect, isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
   import { buildAvailableMoves } from '@/composables/blindfoldSupport.js'
-  import { numbersFromWords } from '@/composables/numberWords.js'
+  import { parsePlay, SQUARE_WORD_LIST } from '@/composables/parsePlay.js'
   import { positionRows, summarizeMoves, loadOpenings, loadExplorerIndex, positionKey, BIN_LABELS, BANDS, bandRange,
            scoreSymbol, gamesText, linePercent } from '@/composables/explorerData.js'
   import { currentGames, myGamesMoves } from '@/composables/userGames.js'
@@ -196,12 +196,12 @@
     emit("where-next", "/repertoires")
   const exitTo = myGames ? "/mygames" : "/openingsmenu"   // the builder opens from the Openings menu too
 
-  // ---- voice: a move's number plays it; "compare" and a number puts it on the chart
-  const NUMBER_WORDS = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +
-                       "sixteen seventeen eighteen nineteen twenty thirty"
-  const WORDS = building ? "command back tree graph comment options option remove compare explain done mute listen scroll up down " + NUMBER_WORDS
-              : myGames ? "command back rewind start flip turn compare explain done mute listen scroll up down " + NUMBER_WORDS
-                        : "command back flip turn ask options option compare explain done mute listen scroll up down " + NUMBER_WORDS
+  // ---- voice: "play" and a move plays it ("play knight f three", "play e four",
+  // "play g one f three"); "compare" and a move puts it on the chart or takes it off
+  const MOVE_WORDS = "play compare rook bishop knight king queen pawn takes capture castle short long to " + SQUARE_WORD_LIST
+  const WORDS = building ? "command back tree graph comment options option remove explain done mute listen scroll up down " + MOVE_WORDS
+              : myGames ? "command back rewind start flip turn explain done mute listen scroll up down " + MOVE_WORDS
+                        : "command back flip turn ask options option explain done mute listen scroll up down " + MOVE_WORDS
   emit("word-list", WORDS)
 
   // ---- the line being explored
@@ -727,6 +727,28 @@
       play({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
   }
 
+  // "play knight f three": any legal move; "compare knight f three": a move in the list.
+  // Something heard that isn't possible is said (this screen is otherwise quiet).
+  function moveSaid(verb, words, from) {
+    const result = parsePlay(words, from, availableMoves, false)
+    const sayAsked = (text) => emit("string-to-speak", true, text, true)
+    if (result[0] == "ambiguous") {
+      // what was heard, as heard ("g one f three"), then not possible
+      sayAsked(words.slice(from).join(" ") + ". " + translatePhrase("Not possible."))
+      return
+    }
+    if (result[0] != "play")
+      return
+    const chosen = availableMoves.value[result[1]].chessJS
+    if (verb == "play") {
+      boardMove(result[1])
+      return
+    }
+    const i = moves.value.findIndex((m) => m.uci.slice(0, 4) == chosen.from + chosen.to)
+    if (i >= 0) toggleCompare(i)
+    else sayAsked(chosen.san + ": " + translatePhrase("not in the list."))
+  }
+
   function toggleCompare(i) {
     const m = moves.value[i]
     if (!m)
@@ -1038,16 +1060,19 @@
       bandWordsSpokenTrigger.value++
       return
     }
-    const words = text.toLowerCase().split(" ")
+    const words = text.toLowerCase().split(" ").filter((w) => w != "")
+    // "play" or "compare", then a move
+    const moveAt = words.findIndex((w) => w == "play" || w == "compare")
+    if (moveAt >= 0) {
+      moveSaid(words[moveAt], words, moveAt + 1)
+      return
+    }
     const at = words.indexOf("command")
     if (at < 0)
       return
     const said = words.slice(at + 1)
     const has = (word) => said.includes(word)
-    const numbers = numbersFromWords(said)
-    if (has("compare") && numbers.length) toggleCompare(numbers[0] - 1)
-    else if (numbers.length) playListed(numbers[0] - 1)
-    else if (has("back")) back()
+    if (has("back")) back()
     else if (myGames && (has("rewind") || has("start"))) rewind()
     else if (!building && (has("flip") || has("turn"))) toolbarClick(TOOLBAR_FLIP)
     else if (!building && !myGames && has("ask")) askAI()

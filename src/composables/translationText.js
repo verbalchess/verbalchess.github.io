@@ -4353,6 +4353,14 @@ const rawJson = [
         "de": "folgen",
         "it": "seguire",
         "pt": "seguir"
+    },
+    {
+        "en": "compare",
+        "es": "comparar",
+        "fr": "comparer",
+        "de": "vergleichen",
+        "it": "confrontare",
+        "pt": "comparar"
     }
 ]
 
@@ -11370,6 +11378,14 @@ const phraseJson =
         "de": "Lass uns das Einprägen üben.",
         "it": "Alleniamo la memoria.",
         "pt": "Vamos treinar a memorização."
+    },
+    {
+        "en": "not in the list.",
+        "es": "no está en la lista.",
+        "fr": "n'est pas dans la liste.",
+        "de": "nicht in der Liste.",
+        "it": "non è nella lista.",
+        "pt": "não está na lista."
     }
 ]
 
