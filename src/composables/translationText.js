@@ -10250,6 +10250,22 @@ const phraseJson =
         "de": "Sie sind bei deinen anderen Repertoires.",
         "it": "Sono con gli altri tuoi repertori.",
         "pt": "Estão com os seus outros repertórios."
+    },
+    {
+        "en": "2 : Maia - Tuned to Lichess Ratings",
+        "es": "2: Maia - Ajustado a los ratings de Lichess",
+        "fr": "2 : Maia - Adapté aux classements Lichess",
+        "de": "2: Maia - Auf Lichess-Wertungen abgestimmt",
+        "it": "2: Maia - Ottimizzato per i rating di Lichess",
+        "pt": "2: Maia - Ajustado aos ratings do Lichess"
+    },
+    {
+        "en": "Downloading Maia, the first time only",
+        "es": "Descargando Maia, solo la primera vez",
+        "fr": "Téléchargement de Maia, la première fois seulement",
+        "de": "Maia wird heruntergeladen, nur beim ersten Mal",
+        "it": "Download di Maia, solo la prima volta",
+        "pt": "A transferir o Maia, só da primeira vez"
     }
 ]
 

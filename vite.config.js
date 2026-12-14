@@ -5,7 +5,7 @@ import { fileURLToPath, URL } from 'node:url'
 
 import honeybadgerRollupPlugin from '@honeybadger-io/rollup-plugin'
 import { version } from './package.json'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, createReadStream } from 'node:fs'
 
 // The Vosk models App.vue loads (keep in step with scripts/get-models.mjs).
 const SPEECH_MODELS = [ "vosk-model-small-en-us-0.15.zip", "vosk-model-small-es-0.42.zip",
@@ -24,6 +24,33 @@ function modelProxies() {
       bypass: (req) => existsSync(fileURLToPath(new URL('./public/' + name, import.meta.url))) ? req.url : undefined,
     }
   return proxies
+}
+
+// Maia (src/composables/maiaEngine.js, preview): its model, from node_modules, as
+// /maia/maia3_5m.onnx, so it always matches the installed maia3-js. Downloaded only
+// when someone plays Maia (not precached). The ONNX runtime's .wasm is bundled by
+// Vite itself (assets/ort-wasm-simd-threaded-*.wasm; kept out of the precache below).
+const MAIA_FILES = {
+  "maia/maia3_5m.onnx" : "node_modules/maia3-js/models/maia3_5m.onnx",
+}
+function maiaFiles() {
+  const pathOf = (file) => fileURLToPath(new URL('./' + MAIA_FILES[file], import.meta.url))
+  return {
+    name : "maia-files",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const file = (req.url || "").split("?")[0].replace(/^\//, "")
+        if (!MAIA_FILES[file])
+          return next()
+        res.setHeader("Content-Type", "application/octet-stream")
+        createReadStream(pathOf(file)).pipe(res)
+      })
+    },
+    generateBundle() {
+      for (const file of Object.keys(MAIA_FILES))
+        this.emitFile({ type : "asset", fileName : file, source : readFileSync(pathOf(file)) })
+    }
+  }
 }
 
 const hbOptions = {
@@ -129,12 +156,16 @@ return {
     }
   },
   resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
-    }
+    alias: [
+      { find : '@', replacement : fileURLToPath(new URL('./src', import.meta.url)) },
+      // maia3-js asks for all of ONNX Runtime Web; Maia needs only its WebAssembly
+      // part (no WebGPU: a 12 MB runtime file rather than 25 MB)
+      { find : /^onnxruntime-web$/, replacement : 'onnxruntime-web/wasm' },
+    ]
   },
   plugins: [
     vue(),
+    maiaFiles(),
     // the iPhone home screen takes its icon and name from index.html
     {
       name : "app-identity",
@@ -189,6 +220,8 @@ return {
         // wasm: the in-browser Stockfish (public/stockfish/), so standalone play works offline
         // static_boards/: Static Board's positions (1.8 MB in all), so it works offline
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm}', 'static_boards/*.json'],
+        // Maia's runtime (12 MB): downloaded only by those who play Maia (preview)
+        globIgnores: ['**/ort-wasm-*.wasm'],
         navigateFallback: '/index.html',
         // The fallback answers page navigations with the cached app. Server pages
         // must reach the server instead: the Lichess OAuth callback

@@ -46,6 +46,7 @@
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark,'text-light' : !isDark }">
                 <div v-html="textareaMessage"></div>
+                <div v-if="maiaDownloading != null" role="status">{{ maiaDownloadingText }} {{ maiaDownloading }}%</div>
           </div>
         </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
@@ -95,6 +96,7 @@
            localLoadOpenGame, localTakeBack, localGameEnded } from '@/composables/localGame.js'
   import { ODDS_NONE, ODDS_VALUES, ODDS_LABELS, ODDS_WORDS } from '@/composables/pieceOdds.js'
   import { warmUpStockfish } from '@/composables/stockfishEngine.js'
+  import { warmUpMaia, onMaiaProgress, maiaRating } from '@/composables/maiaEngine.js'
 
 const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-speak'])
 
@@ -310,11 +312,13 @@ const props = defineProps({
   var colorCurrentValue = 1
   var colorCurrentValueString = colorChoiceStrings[0]
 
+  // standalone: Stockfish, and Maia (plays like a person; preview, composables/maiaEngine.js)
+  const maiaOnDevice = !useServer && connectionStore.getPreview
   const engineChoiceStrings = useServer ?
             [ "1 : Komodo - Best To Start", "2 : Stockfish", "3 : Maia - Tuned to Lichess Ratings"] :
-            [ "1 : Stockfish" ]
-  const engineChoiceWords = useServer ? [ "one" , "two","three"] : [ "one" ]
-  const engineChoiceValues = useServer ? [ "komodo", "stockfish", "maia"] : [ "stockfish" ]
+            maiaOnDevice ? [ "1 : Stockfish", "2 : Maia - Tuned to Lichess Ratings" ] : [ "1 : Stockfish" ]
+  const engineChoiceWords = useServer ? [ "one" , "two","three"] : maiaOnDevice ? [ "one", "two maia" ] : [ "one" ]
+  const engineChoiceValues = useServer ? [ "komodo", "stockfish", "maia"] : maiaOnDevice ? [ "stockfish", "maia" ] : [ "stockfish" ]
   if (!useServer)
     warmUpStockfish()     // load the engine now, so the first move doesn't wait for it
   var engineCurrentValue = "komodo"
@@ -354,8 +358,12 @@ const props = defineProps({
   // standalone has only Stockfish: its rating at each level (the server list's SFish column)
   const STOCKFISH_RATINGS = [1350,1430,1510,1590,1670,1750,1830,1910,1990,2070,
                              2150,2230,2310,2390,2470,2550,2630,2710,2790,2870]
-  const standaloneSkillChoiceStrings = STOCKFISH_RATINGS.map((rating, skill) => "Skill " + skill + " - Stockfish (" + rating + ")")
-                                         .concat(["Skill 20 - Stockfish (Maximum)"])
+  // with Maia (preview), its rating too, as the server list
+  const standaloneSkillChoiceStrings = maiaOnDevice ?
+          STOCKFISH_RATINGS.map((rating, skill) => "Skill " + skill + " - Stockfish (" + rating + "), Maia (" + maiaRating(skill) + ")")
+                           .concat(["Skill 20 - Stockfish (Maximum), Maia (" + maiaRating(20) + ")"]) :
+          STOCKFISH_RATINGS.map((rating, skill) => "Skill " + skill + " - Stockfish (" + rating + ")")
+                           .concat(["Skill 20 - Stockfish (Maximum)"])
   const skillChoiceStrings = useServer ? serverSkillChoiceStrings : standaloneSkillChoiceStrings
   const skillChoiceWords = ["skill zero","skill one","skill two","skill three","skill four","skill five","skill six","skill seven",
                               "skill eight","skill nine","skill ten","skill eleven","skill twelve","skill thirteen","skill fourteen",
@@ -591,9 +599,17 @@ function calculateLandscapeWidthHeights(availableSpace) {
     window.addEventListener('keyup', handleKeyUp);
   })
   
+  // Maia's first download (about 35 MB): how far it's got
+  const maiaDownloading = ref(null)
+  const maiaDownloadingText = translatePhrase("Downloading Maia, the first time only")
+  const stopMaiaProgress = onMaiaProgress((fraction) => {
+    maiaDownloading.value = (fraction < 1) ? Math.floor(fraction * 100) : null
+  })
+
   onUnmounted(() => {
     window.removeEventListener('keydown', handleKeyDown);
     window.removeEventListener('keyup', handleKeyUp);
+    stopMaiaProgress()
   })
 
   function incrementAppendTrigger() {
@@ -1320,7 +1336,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     // little nicer text for display with board
     skillCurrentValueString = translatePhrase("Skill") + " "
     skillCurrentValueString += skillCurrentValue + " - "
-    if (skillCurrentValue == 20)
+    if (skillCurrentValue == 20 && engineCurrentValue != "maia")
       skillCurrentValueString += translatePhrase("Maximum")
     else {
       var ratingEquivalent = 0
@@ -1349,6 +1365,10 @@ function calculateLandscapeWidthHeights(availableSpace) {
                     + engineString + "<br>" + skillCurrentValueString + "<br>" + playKeywordCurrentValueString
     if (!useServer)
       textareaMessage.value += "<br>" + translateEnglishWords("Piece Odds") + ": " + oddsCurrentValueString
+    // Maia downloads the first time it's chosen (about 35 MB); started now, so
+    // the first move doesn't wait for all of it
+    if (maiaOnDevice && engineCurrentValue == "maia")
+      warmUpMaia()
   }
 
   function getUserInfo() {
