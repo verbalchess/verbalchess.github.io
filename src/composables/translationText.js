@@ -4337,6 +4337,22 @@ const rawJson = [
         "de": "dein",
         "it": "tuo",
         "pt": "seu"
+    },
+    {
+        "en": "who",
+        "es": "quién",
+        "fr": "qui",
+        "de": "wer",
+        "it": "chi",
+        "pt": "quem"
+    },
+    {
+        "en": "follow",
+        "es": "seguir",
+        "fr": "suivre",
+        "de": "folgen",
+        "it": "seguire",
+        "pt": "seguir"
     }
 ]
 
@@ -11314,6 +11330,46 @@ const phraseJson =
         "de": "Sag das Startfeld, dann das Zielfeld.",
         "it": "Di' la casa di partenza, poi quella di arrivo.",
         "pt": "Diga a casa de origem, depois a de destino."
+    },
+    {
+        "en": "Random Location Moves",
+        "es": "Jugadas desde un punto al azar",
+        "fr": "Coups à partir d'un point au hasard",
+        "de": "Züge ab zufälliger Stelle",
+        "it": "Mosse da un punto a caso",
+        "pt": "Lances a partir de um ponto aleatório"
+    },
+    {
+        "en": "Game Beginning Moves",
+        "es": "Jugadas desde el inicio de la partida",
+        "fr": "Coups depuis le début de la partie",
+        "de": "Züge ab Partiebeginn",
+        "it": "Mosse dall'inizio della partita",
+        "pt": "Lances desde o início da partida"
+    },
+    {
+        "en": "wrong",
+        "es": "incorrectas",
+        "fr": "erreurs",
+        "de": "falsch",
+        "it": "sbagliate",
+        "pt": "erradas"
+    },
+    {
+        "en": "Say piece guards pieces.",
+        "es": "Di: pieza protege piezas.",
+        "fr": "Dites : pièce protège pièces.",
+        "de": "Sag: Figur deckt Figuren.",
+        "it": "Di': pezzo protegge pezzi.",
+        "pt": "Diga: peça protege peças."
+    },
+    {
+        "en": "Let's work on memorizing.",
+        "es": "Trabajemos la memoria.",
+        "fr": "Travaillons la mémorisation.",
+        "de": "Lass uns das Einprägen üben.",
+        "it": "Alleniamo la memoria.",
+        "pt": "Vamos treinar a memorização."
     }
 ]
 

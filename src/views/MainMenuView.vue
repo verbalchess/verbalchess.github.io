@@ -59,13 +59,13 @@
              Visualization, Puzzles, Openings and Learn With Coach are only in Standalone (the new Verbal Chess);
              the server version links to it -->
         <ion-item v-if="standaloneOnly">
-          <ion-label @click="onClick('/visualizationmenu')">
-            {{ visualizationString }}
+          <ion-label @click="onClick('/puzzlemenu')">
+            {{ puzzlesString }}
           </ion-label>
         </ion-item>
         <ion-item v-if="standaloneOnly">
-          <ion-label @click="onClick('/puzzlemenu')">
-            {{ puzzlesString }}
+          <ion-label @click="onClick('/visualizationmenu')">
+            {{ visualizationString }}
           </ion-label>
         </ion-item>
         <ion-item v-if="preview && connectionStore.getUseServer">

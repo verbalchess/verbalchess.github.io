@@ -42,7 +42,13 @@
             <div class="sb-heading" aria-live="polite">{{ heading }}</div>
 
             <!-- looking: the options -->
-            <div v-if="phase == READY" class="sb-options">
+            <!-- voice on: the options as text (changed under Options); voice off: the controls -->
+            <div v-if="phase == READY && voiceOn" class="sb-options">
+              <div class="sb-option">{{ translateEnglishWords("Pieces") }}: {{ pieces }}</div>
+              <div class="sb-option">{{ translateEnglishWords("Spread") }}: {{ areaName(area) }}</div>
+              <div class="sb-note">{{ optionsNote }}</div>
+            </div>
+            <div v-if="phase == READY && !voiceOn" class="sb-options">
               <label class="sb-option">{{ translateEnglishWords("Pieces") }}
                 <select v-model.number="pieces" @change="optionsChanged(true)">
                   <option v-for="n in 32" :key="n" :value="n">{{ n }}</option>
@@ -126,6 +132,7 @@
   const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTI_OPTIONS = 2, SHOW_SINGLE_OPTION = 3
   const showState = ref(SHOW_EXERCISE)
   const topLineTitle = ref(translatePhrase("Static Board"))
+  const voiceOn = connectionStore.getUseVoice != "no"
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
@@ -437,8 +444,9 @@
     nextTick(() => { squareMarks.value = bad.map((square) => ({ square, color : "red" })) })
   }
 
-  function toggleMine() {
-    if (phase.value != RESULT || !checked)
+  // the Results button flips between the two; "show mine" / "show actual" go to that one
+  function toggleMine(want = null) {
+    if (phase.value != RESULT || !checked || want === showingMine)
       return
     showingMine = !showingMine
     showPosition(showingMine ? rebuilt : original)
@@ -504,11 +512,13 @@
     else if (phase.value == READY && (has("start") || has("ready"))) newPosition(true)
     else if (has("replicate") || has("ready")) startRebuild()
     else if (has("check")) check()
+    // "show mine" / "show actual" (the Results button) before "show" alone (Give Up)
+    else if (has("mine")) toggleMine(true)
+    else if (has("actual") || has("correct")) toggleMine(false)
     else if (has("give") || has("show")) giveUp()
     else if (has("undo")) undo()
     else if (has("clear")) clearBoard()
     else if (has("read")) readBoard()
-    else if (has("mine") || has("actual") || has("correct")) toggleMine()
     else if (phase.value == RESULT && (has("next") || has("new") || has("get"))) newPosition(true)
     else if (phase.value == READY && (has("options") || has("option"))) showOptions()
     else if (has("repeat") && lastSpoken) say(lastSpoken, true)
@@ -717,7 +727,8 @@
     updateWidthHeights()
     loadPieces(pieces.value).then(() => setTimeout(() => {
       if (phase.value == READY)
-        say(translatePhrase("Static Board") + ". " + piecesWords() + ". " + translatePhrase("Say command start when ready."))
+        // spoken on this quiet screen
+        sayAsked(translatePhrase("Static Board") + ". " + translatePhrase("Let's work on memorizing."))
     }, 300)).catch(() => {})
   })
 </script>

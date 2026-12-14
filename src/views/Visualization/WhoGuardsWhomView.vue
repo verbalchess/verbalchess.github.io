@@ -186,7 +186,7 @@
 
   function setHeading() {
     heading.value = (moves.length == 0) ? translatePhrase("Find Initial Guardings")
-        : translatePhrase("Find Guardings After Move") + " " + moves.length + ": " + moveText(moves.at(-1))
+        : translateEnglishWords("Move") + " " + moves.length + ": " + moves.at(-1) + " (" + moveText(moves.at(-1)) + ")"
   }
 
   function buildList() {
@@ -277,7 +277,9 @@
     }
     feedbackHtml.value = shown
     setToolbar()
-    say(spoken + " " + translatePhrase("Say next move when ready."))
+    // spoken on this quiet screen: "Correct!" or "2 wrong" (the details are shown, and Repeat says them)
+    sayAsked(errors == 0 ? translatePhrase("Correct!") : errors + " " + translatePhrase("wrong"))
+    lastSpoken = spoken
   }
 
   function doNextMove() {
@@ -293,8 +295,8 @@
     setHeading()
     buildList()
     setToolbar()
-    say(translateEnglishWords("Move") + " " + moves.length + ": " + moveWords(move) + ". " +
-        translatePhrase("Which pieces guard which?"))
+    // spoken on this quiet screen: "Move 3: knight to e four"
+    sayAsked(translateEnglishWords("Move") + " " + moves.length + ": " + moveWords(move) + ".")
   }
 
   function sayList() {
@@ -496,8 +498,8 @@
   onMounted(() => nextTick(showBoard))
   doStartupCheck(false, () => {
     updateWidthHeights()
-    say(translatePhrase("Who's Guarding Whom") + ". " + translatePhrase("Starting position") + ": " +
-        positionWords(startPosition) + ". " + translatePhrase("Which pieces guard which?"))
+    // spoken on this quiet screen
+    sayAsked(translatePhrase("Who's Guarding Whom") + ". " + translatePhrase("Say piece guards pieces."))
   })
 </script>
 
