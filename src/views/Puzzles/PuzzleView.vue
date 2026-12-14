@@ -128,7 +128,7 @@
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { buildStyleToolbar, buildStyleTopline, availableWidthHeight, buildStyleMiddle,
            calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
-  import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
+  import { buildWordList, parseGameWordsSaid, processDescribe, fileFromWord, rankFromWord } from '@/composables/parsePlay.js'
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { analysePosition } from '@/composables/stockfishEngine.js'
   import { fenToPosition, positionWords, squareWords } from '@/composables/boardRebuild.js'
@@ -563,6 +563,7 @@
 
   const spoken = (move) => buildVerbalSan(move, fileWords).replace(/\t/g, " ")
 
+  var toldSquares = false
   async function startVisualized() {
     const thisPuzzle = puzzle
     let start = await visualizedStart(puzzle, settings.value.visualize)
@@ -589,12 +590,16 @@
     movesText.value = ""
     feedback.value = note
     infoLines.value = [translatePhrase("You play") + " " + colourName(playerColour) + " (" + Math.round(player.r) + ")" +
-                       " - " + translatePhrase("tap the from and to squares")]
+                       " - " + translatePhrase("say or tap the from and to squares, as in: a3 b4")]
     busy = false
     yourTurn(note + translatePhrase("Puzzle rating") + " " + puzzle.rating + ". " + translatePhrase("You play") + " " +
              colourName(playerColour) + ". " +
-             (visualizeUcis.length ? visualizeLabel + ": " + spokenMoves(shownFen, visualizeUcis) + "." : colourName(opponent.color) + ": " + spoken(opponent) + "."))
-    sayAloud(translatePhrase("You play") + " " + colourName(playerColour) + ".")
+             (visualizeUcis.length ? visualizeLabel + ": " + spokenMoves(shownFen, visualizeUcis) + "." : colourName(opponent.color) + ": " + spoken(opponent) + ".") +
+             " " + translatePhrase("Name the from and to squares."))
+    // moves are said as squares only ("a three b four"): said aloud with the first puzzle of the visit
+    sayAloud(translatePhrase("You play") + " " + colourName(playerColour) + "." +
+             (toldSquares ? "" : " " + translatePhrase("Name the from and to squares.")))
+    toldSquares = true
   }
 
   // play a move of the solution on the board (animated) and move on
@@ -653,6 +658,11 @@
       clockText.value = clockFormat(clockLeft)
     }
     if (ply >= puzzle.moves.length || test.isCheckmate()) {
+      if (frozen.value) {
+        // a visualized puzzle: the board now shows the real position, the final move on it
+        frozen.value = false
+        showFen(chess.fen())
+      }
       markSquare(move.to, "green")          // the final move is right (the heading says whether it counted)
       finish(!failed, spoken(move) + ". ", spoken(move) + ". ")
       return
@@ -1070,7 +1080,14 @@
     }
     if ((phase.value != SOLVING && phase.value != EXPLORE) || busy)
       return
+    if (visualizing && squaresMove(words))
+      return
     const result = parseGameWordsSaid(words.join(" "), true, false, availableMoves, "no")
+    if (visualizing && (result[0] == "play" || result[0] == "ambiguous")) {
+      // a move said another way ("rook h four", "castle"): only the squares count here
+      sayAsked(translatePhrase("Name the from and to squares."))
+      return
+    }
     switch (result[0]) {
       case "play" : boardMove(result[1]); break     // in Explore, any legal move
       case "ambiguous" :
@@ -1085,6 +1102,28 @@
     }
   }
   watch(wordsSaidTrigger, () => processWords(props.wordsSaid))
+
+  // a visualized puzzle takes a move only as its two squares ("a three b four",
+  // "play a three to b four"): true when the words were that
+  function squaresMove(words) {
+    const squares = []
+    let file = null
+    for (const w of words) {
+      if (w == "play" || w == "to") continue
+      const f = fileFromWord(w)
+      const r = rankFromWord(w)
+      if (f && file == null) file = f
+      else if (r && file != null) { squares.push(file + r); file = null }
+      else return false
+    }
+    if (squares.length != 2 || file != null)
+      return false
+    const [from, to] = squares
+    const i = availableMoves.value.findIndex((m) => m.chessJS.from == from && m.chessJS.to == to)
+    if (i >= 0) boardMove(i)
+    else sayAloud(squareWords(from, fileWords) + ", " + squareWords(to, fileWords) + ". " + translatePhrase("Not possible."))
+    return true
+  }
 
   function done_() {
     clockStop()
@@ -1151,11 +1190,9 @@
     const s = settings.value
     // ratings are said as words ("eleven hundred"); processWords also reads other ways of saying them
     const ratings = (list) => ({ display : list.map(String), displayWords : list.map(ratingWords), values : list })
+    // Category Groups, then the rows for this kind of puzzle, then Rating and its numbers
     const rows = [{ key : "category", heading : translatePhrase("Category Groups"), headingWords : "category groups categories",
-                    currentString : categoriesText() },
-                  { key : "mode", heading : translateEnglishWords("Rating"), headingWords : "rating",
-                    display : MODES.map((m) => translatePhrase(MODE_NAMES[m])), displayWords : ["stay range", "start drift"], values : MODES,
-                    current : s.ratingMode, currentString : translatePhrase(MODE_NAMES[s.ratingMode]) }]
+                    currentString : categoriesText() }]
     if (blindfold)
       rows.push({ key : "pieces", heading : translatePhrase("Blindfold Level"), headingWords : "blindfold level blind pieces",
                   display : BLIND_SETS.map((p) => translatePhrase(BLIND_NAMES[p])),
@@ -1163,8 +1200,9 @@
                   values : BLIND_SETS, current : s.pieces, currentString : translatePhrase(BLIND_NAMES[s.pieces]) })
     if (visualizing)
       rows.push({ key : "visualize", heading : translatePhrase("Visualize # Moves"), headingWords : "visualize moves",
-                  display : VISUALIZE_CHOICES.map((n, i) => (i + 1) + " - " + VISUALIZE_NAMES(n)),
-                  displayWords : VISUALIZE_CHOICES.map((n, i) => wordsForNumber(i + 1)),
+                  // no numbers: chosen by name ("no", "half", then the full moves "one", "two", ...)
+                  display : VISUALIZE_CHOICES.map(VISUALIZE_NAMES),
+                  displayWords : VISUALIZE_CHOICES.map((n) => n == 0 ? "no" : n == 1 ? "half" : wordsForNumber(n / 2)),
                   values : VISUALIZE_CHOICES, current : s.visualize, currentString : VISUALIZE_NAMES(s.visualize) })
     if (timed) {
       const label = (c) => translateEnglishWords(timeLabel(c))
@@ -1175,28 +1213,32 @@
                   values : TIME_CONTROLS, current : s.timeControl, currentString : label(s.timeControl) })
       const STARTS = ["Immediately When Puzzle Shown", "After First Move"]
       rows.push({ key : "starts", heading : translatePhrase("When Timer Starts"), headingWords : "when timer starts",
-                  display : STARTS.map((t, i) => (i + 1) + " - " + translatePhrase(t)), displayWords : ["one", "two"], values : [0, 1],
+                  display : STARTS.map(translatePhrase), displayWords : ["immediately", "after"], values : [0, 1],
                   current : s.timerStarts, currentString : translatePhrase(STARTS[s.timerStarts]) })
     }
     if (voiceOff) {
       // the one Puzzle Rating screen (showRatingSlider)
-      rows[1] = { key : "start", heading : translatePhrase("Puzzle Rating"), headingWords : "rating",
+      rows.push({ key : "start", heading : translatePhrase("Puzzle Rating"), headingWords : "rating",
                   currentString : s.ratingMode == "range" ?
                     s.low + " " + translateEnglishWords("to") + " " + s.high +
                       (index ? " (" + countPuzzles(index, s.categories, s.low, s.high).toLocaleString() + ")" : "") :
-                    translatePhrase("Starting Rating") + ": " + Math.round(player.r) }
+                    translatePhrase("Starting Rating") + ": " + Math.round(player.r) })
     }
-    else
-    if (s.ratingMode == "range") {
-      rows.push({ key : "low", heading : translateEnglishWords("Lowest"), headingWords : "lowest",
-                  ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING - 100)), current : s.low, currentString : String(s.low) })
-      rows.push({ key : "high", heading : translateEnglishWords("Highest"), headingWords : "highest",
-                  ...ratings(hundreds(LOWEST_RATING + 100, HIGHEST_RATING)), current : s.high, currentString : String(s.high) })
+    else {
+      rows.push({ key : "mode", heading : translateEnglishWords("Rating"), headingWords : "rating",
+                  display : MODES.map((m) => translatePhrase(MODE_NAMES[m])), displayWords : ["stay range", "start drift"], values : MODES,
+                  current : s.ratingMode, currentString : translatePhrase(MODE_NAMES[s.ratingMode]) })
+      if (s.ratingMode == "range") {
+        rows.push({ key : "low", heading : translateEnglishWords("Lowest"), headingWords : "lowest",
+                    ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING - 100)), current : s.low, currentString : String(s.low) })
+        rows.push({ key : "high", heading : translateEnglishWords("Highest"), headingWords : "highest",
+                    ...ratings(hundreds(LOWEST_RATING + 100, HIGHEST_RATING)), current : s.high, currentString : String(s.high) })
+      }
+      else
+        rows.push({ key : "start", heading : translatePhrase("Your rating"), headingWords : "your rating start",
+                    ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING)),
+                    current : Math.round(player.r / 100) * 100, currentString : String(Math.round(player.r)) })
     }
-    else
-      rows.push({ key : "start", heading : translatePhrase("Your rating"), headingWords : "start",
-                  ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING)),
-                  current : Math.round(player.r / 100) * 100, currentString : String(Math.round(player.r)) })
     optionRows = rows.map((row, i) => ({ ...row, index : i }))
     return optionRows
   }

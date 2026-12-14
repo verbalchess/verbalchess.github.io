@@ -4329,6 +4329,14 @@ const rawJson = [
         "de": "visualisiert",
         "it": "visualizzato",
         "pt": "visualizado"
+    },
+    {
+        "en": "your",
+        "es": "tu",
+        "fr": "votre",
+        "de": "dein",
+        "it": "tuo",
+        "pt": "seu"
     }
 ]
 
@@ -11290,6 +11298,22 @@ const phraseJson =
         "de": "Aufgabe beendet.",
         "it": "Problema finito.",
         "pt": "Problema concluído."
+    },
+    {
+        "en": "say or tap the from and to squares, as in: a3 b4",
+        "es": "di o toca la casilla de origen y la de destino, por ejemplo: a3 b4",
+        "fr": "dites ou touchez la case de départ puis celle d'arrivée, par exemple : a3 b4",
+        "de": "sag oder tippe Start- und Zielfeld, zum Beispiel: a3 b4",
+        "it": "di' o tocca la casa di partenza e quella di arrivo, per esempio: a3 b4",
+        "pt": "diga ou toque na casa de origem e na de destino, por exemplo: a3 b4"
+    },
+    {
+        "en": "Name the from and to squares.",
+        "es": "Di la casilla de origen y la de destino.",
+        "fr": "Dites la case de départ puis celle d'arrivée.",
+        "de": "Nenne Start- und Zielfeld.",
+        "it": "Di' la casa di partenza e quella di arrivo.",
+        "pt": "Diga a casa de origem e a de destino."
     }
 ]
 
