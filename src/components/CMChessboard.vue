@@ -462,7 +462,9 @@
     console.log("in make new board",coordinatesBothSides.value)
     const boardConfig = {
        position: (fromPieceSetChange) ? savedPosition : FEN.start,
-       orientation: (fromPieceSetChange) ? savedOrientation : COLOR.white,
+       // a new board starts the way it's asked to face (the repertoire builder for Black)
+       orientation: (fromPieceSetChange) ? savedOrientation :
+                    (props.orientation && props.orientation.charAt(0) == "b") ? COLOR.black : COLOR.white,
        animationDuration: 750,
        //assetsUrl: "./",
        // pieces come from the hidden sprite div that installPieceSprite fills
@@ -482,6 +484,7 @@
        extensions: [{class: Markers}, {class: Arrows}, {class:PromotionDialog}]
      };
  
+     savedOrientation = boardConfig.orientation
      //console.log("BOARD CONFIG ",boardConfig)
      board_container_div = document.getElementById(divID.value)
      //console.log("**** MAKE NEW BOARD ",divID.value)
