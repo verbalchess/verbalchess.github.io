@@ -10730,6 +10730,462 @@ const phraseJson =
         "de": "Aufgaben-Visualisierung auf Zeit",
         "it": "Visualizzazione dei problemi a tempo",
         "pt": "Visualização de problemas cronometrada"
+    },
+    {
+        "en": "Audio Context error. If you're using the 'Chrome' browser on Android, please try another browser. 'Verbal Chess' won't respond to voice commands but you can still tap and click",
+        "es": "Error de contexto de audio. Si usas el navegador 'Chrome' en Android, prueba otro navegador. 'Verbal Chess' no responderá a los comandos de voz, pero puedes seguir tocando y haciendo clic",
+        "fr": "Erreur de contexte audio. Si vous utilisez le navigateur 'Chrome' sur Android, essayez un autre navigateur. 'Verbal Chess' ne répondra pas aux commandes vocales, mais vous pouvez toujours toucher et cliquer",
+        "de": "Audio-Kontext-Fehler. Wenn du den Browser 'Chrome' auf Android verwendest, probiere bitte einen anderen Browser. 'Verbal Chess' reagiert nicht auf Sprachbefehle, aber du kannst weiterhin tippen und klicken",
+        "it": "Errore del contesto audio. Se usi il browser 'Chrome' su Android, prova un altro browser. 'Verbal Chess' non risponderà ai comandi vocali, ma puoi comunque toccare e fare clic",
+        "pt": "Erro de contexto de áudio. Se estiver a usar o navegador 'Chrome' no Android, experimente outro navegador. O 'Verbal Chess' não responderá a comandos de voz, mas pode continuar a tocar e clicar"
+    },
+    {
+        "en": "Your Data, Sync & Connections",
+        "es": "Tus datos, sincronización y conexiones",
+        "fr": "Vos données, synchronisation et connexions",
+        "de": "Deine Daten, Sync & Verbindungen",
+        "it": "I tuoi dati, sincronizzazione e connessioni",
+        "pt": "Os seus dados, sincronização e ligações"
+    },
+    {
+        "en": "The name your other devices will see.",
+        "es": "El nombre que verán tus otros dispositivos.",
+        "fr": "Le nom que verront vos autres appareils.",
+        "de": "Der Name, den deine anderen Geräte sehen.",
+        "it": "Il nome che vedranno i tuoi altri dispositivi.",
+        "pt": "O nome que os seus outros dispositivos vão ver."
+    },
+    {
+        "en": "Save my data to a file",
+        "es": "Guardar mis datos en un archivo",
+        "fr": "Enregistrer mes données dans un fichier",
+        "de": "Meine Daten in einer Datei speichern",
+        "it": "Salva i miei dati in un file",
+        "pt": "Guardar os meus dados num ficheiro"
+    },
+    {
+        "en": "A backup, or to move your data to another device. It includes your Lichess sign-in, so keep it private.",
+        "es": "Una copia de seguridad, o para pasar tus datos a otro dispositivo. Incluye tu inicio de sesión de Lichess, así que mantenlo en privado.",
+        "fr": "Une sauvegarde, ou pour déplacer vos données vers un autre appareil. Il contient votre connexion Lichess : gardez-le privé.",
+        "de": "Eine Sicherung oder um deine Daten auf ein anderes Gerät zu bringen. Sie enthält deine Lichess-Anmeldung, also halte sie privat.",
+        "it": "Un backup, o per spostare i tuoi dati su un altro dispositivo. Contiene il tuo accesso a Lichess, quindi tienilo privato.",
+        "pt": "Uma cópia de segurança, ou para passar os seus dados para outro dispositivo. Inclui o seu início de sessão no Lichess, por isso mantenha-a privada."
+    },
+    {
+        "en": "Load data from a file",
+        "es": "Cargar datos desde un archivo",
+        "fr": "Charger des données depuis un fichier",
+        "de": "Daten aus einer Datei laden",
+        "it": "Carica dati da un file",
+        "pt": "Carregar dados de um ficheiro"
+    },
+    {
+        "en": "Adds the puzzles, games and history from a file saved on another device. For settings, the more recent change wins.",
+        "es": "Añade los problemas, partidas e historial de un archivo guardado en otro dispositivo. En los ajustes, gana el cambio más reciente.",
+        "fr": "Ajoute les problèmes, parties et historiques d'un fichier enregistré sur un autre appareil. Pour les réglages, la modification la plus récente l'emporte.",
+        "de": "Fügt die Aufgaben, Partien und Verläufe aus einer auf einem anderen Gerät gespeicherten Datei hinzu. Bei Einstellungen gilt die neuere Änderung.",
+        "it": "Aggiunge problemi, partite e cronologia da un file salvato su un altro dispositivo. Per le impostazioni vale la modifica più recente.",
+        "pt": "Adiciona os problemas, partidas e histórico de um ficheiro guardado noutro dispositivo. Nas definições, prevalece a alteração mais recente."
+    },
+    {
+        "en": "Sync with Dropbox",
+        "es": "Sincronizar con Dropbox",
+        "fr": "Synchroniser avec Dropbox",
+        "de": "Mit Dropbox synchronisieren",
+        "it": "Sincronizza con Dropbox",
+        "pt": "Sincronizar com o Dropbox"
+    },
+    {
+        "en": "Keeps your data in Apps/Verbal Chess in your own Dropbox, so every device you connect stays up to date by itself.",
+        "es": "Guarda tus datos en Apps/Verbal Chess de tu propio Dropbox, para que cada dispositivo que conectes se mantenga al día por sí solo.",
+        "fr": "Garde vos données dans Apps/Verbal Chess de votre propre Dropbox, pour que chaque appareil connecté reste à jour tout seul.",
+        "de": "Speichert deine Daten unter Apps/Verbal Chess in deiner eigenen Dropbox, damit jedes verbundene Gerät von selbst aktuell bleibt.",
+        "it": "Conserva i tuoi dati in Apps/Verbal Chess nel tuo Dropbox, così ogni dispositivo collegato resta aggiornato da solo.",
+        "pt": "Guarda os seus dados em Apps/Verbal Chess no seu próprio Dropbox, para que cada dispositivo ligado se mantenha atualizado sozinho."
+    },
+    {
+        "en": "Sync now",
+        "es": "Sincronizar ahora",
+        "fr": "Synchroniser maintenant",
+        "de": "Jetzt synchronisieren",
+        "it": "Sincronizza ora",
+        "pt": "Sincronizar agora"
+    },
+    {
+        "en": "Disconnect Dropbox",
+        "es": "Desconectar Dropbox",
+        "fr": "Déconnecter Dropbox",
+        "de": "Dropbox trennen",
+        "it": "Disconnetti Dropbox",
+        "pt": "Desligar o Dropbox"
+    },
+    {
+        "en": "Stops syncing on this device. Your data stays here and in your Dropbox.",
+        "es": "Deja de sincronizar en este dispositivo. Tus datos se quedan aquí y en tu Dropbox.",
+        "fr": "Arrête la synchronisation sur cet appareil. Vos données restent ici et dans votre Dropbox.",
+        "de": "Beendet die Synchronisierung auf diesem Gerät. Deine Daten bleiben hier und in deiner Dropbox.",
+        "it": "Interrompe la sincronizzazione su questo dispositivo. I tuoi dati restano qui e nel tuo Dropbox.",
+        "pt": "Deixa de sincronizar neste dispositivo. Os seus dados ficam aqui e no seu Dropbox."
+    },
+    {
+        "en": "Last synced",
+        "es": "Última sincronización",
+        "fr": "Dernière synchronisation",
+        "de": "Zuletzt synchronisiert",
+        "it": "Ultima sincronizzazione",
+        "pt": "Última sincronização"
+    },
+    {
+        "en": "Devices",
+        "es": "Dispositivos",
+        "fr": "Appareils",
+        "de": "Geräte",
+        "it": "Dispositivi",
+        "pt": "Dispositivos"
+    },
+    {
+        "en": "Connecting to Dropbox",
+        "es": "Conectando con Dropbox",
+        "fr": "Connexion à Dropbox",
+        "de": "Verbindung mit Dropbox",
+        "it": "Connessione a Dropbox",
+        "pt": "A ligar ao Dropbox"
+    },
+    {
+        "en": "Syncing with Dropbox",
+        "es": "Sincronizando con Dropbox",
+        "fr": "Synchronisation avec Dropbox",
+        "de": "Synchronisierung mit Dropbox",
+        "it": "Sincronizzazione con Dropbox",
+        "pt": "A sincronizar com o Dropbox"
+    },
+    {
+        "en": "Connected to Dropbox.",
+        "es": "Conectado a Dropbox.",
+        "fr": "Connecté à Dropbox.",
+        "de": "Mit Dropbox verbunden.",
+        "it": "Connesso a Dropbox.",
+        "pt": "Ligado ao Dropbox."
+    },
+    {
+        "en": "Synced",
+        "es": "Sincronizado",
+        "fr": "Synchronisé",
+        "de": "Synchronisiert",
+        "it": "Sincronizzato",
+        "pt": "Sincronizado"
+    },
+    {
+        "en": "changes from your other devices",
+        "es": "cambios de tus otros dispositivos",
+        "fr": "modifications de vos autres appareils",
+        "de": "Änderungen von deinen anderen Geräten",
+        "it": "modifiche dagli altri dispositivi",
+        "pt": "alterações dos seus outros dispositivos"
+    },
+    {
+        "en": "sent from this one",
+        "es": "enviados desde este",
+        "fr": "envoyées depuis celui-ci",
+        "de": "von diesem gesendet",
+        "it": "inviate da questo",
+        "pt": "enviadas deste"
+    },
+    {
+        "en": "Restarting to use the new settings",
+        "es": "Reiniciando para usar los nuevos ajustes",
+        "fr": "Redémarrage pour utiliser les nouveaux réglages",
+        "de": "Neustart, um die neuen Einstellungen zu verwenden",
+        "it": "Riavvio per usare le nuove impostazioni",
+        "pt": "A reiniciar para usar as novas definições"
+    },
+    {
+        "en": "On this device",
+        "es": "En este dispositivo",
+        "fr": "Sur cet appareil",
+        "de": "Auf diesem Gerät",
+        "it": "Su questo dispositivo",
+        "pt": "Neste dispositivo"
+    },
+    {
+        "en": "data from",
+        "es": "datos de",
+        "fr": "données de",
+        "de": "Daten von",
+        "it": "dati da",
+        "pt": "dados de"
+    },
+    {
+        "en": "Opening Dropbox",
+        "es": "Abriendo Dropbox",
+        "fr": "Ouverture de Dropbox",
+        "de": "Dropbox wird geöffnet",
+        "it": "Apertura di Dropbox",
+        "pt": "A abrir o Dropbox"
+    },
+    {
+        "en": "Dropbox is disconnected on this device. Your data is still here and in your Dropbox.",
+        "es": "Dropbox está desconectado en este dispositivo. Tus datos siguen aquí y en tu Dropbox.",
+        "fr": "Dropbox est déconnecté sur cet appareil. Vos données sont toujours ici et dans votre Dropbox.",
+        "de": "Dropbox ist auf diesem Gerät getrennt. Deine Daten sind weiterhin hier und in deiner Dropbox.",
+        "it": "Dropbox è disconnesso su questo dispositivo. I tuoi dati sono ancora qui e nel tuo Dropbox.",
+        "pt": "O Dropbox está desligado neste dispositivo. Os seus dados continuam aqui e no seu Dropbox."
+    },
+    {
+        "en": "This device is now called",
+        "es": "Este dispositivo ahora se llama",
+        "fr": "Cet appareil s'appelle maintenant",
+        "de": "Dieses Gerät heißt jetzt",
+        "it": "Questo dispositivo ora si chiama",
+        "pt": "Este dispositivo chama-se agora"
+    },
+    {
+        "en": "Saved",
+        "es": "Guardado",
+        "fr": "Enregistré",
+        "de": "Gespeichert",
+        "it": "Salvato",
+        "pt": "Guardado"
+    },
+    {
+        "en": "Not saved.",
+        "es": "No guardado.",
+        "fr": "Non enregistré.",
+        "de": "Nicht gespeichert.",
+        "it": "Non salvato.",
+        "pt": "Não guardado."
+    },
+    {
+        "en": "The file could not be saved.",
+        "es": "No se pudo guardar el archivo.",
+        "fr": "Le fichier n'a pas pu être enregistré.",
+        "de": "Die Datei konnte nicht gespeichert werden.",
+        "it": "Impossibile salvare il file.",
+        "pt": "Não foi possível guardar o ficheiro."
+    },
+    {
+        "en": "Saved to your downloads",
+        "es": "Guardado en tus descargas",
+        "fr": "Enregistré dans vos téléchargements",
+        "de": "In deinen Downloads gespeichert",
+        "it": "Salvato nei tuoi download",
+        "pt": "Guardado nas suas transferências"
+    },
+    {
+        "en": "Everything in that file is already on this device.",
+        "es": "Todo lo de ese archivo ya está en este dispositivo.",
+        "fr": "Tout le contenu de ce fichier est déjà sur cet appareil.",
+        "de": "Alles aus dieser Datei ist bereits auf diesem Gerät.",
+        "it": "Tutto il contenuto di quel file è già su questo dispositivo.",
+        "pt": "Tudo o que está nesse ficheiro já está neste dispositivo."
+    },
+    {
+        "en": "Added",
+        "es": "Añadidos",
+        "fr": "Ajouté",
+        "de": "Hinzugefügt",
+        "it": "Aggiunte",
+        "pt": "Adicionadas"
+    },
+    {
+        "en": "changes from",
+        "es": "cambios de",
+        "fr": "modifications de",
+        "de": "Änderungen von",
+        "it": "modifiche da",
+        "pt": "alterações de"
+    },
+    {
+        "en": "another device",
+        "es": "otro dispositivo",
+        "fr": "un autre appareil",
+        "de": "einem anderen Gerät",
+        "it": "un altro dispositivo",
+        "pt": "outro dispositivo"
+    },
+    {
+        "en": "Restarting to use them",
+        "es": "Reiniciando para usarlos",
+        "fr": "Redémarrage pour les utiliser",
+        "de": "Neustart, um sie zu verwenden",
+        "it": "Riavvio per usarle",
+        "pt": "A reiniciar para as usar"
+    },
+    {
+        "en": "That isn't a Verbal Chess data file.",
+        "es": "Ese no es un archivo de datos de Verbal Chess.",
+        "fr": "Ce n'est pas un fichier de données Verbal Chess.",
+        "de": "Das ist keine Verbal-Chess-Datendatei.",
+        "it": "Non è un file di dati di Verbal Chess.",
+        "pt": "Esse não é um ficheiro de dados do Verbal Chess."
+    },
+    {
+        "en": "The file could not be loaded.",
+        "es": "No se pudo cargar el archivo.",
+        "fr": "Le fichier n'a pas pu être chargé.",
+        "de": "Die Datei konnte nicht geladen werden.",
+        "it": "Impossibile caricare il file.",
+        "pt": "Não foi possível carregar o ficheiro."
+    },
+    {
+        "en": "Type the new name, then Save.",
+        "es": "Escribe el nuevo nombre y luego Guardar.",
+        "fr": "Tapez le nouveau nom, puis Enregistrer.",
+        "de": "Gib den neuen Namen ein, dann Speichern.",
+        "it": "Scrivi il nuovo nome, poi Salva.",
+        "pt": "Escreva o novo nome e depois Guardar."
+    },
+    {
+        "en": "Tap Load data from a file, then choose the file.",
+        "es": "Toca Cargar datos desde un archivo y elige el archivo.",
+        "fr": "Touchez Charger des données depuis un fichier, puis choisissez le fichier.",
+        "de": "Tippe auf Daten aus einer Datei laden und wähle dann die Datei.",
+        "it": "Tocca Carica dati da un file, poi scegli il file.",
+        "pt": "Toque em Carregar dados de um ficheiro e escolha o ficheiro."
+    },
+    {
+        "en": "Lichess didn't take that. The challenge may have been withdrawn.",
+        "es": "Lichess no lo aceptó. Puede que el desafío se haya retirado.",
+        "fr": "Lichess ne l'a pas accepté. Le défi a peut-être été retiré.",
+        "de": "Lichess hat das nicht angenommen. Die Herausforderung wurde vielleicht zurückgezogen.",
+        "it": "Lichess non l'ha accettato. La sfida potrebbe essere stata ritirata.",
+        "pt": "O Lichess não aceitou. O desafio pode ter sido retirado."
+    },
+    {
+        "en": "For the best experience on iPhone and iPad, open verbalchess.github.io in Safari and add it to your Home Screen.",
+        "es": "Para la mejor experiencia en iPhone y iPad, abre verbalchess.github.io en Safari y añádelo a tu pantalla de inicio.",
+        "fr": "Pour une meilleure expérience sur iPhone et iPad, ouvrez verbalchess.github.io dans Safari et ajoutez-le à votre écran d'accueil.",
+        "de": "Für die beste Erfahrung auf iPhone und iPad öffne verbalchess.github.io in Safari und füge es zu deinem Home-Bildschirm hinzu.",
+        "it": "Per la migliore esperienza su iPhone e iPad, apri verbalchess.github.io in Safari e aggiungilo alla schermata Home.",
+        "pt": "Para a melhor experiência no iPhone e iPad, abra verbalchess.github.io no Safari e adicione-o ao ecrã principal."
+    },
+    {
+        "en": "We recommend this web version: it gets the newest features first.",
+        "es": "Recomendamos esta versión web: recibe primero las novedades.",
+        "fr": "Nous recommandons cette version web : elle reçoit les nouveautés en premier.",
+        "de": "Wir empfehlen diese Webversion: Sie bekommt neue Funktionen zuerst.",
+        "it": "Consigliamo questa versione web: riceve per prima le novità.",
+        "pt": "Recomendamos esta versão web: recebe primeiro as novidades."
+    },
+    {
+        "en": "The opening explorer's data isn't published yet.",
+        "es": "Los datos del explorador de aperturas aún no están publicados.",
+        "fr": "Les données de l'explorateur d'ouvertures ne sont pas encore publiées.",
+        "de": "Die Daten des Eröffnungsexplorers sind noch nicht veröffentlicht.",
+        "it": "I dati dell'esploratore di aperture non sono ancora pubblicati.",
+        "pt": "Os dados do explorador de aberturas ainda não foram publicados."
+    },
+    {
+        "en": "The opening explorer needs the internet the first time you look at a position.",
+        "es": "El explorador de aperturas necesita internet la primera vez que miras una posición.",
+        "fr": "L'explorateur d'ouvertures a besoin d'internet la première fois que vous regardez une position.",
+        "de": "Der Eröffnungsexplorer braucht beim ersten Ansehen einer Stellung Internet.",
+        "it": "L'esploratore di aperture ha bisogno di internet la prima volta che guardi una posizione.",
+        "pt": "O explorador de aberturas precisa de internet na primeira vez que vê uma posição."
+    },
+    {
+        "en": "This position isn't on the device yet. It needs the internet once.",
+        "es": "Esta posición aún no está en el dispositivo. Necesita internet una vez.",
+        "fr": "Cette position n'est pas encore sur l'appareil. Il faut internet une fois.",
+        "de": "Diese Stellung ist noch nicht auf dem Gerät. Sie braucht einmal Internet.",
+        "it": "Questa posizione non è ancora sul dispositivo. Serve internet una volta.",
+        "pt": "Esta posição ainda não está no dispositivo. Precisa de internet uma vez."
+    },
+    {
+        "en": "No games at this level",
+        "es": "No hay partidas en este nivel",
+        "fr": "Aucune partie à ce niveau",
+        "de": "Keine Partien auf dieser Stufe",
+        "it": "Nessuna partita a questo livello",
+        "pt": "Sem partidas neste nível"
+    },
+    {
+        "en": "No games reached this position.",
+        "es": "Ninguna partida llegó a esta posición.",
+        "fr": "Aucune partie n'a atteint cette position.",
+        "de": "Keine Partie hat diese Stellung erreicht.",
+        "it": "Nessuna partita ha raggiunto questa posizione.",
+        "pt": "Nenhuma partida chegou a esta posição."
+    },
+    {
+        "en": "Opening Explorer",
+        "es": "Explorador de aperturas",
+        "fr": "Explorateur d'ouvertures",
+        "de": "Eröffnungsexplorer",
+        "it": "Esploratore di aperture",
+        "pt": "Explorador de aberturas"
+    },
+    {
+        "en": "wins",
+        "es": "gana",
+        "fr": "gagne",
+        "de": "gewinnt",
+        "it": "vince",
+        "pt": "ganha"
+    },
+    {
+        "en": "Save",
+        "es": "Guardar",
+        "fr": "Enregistrer",
+        "de": "Speichern",
+        "it": "Salva",
+        "pt": "Guardar"
+    },
+    {
+        "en": "Saving",
+        "es": "Guardando",
+        "fr": "Enregistrement",
+        "de": "Speichern",
+        "it": "Salvataggio",
+        "pt": "A guardar"
+    },
+    {
+        "en": "Connected",
+        "es": "Conectado",
+        "fr": "Connecté",
+        "de": "Verbunden",
+        "it": "Connesso",
+        "pt": "Ligado"
+    },
+    {
+        "en": "Until",
+        "es": "Hasta",
+        "fr": "Jusqu'au",
+        "de": "Bis",
+        "it": "Fino al",
+        "pt": "Até"
+    },
+    {
+        "en": "Disconnect then Connect to renew",
+        "es": "Desconecta y vuelve a conectar para renovar",
+        "fr": "Déconnectez puis reconnectez pour renouveler",
+        "de": "Trennen und erneut verbinden, um zu verlängern",
+        "it": "Disconnetti e riconnetti per rinnovare",
+        "pt": "Desligue e volte a ligar para renovar"
+    },
+    {
+        "en": "Lichess AI",
+        "es": "IA de Lichess",
+        "fr": "IA de Lichess",
+        "de": "Lichess-KI",
+        "it": "IA di Lichess",
+        "pt": "IA do Lichess"
+    },
+    {
+        "en": "OK",
+        "es": "OK",
+        "fr": "OK",
+        "de": "OK",
+        "it": "OK",
+        "pt": "OK"
+    },
+    {
+        "en": "Compare",
+        "es": "Comparar",
+        "fr": "Comparer",
+        "de": "Vergleichen",
+        "it": "Confronta",
+        "pt": "Comparar"
     }
 ]
 

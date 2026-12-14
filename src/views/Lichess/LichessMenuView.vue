@@ -613,19 +613,19 @@ const props = defineProps({
   }
 
   function showConnectionInfo(userId, expires) {
-    connectionInfo.value = translateEnglishWords("Connected") + " : " + userId
+    connectionInfo.value = translatePhrase("Connected") + " : " + userId
     connectionEndsSoon.value = false
     if (expires == null)
       return
     const language = connectionStore.getLanguageInUse || "en"
     const date = new Date(expires).toLocaleDateString(language, { year : "numeric", month : "short", day : "numeric" })
     const daysLeft = Math.ceil((expires - Date.now()) / 86400000)
-    connectionInfo.value += " - " + translateEnglishWords("Until") + " " + date
+    connectionInfo.value += " - " + translatePhrase("Until") + " " + date
     if (daysLeft <= WARN_DAYS) {
       connectionEndsSoon.value = true
       // renewing is connecting again; the menu offers Connect once disconnected
       connectionInfo.value += " (" + daysLeft + " " + translateEnglishWords("days") + ") - "
-                            + translateEnglishWords("Disconnect then Connect to renew")
+                            + translatePhrase("Disconnect then Connect to renew")
     }
   }
 
