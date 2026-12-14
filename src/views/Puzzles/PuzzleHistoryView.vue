@@ -120,7 +120,7 @@
   const queued = ref(loadDoOver().map((p) => p.id))
   const PERIODS = [["today", "Today", 1], ["week", "Last 7 days", 7], ["month", "Last 30 days", 30],
                    ["year", "Last year", 365], ["lifetime", "Lifetime", 0]]
-  const EXERCISE_NAMES = { all : "All puzzle types", puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Puzzle Visualization", blindfold : "Blindfold Puzzles" }
+  const EXERCISE_NAMES = { all : "All puzzle types", puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Puzzle Visualization", timedvisualized : "Timed Puzzle Visualization", blindfold : "Blindfold Puzzles" }
   const visualizeName = (n) => translatePhrase("Visualize") + " " + (n == 0 ? translatePhrase("No Visualized Moves").toLowerCase()
         : n == 1 ? translatePhrase("Half Move").toLowerCase() : (n / 2) + " " + translatePhrase(n == 2 ? "Full Move" : "Full Moves").toLowerCase())
   const RESULTS = [["all", "All results"], ["solved", "Solved"], ["missed", "Not solved"]]
@@ -212,7 +212,7 @@
     for (const h of filtered.value) {
       const d = new Date(h.when)
       rows.push([dateText(h), pad(d.getHours()) + ":" + pad(d.getMinutes()), h.exercise, h.id,
-                 "https://lichess.org/training/" + h.id, categoriesText(h), h.solved ? "yes" : "no",
+                 String(h.id).startsWith("chessvis-") ? "" : "https://lichess.org/training/" + h.id, categoriesText(h), h.solved ? "yes" : "no",
                  h.rating, h.change || 0, h.puzzleRating, h.doOver ? "yes" : "no", h.time || "", h.visualize != null ? h.visualize : ""].map(quote).join(","))
     }
     const blob = new Blob([rows.join("\r\n") + "\r\n"], { type : "text/csv" })

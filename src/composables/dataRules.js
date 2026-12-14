@@ -18,7 +18,7 @@ import { saveExplorerSettings } from '@/composables/explorerSettings.js'
 import { loadRepertoires, storeRepertoire, loadMoves, storePosition, setCurrent, currentId } from '@/composables/repertoireData.js'
 import { loadSchedule, storeLine } from '@/composables/drillData.js'
 import { loadAttempts, mergeAttempt } from '@/composables/attemptsData.js'
-import { storePulled } from '@/composables/chessvisImport.js'
+import { storePulled, storeThrough } from '@/composables/chessvisImport.js'
 
 // localStorage keys logged as "option.<key>" / "secret.<key>" (connectionStore.js)
 export const SYNCED_OPTIONS = ["engineOptions", "lichessOptions", "friendOptions", "languageInUse",
@@ -77,6 +77,8 @@ onSet("repertoire.", (rest, value) => {
 
 // "chessvis.pulled.<key>": the version of a ChessVis repertoire last pulled (chessvisImport.js)
 onSet("chessvis.pulled.", (key, version) => storePulled(key, version, false))
+// "chessvis.through.<part>": how far puzzles, games and Visualization have been pulled
+onSet("chessvis.through.", (part, time) => storeThrough(part, time, false))
 
 // each drill line and practice game played (attemptsData.js)
 onAdd("drillAttempts", (id, entry) => mergeAttempt("drillAttempts", entry))

@@ -5,7 +5,7 @@
 import { logSet, logAdd } from '@/composables/userData.js'
 
 const KEY = "visualizationProgress"
-const KEEP = 200            // most recent runs per exercise
+const KEEP = 1000           // most recent runs per exercise (ChessVis's history comes in too)
 
 function load() {
   try {
@@ -50,16 +50,25 @@ export function saveRun(exercise, run) {
 
 const runTime = (run) => run.when || run.started || 0
 
-// a run from another device: into its place by time, once
+// a run from another device: into its place by time, once (false: it was there)
 export function insertRun(exercise, run) {
   const progress = load()
   const runs = Array.isArray(progress[exercise]) ? progress[exercise] : []
   if (runs.some((r) => runTime(r) == runTime(run) && JSON.stringify(r) == JSON.stringify(run)))
-    return
+    return false
   runs.push(run)
   runs.sort((a, b) => runTime(a) - runTime(b))
   progress[exercise] = runs.slice(-KEEP)
   save(progress)
+  return true
+}
+
+// a run from ChessVis (chessvisImport.js): into its place, once, and to the other devices
+export function importRun(exercise, run) {
+  if (!insertRun(exercise, run))
+    return false
+  logAdd("vis." + exercise, runTime(run), run)
+  return true
 }
 
 // everything as saved (for the change log's first entries)
