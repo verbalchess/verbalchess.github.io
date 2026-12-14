@@ -9,6 +9,17 @@
                     @toolbar-click="explainTourToolbarClick" />
       </div>
 
+      <!-- voice on: This device's name on its own screen, as a repertoire's name: type it, then Done -->
+      <div v-if="showState == SHOW_NAME">
+        <TopLine :style="styleTopline" :title="deviceLabel" :microphoneIsMuted="microphoneIsMuted" @topline-click="nameTopline"/>
+        <div :style="styleMiddle" class="data-name">
+          <input ref="nameScreenInput" class="data-name-input" type="text" maxlength="40" v-model="newName"
+                 :aria-label="deviceLabel" @keyup.enter="nameScreenDone" />
+          <p class="data-note">{{ nameNote }}</p>
+        </div>
+        <ToolBar :style="styleToolbar" :elements="nameToolbar" :trigger="toolbarTrigger" @toolbar-click="nameScreenDone" />
+      </div>
+
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="panel ? panelTitles[panel] : topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <input ref="fileInput" type="file" accept=".json,application/json" class="hidden-file" @change="fileChosen" />
@@ -250,7 +261,38 @@
 
   const SHOW_MENU = 0
   const SHOW_EXPLAINTOUR = 1
+  const SHOW_NAME = 2
   const showState = ref(SHOW_MENU)
+
+  // ---- This device's name (voice on): its own screen, type it, then Done (said or tapped)
+  const nameNote = translatePhrase("Type a name, then Done.")
+  const nameToolbar = [{ index : 0, label : translateEnglishWords("Done"), disabled : false }]
+  const nameScreenInput = ref(null)
+  function openNameScreen() {
+    newName.value = deviceName.value
+    message.value = ""
+    showState.value = SHOW_NAME
+    emit("word-list", "command done")
+    nextTick(() => {
+      if (nameScreenInput.value) {
+        nameScreenInput.value.focus()
+        nameScreenInput.value.select()     // the first key replaces it
+      }
+    })
+  }
+  function nameScreenDone() {
+    const name = newName.value.trim()
+    if (name != "" && name != deviceName.value) {
+      deviceName.value = setDeviceName(name).name
+      message.value = translatePhrase("This device is now called") + " " + deviceName.value + "."
+    }
+    showState.value = SHOW_MENU
+    emit("word-list", wordlistMenu)
+  }
+  function nameTopline(what) {
+    if (what == "done") nameScreenDone()
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
 
   const toolbarElements = [{ index : 0, label : translateEnglishWords("Explain"), disabled : false }]
   const toolbarTrigger = ref(0)
@@ -345,6 +387,10 @@
   }
 
   function open(key) {
+    if (key == "device" && !tiles) {
+      openNameScreen()
+      return
+    }
     if (key == "device") {
       renaming.value = !renaming.value
       newName.value = deviceName.value
@@ -542,6 +588,10 @@
   }
 
   function processWords(text) {
+    if (showState.value == SHOW_NAME) {
+      if (text.toLowerCase().split(" ").includes("done")) nameScreenDone()
+      return
+    }
     if (showState.value == SHOW_EXPLAINTOUR) {
       explainTourWordsSpoken.value = text
       explainTourWordsSpokenTrigger.value++
@@ -553,10 +603,7 @@
       return
     const said = words.slice(at + 1)
     const has = (word) => said.includes(word)
-    if (has("this") || has("device") || has("name")) {
-      open("device")
-      message.value = translatePhrase("Type the new name, then Save.")
-    }
+    if (has("this") || has("device") || has("name")) open("device")
     else if (has("save")) open("save")
     else if (has("load")) {
       // a browser opens the file chooser only from a tap
@@ -574,6 +621,9 @@
 </script>
 
 <style scoped>
+.data-name { padding: 16px; }
+.data-name-input { width: 100%; max-width: 500px; font-size: 1.3em; padding: 8px; }
+.data-note { opacity: 0.8; }
 .indent {
   margin-left: 16px;
   font-size: 0.9em;
