@@ -956,7 +956,7 @@
         SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS]
 
   function stringToSpeak(usePlayerVoice,whatToSay,asked) {
-    console.log("********** STRING",usePlayerVoice,whatToSay,audioContext?.state)
+    console.log("********** STRING",usePlayerVoice,whatToSay,asked ? "(spoken on a quiet screen)" : "",audioContext?.state)
     if (!voiceIsOn())
       return
     if (!asked && QUIET_SCREENS.includes(showState.value)) {

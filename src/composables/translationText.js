@@ -11186,6 +11186,70 @@ const phraseJson =
         "de": "Vergleichen",
         "it": "Confronta",
         "pt": "Comparar"
+    },
+    {
+        "en": "Ambiguous",
+        "es": "Ambiguo",
+        "fr": "Ambigu",
+        "de": "Mehrdeutig",
+        "it": "Ambiguo",
+        "pt": "Ambíguo"
+    },
+    {
+        "en": "Not possible.",
+        "es": "No es posible.",
+        "fr": "Pas possible.",
+        "de": "Nicht möglich.",
+        "it": "Non è possibile.",
+        "pt": "Não é possível."
+    },
+    {
+        "en": "Wrong, try again.",
+        "es": "Incorrecto, inténtalo de nuevo.",
+        "fr": "Faux, réessayez.",
+        "de": "Falsch, versuch es noch einmal.",
+        "it": "Sbagliato, riprova.",
+        "pt": "Errado, tente de novo."
+    },
+    {
+        "en": "Revealing puzzle.",
+        "es": "Mostrando la solución.",
+        "fr": "Voici la solution.",
+        "de": "Die Lösung wird gezeigt.",
+        "it": "Ecco la soluzione.",
+        "pt": "A mostrar a solução."
+    },
+    {
+        "en": "Shall we solve a puzzle?",
+        "es": "¿Resolvemos un problema?",
+        "fr": "On résout un problème ?",
+        "de": "Sollen wir eine Aufgabe lösen?",
+        "it": "Risolviamo un problema?",
+        "pt": "Vamos resolver um problema?"
+    },
+    {
+        "en": "Shall we solve a visualization puzzle?",
+        "es": "¿Resolvemos un problema de visualización?",
+        "fr": "On résout un problème de visualisation ?",
+        "de": "Sollen wir eine Visualisierungsaufgabe lösen?",
+        "it": "Risolviamo un problema di visualizzazione?",
+        "pt": "Vamos resolver um problema de visualização?"
+    },
+    {
+        "en": "Shall we solve a timed puzzle?",
+        "es": "¿Resolvemos un problema contrarreloj?",
+        "fr": "On résout un problème chronométré ?",
+        "de": "Sollen wir eine Aufgabe auf Zeit lösen?",
+        "it": "Risolviamo un problema a tempo?",
+        "pt": "Vamos resolver um problema cronometrado?"
+    },
+    {
+        "en": "Shall we solve a blindfold puzzle?",
+        "es": "¿Resolvemos un problema a ciegas?",
+        "fr": "On résout un problème à l'aveugle ?",
+        "de": "Sollen wir eine Blindaufgabe lösen?",
+        "it": "Risolviamo un problema alla cieca?",
+        "pt": "Vamos resolver um problema às cegas?"
     }
 ]
 
