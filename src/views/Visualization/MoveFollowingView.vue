@@ -114,7 +114,7 @@
 
   const SHOW_EXERCISE = 0, SHOW_EXPLAINTOUR = 1, SHOW_MULTI_OPTIONS = 2, SHOW_SINGLE_OPTION = 3
   const showState = ref(SHOW_EXERCISE)
-  const SOURCE_NAMES = { beginning : "Moves From Game Beginning", random : "Moves At Random Location", specific : "Follow Specific Pieces" }
+  const SOURCE_NAMES = { beginning : "Game Beginning Moves", random : "Random Location Moves", specific : "Follow Specific Pieces" }
   const source = ref(SOURCE_NAMES[props.source] ? props.source : "beginning")
   // the menu's names are too long for the title bar on a phone
   const SHORT_TITLES = { beginning : "Game Beginning", random : "Random Location", specific : "Specific Pieces" }

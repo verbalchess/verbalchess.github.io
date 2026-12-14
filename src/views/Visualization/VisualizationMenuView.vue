@@ -16,7 +16,7 @@
           <template v-if="!tiles">
           <ion-item v-for="(item, i) in menuItems" :key="item.key" button @click="open(item.key)">
             <ion-label class="ion-text-wrap">
-              {{ i + 1 }} - {{ item.label }}
+              {{ item.label }}
               <div class="indent">{{ item.detail }}</div>
             </ion-label>
           </ion-item>
@@ -70,8 +70,8 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  // numbered like the other lists ("command three"); the names work too
-  const wordlistMenu = "command scroll up down done explain ignore mute listen guarding guard static board random location beginning specific pieces one two three four five"
+  // chosen by the first word of the name ("command who", "command static", ...); no numbers
+  const wordlistMenu = "command scroll up down done explain ignore mute listen who guarding static random game follow"
   emit("word-list", wordlistMenu)
 
   const menuItems = [
@@ -79,9 +79,9 @@
       detail : translatePhrase("Four pieces, then moves you follow in your head: which pieces guard which?") },
     { key : "static", label : translatePhrase("Static Board"),
       detail : translatePhrase("Look at a real position, then put the pieces back from memory.") },
-    { key : "random", label : translatePhrase("Moves At Random Location"),
+    { key : "random", label : translatePhrase("Random Location Moves"),
       detail : translatePhrase("Pick up a real game in the middle, follow the moves in your head, then update the board.") },
-    { key : "beginning", label : translatePhrase("Moves From Game Beginning"),
+    { key : "beginning", label : translatePhrase("Game Beginning Moves"),
       detail : translatePhrase("Follow a real game from the first move, a few moves at a time.") },
     { key : "specific", label : translatePhrase("Follow Specific Pieces"),
       detail : translatePhrase("Made-up games with only the pieces you choose.") },
@@ -166,14 +166,11 @@
       return
     const said = words.slice(at + 1)
     const has = (word) => said.includes(word)
-    const NUMBERS = ["one", "two", "three", "four", "five"]
-    const n = NUMBERS.findIndex((w) => has(w))
-    if (n >= 0 && n < menuItems.length) open(menuItems[n].key)
-    else if (has("guarding") || has("guard")) open("guarding")
+    if (has("who") || has("guarding")) open("guarding")
     else if (has("static")) open("static")
-    else if (has("random") || has("location")) open("random")
-    else if (has("beginning")) open("beginning")
-    else if (has("specific")) open("specific")
+    else if (has("random")) open("random")
+    else if (has("game")) open("beginning")
+    else if (has("follow")) open("specific")
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/")
     else if (has("mute")) setMuted(true)
