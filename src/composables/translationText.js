@@ -10610,6 +10610,54 @@ const phraseJson =
         "de": "Aufgaben, Visualisierung, Eröffnungen & Trainer: kostenlos in Verbal Chess Standalone",
         "it": "Problemi, visualizzazione, aperture e coach: gratis in Verbal Chess Standalone",
         "pt": "Problemas, visualização, aberturas e treinador: grátis no Verbal Chess Standalone"
+    },
+    {
+        "en": "Take Back",
+        "es": "Deshacer",
+        "fr": "Reprendre",
+        "de": "Zurücknehmen",
+        "it": "Annulla",
+        "pt": "Desfazer"
+    },
+    {
+        "en": "Exploring from",
+        "es": "Explorando desde",
+        "fr": "Exploration depuis",
+        "de": "Erkunden ab",
+        "it": "Esplorazione da",
+        "pt": "A explorar a partir de"
+    },
+    {
+        "en": "the start",
+        "es": "el inicio",
+        "fr": "le début",
+        "de": "dem Anfang",
+        "it": "l'inizio",
+        "pt": "o início"
+    },
+    {
+        "en": "Make a move on the board, or tap one of Stockfish's.",
+        "es": "Haz una jugada en el tablero o toca una de las de Stockfish.",
+        "fr": "Jouez un coup sur l'échiquier, ou touchez un de ceux de Stockfish.",
+        "de": "Mach einen Zug auf dem Brett oder tippe auf einen von Stockfish.",
+        "it": "Fai una mossa sulla scacchiera o tocca una di quelle di Stockfish.",
+        "pt": "Faça um lance no tabuleiro ou toque num dos do Stockfish."
+    },
+    {
+        "en": "Stockfish is thinking",
+        "es": "Stockfish está pensando",
+        "fr": "Stockfish réfléchit",
+        "de": "Stockfish denkt nach",
+        "it": "Stockfish sta pensando",
+        "pt": "O Stockfish está a pensar"
+    },
+    {
+        "en": "Scores are for White: + White is better, - Black is better.",
+        "es": "Las valoraciones son para las blancas: + mejor para las blancas, - mejor para las negras.",
+        "fr": "Les évaluations sont pour les Blancs : + les Blancs sont mieux, - les Noirs sont mieux.",
+        "de": "Bewertungen aus Sicht von Weiß: + Weiß steht besser, - Schwarz steht besser.",
+        "it": "I punteggi sono per il Bianco: + meglio il Bianco, - meglio il Nero.",
+        "pt": "As avaliações são para as brancas: + melhor para as brancas, - melhor para as pretas."
     }
 ]
 
