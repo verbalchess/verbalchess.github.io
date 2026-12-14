@@ -25,6 +25,8 @@
           </div>
           <div :style="styleTree" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="tv-status" aria-live="polite" v-if="status">{{ status }}</div>
+            <!-- voice on, at the start: how to follow a branch -->
+            <div class="tv-voice-hint" v-if="voiceOn && repertoire && line.length == 0">{{ voiceHint }}</div>
             <RepertoireTree v-if="repertoire" :repertoireId="repertoire.id" :line="line" :version="treeVersion"
                             :coverage="false" :showComments="showComments" :showInit="true" :startClosed="true"
                             @go="goTo" @branch="atBranch" />
@@ -47,7 +49,10 @@
   // move back and on (on: the most played reply). Trim takes the move on the
   // board out of the repertoire, with the moves after it (asked first).
   //
-  // Voice: "command back", "command next", "command start", "command comments",
+  // Voice: "play" and a move follows that branch ("play c five"); a position
+  // with a choice shows arrows to the repertoire's moves, and the tree opens
+  // to the position.
+  // "command back", "command next", "command start", "command comments",
   // "command trim", "command explain", "command done".
 
   import { IonPage, IonContent } from '@ionic/vue'
@@ -64,7 +69,8 @@
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight,
            isScreenPortraitOrientation } from '@/composables/screenSize'
-  import { buildVerbalSan } from '@/composables/blindfoldSupport.js'
+  import { buildVerbalSan, buildAvailableMoves } from '@/composables/blindfoldSupport.js'
+  import { parsePlay, SQUARE_WORD_LIST } from '@/composables/parsePlay.js'
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import { positionRows, summarizeMoves } from '@/composables/explorerData.js'
   import { currentRepertoire, movesAt, removeMove, movesDropped } from '@/composables/repertoireData.js'
@@ -110,12 +116,18 @@
     return c
   }
 
+  // blue arrows to the repertoire's moves here, when there's a choice (two or more)
+  const choiceArrows = (fen) => {
+    const here = repertoire ? movesAt(repertoire.id, fen) : []
+    return here.length > 1 ? here.map((m) => m.uci.slice(0, 2) + "-" + m.uci.slice(2, 4) + "-blue") : []
+  }
+
   // a move tapped in the tree
   function goTo(sans) {
     line.value = sans
     const c = chessAt(sans)
     boardFen.value = c.fen()
-    arrows.value = []
+    arrows.value = choiceArrows(c.fen())
     status.value = ""
     setToolbar()
     const history = c.history({ verbose : true })
@@ -133,6 +145,31 @@
   const spoken = (move) => buildVerbalSan(move, fileWords).replace(/\t/g, " ")
   function say(text) {
     emit("string-to-speak", true, text)
+  }
+  // spoken even though this screen is quiet
+  const sayAsked = (text) => emit("string-to-speak", true, text, true)
+
+  // "play c five": go to that move, if the repertoire has it here (this screen
+  // only shows the repertoire, so nothing is added)
+  const voiceOn = connectionStore.getUseVoice != "no"
+  const voiceHint = translateEnglishWords("play") + " " + translateEnglishWords("move")
+  function playSaid(words, from) {
+    if (!repertoire)
+      return
+    const c = chessAt(line.value)
+    const legal = { value : buildAvailableMoves(c.moves({ verbose : true }), false) }
+    const result = parsePlay(words, from, legal, false)
+    if (result[0] == "ambiguous") {
+      sayAsked(words.slice(from).join(" ") + ". " + translatePhrase("Not possible."))
+      return
+    }
+    if (result[0] != "play")
+      return
+    const move = legal.value[result[1]].chessJS
+    if (movesAt(repertoire.id, c.fen()).some((m) => m.uci.slice(0, 4) == move.from + move.to))
+      goTo([...line.value, move.san])
+    else
+      sayAsked(move.san + ": " + translatePhrase("not in the repertoire."))
   }
 
   function back() {
@@ -270,7 +307,8 @@
   }
 
   // ---- voice
-  const WORDS = "command back next forward start comments comment trim explain done mute listen"
+  const WORDS = "command back next forward start comments comment trim explain done mute listen " +
+                "play rook bishop knight king queen pawn takes capture castle short long to " + SQUARE_WORD_LIST
   emit("word-list", WORDS)
   watch(() => props.wordsSaidTrigger, () => {
     const text = props.wordsSaid
@@ -284,7 +322,12 @@
       askWordsSpokenTrigger.value++
       return
     }
-    const words = text.toLowerCase().split(" ")
+    const words = text.toLowerCase().split(" ").filter((w) => w != "")
+    const playAt = words.indexOf("play")
+    if (playAt >= 0) {
+      playSaid(words, playAt + 1)
+      return
+    }
     const at = words.indexOf("command")
     if (at < 0)
       return
@@ -340,4 +383,5 @@
 
 <style scoped>
 .tv-status { padding: 6px 8px; }
+.tv-voice-hint { padding: 0 8px 4px; font-size: 0.9em; font-style: italic; opacity: 0.85; }
 </style>

@@ -22,7 +22,7 @@
             <!-- Pick Begin: the repertoire's tree; a move tapped is where practice starts -->
             <div v-if="showState == SHOW_BEGIN">
               <div class="pr-stage">{{ beginNote }}</div>
-              <RepertoireTree :repertoireId="repertoire ? repertoire.id : ''" :line="[]" :version="1"
+              <RepertoireTree :repertoireId="repertoire ? repertoire.id : ''" :line="beginLine" :version="1"
                               :coverage="false" @go="beginAt" />
             </div>
             <div v-else>
@@ -136,11 +136,16 @@
   const feedback = ref("")
   const feedbackClass = ref("")
   const scoreText = ref("")
-  const beginNote = translatePhrase("Tap the move to start from.")
+  const voiceOn = connectionStore.getUseVoice != "no"
+  const beginNote = translatePhrase("Tap the move to start from.") +
+                    (voiceOn ? " " + translatePhrase("Or say the moves, then command begin.") : "")
+  // Pick Begin by voice: the moves said so far (the board and the tree follow)
+  const beginLine = ref([])
 
   const colourName = (c) => translateEnglishWords(c == "w" ? "White" : "Black")
   const spoken = (move) => buildVerbalSan(move, fileWords).replace(/\t/g, " ")
-  // asked: an answer to Describe, spoken even while Openings is quiet (App.vue QUIET_SCREENS)
+  // asked: spoken even while Openings is quiet (App.vue QUIET_SCREENS): Describe, and the
+  // lines chosen for Practice (the start, the opponent's moves, a wrong move, Hint, the end)
   function say(text, asked = false) {
     emit("string-to-speak", true, text, asked)
   }
@@ -190,7 +195,7 @@
     scoreText.value = ""
     markSquares([])
     showFen(chess.fen())
-    say(translateEnglishWords("Practice") + ": " + repertoire.name + ".")
+    say(translateEnglishWords("Practice") + ": " + repertoire.name + ".", true)
     nextTurn()
   }
 
@@ -298,7 +303,7 @@
       comment.value = note ? note.comment : ""
       stage.value = source
       busy = false
-      say(colourName(move.color) + ": " + spoken(move) + ".")
+      say(colourName(move.color) + ": " + spoken(move) + ".", true)
       nextTurn()
     }, wait)
   }
@@ -336,7 +341,7 @@
     markSquares([{ square : wrongPiece ? chosen.from : chosen.to, color : "red" }])
     feedback.value = translatePhrase(wrongPiece ? "Not that piece. Try again." : "Right piece, not that square. Try again.")
     feedbackClass.value = "pr-bad"
-    say(spoken(chosen) + ". " + feedback.value)
+    say(spoken(chosen) + ". " + feedback.value, true)
     const fen = chess.fen()
     setTimeout(() => { if (chess.fen() == fen) markSquares([]) }, 1500)
   }
@@ -352,7 +357,7 @@
     showMove(chess.fen(), mine[0].uci)
     feedback.value = translateEnglishWords("Hint") + ": " + mine[0].san
     feedbackClass.value = ""
-    say(translateEnglishWords("Hint") + ": " + spoken(new Chess(chess.fen()).move(mine[0].san)) + ".")
+    say(translateEnglishWords("Hint") + ": " + spoken(new Chess(chess.fen()).move(mine[0].san)) + ".", true)
   }
 
   // ---- the end: Stockfish's score, and the pawns marked (the player's green, the opponent's red)
@@ -387,7 +392,7 @@
                             band : repertoire.band, bandTo : repertoire.bandTo, percent : repertoire.percent,
                             begin : begin.slice(), moves : moveLog.slice(), mistakes, hints,
                             end, score : saved, scoreText : text.replace("*** ", "") })
-    say(text.replace("***", ""))
+    say(text.replace("***", ""), true)
   }
 
   // the score for White ("White by 0.45", "Black by 2.61", "Even", "White mates in 3")
@@ -407,12 +412,48 @@
     if (busy || !repertoire || (played > 0 && !finished))
       return
     showState.value = SHOW_BEGIN
+    beginLine.value = []
+    showBeginLine()
     setToolbar()
     say(beginNote)
   }
 
+  // the position of the moves said so far, with arrows to the repertoire's moves when there's a choice
+  function showBeginLine() {
+    const c = new Chess()
+    for (const san of beginLine.value)
+      c.move(san)
+    showFen(c.fen())
+    const here = movesAt(repertoire.id, c.fen())
+    arrows.value = here.length > 1 ? here.map((m) => m.uci.slice(0, 2) + "-" + m.uci.slice(2, 4) + "-blue") : []
+    return c
+  }
+
+  // a move said while picking: the repertoire's moves only
+  function beginMoveSaid(words) {
+    const c = new Chess()
+    for (const san of beginLine.value)
+      c.move(san)
+    const legal = { value : buildAvailableMoves(c.moves({ verbose : true }), false) }
+    const result = parseGameWordsSaid(words.join(" "), true, false, legal, "no")
+    if (result[0] == "ambiguous") {
+      say(words.join(" ") + ". " + translatePhrase("Not possible."), true)
+      return
+    }
+    if (result[0] != "play")
+      return
+    const move = legal.value[result[1]].chessJS
+    if (!movesAt(repertoire.id, c.fen()).some((m) => m.uci.slice(0, 4) == move.from + move.to)) {
+      say(move.san + ": " + translatePhrase("not in the repertoire."), true)
+      return
+    }
+    beginLine.value = [...beginLine.value, move.san]
+    showBeginLine()
+  }
+
   function beginAt(sans) {
     begin = sans
+    arrows.value = []
     showState.value = SHOW_PRACTICE
     startPractice()
   }
@@ -456,6 +497,8 @@
   function done() {
     if (showState.value == SHOW_BEGIN) {
       showState.value = SHOW_PRACTICE
+      arrows.value = []
+      showFen(chess.fen())               // back to the practice as it was
       setToolbar()
       return
     }
@@ -491,7 +534,7 @@
   }
 
   // ---- voice
-  const WORDS = buildWordList("computer", connectionStore.getLanguageInUse) + " command hint again begin explain done mute listen"
+  const WORDS = buildWordList("computer", connectionStore.getLanguageInUse) + " command hint again begin back explain done mute listen"
   watch(() => props.wordsSaidTrigger, () => processWords(props.wordsSaid))
 
   function processWords(text) {
@@ -505,13 +548,22 @@
     if (at >= 0) {
       const said = words.slice(at + 1)
       const has = (w) => said.includes(w)
-      if (has("hint")) hint()
+      // picking where to begin: back a move, or begin here
+      if (showState.value == SHOW_BEGIN && has("back")) {
+        if (beginLine.value.length) { beginLine.value = beginLine.value.slice(0, -1); showBeginLine() }
+      }
+      else if (showState.value == SHOW_BEGIN && has("begin")) beginAt(beginLine.value)
+      else if (has("hint")) hint()
       else if (has("again")) again()
       else if (has("begin")) openBegin()
       else if (has("explain")) explainTourInitialize()
       else if (has("done")) done()
       else if (has("mute")) setMuted(true)
       else if (has("listen")) setMuted(false)
+      return
+    }
+    if (showState.value == SHOW_BEGIN && repertoire) {
+      beginMoveSaid(words)
       return
     }
     if (busy || finished || showState.value != SHOW_PRACTICE)

@@ -227,7 +227,31 @@
 
   watch(() => props.version, refresh)
   watch(() => props.coverage, refresh)
-  watch(() => (props.line || []).join(" "), () => { rows.value = flatten(lastTree) })
+  // the position moved (by voice, or < and >): open the branches along the way
+  // to it, so it shows in the tree (a closed branch shows only its first reply)
+  function openAlong(line) {
+    if (!lastTree || !line || !line.length)
+      return
+    const next = new Set(toggled.value)
+    function walk(seg) {
+      if (!seg || !seg.branch || !seg.branch.length)
+        return
+      const at = seg.id == "" ? 0 : seg.id.split(" ").length
+      if (line.length <= at || line.slice(0, at).join(" ") != seg.id)
+        return
+      const child = seg.branch.find((c) => c.moves.length && c.moves[0].san == line[at])
+      if (!child)
+        return
+      if (child != seg.branch[0] && !isOpen(seg.id)) {
+        if (next.has(seg.id)) next.delete(seg.id)
+        else next.add(seg.id)
+      }
+      walk(child)
+    }
+    walk(lastTree)
+    toggled.value = next
+  }
+  watch(() => (props.line || []).join(" "), () => { openAlong(props.line); rows.value = flatten(lastTree) })
   refresh()
 </script>
 
