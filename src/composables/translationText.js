@@ -10266,6 +10266,62 @@ const phraseJson =
         "de": "Maia wird heruntergeladen, nur beim ersten Mal",
         "it": "Download di Maia, solo la prima volta",
         "pt": "A transferir o Maia, só da primeira vez"
+    },
+    {
+        "en": "You Checkmated",
+        "es": "Diste jaque mate",
+        "fr": "Vous avez fait échec et mat",
+        "de": "Du hast Schachmatt gesetzt",
+        "it": "Hai dato scacco matto",
+        "pt": "Você deu xeque-mate"
+    },
+    {
+        "en": "You Got Checkmated",
+        "es": "Te dieron jaque mate",
+        "fr": "Vous êtes échec et mat",
+        "de": "Du wurdest schachmatt gesetzt",
+        "it": "Hai subito scacco matto",
+        "pt": "Você levou xeque-mate"
+    },
+    {
+        "en": "Stalemate",
+        "es": "Ahogado",
+        "fr": "Pat",
+        "de": "Patt",
+        "it": "Stallo",
+        "pt": "Afogamento"
+    },
+    {
+        "en": "Draw",
+        "es": "Tablas",
+        "fr": "Nulle",
+        "de": "Remis",
+        "it": "Patta",
+        "pt": "Empate"
+    },
+    {
+        "en": "the same position three times",
+        "es": "la misma posición tres veces",
+        "fr": "la même position trois fois",
+        "de": "dreimal dieselbe Stellung",
+        "it": "la stessa posizione tre volte",
+        "pt": "a mesma posição três vezes"
+    },
+    {
+        "en": "not enough pieces to checkmate",
+        "es": "no quedan piezas suficientes para dar mate",
+        "fr": "pas assez de pièces pour mater",
+        "de": "nicht genug Figuren zum Mattsetzen",
+        "it": "pezzi insufficienti per dare matto",
+        "pt": "peças insuficientes para dar xeque-mate"
+    },
+    {
+        "en": "fifty moves without a capture or a pawn move",
+        "es": "cincuenta jugadas sin captura ni movimiento de peón",
+        "fr": "cinquante coups sans prise ni coup de pion",
+        "de": "fünfzig Züge ohne Schlagen oder Bauernzug",
+        "it": "cinquanta mosse senza catture né mosse di pedone",
+        "pt": "cinquenta lances sem captura nem movimento de peão"
     }
 ]
 
