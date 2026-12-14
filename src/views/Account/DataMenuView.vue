@@ -192,7 +192,7 @@
 
   const deviceLabel = translatePhrase("This device")
   const deviceDetail = translatePhrase("The name your other devices will see.")
-  const saveLabel = translateEnglishWords("Save")
+  const saveLabel = translatePhrase("Save")
   const saveFileLabel = translatePhrase("Save my data to a file")
   const saveFileDetail = translatePhrase("A backup, or to move your data to another device. It includes your Lichess sign-in, so keep it private.")
   const loadFileLabel = translatePhrase("Load data from a file")
@@ -451,7 +451,7 @@
   }
 
   async function saveToFile() {
-    message.value = translateEnglishWords("Saving") + "..."
+    message.value = translatePhrase("Saving") + "..."
     try {
       const data = await exportFile()
       const name = fileName()

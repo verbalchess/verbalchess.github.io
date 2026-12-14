@@ -187,7 +187,7 @@
   const yourChoice = translatePhrase("% of games - Your Choice")
   const opponentsChoiceMine = translatePhrase("Opponent's Choice")
   const yourChoiceMine = translatePhrase("Your Choice")
-  const compareLabel = translateEnglishWords("Compare")
+  const compareLabel = translatePhrase("Compare")
 
   // ---- the builder: the repertoire being built (none: the explorer)
   const building = props.repertoireId != ""

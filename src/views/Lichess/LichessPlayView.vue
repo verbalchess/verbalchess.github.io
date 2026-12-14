@@ -696,7 +696,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
   // an anonymous player (no account) has neither, shown as "Anonymous", as on Lichess.
   function lichessPlayerName(playerJson) {
     if (playerJson.hasOwnProperty('aiLevel'))
-      return translateEnglishWords("Lichess AI") + " (" + translateEnglishWords("Strength") + " " + playerJson['aiLevel'] + ")"
+      return translatePhrase("Lichess AI") + " (" + translateEnglishWords("Strength") + " " + playerJson['aiLevel'] + ")"
     if (!playerJson.hasOwnProperty('name'))
       return translateEnglishWords("Anonymous")
     return (playerJson['title'] ? playerJson['title'] + " " : "") + playerJson['name']

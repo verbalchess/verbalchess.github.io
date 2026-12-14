@@ -30,7 +30,7 @@
           <ion-label class="ion-text-wrap">
             <p>{{ safariTipText }}</p>
           </ion-label>
-          <ion-button slot="end" size="small" @click="dismissSafariTip">{{ translateEnglishWords("OK") }}</ion-button>
+          <ion-button slot="end" size="small" @click="dismissSafariTip">{{ translatePhrase("OK") }}</ion-button>
         </ion-item>
         <ion-item v-show="!audioCanBeHeard" class="enable-audio-item" aria-live="polite">
           <ion-button expand="block" size="medium" :disabled="disableAudioCanBeHeard" @click="sayWelcomeMp3(false)">
