@@ -61,6 +61,8 @@
             <div class="ex-line" v-if="lineText">{{ lineText }}</div>
             <div class="ex-comment" v-if="building && comment">{{ comment }}</div>
             <div class="ex-status" aria-live="polite">{{ status }}</div>
+            <!-- voice on, at the start: how moves are said -->
+            <div class="ex-voice-hint" v-if="voiceOn && lineSans.length == 0">{{ voiceHint }}</div>
             <!-- after AI: what was copied and what to do with it, so it's noticed -->
             <div class="ex-ai-note" v-if="aiNote" role="status">{{ aiNote }}</div>
            </div>
@@ -198,6 +200,9 @@
 
   // ---- voice: "play" and a move plays it ("play knight f three", "play e four",
   // "play g one f three"); "compare" and a move puts it on the chart or takes it off
+  const voiceOn = connectionStore.getUseVoice != "no"
+  const voiceHint = translateEnglishWords("play") + " " + translateEnglishWords("move") + " / " +
+                    translateEnglishWords("compare") + " " + translateEnglishWords("move")
   const MOVE_WORDS = "play compare rook bishop knight king queen pawn takes capture castle short long to " + SQUARE_WORD_LIST
   const WORDS = building ? "command back tree graph comment options option remove explain done mute listen scroll up down " + MOVE_WORDS
               : myGames ? "command back rewind start flip turn explain done mute listen scroll up down " + MOVE_WORDS
@@ -1095,6 +1100,7 @@
 <style scoped>
 .ex-line { font-size: 0.85em; opacity: 0.8; margin-bottom: 2px; }
 .ex-status { font-size: 0.9em; margin-bottom: 4px; }
+.ex-voice-hint { font-size: 0.9em; font-style: italic; opacity: 0.85; margin-bottom: 4px; }
 .ex-ai-note { font-size: 1.05em; font-weight: 700; margin: 4px 0 8px; padding: 8px 10px; border-radius: 6px;
               border-left: 5px solid var(--ion-color-primary); background: rgba(var(--ion-color-primary-rgb), 0.15); }
 .ex-moves { width: 100%; border-collapse: collapse; font-size: 0.95em; }
