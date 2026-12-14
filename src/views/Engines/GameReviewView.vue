@@ -16,7 +16,7 @@
 
       <div :style="styleBoard">
         <CMChessboard :fen="fen" :orientation="orientation" :validMoves="exploring ? availableMoves : []"
-                :flagBadMove="false" :canPromoteToAnyPiece="true"
+                :flagBadMove="false" :canPromoteToAnyPiece="false"
                 :boardSize="boardSize" @board-move="boardMove" />
       </div>
     
@@ -579,7 +579,7 @@
 
   async function exploreChanged() {
     fen.value = exploreChess.fen()
-    availableMoves.value = buildAvailableMoves(exploreChess.moves({ verbose : true }), true)
+    availableMoves.value = buildAvailableMoves(exploreChess.moves({ verbose : true }), false)
     exploreLineText.value = lineText()
     exploreToolbar.value[0].disabled = exploreChess.history().length == 0
     toolbarTrigger.value++
