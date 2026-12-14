@@ -136,8 +136,8 @@
   // the same choices as tiles (voice off), with shorter names
   const tiles = connectionStore.getUseVoice == "no"
 
-  // voice off, standalone: "Preferences" (as the main menu's tile)
-  const accountMenuString = (tiles && !useServer) ? translateEnglishWords("Preferences") : translatePhrase("Account Menu")
+  // Standalone has no accounts: Preferences, as on the main menu (voice on or off)
+  const accountMenuString = !useServer ? translateEnglishWords("Preferences") : translatePhrase("Account Menu")
   const accountTiles = computed(() => {
     const list = []
     if (useServer && dummyRef.value != 0) {
