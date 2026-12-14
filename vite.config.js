@@ -65,20 +65,20 @@ const hbOptions = {
 export default defineConfig(({ mode }) => {
 const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
 
-// The standalone build installs as its own app: "Verbal Free", with the same
-// artwork on a green tile, so it's told apart from the server version.
+// The standalone build is "Verbal Chess" (free, everything on the device), with the
+// same artwork on a green tile; the server version is now "Verbal Chess Classic".
 const STANDALONE = (env.VITE_STANDALONE == "yes")
 const APP = STANDALONE ? {
-  name : "Verbal Chess (Standalone)", short_name : "Verbal Free",
+  name : "Verbal Chess", short_name : "Verbal Chess",
   description : "Play chess entirely by voice. Free, and works offline.",
   icon192 : "/verbal_free_192.png", icon512 : "/verbal_free_512.png", appleIcon : "/verbal_free_180.png",
-  appleTitle : "Verbal Free"
+  appleTitle : "Verbal Chess"
 } : {
-  name : "Verbal Chess", short_name : "Verbal",
+  name : "Verbal Chess Classic", short_name : "Verbal Classic",
   description : "Play chess entirely by voice",
   icon192 : "/verbal_chess_two_kings_black_web_192.png", icon512 : "/verbal_chess_two_kings_black_web_512.png",
   appleIcon : "/verbal_chess_two_kings_black_web_192.png",
-  appleTitle : "Verbal Chess"
+  appleTitle : "Verbal Classic"
 }
 
 // Search engines and link previews (free version only). Google's

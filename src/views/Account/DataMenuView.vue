@@ -204,7 +204,7 @@
   const disconnectDetail = translatePhrase("Stops syncing on this device. Your data stays here and in your Dropbox.")
 
   const chessvisLabel = translatePhrase("Get my ChessVis data")
-  const chessvisDetail = translatePhrase("Your repertoires from ChessVis.com and the Verbal Chess server, as \"Name (ChessVis)\". Do it again any time for their latest changes. A copy you edit here becomes your own.")
+  const chessvisDetail = translatePhrase("Your repertoires from ChessVis.com and Verbal Chess Classic, as \"Name (ChessVis)\". Do it again any time for their latest changes. A copy you edit here becomes your own.")
   const signedInAs = translatePhrase("Signed in as")
   const signOutLabel = translatePhrase("Sign out")
   const emailLabel = translatePhrase("ChessVis email")
@@ -220,7 +220,7 @@
     dropbox : translatePhrase("Dropbox Sync"),
     chessvis : translatePhrase("Get my ChessVis data"),
   }
-  const signInFirst = translatePhrase("Sign in with your ChessVis or Verbal Chess server account.")
+  const signInFirst = translatePhrase("Sign in with your ChessVis or Verbal Chess Classic account.")
   const signInAndGet = translatePhrase("Sign in and get my data")
   const dataTiles = computed(() => [
     { label : panelTitles.device, sub : deviceName.value, go : "device" },
@@ -369,7 +369,7 @@
         getChessvisData()
       else {
         signingIn.value = !signingIn.value
-        message.value = signingIn.value ? translatePhrase("Sign in with your ChessVis or Verbal Chess server account.") : ""
+        message.value = signingIn.value ? translatePhrase("Sign in with your ChessVis or Verbal Chess Classic account.") : ""
         if (signingIn.value)
           nextTick(() => emailInput.value && emailInput.value.$el.setFocus())
       }
