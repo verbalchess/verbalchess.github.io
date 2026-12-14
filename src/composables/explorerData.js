@@ -20,8 +20,8 @@ export const BIN_WEIGHTS = [-6, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 6]
 // the rating bands (index.json has them too): both players were in the same
 // 50-point bucket, and that bucket is in the band
 export const BANDS = [
-  { name : "Beginner", from : null, to : 1199 },
-  { name : "Beginner+", from : 1200, to : 1399 },
+  { name : "Novice", from : null, to : 1199 },
+  { name : "Beginner", from : 1200, to : 1399 },
   { name : "Intermediate", from : 1400, to : 1599 },
   { name : "Advanced", from : 1600, to : 1799 },
   { name : "Expert", from : 1800, to : 1999 },

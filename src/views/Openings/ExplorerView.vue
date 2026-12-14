@@ -61,6 +61,8 @@
             <div class="ex-line" v-if="lineText">{{ lineText }}</div>
             <div class="ex-comment" v-if="building && comment">{{ comment }}</div>
             <div class="ex-status" aria-live="polite">{{ status }}</div>
+            <!-- after AI: what was copied and what to do with it, so it's noticed -->
+            <div class="ex-ai-note" v-if="aiNote" role="status">{{ aiNote }}</div>
            </div>
            <div :style="styleList">
             <!-- as ChessVis: whose choice it is, in a bar over the list -->
@@ -212,6 +214,7 @@
   const availableMoves = ref([])
   const moves = ref([])                // the explorer's moves for this position
   const status = ref("")
+  const aiNote = ref("")              // after AI (cleared when the position changes)
   const lineText = ref("")
   const chartOptions = ref(null)
   // the side being played is the board's orientation; on the opponent's turn the
@@ -408,6 +411,7 @@
       return { ...m, san, selected : picked.length ? picked.includes(m.uci) : i < 2, ...coverage(m) }
     })
     moves.value = listed
+    aiNote.value = ""
     const level = levelName()
     status.value = total == 0
       ? (rows.length ? translatePhrase("No games at this level") + ": " + level : translatePhrase("No games reached this position."))
@@ -775,7 +779,7 @@
     { key : OPTION_REMOVE, heading : "Remove Move", words : "remove" },
   ] : [
     { key : OPTION_BAND, heading : "Rating Band", words : "rating band" },
-    { key : OPTION_PERSONA, heading : "Persona", words : "persona" },
+    { key : OPTION_PERSONA, heading : "AI Persona", words : "persona" },
     { key : OPTION_FEN, heading : "FEN to Clipboard", words : "fen" },
     { key : OPTION_PGN, heading : "PGN to Clipboard", words : "pgn" },
   ]
@@ -902,7 +906,7 @@
   async function askAI() {
     const chosen = moves.value.filter((m) => m.selected && m.binTotal > 0)
     if (!chosen.length) {
-      status.value = translatePhrase("Tick a move on the list to ask the AI about it.")
+      aiNote.value = translatePhrase("Tick a move on the list to ask the AI about it.")
       return
     }
     const prompt = buildExplorerPrompt({
@@ -914,7 +918,7 @@
       moves : chosen.map((m) => ({ san : m.san, gamesText : gamesText(m.games), binPercents : m.binPercents })),
       language : connectionStore.getLanguageInUse || "en"
     })
-    status.value = (await copyText(prompt))
+    aiNote.value = (await copyText(prompt))
       ? translatePhrase("AI prompt copied. Paste it into ChatGPT, Claude or another AI.")
       : translatePhrase("Couldn't copy the AI prompt.")
   }
@@ -1029,6 +1033,8 @@
 <style scoped>
 .ex-line { font-size: 0.85em; opacity: 0.8; margin-bottom: 2px; }
 .ex-status { font-size: 0.9em; margin-bottom: 4px; }
+.ex-ai-note { font-size: 1.05em; font-weight: 700; margin: 4px 0 8px; padding: 8px 10px; border-radius: 6px;
+              border-left: 5px solid var(--ion-color-primary); background: rgba(var(--ion-color-primary-rgb), 0.15); }
 .ex-moves { width: 100%; border-collapse: collapse; font-size: 0.95em; }
 .ex-moves th { font-weight: normal; font-size: 0.8em; opacity: 0.7; text-align: left; }
 .ex-moves td { padding: 3px 4px; cursor: pointer; }

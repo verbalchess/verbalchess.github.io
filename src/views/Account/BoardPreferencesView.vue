@@ -216,7 +216,7 @@
     { label : translateEnglishWords("Board Colors"), sub : plain(boardColorString.value), option : "boardcolors" },
     { label : translateEnglishWords("Piece Style"), sub : plain(pieceStyleString.value), option : "piecestyle" },
     { label : translateEnglishWords("Board Coordinates"), sub : plain(coordinateLocationString.value), option : "coordinates" },
-    { label : translatePhrase("File Words - instead of letters"), sub : plain(fileWordString.value), option : "filewords" },
+    // File Words are for saying moves: voice only (tiles are voice off)
   ])
   const pieceStyleOptionHeading = ref("")
   const pieceStyleOptionArray = ref([])

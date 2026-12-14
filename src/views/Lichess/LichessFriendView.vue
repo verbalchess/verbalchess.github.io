@@ -17,7 +17,8 @@
               <h1>{{ loadingFriendsString }}</h1>
             </ion-label>
           </ion-item>
-          <ion-item>
+          <!-- what to say: voice only -->
+          <ion-item v-if="connectionStore.getUseVoice != 'no'">
             <ion-label color="danger" >
               {{ friendInfoString }}
             </ion-label>

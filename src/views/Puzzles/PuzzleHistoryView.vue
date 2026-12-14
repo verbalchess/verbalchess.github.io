@@ -30,6 +30,8 @@
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <div id="puzzle-history-list" :style="styleMiddle" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
           <div class="ph-summary" aria-live="polite">{{ summary }}</div>
+          <!-- what tapping an entry did (Do over) -->
+          <div v-if="notice" class="ph-notice" role="status">{{ notice }}</div>
           <div v-if="shown.length == 0" class="ph-empty">{{ emptyText }}</div>
           <button v-for="(entry, i) in shown" :key="entry.key" type="button" class="ph-entry"
                   :class="{ 'ph-queued' : isQueued(entry) }" :aria-pressed="isQueued(entry) ? 'true' : 'false'"
@@ -176,9 +178,16 @@
 
   // ---- do over
   const isQueued = (entry) => queued.value.includes(entry.id)
+  // what the last tap did, shown under the summary
+  const notice = ref("")
+
   function toggleDoOver(entry) {
-    if (!entry.puzzle)
-      return                           // an entry from before puzzles were kept
+    if (!entry.puzzle) {
+      // an entry from before puzzles were kept with their history
+      notice.value = translatePhrase("This puzzle is from before puzzles were kept in the history, so it can't be done over.")
+      say(notice.value)
+      return
+    }
     let list = loadDoOver()
     if (list.some((p) => p.id == entry.id))
       list = list.filter((p) => p.id != entry.id)
@@ -186,6 +195,11 @@
       list.push({ id : entry.id, rating : entry.puzzleRating, ...entry.puzzle })
     saveDoOver(list)
     queued.value = list.map((p) => p.id)
+    notice.value = (isQueued(entry) ?
+        translatePhrase("Added to Do over: it comes first the next time you start puzzles, or tap Do Over Now.") :
+        translatePhrase("Taken off Do over.")) +
+      " " + translatePhrase("Waiting") + ": " + list.length
+    setToolbar()
     say(categoriesText(entry) + ", " + puzzleLabel + " " + entry.puzzleRating + ": " +
         (isQueued(entry) ? doOverLabel : translateEnglishWords("removed")))
   }
@@ -213,7 +227,7 @@
   }
 
   // ---- toolbar: Download, Options, Explain
-  const T_DOWNLOAD = 0, T_OPTIONS = 1, T_EXPLAIN = 2
+  const T_DOWNLOAD = 0, T_OPTIONS = 1, T_EXPLAIN = 2, T_DO_OVER_NOW = 3
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   function setToolbar() {
@@ -221,11 +235,15 @@
       { index : T_DOWNLOAD, label : translateEnglishWords("Download"), disabled : filtered.value.length == 0 },
       { index : T_OPTIONS, label : translateEnglishWords("Options"), disabled : false },
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false }]
+    // the puzzles waiting to be done over, now (they come first in any puzzle exercise)
+    if (queued.value.length > 0)
+      toolbarElements.value.unshift({ index : T_DO_OVER_NOW, label : translatePhrase("Do Over Now") + " (" + queued.value.length + ")", disabled : false })
     toolbarTrigger.value++
   }
   watch(() => filtered.value.length, setToolbar)
   function toolbarClick(i) {
-    if (i == T_DOWNLOAD) download()
+    if (i == T_DO_OVER_NOW) emit("where-next", "/puzzles/puzzles")
+    else if (i == T_DOWNLOAD) download()
     else if (i == T_OPTIONS) showOptions()
     else explainTourInitialize("puzzle_history")
   }
@@ -410,6 +428,7 @@
 </script>
 
 <style scoped>
+.ph-notice { margin: 6px 0 10px; padding: 8px 10px; border-left: 4px solid var(--ion-color-primary); font-weight: 600; }
 .ph-summary { padding: 8px 12px; font-size: 15px; opacity: 0.9; }
 .ph-empty { padding: 12px; opacity: 0.8; }
 .ph-entry { display: block; width: 100%; text-align: left; background: none; border: none; color: inherit;

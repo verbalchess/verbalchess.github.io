@@ -3,9 +3,10 @@
   <div id="rating-bands" :style="styleMiddle" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
     <div class="rb-summary" aria-live="polite">{{ summaryLabel }}: {{ summary }}</div>
     <div v-for="(b, i) in bands" :key="i" class="rb-row">
+      <!-- no numbers: the names are distinct words, said to choose a band -->
       <ion-checkbox :checked="isTicked(i)" @ionChange="toggle(i, $event)" label-placement="end" justify="start"
-                    :aria-label="(i + 1) + '. ' + bandText(i)">
-        <span class="rb-text"><b>{{ i + 1 }} - {{ bandText(i) }}</b></span>
+                    :aria-label="bandText(i)">
+        <span class="rb-text"><b>{{ bandText(i) }}</b></span>
       </ion-checkbox>
     </div>
     <div class="rb-note" aria-live="polite">{{ note }}</div>
@@ -19,8 +20,9 @@
   // other, from low to high: ticking a band further away ticks the ones in
   // between too, only an end band can be unticked, and one always stays.
   //
-  // Voice: "command three" ticks or unticks the third band, "command advanced"
-  // by name; "command two and four" picks 2 to 4. "command done" goes back.
+  // Voice: "command advanced" ticks or unticks a band by name ("command three"
+  // by its place still works); "command beginner and expert" picks those and
+  // the ones between. "command done" goes back.
 
   import { IonCheckbox } from '@ionic/vue'
   import { computed } from "@vue/reactivity"
@@ -51,7 +53,7 @@
   const middleNote = translatePhrase("Only the lowest or highest band can be unticked, so the bands stay next to each other.")
 
   const bands = BANDS
-  const BAND_WORDS = ["beginner", "beginner plus", "intermediate", "advanced", "expert", "master"]
+  const BAND_WORDS = ["novice", "beginner", "intermediate", "advanced", "expert", "master"]
   const low = ref(props.band)
   const high = ref(props.bandTo)
   const note = ref("")
@@ -100,7 +102,7 @@
   const toolbarTrigger = ref(0)
 
   // ---- voice
-  emit("word-list", "command done explain mute listen and to one two three four five six plus " + BAND_WORDS.join(" "))
+  emit("word-list", "command done explain mute listen and to one two three four five six " + BAND_WORDS.join(" "))
 
   function say(text) {
     emit("string-to-speak", true, text)
@@ -122,12 +124,11 @@
     if (has("explain")) { emit("toolbar-click", "explain"); return }
     if (has("mute")) { emit("toolbar-click", "mute"); return }
     if (has("listen")) { emit("toolbar-click", "listen"); return }
-    // bands by number or by name ("beginner plus" is one band)
+    // bands by name (or by number, as before)
     let picked = numbersFromWords(said).map((n) => n - 1)
-    said.forEach((word, j) => {
-      if (word == "beginner") picked.push(said[j + 1] == "plus" ? 1 : 0)
-      const k = ["intermediate", "advanced", "expert", "master"].indexOf(word)
-      if (k >= 0) picked.push(k + 2)
+    said.forEach((word) => {
+      const k = BAND_WORDS.indexOf(word)
+      if (k >= 0) picked.push(k)
     })
     picked = picked.filter((i) => i >= 0 && i < BANDS.length)
     if (picked.length == 0)
