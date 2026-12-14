@@ -10474,6 +10474,126 @@ const phraseJson =
         "de": "Anfänger",
         "it": "Principiante",
         "pt": "Iniciante"
+    },
+    {
+        "en": "Puzzle Rating",
+        "es": "Rating de los problemas",
+        "fr": "Classement des problèmes",
+        "de": "Aufgabenwertung",
+        "it": "Rating dei problemi",
+        "pt": "Rating dos problemas"
+    },
+    {
+        "en": "Puzzles will be randomly selected from this rating range",
+        "es": "Los problemas se elegirán al azar dentro de este rango de rating",
+        "fr": "Les problèmes seront choisis au hasard dans cette plage de classement",
+        "de": "Aufgaben werden zufällig aus diesem Wertungsbereich gewählt",
+        "it": "I problemi saranno scelti a caso in questo intervallo di rating",
+        "pt": "Os problemas serão escolhidos ao acaso nesta faixa de rating"
+    },
+    {
+        "en": "Starting Rating",
+        "es": "Rating inicial",
+        "fr": "Classement de départ",
+        "de": "Startwertung",
+        "it": "Rating iniziale",
+        "pt": "Rating inicial"
+    },
+    {
+        "en": "White's Pieces",
+        "es": "Piezas blancas",
+        "fr": "Pièces blanches",
+        "de": "Weiße Figuren",
+        "it": "Pezzi bianchi",
+        "pt": "Peças brancas"
+    },
+    {
+        "en": "Black's Pieces",
+        "es": "Piezas negras",
+        "fr": "Pièces noires",
+        "de": "Schwarze Figuren",
+        "it": "Pezzi neri",
+        "pt": "Peças pretas"
+    },
+    {
+        "en": "Yes - show all moves above the cutoff percentage",
+        "es": "Sí: mostrar todas las jugadas por encima del porcentaje mínimo",
+        "fr": "Oui : montrer tous les coups au-dessus du pourcentage minimum",
+        "de": "Ja – alle Züge über dem Mindestprozentsatz zeigen",
+        "it": "Sì: mostra tutte le mosse sopra la percentuale minima",
+        "pt": "Sim: mostrar todos os lances acima da percentagem mínima"
+    },
+    {
+        "en": "No - show only the moves in the tree",
+        "es": "No: mostrar solo las jugadas del árbol",
+        "fr": "Non : montrer seulement les coups de l'arbre",
+        "de": "Nein – nur die Züge im Baum zeigen",
+        "it": "No: mostra solo le mosse nell'albero",
+        "pt": "Não: mostrar só os lances da árvore"
+    },
+    {
+        "en": "Save & Load a File",
+        "es": "Guardar y cargar un archivo",
+        "fr": "Enregistrer et charger un fichier",
+        "de": "Datei speichern & laden",
+        "it": "Salva e carica un file",
+        "pt": "Guardar e carregar um ficheiro"
+    },
+    {
+        "en": "Dropbox Sync",
+        "es": "Sincronización con Dropbox",
+        "fr": "Synchronisation Dropbox",
+        "de": "Dropbox-Synchronisierung",
+        "it": "Sincronizzazione Dropbox",
+        "pt": "Sincronização com o Dropbox"
+    },
+    {
+        "en": "Sign in and get my data",
+        "es": "Iniciar sesión y obtener mis datos",
+        "fr": "Se connecter et récupérer mes données",
+        "de": "Anmelden und meine Daten holen",
+        "it": "Accedi e prendi i miei dati",
+        "pt": "Iniciar sessão e obter os meus dados"
+    },
+    {
+        "en": "A backup, or to move your data to another device",
+        "es": "Una copia de seguridad, o para pasar tus datos a otro dispositivo",
+        "fr": "Une sauvegarde, ou pour passer vos données sur un autre appareil",
+        "de": "Eine Sicherung oder um deine Daten auf ein anderes Gerät zu bringen",
+        "it": "Un backup, o per spostare i dati su un altro dispositivo",
+        "pt": "Uma cópia de segurança, ou para passar os dados para outro dispositivo"
+    },
+    {
+        "en": "Keeps your devices up to date",
+        "es": "Mantiene tus dispositivos al día",
+        "fr": "Garde vos appareils à jour",
+        "de": "Hält deine Geräte auf dem neuesten Stand",
+        "it": "Tiene aggiornati i tuoi dispositivi",
+        "pt": "Mantém os seus dispositivos atualizados"
+    },
+    {
+        "en": "Your repertoires from ChessVis",
+        "es": "Tus repertorios de ChessVis",
+        "fr": "Vos répertoires de ChessVis",
+        "de": "Deine Repertoires von ChessVis",
+        "it": "I tuoi repertori da ChessVis",
+        "pt": "Os seus repertórios do ChessVis"
+    },
+    {
+        "en": "This device",
+        "es": "Este dispositivo",
+        "fr": "Cet appareil",
+        "de": "Dieses Gerät",
+        "it": "Questo dispositivo",
+        "pt": "Este dispositivo"
+    },
+    {
+        "en": "Connected to Dropbox",
+        "es": "Conectado a Dropbox",
+        "fr": "Connecté à Dropbox",
+        "de": "Mit Dropbox verbunden",
+        "it": "Connesso a Dropbox",
+        "pt": "Ligado ao Dropbox"
     }
 ]
 

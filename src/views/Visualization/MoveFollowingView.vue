@@ -132,6 +132,7 @@
   const PIECE_COUNTS = Array.from({ length : 30 }, (_, i) => i + 3)        // move_random/3.json .. 32.json
   const GAME_FILES = 10                                                    // move_games/1.json .. 10.json
   const PLURAL = { b : "bishops", n : "knights", r : "rooks", q : "queens" }
+  const SINGULAR = { b : "bishop", n : "knight", r : "rook", q : "queen" }
   const DEFAULT_SPECIFIC = { w : { b : 1, n : 1, r : 0, q : 0 }, b : { b : 1, n : 1, r : 0, q : 0 } }
   const saved = loadSettings("moves", { moves : 3, pieces : 12, specific : DEFAULT_SPECIFIC })
   const movesAtATime = ref(Math.min(10, Math.max(1, saved.moves || 3)))
@@ -655,31 +656,53 @@
     if (source.value == "random")
       rows.push({ key : "pieces", heading : translateEnglishWords("Pieces"), headingWords : "pieces",
                   ...numbers(PIECE_COUNTS, "pieces"), current : pieces.value, currentString : String(pieces.value) })
-    if (source.value == "specific")
+    // specific pieces: one row for each side ("2 Knights, 1 Rook"), which opens that
+    // side's four rows (colourLevel)
+    if (source.value == "specific" && colourLevel == null)
       for (const colour of ["w", "b"])
-        for (const p of SPECIFIC_PIECES) {
-          const colourWord = (colour == "w") ? "white" : "black"
-          rows.push({ key : colour + p, colour, piece : p,
-                      heading : translateEnglishWords(colour == "w" ? "White" : "Black") + " " + translateEnglishWords(PLURAL[p]),
-                      headingWords : colourWord + " " + PLURAL[p],
-                      ...numbers(Array.from({ length : MAX_SPECIFIC + 1 }, (_, i) => i), ""),
-                      current : specific.value[colour][p], currentString : String(specific.value[colour][p]) })
-        }
+        rows.push({ key : "side", colour, opens : true,
+                    heading : translatePhrase(colour == "w" ? "White's Pieces" : "Black's Pieces"),
+                    headingWords : (colour == "w" ? "white" : "black") + " pieces",
+                    currentString : sideText(colour) })
     optionRows = rows.map((row, index) => ({ ...row, index }))
     return optionRows
   }
 
+  // one side's pieces, a row for each (the level opened from White's or Black's Pieces)
+  var colourLevel = null
+  function sideRows(colour) {
+    const numbers = (list) => ({ display : list.map(String), displayWords : list.map((n) => wordsForNumber(n)), values : list })
+    return SPECIFIC_PIECES.map((p, index) => ({ key : colour + p, colour, piece : p, index,
+              heading : translateEnglishWords(colour == "w" ? "White" : "Black") + " " + translateEnglishWords(PLURAL[p]),
+              headingWords : PLURAL[p],
+              ...numbers(Array.from({ length : MAX_SPECIFIC + 1 }, (_, i) => i)),
+              current : specific.value[colour][p], currentString : String(specific.value[colour][p]) }))
+  }
+  function sideText(colour) {
+    const list = SPECIFIC_PIECES.filter((p) => specific.value[colour][p] > 0)
+    return list.length == 0 ? translateEnglishWords("None") :
+      list.map((p) => specific.value[colour][p] + " " + translateEnglishWords(specific.value[colour][p] == 1 ? SINGULAR[p] : PLURAL[p])).join(", ")
+  }
+  const currentRows = () => colourLevel == null ? optionChoices() : (optionRows = sideRows(colourLevel))
+
   function showOptions() {
-    if (showState.value == SHOW_EXERCISE)
+    if (showState.value == SHOW_EXERCISE) {
       optionsAtStart = optionsKey()
-    multipleOptionsArray.value = optionChoices()
+      colourLevel = null
+    }
+    multipleOptionsArray.value = currentRows()
     emit("word-list", buildWordListFromChoiceList(multipleOptionsArray.value.map((o) => o.headingWords)))
     showState.value = SHOW_MULTI_OPTIONS
   }
 
   function multiOptionsClick(index) {
     singleOptionFor = index
-    const option = optionChoices()[index]
+    const option = currentRows()[index]
+    if (option.opens) {
+      colourLevel = option.colour
+      showOptions()
+      return
+    }
     singleOptionHeading.value = option.heading
     singleOptionArray.value = option.values.map((value, i) => ({ index : i,
         name : option.display[i], words : option.displayWords[i], id : value, radio : "" + value }))
@@ -710,6 +733,12 @@
   }
 
   function multiOptionsToolbarClick(selected) {
+    // done in one side's pieces: back to the options
+    if (selected == "done" && colourLevel != null) {
+      colourLevel = null
+      showOptions()
+      return
+    }
     if (selected == "done") {
       showState.value = SHOW_EXERCISE
       emit("word-list", wordlistExercise)

@@ -26,17 +26,37 @@
                         @toolbar-click="singleOptionToolbarClick"/>
       </div>
 
-      <!-- Your rating (drift): a slider, as in ChessVis, or said -->
+      <!-- Your rating (drift): a slider, as in ChessVis, or said. Voice off: the one
+           Puzzle Rating screen, as ChessVis's: a switch between a range (two knobs,
+           with how many puzzles) and a starting rating (one knob) -->
       <div v-if="showState == SHOW_RATING_SLIDER" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
-        <TopLine :style="styleTopline" :title="sliderTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="sliderTopline" />
+        <TopLine :style="styleTopline" :title="voiceOff ? puzzleRatingTitle : sliderTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="sliderTopline" />
         <div :style="styleMiddle" class="pz-slider">
-          <div class="pz-slider-value" aria-live="polite">{{ sliderValue }}</div>
-          <ion-range :min="LOWEST_RATING" :max="HIGHEST_RATING" :step="1" :value="sliderValue" :pin="true"
-                     :aria-label="sliderTitle" @ionInput="(e) => sliderValue = e.detail.value" @ionChange="sliderChanged">
-            <div slot="start">{{ LOWEST_RATING }}</div>
-            <div slot="end">{{ HIGHEST_RATING }}</div>
-          </ion-range>
-          <p class="pz-slider-note">{{ sliderNote }}</p>
+          <ion-toggle v-if="voiceOff" :checked="settings.ratingMode == 'range'" @ionChange="(e) => rangeToggled(e.detail.checked)"
+                      label-placement="end" justify="start" class="pz-range-toggle">
+            {{ rangeToggleText }}
+          </ion-toggle>
+          <template v-if="voiceOff && settings.ratingMode == 'range'">
+            <div class="pz-rating-line" aria-live="polite">
+              {{ ratingWord }}: {{ rangeLow }} {{ toWord }} {{ rangeHigh }}<span v-if="index"> / {{ countWord }}={{ rangeCount.toLocaleString() }}</span>
+            </div>
+            <ion-range :min="LOWEST_RATING" :max="HIGHEST_RATING" :step="100" :snaps="false" :dual-knobs="true" :pin="true"
+                       :value="{ lower : rangeLow, upper : rangeHigh }" :aria-label="puzzleRatingTitle"
+                       @ionInput="(e) => { rangeLow = e.detail.value.lower; rangeHigh = e.detail.value.upper }"
+                       @ionChange="rangeChanged">
+              <div slot="start">{{ LOWEST_RATING }}</div>
+              <div slot="end">{{ HIGHEST_RATING }}</div>
+            </ion-range>
+          </template>
+          <template v-else>
+            <div :class="voiceOff ? 'pz-rating-line' : 'pz-slider-value'" aria-live="polite">{{ voiceOff ? startingRatingWord + ": " : "" }}{{ sliderValue }}</div>
+            <ion-range :min="LOWEST_RATING" :max="HIGHEST_RATING" :step="1" :value="sliderValue" :pin="true"
+                       :aria-label="sliderTitle" @ionInput="(e) => sliderValue = e.detail.value" @ionChange="sliderChanged">
+              <div slot="start">{{ LOWEST_RATING }}</div>
+              <div slot="end">{{ HIGHEST_RATING }}</div>
+            </ion-range>
+            <p v-if="!voiceOff" class="pz-slider-note">{{ sliderNote }}</p>
+          </template>
         </div>
         <ToolBar :style="styleToolbar" :elements="sliderToolbar" :trigger="sliderToolbarTrigger" @toolbar-click="sliderToolbarClick" />
       </div>
@@ -86,7 +106,7 @@
   // player's rating changes once per puzzle, and the history keeps it (so it's
   // never served again).
 
-  import { IonPage, IonContent, IonRange } from '@ionic/vue'
+  import { IonPage, IonContent, IonRange, IonToggle } from '@ionic/vue'
   import { computed } from "@vue/reactivity"
   import { ref, watch, onMounted, nextTick } from 'vue'
   import { Chess } from 'chess.js'
@@ -1127,6 +1147,15 @@
                   display : STARTS.map((t, i) => (i + 1) + " - " + translatePhrase(t)), displayWords : ["one", "two"], values : [0, 1],
                   current : s.timerStarts, currentString : translatePhrase(STARTS[s.timerStarts]) })
     }
+    if (voiceOff) {
+      // the one Puzzle Rating screen (showRatingSlider)
+      rows[1] = { key : "start", heading : translatePhrase("Puzzle Rating"), headingWords : "rating",
+                  currentString : s.ratingMode == "range" ?
+                    s.low + " " + translateEnglishWords("to") + " " + s.high +
+                      (index ? " (" + countPuzzles(index, s.categories, s.low, s.high).toLocaleString() + ")" : "") :
+                    translatePhrase("Starting Rating") + ": " + Math.round(player.r) }
+    }
+    else
     if (s.ratingMode == "range") {
       rows.push({ key : "low", heading : translateEnglishWords("Lowest"), headingWords : "lowest",
                   ...ratings(hundreds(LOWEST_RATING, HIGHEST_RATING - 100)), current : s.low, currentString : String(s.low) })
@@ -1156,7 +1185,32 @@
   const sliderToolbar = [{ index : 0, label : translateEnglishWords("Done"), disabled : false },
                          { index : 1, label : translateEnglishWords("Explain"), disabled : false }]
   const sliderToolbarTrigger = ref(0)
+  // voice off: Rating is one screen (the switch, then the range or the start)
+  const voiceOff = connectionStore.getUseVoice == "no"
+  const puzzleRatingTitle = translatePhrase("Puzzle Rating")
+  const rangeToggleText = translatePhrase("Puzzles will be randomly selected from this rating range")
+  const ratingWord = translateEnglishWords("Rating")
+  const toWord = translateEnglishWords("to")
+  const countWord = translateEnglishWords("Count")
+  const startingRatingWord = translatePhrase("Starting Rating")
+  const rangeLow = ref(600)
+  const rangeHigh = ref(1100)
+  const rangeCount = computed(() => index ? countPuzzles(index, settings.value.categories, rangeLow.value, rangeHigh.value) : 0)
+  function rangeToggled(on) {
+    if (on) setRange(rangeLow.value, rangeHigh.value, false)
+    else setStart(sliderValue.value, false)
+  }
+  function rangeChanged(e) {
+    let { lower, upper } = e.detail.value
+    if (upper - lower < 100) upper = lower + 100
+    setRange(lower, upper, false)
+    rangeLow.value = settings.value.low
+    rangeHigh.value = settings.value.high
+  }
+
   function showRatingSlider() {
+    rangeLow.value = settings.value.low
+    rangeHigh.value = settings.value.high
     sliderValue.value = Math.round(player.r)
     emit("word-list", "command done explain mute listen " + RATING_WORD_LIST)
     showState.value = SHOW_RATING_SLIDER
@@ -1344,6 +1398,9 @@
 .pz-pieces { font-size: 17px; margin: 8px 0; word-spacing: 2px; line-height: 1.5; }
 .pz-slider { padding: 24px 20px; text-align: center; }
 .pz-slider-value { font-size: 44px; font-weight: 700; margin: 12px 0 20px; }
+.pz-range-toggle { display: block; margin: 4px 0 18px; }
+.pz-range-toggle::part(label) { white-space: normal; }
+.pz-rating-line { font-size: 1.3em; font-weight: 600; text-align: center; margin: 8px 0 24px; }
 .pz-slider-note { margin-top: 24px; font-size: 16px; opacity: 0.85; }
 .pz-moves { font-size: 18px; font-weight: 600; margin: 10px 0; word-spacing: 3px; }
 .pz-visualize { font-size: 18px; margin: 10px 0 4px; word-spacing: 3px; }

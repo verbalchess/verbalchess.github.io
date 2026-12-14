@@ -355,7 +355,28 @@
       status.value = translatePhrase("The opening explorer needs the internet the first time you look at a position.")
       return
     }
+    // the explorer opens where it was left (not the builder, which has its repertoire's tree)
+    const line = building ? [] : lastLine()
+    if (line.length > 0) {
+      try {
+        goToLine(line)
+        return
+      } catch (e) {
+        chess = new Chess()
+      }
+    }
     showPosition()
+  }
+
+  // the line the explorer was last at (this device only)
+  const LAST_LINE_KEY = "explorerLastLine"
+  function lastLine() {
+    try { return JSON.parse(localStorage.getItem(LAST_LINE_KEY)) || [] } catch (e) { return [] }
+  }
+  function keepLine() {
+    if (building || myGames)
+      return
+    try { localStorage.setItem(LAST_LINE_KEY, JSON.stringify(chess.history())) } catch (e) {}
   }
 
   // ---- the position
@@ -364,6 +385,7 @@
 
   async function showPosition(keepPicked = null) {
     boardFen.value = chess.fen()
+    keepLine()
     // nothing to take back at the starting position
     toolbarAt(TOOLBAR_BACK).disabled = history.length == 0
     if (myGames)
@@ -821,9 +843,15 @@
       askRemove()
       return
     }
-    if (i == OPTION_COVERAGE) {          // Yes / No: a tap changes it
-      saveSettings({ treeCoverage : !treeCoverage() })
-      openOptions()
+    if (i == OPTION_COVERAGE) {          // Yes / No, as the other single-choice lists
+      singleOptionWhich = shown
+      singleOptionHeading.value = translatePhrase(OPTIONS[shown].heading)
+      singleOptionArray.value = [
+        { index : 0, name : translatePhrase("Yes - show all moves above the cutoff percentage"), id : "yes", words : "yes", radio : "yes" },
+        { index : 1, name : translatePhrase("No - show only the moves in the tree"), id : "no", words : "no", radio : "no" }]
+      singleOptionSelected.value = treeCoverage() ? "yes" : "no"
+      showState.value = SHOW_SINGLE_OPTION
+      emit("word-list", buildWordListFromChoiceList(["yes", "no"]))
       return
     }
     if (i == OPTION_FEN || i == OPTION_PGN) {
@@ -851,6 +879,10 @@
     singleOptionSelected.value = value
     if (asking) {
       answered(value == "yes")
+      return
+    }
+    if (OPTIONS[singleOptionWhich].key == OPTION_COVERAGE) {
+      saveSettings({ treeCoverage : value == "yes" })
       return
     }
     saveSettings({ persona : value })

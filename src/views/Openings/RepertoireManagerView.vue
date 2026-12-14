@@ -59,11 +59,11 @@
 <script setup>
   // The repertoire manager, as ChessVis's: the user's repertoires in a table
   // (Drill, Color, Name, Rating, Percent Target, Lock, Last Update), and Add,
-  // Edit, Copy. A repertoire's
-  // settings, and Delete, are a two-level list, as
-  // elsewhere: Name (typed), Color, Rating Band (bands next to each other, as
-  // in the explorer), Percent Target, Drill and Lock. A locked repertoire
-  // can't be changed or deleted until it's unlocked; it can be copied.
+  // Edit, Copy, Delete (asked first). A repertoire's settings (Edit, and after
+  // Add) are a two-level list, as elsewhere: Name (typed), Color, Rating Band
+  // (bands next to each other, as in the explorer), Percent Target; Drill and
+  // Lock are ticked in the table. A locked repertoire can't be edited or
+  // deleted until it's unlocked; it can be copied.
   //
   // Voice: "command three" picks the third repertoire; "command drill three"
   // and "command lock three" tick or untick; "command add", "command edit",
@@ -227,9 +227,9 @@
     say(r.name + ": " + translateEnglishWords(field == "drill" ? "Drill" : "Lock") + " " + yesNo(!r[field]))
   }
 
-  // ---- toolbar: Add, Edit, Copy, Explain (Delete is in Edit's list; the
-  // builder and Practice are in the Openings menu, on the highlighted one)
-  const T_ADD = 0, T_EDIT = 2, T_COPY = 3, T_EXPLAIN = 4
+  // ---- toolbar: Add, Edit, Copy, Delete (asked first), Explain (the builder and
+  // Practice are in the Openings menu, on the highlighted one)
+  const T_ADD = 0, T_DELETE = 1, T_EDIT = 2, T_COPY = 3, T_EXPLAIN = 4
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   const nameToolbar = [{ index : 0, label : translateEnglishWords("Done"), disabled : false }]
@@ -240,6 +240,7 @@
       { index : T_ADD, label : translateEnglishWords("Add"), disabled : false },
       { index : T_EDIT, label : translateEnglishWords("Edit"), disabled : !r },
       { index : T_COPY, label : translateEnglishWords("Copy"), disabled : !r },
+      { index : T_DELETE, label : translateEnglishWords("Delete"), disabled : !r || r.locked },
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
     ]
     toolbarTrigger.value++
@@ -250,6 +251,7 @@
     if (i == T_ADD) add()
     else if (i == T_EDIT) edit()
     else if (i == T_COPY) copy()
+    else if (i == T_DELETE) confirmDelete()
     else if (i == T_EXPLAIN) explainTourInitialize("repertoire_manager")
   }
 
@@ -278,6 +280,11 @@
     const r = selected()
     if (!r)
       return
+    // locked: nothing to edit (Drill and Lock are ticked in the table)
+    if (r.locked) {
+      status.value = translatePhrase("Locked: untick Lock to change it.")
+      return
+    }
     editing = r
     openOptions()
   }
@@ -312,9 +319,7 @@
     { key : "color", heading : "Color", words : "color" },
     { key : "band", heading : "Rating Band", words : "rating band" },
     { key : "percent", heading : "Percent Target", words : "percent target" },
-    { key : "drill", heading : "Drill", words : "drill" },
-    { key : "locked", heading : "Lock", words : "lock" },
-    { key : "delete", heading : "Delete", words : "delete" },
+    // (Drill and Lock are ticked in the table; Delete is on the toolbar)
   ]
   const multipleOptionsArray = ref([])
   const optionsWordsSpoken = ref("")
@@ -324,9 +329,8 @@
   const singleOptionSelected = ref("")
   var singleOptionKey = null
 
-  // a locked repertoire shows only Drill and Lock (no Delete)
   function shownOptions() {
-    return editing.locked ? OPTIONS.filter((o) => o.key == "drill" || o.key == "locked") : OPTIONS
+    return OPTIONS
   }
 
   // "12 moves" under Delete
