@@ -140,8 +140,9 @@
 
   const colourName = (c) => translateEnglishWords(c == "w" ? "White" : "Black")
   const spoken = (move) => buildVerbalSan(move, fileWords).replace(/\t/g, " ")
-  function say(text) {
-    emit("string-to-speak", true, text)
+  // asked: an answer to Describe, spoken even while Openings is quiet (App.vue QUIET_SCREENS)
+  function say(text, asked = false) {
+    emit("string-to-speak", true, text, asked)
   }
 
   // ---- the repertoire: the current one (highlighted in Repertoires), as ChessVis
@@ -521,7 +522,7 @@
       case "play" : boardMove(result[1]); break
       case "ambiguous" : feedback.value = result[1]; say(result[2]); break
       case "describe" :
-        say(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, chess.fen()))
+        say(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, chess.fen()), true)
         break
     }
   }

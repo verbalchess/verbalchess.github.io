@@ -298,9 +298,12 @@
   const feedback = ref("")
   const feedbackClass = ref("")
 
-  function say(text) {
+  // asked: an answer to Describe or Repeat, spoken even while Puzzles is quiet (App.vue QUIET_SCREENS)
+  // a line the player asked for (Read, List, Time...): spoken even while this screen is quiet
+  const sayAsked = (text) => say(text, true)
+  function say(text, asked = false) {
     lastSpoken = text
-    emit('string-to-speak', true, text)
+    emit('string-to-speak', true, text, asked)
   }
 
   var redrawSpaces = ""
@@ -398,7 +401,7 @@
       timeUp()
   }
   function sayTime() {
-    say(Math.max(0, Math.ceil(clockLeft / 1000)) + " " + translateEnglishWords("seconds"))
+    sayAsked(Math.max(0, Math.ceil(clockLeft / 1000)) + " " + translateEnglishWords("seconds"))
   }
   // out of time: not solved, and the solution is shown
   function timeUp() {
@@ -968,7 +971,7 @@
       return
     // a visualized puzzle: the board as shown (the real position is for the player to work out)
     const fen = frozen.value ? shownFen : chess.fen()
-    say(positionWords(fenToPosition(fen), fileWords) + " " + colourName(new Chess(fen).turn()) + " " + translatePhrase("to move") + ".")
+    sayAsked(positionWords(fenToPosition(fen), fileWords) + " " + colourName(new Chess(fen).turn()) + " " + translatePhrase("to move") + ".")
   }
 
   // ---- what was said
@@ -986,7 +989,7 @@
     else if (has("reveal")) reveal()
     else if (has("time") && timed) sayTime()
     else if (has("read")) readBoard()
-    else if (has("repeat")) { if (lastSpoken) say(lastSpoken) }
+    else if (has("repeat")) { if (lastSpoken) say(lastSpoken, true) }
     else if (phase.value == READY && (has("options") || has("option"))) showOptions()
     else if (phase.value == READY && has("range")) {
       // "command range six hundred to eleven hundred"
@@ -1048,7 +1051,7 @@
       case "play" : boardMove(result[1]); break     // in Explore, any legal move
       case "ambiguous" : feedback.value = result[1]; say(result[2]); break
       case "describe" :
-        say(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, frozen.value ? shownFen : chess.fen()))
+        say(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, frozen.value ? shownFen : chess.fen()), true)
         break
     }
   }

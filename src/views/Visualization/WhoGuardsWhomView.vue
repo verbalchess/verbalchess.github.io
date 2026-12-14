@@ -159,9 +159,12 @@
   const moveWords = (move) => pieceName(move[0]) + " " + translateEnglishWords("to") + " " + squareWords(move.slice(1))
   const moveText = (move) => pieceName(move[0]) + " " + translateEnglishWords("to") + " " + move.slice(1)
 
-  function say(text) {
+  // asked: an answer to Repeat, spoken even while this screen is quiet (App.vue QUIET_SCREENS)
+  // a line the player asked for (Read, List, Time...): spoken even while this screen is quiet
+  const sayAsked = (text) => say(text, true)
+  function say(text, asked = false) {
     lastSpoken = text
-    emit('string-to-speak', true, text)
+    emit('string-to-speak', true, text, asked)
   }
 
   function setToolbar() {
@@ -299,7 +302,7 @@
     if (moves.length == 0)
       words.push(translatePhrase("No moves yet."))
     moves.forEach((move, i) => words.push((i + 1) + ". " + moveWords(move) + "."))
-    say(words.join(" "))
+    sayAsked(words.join(" "))
   }
 
   function toggleList() {
@@ -409,7 +412,7 @@
     else if (has("hide")) { if (revealed.value) toggleReveal(); else if (showList.value) toggleList() }
     else if (has("starting") || (has("start") && has("position")))
       say(translatePhrase("Starting position") + ": " + positionWords(startPosition) + ".")
-    else if (has("repeat") && lastSpoken) say(lastSpoken)
+    else if (has("repeat") && lastSpoken) say(lastSpoken, true)
   }
 
   function processWords(text) {

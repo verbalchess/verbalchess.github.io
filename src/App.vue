@@ -945,10 +945,24 @@
     useGetData("get_mp3_tab.php", formData,processMp3JsonResponse)
   }
 
-  function stringToSpeak(usePlayerVoice,whatToSay) {
+  // Puzzles, Openings and Visualization say nothing for now, while Henry decides
+  // what should be spoken there: each screen still asks for its lines, and they're
+  // dropped here, except an answer to something the player asked for (Describe,
+  // Repeat), which the screen marks with asked. To bring a line back, pass asked
+  // (true) where the screen says it, or take its screen out of this list.
+  const QUIET_SCREENS = [SHOW_VISUALIZATION_MENU, SHOW_WHO_GUARDS_WHOM, SHOW_STATIC_BOARD, SHOW_MOVE_FOLLOWING,
+        SHOW_PUZZLES, SHOW_PUZZLE_MENU, SHOW_PUZZLE_HISTORY,
+        SHOW_EXPLORER, SHOW_OPENINGS_MENU, SHOW_REPERTOIRES, SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL,
+        SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS]
+
+  function stringToSpeak(usePlayerVoice,whatToSay,asked) {
     console.log("********** STRING",usePlayerVoice,whatToSay,audioContext?.state)
     if (!voiceIsOn())
       return
+    if (!asked && QUIET_SCREENS.includes(showState.value)) {
+      console.log("********** (quiet screen, not spoken)", whatToSay)
+      return
+    }
 
     // Standalone: the device's own voices, since the server's clips aren't
     // available. A device voice chosen in Select Voices is used; otherwise

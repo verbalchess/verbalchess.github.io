@@ -203,9 +203,12 @@
       boardSideCar.value = sideCarFor(code)
   }
 
-  function say(text) {
+  // asked: an answer to Repeat, spoken even while this screen is quiet (App.vue QUIET_SCREENS)
+  // a line the player asked for (Read, List, Time...): spoken even while this screen is quiet
+  const sayAsked = (text) => say(text, true)
+  function say(text, asked = false) {
     lastSpoken = text
-    emit('string-to-speak', true, text)
+    emit('string-to-speak', true, text, asked)
   }
 
   var redrawSpaces = ""
@@ -340,9 +343,9 @@
         translatePhrase("Say command replicate when ready."))
   }
 
-  function repeatMoves() {
+  function repeatMoves(asked = false) {
     if (game && !atEnd() && phase.value != READY)
-      say(movesWords(game, at, chunk(), fileWords))
+      say(movesWords(game, at, chunk(), fileWords), asked)
   }
 
   function startUpdate() {
@@ -396,11 +399,11 @@
     if (!game)
       return
     if (phase.value == UPDATE || (phase.value == RESULT && showingMine))
-      say(translatePhrase("Your board") + ": " + positionWords(rebuilt, fileWords))
+      sayAsked(translatePhrase("Your board") + ": " + positionWords(rebuilt, fileWords))
     else if (phase.value == RESULT)
-      say(positionWords(after(), fileWords))
+      sayAsked(positionWords(after(), fileWords))
     else
-      say(positionWords(current(), fileWords))
+      sayAsked(positionWords(current(), fileWords))
   }
 
   const pieceOn = (piece, square, spoken) => pieceWords(piece) + " " + (spoken ? squareWords(square, fileWords) : square)
@@ -562,11 +565,11 @@
           look(true)
       }
       else
-        repeatMoves()
+        repeatMoves(true)
     }
     else if (has("repeat")) {
-      if ((phase.value == RESULT || phase.value == READY) && lastSpoken) say(lastSpoken)
-      else repeatMoves()
+      if ((phase.value == RESULT || phase.value == READY) && lastSpoken) say(lastSpoken, true)
+      else repeatMoves(true)
     }
   }
 
