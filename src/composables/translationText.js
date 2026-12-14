@@ -10532,12 +10532,12 @@ const phraseJson =
         "pt": "Não: mostrar só os lances da árvore"
     },
     {
-        "en": "Save & Load a File",
-        "es": "Guardar y cargar un archivo",
-        "fr": "Enregistrer et charger un fichier",
-        "de": "Datei speichern & laden",
-        "it": "Salva e carica un file",
-        "pt": "Guardar e carregar um ficheiro"
+        "en": "Save/Load User Data File",
+        "es": "Guardar/cargar archivo de datos de usuario",
+        "fr": "Enregistrer/charger le fichier de données",
+        "de": "Benutzerdaten-Datei speichern/laden",
+        "it": "Salva/carica file dei dati utente",
+        "pt": "Guardar/carregar ficheiro de dados do utilizador"
     },
     {
         "en": "Dropbox Sync",
@@ -10556,12 +10556,12 @@ const phraseJson =
         "pt": "Iniciar sessão e obter os meus dados"
     },
     {
-        "en": "A backup, or to move your data to another device",
-        "es": "Una copia de seguridad, o para pasar tus datos a otro dispositivo",
-        "fr": "Une sauvegarde, ou pour passer vos données sur un autre appareil",
-        "de": "Eine Sicherung oder um deine Daten auf ein anderes Gerät zu bringen",
-        "it": "Un backup, o per spostare i dati su un altro dispositivo",
-        "pt": "Uma cópia de segurança, ou para passar os dados para outro dispositivo"
+        "en": "Make a backup or manually move results to another device",
+        "es": "Haz una copia de seguridad o pasa tus resultados a otro dispositivo a mano",
+        "fr": "Faites une sauvegarde ou déplacez vos résultats vers un autre appareil à la main",
+        "de": "Mach eine Sicherung oder übertrage deine Ergebnisse von Hand auf ein anderes Gerät",
+        "it": "Fai un backup o sposta a mano i risultati su un altro dispositivo",
+        "pt": "Faça uma cópia de segurança ou passe os resultados para outro dispositivo à mão"
     },
     {
         "en": "Keeps your devices up to date",
@@ -10668,12 +10668,12 @@ const phraseJson =
         "pt": "Os seus repertórios, histórico de problemas, partidas e histórico de visualização do ChessVis.com e do Verbal Chess Classic. Os repertórios chegam como \"Nome (ChessVis)\"; uma cópia que editar aqui passa a ser sua. Repita quando quiser: só chega o que é novo. As suas definições aqui ficam como estão."
     },
     {
-        "en": "Repertoires, puzzles, games and more",
-        "es": "Repertorios, problemas, partidas y más",
-        "fr": "Répertoires, problèmes, parties et plus",
-        "de": "Repertoires, Aufgaben, Partien und mehr",
-        "it": "Repertori, problemi, partite e altro",
-        "pt": "Repertórios, problemas, partidas e mais"
+        "en": "Import repertoires and history files",
+        "es": "Importar repertorios e historiales",
+        "fr": "Importer les répertoires et les historiques",
+        "de": "Repertoires und Verläufe importieren",
+        "it": "Importa repertori e cronologie",
+        "pt": "Importar repertórios e históricos"
     },
     {
         "en": "Everything here is up to date with ChessVis.",
