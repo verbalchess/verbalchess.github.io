@@ -82,6 +82,16 @@ function archiveGame(game) {
   logAdd("games", archived.gameid, archived)
 }
 
+// a game from ChessVis (chessvisImport.js; its cvid is ChessVis's game id): into its
+// place, once, and to the other devices
+export function addImportedGame(game) {
+  if (loadHistory().some((g) => g.cvid != null && g.cvid == game.cvid))
+    return false
+  mergeGame(game)
+  logAdd("games", game.gameid, game)
+  return true
+}
+
 // a game from another device: into its place, newest first
 export function mergeGame(game) {
   if (!game || game.gameid == null)
@@ -380,7 +390,7 @@ export function localGameHistory(formData, callback) {
     blindness : listed.map((g) => g.level).join("\t"),
     moves : listed.map((g) => Math.ceil(g.sans.length / 2)).join("\t"),
     skills : listed.map((g) => g.skill).join("\t"),
-    engine : listed.map((g) => (g.engine == "maia") ? "Maia" : "StockFish").join("\t"),
+    engine : listed.map((g) => ({ maia : "Maia", komodo : "Komodo" })[g.engine] || "StockFish").join("\t"),
     date : listed.map((g) => dateString(g.gameid)).join("\t"),
     color : listed.map((g) => g.white).join("\t"),
     score : listed.map((g) => g.result).join("\t"),     // the result: no engine scores on the device

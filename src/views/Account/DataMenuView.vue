@@ -204,7 +204,7 @@
   const disconnectDetail = translatePhrase("Stops syncing on this device. Your data stays here and in your Dropbox.")
 
   const chessvisLabel = translatePhrase("Get my ChessVis data")
-  const chessvisDetail = translatePhrase("Your repertoires from ChessVis.com and Verbal Chess Classic, as \"Name (ChessVis)\". Do it again any time for their latest changes. A copy you edit here becomes your own.")
+  const chessvisDetail = translatePhrase("Your repertoires, puzzle history, games and Visualization history from ChessVis.com and Verbal Chess Classic. Repertoires come in as \"Name (ChessVis)\"; a copy you edit here becomes your own. Do it again any time: only what's new comes in. Your settings here stay as they are.")
   const signedInAs = translatePhrase("Signed in as")
   const signOutLabel = translatePhrase("Sign out")
   const emailLabel = translatePhrase("ChessVis email")
@@ -226,7 +226,7 @@
     { label : panelTitles.device, sub : deviceName.value, go : "device" },
     { label : panelTitles.file, sub : translatePhrase("A backup, or to move your data to another device"), go : "file" },
     { label : panelTitles.dropbox, sub : connected.value ? translatePhrase("Connected to Dropbox") : translatePhrase("Keeps your devices up to date"), go : "dropbox" },
-    { label : panelTitles.chessvis, sub : chessvisSignedIn.value ? signedInAs + " " + chessvisAccount.value : translatePhrase("Your repertoires from ChessVis"), go : "chessvis" },
+    { label : panelTitles.chessvis, sub : chessvisSignedIn.value ? signedInAs + " " + chessvisAccount.value : translatePhrase("Repertoires, puzzles, games and more"), go : "chessvis" },
   ])
   function openPanel(which) {
     panel.value = which
@@ -425,13 +425,23 @@
       message.value = translatePhrase("ChessVis can't be reached right now. Try again later.")
       return
     }
-    if (result.added + result.updated + result.removed == 0) {
-      message.value = translatePhrase("Your repertoires here are up to date with ChessVis.")
+    if (result.added + result.updated + result.removed + result.puzzles + result.games + result.visualization == 0) {
+      message.value = translatePhrase("Everything here is up to date with ChessVis.")
       return
     }
-    message.value = translatePhrase("Repertoires from ChessVis") + ": " +
-      result.added + " " + translateEnglishWords("new") + ", " + result.updated + " " + translatePhrase("updated") + ", " +
-      result.removed + " " + translateEnglishWords("removed") + ". " + translatePhrase("They're with your other repertoires.")
+    // what came in, one line each: repertoires, puzzles, games, Visualization
+    const lines = []
+    if (result.added + result.updated + result.removed > 0)
+      lines.push(translatePhrase("Repertoires from ChessVis") + ": " +
+        result.added + " " + translateEnglishWords("new") + ", " + result.updated + " " + translatePhrase("updated") + ", " +
+        result.removed + " " + translateEnglishWords("removed") + ".")
+    if (result.puzzles > 0)
+      lines.push(translatePhrase("Puzzles tried") + ": " + result.puzzles + " (" + translatePhrase("in Puzzle History") + ").")
+    if (result.games > 0)
+      lines.push(translatePhrase("Games") + ": " + result.games + " (" + translatePhrase("in Game History") + ").")
+    if (result.visualization > 0)
+      lines.push(translatePhrase("Visualization runs") + ": " + result.visualization + ".")
+    message.value = lines.join(" ")
   }
 
   function saveName() {

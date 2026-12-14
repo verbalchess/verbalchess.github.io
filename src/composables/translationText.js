@@ -10658,6 +10658,78 @@ const phraseJson =
         "de": "Bewertungen aus Sicht von Weiß: + Weiß steht besser, - Schwarz steht besser.",
         "it": "I punteggi sono per il Bianco: + meglio il Bianco, - meglio il Nero.",
         "pt": "As avaliações são para as brancas: + melhor para as brancas, - melhor para as pretas."
+    },
+    {
+        "en": "Your repertoires, puzzle history, games and Visualization history from ChessVis.com and Verbal Chess Classic. Repertoires come in as \"Name (ChessVis)\"; a copy you edit here becomes your own. Do it again any time: only what's new comes in. Your settings here stay as they are.",
+        "es": "Tus repertorios, historial de problemas, partidas e historial de visualización de ChessVis.com y Verbal Chess Classic. Los repertorios llegan como \"Nombre (ChessVis)\"; una copia que edites aquí pasa a ser tuya. Hazlo de nuevo cuando quieras: solo llega lo nuevo. Tus ajustes de aquí no cambian.",
+        "fr": "Vos répertoires, historique de problèmes, parties et historique de visualisation de ChessVis.com et Verbal Chess Classic. Les répertoires arrivent sous le nom « Nom (ChessVis) » ; une copie que vous modifiez ici devient la vôtre. Recommencez quand vous voulez : seules les nouveautés arrivent. Vos réglages ici ne changent pas.",
+        "de": "Deine Repertoires, dein Aufgabenverlauf, deine Partien und dein Visualisierungsverlauf von ChessVis.com und Verbal Chess Classic. Repertoires kommen als „Name (ChessVis)“; eine Kopie, die du hier bearbeitest, gehört dann dir. Wiederhole es jederzeit: Nur Neues kommt dazu. Deine Einstellungen hier bleiben, wie sie sind.",
+        "it": "I tuoi repertori, la cronologia dei problemi, le partite e la cronologia della visualizzazione da ChessVis.com e Verbal Chess Classic. I repertori arrivano come \"Nome (ChessVis)\"; una copia che modifichi qui diventa tua. Ripeti quando vuoi: arriva solo ciò che è nuovo. Le tue impostazioni qui restano come sono.",
+        "pt": "Os seus repertórios, histórico de problemas, partidas e histórico de visualização do ChessVis.com e do Verbal Chess Classic. Os repertórios chegam como \"Nome (ChessVis)\"; uma cópia que editar aqui passa a ser sua. Repita quando quiser: só chega o que é novo. As suas definições aqui ficam como estão."
+    },
+    {
+        "en": "Repertoires, puzzles, games and more",
+        "es": "Repertorios, problemas, partidas y más",
+        "fr": "Répertoires, problèmes, parties et plus",
+        "de": "Repertoires, Aufgaben, Partien und mehr",
+        "it": "Repertori, problemi, partite e altro",
+        "pt": "Repertórios, problemas, partidas e mais"
+    },
+    {
+        "en": "Everything here is up to date with ChessVis.",
+        "es": "Todo aquí está al día con ChessVis.",
+        "fr": "Tout ici est à jour avec ChessVis.",
+        "de": "Hier ist alles auf dem Stand von ChessVis.",
+        "it": "Qui è tutto aggiornato con ChessVis.",
+        "pt": "Aqui está tudo atualizado com o ChessVis."
+    },
+    {
+        "en": "Puzzles tried",
+        "es": "Problemas intentados",
+        "fr": "Problèmes essayés",
+        "de": "Versuchte Aufgaben",
+        "it": "Problemi provati",
+        "pt": "Problemas tentados"
+    },
+    {
+        "en": "in Puzzle History",
+        "es": "en el historial de problemas",
+        "fr": "dans l'historique des problèmes",
+        "de": "im Aufgabenverlauf",
+        "it": "nella cronologia dei problemi",
+        "pt": "no histórico de problemas"
+    },
+    {
+        "en": "in Game History",
+        "es": "en el historial de partidas",
+        "fr": "dans l'historique des parties",
+        "de": "im Partienverlauf",
+        "it": "nella cronologia delle partite",
+        "pt": "no histórico de partidas"
+    },
+    {
+        "en": "Visualization runs",
+        "es": "Sesiones de visualización",
+        "fr": "Séances de visualisation",
+        "de": "Visualisierungsdurchgänge",
+        "it": "Sessioni di visualizzazione",
+        "pt": "Sessões de visualização"
+    },
+    {
+        "en": "Games",
+        "es": "Partidas",
+        "fr": "Parties",
+        "de": "Partien",
+        "it": "Partite",
+        "pt": "Partidas"
+    },
+    {
+        "en": "Timed Puzzle Visualization",
+        "es": "Visualización de problemas cronometrada",
+        "fr": "Visualisation de problèmes chronométrée",
+        "de": "Aufgaben-Visualisierung auf Zeit",
+        "it": "Visualizzazione dei problemi a tempo",
+        "pt": "Visualização de problemas cronometrada"
     }
 ]
 
