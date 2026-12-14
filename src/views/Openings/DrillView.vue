@@ -180,6 +180,9 @@
     orientation.value = repertoire.color == "w" ? "white" : "black"
     heading.value = repertoire.name + ", " + translateEnglishWords("Rating") + ": " + bandRange(repertoire.band, repertoire.bandTo) +
                     " " + translatePhrase("with") + " " + repertoire.percent + "% " + translateEnglishWords("Filter")
+    // spoken on this quiet screen: the repertoire and how many lines it has today
+    const count = queue[repIndex].lines.length
+    say(repertoire.name + ". " + count + " " + translateEnglishWords(count == 1 ? "line" : "lines") + ".", true)
     startLine()
   }
 
@@ -208,7 +211,7 @@
                       " -- " + translateEnglishWords("play") + ": " + numbered(at, first.san)
     lineText.value = translateEnglishWords("Line") + " " + (lineIndex + 1) + " " + translateEnglishWords("of") + " " + lines.length
     setToolbar()
-    say(repertoire.name + ". " + lineText.value + ".")
+    say(translatePhrase("Start line") + " " + (lineIndex + 1) + ".", true)
     advance()
   }
 
@@ -232,7 +235,7 @@
         comment.value = m.comment
         ply++
         busy = false
-        say(colourName(move.color) + ": " + spoken(move) + ".")
+        say(colourName(move.color) + ": " + spoken(move) + ".", true)
         advance()
       }, 700)
       return
@@ -285,7 +288,7 @@
     markSquare(wrongPiece ? chosen.from : chosen.to, "red")
     feedback.value = translatePhrase(wrongPiece ? "Not that piece. Try again." : "Right piece, not that square. Try again.")
     feedbackClass.value = "dr-bad"
-    say(spoken(chosen) + ". " + feedback.value)
+    say(spoken(chosen) + ". " + feedback.value, true)
     const thisLine = line, thisPly = ply
     setTimeout(() => { if (line == thisLine && ply == thisPly) markSquare("", "") }, WRONG_SHOWN_MS)
   }
@@ -303,7 +306,7 @@
     const move = test.move({ from : m.uci.slice(0, 2), to : m.uci.slice(2, 4), promotion : m.uci[4] })
     feedback.value = translateEnglishWords("Hint") + ": " + move.san
     feedbackClass.value = ""
-    say(translateEnglishWords("Hint") + ": " + spoken(move) + ".")
+    say(translateEnglishWords("Hint") + ": " + spoken(move) + ".", true)
   }
 
   function lineDone() {
@@ -320,7 +323,7 @@
     feedback.value = translatePhrase(lineWrong ? "Line done, with a mistake." : "Line done, no mistakes.") + " " +
                      translatePhrase("Again in") + " " + days + " " + translateEnglishWords(days == 1 ? "day" : "days") + "."
     feedbackClass.value = lineWrong ? "dr-bad" : "dr-good"
-    say(feedback.value)
+    say(feedback.value, true)
     // the line's last square green for a second, then the next line
     const last = line.moves[line.moves.length - 1]
     markSquare(last.uci.slice(2, 4), "green")
@@ -381,7 +384,7 @@
     feedbackClass.value = ""
     showConfetti(true)
     setToolbar()
-    say(pathsText.value + " " + feedback.value)
+    say(pathsText.value + " " + feedback.value, true)
   }
 
   // ---- toolbar: Hint, Next-Rep, Explain

@@ -11386,6 +11386,30 @@ const phraseJson =
         "de": "nicht in der Liste.",
         "it": "non è nella lista.",
         "pt": "não está na lista."
+    },
+    {
+        "en": "not in the repertoire.",
+        "es": "no está en el repertorio.",
+        "fr": "n'est pas dans le répertoire.",
+        "de": "nicht im Repertoire.",
+        "it": "non è nel repertorio.",
+        "pt": "não está no repertório."
+    },
+    {
+        "en": "Or say the moves, then command begin.",
+        "es": "O di las jugadas y luego command begin.",
+        "fr": "Ou dites les coups, puis command begin.",
+        "de": "Oder sag die Züge, dann command begin.",
+        "it": "Oppure di' le mosse, poi command begin.",
+        "pt": "Ou diga os lances e depois command begin."
+    },
+    {
+        "en": "Start line",
+        "es": "Empieza la línea",
+        "fr": "Début de la ligne",
+        "de": "Start Linie",
+        "it": "Inizio linea",
+        "pt": "Início da linha"
     }
 ]
 
