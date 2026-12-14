@@ -37,12 +37,6 @@
             <span class="ion-text-wrap">{{ enableSpeechButton }}</span>
           </ion-button>
         </ion-item>
-        <!-- news not seen yet (What's New, preview): the newest, tap to read -->
-        <ion-item v-if="preview && unseenTitle" button class="news-banner" @click="onClick('/whatsnew')">
-          <ion-label class="ion-text-wrap">
-            <b>{{ whatsNewString }}:</b> {{ unseenTitle }}
-          </ion-label>
-        </ion-item>
         <!-- voice off: big tiles to tap, as Chessvis AI; voice on: the list -->
         <MenuTiles remember="main" v-if="!voiceOn" :items="mainTiles" tone="red" @pick="mainTilePicked" />
         <template v-if="voiceOn">
@@ -96,8 +90,8 @@
         </ion-label>
         </ion-item>
         <ion-item v-if="preview">
-        <ion-label @click="onClick('/whatsnew')">
-          {{ whatsNewString }}
+        <ion-label class="ion-text-wrap" @click="onClick('/whatsnew')">
+          {{ whatsNewString }}<span v-if="unseenTitle">: <b>{{ unseenTitle }}</b></span><span v-else-if="lastNewsDate"> ({{ lastNewsDate }})</span>
         </ion-label>
         </ion-item>
         <ion-item>
@@ -261,12 +255,15 @@ const standaloneOnly = preview && !connectionStore.getUseServer
 const STANDALONE_URL = "https://verbalchess.github.io/"
 const inStandaloneString = ref(translatePhrase("Puzzles & Visualization: free in Verbal Chess Standalone"))
 const whatsNewString = ref(translatePhrase("What's New"))
-// the newest news not seen yet (composables/news.js), for the line at the top
+// after What's New: the newest headline not seen yet, in bold (composables/news.js),
+// or else the date of the latest news
 const unseenTitle = ref("")
+const lastNewsDate = ref("")
 if (preview)
-  readNews().then(() => {
+  readNews().then((items) => {
     const unseen = unseenNews()
     unseenTitle.value = (unseen.length > 0) ? unseen[0].title : ""
+    lastNewsDate.value = (items.length > 0) ? (items[0].date || "") : ""
   })
 const visualizationString = ref(translateEnglishWords("Visualization"))
 const puzzlesString = ref(translateEnglishWords("Puzzles"))
@@ -536,12 +533,8 @@ function checkForForceTour() {
 // Tiles have their own names and order: with voice on, the list's names are the words said.
 const mainTiles = computed(() => {
   const useServer = connectionStore.getUseServer
-  const tiles = [
-    { label : translatePhrase("Lichess Play"), sub : translatePhrase("Challenge Player Everywhere"), go : "/lichessmenu" },
-    { label : translatePhrase("Play Computer & Blindfold"),
-      sub : useServer ? translatePhrase("The computer, friends, blindfold") : translatePhrase("Play Stockfish - even or with odds"),
-      go : "/enginemenu" },
-  ]
+  const tiles = []
+  // Puzzles and Visualization first (Standalone; the server version: a link to it)
   if (preview) {
     if (standaloneOnly) {
       tiles.push({ label : puzzlesString.value, sub : translatePhrase("5M Puzzles From Lichess"), go : "/puzzlemenu" })
@@ -549,17 +542,24 @@ const mainTiles = computed(() => {
     }
     else
       tiles.push({ label : translatePhrase("Puzzles & Visualization"), sub : translatePhrase("Free in Verbal Chess Standalone"), go : "standalone" })
+  }
+  // Maia is on the device with preview (composables/maiaEngine.js)
+  tiles.push({ label : translatePhrase("Play Computer"),
+               sub : useServer ? translatePhrase("The computer, friends, blindfold") :
+                     preview ? translatePhrase("Play Stockfish and Maia") : translatePhrase("Play Stockfish - even or with odds"),
+               go : "/enginemenu" })
+  tiles.push({ label : translatePhrase("Play Lichess"), sub : translatePhrase("Challenge Player Everywhere"), go : "/lichessmenu" })
+  if (preview) {
     tiles.push({ label : translatePhrase("Openings & Repertoires"), sub : translatePhrase("Explorer, repertoires, drill"), go : "/openingsmenu" })
     tiles.push({ label : learnString.value, sub : translatePhrase("A shared board with your coach"), go : "/learnwithcoach" })
   }
   // standalone: "Preferences" (no accounts); with the server, sign-in is there too
   tiles.push({ label : useServer ? youLoginRegisterText.value : translateEnglishWords("Preferences"), go : "/accountmenu" })
-  if (connectionStore.getUseServer)
-    tiles.push({ label : isSubscriberDisabledFlag.value ? subscribeText.value + "!" : subscriberText.value,
-                 sub : isSubscriberDisabledFlag.value ? "" : subscriptionExpireText.value, go : "/subscribe" })
+  // (the server version's Subscribe: in its account menu, voice off)
   if (preview)
-    tiles.push({ label : whatsNewString.value, sub : unseenTitle.value, go : "/whatsnew" })
-  tiles.push({ label : showLandingPageString.value, go : "/landingpage" })
+    tiles.push({ label : whatsNewString.value, sub : unseenTitle.value || lastNewsDate.value,
+                 subBold : !!unseenTitle.value, go : "/whatsnew" })
+  // (Show Landing Page: in Preferences, voice off)
   if (showIOSTile.value || isInstallable.value)
     tiles.push({ label : translateEnglishWords("Install App"), go : "install" })
   if (isUrlFromAndroid.value)
@@ -943,11 +943,6 @@ function startTimer() {
 </script>
 
 <style scoped>
-.news-banner {
-  --background : var(--ion-color-warning-tint);
-  --color : var(--ion-color-warning-contrast);
-}
-
 
 .enable-audio-item {
  --padding-start: 0;

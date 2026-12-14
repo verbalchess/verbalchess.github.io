@@ -10370,6 +10370,22 @@ const phraseJson =
         "de": "Kostenlos in Verbal Chess Standalone",
         "it": "Gratis in Verbal Chess Standalone",
         "pt": "Grátis no Verbal Chess Standalone"
+    },
+    {
+        "en": "Play Lichess",
+        "es": "Jugar en Lichess",
+        "fr": "Jouer sur Lichess",
+        "de": "Auf Lichess spielen",
+        "it": "Gioca su Lichess",
+        "pt": "Jogar no Lichess"
+    },
+    {
+        "en": "Play Stockfish and Maia",
+        "es": "Juega contra Stockfish y Maia",
+        "fr": "Jouez contre Stockfish et Maia",
+        "de": "Spiele gegen Stockfish und Maia",
+        "it": "Gioca contro Stockfish e Maia",
+        "pt": "Jogue contra o Stockfish e o Maia"
     }
 ]
 

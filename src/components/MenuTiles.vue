@@ -8,7 +8,7 @@
               :aria-pressed="item.highlight === undefined ? undefined : (item.highlight ? 'true' : 'false')"
               :aria-label="item.sub ? item.label + '. ' + item.sub : item.label" @click="picked(i)">
         <span class="mt-label" aria-hidden="true">{{ item.label }}</span>
-        <span v-if="item.sub" class="mt-sub" aria-hidden="true">{{ item.sub }}</span>
+        <span v-if="item.sub" class="mt-sub" :class="{ 'mt-sub-bold' : item.subBold }" aria-hidden="true">{{ item.sub }}</span>
         <!-- something more in the tile (a choice's preview picture) -->
         <span v-if="$slots.extra" class="mt-extra" aria-hidden="true"><slot name="extra" :index="i" /></span>
       </button>
@@ -96,4 +96,6 @@
 .mt-extra { margin-top: 10px; }
 .mt-label { font-size: clamp(1.35em, 2.6vw, 2.1em); line-height: 1.2; letter-spacing: 0.02em; }
 .mt-sub { margin-top: 8px; font-size: clamp(0.95em, 1.5vw, 1.15em); font-style: italic; letter-spacing: 0.04em; opacity: 0.95; }
+/* something to notice (subBold), as What's New's unread headline */
+.mt-sub-bold { font-weight: 700; font-style: normal; opacity: 1; }
 </style>
