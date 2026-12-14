@@ -15,7 +15,7 @@
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :hint="hintFens" :arrows="arrows" :setSquareColor="squareMarks"
-                          :flagBadMove="false" :canPromoteToAnyPiece="true" @board-move="boardMove" />
+                          :flagBadMove="false" :canPromoteToAnyPiece="false" @board-move="boardMove" />
           </div>
           <div :style="styleInfo" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="pr-heading" v-if="heading">{{ heading }}</div>
@@ -221,7 +221,7 @@
     const mine = movesAt(repertoire.id, chess.fen())
     stage.value = mine.length ? translatePhrase("Your move, from the repertoire.")
                               : translatePhrase("Past the repertoire: your move.")
-    availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
+    availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
     setToolbar()
   }
 

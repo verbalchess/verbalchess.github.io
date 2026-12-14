@@ -86,7 +86,7 @@
               <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                             :setSquareColor="squareColors" :arrows="arrows" :sideCarPiece="sideCarPiece"
                             :doEmitEveryMove="showState == SHOW_SETUP" :sparePieces="showState == SHOW_SETUP ? 'static' : ''"
-                            :flagBadMove="false" :canPromoteToAnyPiece="true"
+                            :flagBadMove="false" :canPromoteToAnyPiece="false"
                             @board-move="boardMove" @move-made="moveMade" />
             </div>
             <div v-show="showState == SHOW_ROOM && !inRoom" class="lc-waiting">{{ waitingText }}</div>
@@ -576,7 +576,7 @@
   function showPosition(quiet, before) {
     chess = chessAt(line.value, line.value.index)
     boardFen.value = chess.fen()
-    availableMoves.value = markup.value.on || showState.value == SHOW_SETUP ? [] : buildAvailableMoves(chess.moves({ verbose : true }), true)
+    availableMoves.value = markup.value.on || showState.value == SHOW_SETUP ? [] : buildAvailableMoves(chess.moves({ verbose : true }), false)
     if (isCoach.value && engineOn.value) scorePosition()
     setToolbar()
     nextTick(() => {

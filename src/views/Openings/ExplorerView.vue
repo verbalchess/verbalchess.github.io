@@ -51,7 +51,7 @@
         <div :style="styleMiddle">
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
-                          :flagBadMove="false" :canPromoteToAnyPiece="true" @board-move="boardMove" />
+                          :flagBadMove="false" :canPromoteToAnyPiece="false" @board-move="boardMove" />
           </div>
 
           <!-- portrait: one scrolling area under the board; landscape (as ChessVis): the line
@@ -398,7 +398,7 @@
       comment.value = last ? last.comment : ""
     }
     toolbarTrigger.value++
-    availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), true)
+    availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
     lineText.value = lineString()
     const name = openings[positionKey(chess.fen())]
     if (name)
