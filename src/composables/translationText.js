@@ -10594,6 +10594,22 @@ const phraseJson =
         "de": "Mit Dropbox verbunden",
         "it": "Connesso a Dropbox",
         "pt": "Ligado ao Dropbox"
+    },
+    {
+        "en": "Puzzles, Visualization, Openings & Coach",
+        "es": "Problemas, visualización, aperturas y entrenador",
+        "fr": "Problèmes, visualisation, ouvertures et coach",
+        "de": "Aufgaben, Visualisierung, Eröffnungen & Trainer",
+        "it": "Problemi, visualizzazione, aperture e coach",
+        "pt": "Problemas, visualização, aberturas e treinador"
+    },
+    {
+        "en": "Puzzles, Visualization, Openings & Coach: free in Verbal Chess Standalone",
+        "es": "Problemas, visualización, aperturas y entrenador: gratis en Verbal Chess Standalone",
+        "fr": "Problèmes, visualisation, ouvertures et coach : gratuits dans Verbal Chess Standalone",
+        "de": "Aufgaben, Visualisierung, Eröffnungen & Trainer: kostenlos in Verbal Chess Standalone",
+        "it": "Problemi, visualizzazione, aperture e coach: gratis in Verbal Chess Standalone",
+        "pt": "Problemas, visualização, aberturas e treinador: grátis no Verbal Chess Standalone"
     }
 ]
 
