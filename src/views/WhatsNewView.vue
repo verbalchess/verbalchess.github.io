@@ -45,7 +45,7 @@
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { newsItems, readNews, unseenNews, markNewsSeen, SUBSTACK_URL } from '@/composables/news.js'
-  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
+  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
   const props = defineProps({
@@ -63,7 +63,7 @@
   const newText = translateEnglishWords("New")
   const substackText = translatePhrase("Henry Feldman on Substack: news about Verbal Chess")
 
-  const WORDS = "command done mute listen substack ignore"
+  const WORDS = "command done mute listen substack ignore scroll up down"
   emit("word-list", WORDS)
 
   const TOOLBAR_SUBSTACK = 0
@@ -122,6 +122,7 @@
     if (said.includes("done")) emit("where-next", "/")
     else if (said.includes("substack")) openSubstack()
     else if (said.includes("mute")) setMuted(true)
+    else if (said.includes("scroll")) scrollElement("whatsnew-list", said.includes("up") ? "up" : "down")
     else if (said.includes("listen")) setMuted(false)
   })
 </script>

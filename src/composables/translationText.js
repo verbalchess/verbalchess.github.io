@@ -4313,6 +4313,22 @@ const rawJson = [
         "de": "Neuling",
         "it": "novizio",
         "pt": "novato"
+    },
+    {
+        "en": "stay",
+        "es": "quedarse",
+        "fr": "rester",
+        "de": "bleiben",
+        "it": "restare",
+        "pt": "ficar"
+    },
+    {
+        "en": "visualized",
+        "es": "visualizado",
+        "fr": "visualisé",
+        "de": "visualisiert",
+        "it": "visualizzato",
+        "pt": "visualizado"
     }
 ]
 
@@ -11250,6 +11266,30 @@ const phraseJson =
         "de": "Sollen wir eine Blindaufgabe lösen?",
         "it": "Risolviamo un problema alla cieca?",
         "pt": "Vamos resolver um problema às cegas?"
+    },
+    {
+        "en": "Visualization Puzzles",
+        "es": "Problemas de visualización",
+        "fr": "Problèmes de visualisation",
+        "de": "Visualisierungsaufgaben",
+        "it": "Problemi di visualizzazione",
+        "pt": "Problemas de visualização"
+    },
+    {
+        "en": "Timed Visualization Puzzles",
+        "es": "Problemas de visualización contrarreloj",
+        "fr": "Problèmes de visualisation chronométrés",
+        "de": "Visualisierungsaufgaben auf Zeit",
+        "it": "Problemi di visualizzazione a tempo",
+        "pt": "Problemas de visualização cronometrados"
+    },
+    {
+        "en": "Puzzle done.",
+        "es": "Problema terminado.",
+        "fr": "Problème terminé.",
+        "de": "Aufgabe beendet.",
+        "it": "Problema finito.",
+        "pt": "Problema concluído."
     }
 ]
 

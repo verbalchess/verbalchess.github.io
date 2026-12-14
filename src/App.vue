@@ -1408,6 +1408,12 @@
           }
     }
 
+  // development only (vite dev server): hand the screen words as if the recognizer
+  // had heard them, for testing voice commands without a microphone:
+  // window.verbalHeard("command scroll down")
+  if (import.meta.env.DEV)
+    window.verbalHeard = (text) => { wordsSaid.value = text; wordsSaidTrigger.value++ }
+
   async function restartVosk() {
     console.log("********************************** Restarting VOSK")
     //speak('restarting')
