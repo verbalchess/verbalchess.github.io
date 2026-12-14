@@ -778,9 +778,15 @@ function calculateLandscapeWidthHeights(availableSpace) {
     }
   }
 
+  // The engine's move shows 2.5 seconds after the player's move was sent: the time
+  // the engine took (scoring the move, thinking, a server round trip) counts toward
+  // it, so a slow reply isn't kept waiting another 2.5 seconds
+  const ENGINE_REPLY_WAIT_MS = 2500
+  let engineMoveAskedAt = 0
+
   function runDelayAfterReceiveEngineMove() {
 
-    let timerSleepAmount = 2500
+    let timerSleepAmount = Math.max(0, ENGINE_REPLY_WAIT_MS - (Date.now() - engineMoveAskedAt))
 
     function oneInterval() {
       clearInterval(id)
@@ -1499,6 +1505,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
  function getEngineMove(fen,from_square,to_square,promotion,san) {
 
     engineMoveJson = null
+    engineMoveAskedAt = Date.now()
 
     availableMoves.value = []
 
