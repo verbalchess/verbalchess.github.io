@@ -3,15 +3,20 @@
   <div id="puzzle-categories" :style="styleMiddle" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
     <div class="pc-summary" aria-live="polite">{{ summaryLabel }}: {{ summary }}</div>
 
-    <!-- level 1: the groups -->
+    <!-- level 1: the groups, as radio buttons like the other single-choice lists
+         (tapping one opens it); the one marked is the group last opened -->
     <ion-list v-if="openGroup == null">
-      <ion-item v-for="group in shownGroups" :key="group.key" button @click="openAt(group.number)"
-                :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
-        <ion-label class="ion-text-wrap">
-          <h2 class="pc-group">{{ group.title }}</h2>
-          <p v-if="group.ticked" class="pc-ticked">{{ group.ticked }}</p>
-        </ion-label>
-      </ion-item>
+      <ion-radio-group :value="lastOpenKey">
+        <div v-for="group in shownGroups" :key="group.key">
+          <ion-radio :value="group.key" :aria-label="group.title" label-placement="end" justify="start"
+                     class="pc-radio" @click="openAt(group.number)">
+            <span class="ion-text-wrap">
+              <span class="pc-group">{{ group.title }}</span>
+              <span v-if="group.ticked" class="pc-ticked"><br>{{ group.ticked }}</span>
+            </span>
+          </ion-radio>
+        </div>
+      </ion-radio-group>
     </ion-list>
 
     <!-- level 2: one group's categories -->
@@ -46,7 +51,7 @@
   // favorite three" hearts it. "command selected" reads what's ticked,
   // "command clear" clears it, "command done" goes back a level.
 
-  import { IonList, IonItem, IonLabel, IonCheckbox } from '@ionic/vue'
+  import { IonList, IonCheckbox, IonRadio, IonRadioGroup } from '@ionic/vue'
   import { computed } from "@vue/reactivity"
   import { ref, watch } from 'vue'
   import TopLine from '@/components/TopLine.vue'
@@ -103,6 +108,10 @@
 
   // the group open (level 2), or null (level 1)
   const openKey = ref(null)
+  // marked in the list of groups: the one last opened; at first, the first group with
+  // something ticked (or Selected, when something is)
+  const lastOpenKey = ref(fileGroups.find((g) => g.categories.some((id) => id != "all" && isTicked(id)))?.key ||
+                          (isAll.value ? null : "selected"))
   const openGroup = computed(() => shownGroups.value.find((g) => g.key == openKey.value) || null)
 
   function openAt(number) {
@@ -110,6 +119,7 @@
     if (!group)
       return
     openKey.value = group.key
+    lastOpenKey.value = group.key
     readGroup(group)
   }
 
@@ -267,7 +277,8 @@
 .pc-summary { padding: 8px 12px; font-size: 15px; opacity: 0.85; }
 .pc-group { font-size: 18px; margin: 2px 0; }
 .pc-open { padding: 8px 12px 4px; }
-.pc-ticked { font-size: 13px; }
+.pc-ticked { font-size: 13px; opacity: 0.85; }
+.pc-radio { display: block; padding: 8px 12px; margin-bottom: 4px; --size: 22px; }
 .pc-empty { padding: 8px 12px; opacity: 0.8; }
 .pc-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid rgba(128, 128, 128, 0.25); }
 .pc-row ion-checkbox { flex: 1; --size: 22px; }

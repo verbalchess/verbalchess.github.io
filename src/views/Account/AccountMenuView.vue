@@ -150,6 +150,10 @@
     list.push({ label : translatePhrase("Language & Toggle Speech Recognition"), type : "route", go : "/voicesmenu" })
     list.push({ label : translatePhrase("Your Data, Sync & Connections"), type : "route", go : "/datamenu" })
     if (useServer) {
+      // here rather than on the main menu (voice off), which keeps to 8 tiles
+      list.push(connectionStore.getIsSubscriber == 1 ?
+                { label : translateEnglishWords("Subscriber"), sub : connectionStore.getSubscriberExpireDisplayString, type : "route", go : "/subscribe" } :
+                { label : translateEnglishWords("Subscribe"), type : "route", go : "/subscribe" })
       list.push({ label : translateEnglishWords("Cancel Subscription"), type : "route", go : "/cancel" })
       list.push({ label : translateEnglishWords("Delete Account"), type : "route", go : "/delete_account" })
     }

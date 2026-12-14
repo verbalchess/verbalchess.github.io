@@ -555,9 +555,7 @@ const mainTiles = computed(() => {
   }
   // standalone: "Preferences" (no accounts); with the server, sign-in is there too
   tiles.push({ label : useServer ? youLoginRegisterText.value : translateEnglishWords("Preferences"), go : "/accountmenu" })
-  if (connectionStore.getUseServer)
-    tiles.push({ label : isSubscriberDisabledFlag.value ? subscribeText.value + "!" : subscriberText.value,
-                 sub : isSubscriberDisabledFlag.value ? "" : subscriptionExpireText.value, go : "/subscribe" })
+  // (the server version's Subscribe: in its account menu, voice off)
   if (preview)
     tiles.push({ label : whatsNewString.value, sub : unseenTitle.value || lastNewsDate.value,
                  subBold : !!unseenTitle.value, go : "/whatsnew" })
