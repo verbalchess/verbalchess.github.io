@@ -251,15 +251,15 @@
     else if (what == "listen") setMuted(false)
   }
 
-  // ---- toolbar: <, >, Hide / Show Comments, Trim, Explain
+  // ---- toolbar: Back, Next, Hide / Show Comments, Trim, Explain
   const T_BACK = 0, T_ON = 1, T_COMMENTS = 2, T_TRIM = 3, T_EXPLAIN = 4
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   function setToolbar() {
     const here = repertoire ? movesAt(repertoire.id, chessAt(line.value).fen()) : []
     toolbarElements.value = [
-      { index : T_BACK, label : "<", disabled : !line.value.length },
-      { index : T_ON, label : ">", disabled : here.length == 0 },
+      { index : T_BACK, label : translateEnglishWords("Back"), disabled : !line.value.length },
+      { index : T_ON, label : translateEnglishWords("Next"), disabled : here.length == 0 },
       { index : T_COMMENTS, label : translatePhrase(showComments.value ? "Hide Comments" : "Show Comments"), disabled : !repertoire },
       { index : T_TRIM, label : translateEnglishWords("Trim"), disabled : !repertoire || repertoire.locked || !line.value.length },
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },

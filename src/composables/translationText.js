@@ -4361,6 +4361,38 @@ const rawJson = [
         "de": "vergleichen",
         "it": "confrontare",
         "pt": "comparar"
+    },
+    {
+        "en": "this",
+        "es": "este",
+        "fr": "cet",
+        "de": "dieses",
+        "it": "questo",
+        "pt": "este"
+    },
+    {
+        "en": "data",
+        "es": "datos",
+        "fr": "données",
+        "de": "daten",
+        "it": "dati",
+        "pt": "dados"
+    },
+    {
+        "en": "sync",
+        "es": "sincronizar",
+        "fr": "synchroniser",
+        "de": "synchronisieren",
+        "it": "sincronizza",
+        "pt": "sincronizar"
+    },
+    {
+        "en": "connections",
+        "es": "conexiones",
+        "fr": "connexions",
+        "de": "verbindungen",
+        "it": "connessioni",
+        "pt": "conexões"
     }
 ]
 

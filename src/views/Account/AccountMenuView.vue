@@ -164,8 +164,8 @@
     return list
   })
   const wordlistMenu = useServer ?
-        "command log sign in register off contact terms board language data explain ignore done cancel delete mute listen scroll down up" :
-        "command contact terms board language data explain ignore done mute listen scroll down up";
+        "command log sign in register off contact terms board language your data sync connections explain ignore done cancel delete mute listen scroll down up" :
+        "command contact terms board language your data sync connections explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
@@ -386,7 +386,8 @@ function parseMenuCommands(words,currentWordIndex) {
         return ["board",""]
       if (currentWord == "language")
         return ["language",""]
-      if (currentWord == "data")
+      // "Your Data, Sync & Connections": any of its words
+      if (currentWord == "data" || currentWord == "your" || currentWord == "sync" || currentWord == "connections")
         return ["data",""]
       if (currentWord == "contact")
         return ["contact",""]
