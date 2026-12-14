@@ -250,24 +250,26 @@
 
   // ---- voice
   var readFrom = 0
-  function say(text) {
-    emit('string-to-speak', true, text)
+  // a line the player asked for (Read, List, Time...): spoken even while this screen is quiet
+  const sayAsked = (text) => say(text, true)
+  function say(text, asked = false) {
+    emit('string-to-speak', true, text, asked)
   }
   function readEntries(from) {
     const list = filtered.value
     if (list.length == 0) {
-      say(summary.value)
+      sayAsked(summary.value)
       return
     }
     readFrom = from
     const part = list.slice(from, from + 5)
     if (part.length == 0) {
-      say(translatePhrase("That is all."))
+      sayAsked(translatePhrase("That is all."))
       return
     }
     if (from + 5 > showing.value)
       showing.value = from + 5
-    say((from == 0 ? summary.value + ". " : "") + part.map((h, i) => entryText(h, from + i)).join(". ") + ".")
+    sayAsked((from == 0 ? summary.value + ". " : "") + part.map((h, i) => entryText(h, from + i)).join(". ") + ".")
   }
 
   function processWords(text) {

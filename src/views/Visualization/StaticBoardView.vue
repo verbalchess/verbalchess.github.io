@@ -189,9 +189,12 @@
     boardSideCar.value = (phase.value == REBUILD) ? sideCarFor(selected.value) : "markup"
   })
 
-  function say(text) {
+  // asked: an answer to Repeat, spoken even while this screen is quiet (App.vue QUIET_SCREENS)
+  // a line the player asked for (Read, List, Time...): spoken even while this screen is quiet
+  const sayAsked = (text) => say(text, true)
+  function say(text, asked = false) {
     lastSpoken = text
-    emit('string-to-speak', true, text)
+    emit('string-to-speak', true, text, asked)
   }
 
   var redrawSpaces = ""
@@ -370,11 +373,11 @@
 
   function readBoard() {
     if (phase.value == READY)
-      say(piecesWords() + ". " + translatePhrase("Say command start when ready."))
+      sayAsked(piecesWords() + ". " + translatePhrase("Say command start when ready."))
     else if (phase.value == REBUILD || (phase.value == RESULT && showingMine))
-      say(translatePhrase("Your board") + ": " + positionWords(rebuilt, fileWords))
+      sayAsked(translatePhrase("Your board") + ": " + positionWords(rebuilt, fileWords))
     else
-      say(positionWords(original, fileWords))
+      sayAsked(positionWords(original, fileWords))
   }
 
   const pieceOn = (piece, square, say) => pieceWords(piece) + " " + (say ? squareWords(square, fileWords) : square)
@@ -508,7 +511,7 @@
     else if (has("mine") || has("actual") || has("correct")) toggleMine()
     else if (phase.value == RESULT && (has("next") || has("new") || has("get"))) newPosition(true)
     else if (phase.value == READY && (has("options") || has("option"))) showOptions()
-    else if (has("repeat") && lastSpoken) say(lastSpoken)
+    else if (has("repeat") && lastSpoken) say(lastSpoken, true)
     else if (phase.value == READY && (has("pieces") || has("piece"))) {
       const n = numberFromWords(words)
       if (n >= 1 && n <= 32) {
