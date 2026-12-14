@@ -4889,20 +4889,20 @@ const phraseJson =
         "pt": "Persona"
     },
     {
-        "en": "FEN to Clipboard",
-        "es": "FEN al portapapeles",
-        "fr": "FEN dans le presse-papiers",
-        "de": "FEN in die Zwischenablage",
-        "it": "FEN negli appunti",
-        "pt": "FEN para a área de transferência"
+        "en": "Board Position to Clipboard",
+        "es": "Posición del tablero al portapapeles",
+        "fr": "Position de l'échiquier dans le presse-papiers",
+        "de": "Brettstellung in die Zwischenablage",
+        "it": "Posizione della scacchiera negli appunti",
+        "pt": "Posição do tabuleiro para a área de transferência"
     },
     {
-        "en": "PGN to Clipboard",
-        "es": "PGN al portapapeles",
-        "fr": "PGN dans le presse-papiers",
-        "de": "PGN in die Zwischenablage",
-        "it": "PGN negli appunti",
-        "pt": "PGN para a área de transferência"
+        "en": "Game to Clipboard",
+        "es": "Partida al portapapeles",
+        "fr": "Partie dans le presse-papiers",
+        "de": "Partie in die Zwischenablage",
+        "it": "Partita negli appunti",
+        "pt": "Partida para a área de transferência"
     },
     {
         "en": "Helpful Coach",

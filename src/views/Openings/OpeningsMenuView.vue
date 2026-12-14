@@ -15,7 +15,7 @@
           <MenuTiles remember="openings" v-if="tiles" :items="menuItems" @pick="go" />
           <template v-if="!tiles">
           <ion-item v-for="(item, i) in menuItems" :key="i" button @click="go(i)">
-            <ion-label>{{ i + 1 }} - {{ item.label }}</ion-label>
+            <ion-label>{{ item.label }}</ion-label>
           </ion-item>
           </template>
         </ion-list>
@@ -39,7 +39,6 @@
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
-  import { numbersFromWords } from '@/composables/numberWords.js'
   import { dueCount } from '@/composables/drillData.js'
   import { currentRepertoire } from '@/composables/repertoireData.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
@@ -75,10 +74,10 @@
   const exportPgn = { label : translatePhrase("Export Repertoires"), words : ["export"], where : "/repertoireexport" }
   // the player's own games, for Slice & Dice
   const myGames = { label : tiles ? translatePhrase("Analyze My Games") : translatePhrase("My Games"), words : ["games", "my"], where : "/mygames" }
-  // voice on: the numbers said stay as they were; voice off: Daily Drill before Practice
+  // voice on: the list's order as it was; voice off: Daily Drill before Practice
   const menuItems = tiles ? [explorer, repertoires, build, tree, drill, practice, exportPgn, myGames] :
                             [explorer, repertoires, build, tree, practice, drill, exportPgn, myGames]
-  const WORDS = "command done explain mute listen scroll up down one two three four five six seven explorer opening repertoires manager build builder tree viewer practice drill daily export eight games my"
+  const WORDS = "command done explain mute listen scroll up down explorer opening repertoires manager build builder tree viewer practice drill daily export games my"
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1
@@ -143,9 +142,8 @@
       return
     const said = words.slice(at + 1)
     const has = (w) => said.includes(w)
-    const [n] = numbersFromWords(said)
+    // chosen by name (the first word of each is different): no numbers
     if (has("scroll")) scrollElement("openings-menu-list", has("up") ? "up" : "down")
-    else if (n >= 1) go(n - 1)
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/")
     else if (has("mute")) setMuted(true)
