@@ -1,0 +1,45 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Vue en arbre
+</section>
+<section class="all">
+<h3>L'arbre du répertoire</h3>
+<p>Le répertoire actuel (celui en surbrillance dans Répertoires), en entier, à côté de l'échiquier. Il commence à <b>Init</b>, la position de départ. Là où une ligne a plusieurs réponses, chaque réponse commence sa propre ligne, en retrait sous le coup auquel elle répond ; une ligne trop longue pour la largeur continue plus en retrait. Les commentaires s'affichent en italique, entre accolades.</p>
+<ul>
+  <li><b>Touchez un coup</b> pour voir sa position sur l'échiquier.</li>
+  <li>Les branches sont fermées au départ : <b>(+)</b> en ouvre une et <b>(-)</b> la referme ; l'un comme l'autre va aussi à la position de la branche. Fermée, la ligne continue avec la réponse la plus jouée. Les branches menant à la position de l'échiquier sont toujours ouvertes, pour que vous voyiez où vous êtes.</li>
+  <li>Partout où le répertoire a deux coups ou plus, des flèches bleues sur l'échiquier les indiquent.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Les boutons</h3>
+<ul>
+  <li><b>Retour</b> et <b>Suivant</b> - un coup en arrière, un coup en avant (en avant : le coup du répertoire, ou la réponse la plus jouée).</li>
+  <li><b>Masquer les commentaires</b> / <b>Afficher les commentaires</b> - les commentaires de l'arbre (simplement <b>Commentaires</b> sur un téléphone tenu droit, où le titre n'est que le nom du répertoire).</li>
+  <li><b>Couper</b> - retire du répertoire le coup de l'échiquier, avec les coups qui le suivent. Il demande d'abord (Oui ou Non). Pas dans un répertoire verrouillé.</li>
+</ul>
+</section>
+<section class="all">
+<h3>À la voix</h3>
+<p>"~play~" et un coup suit cette branche : "~play~ c ~five~". Un coup que le répertoire n'a pas reçoit "pas dans le répertoire". Rien n'est jamais ajouté ici. Avec la voix activée, "jouez un coup" au début est un rappel.</p>
+<p>"~command~ ~back~", "~command~ ~next~", "~command~ ~start~", "~command~ ~comments~", "~command~ ~trim~", "~command~ ~done~".</p>
+</section>
+</body>
+</html>

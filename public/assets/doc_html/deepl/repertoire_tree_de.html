@@ -1,0 +1,45 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Baumansicht
+</section>
+<section class="all">
+<h3>Der Baum des Repertoires</h3>
+<p>Das aktuelle Repertoire (das unter Repertoires hervorgehobene), vollständig, neben dem Brett. Es beginnt bei <b>Init</b>, der Grundstellung. Wo eine Linie mehrere Antworten hat, beginnt jede Antwort eine eigene Linie, eingerückt unter dem Zug, auf den sie antwortet; eine für die Breite zu lange Linie geht weiter eingerückt weiter. Kommentare stehen kursiv in geschweiften Klammern.</p>
+<ul>
+  <li><b>Tippe auf einen Zug</b>, um seine Stellung auf dem Brett zu sehen.</li>
+  <li>Zweige sind zu Beginn geschlossen: <b>(+)</b> öffnet einen und <b>(-)</b> schließt ihn wieder; beides geht auch zur Stellung des Zweigs. Geschlossen geht die Linie mit der meistgespielten Antwort weiter. Die Zweige auf dem Weg zur Stellung auf dem Brett sind immer offen, damit du siehst, wo du bist.</li>
+  <li>Wo das Repertoire zwei oder mehr Züge hat, zeigen blaue Pfeile auf dem Brett auf sie.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Die Knöpfe</h3>
+<ul>
+  <li><b>Zurück</b> und <b>Weiter</b> - einen Zug zurück, einen vor (vor: der Zug des Repertoires oder die meistgespielte Antwort).</li>
+  <li><b>Kommentare ausblenden</b> / <b>Kommentare zeigen</b> - die Kommentare im Baum (auf einem hochkant gehaltenen Telefon nur <b>Kommentare</b>, wo der Titel nur der Name des Repertoires ist).</li>
+  <li><b>Kürzen</b> - nimmt den Zug auf dem Brett aus dem Repertoire, mit den Zügen danach. Es fragt vorher (Ja oder Nein). Nicht in einem gesperrten Repertoire.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Per Sprache</h3>
+<p>"~play~" und ein Zug folgt diesem Zweig: "~play~ c ~five~". Ein Zug, den das Repertoire nicht hat, bekommt "nicht im Repertoire". Hier wird nie etwas hinzugefügt. Mit Sprache ist "spiele einen Zug" am Anfang eine Erinnerung.</p>
+<p>"~command~ ~back~", "~command~ ~next~", "~command~ ~start~", "~command~ ~comments~", "~command~ ~trim~", "~command~ ~done~".</p>
+</section>
+</body>
+</html>

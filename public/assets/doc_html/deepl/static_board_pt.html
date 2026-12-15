@@ -1,0 +1,47 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Tabuleiro estático
+</section>
+<section class="all">
+<h3>Lembre-se de uma posição real</h3>
+<p>Escolha quantas ~pieces~ (de 1 a 32) e quão espalhadas: ~eighth~ (dentro de 3 por 3 casas), ~quarter~ (4 por 4), ~half~ do tabuleiro, ou o tabuleiro ~full~. O mais fácil são poucas peças juntas. Depois ~Start~. Com a voz ligada, as suas escolhas aparecem em texto por cima do tabuleiro; mude-as por voz ou em ~Options~.</p>
+<p>É mostrada uma posição de uma partida real. Com a voz ligada, o ecrã fica em silêncio, exceto um "Vamos memorizar" quando abre: diga "~command~ ~read~" para ouvir a posição. Demore o tempo que quiser, depois ~Replicate~: o tabuleiro fica vazio e volta a pôr cada peça onde estava. ~Undo~ desfaz a última alteração. ~Check~ ~Work~ mostra a resposta certa com as casas erradas a vermelho; ~Show~ ~Mine~ passa para o seu tabuleiro (e ~Show~ ~Actual~ volta). ~Get~ ~Next~ dá uma posição nova.</p>
+</section>
+<section class="all">
+<h3>Por voz</h3>
+<ul>
+  <li><b>"~command~ ~start~"</b> - a primeira posição. Antes: <b>"~command~ ~pieces~ ~twelve~"</b>, <b>"~command~ ~half~"</b>, ou <b>"~command~ ~options~"</b> para a lista de opções.</li>
+  <li><b>"~command~ ~replicate~"</b> - esvazia o tabuleiro para o reconstruir.</li>
+  <li><b>"~white~ ~rook~ f ~one~"</b> - põe uma torre branca em f1. Várias de uma vez também funciona: "~black~ ~pawns~ h ~seven~ g ~six~". A cor mantém-se até dizer a outra.</li>
+  <li><b>"~remove~ g ~two~"</b> - tira uma peça. <b>"g ~two~ ~to~ g ~three~"</b> - move uma.</li>
+  <li><b>"~command~ ~undo~"</b> - desfaz a última alteração. <b>"~command~ ~clear~"</b> - esvazia o seu tabuleiro.</li>
+  <li><b>"~command~ ~check~"</b> - compara o seu tabuleiro: peças em falta, peças erradas, peças que não estavam lá.</li>
+  <li><b>"~command~ ~read~"</b> - lê o seu tabuleiro até agora (ou a posição, antes de começar).</li>
+  <li><b>"~command~ ~show~ ~mine~"</b>, <b>"~command~ ~show~ ~actual~"</b> - depois de verificar, alterna entre o seu tabuleiro e a resposta certa.</li>
+  <li><b>"~command~ ~next~"</b> - uma posição nova. <b>"~command~ ~give~ ~up~"</b>, <b>"~command~ ~repeat~"</b>.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Com toques</h3>
+<p>Escolha uma peça por baixo do tabuleiro e toque em casas para a pôr lá (toque outra vez para a tirar). Tocar numa casa que já tem a peça escolhida tira-a. Com ~Move~ (&#x2725;), arraste uma peça que pôs para outra casa (ou toque nela e depois na casa). ~Remove~ (&#x2715;) tira o que estiver nas casas em que tocar. </p>
+<p>As posições vêm de partidas reais, como no ChessVis. Os seus resultados ficam neste dispositivo.</p>
+</section>
+</body>
+</html>

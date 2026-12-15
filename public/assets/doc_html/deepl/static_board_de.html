@@ -1,0 +1,47 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Statisches Brett
+</section>
+<section class="all">
+<h3>Merke dir eine echte Stellung</h3>
+<p>Wähle, wie viele ~pieces~ (1 bis 32) und wie verteilt: ~eighth~ (innerhalb von 3 mal 3 Feldern), ~quarter~ (4 mal 4), ~half~ das Brett oder das ~full~ Brett. Am leichtesten sind wenige Figuren dicht beieinander. Dann ~Start~. Mit Sprache stehen deine Einstellungen als Text über dem Brett; ändere sie per Sprache oder unter ~Options~.</p>
+<p>Eine Stellung aus einer echten Partie wird gezeigt. Mit Sprache bleibt der Bildschirm still, bis auf "Lass uns einprägen" beim Öffnen: Sage "~command~ ~read~", um die Stellung zu hören. Lass dir so viel Zeit, wie du willst, dann ~Replicate~: Das Brett wird geleert, und du stellst jede Figur zurück an ihren Platz. ~Undo~ nimmt deine letzte Änderung zurück. ~Check~ ~Work~ zeigt die richtige Lösung mit den falschen Feldern in Rot; ~Show~ ~Mine~ wechselt zu deinem Brett (und ~Show~ ~Actual~ zurück). ~Get~ ~Next~ gibt eine neue Stellung.</p>
+</section>
+<section class="all">
+<h3>Per Sprache</h3>
+<ul>
+  <li><b>"~command~ ~start~"</b> - die erste Stellung. Vorher: <b>"~command~ ~pieces~ ~twelve~"</b>, <b>"~command~ ~half~"</b> oder <b>"~command~ ~options~"</b> für die Liste der Optionen.</li>
+  <li><b>"~command~ ~replicate~"</b> - leert das Brett, damit du es neu aufbaust.</li>
+  <li><b>"~white~ ~rook~ f ~one~"</b> - stellt einen weißen Turm auf f1. Mehrere auf einmal gehen auch: "~black~ ~pawns~ h ~seven~ g ~six~". Die Farbe bleibt, bis du die andere sagst.</li>
+  <li><b>"~remove~ g ~two~"</b> - nimmt eine Figur weg. <b>"g ~two~ ~to~ g ~three~"</b> - versetzt eine.</li>
+  <li><b>"~command~ ~undo~"</b> - nimmt deine letzte Änderung zurück. <b>"~command~ ~clear~"</b> - leert dein Brett.</li>
+  <li><b>"~command~ ~check~"</b> - vergleicht dein Brett: fehlende Figuren, falsche Figuren, Figuren, die nicht da waren.</li>
+  <li><b>"~command~ ~read~"</b> - liest dein bisheriges Brett vor (oder die Stellung, bevor du anfängst).</li>
+  <li><b>"~command~ ~show~ ~mine~"</b>, <b>"~command~ ~show~ ~actual~"</b> - wechselt nach dem Prüfen zwischen deinem Brett und der richtigen Lösung.</li>
+  <li><b>"~command~ ~next~"</b> - eine neue Stellung. <b>"~command~ ~give~ ~up~"</b>, <b>"~command~ ~repeat~"</b>.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Durch Antippen</h3>
+<p>Wähle eine Figur unter dem Brett und tippe auf Felder, um sie dorthin zu stellen (noch einmal tippen nimmt sie weg). Ein Feld, auf dem die gewählte Figur schon steht, verliert sie beim Antippen. Mit ~Move~ (&#x2725;) ziehst du eine gesetzte Figur auf ein anderes Feld (oder tippst sie an, dann das Feld). ~Remove~ (&#x2715;) nimmt weg, was auf den angetippten Feldern steht. </p>
+<p>Die Stellungen stammen aus echten Partien, wie bei ChessVis. Deine Ergebnisse bleiben auf diesem Gerät.</p>
+</section>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Analisi delle partite scaricate
+</section>
+<section class="all">
+<h3>Le tue partite, come nell'Esploratore di aperture</h3>
+<p>Tutte le tue partite scaricate insieme, Lichess e Chess.com, ogni cadenza e punteggio, vinte, perse o patte. Il lato della scacchiera è il tuo: Bianco all'inizio, <b>Gira</b> per le tue partite con il Nero.</p>
+<ul>
+  <li>La lista ha le mosse giocate dalla posizione sulla scacchiera, da te (La tua scelta) o dai tuoi avversari (Scelta dell'avversario): come stavano le partite alla mossa 15 (da W++ a B++) e quante partite.</li>
+  <li>Il grafico mostra, per ogni mossa spuntata, come stavano le sue partite alla mossa 15 secondo Stockfish, da B# (il Nero aveva già vinto) passando per = fino a W# (aveva vinto il Bianco). Una partita patta prima della mossa 15 conta come =.</li>
+  <li>Tocca una mossa, o giocala sulla scacchiera, per andare avanti. <b>Indietro</b> ritira una mossa, <b>Riavvolgi</b> torna all'inizio.</li>
+</ul>
+<p>Le partite che Stockfish non ha ancora valutato sono contate ma non nel grafico; Le mie partite le valuta.</p>
+<h3>A voce</h3>
+<p>"~play~" e la mossa la gioca, come in una partita ("~play~ e ~four~", "~play~ ~knight~ f ~three~"); "~compare~" e la mossa la spunta o la toglie ("~compare~ e ~four~"). "~command~ ~back~", "~command~ ~rewind~", "~command~ ~flip~", "~command~ ~done~".</p>
+</section>
+</body>
+</html>

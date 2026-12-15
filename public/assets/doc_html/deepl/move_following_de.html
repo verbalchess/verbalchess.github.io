@@ -1,0 +1,58 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Züge verfolgen
+</section>
+<section class="all">
+<h3>Verfolge die Züge im Kopf</h3>
+<p>Die Stellung der Partie wird gezeigt. ~Start~ gibt die nächsten Züge, über dem Brett angezeigt, während das Brett bleibt, wie es ist: Verfolge sie im Kopf. Dann ~Replicate~ und ziehe die Figuren dorthin, wo sie nach diesen Zügen stehen, und ~Check~ ~Work~. ~Undo~ nimmt deine letzte Änderung zurück. ~Get~ ~Next~ macht von dort weiter; am Ende der Partie kommt eine neue. Wenn du lieber nur sehen willst, wohin die Figuren gingen: ~Give~ ~Up~.</p>
+<p>Im Visualisierungs-Menü gibt es drei Arten:</p>
+<ul>
+  <li><b>Züge ab beliebiger Stelle</b> - irgendwo in einer echten Partie, mit der Figurenzahl (~pieces~), die du unter ~Options~ wählst (3 bis 32).</li>
+  <li><b>Züge vom Partiebeginn</b> - echte Partien ab dem ersten Zug.</li>
+  <li><b>Bestimmte Figuren verfolgen</b> - erfundene Partien nur mit den Läufern, Springern, Türmen und Damen, die du unter ~Options~ für jede Seite wählst (keine Könige, keine Bauern, keine Schlagzüge).</li>
+</ul>
+</section>
+<section class="all">
+<p>Unter ~Options~ wählst du auch, wie viele Züge (~moves~) auf einmal: 1 bis 10 (jeweils ein Zug von Weiß und einer von Schwarz).</p>
+</section>
+<section class="all">
+<h3>Per Sprache</h3>
+<p>Vorerst spricht dieser Bildschirm nicht von selbst. "~command~ ~repeat~" sagt die Züge, und "~command~ ~read~" liest das Brett vor.</p>
+<ul>
+  <li><b>"~command~ ~start~"</b> - die Züge.</li>
+  <li><b>"~command~ ~replicate~"</b> - beginnt mit dem Nachstellen des Bretts.</li>
+  <li><b>"g ~one~ ~to~ f ~three~"</b> - beim Nachstellen: zieht, was auf g1 steht, nach f3 (und schlägt, was auf f3 stand).</li>
+  <li><b>"~remove~ d ~five~"</b>, <b>"~white~ ~queen~ d ~eight~"</b> - nimmt eine Figur weg, setzt eine (zum Beispiel für eine Umwandlung).</li>
+  <li><b>"~command~ ~undo~"</b> - nimmt deine letzte Änderung zurück.</li>
+  <li><b>"~command~ ~check~"</b> - vergleicht dein Brett mit der Stellung nach den Zügen.</li>
+  <li><b>"~command~ ~next~"</b> - die nächsten Züge (oder eine neue Partie am Ende).</li>
+  <li><b>"~command~ ~give~ ~up~"</b> - die Stellung nach den Zügen.</li>
+  <li><b>"~command~ ~repeat~"</b> - sagt die Züge noch einmal. <b>"~command~ ~read~"</b> - liest das Brett vor (deines, beim Nachstellen).</li>
+  <li><b>"~command~ ~show~ ~mine~"</b>, <b>"~command~ ~show~ ~actual~"</b> - wechselt nach dem Prüfen zwischen deinem Brett und der richtigen Lösung.</li>
+  <li><b>"~command~ ~new~"</b> - eine neue Partie. <b>"~command~ ~moves~ ~four~"</b> - vier Züge auf einmal.</li>
+  <li><b>"~command~ ~options~"</b> - vor dem Start: die Liste der Optionen. Wähle eine, sage ihren Namen, und "~command~ ~done~" zum Zurückgehen.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Durch Antippen</h3>
+<p>Beim Nachstellen ist ~Move~ (&#x2725;) gewählt: Ziehe eine Figur dorthin, wo sie hingehört, oder tippe sie an und dann das Feld. ~Remove~ (&#x2715;) nimmt weg, was du antippst. Wähle eine Figur, um eine zu setzen. Nach ~Check~ ~Work~ zeigt das Brett die richtige Lösung mit den falschen Feldern in Rot; ~Show~ ~Mine~ wechselt zu deinem Brett (und ~Show~ ~Actual~ zurück).</p>
+</section>
+</body>
+</html>

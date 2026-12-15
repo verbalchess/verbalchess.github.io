@@ -1,0 +1,47 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Repaso diario
+</section>
+<section class="all">
+<h3>El repaso diario</h3>
+<p>Todas las líneas que tocan hoy de los repertorios marcados con <b>Repaso</b> en Repertorios: primero los de blancas, luego los de negras, con los repertorios y sus líneas en orden aleatorio. Una línea es un camino desde el principio hasta el final de una rama de un repertorio.</p>
+<p>La app juega las jugadas del rival; tú juegas las del repertorio. Como el repertorio puede cambiar de una línea a otra, se muestra la primera jugada de cada línea: la pieza sale y vuelve, con una flecha azul durante un segundo, y el encabezado dice "juega: 1.e4".</p>
+<ul>
+  <li><b>Una jugada equivocada</b> - una jugada legal que no es la del repertorio vuelve atrás. Si era la pieza equivocada, su casilla se pone roja; si la pieza correcta fue a la casilla equivocada, esa casilla se pone roja. Inténtalo otra vez. La línea cuenta como error.</li>
+  <li><b>Una jugada ilegal</b> (o una jugada que no se oyó) no cuenta.</li>
+  <li><b>Cuándo volver a verla</b> - una línea hecha sin errores vuelve en 2 días, y luego cada 7; una línea con un error vuelve mañana (o en 2 días si estaba en 7). Las líneas nuevas tocan enseguida.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Los botones</h3>
+<ul>
+  <li><b>Pista</b> - muestra la jugada (cuenta como error).</li>
+  <li><b>Siguiente rep.</b> - cuando todas las líneas de un repertorio están hechas, pasa al siguiente repertorio (el repaso lo espera).</li>
+</ul>
+</section>
+<section class="all">
+<h3>Por voz</h3>
+<p>Di las jugadas como en una partida: "e ~four~", "~knight~ f ~three~". "~command~ ~hint~", "~command~ ~next~", "~command~ ~done~".</p>
+<p>Con la voz activada, el repaso dice el nombre del repertorio y cuántas líneas tiene, "Empieza la línea" y su número, las jugadas del rival, una jugada equivocada, la pista, cuándo termina una línea (y cuándo vuelve), y cuándo está todo hecho por hoy.</p>
+<p>La última casilla de una línea terminada se pone verde un segundo antes de la siguiente. El encabezado cuenta los caminos que faltan ("¡¡Solo un camino más!!" para el último). Un repertorio terminado brilla con estrellas y dice que toques Siguiente rep. Cuando todo lo de hoy está hecho: ¡Todo listo por hoy!, con reyes y damas.</p>
+<p>Cada línea que juegas se guarda, con sus errores y pistas. El menú de Aperturas y repertorios muestra cuántas líneas tocan. Cuándo toca de nuevo cada línea te sigue a tus otros dispositivos.</p>
+</section>
+</body>
+</html>

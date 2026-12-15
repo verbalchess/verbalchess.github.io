@@ -1,0 +1,45 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Práctica
+</section>
+<section class="all">
+<h3>Practica un repertorio</h3>
+<p>El repertorio actual (el resaltado en Repertorios), jugado como una partida hasta la jugada 12. Cada práctica se guarda: sus jugadas, de dónde salió cada una, tus errores y pistas, y la puntuación.</p>
+<ul>
+  <li><b>Dentro del repertorio</b> - juega las jugadas del repertorio. Una jugada legal que no es la del repertorio vuelve atrás: la casilla de la pieza equivocada se pone roja, o, si la pieza correcta fue a la casilla equivocada, esa casilla. Inténtalo otra vez. Una jugada ilegal no cuenta. El rival juega las respuestas del repertorio, elegidas al azar según lo a menudo que las juegan los jugadores de las puntuaciones del repertorio.</li>
+  <li><b>Fuera del repertorio</b> - juega cualquier jugada. El rival juega lo que juegan los jugadores de las puntuaciones del repertorio, al azar según su frecuencia (cuando los datos de aperturas tienen partidas suficientes), y después Stockfish a toda su fuerza.</li>
+  <li><b>En la jugada 12</b> - se para y da la puntuación de Stockfish ("Blancas por 0,45"). Tus peones están en casillas verdes, los del rival en rojas.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Los botones</h3>
+<ul>
+  <li><b>Pista</b> - muestra la jugada del repertorio (sale y vuelve, con una flecha azul). Solo dentro del repertorio.</li>
+  <li><b>Otra vez</b> - el mismo repertorio, desde el mismo punto.</li>
+  <li><b>Elegir inicio</b> - muestra el árbol del repertorio: toca una jugada para empezar desde ahí, y así trabajar las jugadas posteriores sin repetir las primeras. Antes de la primera jugada, o al final. Por voz, di las jugadas (solo las del repertorio) y el tablero y el árbol las siguen; "~command~ ~back~" deshace una, y "~command~ ~begin~" empieza la práctica desde ahí.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Por voz</h3>
+<p>Jugadas como en una partida. "~command~ ~hint~", "~command~ ~again~", "~command~ ~begin~", "~command~ ~done~".</p>
+<p>Con la voz activada, la pantalla dice solo lo necesario: "Práctica:" y el nombre del repertorio, las jugadas del rival, una jugada equivocada, la pista, y la puntuación de Stockfish al final.</p>
+</section>
+</body>
+</html>

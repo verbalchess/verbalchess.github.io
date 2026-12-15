@@ -1,0 +1,35 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Análisis de tus partidas descargadas
+</section>
+<section class="all">
+<h3>Tus partidas, como en el Explorador de aperturas</h3>
+<p>Todas tus partidas descargadas juntas, de Lichess y de Chess.com, de todos los ritmos y puntuaciones, ganadas, perdidas o tablas. El lado del tablero es el tuyo: blancas al empezar, <b>Girar</b> para tus partidas con negras.</p>
+<ul>
+  <li>La lista tiene las jugadas hechas desde la posición del tablero, por ti (Tu elección) o por tus rivales (Elección del rival): cómo estaban las partidas en la jugada 15 (de W++ a B++) y cuántas partidas.</li>
+  <li>El gráfico muestra, para cada jugada marcada, cómo estaban sus partidas en la jugada 15 según Stockfish, desde B# (las negras ya habían ganado) pasando por = hasta W# (habían ganado las blancas). Una partida en tablas antes de la jugada 15 cuenta como =.</li>
+  <li>Toca una jugada, o hazla en el tablero, para seguir. <b>Atrás</b> deshace una jugada, <b>Rebobinar</b> vuelve al principio.</li>
+</ul>
+<p>Las partidas que Stockfish aún no ha puntuado se cuentan pero no salen en el gráfico; Mis partidas las puntúa.</p>
+<h3>Por voz</h3>
+<p>"~play~" y la jugada la hace, como en una partida ("~play~ e ~four~", "~play~ ~knight~ f ~three~"); "~compare~" y la jugada la marca o desmarca ("~compare~ e ~four~"). "~command~ ~back~", "~command~ ~rewind~", "~command~ ~flip~", "~command~ ~done~".</p>
+</section>
+</body>
+</html>

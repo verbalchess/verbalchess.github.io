@@ -1,1 +1,34 @@
-<html>    <head>     <style>       .title {         font-weight: bold;         font-size: 20px;         border: 5px solid red; /* Sets a 5px solid red border */         padding: 5px;         margin: 5px;       }       .all {         border: 2px solid red; /* Sets a 5px solid red border */         padding: 5px;         margin: 5px;       }     </style>   </head> <body> <section class="title">Recensione del gioco</section> <section class="all"> <p>Visualizza le mosse del gioco e i punteggi di Stockfish.</p> <p>~command move #~" salterà a quel numero di mossa.</p> <p>Se si hanno più mosse di quelle visualizzabili, dire "~command scroll up~" o "~command scroll down~".</p> </section> </body> </html>
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Revisione della partita
+</section>
+<section class="all">
+<p>Qui vedi le mosse della partita e le valutazioni di Stockfish.</p>
+<p>'~command move~ ~twelve~' salta alla mossa dodici (quella del Bianco), e '~command last~' all'ultima. '~command first~', '~command back~' e '~command next~' scorrono la partita.</p>
+<p>Se ci sono più mosse di quante ne stiano sullo schermo, di' '~command scroll up~' o '~command scroll down~'.</p>
+<p><b>~explore~</b> ti fa provare altre mosse dalla posizione sulla scacchiera. Stockfish, che gira sul tuo dispositivo,
+mostra le sue quattro mosse migliori con le valutazioni (dal punto di vista del Bianco: + vuol dire che sta meglio il Bianco, - che sta meglio il Nero).
+Fai qualsiasi mossa sulla scacchiera, o tocca una di quelle di Stockfish, e le valutazioni si aggiornano. <b>~take back~</b> ritira
+la tua ultima mossa. <b>~game~</b> torna alla partita dove l'avevi lasciata.</p>
+<p>A voce: '~command explore~', poi '~play~' e qualsiasi mossa, di Stockfish o tua ('~play~ ~knight~ f ~three~',
+'~play~ e ~four~'). '~command back~' ne ritira una, e '~command game~' torna alla partita.</p>
+</section>
+</body>
+</html>

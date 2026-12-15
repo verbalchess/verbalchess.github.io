@@ -1,0 +1,47 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Chi protegge chi
+</section>
+<section class="all">
+<h3>Segui i pezzi nella tua testa</h3>
+<p>Quattro pezzi bianchi partono sulla scacchiera: una ~rook~, un ~knight~, un ~bishop~ e una ~queen~. Un pezzo <b>protegge</b> un altro quando potrebbe muoversi sulla sua casa: la torre, l'alfiere e la donna lungo una linea libera, il cavallo con il suo salto.</p>
+<p>Segna tutte le coppie che vedi, poi ~Check~. Poi ~Next~ ~Move~: un pezzo si muove. La mossa viene annunciata e mostrata sopra la scacchiera (per esempio "Mossa 2: Ne4 (Cavallo in e4)"), ma la scacchiera continua a mostrare la posizione di partenza: segui la nuova posizione in testa e segni di nuovo le coppie. Continua quanto vuoi.</p>
+<p>Con la voce attiva, la schermata dice poche cose: come iniziare quando si apre, il tuo risultato dopo ~Check~ ("Giusto!" o quante sono sbagliate) e ogni mossa.</p>
+</section>
+<section class="all">
+<h3>A voce</h3>
+<ul>
+  <li><b>"~rook~ ~guards~ ~bishop~ ~queen~"</b> - attiva (o disattiva) la torre che protegge l'alfiere e la donna. Puoi dirne diverse insieme: "~rook~ ~guards~ ~queen~ ~knight~ ~guards~ ~bishop~".</li>
+  <li><b>"~knight~ ~guards~ ~nothing~"</b> - cancella tutto ciò che è segnato per il cavallo.</li>
+  <li><b>"~command~ ~check~"</b> - controlla la tua risposta: cosa ti è sfuggito e cosa non è una protezione. "~command~ ~repeat~" dice poi l'intera lista.</li>
+  <li><b>"~command~ ~next~ ~move~"</b> - dopo il controllo, un pezzo si muove e la mossa viene annunciata.</li>
+  <li><b>"~command~ ~starting~ ~position~"</b> - ripete dove sono partiti i pezzi.</li>
+  <li><b>"~command~ ~list~"</b> - mostra e dice la posizione di partenza e tutte le mosse finora.</li>
+  <li><b>"~command~ ~reveal~"</b> - mostra la posizione attuale; "~command~ ~hide~" torna all'inizio.</li>
+  <li><b>"~command~ ~repeat~"</b> - ripete l'ultima cosa detta. "~command~ ~restart~" inizia una nuova posizione.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Toccando</h3>
+<p>Ogni colonna è un pezzo e ciò che protegge: tocca il nome di un pezzo per segnarlo, e di nuovo per toglierlo. I pulsanti in basso fanno lo stesso dei comandi vocali. Dopo ~Check~, una coppia sfuggita è contornata in giallo e una sbagliata in rosso.</p>
+<p>Un pulsante passa per tre passi: ~List~ mostra le mosse finora, ~Reveal~ poi mostra la posizione attuale, e ~Hide~ torna all'inizio. Su un telefono in verticale, ~Next~ ~Move~ è solo ~Next~.</p>
+</section>
+</body>
+</html>

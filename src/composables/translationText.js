@@ -1109,7 +1109,7 @@ const rawJson = [
     },
     {
         "en": "info",
-        "es": "informacién",
+        "es": "información",
         "fr": "info",
         "de": "Info",
         "it": "info",
@@ -3429,7 +3429,7 @@ const rawJson = [
     },
     {
         "en": "selection",
-        "es": "seleccién",
+        "es": "selección",
         "fr": "sélection",
         "de": "Auswahl",
         "it": "selezione",
@@ -3469,7 +3469,7 @@ const rawJson = [
     },
     {
         "en": "menu",
-        "es": "menô",
+        "es": "menú",
         "fr": "menu",
         "de": "Menü",
         "it": "menu",
@@ -3629,7 +3629,7 @@ const rawJson = [
     },
     {
         "en": "explanation",
-        "es": "explicacién",
+        "es": "explicación",
         "fr": "explication",
         "de": "Erklärung",
         "it": "spiegazione",
@@ -7738,7 +7738,7 @@ const phraseJson =
     },
     {
         "en": "Engines Menu",
-        "es": "Menô de Motores",
+        "es": "Menú de Motores",
         "fr": "Menu des moteurs",
         "de": "Motoren-Menü",
         "it": "Menu motori",
@@ -7890,7 +7890,7 @@ const phraseJson =
     },
     {
         "en": "Loading Tour Explanation Pages",
-        "es": "Cargando páginas de explicacién del tour",
+        "es": "Cargando páginas de explicación del tour",
         "fr": "Chargement des pages d'explication du tutoriel",
         "de": "Lade Tour-Erklärungsseiten",
         "it": "Caricamento pagine spiegazione tour",
@@ -7898,7 +7898,7 @@ const phraseJson =
     },
     {
         "en": "Game Review",
-        "es": "Revisién de Partida",
+        "es": "Revisión de Partida",
         "fr": "Revue de la partie",
         "de": "Partie-überprüfung",
         "it": "Revisione partita",
@@ -8242,7 +8242,7 @@ const phraseJson =
     },
     {
         "en": "Account Menu",
-        "es": "Menô de cuenta",
+        "es": "Menú de cuenta",
         "fr": "Menu du compte",
         "de": "Konto-Menü",
         "it": "Menu account",
@@ -8258,7 +8258,7 @@ const phraseJson =
     },
     {
         "en": "Please Sign In -- (Note: Email\/Password same as Chessvis)",
-        "es": "Por favor inicia sesién -- (Nota: Email\/contraseña igual que Chessvis)",
+        "es": "Por favor inicia sesión -- (Nota: Email\/contraseña igual que Chessvis)",
         "fr": "Veuillez vous connecter -- (Remarque : email\/mot de passe identiques à Chessvis)",
         "de": "Bitte anmelden -- (Hinweis: E-Mail\/Passwort wie bei Chessvis)",
         "it": "Accedi per favore -- (Nota: Email\/password uguali a Chessvis)",
@@ -8306,7 +8306,7 @@ const phraseJson =
     },
     {
         "en": "Email is already in the system. Please Login",
-        "es": "El correo ya está registrado. Por favor inicia sesién",
+        "es": "El correo ya está registrado. Por favor inicia sesión",
         "fr": "Email déjà enregistré. Veuillez vous connecter",
         "de": "E-Mail ist bereits registriert. Bitte anmelden",
         "it": "Email già registrata. Accedi per favore",
@@ -8330,7 +8330,7 @@ const phraseJson =
     },
     {
         "en": "Sending Verification Email",
-        "es": "Enviando correo de verificacién",
+        "es": "Enviando correo de verificación",
         "fr": "Envoi de l'email de vérification",
         "de": "Verifizierungsmail wird gesendet",
         "it": "Invio email di verifica",

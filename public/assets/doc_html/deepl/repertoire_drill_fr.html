@@ -1,0 +1,47 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Révision quotidienne
+</section>
+<section class="all">
+<h3>La révision quotidienne</h3>
+<p>Toutes les lignes à revoir aujourd'hui dans les répertoires cochés <b>Révision</b> dans Répertoires : d'abord ceux des Blancs, puis ceux des Noirs, les répertoires et leurs lignes dans un ordre aléatoire. Une ligne est un chemin du début jusqu'au bout d'une branche d'un répertoire.</p>
+<p>L'application joue les coups de l'adversaire ; vous jouez ceux du répertoire. Comme le répertoire peut changer d'une ligne à l'autre, le premier coup de chaque ligne est montré : la pièce part et revient, avec une flèche bleue pendant une seconde, et le titre dit "jouez : 1.e4".</p>
+<ul>
+  <li><b>Un mauvais coup</b> - un coup légal qui n'est pas celui du répertoire est annulé. Si c'était la mauvaise pièce, sa case devient rouge ; si la bonne pièce est allée sur la mauvaise case, cette case devient rouge. Réessayez. La ligne compte comme une erreur.</li>
+  <li><b>Un coup illégal</b> (ou un coup mal entendu) ne compte pas.</li>
+  <li><b>Quand la revoir</b> - une ligne faite sans erreur revient dans 2 jours, puis tous les 7 ; une ligne avec une erreur revient demain (ou dans 2 jours si elle en était à 7). Les nouvelles lignes sont à faire tout de suite.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Les boutons</h3>
+<ul>
+  <li><b>Indice</b> - montre le coup (cela compte comme une erreur).</li>
+  <li><b>Rép. suivant</b> - une fois toutes les lignes d'un répertoire faites, passe au répertoire suivant (la révision l'attend).</li>
+</ul>
+</section>
+<section class="all">
+<h3>À la voix</h3>
+<p>Dites les coups comme dans une partie : "e ~four~", "~knight~ f ~three~". "~command~ ~hint~", "~command~ ~next~", "~command~ ~done~".</p>
+<p>Avec la voix activée, la révision dit le nom du répertoire et son nombre de lignes, "Début de la ligne" et son numéro, les coups de l'adversaire, un mauvais coup, l'indice, quand une ligne est finie (et quand elle reviendra), et quand tout est fait pour la journée.</p>
+<p>La dernière case d'une ligne finie devient verte une seconde avant la ligne suivante. Le titre compte les chemins restants ("Plus qu'un chemin !!" pour le dernier). Un répertoire fini scintille d'étoiles et dit de toucher Rép. suivant. Quand tout ce qui était prévu aujourd'hui est fait : Tout est fait pour aujourd'hui !, avec des rois et des dames.</p>
+<p>Chaque ligne jouée est gardée, avec ses erreurs et ses indices. Le menu Ouvertures et répertoires montre combien de lignes sont à faire. La date de la prochaine révision de chaque ligne vous suit sur vos autres appareils.</p>
+</section>
+</body>
+</html>

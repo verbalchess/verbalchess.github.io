@@ -1,0 +1,71 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Ouvertures et répertoires
+</section>
+<section class="all">
+<h3>Étudiez les coups que vous verrez vraiment</h3>
+<p>La plupart des joueurs étudient mal les ouvertures : ils mémorisent de longues lignes qu'ils verront rarement, contre des joueurs qui ne jouent pas comme eux. Ceci repose sur de vraies parties à votre niveau, entre adversaires de même classement. Étudiez les coups qui comptent vraiment.</p>
+<ul>
+  <li>Des parties entre pairs : étudiez des joueurs comme vous</li>
+  <li>Comment votre ouverture se poursuit en milieu de partie</li>
+  <li>L'IA recommande quels coups jouer, et lesquels éviter</li>
+  <li>Un constructeur de répertoire avec révision espacée</li>
+  <li>Entraînement jusqu'au milieu de partie : trouvez vos branches faibles</li>
+</ul>
+</section>
+<section class="all">
+<p>La plupart des outils d'ouvertures vous montrent tout, y compris de longues suites de coups que vous ne rencontrerez presque jamais. Celui-ci concentre votre temps d'étude sur les coups qui comptent à votre niveau, contre des joueurs comme vous.</p>
+<p>Il repose sur des parties rapides de Lichess, des cadences plus longues où les joueurs réfléchissent vraiment. Seules les parties entre joueurs de la même tranche de 50 points sont retenues. Pourquoi ? Parce que même 50 points d'écart changent la façon de jouer. Vous étudiez vos pairs, pas les maîtres.</p>
+</section>
+<section class="all">
+<h3>Voir jusqu'au milieu de partie</h3>
+<p>L'Explorateur d'ouvertures vous montre comment vos coups d'ouverture influencent le milieu de partie. Allez au-delà des pourcentages de victoires et de défaites : pourquoi juger un premier coup sur la fin d'une partie 40 coups plus tard ? Voyez où en étaient vraiment les parties au 15e coup, dans les positions que créent vos ouvertures.</p>
+<p><b>Repérez et évitez les pièges.</b> Quand vous regardez le milieu de partie, les lignes piégeuses de vos adversaires se révèlent vite, et vous montrent comment les éviter.</p>
+<p><b>Laissez l'IA donner du sens aux données.</b> Les chiffres racontent une histoire ; une IA peut vous la lire. IA copie une question sur les coups cochés, à coller dans ChatGPT, Claude ou une autre IA, pour savoir quels coups envisager et lesquels éviter, en langage simple, d'après les résultats réels des joueurs de votre niveau.</p>
+<p><b>Analysez vos propres parties.</b> Mes parties récupère vos parties de Lichess et Chess.com et les montre comme l'Explorateur d'ouvertures : ce que disent les données sur les positions que vous atteignez.</p>
+</section>
+<section class="all">
+<h3>Répertoires</h3>
+<p>Construisez un répertoire fondé sur ce que vous verrez vraiment, pas sur des lignes théoriques qui disparaissent après le 10e coup.</p>
+<ul>
+  <li><b>Construire</b> - bâtissez vos lignes coup par coup, dans l'Explorateur d'ouvertures, avec ses données à côté de chaque coup.</li>
+  <li><b>Vue en arbre</b> - tout votre répertoire sous forme d'arbre : où vos lignes se séparent, et jusqu'où va vraiment votre préparation.</li>
+  <li><b>Révision quotidienne</b> - répétition espacée : les lignes ratées reviennent plus tôt, et celles que vous savez restent fraîches avec moins d'effort.</li>
+  <li><b>Entraînement jusqu'au milieu de partie</b> - votre répertoire s'arrête, mais pas la partie. L'entraînement continue au-delà de vos lignes préparées jusqu'au 12e coup, en faisant ressortir les positions qui vous laissent en vous demandant "Et maintenant ?". C'est là que se fait la vraie préparation.</li>
+  <li><b>Exporter</b> - vos répertoires dans un fichier PGN pour d'autres programmes d'échecs. Les répertoires créés dans ChessVis arrivent avec Récupérer mes données ChessVis, dans Préférences, Vos données.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Ouvertures et répertoires</h3>
+<p>Touchez un élément, ou dites "~command~" et le premier mot de son nom.</p>
+<ul>
+  <li><b>Explorateur d'ouvertures</b> - les coups joués dans les parties rapides de Lichess à votre niveau, et leurs résultats ("~command~ ~opening~").</li>
+  <li><b>Répertoires</b> - vos propres répertoires d'ouvertures : ajoutez, modifiez, copiez et supprimez-les, et choisissez ceux de la révision quotidienne. Celui en surbrillance est le répertoire actuel ("~command~ ~repertoires~").</li>
+  <li><b>Construire un répertoire</b> - l'Explorateur d'ouvertures sur le répertoire actuel, pour y ajouter des coups ("~command~ ~build~").</li>
+  <li><b>Vue en arbre</b> - tout l'arbre du répertoire actuel, avec ses commentaires ; coupez-y des coups ("~command~ ~tree~").</li>
+  <li><b>Révision quotidienne</b> - les lignes à revoir aujourd'hui dans les répertoires cochés Révision ; le nombre entre parenthèses indique combien ("~command~ ~daily~").</li>
+  <li><b>Entraînement</b> - jouez le répertoire actuel comme une partie jusqu'au 12e coup ("~command~ ~practice~").</li>
+  <li><b>Exporter les répertoires</b> - vos répertoires dans un fichier PGN, pour d'autres programmes d'échecs ("~command~ ~export~").</li>
+  <li><b>Mes parties</b> - vos propres parties Lichess et Chess.com, récupérées sur cet appareil et évaluées par Stockfish au 15e coup, puis analysées comme dans l'Explorateur d'ouvertures ("~command~ ~my~").</li>
+</ul>
+<p>Sans répertoire en surbrillance, Construire un répertoire, la Vue en arbre et l'Entraînement vont dans Répertoires pour en choisir un. Sur un téléphone tenu droit, le titre est simplement Ouvertures.</p>
+</section>
+</body>
+</html>

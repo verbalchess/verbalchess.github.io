@@ -1,0 +1,45 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Üben
+</section>
+<section class="all">
+<h3>Ein Repertoire üben</h3>
+<p>Das aktuelle Repertoire (das unter Repertoires hervorgehobene), als Partie bis Zug 12 gespielt. Jedes Üben wird gespeichert: seine Züge, woher jeder kam, deine Fehler und Tipps und die Bewertung.</p>
+<ul>
+  <li><b>Im Repertoire</b> - spiele die Züge des Repertoires. Ein legaler Zug, der nicht der des Repertoires ist, wird zurückgenommen: Das Feld der falschen Figur wird rot, oder, wenn die richtige Figur auf das falsche Feld ging, dieses Feld. Versuch es noch einmal. Ein illegaler Zug zählt nicht. Der Gegner spielt die Antworten des Repertoires, zufällig gewählt danach, wie oft Spieler der Repertoire-Wertungen sie spielen.</li>
+  <li><b>Nach dem Repertoire</b> - spiele einen beliebigen Zug. Der Gegner spielt, was Spieler der Repertoire-Wertungen spielen, zufällig nach Häufigkeit (wenn die Eröffnungsdaten genug Partien haben), danach Stockfish mit voller Stärke.</li>
+  <li><b>Bei Zug 12</b> - es hält an und gibt die Bewertung von Stockfish ("Weiß mit 0,45"). Deine Bauern stehen auf grünen Feldern, die des Gegners auf roten.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Die Knöpfe</h3>
+<ul>
+  <li><b>Tipp</b> - zeigt den Zug des Repertoires (hin und zurück, mit blauem Pfeil). Nur innerhalb des Repertoires.</li>
+  <li><b>Nochmal</b> - dasselbe Repertoire, vom selben Start.</li>
+  <li><b>Start wählen</b> - zeigt den Baum des Repertoires: Tippe auf einen Zug, um dort zu beginnen, damit du an den späteren Zügen arbeitest, ohne die ersten erneut zu spielen. Vor dem ersten Zug oder am Ende. Per Sprache sagst du die Züge (nur die des Repertoires), und Brett und Baum folgen; "~command~ ~back~" nimmt einen zurück, und "~command~ ~begin~" beginnt das Üben ab dort.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Per Sprache</h3>
+<p>Züge wie in einer Partie. "~command~ ~hint~", "~command~ ~again~", "~command~ ~begin~", "~command~ ~done~".</p>
+<p>Mit Sprache sagt der Bildschirm nur das Nötige: "Üben:" und den Namen des Repertoires, die Züge des Gegners, einen falschen Zug, den Tipp und am Ende die Bewertung von Stockfish.</p>
+</section>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Problèmes
+</section>
+<section class="all">
+<h3>5 millions de problèmes</h3>
+<p>Verbal Chess part de toute la bibliothèque de problèmes de Lichess, classés par catégorie et par niveau.
+        Et y ajoute des choses que vous ne trouverez nulle part ailleurs.</p>
+<h3>Résolvez le problème, visualisé dans votre tête</h3>
+<p>Dans les problèmes de visualisation, vous voyez la position d'une vraie partie quelques coups avant que la tactique ne frappe.
+  Jouez la suite dans votre tête. Voyez-vous l'échiquier assez clairement pour trouver le coup gagnant ?</p>
+<h3>Vous choisissez la difficulté</h3>
+<p>Choisissez la catégorie et le niveau des problèmes que vous affrontez.
+    Des fourchettes faciles un jour, des mats difficiles en plusieurs coups le lendemain.
+    Vous n'êtes jamais enfermé dans des problèmes autour d'un classement 'mérité' : toute la collection est toujours là.</p>
+<h3>Jamais deux fois le même problème</h3>
+<p>Chaque problème essayé reste dans votre historique, et vous ne le reverrez pas.
+  Les problèmes sont gardés sur cet appareil au fur et à mesure, vous pouvez donc travailler hors ligne.</p>
+</section>
+<section class="all">
+<h3>Trouvez le meilleur coup</h3>
+<p>Des problèmes tirés de vraies parties sur Lichess. Le coup de l'adversaire est joué, puis c'est à vous : trouvez le meilleur coup, en déplaçant une pièce sur l'échiquier ou à la voix ("~knight~ ~echo~ ~three~", "c ~takes~ ~delta~ ~five~").
+    Certains problèmes demandent plusieurs coups ; l'adversaire répond à chaque fois.
+    Un coup qui fait échec et mat le résout toujours.</p>
+<p>Un mauvais coup, un ~Hint~ (le bon coup, montré), ~Reveal~ (le reste de la solution, joué coup par coup) ou ~Give~ ~Up~ (directement à la fin, avec la solution listée) signifie que le problème n'est pas résolu. Votre ~rating~ monte quand vous en résolvez un et baisse sinon ; le niveau du problème lui-même décide de combien. Chaque problème essayé reste dans votre historique sur cet appareil, et vous ne le reverrez pas.</p>
+<p>~Reveal~ peut être réutilisé pour revoir la solution ; ~Give~ ~Up~ passe alors au problème suivant.</p>
+</section>
+<section class="all">
+<h3>~Explore~</h3>
+<p>Continuez à partir du début du problème et voyez pourquoi les autres coups ne marchent pas : vous jouez les coups des deux camps, sur l'échiquier ou à la voix. Après votre coup, la meilleure réponse de Stockfish pour l'adversaire est montrée (la pièce part et revient) avec l'évaluation, comme "W by 4.48" (les Blancs ont environ quatre pions et demi d'avance) ou "B mates in 3". À votre tour, seule l'évaluation est affichée ; ~Hint~ montre le coup de Stockfish. ~Back~ reprend le dernier coup. Explorer avant d'avoir fini le problème compte comme non résolu.</p>
+</section>
+<section class="all">
+<h3>Problèmes de visualisation</h3>
+<p>L'échiquier est montré quelques coups avant le problème, et les coups qui y mènent sont listés sous "~Visualize~". Jouez-les dans votre tête, puis résolvez le problème : l'échiquier ne change jamais. Touchez la case de départ d'une pièce, puis sa case d'arrivée. À la voix, dites les deux cases : "a ~four~ h ~four~" (et non "~rook~ h ~four~"). Les réponses de l'adversaire s'ajoutent à la liste. La case d'arrivée clignote en vert si le coup est bon (et reste verte au dernier coup) ou en rouge s'il est faux. ~Hint~ montre un instant une flèche pour le coup suivant, ~Reveal~ joue les coups visualisés et la solution, et ~Explore~, ~Give~ ~Up~ et la résolution du problème montrent la vraie position. "~command~ ~read~" lit l'échiquier tel qu'il est affiché.</p>
+<p>Dans ~Options~, "Coups à visualiser" règle jusqu'où remonte l'échiquier, de "Aucun coup visualisé" (la position du problème elle-même, toujours case de départ puis d'arrivée) et "Demi-coup - 1 coup de l'adversaire" jusqu'à dix coups complets. À la voix, choisissez par le nom : "~no~", "~half~", "~one~" à "~ten~" coups complets. Les coups précédents viennent de la partie sur Lichess, il faut donc une connexion ; sans elle, vous n'avez que le coup de l'adversaire.</p>
+</section>
+<section class="all">
+<h3>Problèmes chronométrés</h3>
+<p>Les mêmes problèmes contre la montre, avec leur propre classement. La pendule ne tourne que pendant votre tour ; avec un incrément (comme "15 secondes, 5 d'incrément" : dites-le ainsi pour le choisir), les secondes en plus s'ajoutent après chacun de vos coups. Si le temps s'écoule, le problème n'est pas résolu et la solution est montrée. Dans ~Options~, ~When~ ~Timer~ ~Starts~ peut être "Dès que le problème s'affiche" ou "Après le premier coup" (dites "~immediately~" ou "~after~") : regardez aussi longtemps que vous voulez, puis jouez vite. "~command~ ~time~" dit le temps restant ; un avertissement retentit à dix secondes. Vous gardez la couleur de votre premier problème tant que vous restez sur l'écran, donc l'échiquier ne se retourne jamais pendant que la pendule tourne.</p>
+</section>
+<section class="all">
+<h3>Problèmes à l'aveugle</h3>
+<p>Les mêmes problèmes, avec leur propre classement, mais les pièces sont difficiles à distinguer, voire absentes, et leurs cases sont listées sous l'échiquier, les vôtres d'abord. Les pièces bougent toujours quand vous jouez. Dans ~Options~, le niveau à l'aveugle peut être Pièces d'une couleur, Disques de deux couleurs, Disques d'une couleur ou Échiquier vide. ~Reveal~, ~Explore~ et la fin du problème remontrent les pièces normales. Les catégories de nombre de pièces (comme six pièces) sont un bon point de départ.</p>
+</section>
+<section class="all">
+<h3>~Options~ (avant ~Start~)</h3>
+<p>Les lignes du type de problème (Coups à visualiser, Cadence, Démarrage de la pendule, Niveau à l'aveugle) viennent d'abord, puis le classement.</p>
+<ul>
+  <li><b>Groupes de catégories</b> - les types de problèmes : tactiques, mats, phases, ouvertures, nombre de pièces, etc. Cochez-en autant que vous voulez.</li>
+  <li><b>Rester dans une fourchette</b> - des problèmes choisis au hasard entre les classements ~lowest~ et ~highest~ choisis. Des problèmes faciles faits vite sont un bon entraînement aux parties rapides.</li>
+  <li><b>Partir d'un classement et le laisser évoluer</b> - des problèmes proches de votre ~rating~, qui suit vos résultats. Réglez le classement de départ avec le curseur.</li>
+</ul>
+</section>
+<section class="all">
+<h3>À la voix</h3>
+<ul>
+  <li><b>"~command~ ~start~"</b>, <b>"~command~ ~next~"</b> - un problème.</li>
+  <li><b>"~knight~ f ~three~"</b> - un coup, comme dans une partie. <b>"~describe~ e ~four~"</b> - ce qu'il y a sur une case.</li>
+  <li><b>"~command~ ~hint~"</b>, <b>"~command~ ~reveal~"</b>, <b>"~command~ ~explore~"</b>, <b>"~command~ ~back~"</b>, <b>"~command~ ~give~ ~up~"</b>, <b>"~command~ ~read~"</b> (l'échiquier), <b>"~command~ ~repeat~"</b>.</li>
+  <li><b>"~command~ ~range~ ~six~ ~hundred~ ~to~ ~eleven~ ~hundred~"</b>, <b>"~command~ ~rating~ ~seventeen~ ~twenty~ ~four~"</b> - régler le classement avant de commencer. Un classement peut se dire en entier ("~seventeen~ ~hundred~ ~twenty~ ~four~"), par paires ("~seventeen~ ~twenty~ ~four~") ou chiffre par chiffre ("~one~ ~seven~ ~two~ ~four~").</li>
+  <li>Dans ~Options~, ~Lowest~ et ~Highest~ sont des listes de centaines : dites-en une comme vous voulez ("~command~ ~eleven~ ~hundred~", "~command~ ~one~ ~thousand~ ~one~ ~hundred~"). ~Your~ ~rating~ ("~command~ ~your~ ~rating~") est un curseur pour n'importe quel classement : déplacez-le, ou dites le classement ("~command~ ~seventeen~ ~twenty~ ~four~").</li>
+</ul>
+</section>
+</body>
+</html>
