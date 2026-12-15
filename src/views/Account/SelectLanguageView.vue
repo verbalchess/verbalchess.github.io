@@ -14,7 +14,7 @@
           
           <ion-item>
             <ion-label color="danger">
-              <h2><b>{{ translatePhrase("When you ' Update ' the language, the program will restart!") }}"</b></h2>
+              <h2><b>{{ translatePhrase("When you ' Update ' the language, the program will restart!") }}</b></h2>
             </ion-label>
           </ion-item>
 
@@ -185,7 +185,7 @@ import { translateEnglishWords , translatePhrase } from '@/composables/translati
     showState.value = SHOW_EXPLAINTOUR
     explainTourScreen.value = (errorText == null) ? "select_language" : ("ERROR:" + errorText);
     wordlist.value = connectionStore.getExplainTourWords
-    emit("word-list",wordlistVoices)
+    emit("word-list",wordlist.value)            // the tour's words ("command next")
     wordlistTrigger.value++
   }
 
@@ -353,6 +353,9 @@ import { translateEnglishWords , translatePhrase } from '@/composables/translati
         break
       case "explain" :
         explainTourInitialize(null)
+        break
+      case "done" :                                // (by voice, or the Done button)
+        emit("where-next","/voicesmenu")
         break
     }
   }
