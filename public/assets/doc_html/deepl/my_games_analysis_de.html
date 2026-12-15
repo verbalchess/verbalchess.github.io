@@ -1,0 +1,35 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Deine geholten Partien analysieren
+</section>
+<section class="all">
+<h3>Deine Partien, wie im Eröffnungs-Explorer</h3>
+<p>Alle deine geholten Partien zusammen, Lichess und Chess.com, jede Bedenkzeit und Wertung, gewonnen, verloren oder remis. Die Brettseite ist deine: zu Beginn Weiß, <b>Drehen</b> für deine Partien mit Schwarz.</p>
+<ul>
+  <li>Die Liste enthält die Züge aus der Stellung auf dem Brett, von dir (Deine Wahl) oder deinen Gegnern (Wahl des Gegners): wie die Partien bei Zug 15 standen (W++ bis B++) und wie viele Partien.</li>
+  <li>Das Diagramm zeigt für jeden angehakten Zug, wie seine Partien bei Zug 15 laut Stockfish standen, von B# (Schwarz hatte schon gewonnen) über = bis W# (Weiß hatte gewonnen). Eine Partie, die vor Zug 15 remis endete, zählt als =.</li>
+  <li>Tippe einen Zug an oder spiele ihn auf dem Brett, um weiterzugehen. <b>Zurück</b> nimmt einen Zug zurück, <b>Zurückspulen</b> geht zum Anfang.</li>
+</ul>
+<p>Partien, die Stockfish noch nicht bewertet hat, werden gezählt, aber nicht im Diagramm gezeigt; Meine Partien bewertet sie.</p>
+<h3>Per Sprache</h3>
+<p>"~play~" und der Zug spielt ihn, wie in einer Partie ("~play~ e ~four~", "~play~ ~knight~ f ~three~"); "~compare~" und der Zug hakt ihn an oder ab ("~compare~ e ~four~"). "~command~ ~back~", "~command~ ~rewind~", "~command~ ~flip~", "~command~ ~done~".</p>
+</section>
+</body>
+</html>
