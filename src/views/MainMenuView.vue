@@ -407,10 +407,10 @@ var playerVoiceNumber = -1
     // silently. So the button stays until it's tapped; the tap speaks at once
     // (an empty phrase, which unlocks speech for the session) and then the
     // welcome, through App.vue like all other speech.
-    // With ?preview=on and the cloud voices chosen, standalone plays clips like the
-    // hosted version: its tap plays the welcome clip as below, which is what lets the
-    // page's audio player play clips later (iOS needs a tap for that too).
-    const serverVoice = connectionStore.getPreview && connectionStore.getSpeechSource == "cloud"
+    // With the cloud voices (the default), standalone plays clips like the hosted
+    // version: its tap plays the welcome clip as below, which is what lets the page's
+    // audio player play clips later (iOS needs a tap for that too).
+    const serverVoice = connectionStore.getSpeechSource == "cloud"
     if (!connectionStore.getUseServer && !serverVoice) {
       if (firstTry)
         return                         // wait for the tap

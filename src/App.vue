@@ -1025,8 +1025,7 @@
     }
   }
 
-  const cloudVoicesOffered = () => connectionStore.getUseServer || connectionStore.getPreview
-  const cloudVoicesOn = () => cloudVoicesOffered() && connectionStore.getSpeechSource == "cloud"
+  const cloudVoicesOn = () => connectionStore.getSpeechSource == "cloud"
 
   // used by select voice to play voice without it being assigned to player or opponent
   // Touch only (Use Voice: No): nothing is said and nothing listened to
@@ -1064,8 +1063,8 @@
     }
 
     // Cloud voices (the server's recordings, the same in every browser and in the apps)
-    // or the system voices (the device's own), as chosen in Select Voices. Standalone
-    // offers the cloud voices with ?preview=on for now. A system voice not chosen is
+    // or the system voices (the device's own), as chosen in Select Voices (cloud unless
+    // changed there). A system voice not chosen is
     // the language's first voice for the player and second for the opponent.
     if (!cloudVoicesOn()) {
       const system = systemVoice(!usePlayerVoice)

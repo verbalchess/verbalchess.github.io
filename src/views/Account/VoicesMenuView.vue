@@ -233,9 +233,9 @@
   const opponentVoiceLang = ref( connectionStore.getOpponentMp3Lang )
   const opponentVoiceVendor = ref( connectionStore.getOpponentMp3Vendor)
 
-  // the voices that speak: the cloud voices, or the system voices (the device's own;
-  // standalone without ?preview=on always), as chosen in Select Voices
-  const cloudOn = (connectionStore.getUseServer || connectionStore.getPreview) && connectionStore.getSpeechSource == "cloud"
+  // the voices that speak: the cloud voices, or the system voices (the device's own),
+  // as chosen in Select Voices
+  const cloudOn = connectionStore.getSpeechSource == "cloud"
   if (!cloudOn) {
     const defaultName = translatePhrase("Default")
     playerVoiceName.value = connectionStore.getSystemPlayerName || defaultName
