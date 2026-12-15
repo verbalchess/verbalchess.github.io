@@ -21,6 +21,9 @@
               {{ translateEnglishWords("To Hear Voice : Say ' command voice # ' as in ' command voice 5 '") }}
             </ion-label>
           </ion-item>
+          <ion-item v-if="listSource == 'cloud'">
+            <ion-label>{{ fallbackNote }}</ion-label>
+          </ion-item>
 
           <ion-item v-for="item in voicesItems" v-bind:key="item.index" @click="onClick(item.index)"
                  :class="{
@@ -69,7 +72,7 @@
   import { parseWordsSaid , buildWordListFromChoiceList, parseNumberWords } from '@/composables/wordlistSupport.js'
   import { voiceAddMicrophoneSupport } from '@/composables/voicesSupport.js'
   import { getDeviceVoices } from '@/composables/deviceVoices.js'
-  import { translateEnglishWords } from '@/composables/translation';
+  import { translateEnglishWords, translatePhrase } from '@/composables/translation';
   import { verifyMp3NameLanguage, getMp3Voices , findMp3Entry } from '@/composables/mp3Support.js'
   import { buildPieceLocationStrings, getPieceSetName , columnToNumber, 
         buildAvailableMoves, buildVerbalSan} from '@/composables/blindfoldSupport.js'
@@ -101,7 +104,7 @@
   const translationLanguage = connectionStore.languageInUse
 
   const wordlistTrigger = ref(0)
-  const wordlistVoices = "command scroll up down set player opponent voice explain done ignore mute listen one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety";
+  const wordlistVoices = "command scroll up down set player opponent voice cloud system explain done ignore mute listen one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety";
   const wordlist = ref(wordlistVoices)
   emit("word-list",wordlistVoices)
 
@@ -112,13 +115,26 @@
   const TOOLBAR_SET_PLAYER = 0
   const TOOLBAR_SET_OPPONENT = 1
   const TOOLBAR_EXPLAINTOUR = 2
-  const TOOLBAR_BUILDMP3 = 3
+  const TOOLBAR_SOURCE = 3
+  const TOOLBAR_BUILDMP3 = 4
 
   const toolbarElements = ref([
     { index : TOOLBAR_SET_PLAYER, label : translateEnglishWords("Set Player") ,disabled : true},
     { index : TOOLBAR_SET_OPPONENT, label : translateEnglishWords("Set Opponent") ,disabled : true},
     { index : TOOLBAR_EXPLAINTOUR, label : translateEnglishWords("Explain") ,disabled : false},
   ])
+
+  // Two sets of voices, each with a player and an opponent voice: the cloud voices (the
+  // server's recordings) and the system voices (the device's own). The button switches
+  // which set speaks, and lists it; with the cloud voices, a line without a recording is
+  // said by the system voice of the same side. Standalone offers the cloud voices with
+  // ?preview=on for now, and otherwise lists the system voices only.
+  const cloudOffered = connectionStore.getUseServer || connectionStore.getPreview
+  const listSource = ref(cloudOffered ? connectionStore.getSpeechSource : "system")
+  const fallbackNote = translatePhrase("If a cloud voice has no recording, the system voice says it.")
+  const sourceButtonLabel = () => listSource.value == "cloud" ? translateEnglishWords("System") : translateEnglishWords("Cloud")
+  if (cloudOffered)
+    toolbarElements.value.push({ index : TOOLBAR_SOURCE, label : sourceButtonLabel(), disabled : false })
 
   // MP3 (building the server's voice clips): hidden for now; the code stays
   const SHOW_MP3 = false
@@ -138,7 +154,9 @@
   var currentVoiceIndex = 0
   var timerCanStop = false
 
-  const selectVoicesTitle = ref(translateEnglishWords("Select Voices"))
+  const sourceTitle = () => !cloudOffered ? translateEnglishWords("Select Voices") :
+                      listSource.value == "cloud" ? translatePhrase("Cloud Voices") : translatePhrase("System Voices")
+  const selectVoicesTitle = ref(sourceTitle())
   const voiceWordString = ref(translateEnglishWords("Voice"))
 
   const explainTourWordsSpoken = ref("")
@@ -150,12 +168,6 @@
   var engineVoiceNumber = -1
   var playerVoiceNumber = -1
 
-  const originalPlayerMp3Name = connectionStore.getPlayerMp3Name
-  const originalPlayerMp3Lang = connectionStore.getPlayerMp3Lang
-  const originalPlayerMp3Vendor = connectionStore.getPlayerMp3Vendor
-  const originalOpponentMp3Name = connectionStore.getOpponentMp3Name
-  const originalOpponentMp3Lang = connectionStore.getOpponentMp3Lang
-  const originalOpponentMp3Vendor = connectionStore.getOpponentMp3Vendor
 
   const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))
   const styleTopline = ref(buildStyleTopline(availableWidthHeight()))
@@ -178,27 +190,46 @@
   doStartupCheck(false,afterStartupCallbackRoutine)
 
   async function afterStartupCallbackRoutine(stuffChanged) {
-    // standalone: the device's own voices; hosted: the server's Google voices
-    const useServer = connectionStore.getUseServer
-    voicesItems.value = useServer ? getMp3Voices(translationLanguage) : await getDeviceVoices(translationLanguage)
-    const findEntry = (vendor,lang,name) => useServer ? findMp3Entry(vendor,lang,name) :
-                                  voicesItems.value.find((v) => v.vendor == vendor && v.name == name) || null
-    const playerEntry = findEntry(originalPlayerMp3Vendor,originalPlayerMp3Lang,originalPlayerMp3Name)
-    const opponentEntry = findEntry(originalOpponentMp3Vendor,originalOpponentMp3Lang,originalOpponentMp3Name)
-    console.log("ENTRYS ",playerEntry,opponentEntry)
+    await loadVoiceList()
+  }
 
-    playerDisplayName.value = originalPlayerMp3Name
-    opponentDisplayName.value = originalOpponentMp3Name
+  // the list for listSource, with the player and opponent voices chosen from it
+  async function loadVoiceList() {
+    isLoading.value = true
+    voicesItems.value = []
+    currentSelectedVoice.value = -1
+    toolbarElements.value[TOOLBAR_SET_PLAYER].disabled = true
+    toolbarElements.value[TOOLBAR_SET_OPPONENT].disabled = true
+    selectVoicesTitle.value = sourceTitle()
+    if (cloudOffered)
+      toolbarElements.value.find((e) => e.index == TOOLBAR_SOURCE).label = sourceButtonLabel()
+    toolbarTrigger.value++
 
+    const defaultName = translatePhrase("Default")
+    if (listSource.value == "cloud") {
+      voicesItems.value = getMp3Voices(translationLanguage)
+      const player = findMp3Entry(connectionStore.getPlayerMp3Vendor, connectionStore.getPlayerMp3Lang, connectionStore.getPlayerMp3Name)
+      const opponent = findMp3Entry(connectionStore.getOpponentMp3Vendor, connectionStore.getOpponentMp3Lang, connectionStore.getOpponentMp3Name)
+      playerDisplayName.value = player ? player.displayName : (connectionStore.getPlayerMp3Name || defaultName)
+      opponentDisplayName.value = opponent ? opponent.displayName : (connectionStore.getOpponentMp3Name || defaultName)
+    }
+    else {
+      voicesItems.value = await getDeviceVoices(translationLanguage)
+      const find = (name) => voicesItems.value.find((v) => v.name == name)
+      const player = find(connectionStore.getSystemPlayerName)
+      const opponent = find(connectionStore.getSystemOpponentName)
+      playerDisplayName.value = player ? player.displayName : (connectionStore.getSystemPlayerName || defaultName)
+      opponentDisplayName.value = opponent ? opponent.displayName : (connectionStore.getSystemOpponentName || defaultName)
+    }
     isLoading.value = false
+  }
 
-    if (playerEntry != null) {
-      playerDisplayName.value = playerEntry.displayName
-    }
-    if (opponentEntry != null) {
-      opponentDisplayName.value = opponentEntry.displayName
-    }
-
+  function switchSource(source) {
+    if (!cloudOffered || source == listSource.value)
+      return
+    listSource.value = source
+    connectionStore.setSpeechSource(source)
+    loadVoiceList()
   }
 
   function updateWidthHeights() {
@@ -290,6 +321,9 @@
       case TOOLBAR_EXPLAINTOUR :
         processWords("command explain")
         break
+      case TOOLBAR_SOURCE :
+        switchSource(listSource.value == "cloud" ? "system" : "cloud")
+        break
     }
  
   }
@@ -313,7 +347,7 @@
     toolbarElements.value[TOOLBAR_SET_OPPONENT].disabled = false
 
     if (isMe && SHOW_MP3)
-      toolbarElements.value[TOOLBAR_BUILDMP3].disabled = false
+      toolbarElements.value.find((e) => e.index == TOOLBAR_BUILDMP3).disabled = false
 
     toolbarTrigger.value++
   }
@@ -349,6 +383,8 @@
           if (nextWord == "player" || nextWord == "opponent")
             return (["set",nextWord])
         }
+        if (currentWord == "cloud" || currentWord == "system")
+          return ["source", currentWord]
         if (currentWord == "voice") {
           const voiceIndex = parseNumberWords(nextWord,nextNextWord)
           return ["voice", voiceIndex]
@@ -399,17 +435,27 @@
           break
         var selectedVoice = voicesItems.value[currentSelectedVoice.value]
         //console.log("selected ",returnArray[1],selectedVoice)
+        const isCloud = listSource.value == "cloud"
         if (returnArray[1] == "player") {
           playerVoiceNumber = currentSelectedVoice.value
           playerDisplayName.value = selectedVoice.displayName
-          connectionStore.setPlayerMp3(selectedVoice.name,selectedVoice.lang,selectedVoice.vendor)
+          if (isCloud)
+            connectionStore.setPlayerMp3(selectedVoice.name,selectedVoice.lang,selectedVoice.vendor)
+          else
+            connectionStore.setSystemPlayer(selectedVoice.name,selectedVoice.lang)
         }
         else
         if (returnArray[1] == "opponent") {
           engineVoiceNumber = currentSelectedVoice.value
           opponentDisplayName.value = selectedVoice.displayName
-          connectionStore.setOpponentMp3(selectedVoice.name,selectedVoice.lang,selectedVoice.vendor)
+          if (isCloud)
+            connectionStore.setOpponentMp3(selectedVoice.name,selectedVoice.lang,selectedVoice.vendor)
+          else
+            connectionStore.setSystemOpponent(selectedVoice.name,selectedVoice.lang)
         }
+        break
+      case "source" :
+        switchSource(returnArray[1])
         break
       case "explain" :
         explainTourInitialize(null)

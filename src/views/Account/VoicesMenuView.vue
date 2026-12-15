@@ -46,8 +46,8 @@
           <ion-item :disabled="!voiceOn">
             <ion-label @click="onClick('/selectvoices')">
               {{ translateEnglishWords("Speaking Voices") }}
-              <div class="indent">{{ translateEnglishWords("Player") }} : {{ playerVoiceName }} - {{ playerVoiceLang }}</div>
-              <div class="indent">{{ translateEnglishWords("Opponent") }} : {{ opponentVoiceName }} - {{ opponentVoiceLang }}</div>
+              <div class="indent">{{ translateEnglishWords("Player") }} : {{ playerVoiceName }}{{ playerVoiceLang ? ' - ' + playerVoiceLang : '' }}</div>
+              <div class="indent">{{ translateEnglishWords("Opponent") }} : {{ opponentVoiceName }}{{ opponentVoiceLang ? ' - ' + opponentVoiceLang : '' }}</div>
               <div v-if="!voiceOn" class="indent">{{ turnOnVoice }}</div>
             </ion-label>
           </ion-item>
@@ -233,8 +233,18 @@
   const opponentVoiceLang = ref( connectionStore.getOpponentMp3Lang )
   const opponentVoiceVendor = ref( connectionStore.getOpponentMp3Vendor)
 
-  const playerEntry = findMp3Entry(playerVoiceVendor.value,playerVoiceLang.value,playerVoiceName.value)
-  const opponentEntry = findMp3Entry(opponentVoiceVendor.value,opponentVoiceLang.value,opponentVoiceName.value)
+  // the voices that speak: the cloud voices, or the system voices (the device's own;
+  // standalone without ?preview=on always), as chosen in Select Voices
+  const cloudOn = (connectionStore.getUseServer || connectionStore.getPreview) && connectionStore.getSpeechSource == "cloud"
+  if (!cloudOn) {
+    const defaultName = translatePhrase("Default")
+    playerVoiceName.value = connectionStore.getSystemPlayerName || defaultName
+    playerVoiceLang.value = connectionStore.getSystemPlayerLang
+    opponentVoiceName.value = connectionStore.getSystemOpponentName || defaultName
+    opponentVoiceLang.value = connectionStore.getSystemOpponentLang
+  }
+  const playerEntry = cloudOn ? findMp3Entry(playerVoiceVendor.value,playerVoiceLang.value,playerVoiceName.value) : null
+  const opponentEntry = cloudOn ? findMp3Entry(opponentVoiceVendor.value,opponentVoiceLang.value,opponentVoiceName.value) : null
   console.log("ENTRYS ",playerEntry,opponentEntry)
   if (playerEntry != null) {
     playerVoiceName.value = playerEntry.displayName

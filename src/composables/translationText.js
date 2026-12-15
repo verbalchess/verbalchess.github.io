@@ -4649,6 +4649,14 @@ const rawJson = [
         "de": "nummer",
         "it": "numero",
         "pt": "número"
+    },
+    {
+        "en": "cloud",
+        "es": "nube",
+        "fr": "nuage",
+        "de": "wolke",
+        "it": "nuvola",
+        "pt": "nuvem"
     }
 ]
 
@@ -11698,6 +11706,38 @@ const phraseJson =
         "de": "Dropbox auf diesem Gerät trennen?",
         "it": "Disconnettere Dropbox su questo dispositivo?",
         "pt": "Desligar o Dropbox neste dispositivo?"
+    },
+    {
+        "en": "Cloud Voices",
+        "es": "Voces en la nube",
+        "fr": "Voix du nuage",
+        "de": "Cloud-Stimmen",
+        "it": "Voci cloud",
+        "pt": "Vozes na nuvem"
+    },
+    {
+        "en": "System Voices",
+        "es": "Voces del sistema",
+        "fr": "Voix du système",
+        "de": "Systemstimmen",
+        "it": "Voci di sistema",
+        "pt": "Vozes do sistema"
+    },
+    {
+        "en": "If a cloud voice has no recording, the system voice says it.",
+        "es": "Si una voz en la nube no tiene grabación, la dice la voz del sistema.",
+        "fr": "Si une voix du nuage n'a pas d'enregistrement, la voix du système le dit.",
+        "de": "Fehlt einer Cloud-Stimme eine Aufnahme, spricht die Systemstimme.",
+        "it": "Se una voce cloud non ha la registrazione, la dice la voce di sistema.",
+        "pt": "Se uma voz na nuvem não tiver gravação, a voz do sistema diz."
+    },
+    {
+        "en": "Default",
+        "es": "Predeterminada",
+        "fr": "Par défaut",
+        "de": "Standard",
+        "it": "Predefinita",
+        "pt": "Predefinida"
     }
 ]
 

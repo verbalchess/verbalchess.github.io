@@ -747,6 +747,9 @@
     //console.log("*** microphone mute state", muteMicrophone)
   }
 
+  // Each entry: { url, text, lang, forOpponent }. url is the clip; with no url (the
+  // server has no clip and doesn't make new ones) the text is spoken with the device's
+  // voice, and so is a clip that won't play (sayInstead).
   var whatToSayStack = []
 
   function audioStartedPlaying(event) {
@@ -782,8 +785,16 @@
       console.warn("AUDIO PROBLEM:", problem, whatToSayStack[0])
       // report to Honeybadger (production only) so failures on users' phones show up
       honeybadger?.notify(new Error("Audio clip did not play: " + problem), {
-        context: { clip: whatToSayStack[0], userAgent: navigator.userAgent }
+        context: { clip: whatToSayStack[0]?.url, userAgent: navigator.userAgent }
       })
+      // a clip that never started: say its words with the device's voice instead
+      const item = whatToSayStack[0]
+      if (item && item.url && !item.triedInstead && problem != "stalled while playing") {
+        item.triedInstead = true
+        item.url = null
+        speakFirstElementInStack()
+        return
+      }
     }
     audioEnded()
   }
@@ -805,7 +816,14 @@
   }
 
   function speakFirstElementInStack() {
-    const location = whatToSayStack[0]
+    const item = whatToSayStack[0]
+    if (!item.url) {
+      const token = ++clipToken
+      clearClipWatchdog()
+      sayInstead(item, () => finishClip(token))
+      return
+    }
+    const location = item.url
 
     // audioContext.resume().then(() => {
     //   console.log("attempt to resume",audioContext.state)
@@ -859,24 +877,83 @@
       */
   }
 
-  function processMp3JsonResponse (json) {
-    //console.log(" mp3 callback",json)
+  // The pieces of a text, as get_mp3_tab.php splits it (tabs; blank pieces skipped)
+  const piecesOf = (text) => text.split("\t").map((t) => t.trim()).filter((t) => t != "")
 
-    if (json.hasOwnProperty('error') || typeof json['locations'] != "string") {
-      console.log("*********************** MP3 ERROR ***************",json)
-      return;
+  // request: { text, lang, forOpponent, answered } for the request this answers.
+  // An error, or no answer at all (MP3_ANSWER_TIMEOUT_MS), says the text with the
+  // device's voice; a location of "" (no clip, none made) says that piece so.
+  function processMp3JsonResponse (json, request) {
+    //console.log(" mp3 callback",json)
+    if (request) {
+      if (request.answered)
+        return                       // too late: already said with the device's voice
+      request.answered = true
+      clearTimeout(request.timer)
     }
+
+    const bad = json == null || json.hasOwnProperty('error') || typeof json['locations'] != "string"
+    if (bad)
+      console.log("*********************** MP3 ERROR ***************",json)
+    if (bad && !request)
+      return
 
     const urlBase = "https://www.verbalchess.fun/"
-    const directory = json['dir']
-    const locations = json['locations'].split("\t")
+    const directory = bad ? "" : json['dir']
+    const locations = bad ? [] : json['locations'].split("\t")
+    const texts = (!bad && typeof json['texts'] == "string") ? json['texts'].split("\t") :
+                  request ? piecesOf(request.text) : []
+    const count = bad ? texts.length : locations.length
+    const wasEmpty = whatToSayStack.length == 0
 
-    for (var i=0; i < locations.length; i++) {
-      const url =  urlBase + directory + locations[i]
-      whatToSayStack.push(url)
+    for (var i=0; i < count; i++) {
+      const location = bad ? "" : locations[i]
+      whatToSayStack.push({ url : location ? urlBase + directory + location : null,
+                            text : texts[i] || "", lang : request?.lang || "", name : request?.name || "",
+                            forOpponent : request?.forOpponent })
     }
-    if (whatToSayStack.length == locations.length)
+    if (wasEmpty && whatToSayStack.length > 0)
       speakFirstElementInStack()
+  }
+
+  // ---- the device's voice for a line with no clip: on Android, inside the app, its
+  // own text to speech (Android's WebView can't speak); elsewhere the browser's voices
+  const MP3_ANSWER_TIMEOUT_MS = 3000
+  const inAndroidApp = () => localStorage.getItem("url_a") == "android" && typeof(Android) != "undefined"
+  var androidSpeechId = 0
+  const androidSpeechWaiting = new Map()       // id -> finished()
+  window.androidSpeech = (id, event) => {
+    if (event == "start") {
+      setMicrophoneState(true)
+      return
+    }
+    const finished = androidSpeechWaiting.get(String(id))
+    androidSpeechWaiting.delete(String(id))
+    setMicrophoneState(false)
+    if (finished)
+      finished()
+  }
+
+  function sayInstead(item, finished) {
+    let done = false
+    const finish = () => { if (!done) { done = true; finished() } }
+    if (!item.text) {
+      finish()
+      return
+    }
+    if (inAndroidApp()) {
+      const id = String(++androidSpeechId)
+      androidSpeechWaiting.set(id, finish)
+      setTimeout(finish, Math.min(20000, 2500 + 150 * item.text.length))   // in case no answer comes
+      Android.AndroidMessage("SPEAK", JSON.stringify({ id, text : item.text, lang : item.lang }))
+      return
+    }
+    if (IS_APPLE_MOBILE) {
+      startSpeechOnApple()
+      speakWithDeviceVoice(item.text, item.lang, item.name, item.forOpponent, () => { speechFinished(); finish() })
+    }
+    else
+      speakWithDeviceVoice(item.text, item.lang, item.name, item.forOpponent, finish)
   }
 
   // https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay
@@ -892,9 +969,34 @@
       language : (usePlayerVoice) ? connectionStore.getPlayerMp3Lang : connectionStore.getOpponentMp3Lang ,
       text : whatToSay
     }
-    
-    //console.log("**************** get mp3 formdata",formData)
-    useGetData("get_mp3_tab.php", formData,processMp3JsonResponse)
+    requestMp3(formData, !usePlayerVoice)
+  }
+
+  // Asks get_mp3_cached.php for the clips: only clips already made, so an answer is
+  // quick; with none in MP3_ANSWER_TIMEOUT_MS the line is said by the system voice. The
+  // hosted version asks through its own /redirect.php; standalone (on
+  // verbalchess.github.io) asks ChessVis directly, as chessvisImport.js does.
+  // A piece without a clip is said by the system voice of the same side (player or
+  // opponent), as chosen in Select Voices.
+  const MP3_SERVER = "https://www.chessvis.com/"
+  function systemVoice(forOpponent) {
+    const name = forOpponent ? connectionStore.getSystemOpponentName : connectionStore.getSystemPlayerName
+    const lang = forOpponent ? connectionStore.getSystemOpponentLang : connectionStore.getSystemPlayerLang
+    return { name, lang : lang || connectionStore.languageInUse }
+  }
+  function requestMp3(formData, forOpponent) {
+    const system = systemVoice(forOpponent)
+    const request = { text : formData.text, lang : system.lang, name : system.name, forOpponent, answered : false }
+    request.timer = setTimeout(() => processMp3JsonResponse({ error : "no answer" }, request), MP3_ANSWER_TIMEOUT_MS)
+    if (connectionStore.getUseServer) {
+      useGetData("get_mp3_cached.php", formData, (json) => processMp3JsonResponse(json, request))
+      return
+    }
+    const fields = { vendor : formData.vendor, voice : formData.voice, language : formData.language, text : formData.text }
+    fetch(MP3_SERVER + "get_mp3_cached.php", { method : "POST", body : new URLSearchParams(fields) })
+      .then((response) => response.json())
+      .then((json) => processMp3JsonResponse(json, request))
+      .catch(() => processMp3JsonResponse({ error : "no answer" }, request))
   }
 
   function voiceAddMicrophoneSupport(msg) {
@@ -921,6 +1023,9 @@
     }
   }
 
+  const cloudVoicesOffered = () => connectionStore.getUseServer || connectionStore.getPreview
+  const cloudVoicesOn = () => cloudVoicesOffered() && connectionStore.getSpeechSource == "cloud"
+
   // used by select voice to play voice without it being assigned to player or opponent
   // Touch only (Use Voice: No): nothing is said and nothing listened to
   const voiceIsOn = () => connectionStore.getUseVoice != "no"
@@ -934,15 +1039,7 @@
       return
     }
 
-    var formData = {
-      vendor : vendor,
-      voice : name ,
-      language : lang ,
-      text : whatToSay
-    }
-    
-    //console.log("**************** get mp3 formdata",formData)
-    useGetData("get_mp3_tab.php", formData,processMp3JsonResponse)
+    requestMp3({ vendor : vendor, voice : name, language : lang, text : whatToSay }, false)
   }
 
   // Puzzles, Openings and Visualization say nothing for now, while Henry decides
@@ -964,18 +1061,17 @@
       return
     }
 
-    // Standalone: the device's own voices, since the server's clips aren't
-    // available. A device voice chosen in Select Voices is used; otherwise
+    // Cloud voices (the server's recordings, the same in every browser and in the apps)
+    // or the system voices (the device's own), as chosen in Select Voices. Standalone
+    // offers the cloud voices with ?preview=on for now. A system voice not chosen is
     // the language's first voice for the player and second for the opponent.
-    if (!connectionStore.getUseServer) {
-      const vendor = usePlayerVoice ? connectionStore.getPlayerMp3Vendor : connectionStore.getOpponentMp3Vendor
-      const name = usePlayerVoice ? connectionStore.getPlayerMp3Name : connectionStore.getOpponentMp3Name
-      const lang = usePlayerVoice ? connectionStore.getPlayerMp3Lang : connectionStore.getOpponentMp3Lang
-      speakDeviceVoice(whatToSay, lang, (vendor == DEVICE_VENDOR) ? name : "", !usePlayerVoice)
+    if (!cloudVoicesOn()) {
+      const system = systemVoice(!usePlayerVoice)
+      speakDeviceVoice(whatToSay, system.lang, system.name, !usePlayerVoice)
       return
     }
 
-    audioContext.resume().then(() => {
+    audioContext?.resume().then(() => {
       console.log("***************************attempt to resume in string to speak",audioContext.state)
     });
 
