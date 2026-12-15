@@ -315,22 +315,23 @@
       sayList()
   }
 
-  function toggleReveal() {
+  // asked: by voice, so it's spoken on this quiet screen (a tap shows it, quietly)
+  function toggleReveal(asked = false) {
     revealed.value = !revealed.value
     showBoard()
     setToolbar()
     if (revealed.value)
-      say(translatePhrase("Current position") + ": " + positionWords(position) + ".")
+      say(translatePhrase("Current position") + ": " + positionWords(position) + ".", asked)
     else
-      say(translatePhrase("Starting position") + ": " + positionWords(startPosition) + ".")
+      say(translatePhrase("Starting position") + ": " + positionWords(startPosition) + ".", asked)
   }
 
-  function restart() {
+  function restart(asked = false) {
     const summary = finishSession()
     newExercise(false)
     say((summary ? summary + " " : "") + translatePhrase("New position") + ". " +
         translatePhrase("Starting position") + ": " + positionWords(startPosition) + ". " +
-        translatePhrase("Which pieces guard which?"))
+        translatePhrase("Which pieces guard which?"), asked)
   }
 
   function done() {
@@ -409,7 +410,7 @@
     }
     if (found && result.value == null) {
       const subjects = [...new Set(words.map((w, i) => (PIECE_WORDS[w] && (words[i + 1] == "guards" || words[i + 1] == "guard")) ? PIECE_WORDS[w] : null).filter(Boolean))]
-      say(subjects.map(rowWords).join(". ") + ".")
+      sayAsked(subjects.map(rowWords).join(". ") + ".")          // said by voice: read back
     }
     return found
   }
@@ -422,12 +423,13 @@
     else if (has("listen")) setMuted(false)
     else if (has("next")) doNextMove()
     else if (has("check")) check()
-    else if (has("restart")) restart()
+    // by voice, so what they say is spoken (they were silent on this quiet screen)
+    else if (has("restart")) restart(true)
     else if (has("list")) { if (!showList.value) toggleList(); else sayList() }
-    else if (has("reveal")) { if (!revealed.value) toggleReveal(); else say(translatePhrase("Current position") + ": " + positionWords(position) + ".") }
-    else if (has("hide")) { if (revealed.value) toggleReveal(); else if (showList.value) toggleList() }
+    else if (has("reveal")) { if (!revealed.value) toggleReveal(true); else sayAsked(translatePhrase("Current position") + ": " + positionWords(position) + ".") }
+    else if (has("hide")) { if (revealed.value) toggleReveal(true); else if (showList.value) toggleList() }
     else if (has("starting") || (has("start") && has("position")))
-      say(translatePhrase("Starting position") + ": " + positionWords(startPosition) + ".")
+      sayAsked(translatePhrase("Starting position") + ": " + positionWords(startPosition) + ".")
     else if (has("repeat") && lastSpoken) say(lastSpoken, true)
   }
 
