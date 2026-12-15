@@ -25,8 +25,8 @@
       <div v-if="openGroup.categories.length == 0" class="pc-empty">{{ emptyText }}</div>
       <div v-for="(id, i) in openGroup.categories" :key="openGroup.key + id" class="pc-row">
         <ion-checkbox :checked="isTicked(id)" @ionChange="toggle(id)" label-placement="end" justify="start"
-                      :aria-label="(i + 1) + '. ' + rowText(id)">
-          <span class="pc-text"><b>{{ i + 1 }} - {{ categoryName(id) }}</b> ({{ countOf(id) }})<span v-if="categoryDescription(id)"> — {{ categoryDescription(id) }}</span></span>
+                      :aria-label="rowText(id)">
+          <span class="pc-text"><b>{{ categoryName(id) }}</b> ({{ countOf(id) }})<span v-if="categoryDescription(id)"> — {{ categoryDescription(id) }}</span></span>
         </ion-checkbox>
         <button v-if="id != 'all'" type="button" class="pc-heart" :class="{ 'pc-fav' : favorites.includes(id) }"
                 :aria-pressed="favorites.includes(id) ? 'true' : 'false'"
@@ -187,8 +187,15 @@
   // ---- voice
   // the group names are in it too: groups are opened by name ("command mates"),
   // and the recognizer only hears the words on this list
+  // and so are the categories' names: a category is chosen by its name ("command fork",
+  // "command mate in two"), not a number (spoken lists have no numbers)
+  const nameWords = (text) => String(text).toLowerCase().split(/[^\p{L}\p{N}']+/u)
+        .filter((w) => w != "").flatMap((w) => w.endsWith("'s") ? [w, w.slice(0, -2)] : [w])
+  const categoryWords = [...new Set(fileGroups.flatMap((g) => g.categories).flatMap((id) => nameWords(categoryName(id))))]
+        .filter((w) => !/^\d+$/.test(w))
   const wordList = "command done clear selected explain mute listen favorite favorites scroll up down " +
         [...new Set(shownGroups.value.flatMap((g) => g.label.toLowerCase().split(" ")))].join(" ") + " " +
+        categoryWords.join(" ") + " " +
         RATING_WORD_LIST.replace(/ hundred| thousand/g, "")
   emit("word-list", wordList)
 
@@ -206,8 +213,8 @@
       say(group.title + ". " + emptyText)
       return
     }
-    say(group.title + ". " + group.categories.map((id, i) =>
-        (i + 1) + ", " + categoryName(id) + (isTicked(id) ? ", " + translateEnglishWords("ticked") : "")).join(". ") + ".")
+    say(group.title + ". " + group.categories.map((id) =>
+        categoryName(id) + (isTicked(id) ? ", " + translateEnglishWords("ticked") : "")).join(". ") + ".")
   }
 
   function sayToggled(id) {
@@ -241,14 +248,27 @@
         openAt(best)
       return
     }
-    const [n] = numbersFromWords(words)
-    if (!(n >= 1))
-      return
-    // level 2: a category in the open group
+    // level 2: a category in the open group, by its name: the one with the most of
+    // its words said, and of those the one with the fewest other words ("command
+    // mate" is Mate, not Mate in 1). Numbers said count as digits ("mate in two" is
+    // Mate in 2). A number alone still picks by position, as before.
     const list = openGroup.value.categories
-    if (n > list.length)
-      return
-    const id = list[n - 1]
+    const heard = new Set([...words.filter((w) => w != "command" && w != "favorite").flatMap(nameWords),
+                           ...numbersFromWords(words).map(String)])
+    let id = null, bestHits = 0, bestLength = 0
+    for (const c of list) {
+      const name = [...new Set(nameWords(categoryName(c)).map((w) => w.replace(/'s$/, "")))]
+      const hits = name.filter((w) => heard.has(w)).length
+      if (hits > bestHits || (hits == bestHits && hits > 0 && name.length < bestLength)) {
+        id = c; bestHits = hits; bestLength = name.length
+      }
+    }
+    if (id == null) {
+      const [n] = numbersFromWords(words)
+      if (!(n >= 1) || n > list.length)
+        return
+      id = list[n - 1]
+    }
     if (has("favorite")) {
       if (id != "all") {
         toggleFavorite(id)
