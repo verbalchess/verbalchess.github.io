@@ -31,7 +31,7 @@ export function useGetData(programName, fieldData, processJsonResponse) {
   // Speech clips always come from production, even when local development
   // points VITE_SERVER at another server. (A built app runs on
   // verbalchess.fun itself, where plain /redirect.php is production.)
-  const URL = (import.meta.env.DEV && programName == "get_mp3_tab.php")
+  const URL = (import.meta.env.DEV && (programName == "get_mp3_tab.php" || programName == "get_mp3_cached.php"))
                 ? "/prod/redirect.php" : "/redirect.php"
 
   //console.log("getdata URL",URL)
