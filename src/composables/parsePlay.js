@@ -798,27 +798,27 @@ export function parsePlay(words,currentWordIndex,availableMoves,mustSayPieceName
             // worry about ambiguous stuff later
             if (hasFile2 && hasRank2) {
                 saidMove = piece + file1 + rank1 + file2 + rank2;
-                repeatBackMove = translateEnglishWords(pieceWord) + " " + translateEnglishWords("on file") + " " + 
+                repeatBackMove = translateEnglishWords(pieceWord) + " " + translatePhrase("on file") + " " + 
                             translateEnglishWords(file1.toUpperCase()) + " " + 
-                            translateEnglishWords("and rank") + " " + translateEnglishWords(rank1Word) + 
-                            " " + translateEnglishWords("moving to") + " " + 
+                            translatePhrase("and on rank") + " " + translateEnglishWords(rank1Word) + 
+                            "\t" + translateEnglishWords("to") + " " + 
                             translateEnglishWords(file2.toUpperCase()) + " " + translateEnglishWords(rank2Word)
             }
             else
             if (hasFile2 && !hasRank2) {
                 saidMove = piece + file1 + file2 + rank1;
-                repeatBackMove = translateEnglishWords(pieceWord) + " " + translateEnglishWords("on file") + " " + 
-                            translateEnglishWords(file1.toUpperCase()) +  " " + 
-                            translateEnglishWords("moving to") + " " + 
+                repeatBackMove = translateEnglishWords(pieceWord) + " " + translatePhrase("on file") + " " + 
+                            translateEnglishWords(file1.toUpperCase()) + 
+                            "\t" + translateEnglishWords("to") + " " + 
                             translateEnglishWords(file2.toUpperCase()) + " " + translateEnglishWords(rank1Word)
 
             }
             else
             if (!hasFile2 && hasRank2) {
                 saidMove = piece + rank1 + file1 + rank2;
-                repeatBackMove = translateEnglishWords(pieceWord) + " " + translateEnglishWords("on rank") + " " + 
-                            translateEnglishWords(rank1Word) + " " + 
-                            translateEnglishWords("moving to") + " " + 
+                repeatBackMove = translateEnglishWords(pieceWord) + " " + translatePhrase("on rank") + " " + 
+                            translateEnglishWords(rank1Word) + 
+                            "\t" + translateEnglishWords("to") + " " + 
                             translateEnglishWords(file1.toUpperCase()) + " " + translateEnglishWords(rank2Word)
 
                 // maybe the rank was "bishop to d 5" (Bd5) and not "bishop two d 5" (B2d5)
@@ -840,9 +840,9 @@ export function parsePlay(words,currentWordIndex,availableMoves,mustSayPieceName
             // if there are two "files" then it is a capture of
             if (hasFile2) {
                 saidMove = file1 + file2 + rank1;
-                repeatBackMove = translateEnglishWords("pawn on file") + " " + 
-                        translateEnglishWords(file1.toUpperCase()) +  " " + 
-                        translateEnglishWords("moving to") + " " + translateEnglishWords(file2.toUpperCase()) + " " + 
+                repeatBackMove = translateEnglishWords("pawn") + " " + translatePhrase("on file") + " " + 
+                        translateEnglishWords(file1.toUpperCase()) + 
+                        "\t" + translateEnglishWords("to") + " " + translateEnglishWords(file2.toUpperCase()) + " " + 
                         translateEnglishWords(rank2Word)
 
             }
