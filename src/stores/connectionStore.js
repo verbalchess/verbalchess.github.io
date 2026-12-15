@@ -363,26 +363,33 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     // "cloud" or "system". The first time: standalone used to keep a device voice in the
     // Mp3 voices (vendor "device"); it moves to the system voices, and then speaks as before.
+    // "cloud" (the default) or "system". Kept as "voiceSource": an earlier "speechSource"
+    // was "system" by default in standalone, so it isn't a choice. Someone who chose a
+    // device voice keeps the system voices: either one standalone kept in the Mp3 voices
+    // (vendor "device"), which moves to the system voices, or one already moved there.
     getSpeechSource() {
       if (this.speechSource != null)
         return this.speechSource
-      const key = voiceKey("speechSource", this.getUseServer)
+      const key = voiceKey("voiceSource", this.getUseServer)
       let source = localStorage.getItem(key)
       if (source == null) {
-        source = this.getUseServer ? "cloud" : "system"
+        source = "cloud"
         for (const side of ["player", "opponent"]) {
-          if (localStorage.getItem(voiceKey(side + "Mp3Vendor", this.getUseServer)) != "device")
-            continue
           const System = side == "player" ? "systemPlayer" : "systemOpponent"
-          localStorage.setItem(voiceKey(System + "Name", this.getUseServer),
-                               localStorage.getItem(voiceKey(side + "Mp3Name", this.getUseServer)) || "")
-          localStorage.setItem(voiceKey(System + "Lang", this.getUseServer),
-                               localStorage.getItem(voiceKey(side + "Mp3Lang", this.getUseServer)) || "")
-          for (const what of ["Name", "Lang", "Vendor"])
-            localStorage.removeItem(voiceKey(side + "Mp3" + what, this.getUseServer))
-          source = "system"
+          if (localStorage.getItem(voiceKey(side + "Mp3Vendor", this.getUseServer)) == "device") {
+            localStorage.setItem(voiceKey(System + "Name", this.getUseServer),
+                                 localStorage.getItem(voiceKey(side + "Mp3Name", this.getUseServer)) || "")
+            localStorage.setItem(voiceKey(System + "Lang", this.getUseServer),
+                                 localStorage.getItem(voiceKey(side + "Mp3Lang", this.getUseServer)) || "")
+            for (const what of ["Name", "Lang", "Vendor"])
+              localStorage.removeItem(voiceKey(side + "Mp3" + what, this.getUseServer))
+            source = "system"                  // a device voice, even its default one
+          }
+          if (localStorage.getItem(voiceKey(System + "Name", this.getUseServer)))
+            source = "system"
         }
         localStorage.setItem(key, source)
+        localStorage.removeItem(voiceKey("speechSource", this.getUseServer))
       }
       this.speechSource = source
       return source
@@ -661,7 +668,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setSpeechSource(source) {
       this.speechSource = source
-      localStorage.setItem(voiceKey("speechSource", this.getUseServer), source)
+      localStorage.setItem(voiceKey("voiceSource", this.getUseServer), source)
     },
     setSystemPlayer(name, lang) {
       this.systemPlayerName = name

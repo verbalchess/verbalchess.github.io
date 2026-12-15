@@ -127,9 +127,8 @@
   // Two sets of voices, each with a player and an opponent voice: the cloud voices (the
   // server's recordings) and the system voices (the device's own). The button switches
   // which set speaks, and lists it; with the cloud voices, a line without a recording is
-  // said by the system voice of the same side. Standalone offers the cloud voices with
-  // ?preview=on for now, and otherwise lists the system voices only.
-  const cloudOffered = connectionStore.getUseServer || connectionStore.getPreview
+  // said by the system voice of the same side.
+  const cloudOffered = true
   const listSource = ref(cloudOffered ? connectionStore.getSpeechSource : "system")
   const fallbackNote = translatePhrase("If a cloud voice has no recording, the system voice says it.")
   const sourceButtonLabel = () => listSource.value == "cloud" ? translateEnglishWords("System") : translateEnglishWords("Cloud")
