@@ -1,0 +1,37 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Aufgabenverlauf
+</section>
+<section class="all">
+<p>Jede Aufgabe, die du versucht hast, auf all deinen synchronisierten Geräten und aus ChessVis. Die Liste zeigt die neuesten zuerst: das Datum, die Kategorien, die du gemacht hast, gelöst (✓) oder nicht (✗), deine Wertung danach und die Wertung der Aufgabe. Die Zeile oben zählt sie für die gewählten ~Options~.</p>
+<ul>
+  <li><b>~Options~</b> - einen Zeitraum zeigen (heute, die letzten 7 oder 30 Tage, das letzte Jahr oder alles), eine Aufgabenart, oder nur gelöste oder ungelöste Aufgaben.</li>
+  <li><b>~Download~</b> - speichert das Angezeigte als Tabelle (CSV), mit einem Link zu jeder Aufgabe auf Lichess.</li>
+  <li><b>~Do~ ~over~</b> - tippe eine Aufgabe an, um sie zu wiederholen: Sie kommt beim nächsten Mal zuerst. Tippe sie noch einmal an, wenn du es dir anders überlegst. Eine wiederholte Aufgabe ändert deine Wertung nicht.</li>
+</ul>
+<h3>Per Sprache</h3>
+<ul>
+  <li><b>"~command~ ~read~"</b> - liest die ersten fünf Aufgaben vor. <b>"~command~ ~more~"</b> - die nächsten fünf.</li>
+  <li><b>"~command~ ~do~ ~over~ three"</b> - Aufgabe 3 wird wiederholt (oder nicht mehr, wenn sie es schon war).</li>
+  <li><b>"~command~ ~download~"</b>, <b>"~command~ ~options~"</b>, <b>"~command~ ~done~"</b>.</li>
+</ul>
+</section>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Groupes de catégories
+</section>
+<section class="all">
+<p>Choisissez les types de problèmes qui vous seront proposés : des tactiques comme une fourchette ou un clouage, des mats, une phase de la partie, une ouverture, le nombre de pièces sur l'échiquier, et plus encore. Cochez-en autant que vous voulez ; chaque problème vient de l'une d'elles. Sans rien de coché, vous avez tous les problèmes. Le nombre après chaque catégorie indique combien elle a de problèmes.</p>
+<p>Les catégories sont regroupées. Choisissez un groupe, puis cochez des catégories dedans. ~Selected~ affiche tout ce que vous avez coché, où que ce soit. Le cœur ajoute une catégorie aux ~Favorites~, pour la retrouver facilement. ~Clear~ ~selection~ revient à tous les problèmes.</p>
+<h3>À la voix</h3>
+<ul>
+  <li><b>"~command~ mats"</b> - ouvre un groupe par son nom et lit ses catégories.</li>
+  <li><b>"~command~ fourchette"</b>, <b>"~command~ clouage"</b> - dans un groupe ouvert : coche ou décoche la catégorie nommée.</li>
+  <li><b>"~command~ ~favorite~ fourchette"</b> - ajoute la catégorie nommée aux ~Favorites~, ou l'en retire.</li>
+  <li><b>"~command~ ~selected~"</b> - lit ce qui est coché. <b>"~command~ ~clear~"</b> - de nouveau tous les problèmes.</li>
+  <li><b>"~command~ ~done~"</b> - revient aux groupes, puis aux ~Options~.</li>
+</ul>
+</section>
+</body>
+</html>

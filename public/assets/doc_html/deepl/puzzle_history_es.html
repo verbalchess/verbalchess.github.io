@@ -1,0 +1,37 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Historial de problemas
+</section>
+<section class="all">
+<p>Todos los problemas que has intentado, en todos tus dispositivos sincronizados y de ChessVis. La lista muestra primero los más recientes: la fecha, las categorías que estabas haciendo, resuelto (✓) o no (✗), tu puntuación después, y la puntuación del problema. La línea de arriba los cuenta según las ~Options~ elegidas.</p>
+<ul>
+  <li><b>~Options~</b> - muestra un periodo (hoy, los últimos 7 o 30 días, el último año, o todo), un tipo de problema, o solo los resueltos o no resueltos.</li>
+  <li><b>~Download~</b> - guarda lo que se muestra como hoja de cálculo (CSV), con un enlace a cada problema en Lichess.</li>
+  <li><b>~Do~ ~over~</b> - toca un problema para repetirlo: saldrá el primero la próxima vez que hagas problemas. Tócalo otra vez si cambias de idea. Un problema repetido no cambia tu puntuación.</li>
+</ul>
+<h3>Por voz</h3>
+<ul>
+  <li><b>"~command~ ~read~"</b> - lee los cinco primeros problemas. <b>"~command~ ~more~"</b> - los cinco siguientes.</li>
+  <li><b>"~command~ ~do~ ~over~ three"</b> - el problema 3 se repetirá (o no, si ya lo estaba).</li>
+  <li><b>"~command~ ~download~"</b>, <b>"~command~ ~options~"</b>, <b>"~command~ ~done~"</b>.</li>
+</ul>
+</section>
+</body>
+</html>
