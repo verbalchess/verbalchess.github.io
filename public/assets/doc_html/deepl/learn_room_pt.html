@@ -1,0 +1,43 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Na sala
+</section>
+<section class="all">
+<h3>Um tabuleiro para todos</h3>
+<p>Todos na sala veem o mesmo tabuleiro e podem mudá-lo: uma jogada, <b>Recuar</b> ou <b>Avançar</b>, ou um toque numa jogada da lista aparece em todos os dispositivos. Uma jogada diferente da seguinte abre a partir daí uma nova variante.</p>
+<ul>
+  <li><b>Marcar</b> passa todos a marcar o tabuleiro: escolha uma cor, depois <b>Preencher</b> ou <b>Contorno</b> numa casa, ou <b>Seta</b> (duas casas). Uma casa tocada outra vez com a mesma marca perde-a; <b>Limpar</b> tira todas as marcas. <b>Jogadas</b> volta a mover peças.</li>
+  <li><b>Partida</b>: depois de colar uma partida, volta a ela a partir de uma variante, onde foi deixada.</li>
+  <li>O chat está por baixo do tabuleiro ou ao lado; as mensagens e jogadas dos outros são lidas em voz alta.</li>
+</ul>
+<h3>Treinador / Aluno</h3>
+<ul>
+  <li><b>Iniciar temporizador da sessão</b> (o treinador): um relógio que todos veem.</li>
+  <li><b>Mostrar avaliação do motor</b> (o treinador): as três melhores jogadas do Stockfish e as avaliações, calculadas no dispositivo do treinador. Os alunos não as veem.</li>
+  <li><b>Preparar tabuleiro</b>: escolha uma peça das que estão ao lado do tabuleiro e toque em casas (uma casa com a mesma peça perde-a); <b>Mover</b> arrasta uma peça, <b>Remover</b> tira a peça tocada. <b>Origem do tabuleiro</b> começa na posição inicial, num tabuleiro vazio ou numa posição (FEN) copiada para a área de transferência; <b>Jogam as brancas</b> muda de quem é a vez; <b>Colar partida</b> tira uma partida (PGN) da área de transferência.</li>
+  <li><b>Copiar para a área de transferência</b>: as jogadas em PGN. <b>Virar tabuleiro</b> vira só o seu. <b>Ler chat</b> liga ou desliga a leitura do chat em voz alta.</li>
+  <li><b>Sair da sala</b>, ou Done. Quando o treinador sai, os alunos esperam que volte; o dispositivo do treinador guarda a sala durante 30 minutos.</li>
+</ul>
+<h3>Por voz</h3>
+<p>Com o chat de voz ligado nada é ouvido: toque, e Done para sair. Caso contrário, as jogadas como numa partida ("e4", "knight f3"). Uma jogada ouvida logo depois de outra pessoa ter jogado a mesma não é jogada outra vez. "~command~ ~back~", "~command~ ~forward~", "~command~ ~markup~" (e "~command~ ~moves~" para voltar a mover), "~command~ ~game~", "~command~ ~options~", "~command~ ~flip~", "~command~ ~done~".</p>
+<p>Ao preparar um tabuleiro: "~command~ ~board~" (Origem do tabuleiro), "~command~ ~turn~" (de quem é a vez), "~command~ ~paste~" (uma partida da área de transferência), "~command~ ~done~".</p>
+</section>
+</body>
+</html>

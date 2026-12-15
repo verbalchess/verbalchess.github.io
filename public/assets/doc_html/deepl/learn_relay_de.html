@@ -1,0 +1,35 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Sprach-Relay
+</section>
+<section class="all">
+<h3>Für Netze, die sich nicht erreichen</h3>
+<p>Die Geräte von Trainer und Schülern verbinden sich normalerweise direkt miteinander. Manche Netze (Schulen, Büros, manche Mobilfunknetze) erlauben das nicht; dann trägt ein Relay (ein TURN-Server) den Sprachchat und das Brett zwischen ihnen. Nur der Trainer braucht eines: Sein Gerät gibt es an die Schüler weiter.</p>
+<ul>
+  <li><b>Keines</b>: kein Relay; die meisten Heimnetze brauchen keines.</li>
+  <li><b>Twilio</b>, wie bei ChessVis: aus deiner Twilio-Konsole die <b>Account SID</b> sowie <b>SID</b> und <b>Secret</b> eines API-Schlüssels. (Oder lass die API Key SID leer und nimm das Auth Token des Kontos; ein API-Schlüssel ist besser, weil er sich einzeln widerrufen lässt.)</li>
+  <li><b>TURN-Server</b>: die Adresse (turn:…), Benutzername und Passwort eines beliebigen TURN-Anbieters.</li>
+</ul>
+<p><b>Testen</b> prüft die Angaben sofort. Sie bleiben nur auf diesem Gerät; sie werden nicht an deine anderen Geräte geschickt.</p>
+<h3>Per Sprache</h3>
+<p>"~command~ ~test~", "~command~ ~done~".</p>
+</section>
+</body>
+</html>

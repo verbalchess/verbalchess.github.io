@@ -1,0 +1,43 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+En la sala
+</section>
+<section class="all">
+<h3>Un tablero para todos</h3>
+<p>Todos en la sala ven el mismo tablero y pueden cambiarlo: una jugada, <b>Atrás</b> o <b>Adelante</b>, o un toque en una jugada de la lista se ve en todos los dispositivos. Una jugada distinta de la siguiente abre una nueva variante desde ahí.</p>
+<ul>
+  <li><b>Marcar</b> pasa a todos a marcar el tablero: elige un color, luego <b>Rellenar</b> o <b>Borde</b> en una casilla, o <b>Flecha</b> (dos casillas). Una casilla tocada otra vez con la misma marca la pierde; <b>Borrar</b> quita todas las marcas. <b>Jugadas</b> vuelve a mover piezas.</li>
+  <li><b>Partida</b>: después de pegar una partida, vuelve a ella desde una variante, donde se dejó.</li>
+  <li>El chat está debajo del tablero o a su lado; los mensajes y las jugadas de los demás se leen en voz alta.</li>
+</ul>
+<h3>Entrenador / Alumno</h3>
+<ul>
+  <li><b>Iniciar temporizador de sesión</b> (el entrenador): un reloj que ven todos.</li>
+  <li><b>Mostrar puntuación del motor</b> (el entrenador): las tres mejores jugadas de Stockfish y sus puntuaciones, calculadas en el dispositivo del entrenador. Los alumnos no las ven.</li>
+  <li><b>Preparar tablero</b>: elige una pieza de las que hay junto al tablero y toca casillas (una casilla con la misma pieza la pierde); <b>Mover</b> arrastra una pieza, <b>Quitar</b> retira la pieza tocada. <b>Origen del tablero</b> empieza desde la posición normal, un tablero vacío o una posición (FEN) copiada al portapapeles; <b>Juegan blancas</b> cambia a quién le toca; <b>Pegar partida</b> toma una partida (PGN) del portapapeles.</li>
+  <li><b>Copiar al portapapeles</b>: las jugadas en PGN. <b>Girar tablero</b> gira solo tu tablero. <b>Leer chat</b> activa o desactiva la lectura del chat en voz alta.</li>
+  <li><b>Salir de la sala</b>, o Done. Cuando el entrenador se va, los alumnos esperan a que vuelva; el dispositivo del entrenador guarda la sala 30 minutos.</li>
+</ul>
+<h3>Por voz</h3>
+<p>Con el chat de voz activado no se escucha nada: toca, y Done para salir. Si no, las jugadas como en una partida ("e4", "knight f3"). Una jugada oída justo después de que otro jugara la misma no se juega otra vez. "~command~ ~back~", "~command~ ~forward~", "~command~ ~markup~" (y "~command~ ~moves~" para volver a mover), "~command~ ~game~", "~command~ ~options~", "~command~ ~flip~", "~command~ ~done~".</p>
+<p>Al preparar un tablero: "~command~ ~board~" (Origen del tablero), "~command~ ~turn~" (a quién le toca), "~command~ ~paste~" (una partida del portapapeles), "~command~ ~done~".</p>
+</section>
+</body>
+</html>

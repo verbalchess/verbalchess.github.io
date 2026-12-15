@@ -1,0 +1,35 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Relais vocal
+</section>
+<section class="all">
+<h3>Pour les réseaux qui ne peuvent pas se joindre</h3>
+<p>Les appareils de l'entraîneur et des élèves se connectent normalement directement entre eux. Certains réseaux (écoles, bureaux, certains réseaux mobiles) ne le permettent pas ; un relais (un serveur TURN) transporte alors le chat vocal et l'échiquier entre eux. Seul l'entraîneur en a besoin : son appareil le transmet aux élèves.</p>
+<ul>
+  <li><b>Aucun</b> : pas de relais ; la plupart des réseaux domestiques n'en ont pas besoin.</li>
+  <li><b>Twilio</b>, comme ChessVis : depuis votre console Twilio, l'<b>Account SID</b>, ainsi que le <b>SID</b> et le <b>secret</b> d'une clé d'API. (Ou laissez l'API Key SID vide et utilisez l'Auth Token du compte ; une clé d'API est préférable, car on peut la révoquer à part.)</li>
+  <li><b>Serveur TURN</b> : l'adresse (turn:…), le nom d'utilisateur et le mot de passe de n'importe quel fournisseur TURN.</li>
+</ul>
+<p><b>Tester</b> vérifie les informations tout de suite. Elles restent uniquement sur cet appareil ; elles ne sont pas envoyées à vos autres appareils.</p>
+<h3>À la voix</h3>
+<p>"~command~ ~test~", "~command~ ~done~".</p>
+</section>
+</body>
+</html>

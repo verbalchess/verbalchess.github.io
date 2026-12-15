@@ -1,0 +1,43 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Dans la salle
+</section>
+<section class="all">
+<h3>Un échiquier pour tout le monde</h3>
+<p>Tout le monde dans la salle voit le même échiquier et peut le modifier : un coup joué, <b>Retour</b> ou <b>Avancer</b>, ou un toucher sur un coup de la liste s'affiche sur tous les appareils. Un coup autre que le suivant ouvre une nouvelle variante à partir de là.</p>
+<ul>
+  <li><b>Annoter</b> fait passer tout le monde à l'annotation de l'échiquier : choisissez une couleur, puis <b>Remplir</b> ou <b>Bordure</b> sur une case, ou <b>Flèche</b> (deux cases). Une case touchée de nouveau avec la même marque la perd ; <b>Effacer</b> enlève toutes les marques. <b>Coups</b> revient au jeu.</li>
+  <li><b>Partie</b> : après avoir collé une partie, y revenir depuis une variante, là où on l'avait laissée.</li>
+  <li>Le chat est sous l'échiquier ou à côté ; les messages et coups des autres sont lus à voix haute.</li>
+</ul>
+<h3>Entraîneur / Élève</h3>
+<ul>
+  <li><b>Lancer le minuteur de séance</b> (l'entraîneur) : une horloge que tout le monde voit.</li>
+  <li><b>Afficher l'évaluation du moteur</b> (l'entraîneur) : les trois meilleurs coups de Stockfish et leur évaluation, calculés sur l'appareil de l'entraîneur. Les élèves ne les voient pas.</li>
+  <li><b>Préparer l'échiquier</b> : choisissez une pièce parmi celles à côté de l'échiquier, puis touchez des cases (une case avec la même pièce la perd) ; <b>Déplacer</b> fait glisser une pièce, <b>Retirer</b> enlève la pièce touchée. <b>Source de l'échiquier</b> part de la position habituelle, d'un échiquier vide ou d'une position (FEN) copiée dans le presse-papiers ; <b>Trait aux Blancs</b> change le camp au trait ; <b>Coller une partie</b> prend une partie (PGN) dans le presse-papiers.</li>
+  <li><b>Copier dans le presse-papiers</b> : les coups en PGN. <b>Retourner l'échiquier</b> ne retourne que le vôtre. <b>Lire le chat</b> active ou coupe la lecture du chat à voix haute.</li>
+  <li><b>Quitter la salle</b>, ou Done. Quand l'entraîneur part, les élèves attendent son retour ; l'appareil de l'entraîneur garde la salle 30 minutes.</li>
+</ul>
+<h3>À la voix</h3>
+<p>Avec le chat vocal activé, rien n'est écouté : touchez l'écran, et Done pour partir. Sinon, les coups comme dans une partie ("e4", "knight f3"). Un coup entendu juste après qu'un autre a joué le même n'est pas rejoué. "~command~ ~back~", "~command~ ~forward~", "~command~ ~markup~" (et "~command~ ~moves~" pour revenir au jeu), "~command~ ~game~", "~command~ ~options~", "~command~ ~flip~", "~command~ ~done~".</p>
+<p>Pendant la préparation d'un échiquier : "~command~ ~board~" (Source de l'échiquier), "~command~ ~turn~" (le camp au trait), "~command~ ~paste~" (une partie du presse-papiers), "~command~ ~done~".</p>
+</section>
+</body>
+</html>

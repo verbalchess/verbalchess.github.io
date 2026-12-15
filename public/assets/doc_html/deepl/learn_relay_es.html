@@ -1,0 +1,35 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Relé de voz
+</section>
+<section class="all">
+<h3>Para redes que no se alcanzan entre sí</h3>
+<p>Los dispositivos del entrenador y de los alumnos normalmente se conectan directamente entre sí. Algunas redes (colegios, oficinas, algunas redes móviles) no lo permiten; entonces un relé (un servidor TURN) lleva entre ellos el chat de voz y el tablero. Solo el entrenador necesita uno: su dispositivo lo pasa a los alumnos.</p>
+<ul>
+  <li><b>Ninguno</b>: sin relé; la mayoría de las redes domésticas no lo necesitan.</li>
+  <li><b>Twilio</b>, como en ChessVis: desde tu consola de Twilio, el <b>Account SID</b>, y el <b>SID</b> y el <b>secret</b> de una clave de API. (O deja vacío el API Key SID y usa el Auth Token de la cuenta; una clave de API es mejor, porque se puede retirar por separado.)</li>
+  <li><b>Servidor TURN</b>: la dirección (turn:…), el usuario y la contraseña de cualquier proveedor TURN.</li>
+</ul>
+<p><b>Probar</b> comprueba los datos al momento. Se quedan solo en este dispositivo; no se envían a tus otros dispositivos.</p>
+<h3>Por voz</h3>
+<p>"~command~ ~test~", "~command~ ~done~".</p>
+</section>
+</body>
+</html>

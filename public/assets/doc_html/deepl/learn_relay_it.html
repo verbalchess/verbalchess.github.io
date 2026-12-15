@@ -1,0 +1,35 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Relay vocale
+</section>
+<section class="all">
+<h3>Per reti che non si raggiungono</h3>
+<p>I dispositivi dell'allenatore e degli allievi di solito si collegano direttamente tra loro. Alcune reti (scuole, uffici, alcune reti mobili) non lo permettono; allora un relay (un server TURN) porta tra loro la chat vocale e la scacchiera. Serve solo all'allenatore: il suo dispositivo lo passa agli allievi.</p>
+<ul>
+  <li><b>Nessuno</b>: niente relay; la maggior parte delle reti di casa non ne ha bisogno.</li>
+  <li><b>Twilio</b>, come in ChessVis: dalla tua console Twilio, l'<b>Account SID</b>, e il <b>SID</b> e il <b>secret</b> di una chiave API. (Oppure lascia vuoto l'API Key SID e usa l'Auth Token dell'account; una chiave API è meglio, perché si può revocare da sola.)</li>
+  <li><b>Server TURN</b>: l'indirizzo (turn:…), il nome utente e la password di qualsiasi fornitore TURN.</li>
+</ul>
+<p><b>Prova</b> controlla subito i dati. Restano solo su questo dispositivo; non vengono mandati agli altri tuoi dispositivi.</p>
+<h3>A voce</h3>
+<p>"~command~ ~test~", "~command~ ~done~".</p>
+</section>
+</body>
+</html>

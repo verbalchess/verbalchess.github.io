@@ -1,0 +1,43 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Im Raum
+</section>
+<section class="all">
+<h3>Ein Brett für alle</h3>
+<p>Alle im Raum sehen dasselbe Brett und können es ändern: Ein Zug, <b>Zurück</b> oder <b>Vor</b> oder ein Tippen auf einen Zug in der Liste erscheint auf jedem Gerät. Ein anderer Zug als der nächste beginnt von dort eine neue Variante.</p>
+<ul>
+  <li><b>Markieren</b> schaltet alle zum Markieren des Bretts um: Wähle eine Farbe, dann <b>Füllen</b> oder <b>Rahmen</b> für ein Feld, oder <b>Pfeil</b> (zwei Felder). Ein Feld, das noch einmal mit derselben Markierung angetippt wird, verliert sie; <b>Löschen</b> entfernt alle Markierungen. <b>Züge</b> geht zurück zum Ziehen.</li>
+  <li><b>Partie</b>: nach dem Einfügen einer Partie aus einer Nebenvariante zu ihr zurück, dorthin, wo sie verlassen wurde.</li>
+  <li>Der Chat ist unter oder neben dem Brett; Nachrichten und Züge der anderen werden vorgelesen.</li>
+</ul>
+<h3>Trainer / Schüler</h3>
+<ul>
+  <li><b>Sitzungs-Timer starten</b> (der Trainer): eine Uhr, die alle sehen.</li>
+  <li><b>Engine-Bewertung anzeigen</b> (der Trainer): die drei besten Züge von Stockfish mit Bewertung, berechnet auf dem Gerät des Trainers. Die Schüler sehen sie nicht.</li>
+  <li><b>Brett aufbauen</b>: Wähle eine Figur neben dem Brett und tippe auf Felder (ein Feld mit derselben Figur verliert sie); <b>Bewegen</b> zieht eine Figur, <b>Entfernen</b> nimmt die angetippte Figur weg. <b>Brettquelle</b> beginnt mit der Grundstellung, einem leeren Brett oder einer Stellung (FEN) aus der Zwischenablage; <b>Weiß am Zug</b> ändert, wer am Zug ist; <b>Partie einfügen</b> nimmt eine Partie (PGN) aus der Zwischenablage.</li>
+  <li><b>In die Zwischenablage kopieren</b>: die Züge als PGN. <b>Brett drehen</b> dreht nur dein Brett. <b>Chat vorlesen</b> schaltet das Vorlesen des Chats ein oder aus.</li>
+  <li><b>Raum verlassen</b> oder Done. Wenn der Trainer geht, warten die Schüler auf seine Rückkehr; das Gerät des Trainers hält den Raum 30 Minuten lang.</li>
+</ul>
+<h3>Per Sprache</h3>
+<p>Mit Sprachchat wird auf nichts gehört: tippe, und Done zum Verlassen. Sonst Züge wie in einer Partie ("e4", "knight f3"). Ein Zug, der gehört wird, kurz nachdem jemand anderes denselben Zug gespielt hat, wird nicht noch einmal gespielt. "~command~ ~back~", "~command~ ~forward~", "~command~ ~markup~" (und "~command~ ~moves~", um zum Ziehen zurückzukehren), "~command~ ~game~", "~command~ ~options~", "~command~ ~flip~", "~command~ ~done~".</p>
+<p>Beim Aufbauen eines Bretts: "~command~ ~board~" (Brettquelle), "~command~ ~turn~" (wer am Zug ist), "~command~ ~paste~" (eine Partie aus der Zwischenablage), "~command~ ~done~".</p>
+</section>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Nella stanza
+</section>
+<section class="all">
+<h3>Una scacchiera per tutti</h3>
+<p>Tutti nella stanza vedono la stessa scacchiera e possono cambiarla: una mossa, <b>Indietro</b> o <b>Avanti</b>, o un tocco su una mossa della lista si vede su ogni dispositivo. Una mossa diversa dalla successiva apre da lì una nuova variante.</p>
+<ul>
+  <li><b>Annota</b> passa tutti ad annotare la scacchiera: scegli un colore, poi <b>Riempi</b> o <b>Bordo</b> su una casa, oppure <b>Freccia</b> (due case). Una casa toccata di nuovo con lo stesso segno lo perde; <b>Cancella</b> toglie tutti i segni. <b>Mosse</b> torna a muovere i pezzi.</li>
+  <li><b>Partita</b>: dopo aver incollato una partita, ci torna da una variante, dove era stata lasciata.</li>
+  <li>La chat è sotto la scacchiera o accanto; i messaggi e le mosse degli altri vengono letti ad alta voce.</li>
+</ul>
+<h3>Allenatore / Allievo</h3>
+<ul>
+  <li><b>Avvia timer della sessione</b> (l'allenatore): un orologio che vedono tutti.</li>
+  <li><b>Mostra valutazione del motore</b> (l'allenatore): le tre mosse migliori di Stockfish con la valutazione, calcolate sul dispositivo dell'allenatore. Gli allievi non le vedono.</li>
+  <li><b>Prepara scacchiera</b>: scegli un pezzo tra quelli accanto alla scacchiera, poi tocca le case (una casa con lo stesso pezzo lo perde); <b>Sposta</b> trascina un pezzo, <b>Rimuovi</b> toglie il pezzo toccato. <b>Origine della scacchiera</b> parte dalla posizione iniziale, da una scacchiera vuota o da una posizione (FEN) copiata negli appunti; <b>Muove il Bianco</b> cambia a chi tocca; <b>Incolla partita</b> prende una partita (PGN) dagli appunti.</li>
+  <li><b>Copia negli appunti</b>: le mosse in PGN. <b>Gira scacchiera</b> gira solo la tua. <b>Leggi chat</b> attiva o disattiva la lettura ad alta voce della chat.</li>
+  <li><b>Esci dalla stanza</b>, o Done. Quando l'allenatore esce, gli allievi aspettano che torni; il dispositivo dell'allenatore tiene la stanza per 30 minuti.</li>
+</ul>
+<h3>A voce</h3>
+<p>Con la chat vocale attiva non si ascolta nulla: tocca, e Done per uscire. Altrimenti le mosse come in una partita ("e4", "knight f3"). Una mossa sentita subito dopo che un altro ha giocato la stessa non viene giocata di nuovo. "~command~ ~back~", "~command~ ~forward~", "~command~ ~markup~" (e "~command~ ~moves~" per tornare a muovere), "~command~ ~game~", "~command~ ~options~", "~command~ ~flip~", "~command~ ~done~".</p>
+<p>Mentre prepari una scacchiera: "~command~ ~board~" (Origine della scacchiera), "~command~ ~turn~" (a chi tocca), "~command~ ~paste~" (una partita dagli appunti), "~command~ ~done~".</p>
+</section>
+</body>
+</html>
