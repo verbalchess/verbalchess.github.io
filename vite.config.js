@@ -206,8 +206,11 @@ return {
       }
     },
     VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'script',
+      // A new version waits, and src/main.js switches to it when the app is out of sight
+      // (another app, the phone locked) or next opened. 'autoUpdate' reloaded the page as
+      // soon as it had downloaded, in the middle of whatever the person was doing.
+      registerType: 'prompt',
+      injectRegister: false,              // src/main.js registers it
       manifest: {
         name: APP.name,
         short_name: APP.short_name,
@@ -236,8 +239,7 @@ return {
         // never ran, the token was never saved, and the app showed "connect" again.
         navigateFallbackDenylist: [/\.php(\?|$)/],
         cleanupOutdatedCaches: true,
-        skipWaiting: true,
-        clientsClaim: true,
+        // (no skipWaiting / clientsClaim: the new version waits for src/main.js)
         // The Vosk speech models (model.tar.gz for English, vosk-model-small-*.zip
         // for the others, 30-50 MB each) are too big to download with the app, so
         // each is kept after its first download: later visits, and offline play,
