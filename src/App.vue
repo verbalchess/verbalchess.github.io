@@ -1468,6 +1468,42 @@
       // Implement error handling or recovery logic here
     };
     console.log("audio context",audioContext)
+    audioContext.onstatechange = audioContextStateChanged
+  }
+
+  // iPhone: another sound taking over (the device's voice, a call, Siri, an app switch)
+  // interrupts the page's audio: the microphone stops (its symbol goes) and a clip fades
+  // out, until the page gets a tap ("interrupted" or "suspended"; tapping the player on
+  // the lock screen did it). Started again here as soon as possible: when the page is
+  // back in sight, and at the next tap anywhere.
+  var interruptionReported = false
+  function audioContextStateChanged() {
+    const state = audioContext?.state
+    console.log("AudioContext state:", state)
+    if (state == "running" || state == "closed")
+      return
+    if (!interruptionReported && connectionStore.getAudioCanBeHeard) {
+      interruptionReported = true
+      honeybadger?.notify(new Error("Microphone audio interrupted: " + state), {
+        context : { userAgent : navigator.userAgent, visibility : document.visibilityState } })
+    }
+    resumeAudioContextSoon()
+  }
+  function resumeAudioContextSoon() {
+    const resume = () => {
+      if (!audioContext || audioContext.state == "running" || audioContext.state == "closed")
+        return
+      audioContext.resume().catch(() => {})
+      const player = document.getElementById("myAudio")
+      if (player && player.src && player.paused && !player.ended && whatToSayStack.length > 0)
+        player.play().catch(() => {})            // the clip that faded out
+    }
+    resume()                                     // without a tap this may not be allowed
+    document.addEventListener("pointerdown", resume, { once : true, capture : true })
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState == "visible")
+        resume()
+    }, { once : true })
   }
 
   function startAudioContext() {
