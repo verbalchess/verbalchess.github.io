@@ -1,0 +1,89 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Explorador de aberturas
+</section>
+<section class="all">
+<h3>A preparação de aberturas, repensada de raiz</h3>
+<p>A maioria das ferramentas de aberturas diz-lhe o que jogam os grandes mestres. Esta diz-lhe o que funciona de verdade, para alguém exatamente como você.</p>
+<h3>Porque é que as percentagens de vitórias o enganam</h3>
+<p>Todos os exploradores de aberturas mostram percentagens de vitórias. O problema é que, nos dados, uma abertura excelente seguida de um erro grave na jogada 35 parece igual a uma abertura má que de alguma forma sobreviveu. As percentagens de vitórias medem a partida inteira, não a abertura.</p>
+<p>Nós medimos outra coisa: como estava de facto a partida na jogada 15. É suficientemente longe para captar o que a abertura produziu, e suficientemente cedo para não ter sido apagado por uma tática ao acaso, um aperto de tempo ou um erro do adversário vinte jogadas depois. É a fotografia mais justa de se uma escolha de abertura resultou de facto.</p>
+</section>
+<section class="all">
+<h3>Feito para a sua pontuação, não para a do Magnus</h3>
+<p>Uma jogada teoricamente perfeita ao nível de grande mestre pode ser uma armadilha ao nível de clube, se exigir uma continuação precisa que a maioria dos jogadores da sua pontuação não vai encontrar. Por isso só contam partidas entre jogadores com no máximo 50 pontos de diferença, ao seu nível. Não vê como a abertura se porta em teoria. Vê como se porta em partidas entre pessoas como você.</p>
+<h3>O que as pessoas jogam de facto</h3>
+<p>Ao lado de cada jogada está a frequência com que é de facto jogada ao seu nível. Isto importa mais do que parece. Uma armadilha rara que só funciona se o adversário cair numa linha obscura não é uma preparação útil; ninguém que vá de facto enfrentar a joga. As jogadas que vale a pena estudar são as que os seus adversários reais vão escolher.</p>
+</section>
+<section class="all">
+<h3>Um treinador que lê os dados por si</h3>
+<p>Veja os resultados na jogada 15, compare jogadas e explore as suas aberturas tão a fundo quanto quiser. Depois deixe um treinador ler os dados por si.</p>
+<p>Assinale as jogadas entre as quais está indeciso e toque em <b>IA</b>. É copiada uma pergunta sobre essas jogadas, para colar no ChatGPT, no Claude ou noutra IA. A IA compara como estavam as partidas na jogada 15 e diz-lhe, em linguagem simples, que jogadas são sólidas, quais são apostas arriscadas e qual os dados recomendam de facto a um jogador do seu nível.</p>
+<p>A pergunta pede uma resposta assente estritamente nos números: não na teoria das aberturas, nem no que "supostamente" é bom. Se os dados contradisserem os livros, a IA di-lo-á. É precisamente esse o objetivo.</p>
+<p>E para tornar isto divertido, escolha uma personagem em Opções: um vigarista do xadrez de Washington Square Park, um treinador para crianças, o treinador de Shakespeare, e outros.</p>
+</section>
+<section class="all">
+<h3>Como usar</h3>
+<ul>
+  <li><b>Percorra o explorador.</b> Jogue qualquer abertura. Em cada posição, veja todas as jogadas feitas de facto ao seu nível, com que frequência, e como estavam essas partidas na jogada 15.</li>
+  <li><b>Escolha as candidatas.</b> Assinale as jogadas entre as quais está mesmo indeciso: as que já joga, ou que pensa acrescentar ao seu repertório. O gráfico atualiza-se logo, mostrando como estavam as partidas reais na jogada 15 para cada uma. Se o gráfico lhe parecer muita coisa de uma vez, é exatamente para isso que serve a IA.</li>
+  <li><b>Obtenha o veredicto.</b> Toque em <b>IA</b> e cole a pergunta na sua IA, para uma jogada ou várias. O treinador lê os resultados e diz-lhe o que significam: de forma clara, prática e só com base no que os dados mostram. Pode continuar a fazer-lhe perguntas na mesma conversa.</li>
+  <li><b>Guarde o que importa.</b> Junte as jogadas escolhidas a um repertório com Construir repertório, e treine-as no Treino diário.</li>
+</ul>
+<p>Pare de adivinhar. Comece a verificar.</p>
+</section>
+<section class="all">
+<h3>O que o explorador mostra</h3>
+<p>Por baixo do tabuleiro: as jogadas feitas até agora e, na posição inicial, a faixa de pontuação mostrada. Com a voz ligada, "jogar jogada / comparar jogada" por baixo lembra as duas coisas que pode dizer.</p>
+<p>Para a posição do tabuleiro: as jogadas feitas em partidas rápidas do Lichess, com que frequência as brancas ganharam, e como estavam as partidas na jogada 15 segundo o Stockfish. Só contam partidas entre jogadores da mesma força (ambos dentro dos mesmos 50 pontos), porque até uma pequena diferença de pontuação abafa a diferença que uma abertura faz. As partidas mostradas são as de um nível: Novato (menos de 1200), Principiante (1200-1399), Intermédio (1400-1599), Avançado (1600-1799), Perito (1800-1999) ou Mestre (2000 ou mais). Os empates não contam.</p>
+</section>
+<section class="all">
+<p>Joga com o lado de baixo do tabuleiro (Virar para jogar com o outro). A barra por cima da lista diz de quem é a escolha, e a percentagem ao lado de cada jogada é a parte das suas partidas que lá chega:</p>
+<ul>
+  <li><b>% de partidas - A sua escolha</b> (é a sua vez): a percentagem é igual para todas as jogadas, porque a escolha é sua: com que frequência as suas partidas chegam a esta posição. O número de partidas mostra quantas vezes os jogadores deste nível escolheram cada jogada.</li>
+  <li><b>% de partidas - Escolha do adversário</b> (é a vez dele): a percentagem é com que frequência as suas partidas chegam a cada uma das jogadas dele ao longo desta linha, como no ChessVis. As suas próprias jogadas não a baixam, porque é você que as escolhe; só as escolhas dos adversários a baixam.</li>
+  <li><b>W++, W+, =, B+, B++</b> - como estavam em média as partidas na jogada 15 segundo o Stockfish: brancas muito melhor, brancas melhor, mais ou menos igual, pretas melhor, pretas muito melhor.</li>
+  <li>A última coluna é o número de partidas (582K são 582 mil).</li>
+</ul>
+</section>
+<section class="all">
+<h3>Fazer jogadas</h3>
+<p>Toque numa jogada da lista, ou faça qualquer jogada no tabuleiro. Por voz, diga "~play~" e a jogada, como numa partida: "~play~ e ~four~", "~play~ ~knight~ f ~three~" ou "~play~ g ~one~ f ~three~". Não é preciso "~command~". Uma jogada impossível é repetida com "Não é possível."</p>
+<h3>O gráfico</h3>
+<p>O gráfico compara jogadas: para cada jogada assinalada, a parte das partidas em cada faixa na jogada 15, desde as pretas já vencedoras à esquerda (B#), passando pelas pretas seis pontos ou mais à frente (B--), passos de um ponto e mais ou menos igual (=), até às brancas seis ou mais à frente (W++) e às brancas já vencedoras (W#) à direita. Ao início, as duas primeiras jogadas estão assinaladas. Toque numa caixa, ou diga "~compare~" e a jogada ("~compare~ e ~four~"), para acrescentar ou tirar uma jogada. Uma jogada que não está na lista recebe "não está na lista".</p>
+</section>
+<section class="all">
+<h3>Os botões</h3>
+<ul>
+  <li><b>Recuar</b> - anula a última jogada. Continue a recuar para voltar à posição inicial.</li>
+  <li><b>Virar</b> - vira o tabuleiro.</li>
+  <li><b>IA</b> - copia uma pergunta sobre as jogadas assinaladas para colar no ChatGPT, no Claude ou noutra IA ("~command~ ~ask~"). Pede-se à IA que julgue as jogadas só pela forma como correram as partidas na sua faixa de pontuação, com a voz da personagem escolhida em Opções.</li>
+  <li><b>Opções</b> ("~command~ ~options~"):
+    <ul>
+      <li><b>Faixa de pontuação</b> - de que jogadores mostrar as partidas. Começa na faixa da sua pontuação de problemas (Intermédio se não tiver). Assinale uma faixa, ou várias seguidas: assinalar uma faixa mais distante assinala as do meio, e só a mais baixa ou a mais alta pode ser tirada. Por voz, "~command~ ~advanced~" assinala ou tira uma faixa, e "~command~ ~beginner~ ~to~ ~expert~" escolhe essas faixas e as do meio. Os seus outros dispositivos recebem as mesmas faixas.</li>
+      <li><b>Personagem</b> - quem responde à sua pergunta para a IA: Treinador prestável, Vigarista do parque, Treinador para crianças, Severa escola soviética, Espadachim, Morphy ou o Treinador de Shakespeare.</li>
+      <li><b>Posição para a área de transferência</b> ("~command~ ~board~") e <b>Partida para a área de transferência</b> ("~command~ ~game~") - copiam a posição (em FEN), ou as jogadas feitas (em PGN), para colar noutro sítio.</li>
+    </ul>
+  </li>
+  <li><b>Explicar</b> - esta página.</li>
+</ul>
+</section>
+</body>
+</html>
