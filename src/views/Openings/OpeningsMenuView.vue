@@ -31,7 +31,7 @@
   // number ("command two") or by name ("command repertoires").
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
-  import { ref, watch } from 'vue'
+  import { ref, watch, computed } from 'vue'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
@@ -56,7 +56,9 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const topLineTitle = tiles ? translatePhrase("Openings & Repertoires") : translatePhrase("Openings and Repertoires")
+  // a phone held upright: the short title, so it isn't cut off
+  const topLineTitle = computed(() => windowSizeStore.getWindowSize.width < 500 ? translateEnglishWords("Openings") :
+                                      tiles ? translatePhrase("Openings & Repertoires") : translatePhrase("Openings and Repertoires"))
   // Build, the Tree Viewer and Practice work on the current repertoire (the one highlighted in
   // Repertoires); with none, they go to Repertoires to pick one
   const current = currentRepertoire()

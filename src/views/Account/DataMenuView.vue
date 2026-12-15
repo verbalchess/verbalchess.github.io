@@ -197,7 +197,9 @@
   const styleTopline = ref(buildStyleTopline(availableWidthHeight()))
   const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
 
-  const topLineTitle = ref(translatePhrase("Your Data, Sync & Connections"))
+  // a phone held upright: the short title, so it isn't cut off
+  const topLineTitle = computed(() => windowSizeStore.getWindowSize.width < 500 ? translatePhrase("Your Data")
+                                                                                : translatePhrase("Your Data, Sync & Connections"))
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
