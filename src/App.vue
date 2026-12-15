@@ -651,14 +651,11 @@
   // ?preview=on / ?preview=off: show or hide the features not public yet (on this device)
   if (urlParams.get("preview") == "on" || urlParams.get("preview") == "off")
     connectionStore.setPreview(urlParams.get("preview") == "on")
-  // Testing eSpeak (a line with no cloud clip), on this device until turned off:
-  // ?espeak=all (every line), ?espeak=half (about half the lines), ?espeak=off
-  const ESPEAK_TEST_KEY = "espeakTest"
-  if (["all", "half"].includes(urlParams.get("espeak")))
-    localStorage.setItem(ESPEAK_TEST_KEY, urlParams.get("espeak"))
-  else if (urlParams.get("espeak") == "off")
-    localStorage.removeItem(ESPEAK_TEST_KEY)
-  const espeakTest = localStorage.getItem(ESPEAK_TEST_KEY)
+  // Testing eSpeak (a line with no cloud clip), for this visit only, while it's in the
+  // address: ?espeak=all (every line) or ?espeak=half (about half the lines). Not kept:
+  // an earlier version kept it on the device, so that saved value is cleared.
+  try { localStorage.removeItem("espeakTest") } catch (e) {}
+  const espeakTest = ["all", "half"].includes(urlParams.get("espeak")) ? urlParams.get("espeak") : null
   //console.log("***** URL Parameters",urlParams)
 
   var urlAction = null
