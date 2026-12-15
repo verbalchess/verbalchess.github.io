@@ -4,7 +4,7 @@ import { buildWordList, parseLichessCommands, parseComputerCommands, parsePlay,
                     wordToSayForPieceLetter }
                     from '@/composables/parsePlay.js'
 
-import { translateEnglishWords } from '@/composables/translation';
+import { translateEnglishWords, translatePhrase } from '@/composables/translation';
 
 const columnLetters = ['a', 'b', 'c', 'd','e','f','g','h']
 
@@ -405,12 +405,12 @@ export function buildVerbalSan(chessJS,sayFileWords) {
     if (ranks.length == 2) {
       const fromRank = translateEnglishWords(toRankWord(ranks[0]))
       toRank = translateEnglishWords(toRankWord(ranks[1]))
-      speak += " " + translateEnglishWords("on file") + " " + fromFileString + " " + 
-                        translateEnglishWords("and on rank") + " " + fromRank
+      speak += " " + translatePhrase("on file") + " " + fromFileString + " " + 
+                        translatePhrase("and on rank") + " " + fromRank
     }
     else {
       toRank = translateEnglishWords(toRankWord(ranks[0]))
-      speak += " " + translateEnglishWords("on file") + " " + fromFileString
+      speak += " " + translatePhrase("on file") + " " + fromFileString
     }
   }
   else {
@@ -418,13 +418,16 @@ export function buildVerbalSan(chessJS,sayFileWords) {
     if (ranks.length == 2) {
       const fromRank = translateEnglishWords(toRankWord(ranks[0]))
       toRank = translateEnglishWords(toRankWord(ranks[1]))
-      speak += " " + translateEnglishWords("on rank") + " " + fromRank
+      speak += " " + translatePhrase("on rank") + " " + fromRank
     }
     else
       toRank = translateEnglishWords(toRankWord(ranks[0]))
   }
   const action = (isCapture) ? takesString : toString
-  speak += " " + action
+  // "rook on file A" and "to B eight" are separate pieces (a tab between), so each
+  // voice's MP3 collection needs a fixed, small set of both rather than one file per
+  // combination. A move with no "on file / on rank" stays one piece ("knight to F three").
+  speak += (files.length == 2 || ranks.length == 2) ? "\t" + action : " " + action
   speak += " " + toFile + " " + toRank 
   speak += addCheckText(isCheck,isCheckMate)
 
