@@ -1,1 +1,34 @@
-<html>    <head>     <style>       .title {         font-weight: bold;         font-size: 20px;         border: 5px solid red; /* Sets a 5px solid red border */         padding: 5px;         margin: 5px;       }       .all {         border: 2px solid red; /* Sets a 5px solid red border */         padding: 5px;         margin: 5px;       }     </style>   </head> <body> <section class="title">Revisión del juego</section> <section class="all"> <p>Muestra los movimientos del juego y las puntuaciones de Stockfish.</p> <p>~command move #~' saltará a ese número de movimiento.</p> <p>Si tienes más movimientos de los que se pueden mostrar, di "~command scroll up~" o "~command scroll down~".</p> </section> </body> </html>
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Revisión de la partida
+</section>
+<section class="all">
+<p>Aquí se muestran las jugadas de la partida y las puntuaciones de Stockfish.</p>
+<p>'~command move~ twelve' salta a la jugada doce (la de las blancas), y '~command last~' a la última. '~command first~', '~command back~' y '~command next~' recorren la partida.</p>
+<p>Si hay más jugadas de las que caben en pantalla, di '~command scroll up~' o '~command scroll down~'.</p>
+<p><b>~explore~</b> te deja probar otras jugadas desde la posición del tablero. Stockfish, que funciona en tu dispositivo,
+muestra sus cuatro mejores jugadas con sus puntuaciones (para las blancas: + significa que van mejor las blancas, - que van mejor las negras).
+Haz cualquier jugada en el tablero, o toca una de las de Stockfish, y las puntuaciones se actualizan. <b>~take back~</b> deshace
+tu última jugada. <b>~game~</b> vuelve a la partida donde la dejaste.</p>
+<p>Por voz: '~command explore~', luego '~play~' y cualquier jugada, de Stockfish o tuya ('~play~ ~knight~ f ~three~',
+'~play~ e ~four~'). '~command back~' deshace una, y '~command game~' vuelve a la partida.</p>
+</section>
+</body>
+</html>

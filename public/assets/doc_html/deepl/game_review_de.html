@@ -1,1 +1,34 @@
-<html>    <head>     <style>       .title {         font-weight: bold;         font-size: 20px;         border: 5px solid red; /* Sets a 5px solid red border */         padding: 5px;         margin: 5px;       }       .all {         border: 2px solid red; /* Sets a 5px solid red border */         padding: 5px;         margin: 5px;       }     </style>   </head> <body> <section class="title">Spiel-Review</section> <section class="all"> <p>Hier werden die Spielzüge und Stockfish-Ergebnisse angezeigt.</p> <p>~command move #~' springt zu dieser Zugnummer.</p> <p>Wenn Sie mehr Züge haben als angezeigt werden können, sagen Sie '~command scroll up~' oder '~command scroll down~'.</p> </section> </body> </html>
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Partieanalyse
+</section>
+<section class="all">
+<p>Hier siehst du die Züge der Partie und die Bewertungen von Stockfish.</p>
+<p>'~command move~ twelve' springt zu Zug zwölf (dem Zug von Weiß), '~command last~' zum letzten Zug. Mit '~command first~', '~command back~' und '~command next~' gehst du durch die Partie.</p>
+<p>Wenn mehr Züge da sind, als auf den Bildschirm passen, sage '~command scroll up~' oder '~command scroll down~'.</p>
+<p>Mit <b>~explore~</b> probierst du andere Züge aus der Stellung auf dem Brett aus. Stockfish, das auf deinem Gerät läuft,
+zeigt seine vier besten Züge mit ihren Bewertungen (aus Sicht von Weiß: + heißt Weiß steht besser, - heißt Schwarz steht besser).
+Mach einen beliebigen Zug auf dem Brett oder tippe einen von Stockfish an, und die Bewertungen werden aktualisiert. <b>~take back~</b> nimmt
+deinen letzten Zug zurück. <b>~game~</b> kehrt zur Partie zurück, wo du sie verlassen hast.</p>
+<p>Per Sprache: '~command explore~', dann '~play~' und ein beliebiger Zug, von Stockfish oder dein eigener ('~play~ ~knight~ f ~three~',
+'~play~ e ~four~'). '~command back~' nimmt einen zurück, und '~command game~' kehrt zur Partie zurück.</p>
+</section>
+</body>
+</html>
