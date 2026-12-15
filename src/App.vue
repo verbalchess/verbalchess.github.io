@@ -1494,7 +1494,9 @@
     console.log("AudioContext state:", state)
     if (state == "running" || state == "closed")
       return
-    if (!interruptionReported && connectionStore.getAudioCanBeHeard) {
+    // (in the background, browsers suspend a page's audio as a matter of course: that's
+    // resumed when the page comes back, and isn't worth a report)
+    if (!interruptionReported && connectionStore.getAudioCanBeHeard && document.visibilityState == "visible") {
       interruptionReported = true
       honeybadger?.notify(new Error("Microphone audio interrupted: " + state), {
         context : { userAgent : navigator.userAgent, visibility : document.visibilityState } })
