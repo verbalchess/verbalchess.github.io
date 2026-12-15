@@ -712,9 +712,11 @@
   var recognizer = null
   // Vosk must be told the rate the audio really arrives at, which is the AudioContext's
   // (often 44100, sometimes lower over Bluetooth). A fixed 48000 made Vosk hear 44.1 kHz
-  // audio as slowed down, which hurt recognition.
+  // audio as slowed down, which hurt recognition. Below 16 kHz (a Bluetooth hands-free
+  // microphone, as in a car) Vosk hears nothing, so recognizer-processor.js raises the
+  // audio to 16 kHz, and the recognizer is made for that.
   function recognizerSampleRate() {
-    return audioContext?.sampleRate || 48000
+    return Math.max(audioContext?.sampleRate || 48000, 16000)
   }
   var mediaStream = null
   var recognizerNode = null          // Vosk's AudioWorkletNode, kept across microphone reopenings
