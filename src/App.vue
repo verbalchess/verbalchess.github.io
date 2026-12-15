@@ -444,6 +444,7 @@
 
 <script setup>
   import { speakWithDeviceVoice, DEVICE_VENDOR } from '@/composables/deviceVoices.js'
+  import { espeakWavUrl, preloadEspeak } from '@/composables/espeakVoice.js'
   import { isReturnFromLichess, LICHESS_RETURN_ACTION } from '@/composables/lichessLogin.js'
   import { LICHESS_INVITE_ACTION, isLichessUsername, setLichessInvite, lichessInviteDestination } from '@/composables/lichessInvite.js'
 
@@ -789,10 +790,14 @@
       honeybadger?.notify(new Error("Audio clip did not play: " + problem), {
         context: { clip: whatToSayStack[0]?.url, userAgent: navigator.userAgent }
       })
-      // a clip that never started: say its words with the device's voice instead
+      // a clip that never started: say its words another way, each tried once: a cloud
+      // clip -> eSpeak -> the device's voice (speakFirstElementInStack)
       const item = whatToSayStack[0]
-      if (item && item.url && !item.triedInstead && problem != "stalled while playing") {
-        item.triedInstead = true
+      if (item && item.url && problem != "stalled while playing") {
+        if (item.espeakUrl) {
+          URL.revokeObjectURL(item.espeakUrl)
+          item.espeakUrl = null
+        }
         item.url = null
         speakFirstElementInStack()
         return
@@ -804,6 +809,8 @@
   function audioEnded(event) {
     //console.log("*********************************. AUDIO ENDED")
     const justPlayed = whatToSayStack.shift()
+    if (justPlayed?.espeakUrl)
+      URL.revokeObjectURL(justPlayed.espeakUrl)
     if (whatToSayStack.length >= 1)
       speakFirstElementInStack()
     else {
@@ -822,11 +829,40 @@
     });
   }
 
+  // A line with no clip is made by eSpeak (espeakVoice.js) and played like a clip;
+  // the device's voice (sayInstead) only if eSpeak can't load or is too slow the
+  // first time (ESPEAK_WAIT_MS: it downloads once, about 18 MB).
+  const ESPEAK_WAIT_MS = 6000
+  var espeakFailureReported = false
+
   function speakFirstElementInStack() {
     const item = whatToSayStack[0]
     if (!item.url) {
       const token = ++clipToken
       clearClipWatchdog()
+      if (!item.espeakTried && item.text) {
+        item.espeakTried = true
+        const late = new Promise((_, reject) => setTimeout(() => reject(new Error("eSpeak too slow")), ESPEAK_WAIT_MS))
+        Promise.race([espeakWavUrl(item.text, item.lang, item.forOpponent), late])
+          .then((url) => {
+            if (token !== clipToken || whatToSayStack[0] !== item) {
+              URL.revokeObjectURL(url)
+              return
+            }
+            item.url = item.espeakUrl = url
+            speakFirstElementInStack()             // plays it like a clip; if it won't play, the device's voice
+          })
+          .catch((error) => {
+            if (!espeakFailureReported) {
+              espeakFailureReported = true
+              honeybadger?.notify(new Error("eSpeak could not speak: " + error.message), {
+                context : { userAgent : navigator.userAgent } })
+            }
+            if (token === clipToken && whatToSayStack[0] === item)
+              sayInstead(item, () => finishClip(token))
+          })
+        return
+      }
       sayInstead(item, () => finishClip(token))
       return
     }
@@ -991,7 +1027,12 @@
     const lang = forOpponent ? connectionStore.getSystemOpponentLang : connectionStore.getSystemPlayerLang
     return { name, lang : lang || connectionStore.languageInUse }
   }
+  var espeakPreloaded = false
   function requestMp3(formData, forOpponent) {
+    if (!espeakPreloaded) {                        // ready before the first line with no clip
+      espeakPreloaded = true
+      setTimeout(preloadEspeak, 2000)
+    }
     const system = systemVoice(forOpponent)
     const request = { text : formData.text, lang : system.lang, name : system.name, forOpponent, answered : false }
     request.timer = setTimeout(() => processMp3JsonResponse({ error : "no answer" }, request), MP3_ANSWER_TIMEOUT_MS)

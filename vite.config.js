@@ -32,7 +32,14 @@ function modelProxies() {
 // Vite itself (assets/ort-wasm-simd-threaded-*.wasm; kept out of the precache below).
 const MAIA_FILES = {
   "maia/maia3_5m.onnx" : "node_modules/maia3-js/models/maia3_5m.onnx",
+  // eSpeak-NG (GPL-3.0; src/composables/espeakVoice.js): the voice for a line the cloud
+  // voices have no recording for. Its own files, served as /espeak/, loaded only when
+  // needed (not precached, not bundled with the app): see public/espeak/README.md.
+  "espeak/espeak-ng.js" : "node_modules/espeak-ng/dist/espeak-ng.js",
+  "espeak/espeak-ng.wasm" : "node_modules/espeak-ng/dist/espeak-ng.wasm",
+  "espeak/LICENSE" : "node_modules/espeak-ng/LICENSE",
 }
+const FILE_TYPES = { js : "text/javascript", wasm : "application/wasm" }
 function maiaFiles() {
   const pathOf = (file) => fileURLToPath(new URL('./' + MAIA_FILES[file], import.meta.url))
   return {
@@ -42,7 +49,7 @@ function maiaFiles() {
         const file = (req.url || "").split("?")[0].replace(/^\//, "")
         if (!MAIA_FILES[file])
           return next()
-        res.setHeader("Content-Type", "application/octet-stream")
+        res.setHeader("Content-Type", FILE_TYPES[file.split(".").pop()] || "application/octet-stream")
         createReadStream(pathOf(file)).pipe(res)
       })
     },
@@ -221,7 +228,7 @@ return {
         // static_boards/: Static Board's positions (1.8 MB in all), so it works offline
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm}', 'static_boards/*.json'],
         // Maia's runtime (12 MB): downloaded only by those who play Maia (preview)
-        globIgnores: ['**/ort-wasm-*.wasm'],
+        globIgnores: ['**/ort-wasm-*.wasm', 'espeak/**'],
         navigateFallback: '/index.html',
         // The fallback answers page navigations with the cached app. Server pages
         // must reach the server instead: the Lichess OAuth callback
@@ -238,6 +245,12 @@ return {
         // to be fetched again (model.tar.gz keeps its name, so give a new English
         // model a new name too).
         runtimeCaching: [
+          {
+            // eSpeak (about 18 MB): kept once it's been used, so it works offline after
+            urlPattern: ({ url }) => /\/espeak\/espeak-ng\.(js|wasm)$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'espeak', expiration: { maxEntries: 2 }, cacheableResponse: { statuses: [200] } }
+          },
           {
             // Move Following's games (about 9 MB in all): kept once fetched (one file at a time), refreshed in the background
             urlPattern: ({ url }) => /\/move_(games|random)\/\d+\.json$/.test(url.pathname),
