@@ -237,6 +237,8 @@ const disableAudioCanBeHeard = ref(false)
 const IOS_OTHER_BROWSER = (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
                            (navigator.platform == "MacIntel" && navigator.maxTouchPoints > 1)) &&
                           /CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent)
+const APPLE_MOBILE = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+                     (navigator.platform == "MacIntel" && navigator.maxTouchPoints > 1)
 const SAFARI_TIP_KEY = "safariTipDismissed"
 function safariTipDismissed() {
   try { return localStorage.getItem(SAFARI_TIP_KEY) == "yes" } catch (e) { return false }
@@ -436,8 +438,10 @@ var playerVoiceNumber = -1
     if (!connectionStore.getUseServer && firstTry)
       return                           // standalone: wait for the tap
 
-    // the same tap unlocks the device's voice, for lines the server has no clip for
-    if ('speechSynthesis' in window && !firstTry)
+    // (No longer unlocks the device's voice here: on iPhone the empty line took the sound
+    // away from the page, so the welcome faded out and the microphone stopped. eSpeak says
+    // a line the server has no clip for, through the page's audio player.)
+    if ('speechSynthesis' in window && !firstTry && !APPLE_MOBILE)
       speechSynthesis.speak(new SpeechSynthesisUtterance(""))
 
     var audioPlayer = document.getElementById("myAudio")
