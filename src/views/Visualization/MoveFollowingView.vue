@@ -547,11 +547,12 @@
     else if (phase.value == READY && (has("start") || has("ready"))) look(true)
     else if (has("replicate") || has("update") || has("ready")) startUpdate()
     else if (has("check")) check()
+    // (before "show": "command show mine" is the button Show Mine, not Give Up)
+    else if (has("mine") || has("actual") || has("correct")) toggleMine()
     else if (has("give") || has("show")) show()
     else if (has("next") || has("get")) nextMoves()
     else if (has("undo")) undo()
     else if (has("read")) readBoard()
-    else if (has("mine") || has("actual") || has("correct")) toggleMine()
     else if (has("new")) newGame(true)
     else if ((phase.value == READY || phase.value == RESULT) && (has("options") || has("option"))) showOptions()
     else if (has("moves") && phase.value != UPDATE) {
