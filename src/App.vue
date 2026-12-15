@@ -928,6 +928,20 @@
   // The pieces of a text, as get_mp3_tab.php splits it (tabs; blank pieces skipped)
   const piecesOf = (text) => text.split("\t").map((t) => t.trim()).filter((t) => t != "")
 
+  // A line split into the pieces the server keeps clips for, so the same sentence is one
+  // clip wherever it's said: "Black: queen to G seven<tab>check mate. Puzzle done." is
+  // "Black", "queen to G seven", "check mate", "Puzzle done". Besides the tabs already in it
+  // (spoken moves have them), it splits at a sentence end (". ", "! ", "? ") and after a
+  // lead-in ("Black: "). A piece's closing "." or ":" is dropped, so "check mate." is the
+  // move's own "check mate" clip; "?" and "!" stay (they change how it's said). Numbers
+  // ("4.48") don't split: only a full stop followed by a space does.
+  function clipPieces(text) {
+    return piecesOf(String(text)
+      .replace(/([.!?:])\s+(?=\S)/g, "$1\t")
+      .split("\t").map((piece) => piece.trim().replace(/[.:]+$/, "")).join("\t"))
+      .join("\t")
+  }
+
   // request: { text, lang, forOpponent, answered } for the request this answers.
   // An error, or no answer at all (MP3_ANSWER_TIMEOUT_MS), says the text with the
   // device's voice; a location of "" (no clip, none made) says that piece so.
@@ -1041,6 +1055,7 @@
       espeakPreloaded = true
       setTimeout(preloadEspeak, 2000)
     }
+    formData = { ...formData, text : clipPieces(formData.text) }
     const system = systemVoice(forOpponent)
     const request = { text : formData.text, lang : system.lang, name : system.name, forOpponent, answered : false }
     request.timer = setTimeout(() => processMp3JsonResponse({ error : "no answer" }, request), MP3_ANSWER_TIMEOUT_MS)

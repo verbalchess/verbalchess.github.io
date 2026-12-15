@@ -143,7 +143,7 @@
   const beginLine = ref([])
 
   const colourName = (c) => translateEnglishWords(c == "w" ? "White" : "Black")
-  const spoken = (move) => buildVerbalSan(move, fileWords).replace(/\t/g, " ")
+  const spoken = (move) => buildVerbalSan(move, fileWords)        // tabs kept: the clips' pieces
   // asked: spoken even while Openings is quiet (App.vue QUIET_SCREENS): Describe, and the
   // lines chosen for Practice (the start, the opponent's moves, a wrong move, Hint, the end)
   function say(text, asked = false) {
