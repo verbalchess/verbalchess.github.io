@@ -1697,14 +1697,12 @@
   // });
 
   // the account and subscription screens need the server
-  // the main menu shows the tour the first time and when the version's first two numbers change
-  // (MainMenuView checkForForceTour), so it opens first then
+  // the main menu shows the tour the first time (MainMenuView checkForForceTour), so it
+  // opens first then. (Not after a new version any more: the "what's new" tour is off,
+  // and the version it would have recorded is never saved, so the app would always open
+  // on the main menu.)
   function mainMenuTourDue() {
-    if (connectionStore.getSeenTour != "y")
-      return true
-    const previous = connectionStore.getPreviouslySeenProgramVersion.split(".")
-    const current = connectionStore.getVersion.split(".")
-    return previous[0] != current[0] || previous[1] != current[1]
+    return connectionStore.getSeenTour != "y"
   }
 
   const SERVER_ONLY_SCREENS = [ "/login", "/logoff", "/register", "/cancel", "/delete_account", "/subscribe" ]

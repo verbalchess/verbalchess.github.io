@@ -140,7 +140,7 @@ function dateString(milliseconds) {
 const ENGINE_STOCKFISH = 1
 const ENGINE_MAIA = 3
 function engineNumber(options) {
-  return (options.engine == ENGINE_MAIA && useConnectionStore().getPreview) ? ENGINE_MAIA : ENGINE_STOCKFISH
+  return (options.engine == ENGINE_MAIA) ? ENGINE_MAIA : ENGINE_STOCKFISH
 }
 
 export function localUserInfo(formData, callback) {
