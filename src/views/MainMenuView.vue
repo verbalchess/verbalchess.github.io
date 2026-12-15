@@ -545,13 +545,13 @@ function checkForForceTour() {
     }
     else {
       // has the version number changed?
-      let previousVersion = connectionStore.getPreviouslySeenProgramVersion
-      let previousParts = previousVersion.split(".")
-      let currentParts = verbalVersion.split(".")
-      if (previousParts[0] != currentParts[0] || previousParts[1] != currentParts[1]) {
-            connectionStore.setPreviouslySeenProgramVersion(verbalVersion)
-            explainTourInitialize(true)
-      }
+      // let previousVersion = connectionStore.getPreviouslySeenProgramVersion
+      // let previousParts = previousVersion.split(".")
+      // let currentParts = verbalVersion.split(".")
+      // if (previousParts[0] != currentParts[0] || previousParts[1] != currentParts[1]) {
+      //       connectionStore.setPreviouslySeenProgramVersion(verbalVersion)
+      //       explainTourInitialize(true)
+      // }
     }
 }
 
