@@ -1,0 +1,82 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Problemi
+</section>
+<section class="all">
+<h3>5 milioni di problemi</h3>
+<p>Verbal Chess parte dall'intera raccolta di problemi di Lichess, divisi per categoria e con punteggio.
+        E ci aggiunge cose che non troverai da nessun'altra parte.</p>
+<h3>Risolvi il problema, visualizzato nella mente</h3>
+<p>Nei problemi di visualizzazione vedi la posizione di una partita vera qualche mossa prima che scatti la tattica.
+  Portala avanti con l'immaginazione. Vedi la scacchiera abbastanza bene da trovare la mossa vincente?</p>
+<h3>La difficoltà la decidi tu</h3>
+<p>Scegli sia la categoria sia il punteggio dei problemi da affrontare.
+    Forchette facili un giorno, matti difficili in più mosse il giorno dopo.
+    Non sei mai bloccato su problemi intorno a un punteggio 'guadagnato': l'intera raccolta è sempre lì.</p>
+<h3>Mai lo stesso problema due volte</h3>
+<p>Ogni problema che provi resta nella tua cronologia, e non lo rivedrai.
+  I problemi sono salvati su questo dispositivo man mano che li usi, quindi puoi allenarti offline.</p>
+</section>
+<section class="all">
+<h3>Trova la mossa migliore</h3>
+<p>Problemi da partite vere su Lichess. Viene giocata la mossa dell'avversario, poi tocca a te: trova la mossa migliore, muovendo un pezzo sulla scacchiera o a voce ("~knight~ ~echo~ ~three~", "c ~takes~ ~delta~ ~five~").
+    Alcuni problemi richiedono più mosse; l'avversario risponde ogni volta.
+    Una mossa che dà scacco matto lo risolve sempre.</p>
+<p>Una mossa sbagliata, un ~Hint~ (la mossa giusta, mostrata), ~Reveal~ (il resto della soluzione, giocato una mossa alla volta) o ~Give~ ~Up~ (dritto alla fine, con la soluzione in lista) vogliono dire che il problema non è risolto. Il tuo ~rating~ sale quando ne risolvi uno e scende quando no; il punteggio del problema stesso decide di quanto. Ogni problema che provi resta nella tua cronologia su questo dispositivo, e non lo rivedrai.</p>
+<p>~Reveal~ si può usare di nuovo per rivedere la soluzione; ~Give~ ~Up~ passa poi al problema successivo.</p>
+</section>
+<section class="all">
+<h3>~Explore~</h3>
+<p>Continua a giocare dall'inizio del problema e guarda perché le altre mosse non funzionano: fai le mosse di entrambi i lati, sulla scacchiera o a voce. Dopo la tua mossa viene mostrata la migliore risposta di Stockfish per l'avversario (il pezzo va e torna) con la valutazione, come "W by 4.48" (il Bianco è avanti di circa quattro pedoni e mezzo) o "B mates in 3". Quando tocca a te viene mostrata solo la valutazione; ~Hint~ mostra la mossa di Stockfish. ~Back~ ritira l'ultima mossa. Esplorare prima di aver finito il problema conta come non risolto.</p>
+</section>
+<section class="all">
+<h3>Problemi di visualizzazione</h3>
+<p>La scacchiera è mostrata qualche mossa prima del problema, e le mosse che ci portano sono elencate sotto "~Visualize~". Giocale in testa, poi risolvi il problema: la scacchiera non cambia mai. Tocca la casa da cui parte un pezzo, poi quella dove arriva. A voce, di' le due case: "a ~four~ h ~four~" (non "~rook~ h ~four~"). Le risposte dell'avversario si aggiungono alla lista. La casa d'arrivo lampeggia in verde se la mossa è giusta (e resta verde all'ultima mossa) o in rosso se è sbagliata. ~Hint~ mostra per un attimo una freccia per la mossa successiva, ~Reveal~ gioca le mosse visualizzate e la soluzione, e ~Explore~, ~Give~ ~Up~ e la risoluzione del problema mostrano la posizione vera. "~command~ ~read~" legge la scacchiera così com'è mostrata.</p>
+<p>In ~Options~, "Mosse da visualizzare" stabilisce quanto indietro viene mostrata la scacchiera, da "Nessuna mossa visualizzata" (la posizione del problema stessa, sempre toccando partenza e arrivo) e "Mezza mossa - 1 mossa dell'avversario" fino a dieci mosse intere. A voce, scegli per nome: "~no~", "~half~", "~one~" fino a "~ten~" mosse intere. Le mosse precedenti vengono dalla partita su Lichess, quindi serve una connessione; senza, hai solo la mossa dell'avversario.</p>
+</section>
+<section class="all">
+<h3>Problemi a tempo</h3>
+<p>Gli stessi problemi contro l'orologio, con un punteggio a parte. L'orologio corre solo nel tuo turno; con un incremento (come "15 secondi, 5 di incremento": dillo proprio così per sceglierlo), i secondi in più si aggiungono dopo ogni tua mossa. Se il tempo finisce, il problema non è risolto e viene mostrata la soluzione. In ~Options~, ~When~ ~Timer~ ~Starts~ può essere "Appena compare il problema" o "Dopo la prima mossa" (di' "~immediately~" o "~after~"): guarda quanto vuoi, poi gioca in fretta. "~command~ ~time~" dice il tempo che resta; a dieci secondi senti un avviso. Mantieni il colore del primo problema finché resti sulla schermata, così la scacchiera non si gira mai mentre l'orologio corre.</p>
+</section>
+<section class="all">
+<h3>Problemi alla cieca</h3>
+<p>Gli stessi problemi, con un punteggio a parte, ma i pezzi sono difficili da distinguere, o non ci sono, e le loro case sono elencate sotto la scacchiera, prima le tue. I pezzi si muovono comunque quando giochi. In ~Options~, il livello alla cieca può essere Pezzi di un colore, Dischi di due colori, Dischi di un colore o Scacchiera vuota. ~Reveal~, ~Explore~ e la fine del problema mostrano di nuovo i pezzi normali. Le categorie per numero di pezzi (come sei pezzi) sono un buon punto di partenza.</p>
+</section>
+<section class="all">
+<h3>~Options~ (prima di ~Start~)</h3>
+<p>Prima vengono le righe per il tipo di problema (Mosse da visualizzare, Tempo di gioco, Avvio dell'orologio, Livello alla cieca), poi il punteggio.</p>
+<ul>
+  <li><b>Gruppi di categorie</b> - i tipi di problemi: tattiche, matti, fasi, aperture, numero di pezzi e altro. Spuntane quante vuoi.</li>
+  <li><b>Restare in un intervallo</b> - problemi scelti a caso tra i punteggi ~lowest~ e ~highest~ che scegli. Problemi facili fatti in fretta sono un buon allenamento per le partite veloci.</li>
+  <li><b>Partire da un punteggio e lasciarlo variare</b> - problemi vicini al tuo ~rating~, che segue i tuoi risultati. Imposta il punteggio iniziale con il cursore.</li>
+</ul>
+</section>
+<section class="all">
+<h3>A voce</h3>
+<ul>
+  <li><b>"~command~ ~start~"</b>, <b>"~command~ ~next~"</b> - un problema.</li>
+  <li><b>"~knight~ f ~three~"</b> - una mossa, come in una partita. <b>"~describe~ e ~four~"</b> - cosa c'è su una casa.</li>
+  <li><b>"~command~ ~hint~"</b>, <b>"~command~ ~reveal~"</b>, <b>"~command~ ~explore~"</b>, <b>"~command~ ~back~"</b>, <b>"~command~ ~give~ ~up~"</b>, <b>"~command~ ~read~"</b> (la scacchiera), <b>"~command~ ~repeat~"</b>.</li>
+  <li><b>"~command~ ~range~ ~six~ ~hundred~ ~to~ ~eleven~ ~hundred~"</b>, <b>"~command~ ~rating~ ~seventeen~ ~twenty~ ~four~"</b> - imposta il punteggio prima di iniziare. Un punteggio si può dire per intero ("~seventeen~ ~hundred~ ~twenty~ ~four~"), a coppie ("~seventeen~ ~twenty~ ~four~") o cifra per cifra ("~one~ ~seven~ ~two~ ~four~").</li>
+  <li>In ~Options~, ~Lowest~ e ~Highest~ sono liste di centinaia: dinne una come preferisci ("~command~ ~eleven~ ~hundred~", "~command~ ~one~ ~thousand~ ~one~ ~hundred~"). ~Your~ ~rating~ ("~command~ ~your~ ~rating~") è un cursore per qualsiasi punteggio: spostalo, o di' il punteggio ("~command~ ~seventeen~ ~twenty~ ~four~").</li>
+</ul>
+</section>
+</body>
+</html>

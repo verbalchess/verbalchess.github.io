@@ -1,0 +1,82 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Problemas
+</section>
+<section class="all">
+<h3>5 milhões de problemas</h3>
+<p>O Verbal Chess parte de toda a biblioteca de problemas do Lichess, por categorias e com pontuação.
+        E junta-lhe coisas que não vai encontrar em mais lado nenhum.</p>
+<h3>Resolva o problema, visualizado na mente</h3>
+<p>Nos problemas de visualização vê a posição de uma partida real algumas jogadas antes de a tática acontecer.
+  Jogue-a para a frente na imaginação. Consegue ver o tabuleiro com clareza suficiente para encontrar a jogada vencedora?</p>
+<h3>É você quem controla a dificuldade</h3>
+<p>Escolha a categoria e a pontuação dos problemas que enfrenta.
+    Garfos fáceis num dia, mates difíceis em várias jogadas no outro.
+    Nunca fica preso a problemas à volta de uma pontuação 'conquistada': a coleção inteira está sempre lá.</p>
+<h3>Nunca o mesmo problema duas vezes</h3>
+<p>Cada problema que tenta fica no seu histórico, e não o volta a ver.
+  Os problemas ficam guardados neste dispositivo à medida que os usa, por isso pode treinar sem ligação.</p>
+</section>
+<section class="all">
+<h3>Encontre a melhor jogada</h3>
+<p>Problemas de partidas reais no Lichess. A jogada do adversário é feita e depois é a sua vez: encontre a melhor jogada, movendo uma peça no tabuleiro ou por voz ("~knight~ ~echo~ ~three~", "c ~takes~ ~delta~ ~five~").
+    Alguns problemas pedem várias jogadas; o adversário responde de cada vez.
+    Uma jogada que dá xeque-mate resolve-o sempre.</p>
+<p>Uma jogada errada, uma ~Hint~ (a jogada certa, mostrada), ~Reveal~ (o resto da solução, jogada a jogada) ou ~Give~ ~Up~ (direto ao fim, com a solução em lista) significam que o problema não foi resolvido. A sua ~rating~ sobe quando resolve um e desce quando não; a pontuação do próprio problema decide quanto. Cada problema que tenta fica no seu histórico neste dispositivo, e não o volta a ver.</p>
+<p>~Reveal~ pode ser usado outra vez para ver a solução de novo; ~Give~ ~Up~ passa então ao problema seguinte.</p>
+</section>
+<section class="all">
+<h3>~Explore~</h3>
+<p>Continue a jogar a partir do início do problema e veja porque é que outras jogadas não funcionam: faz as jogadas dos dois lados, no tabuleiro ou por voz. Depois da sua jogada, aparece a melhor resposta do Stockfish para o adversário (a peça vai e volta) com a avaliação, como "W by 4.48" (as brancas estão à frente por cerca de quatro peões e meio) ou "B mates in 3". Na sua vez só aparece a avaliação; ~Hint~ mostra a jogada do Stockfish. ~Back~ anula a última jogada. Explorar antes de acabar o problema conta como não resolvido.</p>
+</section>
+<section class="all">
+<h3>Problemas de visualização</h3>
+<p>O tabuleiro é mostrado algumas jogadas antes do problema, e as jogadas que levam até ele aparecem em "~Visualize~". Jogue-as de cabeça e depois resolva o problema: o tabuleiro nunca muda. Toque na casa de onde sai uma peça e depois na casa para onde vai. Por voz, diga as duas casas: "a ~four~ h ~four~" (não "~rook~ h ~four~"). As respostas do adversário juntam-se à lista. A casa de destino pisca a verde se a jogada estiver certa (e fica verde na última jogada) ou a vermelho se estiver errada. ~Hint~ mostra por um momento uma seta para a jogada seguinte, ~Reveal~ joga as jogadas visualizadas e a solução, e ~Explore~, ~Give~ ~Up~ e resolver o problema mostram a posição real. "~command~ ~read~" lê o tabuleiro tal como aparece.</p>
+<p>Em ~Options~, "Jogadas a visualizar" define até onde recua o tabuleiro, desde "Sem jogadas visualizadas" (a própria posição do problema, sempre tocando na origem e no destino) e "Meia jogada - 1 jogada do adversário" até dez jogadas completas. Por voz, escolha pelo nome: "~no~", "~half~", "~one~" a "~ten~" jogadas completas. As jogadas anteriores vêm da partida no Lichess, por isso é preciso ligação; sem ela só tem a jogada do adversário.</p>
+</section>
+<section class="all">
+<h3>Problemas com relógio</h3>
+<p>Os mesmos problemas contra o relógio, com pontuação própria. O relógio só corre na sua vez; com incremento (como "15 segundos, 5 de incremento": diga assim mesmo para o escolher), os segundos extra somam-se depois de cada jogada sua. Se o tempo acabar, o problema não fica resolvido e a solução aparece. Em ~Options~, ~When~ ~Timer~ ~Starts~ pode ser "Logo que o problema aparece" ou "Depois da primeira jogada" (diga "~immediately~" ou "~after~"): olhe o tempo que quiser e depois jogue depressa. "~command~ ~time~" diz o tempo que falta; ouve um aviso aos dez segundos. Mantém a cor do primeiro problema enquanto ficar no ecrã, para o tabuleiro nunca se virar com o relógio a correr.</p>
+</section>
+<section class="all">
+<h3>Problemas às cegas</h3>
+<p>Os mesmos problemas, com pontuação própria, mas as peças são difíceis de distinguir, ou nem estão lá, e as casas delas aparecem numa lista por baixo do tabuleiro, primeiro as suas. As peças continuam a mexer-se quando joga. Em ~Options~, o nível às cegas pode ser Peças de uma cor, Discos de duas cores, Discos de uma cor ou Tabuleiro vazio. ~Reveal~, ~Explore~ e o fim do problema voltam a mostrar as peças normais. As categorias por número de peças (como seis peças) são um bom ponto de partida.</p>
+</section>
+<section class="all">
+<h3>~Options~ (antes de ~Start~)</h3>
+<p>Primeiro vêm as linhas do tipo de problema (Jogadas a visualizar, Ritmo de jogo, Início do relógio, Nível às cegas), depois a pontuação.</p>
+<ul>
+  <li><b>Grupos de categorias</b> - os tipos de problemas: táticas, mates, fases, aberturas, número de peças e mais. Assinale as que quiser.</li>
+  <li><b>Ficar num intervalo</b> - problemas escolhidos ao acaso entre as pontuações ~lowest~ e ~highest~ que escolher. Problemas fáceis feitos depressa são bom treino para partidas rápidas.</li>
+  <li><b>Começar numa pontuação e deixá-la variar</b> - problemas perto da sua ~rating~, que acompanha os seus resultados. Defina a pontuação inicial com o cursor.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Por voz</h3>
+<ul>
+  <li><b>"~command~ ~start~"</b>, <b>"~command~ ~next~"</b> - um problema.</li>
+  <li><b>"~knight~ f ~three~"</b> - uma jogada, como numa partida. <b>"~describe~ e ~four~"</b> - o que está numa casa.</li>
+  <li><b>"~command~ ~hint~"</b>, <b>"~command~ ~reveal~"</b>, <b>"~command~ ~explore~"</b>, <b>"~command~ ~back~"</b>, <b>"~command~ ~give~ ~up~"</b>, <b>"~command~ ~read~"</b> (o tabuleiro), <b>"~command~ ~repeat~"</b>.</li>
+  <li><b>"~command~ ~range~ ~six~ ~hundred~ ~to~ ~eleven~ ~hundred~"</b>, <b>"~command~ ~rating~ ~seventeen~ ~twenty~ ~four~"</b> - define a pontuação antes de começar. Uma pontuação pode ser dita por inteiro ("~seventeen~ ~hundred~ ~twenty~ ~four~"), aos pares ("~seventeen~ ~twenty~ ~four~") ou algarismo a algarismo ("~one~ ~seven~ ~two~ ~four~").</li>
+  <li>Em ~Options~, ~Lowest~ e ~Highest~ são listas de centenas: diga uma como quiser ("~command~ ~eleven~ ~hundred~", "~command~ ~one~ ~thousand~ ~one~ ~hundred~"). ~Your~ ~rating~ ("~command~ ~your~ ~rating~") é um cursor para qualquer pontuação: mova-o, ou diga a pontuação ("~command~ ~seventeen~ ~twenty~ ~four~").</li>
+</ul>
+</section>
+</body>
+</html>

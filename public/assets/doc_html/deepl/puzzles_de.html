@@ -1,0 +1,82 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Aufgaben
+</section>
+<section class="all">
+<h3>5 Millionen Aufgaben</h3>
+<p>Verbal Chess beginnt mit der ganzen Aufgabensammlung von Lichess, sortiert und bewertet.
+        Und baut darauf Dinge auf, die du sonst nirgends findest.</p>
+<h3>Löse die Aufgabe, im Kopf visualisiert</h3>
+<p>Bei Visualisierungsaufgaben siehst du eine Stellung aus einer echten Partie ein paar Züge, bevor die Taktik zuschlägt.
+  Spiele sie vor deinem inneren Auge weiter. Siehst du das Brett klar genug, um den Gewinnzug zu finden?</p>
+<h3>Du bestimmst die Schwierigkeit</h3>
+<p>Wähle Kategorie und Wertung der Aufgaben, die du bekommst.
+    Leichte Gabeln an einem Tag, schwere Mattaufgaben in mehreren Zügen am nächsten.
+    Du bist nie auf Aufgaben um eine 'verdiente' Wertung festgelegt: Die ganze Sammlung ist immer da.</p>
+<h3>Nie zweimal dieselbe Aufgabe</h3>
+<p>Jede Aufgabe, die du versuchst, kommt in deinen Verlauf, und du siehst sie nicht wieder.
+  Die Aufgaben werden beim Benutzen auf diesem Gerät gespeichert, du kannst also offline üben.</p>
+</section>
+<section class="all">
+<h3>Finde den besten Zug</h3>
+<p>Aufgaben aus echten Partien auf Lichess. Der Zug des Gegners wird gespielt, dann bist du dran: Finde den besten Zug, indem du eine Figur auf dem Brett ziehst oder per Sprache ("~knight~ ~echo~ ~three~", "c ~takes~ ~delta~ ~five~").
+    Manche Aufgaben brauchen mehrere Züge; der Gegner antwortet jedes Mal.
+    Ein Zug, der Matt setzt, löst sie immer.</p>
+<p>Ein falscher Zug, ein ~Hint~ (der richtige Zug wird gezeigt), ~Reveal~ (der Rest der Lösung, Zug für Zug gespielt) oder ~Give~ ~Up~ (direkt zum Ende, mit der Lösung als Liste) heißt, dass die Aufgabe nicht gelöst ist. Deine ~rating~ steigt, wenn du eine löst, und sinkt, wenn nicht; die Wertung der Aufgabe selbst bestimmt, um wie viel. Jede Aufgabe, die du versuchst, kommt in deinen Verlauf auf diesem Gerät, und du siehst sie nicht wieder.</p>
+<p>~Reveal~ kann noch einmal benutzt werden, um die Lösung erneut zu sehen; ~Give~ ~Up~ geht dann zur nächsten Aufgabe.</p>
+</section>
+<section class="all">
+<h3>~Explore~</h3>
+<p>Spiele ab dem Beginn der Aufgabe weiter und sieh, warum andere Züge nicht funktionieren: Du machst die Züge beider Seiten, auf dem Brett oder per Sprache. Nach deinem Zug wird die beste Antwort von Stockfish für den Gegner gezeigt (die Figur zieht hin und zurück) mit der Bewertung, etwa "W by 4.48" (Weiß liegt etwa viereinhalb Bauern vorn) oder "B mates in 3". Wenn du am Zug bist, wird nur die Bewertung gezeigt; ~Hint~ zeigt den Zug von Stockfish. ~Back~ nimmt den letzten Zug zurück. Erkunden, bevor die Aufgabe fertig ist, zählt als nicht gelöst.</p>
+</section>
+<section class="all">
+<h3>Visualisierungsaufgaben</h3>
+<p>Das Brett wird einige Züge vor der Aufgabe gezeigt, und die Züge, die zu ihr führen, stehen unter "~Visualize~". Spiele sie im Kopf, dann löse die Aufgabe: Das Brett ändert sich nie. Tippe auf das Feld, von dem eine Figur zieht, dann auf das Zielfeld. Per Sprache sagst du beide Felder: "a ~four~ h ~four~" (nicht "~rook~ h ~four~"). Die Antworten des Gegners kommen in die Liste. Das Zielfeld blinkt grün, wenn der Zug richtig ist (und bleibt beim letzten Zug grün), oder rot, wenn er falsch ist. ~Hint~ zeigt kurz einen Pfeil für den nächsten Zug, ~Reveal~ spielt die visualisierten Züge und die Lösung vor, und ~Explore~, ~Give~ ~Up~ sowie das Lösen der Aufgabe zeigen die echte Stellung. "~command~ ~read~" liest das Brett vor, wie es angezeigt wird.</p>
+<p>Unter ~Options~ legt "Visualisierte Züge" fest, wie weit zurück das Brett gezeigt wird, von "Keine visualisierten Züge" (die Aufgabenstellung selbst, weiterhin mit Start- und Zielfeld) und "Halbzug - 1 Zug des Gegners" bis zu zehn ganzen Zügen. Per Sprache wählst du nach Namen: "~no~", "~half~", "~one~" bis "~ten~" ganze Züge. Die früheren Züge kommen aus der Partie auf Lichess, dafür ist also eine Verbindung nötig; ohne sie bekommst du nur den Zug des Gegners.</p>
+</section>
+<section class="all">
+<h3>Aufgaben auf Zeit</h3>
+<p>Dieselben Aufgaben gegen die Uhr, mit eigener Wertung. Die Uhr läuft nur, wenn du am Zug bist; mit Inkrement (etwa "15 Sekunden, 5 Inkrement": sag es genau so, um es zu wählen) kommen nach jedem deiner Züge Sekunden dazu. Läuft die Zeit ab, ist die Aufgabe nicht gelöst und die Lösung wird gezeigt. Unter ~Options~ kann ~When~ ~Timer~ ~Starts~ "Sofort, wenn die Aufgabe erscheint" oder "Nach dem ersten Zug" sein (sage "~immediately~" oder "~after~"): Schau so lange, wie du willst, dann spiel schnell. "~command~ ~time~" sagt die verbleibende Zeit; bei zehn Sekunden hörst du eine Warnung. Du behältst die Farbe deiner ersten Aufgabe, solange du auf dem Bildschirm bleibst, damit sich das Brett nie dreht, während die Uhr läuft.</p>
+</section>
+<section class="all">
+<h3>Blindaufgaben</h3>
+<p>Dieselben Aufgaben mit eigener Wertung, aber die Figuren sind schwer zu unterscheiden oder gar nicht da, und ihre Felder stehen in einer Liste unter dem Brett, deine zuerst. Die Figuren bewegen sich trotzdem, wenn du ziehst. Unter ~Options~ kann die Blindstufe Einfarbige Figuren, Zweifarbige Scheiben, Einfarbige Scheiben oder Leeres Brett sein. ~Reveal~, ~Explore~ und das Ende der Aufgabe zeigen wieder die normalen Figuren. Die Kategorien nach Figurenzahl (etwa sechs Figuren) sind ein guter Einstieg.</p>
+</section>
+<section class="all">
+<h3>~Options~ (bevor du ~Start~)</h3>
+<p>Zuerst kommen die Zeilen für die Art der Aufgabe (Visualisierte Züge, Bedenkzeit, Start der Uhr, Blindstufe), dann die Wertung.</p>
+<ul>
+  <li><b>Kategoriegruppen</b> - die Arten von Aufgaben: Taktiken, Mattaufgaben, Partiephasen, Eröffnungen, Figurenzahl und mehr. Hake so viele an, wie du willst.</li>
+  <li><b>In einem Bereich bleiben</b> - zufällige Aufgaben zwischen der ~lowest~ und ~highest~ Wertung, die du wählst. Schnell gelöste leichte Aufgaben sind gute Übung für schnelle Partien.</li>
+  <li><b>Bei einer Wertung beginnen und sie wandern lassen</b> - Aufgaben nahe deiner ~rating~, die deinen Ergebnissen folgt. Stelle die Startwertung mit dem Schieberegler ein.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Per Sprache</h3>
+<ul>
+  <li><b>"~command~ ~start~"</b>, <b>"~command~ ~next~"</b> - eine Aufgabe.</li>
+  <li><b>"~knight~ f ~three~"</b> - ein Zug, wie in einer Partie. <b>"~describe~ e ~four~"</b> - was auf einem Feld steht.</li>
+  <li><b>"~command~ ~hint~"</b>, <b>"~command~ ~reveal~"</b>, <b>"~command~ ~explore~"</b>, <b>"~command~ ~back~"</b>, <b>"~command~ ~give~ ~up~"</b>, <b>"~command~ ~read~"</b> (das Brett), <b>"~command~ ~repeat~"</b>.</li>
+  <li><b>"~command~ ~range~ ~six~ ~hundred~ ~to~ ~eleven~ ~hundred~"</b>, <b>"~command~ ~rating~ ~seventeen~ ~twenty~ ~four~"</b> - die Wertung vor dem Start einstellen. Eine Wertung kann man ganz sagen ("~seventeen~ ~hundred~ ~twenty~ ~four~"), in Paaren ("~seventeen~ ~twenty~ ~four~") oder Ziffer für Ziffer ("~one~ ~seven~ ~two~ ~four~").</li>
+  <li>Unter ~Options~ sind ~Lowest~ und ~Highest~ Listen von Hundertern: Sage einen, wie du willst ("~command~ ~eleven~ ~hundred~", "~command~ ~one~ ~thousand~ ~one~ ~hundred~"). ~Your~ ~rating~ ("~command~ ~your~ ~rating~") ist ein Schieberegler für jede Wertung: verschiebe ihn oder sage die Wertung ("~command~ ~seventeen~ ~twenty~ ~four~").</li>
+</ul>
+</section>
+</body>
+</html>
