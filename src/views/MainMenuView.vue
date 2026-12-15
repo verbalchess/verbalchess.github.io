@@ -55,7 +55,7 @@
             {{ playEnginesString }}
           </ion-label>
         </ion-item>
-        <!-- not public yet: only with ?preview=on (see connectionStore getPreview).
+        <!-- public from 4.0 (they were behind ?preview=on).
              Visualization, Puzzles, Openings and Learn With Coach are only in Standalone (the new Verbal Chess);
              the server version links to it -->
         <ion-item v-if="standaloneOnly">
@@ -252,7 +252,9 @@ function dismissSafariTip() {
 
 const playLichessString = ref(translateEnglishWords("Play on line - Lichess"))
 const playEnginesString = ref(translateEnglishWords("Play Engines & Friends"))
-const preview = connectionStore.getPreview
+// Everything that was behind ?preview=on is public from 4.0; the switch itself
+// (connectionStore getPreview) stays for features to come.
+const preview = true
 // Puzzles, Visualization, Openings and Learn With Coach: only in Standalone (still preview);
 // the server version has Play Computer and Lichess, and a link to Standalone
 const standaloneOnly = preview && !connectionStore.getUseServer

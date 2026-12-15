@@ -313,7 +313,7 @@ const props = defineProps({
   var colorCurrentValueString = colorChoiceStrings[0]
 
   // standalone: Stockfish, and Maia (plays like a person; preview, composables/maiaEngine.js)
-  const maiaOnDevice = !useServer && connectionStore.getPreview
+  const maiaOnDevice = !useServer               // Maia on the device (public from 4.0)
   const engineChoiceStrings = useServer ?
             [ "1 : Komodo - Best To Start", "2 : Stockfish", "3 : Maia - Tuned to Lichess Ratings"] :
             maiaOnDevice ? [ "1 : Stockfish", "2 : Maia - Tuned to Lichess Ratings" ] : [ "1 : Stockfish" ]

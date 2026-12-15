@@ -1,6 +1,13 @@
 {
   "items": [
     {
+      "id": "2026-12-version-4",
+      "date": "2026-12-15",
+      "audience": "standalone",
+      "title": "Verbal Chess 4: puzzles, visualization, openings and more",
+      "text": "Verbal Chess 4 is the biggest update yet, and it's all free.\n\nPuzzles: over 5 million rated puzzles from Lichess, by category and rating, never repeated. Visualization Puzzles start a few moves early, so you play them out in your head. There are timed and blindfold puzzles too.\n\nVisualization: Who's Guarding Whom, Static Board and Move Following, from ChessVis, to train seeing the board without looking.\n\nOpenings & Repertoires: explore the moves played by Lichess players at your level, build your own repertoires, then practice them and drill them a little each day. You can also analyze your own Lichess and Chess.com games.\n\nLearn With Coach: a coach and students on one board, with voice chat.\n\nPlay Maia, an engine that plays like a person at your rating, as well as Stockfish.\n\nNatural recorded voices are now the default; choose yours in Preferences, then Language, Voice Selection.\n\nPlay on more than one device? In Preferences, Your Data keeps your puzzles, repertoires and progress in step, and can bring over your history from ChessVis.\n\nSay \"command explain\" on any screen to learn how it works."
+    },
+    {
       "id": "2026-12-standalone",
       "date": "2026-12-14",
       "audience": "server",
