@@ -178,9 +178,16 @@
   doStartupCheck(false,afterStartupCallbackRoutine)
 
   async function afterStartupCallbackRoutine(stuffChanged) {
-    // standalone: the device's own voices; hosted: the server's Google voices
+    // standalone: the device's own voices (with ?preview=on, the server's Google and
+    // Lemonfox voices first); hosted: the server's voices
     const useServer = connectionStore.getUseServer
-    voicesItems.value = useServer ? getMp3Voices(translationLanguage) : await getDeviceVoices(translationLanguage)
+    if (useServer)
+      voicesItems.value = getMp3Voices(translationLanguage)
+    else if (connectionStore.getPreview)
+      voicesItems.value = [...getMp3Voices(translationLanguage), ...await getDeviceVoices(translationLanguage)]
+                            .map((v, index) => ({ ...v, index : index }))
+    else
+      voicesItems.value = await getDeviceVoices(translationLanguage)
     const findEntry = (vendor,lang,name) => useServer ? findMp3Entry(vendor,lang,name) :
                                   voicesItems.value.find((v) => v.vendor == vendor && v.name == name) || null
     const playerEntry = findEntry(originalPlayerMp3Vendor,originalPlayerMp3Lang,originalPlayerMp3Name)
