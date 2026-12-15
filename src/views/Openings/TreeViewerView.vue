@@ -144,7 +144,7 @@
     arrows.value = movesAt(repertoire.id, fen).map((m) => m.uci.slice(0, 2) + "-" + m.uci.slice(2, 4) + "-blue")
   }
 
-  const spoken = (move) => buildVerbalSan(move, fileWords).replace(/\t/g, " ")
+  const spoken = (move) => buildVerbalSan(move, fileWords)        // tabs kept: the clips' pieces
   function say(text) {
     emit("string-to-speak", true, text)
   }

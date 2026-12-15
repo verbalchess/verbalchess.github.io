@@ -561,7 +561,7 @@
     }, 700)
   }
 
-  const spoken = (move) => buildVerbalSan(move, fileWords).replace(/\t/g, " ")
+  const spoken = (move) => buildVerbalSan(move, fileWords)        // tabs kept: the clips' pieces
 
   var toldSquares = false
   async function startVisualized() {

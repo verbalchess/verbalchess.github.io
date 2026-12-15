@@ -135,7 +135,7 @@
   const feedbackClass = ref("")
 
   const colourName = (c) => translateEnglishWords(c == "w" ? "White" : "Black")
-  const spoken = (move) => buildVerbalSan(move, fileWords).replace(/\t/g, " ")
+  const spoken = (move) => buildVerbalSan(move, fileWords)        // tabs kept: the clips' pieces
   // "1.e4", "1...c5"
   function numbered(chess, san) {
     return chess.moveNumber() + (chess.turn() == "w" ? "." : "...") + san

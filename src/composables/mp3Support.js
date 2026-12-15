@@ -148,6 +148,23 @@ const mp3Voices = [
 
 ]
 
+// Lemonfox is no longer offered (its plan ends 7 January 2027): its voices stay in the
+// list above only so a player who chose one gets the default voice of the same gender
+// (verifyMp3NameLanguage). Its clips stay on the server.
+const RETIRED_VENDORS = ["lemonfox"]
+const isRetired = (oneVoice) => RETIRED_VENDORS.includes(oneVoice.vendor)
+
+// Each language's default cloud voices: the female one is the player's, the male one the
+// opponent's. A retired voice becomes the default of its gender.
+const DEFAULT_VOICES = {
+  en : { f : ["en-US-Wavenet-C", "en-US"], m : ["en-US-Wavenet-D", "en-US"] },
+  es : { f : ["es-ES-Wavenet-F", "es-ES"], m : ["es-ES-Wavenet-E", "es-ES"] },
+  de : { f : ["de-DE-Wavenet-G", "de-DE"], m : ["de-DE-Wavenet-H", "de-DE"] },
+  it : { f : ["it-IT-Wavenet-E", "it-IT"], m : ["it-IT-Wavenet-F", "it-IT"] },
+  pt : { f : ["pt-PT-Wavenet-E", "pt-PT"], m : ["pt-PT-Wavenet-F", "pt-PT"] },
+  fr : { f : ["fr-FR-Wavenet-F", "fr-FR"], m : ["fr-FR-Wavenet-G", "fr-FR"] },
+}
+
 function buildDisplayName(oneVoice) {
   const female = translateEnglishWords("female")
   const male = translateEnglishWords("male")
@@ -175,7 +192,7 @@ export function getMp3Voices(languageInUse) {
 
   var index = 0
   for (var i=0; i < mp3Voices.length; i++) {
-    if (!mp3Voices[i].lang.startsWith(languageInUse))
+    if (!mp3Voices[i].lang.startsWith(languageInUse) || isRetired(mp3Voices[i]))
         continue
       const oneMp3 = mp3Voices[i]
       const oneVoice = { index : index, lang:oneMp3.lang, name : oneMp3.internal, vendor : oneMp3.vendor,
@@ -189,119 +206,26 @@ export function getMp3Voices(languageInUse) {
 
 export function verifyMp3NameLanguage(languageInUse) {
 
-  const connectionStore = useConnectionStore()  
-
-  // get initial mp3 voices
-  var playerMp3Name = connectionStore.getPlayerMp3Name
-  var playerMp3Lang = connectionStore.getPlayerMp3Lang
-  var playerMp3Vendor = connectionStore.getPlayerMp3Vendor
-  var opponentMp3Name = connectionStore.getOpponentMp3Name
-  var opponentMp3Lang = connectionStore.getOpponentMp3Lang
-  var opponentMp3Vendor = connectionStore.getOpponentMp3Vendor
+  const connectionStore = useConnectionStore()
+  const defaults = DEFAULT_VOICES[languageInUse]
+  if (!defaults)
+    return
 
   // These are the cloud voices only: the device's own voices are kept apart
-  // (connectionStore's system voices), so a voice not in the list gets the default below.
-  var playerExists = false
-  var opponentExists = false
-
-  // if mp3 language is right, see if the name exists
-  if (!playerExists && playerMp3Lang.startsWith(languageInUse)) {
-    for (var i=0; i < mp3Voices.length; i++) {
-      if (!mp3Voices[i].lang.startsWith(languageInUse))
-        continue
-      if (mp3Voices[i].vendor != playerMp3Vendor)
-        continue
-      if (mp3Voices[i].internal == playerMp3Name) {
-        playerExists = true
-        break
-      }
-    }
+  // (connectionStore's system voices). A voice that's in the list for this language stays;
+  // a retired one (Lemonfox) becomes this language's default of the same gender; any other
+  // (another language's, or none) becomes the side's default: female for the player, male
+  // for the opponent.
+  const check = (name, lang, vendor, sideGender, set) => {
+    const entry = mp3Voices.find((v) => v.vendor == vendor && v.internal == name && v.lang == lang)
+    if (entry && !isRetired(entry) && lang.toLowerCase().startsWith(languageInUse))
+      return
+    const gender = (entry && isRetired(entry)) ? entry.gender : sideGender
+    const [defaultName, defaultLang] = defaults[gender]
+    set(defaultName, defaultLang, "google")
   }
-  if (!opponentExists && opponentMp3Lang.startsWith(languageInUse)) {
-    for (var i=0; i < mp3Voices.length; i++) {
-      if (!mp3Voices[i].lang.startsWith(languageInUse))
-        continue
-      if (mp3Voices[i].vendor != opponentMp3Vendor)
-        continue
-      if (mp3Voices[i].internal == opponentMp3Name) {
-        opponentExists = true
-        break
-      }
-    }
-  }
-  console.log("******************* language in use",languageInUse,playerExists,opponentExists)
-  switch (languageInUse) {
-    case "en" :
-      if (!playerExists) {
-        playerMp3Name = "en-US-Wavenet-C"
-        playerMp3Lang = "en-US"
-        connectionStore.setPlayerMp3(playerMp3Name,playerMp3Lang,"google")
-      }
-      if (!opponentExists) {
-        opponentMp3Name = "en-US-Wavenet-D"
-        opponentMp3Lang = "en-US"
-        connectionStore.setOpponentMp3(opponentMp3Name,opponentMp3Lang,"google")
-      }
-      break
-    case "es" :
-      if (!playerExists) {
-        playerMp3Name = "es-ES-Wavenet-F"
-        playerMp3Lang = "es-ES"
-        connectionStore.setPlayerMp3(playerMp3Name,playerMp3Lang,"google")
-      }
-      if (!opponentExists) {
-        opponentMp3Name = "es-ES-Wavenet-E"
-        opponentMp3Lang = "es-ES"
-        connectionStore.setOpponentMp3(opponentMp3Name,opponentMp3Lang,"google")
-      }
-      break
-    case "de" :
-      if (!playerExists) {
-        playerMp3Name = "de-DE-Wavenet-G"
-        playerMp3Lang = "de-DE"
-        connectionStore.setPlayerMp3(playerMp3Name,playerMp3Lang,"google")
-      }
-      if (!opponentExists) {
-        opponentMp3Name = "de-DE-Wavenet-H"
-        opponentMp3Lang = "de-DE"
-        connectionStore.setOpponentMp3(opponentMp3Name,opponentMp3Lang,"google")
-      }
-      break
-    case "it" :
-      if (!playerExists) {
-        playerMp3Name = "it-IT-Wavenet-E"
-        playerMp3Lang = "it-IT"
-        connectionStore.setPlayerMp3(playerMp3Name,playerMp3Lang,"google")
-      }
-      if (!opponentExists) {
-        opponentMp3Name = "it-IT-Wavenet-F"
-        opponentMp3Lang = "it-IT"
-        connectionStore.setOpponentMp3(opponentMp3Name,opponentMp3Lang,"google")
-      }
-      break
-    case "pt" :
-      if (!playerExists) {
-        playerMp3Name = "pt-PT-Wavenet-E"
-        playerMp3Lang = "pt-PT"
-        connectionStore.setPlayerMp3(playerMp3Name,playerMp3Lang,"google")
-      }
-      if (!opponentExists) {
-        opponentMp3Name = "pt-PT-Wavenet-F"
-        opponentMp3Lang = "pt-PT"
-        connectionStore.setOpponentMp3(opponentMp3Name,opponentMp3Lang,"google")
-      }
-      break
-    case "fr" :
-      if (!playerExists) {
-        playerMp3Name = "fr-FR-Wavenet-F"
-        playerMp3Lang = "fr-FR"
-        connectionStore.setPlayerMp3(playerMp3Name,playerMp3Lang,"google")
-      }
-      if (!opponentExists) {
-        opponentMp3Name = "fr-FR-Wavenet-G"
-        opponentMp3Lang = "fr-FR"
-        connectionStore.setOpponentMp3(opponentMp3Name,opponentMp3Lang,"google")
-      }
-      break
-  }
+  check(connectionStore.getPlayerMp3Name, connectionStore.getPlayerMp3Lang, connectionStore.getPlayerMp3Vendor, "f",
+        (name, lang, vendor) => connectionStore.setPlayerMp3(name, lang, vendor))
+  check(connectionStore.getOpponentMp3Name, connectionStore.getOpponentMp3Lang, connectionStore.getOpponentMp3Vendor, "m",
+        (name, lang, vendor) => connectionStore.setOpponentMp3(name, lang, vendor))
 }

@@ -646,7 +646,7 @@
       const c = chessAt(after, after.index - 1)
       const m = c.move(after.sans[after.index - 1])
       lastSpoken = { san : m.san, at : Date.now() }
-      say(who + buildVerbalSan(m, fileWords).replace(/\t/g, " "))
+      say(who + buildVerbalSan(m, fileWords))
       return
     }
     if (after.index == 0) { say(who + translatePhrase("the starting position")); return }

@@ -166,7 +166,7 @@ export function movesWords(game, from, count, fileWords) {
     const number = game.firstNumber + Math.floor(i / 2)
     const who = translateEnglishWords(step.colour == "w" ? "white" : "black")
     const prefix = (i % 2 == 0 || i == from) ? translateEnglishWords("move") + " " + number + ", " : ""
-    said.push(prefix + who + ": " + buildVerbalSan(step, fileWords).replace(/\t/g, " "))
+    said.push(prefix + who + ": " + buildVerbalSan(step, fileWords))   // tabs kept: the clips' pieces
   }
   return said.join(". ") + "."
 }
