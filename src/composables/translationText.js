@@ -11714,6 +11714,14 @@ const phraseJson =
         "de": "Deine Daten",
         "it": "I tuoi dati",
         "pt": "Os teus dados"
+    },
+    {
+        "en": "Disconnect Dropbox on this device?",
+        "es": "¿Desconectar Dropbox en este dispositivo?",
+        "fr": "Déconnecter Dropbox sur cet appareil ?",
+        "de": "Dropbox auf diesem Gerät trennen?",
+        "it": "Disconnettere Dropbox su questo dispositivo?",
+        "pt": "Desligar o Dropbox neste dispositivo?"
     }
 ]
 
