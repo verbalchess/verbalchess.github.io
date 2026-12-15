@@ -1,0 +1,50 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Construir un repertorio
+</section>
+<section class="all">
+<h3>Construir un repertorio</h3>
+<p>Es el Explorador de aperturas trabajando sobre el repertorio actual (el resaltado en Repertorios): el tablero está del lado del repertorio y las partidas son de sus franjas de puntuación. Cada jugada que haces, en el tablero o desde la lista, entra en el repertorio al momento. Atrás te lleva por la línea hacia atrás sin cambiar nada.</p>
+<ul>
+  <li><b>Tu jugada</b> (tu turno): la jugada del repertorio aparece recuadrada en la lista. Hacer otra jugada la cambia; se te pregunta antes (Sí o No), porque las jugadas que seguían a la antigua se pierden.</li>
+  <li><b>La jugada del rival</b>: una jugada en <b>negrita</b> se juega en al menos el Porcentaje objetivo del repertorio en tus partidas y aún no tiene respuesta. Una jugada en <i>cursiva</i> ya tiene tu respuesta. Las demás están por debajo del objetivo: responde a las de negrita antes de profundizar.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Los botones</h3>
+<ul>
+  <li><b>Atrás</b> - una jugada atrás.</li>
+  <li><b>Árbol</b> / <b>Gráfico</b> - muestra las jugadas del repertorio como un árbol en lugar del gráfico, o el gráfico otra vez. Tus jugadas van en negrita. Donde el rival tiene varias respuestas, (-) cierra la rama y (+) la abre; cerrada, la línea sigue con la respuesta más jugada. Toca una jugada para ir allí.</li>
+  <li><b>Comentario</b> - escribe una nota sobre la jugada recién hecha. Se ve bajo las jugadas.</li>
+  <li><b>Opciones</b> - <b>Cobertura en el árbol</b> (Sí o No), <b>Posición al portapapeles</b> y <b>Partida al portapapeles</b>, y <b>Quitar jugada</b>: saca del repertorio la jugada recién hecha, con las que la siguen (pregunta antes).</li>
+</ul>
+</section>
+<section class="all">
+<h3>Cobertura en el árbol</h3>
+<p>Con Cobertura en el árbol activada, cada jugada del rival en el árbol muestra su % de partidas: cuántas veces llegan allí tus partidas. Los huecos se ven en su sitio, en negrita con un "?": respuestas jugadas en al menos el Porcentaje objetivo del repertorio que aún no tienen respuesta, en el orden en que se juegan. Toca una para ir allí y responderla. Ahí es donde trabajar después. El árbol necesita los números del explorador para cada posición del rival, que se descargan la primera vez (lo dice mientras trabaja); desactívalo para tener un árbol simple que funciona sin conexión.</p>
+</section>
+<section class="all">
+<h3>Por voz</h3>
+<p>Di "~play~" y la jugada, como en una partida: "~play~ e ~four~", "~play~ ~knight~ f ~three~". Una jugada necesita "~play~", para que una palabra suelta no pueda añadir una al repertorio. "~compare~" y la jugada la marca o desmarca en el gráfico ("~compare~ d ~four~").</p>
+<p>"~command~ ~back~", "~command~ ~tree~", "~command~ ~comment~", "~command~ ~remove~", "~command~ ~options~".</p>
+<p>Un repertorio bloqueado se puede recorrer pero no cambiar.</p>
+</section>
+</body>
+</html>

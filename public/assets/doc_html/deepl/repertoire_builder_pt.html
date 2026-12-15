@@ -1,0 +1,50 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Construir um repertório
+</section>
+<section class="all">
+<h3>Construir um repertório</h3>
+<p>É o Explorador de aberturas a trabalhar sobre o repertório atual (o destacado em Repertórios): o tabuleiro está do lado do repertório e as partidas vêm das suas faixas de pontuação. Cada jogada que faz, no tabuleiro ou a partir da lista, entra logo no repertório. Recuar volta pela linha sem mudar nada.</p>
+<ul>
+  <li><b>A sua jogada</b> (é a sua vez): a jogada do repertório aparece numa caixa na lista. Fazer outra jogada muda-a; é-lhe perguntado primeiro (Sim ou Não), porque as jogadas que vinham depois da antiga são apagadas.</li>
+  <li><b>A jogada do adversário</b>: uma jogada a <b>negrito</b> é jogada em pelo menos a Percentagem alvo do repertório das suas partidas e ainda não tem resposta. Uma jogada em <i>itálico</i> já tem a sua resposta. As outras estão abaixo do alvo: responda às de negrito antes de ir mais fundo.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Os botões</h3>
+<ul>
+  <li><b>Recuar</b> - uma jogada para trás.</li>
+  <li><b>Árvore</b> / <b>Gráfico</b> - mostra as jogadas do repertório como árvore no lugar do gráfico, ou o gráfico outra vez. As suas jogadas estão a negrito. Onde o adversário tem várias respostas, (-) fecha o ramo e (+) abre-o; fechada, a linha continua com a resposta mais jogada. Toque numa jogada para ir até lá.</li>
+  <li><b>Comentário</b> - escreva uma nota sobre a jogada acabada de fazer. Aparece por baixo das jogadas.</li>
+  <li><b>Opções</b> - <b>Cobertura na árvore</b> (Sim ou Não), <b>Posição para a área de transferência</b> e <b>Partida para a área de transferência</b>, e <b>Remover jogada</b>: tira do repertório a jogada acabada de fazer, com as que vêm depois (pergunta primeiro).</li>
+</ul>
+</section>
+<section class="all">
+<h3>Cobertura na árvore</h3>
+<p>Com a Cobertura na árvore ligada, cada jogada do adversário na árvore mostra a sua % de partidas: com que frequência as suas partidas lá chegam. As falhas aparecem no próprio sítio, a negrito com um "?": respostas jogadas em pelo menos a Percentagem alvo do repertório e ainda sem resposta, pela ordem em que são jogadas. Toque numa para ir até lá e responder. É aí que deve trabalhar a seguir. A árvore precisa dos números do explorador para cada posição do adversário, que vêm da primeira vez (diz isso enquanto trabalha); desligue-a para uma árvore simples que funciona sem ligação.</p>
+</section>
+<section class="all">
+<h3>Por voz</h3>
+<p>Diga "~play~" e a jogada, como numa partida: "~play~ e ~four~", "~play~ ~knight~ f ~three~". Uma jogada precisa de "~play~", para uma palavra solta não poder acrescentar uma ao repertório. "~compare~" e a jogada assinala-a ou tira-a do gráfico ("~compare~ d ~four~").</p>
+<p>"~command~ ~back~", "~command~ ~tree~", "~command~ ~comment~", "~command~ ~remove~", "~command~ ~options~".</p>
+<p>Um repertório bloqueado pode ser percorrido mas não mudado.</p>
+</section>
+</body>
+</html>

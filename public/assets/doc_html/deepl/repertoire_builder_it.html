@@ -1,0 +1,50 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Costruire un repertorio
+</section>
+<section class="all">
+<h3>Costruire un repertorio</h3>
+<p>È l'Esploratore di aperture che lavora sul repertorio attuale (quello evidenziato in Repertori): la scacchiera è dal lato del repertorio e le partite vengono dalle sue fasce di punteggio. Ogni mossa che giochi, sulla scacchiera o dalla lista, entra subito nel repertorio. Indietro ripercorre la linea senza cambiare nulla.</p>
+<ul>
+  <li><b>La tua mossa</b> (tocca a te): la mossa del repertorio è riquadrata nella lista. Giocare un'altra mossa la cambia; ti viene chiesto prima (Sì o No), perché le mosse che seguivano la vecchia vengono tolte.</li>
+  <li><b>La mossa dell'avversario</b>: una mossa in <b>grassetto</b> è giocata almeno nella Percentuale obiettivo del repertorio delle tue partite e non ha ancora risposta. Una mossa in <i>corsivo</i> ha già la tua risposta. Le altre sono sotto l'obiettivo: rispondi a quelle in grassetto prima di andare più a fondo.</li>
+</ul>
+</section>
+<section class="all">
+<h3>I pulsanti</h3>
+<ul>
+  <li><b>Indietro</b> - una mossa indietro.</li>
+  <li><b>Albero</b> / <b>Grafico</b> - mostra le mosse del repertorio come albero al posto del grafico, o di nuovo il grafico. Le tue mosse sono in grassetto. Dove l'avversario ha più risposte, (-) chiude il ramo e (+) lo apre; chiusa, la linea prosegue con la risposta più giocata. Tocca una mossa per andarci.</li>
+  <li><b>Commento</b> - scrivi una nota sulla mossa appena giocata. Si vede sotto le mosse.</li>
+  <li><b>Opzioni</b> - <b>Copertura nell'albero</b> (Sì o No), <b>Posizione negli appunti</b> e <b>Partita negli appunti</b>, e <b>Rimuovi mossa</b>: toglie dal repertorio la mossa appena giocata, con quelle che la seguono (chiede prima).</li>
+</ul>
+</section>
+<section class="all">
+<h3>Copertura nell'albero</h3>
+<p>Con Copertura nell'albero attiva, ogni mossa dell'avversario nell'albero mostra la sua % di partite: quanto spesso le tue partite ci arrivano. I buchi si vedono sul posto, in grassetto con un "?": risposte giocate almeno nella Percentuale obiettivo del repertorio e ancora senza risposta, nell'ordine in cui si giocano. Toccane una per andarci e rispondere. È lì che lavorare dopo. L'albero ha bisogno dei numeri dell'esploratore per ogni posizione dell'avversario, scaricati la prima volta (lo dice mentre lavora); disattivalo per un albero semplice che funziona offline.</p>
+</section>
+<section class="all">
+<h3>A voce</h3>
+<p>Di' "~play~" e la mossa, come in una partita: "~play~ e ~four~", "~play~ ~knight~ f ~three~". Una mossa ha bisogno di "~play~", così una parola sfuggita non può aggiungerne una al repertorio. "~compare~" e la mossa la spunta o la toglie dal grafico ("~compare~ d ~four~").</p>
+<p>"~command~ ~back~", "~command~ ~tree~", "~command~ ~comment~", "~command~ ~remove~", "~command~ ~options~".</p>
+<p>Un repertorio bloccato si può sfogliare ma non cambiare.</p>
+</section>
+</body>
+</html>

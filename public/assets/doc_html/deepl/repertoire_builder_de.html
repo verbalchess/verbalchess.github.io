@@ -1,0 +1,50 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Ein Repertoire aufbauen
+</section>
+<section class="all">
+<h3>Ein Repertoire aufbauen</h3>
+<p>Das ist der Eröffnungs-Explorer, der am aktuellen Repertoire arbeitet (dem unter Repertoires hervorgehobenen): Das Brett zeigt die Seite des Repertoires, und die Partien stammen aus seinen Wertungsbereichen. Jeder Zug, den du spielst, auf dem Brett oder aus der Liste, kommt sofort ins Repertoire. Zurück geht die Linie zurück, ohne etwas zu ändern.</p>
+<ul>
+  <li><b>Dein Zug</b> (du bist am Zug): Der Zug des Repertoires ist in der Liste umrahmt. Ein anderer Zug ersetzt ihn; du wirst vorher gefragt (Ja oder Nein), weil die Züge nach dem alten wegfallen.</li>
+  <li><b>Der Zug des Gegners</b>: Ein <b>fett</b> gedruckter Zug kommt in mindestens dem Prozent-Ziel des Repertoires deiner Partien vor und hat noch keine Antwort. Ein <i>kursiver</i> Zug hat schon deine Antwort. Die anderen liegen unter dem Ziel: Beantworte die fetten, bevor du tiefer gehst.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Die Knöpfe</h3>
+<ul>
+  <li><b>Zurück</b> - einen Zug zurück.</li>
+  <li><b>Baum</b> / <b>Diagramm</b> - zeigt die Züge des Repertoires als Baum anstelle des Diagramms, oder wieder das Diagramm. Deine Züge sind fett. Wo der Gegner mehrere Antworten hat, schließt (-) den Zweig und (+) öffnet ihn; geschlossen geht die Linie mit der meistgespielten Antwort weiter. Tippe auf einen Zug, um dorthin zu gehen.</li>
+  <li><b>Kommentar</b> - tippe eine Notiz zum gerade gespielten Zug. Sie steht unter den Zügen.</li>
+  <li><b>Optionen</b> - <b>Abdeckung im Baum</b> (Ja oder Nein), <b>Stellung in die Zwischenablage</b> und <b>Partie in die Zwischenablage</b>, und <b>Zug entfernen</b>: nimmt den gerade gespielten Zug aus dem Repertoire, mit den Zügen danach (es fragt vorher).</li>
+</ul>
+</section>
+<section class="all">
+<h3>Abdeckung im Baum</h3>
+<p>Mit Abdeckung im Baum zeigt jeder Gegnerzug im Baum seinen %-Anteil der Partien: wie oft deine Partien dorthin kommen. Die Lücken erscheinen an Ort und Stelle, fett mit einem "?": Antworten, die in mindestens dem Prozent-Ziel des Repertoires gespielt werden und noch keine Antwort haben, in der Reihenfolge ihrer Häufigkeit. Tippe eine an, um dorthin zu gehen und sie zu beantworten. Dort arbeitest du als Nächstes. Der Baum braucht die Zahlen des Explorers für jede Gegnerstellung, die beim ersten Mal geholt werden (es sagt das, während es arbeitet); schalte es aus für einen einfachen Baum, der offline funktioniert.</p>
+</section>
+<section class="all">
+<h3>Per Sprache</h3>
+<p>Sage "~play~" und den Zug, wie in einer Partie: "~play~ e ~four~", "~play~ ~knight~ f ~three~". Ein Zug braucht "~play~", damit ein verirrtes Wort keinen ins Repertoire setzt. "~compare~" und der Zug hakt ihn im Diagramm an oder ab ("~compare~ d ~four~").</p>
+<p>"~command~ ~back~", "~command~ ~tree~", "~command~ ~comment~", "~command~ ~remove~", "~command~ ~options~".</p>
+<p>Ein gesperrtes Repertoire kann man durchsehen, aber nicht ändern.</p>
+</section>
+</body>
+</html>

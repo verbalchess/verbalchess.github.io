@@ -1,0 +1,50 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Construire un répertoire
+</section>
+<section class="all">
+<h3>Construire un répertoire</h3>
+<p>C'est l'Explorateur d'ouvertures qui travaille sur le répertoire actuel (celui en surbrillance dans Répertoires) : l'échiquier est du côté du répertoire et les parties viennent de ses tranches de classement. Chaque coup joué, sur l'échiquier ou dans la liste, entre tout de suite dans le répertoire. Retour remonte la ligne sans rien changer.</p>
+<ul>
+  <li><b>Votre coup</b> (à vous de jouer) : le coup du répertoire est encadré dans la liste. Jouer un autre coup le remplace ; on vous demande d'abord (Oui ou Non), car les coups qui suivaient l'ancien sont supprimés.</li>
+  <li><b>Le coup de l'adversaire</b> : un coup en <b>gras</b> est joué dans au moins le Pourcentage cible du répertoire de vos parties et n'a pas encore de réponse. Un coup en <i>italique</i> a déjà votre réponse. Les autres sont sous la cible : répondez aux coups en gras avant d'aller plus loin.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Les boutons</h3>
+<ul>
+  <li><b>Retour</b> - un coup en arrière.</li>
+  <li><b>Arbre</b> / <b>Graphique</b> - montre les coups du répertoire sous forme d'arbre à la place du graphique, ou de nouveau le graphique. Vos coups sont en gras. Là où l'adversaire a plusieurs réponses, (-) ferme la branche et (+) l'ouvre ; fermée, la ligne continue avec la réponse la plus jouée. Touchez un coup pour y aller.</li>
+  <li><b>Commentaire</b> - tapez une note sur le coup qui vient d'être joué. Elle s'affiche sous les coups.</li>
+  <li><b>Options</b> - <b>Couverture dans l'arbre</b> (Oui ou Non), <b>Position dans le presse-papiers</b> et <b>Partie dans le presse-papiers</b>, et <b>Retirer le coup</b> : retire du répertoire le coup qui vient d'être joué, avec les coups suivants (on vous demande d'abord).</li>
+</ul>
+</section>
+<section class="all">
+<h3>Couverture dans l'arbre</h3>
+<p>Avec Couverture dans l'arbre activée, chaque coup de l'adversaire dans l'arbre montre son % de parties : à quelle fréquence vos parties y arrivent. Les manques apparaissent sur place, en gras avec un "?" : des réponses jouées dans au moins le Pourcentage cible du répertoire et encore sans réponse, dans l'ordre de fréquence. Touchez-en une pour y aller et y répondre. C'est là qu'il faut travailler ensuite. L'arbre a besoin des chiffres de l'explorateur pour chaque position de l'adversaire, récupérés la première fois (il l'indique pendant le travail) ; désactivez-le pour un arbre simple qui marche hors ligne.</p>
+</section>
+<section class="all">
+<h3>À la voix</h3>
+<p>Dites "~play~" et le coup, comme dans une partie : "~play~ e ~four~", "~play~ ~knight~ f ~three~". Un coup a besoin de "~play~", pour qu'un mot perdu ne puisse pas en ajouter un au répertoire. "~compare~" et le coup le coche ou le décoche sur le graphique ("~compare~ d ~four~").</p>
+<p>"~command~ ~back~", "~command~ ~tree~", "~command~ ~comment~", "~command~ ~remove~", "~command~ ~options~".</p>
+<p>Un répertoire verrouillé peut être parcouru mais pas modifié.</p>
+</section>
+</body>
+</html>
