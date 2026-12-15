@@ -26,8 +26,8 @@
         <div class="explore-line">{{ exploreLineText || exploreHint }}</div>
         <div v-if="exploreOver" class="explore-over" role="status">{{ exploreOver }}</div>
         <div v-else-if="thinking" class="explore-thinking" role="status">{{ thinkingText }}</div>
-        <div v-for="(l, i) in lines" :key="l.uci" class="explore-move" @click="playUci(l.uci)">
-          <span class="explore-san">{{ i + 1 }}. {{ l.san }}</span>
+        <div v-for="l in lines" :key="l.uci" class="explore-move" @click="playUci(l.uci)">
+          <span class="explore-san">{{ l.san }}</span>
           <span class="explore-score" :class="{ 'explore-plus' : l.white > 0, 'explore-minus' : l.white < 0 }">{{ l.text }}</span>
         </div>
         <div class="explore-note">{{ exploreNote }}</div>
@@ -92,6 +92,7 @@
   import { Chess } from 'chess.js'
   import { analyseLines } from '@/composables/stockfishEngine.js'
   import { buildAvailableMoves } from '@/composables/blindfoldSupport.js'
+  import { parsePlay, SQUARE_WORD_LIST } from '@/composables/parsePlay.js'
   import { oddsTitle } from '@/composables/pieceOdds.js'
   import { parseWordsSaid , buildWordListFromChoiceList, parseNumberWords } from '@/composables/wordlistSupport.js'
 
@@ -101,7 +102,7 @@
   import { useWindowSizeStore } from '../../stores/windowSizeStore';
   import { translateEnglishWords, translatePhrase } from '@/composables/translation';
 
-  const emit = defineEmits(['where-next','word-list','mic-is-muted'])
+  const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-speak'])
 
   const props = defineProps({
       wordsSaid : {
@@ -444,7 +445,7 @@
         break
       case "done" :
         showState.value = SHOW_GAME
-        wordlist.value = wordlistReview
+        wordlist.value = exploring.value ? wordlistExplore : wordlistReview
         emit("word-list",wordlist.value)
 
         wordlistTrigger.value++
@@ -499,7 +500,8 @@
 
   // ---- Explore: from the position shown, the player makes any moves, and Stockfish
   // (on the device) shows its best four with their scores; Game goes back to the game
-  // where it was. Voice: "command explore", "command one" .. "four" plays that move,
+  // where it was. Voice: "command explore", then "play" and a move plays it (any legal
+  // move, Stockfish's or not: "play knight f three", "play e four", "play g one f three"),
   // "command back" takes one back, "command game".
   const exploring = ref(false)
   const availableMoves = ref([])
@@ -508,7 +510,11 @@
   const exploreOver = ref("")
   const exploreLineText = ref("")
   const exploreHeading = ref("")
-  const exploreHint = translatePhrase("Make a move on the board, or tap one of Stockfish's.")
+  const voiceOn = connectionStore.getUseVoice != "no"
+  const exploreHint = translatePhrase("Make a move on the board, or tap one of Stockfish's.") +
+                      (voiceOn ? " (" + translateEnglishWords("play") + " " + translateEnglishWords("move") + ")" : "")
+  const MOVE_WORDS = "play rook bishop knight king queen pawn takes capture castle short long to " + SQUARE_WORD_LIST
+  const wordlistExplore = wordlistReview + " " + MOVE_WORDS
   const thinkingText = translatePhrase("Stockfish is thinking") + "..."
   const exploreNote = translatePhrase("Scores are for White: + White is better, - Black is better.")
   var exploreChess = null
@@ -520,7 +526,22 @@
     exploreChess = new Chess(fen.value)
     exploreHeading.value = translatePhrase("Exploring from") + " " + positionName()
     exploring.value = true
+    wordlist.value = wordlistExplore
+    emit("word-list", wordlist.value)
+    wordlistTrigger.value++
     exploreChanged()
+  }
+
+  // "play" and a move, while exploring: any legal move. Something heard that
+  // isn't possible is said back with "Not possible."
+  function moveSaid(words, from) {
+    const result = parsePlay(words, from, availableMoves, false)
+    if (result[0] == "ambiguous") {
+      emit("string-to-speak", true, words.slice(from).join(" ") + ". " + translatePhrase("Not possible."), true)
+      return
+    }
+    if (result[0] == "play")
+      boardMove(result[1])
   }
 
   // "the start" or "12...Nf6"
@@ -537,6 +558,9 @@
     thinking.value = false
     fen.value = exploreFromFen
     availableMoves.value = []
+    wordlist.value = wordlistReview
+    emit("word-list", wordlist.value)
+    wordlistTrigger.value++
     toolbarTrigger.value++
   }
 
@@ -649,11 +673,6 @@
           return ["explore",""]
         if (currentWord == "game")
           return ["game",""]
-        if (exploring.value) {
-          const n = ["one", "two", "three", "four"].indexOf(currentWord)
-          if (n >= 0)
-            return ["line", n]
-        }
         if (currentWord == "next")
           return ["next",""]
         if (currentWord == "back")
@@ -683,9 +702,14 @@
     }
     // while exploring
     if (exploring.value) {
+      const words = text.toLowerCase().split(" ").filter((w) => w != "")
+      const playAt = words.indexOf("play")
+      if (playAt >= 0) {
+        moveSaid(words, playAt + 1)
+        return
+      }
       if (returnArray[0] == "game") backToGame()
       else if (returnArray[0] == "back") takeBack()
-      else if (returnArray[0] == "line" && lines.value[returnArray[1]]) playUci(lines.value[returnArray[1]].uci)
       else if (returnArray[0] == "explain") explainTourInitialize(null)
       else if (returnArray[0] == "done") emit("where-next",whoSent)
       else if (returnArray[0] == "mute" || returnArray[0] == "listen") {
