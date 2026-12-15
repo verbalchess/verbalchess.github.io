@@ -1,0 +1,47 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Qui protège qui
+</section>
+<section class="all">
+<h3>Suivez les pièces dans votre tête</h3>
+<p>Quatre pièces blanches commencent sur l'échiquier : une ~rook~, un ~knight~, un ~bishop~ et une ~queen~. Une pièce en <b>protège</b> une autre quand elle pourrait aller sur la case de cette pièce : la tour, le fou et la dame par une ligne libre, le cavalier par son saut.</p>
+<p>Marquez chaque paire que vous voyez, puis ~Check~. Ensuite ~Next~ ~Move~ : une pièce bouge. Le coup est annoncé et affiché au-dessus de l'échiquier (par exemple "Coup 2 : Ne4 (Cavalier en e4)"), mais l'échiquier montre toujours la position de départ : vous suivez la nouvelle position dans votre tête et marquez de nouveau les paires. Continuez aussi longtemps que vous voulez.</p>
+<p>Avec la voix activée, l'écran ne dit que peu de choses : comment commencer à l'ouverture, votre résultat après ~Check~ ("Correct !" ou combien sont fausses), et chaque coup.</p>
+</section>
+<section class="all">
+<h3>À la voix</h3>
+<ul>
+  <li><b>"~rook~ ~guards~ ~bishop~ ~queen~"</b> - active (ou désactive) la tour qui protège le fou et la dame. Vous pouvez en dire plusieurs à la fois : "~rook~ ~guards~ ~queen~ ~knight~ ~guards~ ~bishop~".</li>
+  <li><b>"~knight~ ~guards~ ~nothing~"</b> - efface tout ce qui est marqué pour le cavalier.</li>
+  <li><b>"~command~ ~check~"</b> - vérifie votre réponse : ce que vous avez manqué, et ce qui n'est pas une protection. "~command~ ~repeat~" donne ensuite la liste complète.</li>
+  <li><b>"~command~ ~next~ ~move~"</b> - après la vérification, une pièce bouge et le coup est annoncé.</li>
+  <li><b>"~command~ ~starting~ ~position~"</b> - rappelle où les pièces ont commencé.</li>
+  <li><b>"~command~ ~list~"</b> - affiche et dit la position de départ et tous les coups joués.</li>
+  <li><b>"~command~ ~reveal~"</b> - affiche la position actuelle ; "~command~ ~hide~" revient au départ.</li>
+  <li><b>"~command~ ~repeat~"</b> - répète la dernière chose dite. "~command~ ~restart~" commence une nouvelle position.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Au toucher</h3>
+<p>Chaque colonne est une pièce et ce qu'elle protège : touchez le nom d'une pièce pour la marquer, et encore pour l'effacer. Les boutons du bas font la même chose que les commandes vocales. Après ~Check~, une paire manquée est entourée en jaune et une fausse en rouge.</p>
+<p>Un bouton passe par trois étapes : ~List~ montre les coups joués, ~Reveal~ montre ensuite la position actuelle, et ~Hide~ revient au départ. Sur un téléphone tenu droit, ~Next~ ~Move~ devient simplement ~Next~.</p>
+</section>
+</body>
+</html>

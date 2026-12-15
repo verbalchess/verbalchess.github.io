@@ -1,0 +1,47 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Wer deckt wen
+</section>
+<section class="all">
+<h3>Verfolge die Figuren im Kopf</h3>
+<p>Vier weiße Figuren stehen zu Beginn auf dem Brett: ein ~rook~, ein ~knight~, ein ~bishop~ und eine ~queen~. Eine Figur <b>deckt</b> eine andere, wenn sie auf deren Feld ziehen könnte: Turm, Läufer und Dame entlang einer freien Linie, der Springer mit seinem Sprung.</p>
+<p>Markiere jedes Paar, das du siehst, dann ~Check~. Dann ~Next~ ~Move~: Eine Figur zieht. Der Zug wird angesagt und über dem Brett angezeigt (zum Beispiel "Zug 2: Ne4 (Springer nach e4)"), aber das Brett zeigt weiter die Ausgangsstellung: Du verfolgst die neue Stellung im Kopf und markierst die Paare erneut. Mach so lange weiter, wie du willst.</p>
+<p>Mit Sprache sagt der Bildschirm nur wenig: wie man anfängt, wenn er sich öffnet, dein Ergebnis nach ~Check~ ("Richtig!" oder wie viele falsch sind) und jeden Zug.</p>
+</section>
+<section class="all">
+<h3>Per Sprache</h3>
+<ul>
+  <li><b>"~rook~ ~guards~ ~bishop~ ~queen~"</b> - schaltet ein (oder aus), dass der Turm den Läufer und die Dame deckt. Du kannst mehrere auf einmal sagen: "~rook~ ~guards~ ~queen~ ~knight~ ~guards~ ~bishop~".</li>
+  <li><b>"~knight~ ~guards~ ~nothing~"</b> - löscht alles, was für den Springer markiert ist.</li>
+  <li><b>"~command~ ~check~"</b> - prüft deine Antwort: was du übersehen hast und was keine Deckung ist. "~command~ ~repeat~" sagt dann die ganze Liste.</li>
+  <li><b>"~command~ ~next~ ~move~"</b> - nach dem Prüfen zieht eine Figur und der Zug wird angesagt.</li>
+  <li><b>"~command~ ~starting~ ~position~"</b> - wiederholt, wo die Figuren standen.</li>
+  <li><b>"~command~ ~list~"</b> - zeigt und sagt die Ausgangsstellung und alle bisherigen Züge.</li>
+  <li><b>"~command~ ~reveal~"</b> - zeigt die aktuelle Stellung; "~command~ ~hide~" geht zurück zum Anfang.</li>
+  <li><b>"~command~ ~repeat~"</b> - sagt das Letzte noch einmal. "~command~ ~restart~" beginnt eine neue Stellung.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Durch Antippen</h3>
+<p>Jede Spalte ist eine Figur und das, was sie deckt: Tippe auf einen Figurennamen, um ihn zu markieren, und noch einmal, um ihn zu löschen. Die Knöpfe unten tun dasselbe wie die Sprachbefehle. Nach ~Check~ wird ein übersehenes Paar gelb umrandet und ein falsches rot.</p>
+<p>Ein Knopf durchläuft drei Schritte: ~List~ zeigt die bisherigen Züge, ~Reveal~ dann die aktuelle Stellung, und ~Hide~ geht zurück zum Anfang. Auf einem hochkant gehaltenen Telefon heißt ~Next~ ~Move~ nur ~Next~.</p>
+</section>
+</body>
+</html>

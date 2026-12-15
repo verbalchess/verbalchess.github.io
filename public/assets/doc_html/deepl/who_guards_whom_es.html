@@ -1,0 +1,47 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Quién protege a quién
+</section>
+<section class="all">
+<h3>Sigue las piezas en la cabeza</h3>
+<p>Cuatro piezas blancas empiezan en el tablero: una ~rook~, un ~knight~, un ~bishop~ y una ~queen~. Una pieza <b>protege</b> a otra cuando podría moverse a la casilla de esa pieza: la torre, el alfil y la dama por una línea libre, el caballo con su salto.</p>
+<p>Marca todas las parejas que veas y luego ~Check~. Después ~Next~ ~Move~: se mueve una pieza. La jugada se anuncia y se muestra encima del tablero (por ejemplo "Jugada 2: Ne4 (Caballo a e4)"), pero el tablero sigue mostrando la posición inicial: sigues la nueva posición en la cabeza y vuelves a marcar las parejas. Continúa todo lo que quieras.</p>
+<p>Con la voz activada, la pantalla dice pocas cosas: cómo empezar al abrirse, tu resultado tras ~Check~ ("¡Correcto!" o cuántas están mal) y cada jugada.</p>
+</section>
+<section class="all">
+<h3>Por voz</h3>
+<ul>
+  <li><b>"~rook~ ~guards~ ~bishop~ ~queen~"</b> - activa (o desactiva) que la torre protege al alfil y a la dama. Puedes decir varias a la vez: "~rook~ ~guards~ ~queen~ ~knight~ ~guards~ ~bishop~".</li>
+  <li><b>"~knight~ ~guards~ ~nothing~"</b> - borra todo lo marcado para el caballo.</li>
+  <li><b>"~command~ ~check~"</b> - comprueba tu respuesta: lo que te faltó y lo que no es protección. "~command~ ~repeat~" dice luego la lista completa.</li>
+  <li><b>"~command~ ~next~ ~move~"</b> - tras comprobar, se mueve una pieza y se anuncia la jugada.</li>
+  <li><b>"~command~ ~starting~ ~position~"</b> - repite dónde empezaron las piezas.</li>
+  <li><b>"~command~ ~list~"</b> - muestra y dice la posición inicial y todas las jugadas hasta ahora.</li>
+  <li><b>"~command~ ~reveal~"</b> - muestra la posición actual; "~command~ ~hide~" vuelve al principio.</li>
+  <li><b>"~command~ ~repeat~"</b> - repite lo último. "~command~ ~restart~" empieza una posición nueva.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Tocando</h3>
+<p>Cada columna es una pieza y lo que protege: toca el nombre de una pieza para marcarla, y otra vez para quitarla. Los botones de abajo hacen lo mismo que los comandos de voz. Tras ~Check~, una pareja que faltó se rodea en amarillo y una errónea en rojo.</p>
+<p>Un botón pasa por tres pasos: ~List~ muestra las jugadas hasta ahora, ~Reveal~ luego muestra la posición actual, y ~Hide~ vuelve al principio. En un teléfono en vertical, ~Next~ ~Move~ es solo ~Next~.</p>
+</section>
+</body>
+</html>
