@@ -6,9 +6,11 @@
     <div v-for="(item, i) in shown" :key="i" role="listitem" class="mt-cell">
       <button type="button" class="mt-tile" :class="{ 'mt-highlight' : item.highlight }" :disabled="item.disabled"
               :aria-pressed="item.highlight === undefined ? undefined : (item.highlight ? 'true' : 'false')"
-              :aria-label="item.sub ? item.label + '. ' + item.sub : item.label" @click="picked(i)">
-        <span class="mt-label" aria-hidden="true">{{ item.label }}</span>
+              :aria-label="[item.label, item.sub, item.external].filter(Boolean).join('. ')" @click="picked(i)">
+        <span class="mt-label" :class="{ 'mt-external' : item.external }" aria-hidden="true">{{ item.label }}<span v-if="item.external">&nbsp;&#x2197;</span></span>
         <span v-if="item.sub" class="mt-sub" :class="{ 'mt-sub-bold' : item.subBold }" aria-hidden="true">{{ item.sub }}</span>
+        <!-- external: it opens somewhere else (another site), said under the tile -->
+        <span v-if="item.external" class="mt-external-note" aria-hidden="true">{{ item.external }}</span>
         <!-- something more in the tile (a choice's preview picture) -->
         <span v-if="$slots.extra" class="mt-extra" aria-hidden="true"><slot name="extra" :index="i" /></span>
       </button>
@@ -17,7 +19,8 @@
 </template>
 
 <script setup>
-  // items: [{ label, sub (optional, a line under it), disabled, highlight }]
+  // items: [{ label, sub (optional, a line under it), disabled, highlight,
+  //           external (optional: it opens somewhere else; this note goes under it) }]
   // tone: "red" (the main menu, as Chessvis AI's) or "navy" (the menus under it)
   // split: a label's part after " - " or ": " goes on the line under (menus; not options)
   // remember: a name for the menu; the tile picked last is scrolled into view
@@ -95,6 +98,8 @@
 .mt-highlight { box-shadow: inset 0 0 0 4px #f5c542; filter: brightness(1.25); }
 .mt-extra { margin-top: 10px; }
 .mt-label { font-size: clamp(1.35em, 2.6vw, 2.1em); line-height: 1.2; letter-spacing: 0.02em; }
+.mt-external { font-style: italic; }
+.mt-external-note { margin-top: 6px; font-size: 0.8em; opacity: 0.85; }
 .mt-sub { margin-top: 8px; font-size: clamp(0.95em, 1.5vw, 1.15em); font-style: italic; letter-spacing: 0.04em; opacity: 0.95; }
 /* something to notice (subBold), as What's New's unread headline */
 .mt-sub-bold { font-weight: 700; font-style: normal; opacity: 1; }

@@ -68,11 +68,6 @@
             {{ visualizationString }}
           </ion-label>
         </ion-item>
-        <ion-item v-if="preview && connectionStore.getUseServer">
-          <ion-label @click="onClick('standalone')">
-            {{ inStandaloneString }}
-          </ion-label>
-        </ion-item>
         <ion-item v-if="standaloneOnly">
           <ion-label @click="onClick('/openingsmenu')">
             {{ openingsString }}
@@ -121,6 +116,14 @@
         <ion-item v-if="isUrlFromIOS">
           <ion-label @click="onClick('IOS')">
             {{ translatePhrase("Return To IOS Version") }}
+          </ion-label>
+        </ion-item>
+        <!-- the server version: a link to the new Verbal Chess, last, in italics, marked as
+             going somewhere else (it opens verbalchess.github.io in the browser) -->
+        <ion-item v-if="preview && connectionStore.getUseServer">
+          <ion-label class="ion-text-wrap" @click="onClick('standalone')">
+            <i>{{ inStandaloneString }}</i> <span aria-hidden="true">&#x2197;</span>
+            <br><small>{{ translatePhrase("Opens in your browser") }}</small>
           </ion-label>
         </ion-item>
         </template>
@@ -562,14 +565,12 @@ function checkForForceTour() {
 const mainTiles = computed(() => {
   const useServer = connectionStore.getUseServer
   const tiles = []
-  // Puzzles and Visualization first (Standalone; the server version: a link to it)
+  // Puzzles and Visualization first (Standalone; the server version's link to it is last)
   if (preview) {
     if (standaloneOnly) {
       tiles.push({ label : puzzlesString.value, sub : translatePhrase("5M Puzzles From Lichess"), go : "/puzzlemenu" })
       tiles.push({ label : visualizationString.value, sub : translatePhrase("Who's Guarding Whom"), go : "/visualizationmenu" })
     }
-    else
-      tiles.push({ label : translatePhrase("Puzzles, Visualization, Openings & Coach"), sub : translatePhrase("Free in the new Verbal Chess"), go : "standalone" })
   }
   // Maia is on the device with preview (composables/maiaEngine.js)
   tiles.push({ label : translatePhrase("Play Computer"),
@@ -594,6 +595,10 @@ const mainTiles = computed(() => {
     tiles.push({ label : translatePhrase("Return To Android Version"), go : "android" })
   if (isUrlFromIOS.value)
     tiles.push({ label : translatePhrase("Return To IOS Version"), go : "IOS" })
+  // the server version: the new Verbal Chess, last, marked as opening somewhere else
+  if (preview && useServer)
+    tiles.push({ label : translatePhrase("Puzzles, Visualization, Openings & Coach"), sub : translatePhrase("Free in the new Verbal Chess"),
+                 external : translatePhrase("Opens in your browser"), go : "standalone" })
   return tiles
 })
 

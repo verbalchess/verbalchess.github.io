@@ -15,7 +15,7 @@
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :hint="hintFens" :arrows="arrows" :setSquareColor="squareMarks"
-                          :flagBadMove="false" :canPromoteToAnyPiece="false" @board-move="boardMove" />
+                          :flagBadMove="false" :canPromoteToAnyPiece="false" :pieceSet="pieceSet" @board-move="boardMove" />
           </div>
           <div :style="styleInfo" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <!-- as ChessVis: the repertoire, then how many paths and the first move to play -->
@@ -30,6 +30,11 @@
             </div>
             <div class="dr-line" v-if="lineText">{{ lineText }}</div>
             <div class="dr-moves" v-if="movesText">{{ movesText }}</div>
+            <!-- blindfold: the level, and the pieces' squares (the player's first), as Blindfold Puzzles -->
+            <div class="dr-pieces" v-if="blindLevel != 'regular'">
+              <div class="dr-blind-level">{{ blindLevelText }}</div>
+              <div v-for="(text, i) in pieceLines" :key="i">{{ text }}</div>
+            </div>
             <div class="dr-comment" v-if="comment">{{ comment }}</div>
             <div class="dr-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
           </div>
@@ -69,7 +74,7 @@
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight,
            isScreenPortraitOrientation } from '@/composables/screenSize'
-  import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
+  import { buildAvailableMoves, buildVerbalSan, buildPieceLocationStrings } from '@/composables/blindfoldSupport.js'
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
   import { bandRange } from '@/composables/explorerData.js'
   import { todaysDrill, recordLine } from '@/composables/drillData.js'
@@ -103,10 +108,52 @@
   const arrows = ref([])
   const squareMarks = ref([])
 
+  // ---- blindfold, as Play Blindfold and Blindfold Puzzles: the pieces shown as one colour,
+  // discs, or not at all, with their squares listed under the board. Blindfold goes round
+  // the levels (kept on this device); Reveal shows the real pieces until Revert.
+  const BLIND_LEVELS = ["regular", "one_color", "two_disks", "one_disk", "invisible"]
+  const BLIND_NAMES = { regular : "Regular Pieces", one_color : "One Color Pieces", two_disks : "Two Color Discs",
+                        one_disk : "One Color Disc", invisible : "Empty Board" }
+  const BLIND_KEY = "drillBlindfold"
+  const blindLevel = ref((() => { try { return BLIND_LEVELS.includes(localStorage.getItem(BLIND_KEY)) ? localStorage.getItem(BLIND_KEY) : "regular" } catch (e) { return "regular" } })())
+  const revealed = ref(false)
+  const pieceSet = ref("regular")
+  const pieceLines = ref([])
+  const blindLevelText = ref("")
+  function applyBlind() {
+    pieceSet.value = revealed.value ? "regular" : blindLevel.value
+    blindLevelText.value = translatePhrase("Blindfold Level") + ": " + translatePhrase(BLIND_NAMES[blindLevel.value])
+  }
+  function listPieces(fen) {
+    if (blindLevel.value == "regular")
+      return
+    const lists = buildPieceLocationStrings(new Chess(fen).board(), orientation.value == "white")
+    const name = (text) => text.replace(/^White : /, translateEnglishWords("White") + ": ").replace(/^Black : /, translateEnglishWords("Black") + ": ")
+    pieceLines.value = [name(lists.your), name(lists.opponent)]
+  }
+  function nextBlindLevel() {
+    blindLevel.value = BLIND_LEVELS[(BLIND_LEVELS.indexOf(blindLevel.value) + 1) % BLIND_LEVELS.length]
+    try { localStorage.setItem(BLIND_KEY, blindLevel.value) } catch (e) {}
+    revealed.value = false
+    applyBlind()
+    listPieces(chess.fen())
+    setToolbar()
+    say(translatePhrase(BLIND_NAMES[blindLevel.value]), true)
+  }
+  function setRevealed(on) {
+    if (blindLevel.value == "regular" || revealed.value == on)
+      return
+    revealed.value = on
+    applyBlind()
+    setToolbar()
+  }
+  applyBlind()
+
   var redrawSpaces = ""
   function showFen(fen) {
     redrawSpaces = (redrawSpaces.length > 32) ? "" : redrawSpaces + " "
     boardFen.value = fen + redrawSpaces
+    listPieces(fen)
   }
   function markSquare(square, color) {
     squareMarks.value = []
@@ -387,8 +434,8 @@
     say(pathsText.value + " " + feedback.value, true)
   }
 
-  // ---- toolbar: Hint, Next-Rep, Explain
-  const T_HINT = 0, T_NEXT = 1, T_EXPLAIN = 2
+  // ---- toolbar: Hint, Next-Rep, Blindfold, Reveal / Revert, Explain
+  const T_HINT = 0, T_NEXT = 1, T_EXPLAIN = 2, T_BLIND = 3, T_REVEAL = 4
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   function setToolbar() {
@@ -396,6 +443,8 @@
       { index : T_HINT, label : translateEnglishWords("Hint"), disabled : finished || repDone },
       // only once the repertoire's lines are all done (the drill doesn't go on by itself)
       { index : T_NEXT, label : translatePhrase("Next-Rep"), disabled : !repDone },
+      { index : T_BLIND, label : translateEnglishWords("Blindfold"), disabled : false },
+      { index : T_REVEAL, label : translateEnglishWords(revealed.value ? "Revert" : "Reveal"), disabled : blindLevel.value == "regular" },
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
     ]
     toolbarTrigger.value++
@@ -405,6 +454,8 @@
     if (i == T_HINT) hint()
     else if (i == T_NEXT) nextRepertoire()
     else if (i == T_EXPLAIN) explainTourInitialize()
+    else if (i == T_BLIND) nextBlindLevel()
+    else if (i == T_REVEAL) setRevealed(!revealed.value)
   }
 
   function setMuted(muted) {
@@ -445,7 +496,7 @@
   }
 
   // ---- voice: moves as in a game, and commands
-  const WORDS = buildWordList("computer", connectionStore.getLanguageInUse) + " command hint next rep explain done mute listen"
+  const WORDS = buildWordList("computer", connectionStore.getLanguageInUse) + " command hint next rep explain done mute listen blindfold reveal revert"
   emit("word-list", WORDS)
   watch(() => props.wordsSaidTrigger, () => processWords(props.wordsSaid))
 
@@ -463,6 +514,9 @@
       if (has("hint")) hint()
       else if (has("next")) nextRepertoire()
       else if (has("explain")) explainTourInitialize()
+      else if (has("blindfold")) nextBlindLevel()
+      else if (has("reveal")) setRevealed(true)
+      else if (has("revert")) setRevealed(false)
       else if (has("done")) done()
       else if (has("mute")) setMuted(true)
       else if (has("listen")) setMuted(false)
@@ -523,6 +577,8 @@
 .dr-paths ion-icon { vertical-align: -2px; color: #f5d742; }
 .dr-line { padding: 2px 8px; opacity: 0.85; }
 .dr-moves { padding: 6px 8px; }
+.dr-pieces { padding: 6px 8px; font-size: 0.95em; }
+.dr-blind-level { font-weight: bold; }
 .dr-comment { padding: 2px 8px; font-style: italic; }
 .dr-feedback { padding: 6px 8px; min-height: 1.5em; }
 .dr-bad { color: #e57373; font-weight: bold; }
