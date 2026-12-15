@@ -57,10 +57,24 @@ app.use(IonicVue)
 app.use(router)
 app.use(pinia)
 
-registerSW({
-  onRegistrationError(error) {
+// A new version of the app, once downloaded, waits until the app is out of sight (another
+// app, the phone locked) and then reloads into it, so it never restarts in the middle of
+// a game or a line being spoken. If the app is closed first, the next time it's opened
+// is the new version.
+let updateWaiting = false
+const updateApp = registerSW({
+  onNeedRefresh() {
+    updateWaiting = true
+    if (document.visibilityState == 'hidden')
+      updateApp()
+  },
+  onRegisterError(error) {
     console.warn('SW registration failed:', error)
   }
+})
+document.addEventListener('visibilitychange', () => {
+  if (updateWaiting && document.visibilityState == 'hidden')
+    updateApp()                       // the new version takes over; the page reloads
 })
 
 function isBot() {
