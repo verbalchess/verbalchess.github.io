@@ -20,9 +20,39 @@
 Opening Explorer
 </section>
 <section class="all">
+<h3>Opening prep, rebuilt from the ground up</h3>
+<p>Most opening tools tell you what grandmasters play. This one tells you what actually works — for someone exactly like you.</p>
+<h3>Why win/loss percentages lie to you</h3>
+<p>Every opening explorer shows you win percentages. The problem is that a great opening followed by a blunder on move 35 looks identical, in the data, to a bad opening that somehow survived. Win/loss percentages measure the whole game — not the opening.</p>
+<p>We measure something different: where the game actually stood at move 15. That's deep enough to capture what the opening produced, and early enough that it hasn't been overwritten by a random tactic, a time scramble, or an opponent's blunder twenty moves later. It's the fairest snapshot of whether an opening choice actually worked.</p>
+</section>
+<section class="all">
+<h3>Built for your rating, not Magnus's</h3>
+<p>A move that's theoretically perfect at the grandmaster level can be a trap at club level — if it requires precise follow-up that most players your rating won't find. So only games between players within 50 rating points of each other are counted, at your rating level. You're not seeing how the opening performs in theory. You're seeing how it performs in games between people just like you.</p>
+<h3>What people actually play</h3>
+<p>Next to every move is how often it's actually played at your rating level. This matters more than it looks. A rare trap that only works if your opponent falls for an obscure line isn't useful preparation; nobody you'll actually face plays it. The moves worth studying are the ones your real opponents will actually choose.</p>
+</section>
+<section class="all">
+<h3>A coach, reading the data for you</h3>
+<p>See the outcomes at move 15, compare moves, and explore your openings as deeply as you like. Then let a coach read the data for you.</p>
+<p>Tick the moves you're deciding between and tap <b>AI</b>. It copies a question about those moves for you to paste into ChatGPT, Claude or another AI. The AI compares how the games stood at move 15 and tells you, in plain language, which moves are solid, which are sharp gambles, and which one the data actually recommends for a player at your level.</p>
+<p>The question asks for an answer built strictly from the numbers — not from opening theory, not from what's "supposed" to be good. If the data contradicts the books, the AI will say so. That's the entire point.</p>
+<p>And to make it fun, choose a Persona in Options — a Washington Square Park chess hustler, a Kid Coach, Shakespeare's Coach, and others.</p>
+</section>
+<section class="all">
+<h3>How to use it</h3>
+<ul>
+  <li><b>Browse the Explorer.</b> Play through any opening. At each position, see every move that's actually been played at your rating, how often, and how those games stood at move 15.</li>
+  <li><b>Choose your candidates.</b> Tick the moves you're actually deciding between — the ones you already play, or are thinking of adding to your repertoire. The chart updates at once, showing how real games stood at move 15 for each one. If the chart feels like a lot to take in, that's exactly what the AI is for.</li>
+  <li><b>Get the verdict.</b> Tap <b>AI</b> and paste the question into your AI, for one move or several. The coach reads the outcomes and tells you what they mean — plainly, practically, and based only on what the data shows. You can keep asking it questions in the same chat.</li>
+  <li><b>Keep what matters.</b> Add the moves you choose to a repertoire with Build Repertoire, and drill them in the Daily Drill.</li>
+</ul>
+<p>Stop guessing. Start checking.</p>
+</section>
+<section class="all">
 <h3>What the explorer shows</h3>
-<p>Under the board: the moves played so far, and at the starting position the rating band shown.</p>
-<p>For the position on the board: the moves played in Lichess rapid games, how often White won, and how the games stood at move 15 by Stockfish. Only games between players of the same strength are counted (both within the same 50 points), since even a small rating gap swamps the difference an opening makes. The games shown are those at one level: Beginner (under 1200), Beginner+ (1200-1399), Intermediate (1400-1599), Advanced (1600-1799), Expert (1800-1999) or Master (2000 and up). Draws aren't counted.</p>
+<p>Under the board: the moves played so far, and at the starting position the rating band shown. With voice on, "play move / compare move" under it is a reminder of the two things to say.</p>
+<p>For the position on the board: the moves played in Lichess rapid games, how often White won, and how the games stood at move 15 by Stockfish. Only games between players of the same strength are counted (both within the same 50 points), since even a small rating gap swamps the difference an opening makes. The games shown are those at one level: Novice (under 1200), Beginner (1200-1399), Intermediate (1400-1599), Advanced (1600-1799), Expert (1800-1999) or Master (2000 and up). Draws aren't counted.</p>
 <p>You play the side at the bottom of the board (Flip to play the other side). The bar over the list says whose choice it is, and the percentage beside each move is the share of your games that get there:</p>
 <ul>
   <li><b>% of games - Your Choice</b> (your turn): the percentage is the same for every move, since the choice is yours: how often your games reach this position. The number of games shows how often players at this level chose each move.</li>
@@ -31,9 +61,9 @@ Opening Explorer
   <li>The last column is how many games (582K is 582 thousand).</li>
 </ul>
 <h3>Playing moves</h3>
-<p>Tap a move in the list, or say its number ("~command~ two"), to play it. You can also play any move on the board.</p>
+<p>Tap a move in the list, or play any move on the board. By voice, say "~play~" and the move, as in a game: "~play~ e ~four~", "~play~ ~knight~ f ~three~" or "~play~ g ~one~ f ~three~". It doesn't need "~command~". A move that isn't possible is said back with "Not possible."</p>
 <h3>The chart</h3>
-<p>The chart compares moves: for each move with a tick, the share of games in each band at move 15, from Black having already won on the left (B#), through Black six points or more ahead (B--), one-point steps and about equal (=), to White six or more ahead (W++) and White having already won (W#) on the right. The top two moves are ticked to start with. Tap a tick box, or say "~command~ compare three", to add or remove a move.</p>
+<p>The chart compares moves: for each move with a tick, the share of games in each band at move 15, from Black having already won on the left (B#), through Black six points or more ahead (B--), one-point steps and about equal (=), to White six or more ahead (W++) and White having already won (W#) on the right. The top two moves are ticked to start with. Tap a tick box, or say "~compare~" and the move ("~compare~ e ~four~"), to add or remove a move. A move that isn't in the list gets "not in the list."</p>
 <h3>The buttons</h3>
 <ul>
   <li><b>Back</b> - take the last move back. Keep going back to return to the starting position.</li>
@@ -41,9 +71,9 @@ Opening Explorer
   <li><b>AI</b> - copies a question about the ticked moves for you to paste into ChatGPT, Claude or another AI ("~command~ ask"). The AI is asked to judge the moves only by how the games went at your rating band, in the voice of the persona chosen in Options.</li>
   <li><b>Options</b> ("~command~ options"):
     <ul>
-      <li><b>Rating Band</b> - which players' games to show. It starts at the band of your puzzle rating (Intermediate if you have none). Tick one band, or several next to each other: ticking a band further away ticks the ones in between, and only the lowest or highest can be unticked. By voice, "~command~ three" or "~command~ advanced" ticks or unticks a band, and "~command~ two and four" picks bands two to four. Your other devices get the same bands.</li>
+      <li><b>Rating Band</b> - which players' games to show. It starts at the band of your puzzle rating (Intermediate if you have none). Tick one band, or several next to each other: ticking a band further away ticks the ones in between, and only the lowest or highest can be unticked. By voice, "~command~ ~advanced~" ticks or unticks a band, and "~command~ ~beginner~ ~to~ ~expert~" picks those bands and the ones between. Your other devices get the same bands.</li>
       <li><b>Persona</b> - who answers your AI question: Helpful Coach, Park Hustler, Kid Coach, Stern Soviet School, Swashbuckling, Morphy or Shakespeare's Coach.</li>
-      <li><b>FEN to Clipboard</b> and <b>PGN to Clipboard</b> - copy the position, or the moves played, to paste elsewhere.</li>
+      <li><b>Board Position to Clipboard</b> ("~command~ ~board~") and <b>Game to Clipboard</b> ("~command~ ~game~") - copy the position (as FEN), or the moves played (as PGN), to paste elsewhere.</li>
     </ul>
   </li>
   <li><b>Explain</b> - this page.</li>
