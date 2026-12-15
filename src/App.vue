@@ -651,6 +651,14 @@
   // ?preview=on / ?preview=off: show or hide the features not public yet (on this device)
   if (urlParams.get("preview") == "on" || urlParams.get("preview") == "off")
     connectionStore.setPreview(urlParams.get("preview") == "on")
+  // Testing eSpeak (a line with no cloud clip), on this device until turned off:
+  // ?espeak=all (every line), ?espeak=half (about half the lines), ?espeak=off
+  const ESPEAK_TEST_KEY = "espeakTest"
+  if (["all", "half"].includes(urlParams.get("espeak")))
+    localStorage.setItem(ESPEAK_TEST_KEY, urlParams.get("espeak"))
+  else if (urlParams.get("espeak") == "off")
+    localStorage.removeItem(ESPEAK_TEST_KEY)
+  const espeakTest = localStorage.getItem(ESPEAK_TEST_KEY)
   //console.log("***** URL Parameters",urlParams)
 
   var urlAction = null
@@ -927,6 +935,9 @@
   // An error, or no answer at all (MP3_ANSWER_TIMEOUT_MS), says the text with the
   // device's voice; a location of "" (no clip, none made) says that piece so.
   function processMp3JsonResponse (json, request) {
+    // ?espeak=all / half: as if the server had no clip for the line
+    if (espeakTest && json && typeof json.locations == "string" && (espeakTest == "all" || Math.random() < 0.5))
+      json = { ...json, locations : json.locations.replace(/[^\t]+/g, "") }
     //console.log(" mp3 callback",json)
     if (request) {
       if (request.answered)
