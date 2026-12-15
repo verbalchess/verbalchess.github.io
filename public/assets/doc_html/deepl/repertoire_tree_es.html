@@ -1,0 +1,45 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Visor de árbol
+</section>
+<section class="all">
+<h3>El árbol del repertorio</h3>
+<p>El repertorio actual (el resaltado en Repertorios), entero, junto al tablero. Empieza en <b>Init</b>, la posición inicial. Donde una línea tiene varias respuestas, cada respuesta empieza su propia línea, con sangría bajo la jugada a la que responde; una línea demasiado larga para el ancho continúa más adentro. Los comentarios se ven en cursiva, entre llaves.</p>
+<ul>
+  <li><b>Toca una jugada</b> para ver su posición en el tablero.</li>
+  <li>Las ramas empiezan cerradas: <b>(+)</b> abre una y <b>(-)</b> la vuelve a cerrar; cualquiera de los dos también va a la posición de la rama. Cerrada, la línea sigue con la respuesta más jugada. Las ramas que llevan a la posición del tablero siempre están abiertas, para que veas dónde estás.</li>
+  <li>Donde el repertorio tiene dos jugadas o más, unas flechas azules en el tablero las señalan.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Los botones</h3>
+<ul>
+  <li><b>Atrás</b> y <b>Siguiente</b> - una jugada atrás, una adelante (adelante: la jugada del repertorio, o la respuesta más jugada).</li>
+  <li><b>Ocultar comentarios</b> / <b>Mostrar comentarios</b> - los comentarios del árbol (solo <b>Comentarios</b> en un teléfono en vertical, donde el título es solo el nombre del repertorio).</li>
+  <li><b>Recortar</b> - quita del repertorio la jugada del tablero, con las jugadas que la siguen. Pregunta antes (Sí o No). No en un repertorio bloqueado.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Por voz</h3>
+<p>"~play~" y una jugada sigue esa rama: "~play~ c ~five~". Una jugada que el repertorio no tiene recibe "no está en el repertorio". Aquí nunca se añade nada. Con la voz activada, "juega una jugada" al principio es un recordatorio.</p>
+<p>"~command~ ~back~", "~command~ ~next~", "~command~ ~start~", "~command~ ~comments~", "~command~ ~trim~", "~command~ ~done~".</p>
+</section>
+</body>
+</html>

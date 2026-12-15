@@ -1,0 +1,45 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Entraînement
+</section>
+<section class="all">
+<h3>S'entraîner sur un répertoire</h3>
+<p>Le répertoire actuel (celui en surbrillance dans Répertoires), joué comme une partie jusqu'au 12e coup. Chaque entraînement est gardé : ses coups, d'où vient chacun, vos erreurs et indices, et l'évaluation.</p>
+<ul>
+  <li><b>Dans le répertoire</b> - jouez les coups du répertoire. Un coup légal qui n'est pas celui du répertoire est annulé : la case de la mauvaise pièce devient rouge, ou, si la bonne pièce est allée sur la mauvaise case, cette case. Réessayez. Un coup illégal ne compte pas. L'adversaire joue les réponses du répertoire, choisies au hasard selon leur fréquence chez les joueurs des classements du répertoire.</li>
+  <li><b>Après le répertoire</b> - jouez n'importe quel coup. L'adversaire joue ce que jouent les joueurs des classements du répertoire, au hasard selon la fréquence (quand les données d'ouvertures ont assez de parties), puis Stockfish à pleine puissance.</li>
+  <li><b>Au 12e coup</b> - il s'arrête et donne l'évaluation de Stockfish ("Blancs de 0,45"). Vos pions sont sur des cases vertes, ceux de l'adversaire sur des cases rouges.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Les boutons</h3>
+<ul>
+  <li><b>Indice</b> - montre le coup du répertoire (aller-retour, avec une flèche bleue). Seulement dans le répertoire.</li>
+  <li><b>Encore</b> - le même répertoire, depuis le même point de départ.</li>
+  <li><b>Choisir le début</b> - montre l'arbre du répertoire : touchez un coup pour commencer à partir de là, et travailler les coups suivants sans rejouer les premiers. Avant le premier coup, ou à la fin. À la voix, dites les coups (ceux du répertoire uniquement) et l'échiquier et l'arbre suivent ; "~command~ ~back~" en annule un, et "~command~ ~begin~" lance l'entraînement à partir de là.</li>
+</ul>
+</section>
+<section class="all">
+<h3>À la voix</h3>
+<p>Les coups comme dans une partie. "~command~ ~hint~", "~command~ ~again~", "~command~ ~begin~", "~command~ ~done~".</p>
+<p>Avec la voix activée, l'écran ne dit que l'essentiel : "Entraînement :" et le nom du répertoire, les coups de l'adversaire, un mauvais coup, l'indice, et l'évaluation de Stockfish à la fin.</p>
+</section>
+</body>
+</html>

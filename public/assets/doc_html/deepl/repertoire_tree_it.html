@@ -1,0 +1,45 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Visualizzatore ad albero
+</section>
+<section class="all">
+<h3>L'albero del repertorio</h3>
+<p>Il repertorio attuale (quello evidenziato in Repertori), tutto intero, accanto alla scacchiera. Inizia da <b>Init</b>, la posizione iniziale. Dove una linea ha più risposte, ogni risposta inizia una linea propria, rientrata sotto la mossa a cui risponde; una linea troppo lunga per la larghezza continua più rientrata. I commenti sono in corsivo, tra graffe.</p>
+<ul>
+  <li><b>Tocca una mossa</b> per vederne la posizione sulla scacchiera.</li>
+  <li>I rami partono chiusi: <b>(+)</b> ne apre uno e <b>(-)</b> lo richiude; entrambi portano anche alla posizione del ramo. Chiusa, la linea prosegue con la risposta più giocata. I rami che portano alla posizione sulla scacchiera sono sempre aperti, così vedi dove sei.</li>
+  <li>Dove il repertorio ha due o più mosse, delle frecce blu sulla scacchiera le indicano.</li>
+</ul>
+</section>
+<section class="all">
+<h3>I pulsanti</h3>
+<ul>
+  <li><b>Indietro</b> e <b>Avanti</b> - una mossa indietro, una avanti (avanti: la mossa del repertorio, o la risposta più giocata).</li>
+  <li><b>Nascondi commenti</b> / <b>Mostra commenti</b> - i commenti nell'albero (solo <b>Commenti</b> su un telefono in verticale, dove il titolo è solo il nome del repertorio).</li>
+  <li><b>Taglia</b> - toglie dal repertorio la mossa sulla scacchiera, con le mosse che la seguono. Prima chiede (Sì o No). Non in un repertorio bloccato.</li>
+</ul>
+</section>
+<section class="all">
+<h3>A voce</h3>
+<p>"~play~" e una mossa segue quel ramo: "~play~ c ~five~". Una mossa che il repertorio non ha riceve "non è nel repertorio". Qui non si aggiunge mai nulla. Con la voce attiva, "gioca una mossa" all'inizio è un promemoria.</p>
+<p>"~command~ ~back~", "~command~ ~next~", "~command~ ~start~", "~command~ ~comments~", "~command~ ~trim~", "~command~ ~done~".</p>
+</section>
+</body>
+</html>

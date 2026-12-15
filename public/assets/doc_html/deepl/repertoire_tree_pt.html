@@ -1,0 +1,45 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Visualizador em árvore
+</section>
+<section class="all">
+<h3>A árvore do repertório</h3>
+<p>O repertório atual (o destacado em Repertórios), inteiro, ao lado do tabuleiro. Começa em <b>Init</b>, a posição inicial. Onde uma linha tem várias respostas, cada resposta começa uma linha própria, com recuo por baixo da jogada a que responde; uma linha demasiado comprida para a largura continua mais recuada. Os comentários aparecem em itálico, entre chavetas.</p>
+<ul>
+  <li><b>Toque numa jogada</b> para ver a posição dela no tabuleiro.</li>
+  <li>Os ramos começam fechados: <b>(+)</b> abre um e <b>(-)</b> volta a fechá-lo; qualquer um deles também vai para a posição do ramo. Fechada, a linha continua com a resposta mais jogada. Os ramos no caminho para a posição do tabuleiro estão sempre abertos, para ver onde está.</li>
+  <li>Onde o repertório tem duas jogadas ou mais, setas azuis no tabuleiro apontam para elas.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Os botões</h3>
+<ul>
+  <li><b>Recuar</b> e <b>Seguinte</b> - uma jogada para trás, uma para a frente (para a frente: a jogada do repertório, ou a resposta mais jogada).</li>
+  <li><b>Esconder comentários</b> / <b>Mostrar comentários</b> - os comentários na árvore (só <b>Comentários</b> num telemóvel na vertical, onde o título é só o nome do repertório).</li>
+  <li><b>Cortar</b> - tira do repertório a jogada do tabuleiro, com as jogadas que vêm a seguir. Pergunta primeiro (Sim ou Não). Não num repertório bloqueado.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Por voz</h3>
+<p>"~play~" e uma jogada segue esse ramo: "~play~ c ~five~". Uma jogada que o repertório não tem recebe "não está no repertório". Aqui nunca se acrescenta nada. Com a voz ligada, "faça uma jogada" no início é um lembrete.</p>
+<p>"~command~ ~back~", "~command~ ~next~", "~command~ ~start~", "~command~ ~comments~", "~command~ ~trim~", "~command~ ~done~".</p>
+</section>
+</body>
+</html>

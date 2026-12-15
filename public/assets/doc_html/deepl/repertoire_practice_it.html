@@ -1,0 +1,45 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Pratica
+</section>
+<section class="all">
+<h3>Fare pratica con un repertorio</h3>
+<p>Il repertorio attuale (quello evidenziato in Repertori), giocato come una partita fino alla mossa 12. Ogni sessione viene salvata: le mosse, da dove viene ciascuna, i tuoi errori e suggerimenti, e la valutazione.</p>
+<ul>
+  <li><b>Nel repertorio</b> - gioca le mosse del repertorio. Una mossa legale che non è quella del repertorio torna indietro: la casa del pezzo sbagliato diventa rossa, oppure, se il pezzo giusto è andato sulla casa sbagliata, quella casa. Riprova. Una mossa illegale non conta. L'avversario gioca le risposte del repertorio, scelte a caso in base a quanto spesso le giocano i giocatori dei punteggi del repertorio.</li>
+  <li><b>Oltre il repertorio</b> - gioca qualsiasi mossa. L'avversario gioca ciò che giocano i giocatori dei punteggi del repertorio, a caso secondo la frequenza (quando i dati delle aperture hanno abbastanza partite), poi Stockfish a piena forza.</li>
+  <li><b>Alla mossa 12</b> - si ferma e dà la valutazione di Stockfish ("Bianco di 0,45"). I tuoi pedoni sono su case verdi, quelli dell'avversario su case rosse.</li>
+</ul>
+</section>
+<section class="all">
+<h3>I pulsanti</h3>
+<ul>
+  <li><b>Suggerimento</b> - mostra la mossa del repertorio (va e torna, con una freccia blu). Solo dentro il repertorio.</li>
+  <li><b>Ancora</b> - lo stesso repertorio, dallo stesso punto.</li>
+  <li><b>Scegli inizio</b> - mostra l'albero del repertorio: tocca una mossa per iniziare da lì, così lavori sulle mosse successive senza rigiocare le prime. Prima della prima mossa, o alla fine. A voce, di' le mosse (solo quelle del repertorio) e scacchiera e albero le seguono; "~command~ ~back~" ne ritira una, e "~command~ ~begin~" fa partire la pratica da lì.</li>
+</ul>
+</section>
+<section class="all">
+<h3>A voce</h3>
+<p>Le mosse come in una partita. "~command~ ~hint~", "~command~ ~again~", "~command~ ~begin~", "~command~ ~done~".</p>
+<p>Con la voce attiva, la schermata dice solo il necessario: "Pratica:" e il nome del repertorio, le mosse dell'avversario, una mossa sbagliata, il suggerimento, e la valutazione di Stockfish alla fine.</p>
+</section>
+</body>
+</html>
