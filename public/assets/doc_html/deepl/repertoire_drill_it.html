@@ -1,0 +1,47 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Ripasso giornaliero
+</section>
+<section class="all">
+<h3>Il ripasso giornaliero</h3>
+<p>Ogni linea in scadenza oggi dai repertori con <b>Ripasso</b> spuntato in Repertori: prima quelli con il Bianco, poi con il Nero, con repertori e linee in ordine casuale. Una linea è un percorso dall'inizio alla fine di un ramo di un repertorio.</p>
+<p>L'app gioca le mosse dell'avversario; tu giochi quelle del repertorio. Siccome il repertorio può cambiare da una linea all'altra, viene mostrata la prima mossa di ogni linea: il pezzo va e torna, con una freccia blu per un secondo, e l'intestazione dice "gioca: 1.e4".</p>
+<ul>
+  <li><b>Una mossa sbagliata</b> - una mossa legale che non è quella del repertorio torna indietro. Se era il pezzo sbagliato, la sua casa diventa rossa; se il pezzo giusto è andato sulla casa sbagliata, quella casa diventa rossa. Riprova. La linea conta come errore.</li>
+  <li><b>Una mossa illegale</b> (o una mossa non sentita) non conta.</li>
+  <li><b>Quando rivederla</b> - una linea fatta senza errori torna tra 2 giorni, poi ogni 7; una linea con un errore torna domani (o tra 2 giorni se era a 7). Le linee nuove scadono subito.</li>
+</ul>
+</section>
+<section class="all">
+<h3>I pulsanti</h3>
+<ul>
+  <li><b>Suggerimento</b> - mostra la mossa (conta come errore).</li>
+  <li><b>Rep. successivo</b> - quando tutte le linee di un repertorio sono fatte, passa al repertorio successivo (il ripasso lo aspetta).</li>
+</ul>
+</section>
+<section class="all">
+<h3>A voce</h3>
+<p>Di' le mosse come in una partita: "e ~four~", "~knight~ f ~three~". "~command~ ~hint~", "~command~ ~next~", "~command~ ~done~".</p>
+<p>Con la voce attiva, il ripasso dice il nome del repertorio e quante linee ha, "Inizia la linea" e il suo numero, le mosse dell'avversario, una mossa sbagliata, il suggerimento, quando una linea è finita (e quando tornerà), e quando è tutto fatto per oggi.</p>
+<p>L'ultima casa di una linea finita diventa verde per un secondo prima della linea successiva. L'intestazione conta i percorsi che mancano ("Solo un altro percorso!!" per l'ultimo). Un repertorio finito brilla di stelle e dice di toccare Rep. successivo. Quando è finito tutto quello di oggi: Tutto fatto per oggi!, con re e donne.</p>
+<p>Ogni linea che giochi viene salvata, con errori e suggerimenti. Il menu Aperture e repertori mostra quante linee sono in scadenza. Quando scade di nuovo ogni linea ti segue sugli altri tuoi dispositivi.</p>
+</section>
+</body>
+</html>
