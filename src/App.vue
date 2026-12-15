@@ -971,20 +971,21 @@
     requestMp3(formData, !usePlayerVoice)
   }
 
-  // Asks get_mp3_tab.php for the clips. The hosted version goes through its own
-  // /redirect.php; standalone (on verbalchess.github.io) calls ChessVis's server
-  // directly, as chessvisImport.js does. No answer in time: the device's voice.
+  // Asks the server for the clips. The hosted version asks get_mp3_tab.php through its
+  // own /redirect.php (it makes a clip that's missing, which can take seconds, so it
+  // waits). Standalone (on verbalchess.github.io) asks get_mp3_cached.php directly, as
+  // chessvisImport.js calls ChessVis: only clips already made, so an answer is quick,
+  // and with none in MP3_ANSWER_TIMEOUT_MS the line is said with the device's voice.
   const MP3_SERVER = "https://www.chessvis.com/"
   function requestMp3(formData, forOpponent) {
     const request = { text : formData.text, lang : formData.language, forOpponent, answered : false }
-    request.timer = setTimeout(() => processMp3JsonResponse({ error : "no answer" }, request), MP3_ANSWER_TIMEOUT_MS)
     if (connectionStore.getUseServer) {
       useGetData("get_mp3_tab.php", formData, (json) => processMp3JsonResponse(json, request))
       return
     }
-    const fields = { ...formData, cook : "7", calltype : "2", cookie : connectionStore.getCookie || "",
-                     dummyUser : connectionStore.getDummy || 0 }
-    fetch(MP3_SERVER + "get_mp3_tab.php", { method : "POST", body : new URLSearchParams(fields) })
+    request.timer = setTimeout(() => processMp3JsonResponse({ error : "no answer" }, request), MP3_ANSWER_TIMEOUT_MS)
+    const fields = { vendor : formData.vendor, voice : formData.voice, language : formData.language, text : formData.text }
+    fetch(MP3_SERVER + "get_mp3_cached.php", { method : "POST", body : new URLSearchParams(fields) })
       .then((response) => response.json())
       .then((json) => processMp3JsonResponse(json, request))
       .catch(() => processMp3JsonResponse({ error : "no answer" }, request))
