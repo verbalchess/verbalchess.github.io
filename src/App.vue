@@ -806,8 +806,13 @@
     const justPlayed = whatToSayStack.shift()
     if (whatToSayStack.length >= 1)
       speakFirstElementInStack()
-    else
+    else {
       setMicrophoneState(false)
+      if (RELEASE_MIC_FOR_SPEECH) {
+        reopenTries = 0
+        setTimeout(reopenWhenQuiet, 150)
+      }
+    }
   }
 
   function attemptAudioResume() {
@@ -1152,9 +1157,20 @@
     }
   }
 
+  // Opening the microphone can fail while iOS is switching Bluetooth headphones
+  // between music (A2DP) and call (hands-free) mode. Before, a failure waited for the
+  // next system-voice phrase to try again, which never came with the cloud voices, so
+  // the microphone stayed closed until the app was restarted. Now it tries again
+  // itself, a little later each time (REOPEN_RETRY_MS), as long as nothing is speaking.
+  const REOPEN_RETRY_MS = [500, 1000, 2000, 4000, 8000]
+  var reopenTries = 0
+  var reopenTimer = null
+
   async function reopenMicrophoneAfterSpeech() {
     if (!microphoneReleased)
       return
+    clearTimeout(reopenTimer)
+    reopenTimer = null
     microphoneReleased = false
     try {
       mediaStream = await openMicrophone()
@@ -1165,10 +1181,24 @@
       }
       else
         await restartVosk()          // no recognizer to reconnect to yet
+      reopenTries = 0
     } catch (error) {
       console.error("reopen microphone after speech", error)
-      microphoneReleased = true      // try again after the next phrase
+      microphoneReleased = true
+      if (reopenTries < REOPEN_RETRY_MS.length) {
+        honeybadger?.notify(new Error("Microphone did not reopen after speech: " + error.name), {
+          context: { try : reopenTries + 1, userAgent : navigator.userAgent }
+        })
+        reopenTimer = setTimeout(reopenWhenQuiet, REOPEN_RETRY_MS[reopenTries++])
+      }
     }
+  }
+
+  // reopens a released microphone, unless a system-voice phrase is still speaking
+  // (its end reopens it); also after cloud clips, which never release it themselves
+  function reopenWhenQuiet() {
+    if (microphoneReleased && phrasesSpeaking == 0 && !speechSynthesis.speaking)
+      reopenMicrophoneAfterSpeech()
   }
 
   // Every phrase in a device voice goes through here (moves, the welcome, the

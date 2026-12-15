@@ -416,6 +416,15 @@ var playerVoiceNumber = -1
         return                         // wait for the tap
       if ('speechSynthesis' in window)
         speechSynthesis.speak(new SpeechSynthesisUtterance(""))
+      // the same tap unlocks the page's audio player, silently, so the cloud voices play
+      // if they're chosen later (iOS refuses a clip in a player no tap has started)
+      const player = document.getElementById("myAudio")
+      if (player) {
+        player.muted = true
+        player.src = welcomeMp3URL
+        player.play().then(() => { player.pause(); player.muted = false })
+                     .catch(() => { player.muted = false })
+      }
       emit('attempt-audio-resume')
       emit('string-to-speak', true, translatePhrase("Welcome to Verbal Chess"))
       connectionStore.setAudioCanBeHeard(true)
