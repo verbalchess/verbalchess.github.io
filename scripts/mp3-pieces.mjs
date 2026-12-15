@@ -33,14 +33,17 @@ try {
   const RANK_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight']
   const ENDINGS = ['', '+', '#']
 
-  // every SAN a move can have, possible or not (the list is cheap; legality doesn't matter)
+  // every SAN a move can have, possible or not (legality doesn't matter), with two
+  // exceptions that would only add pieces almost never spoken: a king never needs
+  // "on file / on rank" (there's only one), and a full square ("knight on file G and
+  // on rank one") is needed only when three of the same piece can reach a square.
+  // Those moves are spoken with the device's voice instead.
   function allSans() {
     const out = []
     for (const end of ENDINGS) {
       out.push({ piece : 'k', san : 'O-O' + end }, { piece : 'k', san : 'O-O-O' + end })
       for (const p of ['N', 'B', 'R', 'Q', 'K']) {
-        const from = ['', ...FILES, ...RANKS]
-        for (const f of FILES) for (const r of RANKS) from.push(f + r)
+        const from = (p == 'K') ? [''] : ['', ...FILES, ...RANKS]
         for (const d of from) for (const x of ['', 'x']) for (const tf of FILES) for (const tr of RANKS)
           out.push({ piece : p.toLowerCase(), san : p + d + x + tf + tr + end })
       }
@@ -59,15 +62,21 @@ try {
   }
 
   // every move heard that parsePlay repeats back ("No" <tab> what was heard), with
-  // nothing on the move list, so each one is "not possible" and comes back as text
+  // nothing on the move list, so each one is "not possible" and comes back as text.
+  // As above: no king with "on file / on rank", and no piece from a full square
+  // ("knight g one f three" heard wrong is repeated back with the device's voice).
   function allHeard() {
     const out = []
     for (const piece of ['knight', 'bishop', 'rook', 'queen', 'king', 'pawn', '']) {
+      const isPiece = piece != 'pawn' && piece != ''
       for (const f of FILES) for (const r of RANK_WORDS) {
         out.push([piece, f, r])
+        if (piece == 'king')
+          continue
         for (const g of FILES) {
           out.push([piece, f, g, r])                        // file, then square
-          for (const s of RANK_WORDS) out.push([piece, f, r, g, s])   // square to square
+          if (!isPiece)
+            for (const s of RANK_WORDS) out.push([piece, f, r, g, s])   // pawn: square to square
         }
         for (const s of RANK_WORDS) out.push([piece, r, f, s])        // rank, then square
       }
