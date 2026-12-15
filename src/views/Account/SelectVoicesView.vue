@@ -21,7 +21,7 @@
               {{ translateEnglishWords("To Hear Voice : Say ' command voice # ' as in ' command voice 5 '") }}
             </ion-label>
           </ion-item>
-          <ion-item v-if="listSource == 'cloud'">
+          <ion-item v-if="sourceChoice && listSource == 'cloud'">
             <ion-label>{{ fallbackNote }}</ion-label>
           </ion-item>
 
@@ -61,7 +61,7 @@
   import ExplainTour from '@/components/ExplainTour.vue'
   import ToolBar from '@/components/ToolBar.vue'
   import { useRouter } from 'vue-router';
-  import { useConnectionStore } from '@/stores/connectionStore';
+  import { useConnectionStore, SYSTEM_VOICES_OFFERED } from '@/stores/connectionStore';
   import { useWindowSizeStore } from '@/stores/windowSizeStore';
 
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
@@ -126,13 +126,14 @@
 
   // Two sets of voices, each with a player and an opponent voice: the cloud voices (the
   // server's recordings) and the system voices (the device's own). The button switches
-  // which set speaks, and lists it; with the cloud voices, a line without a recording is
-  // said by the system voice of the same side.
-  const cloudOffered = true
-  const listSource = ref(cloudOffered ? connectionStore.getSpeechSource : "system")
+  // which set speaks, and lists it. Only the cloud voices for now (SYSTEM_VOICES_OFFERED in
+  // connectionStore.js): no button, no "cloud"/"system" words; a line without a recording
+  // is said by eSpeak.
+  const sourceChoice = SYSTEM_VOICES_OFFERED
+  const listSource = ref(connectionStore.getSpeechSource)
   const fallbackNote = translatePhrase("If a cloud voice has no recording, the system voice says it.")
   const sourceButtonLabel = () => listSource.value == "cloud" ? translateEnglishWords("System") : translateEnglishWords("Cloud")
-  if (cloudOffered)
+  if (sourceChoice)
     toolbarElements.value.push({ index : TOOLBAR_SOURCE, label : sourceButtonLabel(), disabled : false })
 
   // MP3 (building the server's voice clips): hidden for now; the code stays
@@ -153,7 +154,7 @@
   var currentVoiceIndex = 0
   var timerCanStop = false
 
-  const sourceTitle = () => !cloudOffered ? translateEnglishWords("Select Voices") :
+  const sourceTitle = () => !sourceChoice ? translatePhrase("Cloud Voices") :
                       listSource.value == "cloud" ? translatePhrase("Cloud Voices") : translatePhrase("System Voices")
   const selectVoicesTitle = ref(sourceTitle())
   const voiceWordString = ref(translateEnglishWords("Voice"))
@@ -200,7 +201,7 @@
     toolbarElements.value[TOOLBAR_SET_PLAYER].disabled = true
     toolbarElements.value[TOOLBAR_SET_OPPONENT].disabled = true
     selectVoicesTitle.value = sourceTitle()
-    if (cloudOffered)
+    if (sourceChoice)
       toolbarElements.value.find((e) => e.index == TOOLBAR_SOURCE).label = sourceButtonLabel()
     toolbarTrigger.value++
 
@@ -224,7 +225,7 @@
   }
 
   function switchSource(source) {
-    if (!cloudOffered || source == listSource.value)
+    if (!sourceChoice || source == listSource.value)
       return
     listSource.value = source
     connectionStore.setSpeechSource(source)
@@ -382,7 +383,7 @@
           if (nextWord == "player" || nextWord == "opponent")
             return (["set",nextWord])
         }
-        if (currentWord == "cloud" || currentWord == "system")
+        if (sourceChoice && (currentWord == "cloud" || currentWord == "system"))
           return ["source", currentWord]
         if (currentWord == "voice") {
           const voiceIndex = parseNumberWords(nextWord,nextNextWord)
