@@ -56,7 +56,7 @@
   // "command trim", "command explain", "command done".
 
   import { IonPage, IonContent } from '@ionic/vue'
-  import { ref, watch } from 'vue'
+  import { ref, watch, computed } from 'vue'
   import { Chess } from 'chess.js'
   import CMChessboard from '@/components/CMChessboard.vue'
   import ToolBar from '@/components/ToolBar.vue'
@@ -94,7 +94,9 @@
 
   // ---- the current repertoire (highlighted in Repertoires)
   var repertoire = currentRepertoire()
-  const title = ref(translatePhrase("Tree Viewer") + (repertoire ? ": " + repertoire.name : ""))
+  // a phone held upright: just the repertoire's name, so it isn't cut off
+  const title = computed(() => !repertoire ? translatePhrase("Tree Viewer") :
+                               windowSizeStore.getWindowSize.width < 500 ? repertoire.name : translatePhrase("Tree Viewer") + ": " + repertoire.name)
   const status = ref(repertoire ? "" : translatePhrase("Highlight a repertoire with moves in Repertoires first."))
   const orientation = ref(repertoire && repertoire.color == "b" ? "black" : "white")
   const treeVersion = ref(1)
@@ -260,7 +262,9 @@
     toolbarElements.value = [
       { index : T_BACK, label : translateEnglishWords("Back"), disabled : !line.value.length },
       { index : T_ON, label : translateEnglishWords("Next"), disabled : here.length == 0 },
-      { index : T_COMMENTS, label : translatePhrase(showComments.value ? "Hide Comments" : "Show Comments"), disabled : !repertoire },
+      // a phone held upright: "Comments", so it doesn't wrap
+      { index : T_COMMENTS, label : windowSizeStore.getWindowSize.width < 500 ? translateEnglishWords("Comments") :
+                                    translatePhrase(showComments.value ? "Hide Comments" : "Show Comments"), disabled : !repertoire },
       { index : T_TRIM, label : translateEnglishWords("Trim"), disabled : !repertoire || repertoire.locked || !line.value.length },
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
     ]
@@ -352,6 +356,7 @@
   const styleTree = ref({})
   const boardSize = ref(100)
   function layout() {
+    setToolbar()
     const space = availableWidthHeight()
     styleToolbar.value = buildStyleToolbar(space)
     styleTopline.value = buildStyleTopline(space)

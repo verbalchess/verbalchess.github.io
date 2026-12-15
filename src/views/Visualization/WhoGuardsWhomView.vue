@@ -110,14 +110,13 @@
   emit("word-list", wordlist.value)
 
   // ---- toolbar (ChessVis's buttons, plus Explain)
-  const TOOLBAR_RESTART = 0, TOOLBAR_CHECK = 1, TOOLBAR_NEXT = 2, TOOLBAR_LIST = 3,
-        TOOLBAR_REVEAL = 4, TOOLBAR_EXPLAIN = 5
+  // five buttons: List, Reveal and Hide are one button that goes round them
+  const TOOLBAR_RESTART = 0, TOOLBAR_CHECK = 1, TOOLBAR_NEXT = 2, TOOLBAR_VIEW = 3, TOOLBAR_EXPLAIN = 4
   const toolbarElements = ref([
     { index : TOOLBAR_RESTART, label : translateEnglishWords("Restart"), disabled : false },
     { index : TOOLBAR_CHECK, label : translateEnglishWords("Check"), disabled : false },
     { index : TOOLBAR_NEXT, label : translateEnglishWords("Next Move"), disabled : true },
-    { index : TOOLBAR_LIST, label : translateEnglishWords("List"), disabled : false },
-    { index : TOOLBAR_REVEAL, label : translateEnglishWords("Reveal"), disabled : false },
+    { index : TOOLBAR_VIEW, label : translateEnglishWords("List"), disabled : false },
     { index : TOOLBAR_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
   ])
   const toolbarTrigger = ref(0)
@@ -170,8 +169,10 @@
   function setToolbar() {
     toolbarElements.value[TOOLBAR_CHECK].disabled = result.value != null
     toolbarElements.value[TOOLBAR_NEXT].disabled = result.value == null
-    toolbarElements.value[TOOLBAR_LIST].label = translateEnglishWords(showList.value ? "Hide List" : "List")
-    toolbarElements.value[TOOLBAR_REVEAL].label = translateEnglishWords(revealed.value ? "Hide" : "Reveal")
+    // a phone held upright: "Next", so it doesn't wrap ("command next move" still works)
+    toolbarElements.value[TOOLBAR_NEXT].label = translateEnglishWords(windowSizeStore.getWindowSize.width < 500 ? "Next" : "Next Move")
+    // what the button does next: List, then Reveal, then Hide (back to the start)
+    toolbarElements.value[TOOLBAR_VIEW].label = translateEnglishWords(revealed.value ? "Hide" : showList.value ? "Reveal" : "List")
     toolbarTrigger.value++
   }
 
@@ -339,13 +340,26 @@
     emit("where-next", "/visualizationmenu")
   }
 
+  // the List / Reveal / Hide button: the list, then the current position, then neither
+  function nextView() {
+    if (revealed.value) {
+      if (showList.value) showList.value = false
+      toggleReveal()                     // hides: back to the starting position
+    }
+    else if (showList.value) {
+      showList.value = false
+      toggleReveal()
+    }
+    else
+      toggleList()
+  }
+
   function toolbarClick(index) {
     switch (index) {
       case TOOLBAR_RESTART : restart(); break
       case TOOLBAR_CHECK : check(); break
       case TOOLBAR_NEXT : doNextMove(); break
-      case TOOLBAR_LIST : toggleList(); break
-      case TOOLBAR_REVEAL : toggleReveal(); break
+      case TOOLBAR_VIEW : nextView(); break
       case TOOLBAR_EXPLAIN : explainTourInitialize("who_guards_whom"); break
     }
   }
@@ -492,7 +506,7 @@
           height : (space.height - 56) + "px" }
   }
 
-  watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
+  watch(() => windowSizeStore.getWindowSize, () => { updateWidthHeights(); setToolbar() })
 
   newExercise(false)
   onMounted(() => nextTick(showBoard))

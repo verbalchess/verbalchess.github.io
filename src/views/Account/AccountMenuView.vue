@@ -41,7 +41,7 @@
 
         <ion-item>
           <ion-label @click="onClick('route','/voicesmenu')">
-            {{ translateEnglishWords("Language , Voice Selection & Recognizer Practice") }}
+            {{ translateEnglishWords("Language, Voice Selection & Recognizer Practice") }}
           </ion-label>
         </ion-item>
 

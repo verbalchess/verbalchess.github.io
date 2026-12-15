@@ -193,9 +193,11 @@
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   function setToolbar() {
+    // a phone held upright: just the site's name, so the buttons don't wrap
+    const narrow = windowSizeStore.getWindowSize.width < 500
     toolbarElements.value = [
-      { index : T_LICHESS, label : translatePhrase("Pull Lichess Games"), disabled : busy.value },
-      { index : T_CHESSCOM, label : translatePhrase("Pull Chess.com Games"), disabled : busy.value },
+      { index : T_LICHESS, label : narrow ? "Lichess" : translatePhrase("Pull Lichess Games"), disabled : busy.value },
+      { index : T_CHESSCOM, label : narrow ? "Chess.com" : translatePhrase("Pull Chess.com Games"), disabled : busy.value },
       { index : T_ANALYZE, label : translateEnglishWords("Analyze"), disabled : busy.value || total.value == 0 },
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
     ]
@@ -276,6 +278,7 @@
   const styleTopline = ref(buildStyleTopline(availableWidthHeight()))
   const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
   watch(() => windowSizeStore.getWindowSize, () => {
+    setToolbar()
     styleToolbar.value = buildStyleToolbar(availableWidthHeight())
     styleTopline.value = buildStyleTopline(availableWidthHeight())
     styleMiddle.value = buildStyleMiddle(availableWidthHeight())

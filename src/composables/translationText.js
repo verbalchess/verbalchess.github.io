@@ -11706,6 +11706,14 @@ const phraseJson =
         "de": "Deine Repertoires, Aufgabenverlauf, Partien und Visualisierungsverlauf von ChessVis.com und Verbal Chess Classic. Repertoires kommen als \"Name (ChessVis)\"; eine hier bearbeitete Kopie wird deine eigene. Jederzeit wiederholbar: nur Neues kommt hinzu. Deine Einstellungen hier bleiben, wie sie sind.",
         "it": "I tuoi repertori, la cronologia dei problemi, le partite e la cronologia di Visualizzazione da ChessVis.com e Verbal Chess Classic. I repertori arrivano come \"Nome (ChessVis)\"; una copia modificata qui diventa tua. Rifallo quando vuoi: arriva solo ciò che è nuovo. Le tue impostazioni qui restano come sono.",
         "pt": "Os teus repertórios, histórico de problemas, partidas e histórico de Visualização do ChessVis.com e do Verbal Chess Classic. Os repertórios chegam como \"Nome (ChessVis)\"; uma cópia que edites aqui passa a ser tua. Faz de novo quando quiseres: só chega o que é novo. As tuas definições aqui ficam como estão."
+    },
+    {
+        "en": "Your Data",
+        "es": "Tus datos",
+        "fr": "Vos données",
+        "de": "Deine Daten",
+        "it": "I tuoi dati",
+        "pt": "Os teus dados"
     }
 ]
 
