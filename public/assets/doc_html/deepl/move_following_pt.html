@@ -1,0 +1,58 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Seguir jogadas
+</section>
+<section class="all">
+<h3>Siga as jogadas de cabeça</h3>
+<p>É mostrada a posição da partida. ~Start~ dá as jogadas seguintes, escritas por cima do tabuleiro, enquanto o tabuleiro fica igual: siga-as de cabeça. Depois ~Replicate~ e mova as peças para onde estão depois dessas jogadas, e ~Check~ ~Work~. ~Undo~ desfaz a última alteração. ~Get~ ~Next~ continua a partir daí; no fim da partida traz uma nova. Se preferir ver logo para onde foram as peças, ~Give~ ~Up~.</p>
+<p>Há três tipos no menu de Visualização:</p>
+<ul>
+  <li><b>Jogadas a partir de qualquer ponto</b> - algures numa partida real, com o número de ~pieces~ que escolher em ~Options~ (de 3 a 32).</li>
+  <li><b>Jogadas desde o início</b> - partidas reais desde a primeira jogada.</li>
+  <li><b>Seguir peças específicas</b> - partidas inventadas só com os bispos, cavalos, torres e damas que escolher para cada lado em ~Options~ (sem reis, sem peões, sem capturas).</li>
+</ul>
+</section>
+<section class="all">
+<p>Em ~Options~ escolhe também quantas ~moves~ de cada vez: de 1 a 10 (cada uma é uma jogada das brancas e uma das pretas).</p>
+</section>
+<section class="all">
+<h3>Por voz</h3>
+<p>Por agora este ecrã não fala sozinho. "~command~ ~repeat~" diz as jogadas, e "~command~ ~read~" lê o tabuleiro.</p>
+<ul>
+  <li><b>"~command~ ~start~"</b> - as jogadas.</li>
+  <li><b>"~command~ ~replicate~"</b> - começa a atualizar o tabuleiro.</li>
+  <li><b>"g ~one~ ~to~ f ~three~"</b> - ao atualizar: move o que estiver em g1 para f3 (capturando o que estava em f3).</li>
+  <li><b>"~remove~ d ~five~"</b>, <b>"~white~ ~queen~ d ~eight~"</b> - tira uma peça, põe uma (para uma promoção, por exemplo).</li>
+  <li><b>"~command~ ~undo~"</b> - desfaz a última alteração.</li>
+  <li><b>"~command~ ~check~"</b> - compara o seu tabuleiro com a posição depois das jogadas.</li>
+  <li><b>"~command~ ~next~"</b> - as jogadas seguintes (ou uma partida nova no fim).</li>
+  <li><b>"~command~ ~give~ ~up~"</b> - a posição depois das jogadas.</li>
+  <li><b>"~command~ ~repeat~"</b> - volta a dizer as jogadas. <b>"~command~ ~read~"</b> - lê o tabuleiro (o seu, ao atualizar).</li>
+  <li><b>"~command~ ~show~ ~mine~"</b>, <b>"~command~ ~show~ ~actual~"</b> - depois de verificar, alterna entre o seu tabuleiro e a resposta certa.</li>
+  <li><b>"~command~ ~new~"</b> - uma partida nova. <b>"~command~ ~moves~ ~four~"</b> - quatro jogadas de cada vez.</li>
+  <li><b>"~command~ ~options~"</b> - antes de começar: a lista de opções. Escolha uma, diga o nome dela, e "~command~ ~done~" para voltar.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Com toques</h3>
+<p>Ao atualizar está escolhido ~Move~ (&#x2725;): arraste uma peça para onde vai, ou toque nela e depois na casa. ~Remove~ (&#x2715;) tira o que tocar. Escolha uma peça para pôr uma. Depois de ~Check~ ~Work~, o tabuleiro mostra a resposta certa com as casas erradas a vermelho; ~Show~ ~Mine~ passa para o seu tabuleiro (e ~Show~ ~Actual~ volta).</p>
+</section>
+</body>
+</html>

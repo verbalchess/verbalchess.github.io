@@ -1,0 +1,58 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Suivre les coups
+</section>
+<section class="all">
+<h3>Suivez les coups dans votre tête</h3>
+<p>La position de la partie est affichée. ~Start~ donne les coups suivants, écrits au-dessus de l'échiquier, pendant que l'échiquier reste tel quel : suivez-les dans votre tête. Puis ~Replicate~ et déplacez les pièces là où elles sont après ces coups, et ~Check~ ~Work~. ~Undo~ annule votre dernière modification. ~Get~ ~Next~ continue à partir de là ; en fin de partie, il en apporte une nouvelle. Si vous préférez simplement voir où sont allées les pièces, ~Give~ ~Up~.</p>
+<p>Il y en a trois sortes dans le menu Visualisation :</p>
+<ul>
+  <li><b>Coups à partir d'un endroit au hasard</b> - quelque part dans une vraie partie, avec le nombre de ~pieces~ choisi dans ~Options~ (de 3 à 32).</li>
+  <li><b>Coups depuis le début</b> - de vraies parties depuis le premier coup.</li>
+  <li><b>Suivre certaines pièces</b> - des parties inventées avec seulement les fous, cavaliers, tours et dames choisis pour chaque camp dans ~Options~ (sans rois, sans pions, sans prises).</li>
+</ul>
+</section>
+<section class="all">
+<p>Dans ~Options~, vous choisissez aussi combien de ~moves~ à la fois : de 1 à 10 (chacun est un coup des Blancs et un coup des Noirs).</p>
+</section>
+<section class="all">
+<h3>À la voix</h3>
+<p>Pour l'instant, cet écran ne parle pas de lui-même. "~command~ ~repeat~" dit les coups, et "~command~ ~read~" lit l'échiquier.</p>
+<ul>
+  <li><b>"~command~ ~start~"</b> - les coups.</li>
+  <li><b>"~command~ ~replicate~"</b> - commence la mise à jour de l'échiquier.</li>
+  <li><b>"g ~one~ ~to~ f ~three~"</b> - pendant la mise à jour : déplace ce qui est en g1 vers f3 (en prenant ce qui était en f3).</li>
+  <li><b>"~remove~ d ~five~"</b>, <b>"~white~ ~queen~ d ~eight~"</b> - enlève une pièce, en pose une (pour une promotion, par exemple).</li>
+  <li><b>"~command~ ~undo~"</b> - annule votre dernière modification.</li>
+  <li><b>"~command~ ~check~"</b> - compare votre échiquier avec la position après les coups.</li>
+  <li><b>"~command~ ~next~"</b> - les coups suivants (ou une nouvelle partie à la fin).</li>
+  <li><b>"~command~ ~give~ ~up~"</b> - la position après les coups.</li>
+  <li><b>"~command~ ~repeat~"</b> - redit les coups. <b>"~command~ ~read~"</b> - lit l'échiquier (le vôtre, pendant la mise à jour).</li>
+  <li><b>"~command~ ~show~ ~mine~"</b>, <b>"~command~ ~show~ ~actual~"</b> - après la vérification, passe de votre échiquier à la vraie réponse.</li>
+  <li><b>"~command~ ~new~"</b> - une nouvelle partie. <b>"~command~ ~moves~ ~four~"</b> - quatre coups à la fois.</li>
+  <li><b>"~command~ ~options~"</b> - avant de commencer : la liste des options. Choisissez-en une, dites son nom, et "~command~ ~done~" pour revenir.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Au toucher</h3>
+<p>Pendant la mise à jour, ~Move~ (&#x2725;) est choisi : faites glisser une pièce à sa place, ou touchez-la puis la case. ~Remove~ (&#x2715;) enlève ce que vous touchez. Choisissez une pièce pour en poser une. Après ~Check~ ~Work~, l'échiquier montre la vraie réponse avec les cases fausses en rouge ; ~Show~ ~Mine~ passe à votre échiquier (et ~Show~ ~Actual~ revient).</p>
+</section>
+</body>
+</html>

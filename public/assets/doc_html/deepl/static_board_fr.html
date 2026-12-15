@@ -1,0 +1,47 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Échiquier statique
+</section>
+<section class="all">
+<h3>Retenez une vraie position</h3>
+<p>Choisissez combien de ~pieces~ (de 1 à 32) et leur dispersion : ~eighth~ (dans 3 cases sur 3), ~quarter~ (4 sur 4), ~half~ de l'échiquier, ou l'échiquier ~full~. Le plus facile : peu de pièces proches les unes des autres. Puis ~Start~. Avec la voix activée, vos choix sont affichés en texte au-dessus de l'échiquier ; changez-les à la voix ou dans ~Options~.</p>
+<p>Une position d'une vraie partie s'affiche. Avec la voix activée, l'écran reste silencieux, sauf un "Mémorisons" à l'ouverture : dites "~command~ ~read~" pour entendre la position. Prenez votre temps, puis ~Replicate~ : l'échiquier est vidé et vous remettez chaque pièce à sa place. ~Undo~ annule votre dernière modification. ~Check~ ~Work~ montre la vraie réponse avec les cases fausses en rouge ; ~Show~ ~Mine~ passe à votre échiquier (et ~Show~ ~Actual~ revient). ~Get~ ~Next~ donne une nouvelle position.</p>
+</section>
+<section class="all">
+<h3>À la voix</h3>
+<ul>
+  <li><b>"~command~ ~start~"</b> - la première position. Avant : <b>"~command~ ~pieces~ ~twelve~"</b>, <b>"~command~ ~half~"</b>, ou <b>"~command~ ~options~"</b> pour la liste des options.</li>
+  <li><b>"~command~ ~replicate~"</b> - vide l'échiquier pour que vous le reconstruisiez.</li>
+  <li><b>"~white~ ~rook~ f ~one~"</b> - pose une tour blanche en f1. Plusieurs à la fois, ça marche : "~black~ ~pawns~ h ~seven~ g ~six~". La couleur reste jusqu'à ce que vous disiez l'autre.</li>
+  <li><b>"~remove~ g ~two~"</b> - enlève une pièce. <b>"g ~two~ ~to~ g ~three~"</b> - en déplace une.</li>
+  <li><b>"~command~ ~undo~"</b> - annule votre dernière modification. <b>"~command~ ~clear~"</b> - vide votre échiquier.</li>
+  <li><b>"~command~ ~check~"</b> - compare votre échiquier : pièces manquantes, mauvaises pièces, pièces en trop.</li>
+  <li><b>"~command~ ~read~"</b> - lit votre échiquier jusqu'ici (ou la position, avant de commencer).</li>
+  <li><b>"~command~ ~show~ ~mine~"</b>, <b>"~command~ ~show~ ~actual~"</b> - après la vérification, passe de votre échiquier à la vraie réponse.</li>
+  <li><b>"~command~ ~next~"</b> - une nouvelle position. <b>"~command~ ~give~ ~up~"</b>, <b>"~command~ ~repeat~"</b>.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Au toucher</h3>
+<p>Choisissez une pièce sous l'échiquier, puis touchez des cases pour l'y poser (touchez encore pour l'enlever). Toucher une case qui a déjà la pièce choisie l'enlève. Avec ~Move~ (&#x2725;), faites glisser une pièce posée vers une autre case (ou touchez-la, puis la case). ~Remove~ (&#x2715;) enlève ce qui se trouve sur les cases touchées. </p>
+<p>Les positions viennent de vraies parties, comme dans ChessVis. Vos résultats restent sur cet appareil.</p>
+</section>
+</body>
+</html>

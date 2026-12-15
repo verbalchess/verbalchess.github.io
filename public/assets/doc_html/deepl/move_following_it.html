@@ -1,0 +1,58 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Seguire le mosse
+</section>
+<section class="all">
+<h3>Segui le mosse nella tua testa</h3>
+<p>Viene mostrata la posizione della partita. ~Start~ dà le mosse successive, scritte sopra la scacchiera, mentre la scacchiera resta com'è: seguile in testa. Poi ~Replicate~ e sposta i pezzi dove si trovano dopo quelle mosse, e ~Check~ ~Work~. ~Undo~ annulla l'ultima modifica. ~Get~ ~Next~ prosegue da lì; alla fine della partita ne porta una nuova. Se preferisci vedere subito dove sono andati i pezzi, ~Give~ ~Up~.</p>
+<p>Nel menu Visualizzazione ce ne sono di tre tipi:</p>
+<ul>
+  <li><b>Mosse da un punto qualsiasi</b> - da qualche parte in una partita vera, con il numero di ~pieces~ che scegli in ~Options~ (da 3 a 32).</li>
+  <li><b>Mosse dall'inizio</b> - partite vere dalla prima mossa.</li>
+  <li><b>Segui pezzi specifici</b> - partite inventate con solo gli alfieri, i cavalli, le torri e le donne che scegli per ciascun lato in ~Options~ (niente re, niente pedoni, niente catture).</li>
+</ul>
+</section>
+<section class="all">
+<p>In ~Options~ scegli anche quante ~moves~ alla volta: da 1 a 10 (ognuna è una mossa del Bianco e una del Nero).</p>
+</section>
+<section class="all">
+<h3>A voce</h3>
+<p>Per ora questa schermata non parla da sola. "~command~ ~repeat~" dice le mosse, e "~command~ ~read~" legge la scacchiera.</p>
+<ul>
+  <li><b>"~command~ ~start~"</b> - le mosse.</li>
+  <li><b>"~command~ ~replicate~"</b> - inizia ad aggiornare la scacchiera.</li>
+  <li><b>"g ~one~ ~to~ f ~three~"</b> - mentre aggiorni: sposta ciò che c'è in g1 in f3 (catturando ciò che c'era in f3).</li>
+  <li><b>"~remove~ d ~five~"</b>, <b>"~white~ ~queen~ d ~eight~"</b> - toglie un pezzo, ne mette uno (per una promozione, per esempio).</li>
+  <li><b>"~command~ ~undo~"</b> - annulla l'ultima modifica.</li>
+  <li><b>"~command~ ~check~"</b> - confronta la tua scacchiera con la posizione dopo le mosse.</li>
+  <li><b>"~command~ ~next~"</b> - le mosse successive (o una partita nuova alla fine).</li>
+  <li><b>"~command~ ~give~ ~up~"</b> - la posizione dopo le mosse.</li>
+  <li><b>"~command~ ~repeat~"</b> - ridice le mosse. <b>"~command~ ~read~"</b> - legge la scacchiera (la tua, mentre aggiorni).</li>
+  <li><b>"~command~ ~show~ ~mine~"</b>, <b>"~command~ ~show~ ~actual~"</b> - dopo il controllo, passa dalla tua scacchiera alla soluzione vera.</li>
+  <li><b>"~command~ ~new~"</b> - una partita nuova. <b>"~command~ ~moves~ ~four~"</b> - quattro mosse alla volta.</li>
+  <li><b>"~command~ ~options~"</b> - prima di iniziare: la lista delle opzioni. Scegline una, di' il suo nome, e "~command~ ~done~" per tornare.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Toccando</h3>
+<p>Mentre aggiorni è scelto ~Move~ (&#x2725;): trascina un pezzo dove va, o toccalo e poi la casa. ~Remove~ (&#x2715;) toglie ciò che tocchi. Scegli un pezzo per metterne uno. Dopo ~Check~ ~Work~, la scacchiera mostra la soluzione vera con le case sbagliate in rosso; ~Show~ ~Mine~ passa alla tua scacchiera (e ~Show~ ~Actual~ torna).</p>
+</section>
+</body>
+</html>

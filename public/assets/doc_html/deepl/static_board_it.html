@@ -1,0 +1,47 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Scacchiera statica
+</section>
+<section class="all">
+<h3>Ricorda una posizione vera</h3>
+<p>Scegli quanti ~pieces~ (da 1 a 32) e quanto sono sparsi: ~eighth~ (entro 3 case per 3), ~quarter~ (4 per 4), ~half~ scacchiera, o la scacchiera ~full~. Più facile: pochi pezzi vicini. Poi ~Start~. Con la voce attiva, le tue scelte appaiono come testo sopra la scacchiera; cambiale a voce o in ~Options~.</p>
+<p>Viene mostrata una posizione di una partita vera. Con la voce attiva, la schermata resta in silenzio tranne un "Memorizziamo" all'apertura: di' "~command~ ~read~" per sentire la posizione. Prenditi il tempo che vuoi, poi ~Replicate~: la scacchiera si svuota e rimetti ogni pezzo dov'era. ~Undo~ annulla l'ultima modifica. ~Check~ ~Work~ mostra la soluzione vera con le case sbagliate in rosso; ~Show~ ~Mine~ passa alla tua scacchiera (e ~Show~ ~Actual~ torna). ~Get~ ~Next~ dà una nuova posizione.</p>
+</section>
+<section class="all">
+<h3>A voce</h3>
+<ul>
+  <li><b>"~command~ ~start~"</b> - la prima posizione. Prima: <b>"~command~ ~pieces~ ~twelve~"</b>, <b>"~command~ ~half~"</b>, o <b>"~command~ ~options~"</b> per la lista delle opzioni.</li>
+  <li><b>"~command~ ~replicate~"</b> - svuota la scacchiera per ricostruirla.</li>
+  <li><b>"~white~ ~rook~ f ~one~"</b> - mette una torre bianca in f1. Funzionano anche più pezzi insieme: "~black~ ~pawns~ h ~seven~ g ~six~". Il colore resta finché non dici l'altro.</li>
+  <li><b>"~remove~ g ~two~"</b> - toglie un pezzo. <b>"g ~two~ ~to~ g ~three~"</b> - ne sposta uno.</li>
+  <li><b>"~command~ ~undo~"</b> - annulla l'ultima modifica. <b>"~command~ ~clear~"</b> - svuota la tua scacchiera.</li>
+  <li><b>"~command~ ~check~"</b> - confronta la tua scacchiera: pezzi mancanti, pezzi sbagliati, pezzi che non c'erano.</li>
+  <li><b>"~command~ ~read~"</b> - legge la tua scacchiera finora (o la posizione, prima di iniziare).</li>
+  <li><b>"~command~ ~show~ ~mine~"</b>, <b>"~command~ ~show~ ~actual~"</b> - dopo il controllo, passa dalla tua scacchiera alla soluzione vera.</li>
+  <li><b>"~command~ ~next~"</b> - una nuova posizione. <b>"~command~ ~give~ ~up~"</b>, <b>"~command~ ~repeat~"</b>.</li>
+</ul>
+</section>
+<section class="all">
+<h3>Toccando</h3>
+<p>Scegli un pezzo sotto la scacchiera, poi tocca le case per metterlo (tocca di nuovo per toglierlo). Toccare una casa che ha già il pezzo scelto lo toglie. Con ~Move~ (&#x2725;), trascina un pezzo messo su un'altra casa (o toccalo, poi la casa). ~Remove~ (&#x2715;) toglie ciò che c'è sulle case che tocchi. </p>
+<p>Le posizioni vengono da partite vere, come in ChessVis. I tuoi risultati restano su questo dispositivo.</p>
+</section>
+</body>
+</html>
