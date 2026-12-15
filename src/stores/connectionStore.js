@@ -11,6 +11,10 @@ function keepSynced(path, key, value) {
   logSet(path, localStorage.getItem(key))
 }
 
+// The system voices (the device's own) as a choice in Select Voices: off, only the cloud
+// voices. They're still the last resort, if eSpeak can't speak a line (App.vue sayInstead).
+export const SYSTEM_VOICES_OFFERED = false
+
 function voiceKey(name, useServer) {
   return useServer ? name : name + "Standalone"
 }
@@ -391,8 +395,10 @@ export const useConnectionStore = defineStore('connectionStore', {
         localStorage.setItem(key, source)
         localStorage.removeItem(voiceKey("speechSource", this.getUseServer))
       }
-      this.speechSource = source
-      return source
+      // Only the cloud voices are offered now (SYSTEM_VOICES_OFFERED): a line without a
+      // recording is said by eSpeak (App.vue). The choice is kept, for if they come back.
+      this.speechSource = SYSTEM_VOICES_OFFERED ? source : "cloud"
+      return this.speechSource
     },
     getSystemPlayerName() {
       if (this.systemPlayerName == null)
