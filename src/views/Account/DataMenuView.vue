@@ -20,6 +20,16 @@
         <ToolBar :style="styleToolbar" :elements="nameToolbar" :trigger="toolbarTrigger" @toolbar-click="nameScreenDone" />
       </div>
 
+      <!-- Disconnect Dropbox asks first: Yes or No (said or tapped) -->
+      <div v-if="showState == SHOW_CONFIRM">
+        <TopLine :style="styleTopline" :title="disconnectLabel" :microphoneIsMuted="microphoneIsMuted" @topline-click="confirmTopline"/>
+        <div :style="styleMiddle" class="data-name">
+          <p class="data-question">{{ disconnectQuestion }}</p>
+          <p class="data-note">{{ disconnectDetail }}</p>
+        </div>
+        <ToolBar :style="styleToolbar" :elements="confirmToolbar" :trigger="toolbarTrigger" @toolbar-click="confirmClick" />
+      </div>
+
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="panel ? panelTitles[panel] : topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <input ref="fileInput" type="file" accept=".json,application/json" class="hidden-file" @change="fileChosen" />
@@ -264,6 +274,7 @@
   const SHOW_MENU = 0
   const SHOW_EXPLAINTOUR = 1
   const SHOW_NAME = 2
+  const SHOW_CONFIRM = 3
   const showState = ref(SHOW_MENU)
 
   // ---- This device's name (voice on): its own screen, type it, then Done (said or tapped)
@@ -293,6 +304,29 @@
   }
   function nameTopline(what) {
     if (what == "done") nameScreenDone()
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
+
+  // ---- Disconnect Dropbox: asks first, Yes or No (said or tapped); Done is No
+  const disconnectQuestion = translatePhrase("Disconnect Dropbox on this device?")
+  const confirmToolbar = [{ index : 0, label : translateEnglishWords("Yes"), disabled : false },
+                          { index : 1, label : translateEnglishWords("No"), disabled : false }]
+  function askDisconnect() {
+    message.value = ""
+    showState.value = SHOW_CONFIRM
+    emit("word-list", "command yes no done mute listen")
+  }
+  function confirmClick(index) {
+    showState.value = SHOW_MENU
+    emit("word-list", wordlistMenu)
+    if (index == 0)
+      disconnectDropbox().then(() => {
+        connected.value = false
+        message.value = translatePhrase("Dropbox is disconnected on this device. Your data is still here and in your Dropbox.")
+      })
+  }
+  function confirmTopline(what) {
+    if (what == "done") confirmClick(1)
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
 
@@ -407,12 +441,8 @@
     }
     else if (key == "sync")
       runSync()
-    else if (key == "disconnect") {
-      disconnectDropbox().then(() => {
-        connected.value = false
-        message.value = translatePhrase("Dropbox is disconnected on this device. Your data is still here and in your Dropbox.")
-      })
-    }
+    else if (key == "disconnect")
+      askDisconnect()
     else if (key == "chessvis") {
       if (chessvisSignedIn.value)
         getChessvisData()
@@ -594,6 +624,14 @@
       if (text.toLowerCase().split(" ").includes("done")) nameScreenDone()
       return
     }
+    if (showState.value == SHOW_CONFIRM) {
+      const heard = text.toLowerCase().split(" ")
+      if (heard.includes("yes")) confirmClick(0)
+      else if (heard.includes("no") || heard.includes("done")) confirmClick(1)
+      else if (heard.includes("mute")) setMuted(true)
+      else if (heard.includes("listen")) setMuted(false)
+      return
+    }
     if (showState.value == SHOW_EXPLAINTOUR) {
       explainTourWordsSpoken.value = text
       explainTourWordsSpokenTrigger.value++
@@ -626,6 +664,7 @@
 .data-name { padding: 16px; }
 .data-name-input { width: 100%; max-width: 500px; font-size: 1.3em; padding: 8px; }
 .data-note { opacity: 0.8; }
+.data-question { font-size: 1.3em; font-weight: 600; }
 .indent {
   margin-left: 16px;
   font-size: 0.9em;
