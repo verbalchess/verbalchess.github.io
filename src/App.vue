@@ -909,7 +909,8 @@
     for (var i=0; i < count; i++) {
       const location = bad ? "" : locations[i]
       whatToSayStack.push({ url : location ? urlBase + directory + location : null,
-                            text : texts[i] || "", lang : request?.lang || "", forOpponent : request?.forOpponent })
+                            text : texts[i] || "", lang : request?.lang || "", name : request?.name || "",
+                            forOpponent : request?.forOpponent })
     }
     if (wasEmpty && whatToSayStack.length > 0)
       speakFirstElementInStack()
@@ -949,10 +950,10 @@
     }
     if (IS_APPLE_MOBILE) {
       startSpeechOnApple()
-      speakWithDeviceVoice(item.text, item.lang, "", item.forOpponent, () => { speechFinished(); finish() })
+      speakWithDeviceVoice(item.text, item.lang, item.name, item.forOpponent, () => { speechFinished(); finish() })
     }
     else
-      speakWithDeviceVoice(item.text, item.lang, "", item.forOpponent, finish)
+      speakWithDeviceVoice(item.text, item.lang, item.name, item.forOpponent, finish)
   }
 
   // https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay
@@ -971,19 +972,26 @@
     requestMp3(formData, !usePlayerVoice)
   }
 
-  // Asks the server for the clips. The hosted version asks get_mp3_tab.php through its
-  // own /redirect.php (it makes a clip that's missing, which can take seconds, so it
-  // waits). Standalone (on verbalchess.github.io) asks get_mp3_cached.php directly, as
-  // chessvisImport.js calls ChessVis: only clips already made, so an answer is quick,
-  // and with none in MP3_ANSWER_TIMEOUT_MS the line is said with the device's voice.
+  // Asks get_mp3_cached.php for the clips: only clips already made, so an answer is
+  // quick; with none in MP3_ANSWER_TIMEOUT_MS the line is said by the system voice. The
+  // hosted version asks through its own /redirect.php; standalone (on
+  // verbalchess.github.io) asks ChessVis directly, as chessvisImport.js does.
+  // A piece without a clip is said by the system voice of the same side (player or
+  // opponent), as chosen in Select Voices.
   const MP3_SERVER = "https://www.chessvis.com/"
+  function systemVoice(forOpponent) {
+    const name = forOpponent ? connectionStore.getSystemOpponentName : connectionStore.getSystemPlayerName
+    const lang = forOpponent ? connectionStore.getSystemOpponentLang : connectionStore.getSystemPlayerLang
+    return { name, lang : lang || connectionStore.languageInUse }
+  }
   function requestMp3(formData, forOpponent) {
-    const request = { text : formData.text, lang : formData.language, forOpponent, answered : false }
+    const system = systemVoice(forOpponent)
+    const request = { text : formData.text, lang : system.lang, name : system.name, forOpponent, answered : false }
+    request.timer = setTimeout(() => processMp3JsonResponse({ error : "no answer" }, request), MP3_ANSWER_TIMEOUT_MS)
     if (connectionStore.getUseServer) {
-      useGetData("get_mp3_tab.php", formData, (json) => processMp3JsonResponse(json, request))
+      useGetData("get_mp3_cached.php", formData, (json) => processMp3JsonResponse(json, request))
       return
     }
-    request.timer = setTimeout(() => processMp3JsonResponse({ error : "no answer" }, request), MP3_ANSWER_TIMEOUT_MS)
     const fields = { vendor : formData.vendor, voice : formData.voice, language : formData.language, text : formData.text }
     fetch(MP3_SERVER + "get_mp3_cached.php", { method : "POST", body : new URLSearchParams(fields) })
       .then((response) => response.json())
@@ -1014,6 +1022,9 @@
       setMicrophoneState(false)
     }
   }
+
+  const cloudVoicesOffered = () => connectionStore.getUseServer || connectionStore.getPreview
+  const cloudVoicesOn = () => cloudVoicesOffered() && connectionStore.getSpeechSource == "cloud"
 
   // used by select voice to play voice without it being assigned to player or opponent
   // Touch only (Use Voice: No): nothing is said and nothing listened to
@@ -1050,17 +1061,13 @@
       return
     }
 
-    // Standalone: the device's own voices; with ?preview=on, the server's clips for a
-    // Google or Lemonfox voice (the same in every browser and in the apps), with the
-    // device's voice for any line the server has no clip for.
-    // A device voice chosen in Select Voices is used; otherwise the language's
-    // first voice for the player and second for the opponent.
-    const vendorNow = usePlayerVoice ? connectionStore.getPlayerMp3Vendor : connectionStore.getOpponentMp3Vendor
-    if (!connectionStore.getUseServer && !(connectionStore.getPreview && vendorNow != DEVICE_VENDOR)) {
-      const vendor = usePlayerVoice ? connectionStore.getPlayerMp3Vendor : connectionStore.getOpponentMp3Vendor
-      const name = usePlayerVoice ? connectionStore.getPlayerMp3Name : connectionStore.getOpponentMp3Name
-      const lang = usePlayerVoice ? connectionStore.getPlayerMp3Lang : connectionStore.getOpponentMp3Lang
-      speakDeviceVoice(whatToSay, lang, (vendor == DEVICE_VENDOR) ? name : "", !usePlayerVoice)
+    // Cloud voices (the server's recordings, the same in every browser and in the apps)
+    // or the system voices (the device's own), as chosen in Select Voices. Standalone
+    // offers the cloud voices with ?preview=on for now. A system voice not chosen is
+    // the language's first voice for the player and second for the opponent.
+    if (!cloudVoicesOn()) {
+      const system = systemVoice(!usePlayerVoice)
+      speakDeviceVoice(whatToSay, system.lang, system.name, !usePlayerVoice)
       return
     }
 

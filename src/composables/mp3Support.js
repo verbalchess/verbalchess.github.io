@@ -199,12 +199,10 @@ export function verifyMp3NameLanguage(languageInUse) {
   var opponentMp3Lang = connectionStore.getOpponentMp3Lang
   var opponentMp3Vendor = connectionStore.getOpponentMp3Vendor
 
-  // Standalone keeps a device voice chosen for this language (deviceVoices.js).
-  // The hosted version can't use one, so it falls back to the Google default below.
-  const keepDevice = (vendor, lang) => !connectionStore.getUseServer && vendor == "device" &&
-                                       lang.startsWith(languageInUse)
-  var playerExists = keepDevice(playerMp3Vendor, playerMp3Lang)
-  var opponentExists = keepDevice(opponentMp3Vendor, opponentMp3Lang)
+  // These are the cloud voices only: the device's own voices are kept apart
+  // (connectionStore's system voices), so a voice not in the list gets the default below.
+  var playerExists = false
+  var opponentExists = false
 
   // if mp3 language is right, see if the name exists
   if (!playerExists && playerMp3Lang.startsWith(languageInUse)) {
