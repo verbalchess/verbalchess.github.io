@@ -7681,22 +7681,6 @@ const phraseJson =
         "pt": "Nova posição"
     },
     {
-        "en": "Standalone: Stockfish plays on this device, at every skill level, with all the blindfold stepping stones. Your games are kept on this device.",
-        "es": "Independiente: Stockfish juega en este dispositivo, en todos los niveles de habilidad, con todos los peldaños para jugar a ciegas. Tus partidas se guardan en este dispositivo.",
-        "fr": "Autonome : Stockfish joue sur cet appareil, à tous les niveaux, avec toutes les étapes de l'aveugle. Vos parties sont conservées sur cet appareil.",
-        "de": "Eigenständig: Stockfish spielt auf diesem Gerät, auf jeder Spielstärke, mit allen Blindschach-Stufen. Deine Partien werden auf diesem Gerät gespeichert.",
-        "it": "Autonomo: Stockfish gioca su questo dispositivo, a ogni livello, con tutti i gradini per giocare alla cieca. Le tue partite restano su questo dispositivo.",
-        "pt": "Autónomo: o Stockfish joga neste dispositivo, em todos os níveis, com todos os degraus para jogar às cegas. Os seus jogos ficam guardados neste dispositivo."
-    },
-    {
-        "en": "(Standalone)",
-        "es": "(Independiente)",
-        "fr": "(Autonome)",
-        "de": "(Eigenständig)",
-        "it": "(Autonomo)",
-        "pt": "(Autónomo)"
-    },
-    {
         "en": "Welcome to Verbal Chess",
         "es": "Bienvenido a Verbal Chess",
         "fr": "Bienvenue sur Verbal Chess",
@@ -10690,14 +10674,6 @@ const phraseJson =
         "de": "Henry Feldman auf Substack: Neuigkeiten zu Verbal Chess",
         "it": "Henry Feldman su Substack: novità su Verbal Chess",
         "pt": "Henry Feldman no Substack: novidades do Verbal Chess"
-    },
-    {
-        "en": "Puzzles & Visualization: free in Verbal Chess Standalone",
-        "es": "Problemas y visualización: gratis en Verbal Chess Standalone",
-        "fr": "Problèmes et visualisation : gratuits dans Verbal Chess Standalone",
-        "de": "Aufgaben & Visualisierung: kostenlos in Verbal Chess Standalone",
-        "it": "Problemi e visualizzazione: gratis in Verbal Chess Standalone",
-        "pt": "Problemas e visualização: grátis no Verbal Chess Standalone"
     },
     {
         "en": "Puzzles & Visualization",
