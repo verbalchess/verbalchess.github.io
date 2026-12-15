@@ -187,7 +187,6 @@
   const showState = ref(SHOW_CHALLENGE)
 
   var singleOptionForChallenge = false
-  var explainForState = SHOW_CHALLENGE
 
   const TOOLBAR_CHALLENGE = 0
   const TOOLBAR_OPTIONS = 1
@@ -529,8 +528,17 @@
 
   // START Explain Tour Routines
 
+  // the screen Explain was opened from (the challenge, the options list or one
+  // option) and its words, so Done goes back there, as in VerbalPlayView
+  var explainForState = null
+  var explainForStateWordList = null
+
   function explainTourInitialize(pageName,errorText) {
     //console.log("in explain tour initialize")
+    if (showState.value != SHOW_EXPLAINTOUR) {
+      explainForState = showState.value
+      explainForStateWordList = wordlist.value
+    }
     showState.value = SHOW_EXPLAINTOUR
     explainTourScreen.value = (errorText == null) ? pageName : ("ERROR:" + errorText);
     wordlist.value = connectionStore.getExplainTourWords
@@ -552,8 +560,16 @@
         connectionStore.setMicrophoneIsMuted(false)
         break
       case "done" :
-        showState.value = SHOW_CHALLENGE
-        wordlist.value = wordlistChallenge
+        // back to where Explain was opened (the challenge if that's unknown)
+        if (explainForState != null && explainForState != SHOW_EXPLAINTOUR) {
+          showState.value = explainForState
+          wordlist.value = explainForStateWordList
+        }
+        else {
+          showState.value = SHOW_CHALLENGE
+          wordlist.value = wordlistChallenge
+        }
+        explainForState = null
         emit("word-list",wordlist.value)
         wordlistTrigger.value++
         break
