@@ -11738,6 +11738,14 @@ const phraseJson =
         "de": "Standard",
         "it": "Predefinita",
         "pt": "Predefinida"
+    },
+    {
+        "en": "Opens in your browser",
+        "es": "Se abre en el navegador",
+        "fr": "S'ouvre dans le navigateur",
+        "de": "Öffnet sich im Browser",
+        "it": "Si apre nel browser",
+        "pt": "Abre no navegador"
     }
 ]
 
