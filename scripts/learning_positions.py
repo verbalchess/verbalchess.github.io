@@ -25,6 +25,13 @@ really is free (WORKS) or only looks free (DECOY: taking loses), and sorts it:
 Each exercise is the position BEFORE the opponent's move (the app plays that move, as
 Puzzles does), so the player sees the piece arrive or the defender leave.
 
+The app mixes the two (25, 50, 75 or 100% really free), so the player can't assume a piece
+is there to take, as in a real game, and shows why a decoy loses:
+  "punish"   (decoys) the capture, then Stockfish's line that punishes it, up to PUNISH_PLIES
+             moves after the capture, in UCI
+  "pinned", "pinner"   (pinned_to_king) the square of the piece that would take, and of the
+             piece pinning it to the king: there's no capture to play out
+
 Usage:
   python3 learning_positions.py games.pgn.zst [more.pgn ...] --out learning \\
       --target-works 100000 --target-decoys 100000 --workers 6 --max-elo 1800
@@ -43,6 +50,7 @@ import chess, chess.engine, chess.pgn
 
 VALUE = {chess.PAWN : 1, chess.KNIGHT : 3, chess.BISHOP : 3, chess.ROOK : 5, chess.QUEEN : 9, chess.KING : 0}
 MATE = 10000
+PUNISH_PLIES = 6            # the punishing line after a decoy's capture: enough to see the loss
 
 # ---------------------------------------------------------------- reading games
 
@@ -194,6 +202,17 @@ def trap_kind(board, capture, target, pv, after_capture_score):
         line.push(move)
     return "other"
 
+def pin_of(board, target, us):
+    """pinned_to_king: our piece that attacks target but is pinned, and their piece pinning it."""
+    them = not us
+    for attacker in board.attackers(us, target):
+        if board.is_pinned(us, attacker):
+            ray = board.pin(us, attacker)
+            pinners = [sq for sq in ray if board.piece_at(sq) and board.piece_at(sq).color == them]
+            return { "pinned" : chess.square_name(attacker),
+                     "pinner" : chess.square_name(pinners[0]) if pinners else None }
+    return { "pinned" : None, "pinner" : None }
+
 # ---------------------------------------------------------------- one game
 
 def find_in_game(args):
@@ -226,7 +245,7 @@ def find_in_game(args):
         capture = best_capture(board, target)
         if capture is None:
             # attacked and undefended, but the only attacker is pinned to its king
-            record.update(kind="decoy", trap="pinned_to_king", answer=None, capture=None)
+            record.update(kind="decoy", trap="pinned_to_king", answer=None, capture=None, **pin_of(board, target, us))
             found.append(record)
             continue
         record["capture"] = capture.uci()
@@ -243,7 +262,8 @@ def find_in_game(args):
         elif ec <= e0 - 100 and ec <= eb - 150:
             record.update(kind="decoy", answer=pv_best[0].uci() if pv_best else None,
                           trap=trap_kind(board, capture, target, pv_after, ec),
-                          how="just_moved" if just_moved else "uncovered")
+                          how="just_moved" if just_moved else "uncovered",
+                          punish=[capture.uci()] + [m.uci() for m in pv_after[:PUNISH_PLIES]])
             found.append(record)
     return found
 
