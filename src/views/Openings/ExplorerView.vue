@@ -74,18 +74,27 @@
               <tbody>
                <template v-for="(m, i) in moves" :key="m.uci">
                 <!-- moves played only at other levels come after a heading -->
-                <tr v-if="m.firstOther" class="ex-other-head"><td colspan="5">{{ otherLevelsText }}</td></tr>
-                <tr v-if="m.firstEngine" class="ex-other-head"><td colspan="5">{{ stockfishText }}</td></tr>
-                <tr :class="{ 'ex-picked' : m.selected, 'ex-mine' : m.mine, 'ex-needed' : m.needed, 'ex-answered' : m.answered,
+                <tr v-if="m.firstOther" class="ex-other-head"><td colspan="6">{{ otherLevelsText }}</td></tr>
+                <tr v-if="m.firstEngine" class="ex-other-head"><td colspan="6">{{ stockfishText }}</td></tr>
+                <tr :class="{ 'ex-picked' : m.selected && !barsMode, 'ex-mine' : m.mine, 'ex-needed' : m.needed, 'ex-answered' : m.answered,
                               'ex-plain' : building && !m.needed && !m.mine }">
-                  <td>
+                  <!-- the chart's ticks: not with the bars, which show every move -->
+                  <td v-if="!barsMode">
                     <input type="checkbox" :checked="m.selected" @change="toggleCompare(i)"
                            :aria-label="compareLabel + ' ' + m.san" />
                   </td>
                   <td class="ex-move" @click="playListed(i)">{{ m.san }}</td>
-                  <td class="ex-num" v-if="!myGames" @click="playListed(i)">{{ m.noGames || m.otherLevels ? "–" : (opponentsTurn ? reachPercent * m.percent / 100 : reachPercent).toFixed(2) + "%" }}</td>
-                  <td class="ex-sym" @click="playListed(i)">{{ m.engineScore || scoreSymbol(m.score) }}</td>
+                  <td class="ex-num" v-if="!myGames && !(barsMode && narrowBars)" @click="playListed(i)">{{ m.noGames || m.otherLevels ? "–" : (opponentsTurn ? reachPercent * m.percent / 100 : reachPercent).toFixed(2) + "%" }}</td>
+                  <td class="ex-sym" v-if="!barsMode || m.engineScore" @click="playListed(i)">{{ m.engineScore || scoreSymbol(m.score) }}</td>
                   <td class="ex-num" @click="playListed(i)">{{ m.noGames ? "–" : gamesText(m.games) }}</td>
+                  <!-- Win / Loss Bars: White's share of the decided games, then Black's (draws aren't in the files) -->
+                  <td v-if="barsMode && !m.engineScore" class="ex-bar-cell" @click="playListed(i)">
+                    <div class="ex-bar" v-if="!m.noGames && m.games > 0" role="img"
+                         :aria-label="barLabel(m)">
+                      <div class="ex-bar-white" :style="{ width : m.whitePercent + '%' }">{{ barText(m.whitePercent) }}</div>
+                      <div class="ex-bar-black" :style="{ width : (100 - m.whitePercent) + '%' }">{{ barText(100 - m.whitePercent) }}</div>
+                    </div>
+                  </td>
                 </tr>
                </template>
               </tbody>
@@ -97,7 +106,7 @@
               <RepertoireTree :repertoireId="props.repertoireId" :line="lineSans" :version="treeVersion"
                               :coverage="treeCoverage()" @go="goToLine" />
             </div>
-            <div class="ex-chart" :style="styleChart" v-else-if="chartOptions">
+            <div class="ex-chart" :style="styleChart" v-else-if="chartOptions && !barsMode">
               <ag-charts :options="chartOptions" />
             </div>
           </div>
@@ -215,7 +224,7 @@
   const voiceHint = translateEnglishWords("play") + " " + translateEnglishWords("move") + " / " +
                     translateEnglishWords("compare") + " " + translateEnglishWords("move")
   const MOVE_WORDS = "play compare rook bishop knight king queen pawn takes capture castle short long to " + SQUARE_WORD_LIST
-  const WORDS = building ? "command back tree graph comment options option remove explain done mute listen scroll up down " + MOVE_WORDS
+  const WORDS = building ? "command back tree graph bars comment options option remove explain done mute listen scroll up down " + MOVE_WORDS
               : myGames ? "command back rewind start flip turn explain done mute listen scroll up down " + MOVE_WORDS
                         : "command back flip turn ask options option explain done mute listen scroll up down " + MOVE_WORDS
   emit("word-list", WORDS)
@@ -248,6 +257,17 @@
   var myGamesList = []                 // My Games: the player's games (userGames.js)
 
   const settings = ref(loadExplorerSettings())
+  // Show Outcomes As (Options): "standing", the move-15 chart; or "bars", each move's
+  // Win / Loss bar beside it, the chart gone and the list as wide as the screen allows.
+  // Not in My Games, whose rows are the player's own results.
+  const barsMode = computed(() => !myGames && settings.value.outcomes == "bars")
+  const narrowBars = ref(false)        // a phone held upright: the bars without the % column
+  var treeOpen = false                 // the builder's tree is in the chart's place (showTree)
+  // the list takes the chart's room: the bars, unless the builder's tree is showing
+  const wideList = () => barsMode.value && !(building && treeOpen)
+  const barText = (p) => p >= 12 ? Math.round(p) + "%" : ""
+  const barLabel = (m) => translateEnglishWords("White") + " " + Math.round(m.whitePercent) + "%, " +
+                          translateEnglishWords("Black") + " " + Math.round(100 - m.whitePercent) + "%"
 
   // the rating bands shown: the repertoire's in the builder, the explorer's otherwise
   const bands = () => building ? { band : repertoire.band, bandTo : repertoire.bandTo }
@@ -271,6 +291,7 @@
     styleTopline.value = buildStyleTopline(space)
     styleMiddle.value = buildStyleMiddle(space)
     const portrait = isScreenPortraitOrientation(space)
+    narrowBars.value = space.width < 500
     const middleHeight = space.height - 56
     if (portrait) {
       // as ChessVis: the board at most 40% of the height, centred, the line and
@@ -289,7 +310,8 @@
                                 "pointer-events" : "none", background : "transparent" }
         styleInfo.value = { position : "absolute", top : infoTop + "px", left : left + "px", width : width + "px", height : infoHeight + "px",
                             overflow : "hidden", "pointer-events" : "auto" }
-        styleList.value = { position : "absolute", top : restTop + "px", left : left + "px", width : LIST_WIDTH + "px",
+        styleList.value = { position : "absolute", top : restTop + "px", left : left + "px",
+                            width : (wideList() ? Math.min(width, 760) : LIST_WIDTH) + "px",
                             height : restHeight + "px", "overflow-y" : "auto", "pointer-events" : "auto" }
         styleChart.value = { position : "absolute", top : restTop + "px", left : (left + LIST_WIDTH + 10) + "px",
                              width : (width - LIST_WIDTH - 10) + "px", height : restHeight + "px", "pointer-events" : "auto", "margin-top" : "0px" }
@@ -314,7 +336,8 @@
       styleTextArea.value = { position : "absolute", top : "0px", left : "0px", width : space.width + "px", height : middleHeight + "px",
                               "pointer-events" : "none", background : "transparent" }
       const listLeft = left + side + 10
-      const listWidth = Math.max(300, Math.floor(space.width * 0.24))
+      const listWidth = wideList() ? Math.min(760, space.width - listLeft - space.leftRightIndent)
+                                   : Math.max(300, Math.floor(space.width * 0.24))
       styleInfo.value = { position : "absolute", top : (side + 6) + "px", left : left + "px", width : side + "px",
                           height : (middleHeight - side - 6) + "px", "overflow-y" : "auto", "pointer-events" : "auto" }
       styleList.value = { position : "absolute", top : "0px", left : listLeft + "px", width : listWidth + "px",
@@ -585,6 +608,10 @@
   }
 
   function buildChart() {
+    if (barsMode.value) {
+      chartOptions.value = null
+      return
+    }
     const chosen = moves.value.filter((m) => m.selected && m.binTotal > 0)
     if (!chosen.length) {
       chartOptions.value = null
@@ -760,7 +787,13 @@
 
   function toggleTree() {
     showTree.value = !showTree.value
-    toolbarAt(TOOLBAR_TREE).label = translateEnglishWords(showTree.value ? "Graph" : "Tree")
+    treeOpen = showTree.value
+    setTreeLabel()
+    updateWidthHeights()             // with the bars, the list makes room for the tree
+  }
+  // Tree, or (the tree shown) what comes back: the chart, or the bars
+  function setTreeLabel() {
+    toolbarAt(TOOLBAR_TREE).label = translateEnglishWords(!showTree.value ? "Tree" : barsMode.value ? "Bars" : "Graph")
     toolbarTrigger.value++
   }
 
@@ -906,14 +939,17 @@
 
   // the builder: the rating bands are the repertoire's, and the persona is
   // the explorer's (its AI); it removes a move instead
-  const OPTION_BAND = 0, OPTION_PERSONA = 1, OPTION_FEN = 2, OPTION_PGN = 3, OPTION_REMOVE = 4, OPTION_COVERAGE = 5
+  const OPTION_BAND = 0, OPTION_PERSONA = 1, OPTION_FEN = 2, OPTION_PGN = 3, OPTION_REMOVE = 4, OPTION_COVERAGE = 5,
+        OPTION_OUTCOMES = 6
   const OPTIONS = building ? [
+    { key : OPTION_OUTCOMES, heading : "Show Outcomes As", words : "outcomes" },
     { key : OPTION_COVERAGE, heading : "Coverage in Tree", words : "coverage" },
     { key : OPTION_FEN, heading : "Board Position to Clipboard", words : "board" },
     { key : OPTION_PGN, heading : "Game to Clipboard", words : "game" },
     { key : OPTION_REMOVE, heading : "Remove Move", words : "remove" },
   ] : [
     { key : OPTION_BAND, heading : "Rating Band", words : "rating band" },
+    { key : OPTION_OUTCOMES, heading : "Show Outcomes As", words : "outcomes" },
     { key : OPTION_PERSONA, heading : "AI Persona", words : "persona" },
     { key : OPTION_FEN, heading : "Board Position to Clipboard", words : "board" },
     { key : OPTION_PGN, heading : "Game to Clipboard", words : "game" },
@@ -928,7 +964,14 @@
   const singleOptionWordsSpoken = ref("")
   const singleOptionWordsSpokenTrigger = ref(0)
   var singleOptionWhich = OPTION_PERSONA
-  var copiedNote = ["", "", "", "", "", ""]   // "Copied" under FEN / PGN once done
+  var copiedNote = ["", "", "", "", "", "", ""]   // "Copied" under FEN / PGN once done
+
+  // Show Outcomes As: the two ways, and the one chosen (explorer settings, so it follows the user)
+  const OUTCOME_CHOICES = [
+    { value : "standing", label : "Standing at Move 15", words : "standing" },
+    { value : "bars", label : "Win / Loss Bars", words : "win" },
+  ]
+  const outcomesValue = () => settings.value.outcomes == "bars" ? "bars" : "standing"
 
   // the builder's tree shows the % of games and the gaps (explorer settings, so it follows the user)
   const treeCoverage = () => settings.value.treeCoverage !== false
@@ -941,7 +984,8 @@
     const last = building ? lastRepertoireMove() : null
     const current = [levelName(), translatePhrase(personaOf(settings.value.persona).label), copiedNote[OPTION_FEN], copiedNote[OPTION_PGN],
                      last ? last.san : translatePhrase("The last move isn't in the repertoire."),
-                     translateEnglishWords(treeCoverage() ? "Yes" : "No")]
+                     translateEnglishWords(treeCoverage() ? "Yes" : "No"),
+                     translatePhrase(OUTCOME_CHOICES.find((c) => c.value == outcomesValue()).label)]
     multipleOptionsArray.value = OPTIONS.map((o, i) => ({
       index : i, heading : translatePhrase(o.heading), headingWords : o.words, varname : "" + o.key,
       display : [], displayWords : [], values : [], current : "", currentString : current[o.key]
@@ -965,6 +1009,16 @@
       singleOptionSelected.value = treeCoverage() ? "yes" : "no"
       showState.value = SHOW_SINGLE_OPTION
       emit("word-list", buildWordListFromChoiceList(["yes", "no"]))
+      return
+    }
+    if (i == OPTION_OUTCOMES) {
+      singleOptionWhich = shown
+      singleOptionHeading.value = translatePhrase(OPTIONS[shown].heading)
+      singleOptionArray.value = OUTCOME_CHOICES.map((c, j) => ({ index : j, name : translatePhrase(c.label), id : c.value,
+                                                                 words : c.words, radio : c.value }))
+      singleOptionSelected.value = outcomesValue()
+      showState.value = SHOW_SINGLE_OPTION
+      emit("word-list", buildWordListFromChoiceList(OUTCOME_CHOICES.map((c) => c.words)))
       return
     }
     if (i == OPTION_FEN || i == OPTION_PGN) {
@@ -996,6 +1050,14 @@
     }
     if (OPTIONS[singleOptionWhich].key == OPTION_COVERAGE) {
       saveSettings({ treeCoverage : value == "yes" })
+      return
+    }
+    if (OPTIONS[singleOptionWhich].key == OPTION_OUTCOMES) {
+      saveSettings({ outcomes : value })
+      updateWidthHeights()
+      buildChart()                   // back to the chart: drawn again (with the bars: none)
+      if (building)
+        setTreeLabel()
       return
     }
     saveSettings({ persona : value })
@@ -1167,7 +1229,7 @@
     else if (myGames && (has("rewind") || has("start"))) rewind()
     else if (!building && (has("flip") || has("turn"))) toolbarClick(TOOLBAR_FLIP)
     else if (!building && !myGames && has("ask")) askAI()
-    else if (building && (has("tree") || has("graph"))) toggleTree()
+    else if (building && (has("tree") || has("graph") || has("bars"))) toggleTree()
     else if (building && has("comment")) openComment()
     else if (building && has("remove")) askRemove()
     else if (!myGames && (has("options") || has("option"))) openOptions()
@@ -1193,6 +1255,11 @@
 .ex-moves th { font-weight: normal; font-size: 0.8em; opacity: 0.7; text-align: left; }
 .ex-moves td { padding: 3px 4px; cursor: pointer; }
 .ex-other-head td { font-size: 0.8em; opacity: 0.7; padding-top: 8px; cursor: default; }
+.ex-bar-cell { width: 55%; min-width: 120px; }
+.ex-bar { display: flex; height: 1.35em; border-radius: 0.7em; overflow: hidden; border: 1px solid #777;
+          font-size: 0.85em; line-height: 1.35em; }
+.ex-bar-white { background: #e8e8e8; color: #222; text-align: center; white-space: nowrap; overflow: hidden; }
+.ex-bar-black { background: #3a3a3a; color: #f2f2f2; text-align: center; white-space: nowrap; overflow: hidden; }
 .ex-move { font-weight: bold; }
 .ex-num { text-align: right; }
 .ex-sym { text-align: center; font-weight: bold; }
