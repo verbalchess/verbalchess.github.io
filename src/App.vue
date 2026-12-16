@@ -724,6 +724,17 @@
   function recognizerSampleRate() {
     return Math.max(audioContext?.sampleRate || 48000, 16000)
   }
+  // A Bluetooth hands-free microphone (a headset, a car kit) is often quiet, so
+  // recognizer-processor.js raises its level. It counts as one when the audio comes
+  // at under 16 kHz, or when the microphone reports a call-quality rate (8, 16 or
+  // 24 kHz). ?micgain=on raises the level of any microphone, for that visit only.
+  const MIC_GAIN_ALWAYS = new URLSearchParams(window.location.search).get("micgain") == "on"
+  function micIsHandsFree() {
+    if (MIC_GAIN_ALWAYS || (audioContext?.sampleRate || 48000) < 16000)
+      return true
+    const rate = mediaStream?.getAudioTracks()[0]?.getSettings?.().sampleRate
+    return rate > 0 && rate < 44100
+  }
   var mediaStream = null
   var recognizerNode = null          // Vosk's AudioWorkletNode, kept across microphone reopenings
   var micSourceNode = null           // the microphone's node feeding recognizerNode
@@ -1294,7 +1305,7 @@
       console.log("after new audioworkletnode")
 
       recognizerProcessor.port.postMessage(
-       {action: 'init', recognizerId: recognizer.id}, [ channel.port2 ])
+       {action: 'init', recognizerId: recognizer.id, handsFree: micIsHandsFree()}, [ channel.port2 ])
 
       console.log("after postmessage")
 
@@ -1307,7 +1318,7 @@
       source.connect(recognizerProcessor);
       micSourceNode = source
 
-      console.log("AudioContext Sample Rate:", audioContext.sampleRate);
+      console.log("AudioContext Sample Rate:", audioContext.sampleRate, "hands-free level:", micIsHandsFree());
 
       startASRStatus.value = "audioDone"
       startASRStatusTrigger.value++
@@ -1574,7 +1585,7 @@
       voskModel.registerPort(channel.port1)
 
       recognizerProcessor.port.postMessage(
-        { action: 'init', recognizerId: recognizer.id }, [channel.port2]
+        { action: 'init', recognizerId: recognizer.id, handsFree: micIsHandsFree() }, [channel.port2]
       )
 
       console.log("after postmessage")
@@ -1591,7 +1602,7 @@
       source.connect(recognizerProcessor)
       micSourceNode = source
 
-      console.log("AudioContext Sample Rate:", audioContext.sampleRate)
+      console.log("AudioContext Sample Rate:", audioContext.sampleRate, "hands-free level:", micIsHandsFree())
 
       startASRStatus.value = "audioDone"
       startASRStatusTrigger.value++
