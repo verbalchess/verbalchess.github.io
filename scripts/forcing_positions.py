@@ -12,6 +12,9 @@ Three families, each from real games, each as one JSON-lines file per bucket in 
                threat_fork         they threaten a fork
                threat_double       two of your pieces are attacked at once
                threat_other        something else (a trapped piece, a pin, ...)
+               threat_none         NOT a threat: their move made what looks like a new attack
+                                   on one of your pieces, but passing would cost nothing
+                                   ("looks": those squares). The answer is "none".
              Each record has the threat, the moves that meet it ("accept": every move within
              80 centipawns of the best, out of Stockfish's top 5), and whether the player
              in the game found one.
@@ -20,6 +23,10 @@ Three families, each from real games, each as one JSON-lines file per bucket in 
                forcing_check       the winning move is a check
                forcing_capture     ... a capture
                forcing_threat      ... a quiet move that threatens something (the hardest)
+               forcing_none        NOT a win: you have at least 3 forcing moves, none of them
+                                   works (each is at least 150 centipawns worse than the best
+                                   move, a quiet one), and their move was no mistake. The
+                                   answer is "none": play a normal move ("accept").
              Each record lists all the forcing moves with Stockfish's score for each, so the
              tempting ones that don't work are there too.
 
@@ -29,9 +36,14 @@ Three families, each from real games, each as one JSON-lines file per bucket in 
                count_captures   your captures
                count_attacked   your pieces (not the king) that their pieces attack
                count_hanging    your pieces that are attacked and not defended
+               count_attacked_none, count_hanging_none   the same questions when the answer
+                                is none (some of their pieces near yours, so it isn't obvious)
 
 Every record starts from the position BEFORE the opponent's last move ("fen" + "setup"),
 so the app can play that move first, as Puzzles does. "rating" is made up, about 400 to 1100.
+
+The *_none buckets let the app mix positions where there is nothing to find with ones where
+there is (25, 50, 75 or 100%), so the player can't assume there's a tactic, as in a real game.
 
 Usage:
   python3 forcing_positions.py games.pgn.zst --out forcing --max-elo 1800 --workers 8
@@ -60,6 +72,7 @@ ENGINE = None
 LIMIT = None
 FAMILIES = ()
 PER_GAME = 2
+NONE_TRIES = 4              # forcing_none: at most this many full looks at the forcing moves a game
 
 def start_worker(path, depth, families, per_game):
     global ENGINE, LIMIT, FAMILIES, PER_GAME
@@ -123,8 +136,9 @@ def forks(board, move, victim_side):
 
 # ---------------------------------------------------------------- the three families
 
-def threat_record(board, us, best, top):
-    """board: us to move, not in check. best: our best score. top: our top lines."""
+def threat_record(board, us, best, top, before):
+    """board: us to move, not in check. best: our best score. top: our top lines.
+    before: the board before their move (them to move)."""
     if abs(best) > 600:                     # already decided: not the time to learn this
         return None
     passed = board.copy(); passed.push(chess.Move.null())
@@ -135,6 +149,8 @@ def threat_record(board, us, best, top):
     them_lines.sort(key=lambda l: l[0])
     after_pass, pv = them_lines[0]
     cost = best - after_pass
+    if cost < 60:
+        return no_threat_record(board, us, best, top, before, passed)
     if cost < 250:
         return None
     threat = pv[0]
@@ -155,6 +171,34 @@ def threat_record(board, us, best, top):
     rating += 100 if len(accept) == 1 else 0
     return { "bucket" : kind, "threat" : threat.uci(), "threatSan" : passed.san(threat),
              "threatCost" : cost, "accept" : accept, "eval" : best, "rating" : rating }
+
+def no_threat_record(board, us, best, top, before, passed):
+    """threat_none: their move looks like it attacks something of ours (a new profitable
+    attack, statically), but passing costs nothing."""
+    new = threatened(passed, not us) - threatened(before, not us)
+    if not new:
+        return None
+    accept = [pv[0].uci() for score, pv in top if score >= best - 80]
+    rating = 600 + 50 * min(2, len(new) - 1)
+    return { "bucket" : "threat_none", "threat" : None, "looks" : sorted(chess.square_name(sq) for sq in new),
+             "accept" : accept, "eval" : best, "rating" : rating }
+
+def no_forcing_record(board, us, best, top, before_eval):
+    """forcing_none: at least 3 forcing moves, none works; the best move is a quiet one."""
+    if abs(before_eval) > 300 or not top or best - before_eval >= 100 or abs(best) > 300:
+        return None                         # their move wasn't a mistake, and nothing's decided
+    candidates = forcing_moves(board)
+    if len(candidates) < 3 or top[0][1][0] in candidates:
+        return None
+    scored = lines(board, us, multipv=len(candidates), moves=candidates)
+    if not scored or best - scored[0][0] < 150:
+        return None                         # a forcing move is good enough
+    moves = [{ "uci" : pv[0].uci(), "san" : board.san(pv[0]), "kind" : kind_of(board, pv[0]),
+               "score" : score } for score, pv in scored]
+    accept = [pv[0].uci() for score, pv in top if score >= best - 80 and pv[0] not in candidates]
+    rating = 650 + min(200, 25 * (len(candidates) - 3))
+    return { "bucket" : "forcing_none", "answer" : None, "accept" : accept, "forcing" : moves,
+             "eval" : best, "evalBefore" : before_eval, "rating" : rating }
 
 def forcing_record(board, us, best, top, before_eval):
     if abs(before_eval) > 300 or not top or best - before_eval < 200:
@@ -188,6 +232,15 @@ def count_records(board, us):
     attacked = [sq for sq in mine if board.attackers(not us, sq)]
     hanging = [sq for sq in attacked if not board.attackers(us, sq)]
     pieces = len(board.piece_map())
+    # none: only when at least 2 of their pieces (not pawns or the king) are within 2 squares
+    # of one of yours, so "none" takes a look rather than being obvious
+    theirs = [sq for sq in chess.SQUARES if board.piece_at(sq) and board.piece_at(sq).color != us
+              and board.piece_at(sq).piece_type not in (chess.PAWN, chess.KING)]
+    near = sum(1 for sq in theirs if any(chess.square_distance(sq, m) <= 2 for m in mine))
+    for bucket, items in (("count_attacked_none", attacked), ("count_hanging_none", hanging)):
+        if not items and near >= 2 and not (bucket == "count_hanging_none" and not attacked):
+            out.append({ "bucket" : bucket, "count" : 0, "answer" : [],
+                         "rating" : 450 + (60 if pieces > 20 else 0) })
     for bucket, items, top, as_moves in (("count_checks", checks, 4, True), ("count_captures", captures, 5, True),
                                          ("count_attacked", attacked, 4, False), ("count_hanging", hanging, 3, False)):
         if 1 <= len(items) <= top:
@@ -202,6 +255,7 @@ def count_records(board, us):
 def find_in_game(args):
     source, white_elo, black_elo, moves = args
     found, per = [], {}
+    tries = 0                               # forcing_none looks this game
     board = chess.Board()
     last = 30                               # score of the current board for the side to move
     for ply, uci in enumerate(moves):
@@ -227,14 +281,20 @@ def find_in_game(args):
         records = []
         if quiet and ply >= 8:
             if "threat" in FAMILIES:
-                r = threat_record(board, us, last, top)
+                r = threat_record(board, us, last, top, before)
                 if r:
                     r["gameFound"] = game_move in r["accept"]
                     records.append(("threat", r))
             if "forcing" in FAMILIES:
                 r = forcing_record(board, us, last, top, before_eval)
+                # none: costs a look at every forcing move, so only while this game has room for
+                # one, and at most NONE_TRIES looks a game
+                if not r and per.get("forcing_none", 0) < PER_GAME and tries < NONE_TRIES:
+                    if len(forcing_moves(board)) >= 3:
+                        tries += 1
+                    r = no_forcing_record(board, us, last, top, before_eval)
                 if r:
-                    r["gameFound"] = game_move == r["answer"]
+                    r["gameFound"] = game_move == r["answer"] if r["answer"] else game_move in r["accept"]
                     records.append(("forcing", r))
             if "count" in FAMILIES and ply % 6 == 0:
                 for r in count_records(board, us):

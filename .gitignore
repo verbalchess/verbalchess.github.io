@@ -26,3 +26,4 @@ pnpm-debug.log*
 *.sln
 *.sw?
 /mp3-pieces/
+__pycache__/
