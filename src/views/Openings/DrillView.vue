@@ -78,6 +78,7 @@
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
   import { bandRange } from '@/composables/explorerData.js'
   import { todaysDrill, recordLine } from '@/composables/drillData.js'
+  import { markUsed } from '@/composables/repertoireData.js'
   import { recordDrillAttempt } from '@/composables/attemptsData.js'
   import { showConfetti } from '@/composables/celebrate.js'
 
@@ -223,6 +224,7 @@
 
   function startRepertoire() {
     repertoire = queue[repIndex].repertoire
+    markUsed(repertoire.id)
     lineIndex = 0
     orientation.value = repertoire.color == "w" ? "white" : "black"
     heading.value = repertoire.name + ", " + translateEnglishWords("Rating") + ": " + bandRange(repertoire.band, repertoire.bandTo) +

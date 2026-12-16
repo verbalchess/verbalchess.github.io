@@ -75,7 +75,7 @@
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
   import { bandRange, positionRows, summarizeMoves } from '@/composables/explorerData.js'
-  import { currentRepertoire, loadMoves, movesAt } from '@/composables/repertoireData.js'
+  import { currentRepertoire, loadMoves, movesAt, markUsed } from '@/composables/repertoireData.js'
   import { getStockfishMove, evaluatePosition, warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { recordPracticeAttempt } from '@/composables/attemptsData.js'
 
@@ -153,6 +153,8 @@
   // ---- the repertoire: the current one (highlighted in Repertoires), as ChessVis
   function startCurrent() {
     repertoire = currentRepertoire()
+    if (repertoire)
+      markUsed(repertoire.id)
     if (!repertoire || Object.keys(loadMoves(repertoire.id)).length == 0) {
       repertoire = null
       heading.value = translateEnglishWords("Practice")

@@ -47,8 +47,9 @@
           <div class="rp-status" aria-live="polite">{{ status }}</div>
           <ag-grid-vue :class="isDark ? 'ag-theme-alpine-dark' : 'ag-theme-alpine'" class="rp-grid"
                        :columnDefs="columnDefs" :rowData="rowData" :getRowId="(p) => p.data.id"
-                       rowSelection="single" :suppressCellFocus="true"
-                       :overlayNoRowsTemplate="noRowsText" @grid-ready="gridReady" @row-clicked="rowClicked" />
+                       rowSelection="single" :suppressCellFocus="true" :defaultColDef="defaultColDef"
+                       :overlayNoRowsTemplate="noRowsText" @grid-ready="gridReady" @row-clicked="rowClicked"
+                       @sort-changed="sortChanged" />
         </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
       </div>
@@ -58,7 +59,11 @@
 
 <script setup>
   // The repertoire manager, as ChessVis's: the user's repertoires in a table
-  // (Drill, Color, Name, Rating, Percent Target, Lock, Last Update), and Add,
+  // (Drill, Color, Name, Rating, Percent Target, Lock, Last Used, Last Update),
+  // sorted by tapping a column's heading (again: the other way, then as they
+  // were); the sort is kept on this device. Last Used is when it was last
+  // opened in Build, the Tree Viewer or Practice, or drilled. # and "command
+  // three" go by the rows as shown. And Add,
   // Edit, Copy, Delete (asked first). A repertoire's settings (Edit, and after
   // Add) are a two-level list, as elsewhere: Name (typed), Color, Rating Band
   // (bands next to each other, as in the explorer), Percent Target; Drill and
@@ -154,16 +159,49 @@
     }
   }
 
+  // every column sorts, but #, which numbers the rows as shown
+  const defaultColDef = { sortable : true }
+  const byText = (a, b) => String(a || "").localeCompare(String(b || ""), undefined, { sensitivity : "base" })
+  const byTime = (a, b) => (a || 0) - (b || 0)
   const columnDefs = [
-    { headerName : "#", colId : "number", valueGetter : (p) => p.node.rowIndex + 1, width : 55 },
+    { headerName : "#", colId : "number", valueGetter : (p) => p.node.rowIndex + 1, width : 55, sortable : false },
     { headerName : translateEnglishWords("Drill"), field : "drill", cellRenderer : checkboxCell("drill", translateEnglishWords("Drill")), width : 75 },
     { headerName : translateEnglishWords("Color"), field : "color", valueFormatter : (p) => colorText(p.value), width : 90 },
-    { headerName : translateEnglishWords("Name"), field : "name", flex : 1, minWidth : 110 },
-    { headerName : translateEnglishWords("Rating"), colId : "rating", valueGetter : (p) => ratingText(p.data), width : 115 },
+    { headerName : translateEnglishWords("Name"), field : "name", flex : 1, minWidth : 110, comparator : byText },
+    { headerName : translateEnglishWords("Rating"), colId : "rating", valueGetter : (p) => ratingText(p.data), width : 115,
+      comparator : (a, b, nodeA, nodeB) => (nodeA.data.band - nodeB.data.band) || (nodeA.data.bandTo - nodeB.data.bandTo) },
     { headerName : translatePhrase("Percent Target"), field : "percent", valueFormatter : (p) => percentText(p.value), width : 190 },
     { headerName : translateEnglishWords("Lock"), field : "locked", cellRenderer : checkboxCell("locked", translateEnglishWords("Lock")), width : 75 },
-    { headerName : translatePhrase("Last Update"), field : "updated", valueFormatter : (p) => dateText(p.value), width : 160 },
+    { headerName : translatePhrase("Last Used"), field : "used", valueFormatter : (p) => p.value ? dateText(p.value) : "", width : 160,
+      comparator : byTime, sortingOrder : ["desc", "asc", null] },
+    { headerName : translatePhrase("Last Update"), field : "updated", valueFormatter : (p) => dateText(p.value), width : 160,
+      comparator : byTime, sortingOrder : ["desc", "asc", null] },
   ]
+
+  // the sort chosen, kept on this device: [{ colId, sort }]
+  const SORT_KEY = "repertoireManagerSort"
+  function sortChanged() {
+    if (!columnApi)
+      return
+    const sort = columnApi.getColumnState().filter((c) => c.sort).map((c) => ({ colId : c.colId, sort : c.sort }))
+    try { localStorage.setItem(SORT_KEY, JSON.stringify(sort)) } catch (e) {}
+    gridApi.refreshCells({ force : true })        // the # column follows the new order
+  }
+  function restoreSort() {
+    let sort = []
+    try { sort = JSON.parse(localStorage.getItem(SORT_KEY)) || [] } catch (e) {}
+    if (sort.length)
+      columnApi.applyColumnState({ state : sort, defaultState : { sort : null } })
+  }
+
+  // the rows as shown (sorted), for # and the numbers said
+  function shownRows() {
+    if (!gridApi)
+      return rowData.value
+    const rows = []
+    gridApi.forEachNodeAfterFilterAndSort((node) => rows.push(node.data))
+    return rows
+  }
 
   function refresh() {
     rowData.value = loadRepertoires()
@@ -183,18 +221,20 @@
   function gridReady(params) {
     gridApi = params.api
     columnApi = params.columnApi
+    restoreSort()
     fitColumns()
     markSelected()
   }
 
-  // a narrow screen leaves out Last Update, then (a phone) Percent Target and
+  // a narrow screen leaves out Last Update, then Last Used, then (a phone) Percent Target and
   // Lock, and narrows the rest so the name fits
   function fitColumns() {
     if (!columnApi)
       return
     const width = availableWidthHeight().width
     const phone = width < 600
-    columnApi.setColumnVisible("updated", width >= 900)
+    columnApi.setColumnVisible("used", width >= 800)
+    columnApi.setColumnVisible("updated", width >= 1000)
     columnApi.setColumnVisible("locked", !phone)
     columnApi.setColumnVisible("percent", !phone)
     columnApi.setColumnWidth("number", phone ? 42 : 55)
@@ -213,7 +253,7 @@
     markSelected()
     const r = selected()
     if (r) {
-      const n = rowData.value.indexOf(r) + 1
+      const n = shownRows().findIndex((x) => x.id == r.id) + 1
       say(n + ", " + r.name + ", " + colorText(r.color) + (r.locked ? ", " + translateEnglishWords("locked") : ""))
     }
   }
@@ -547,7 +587,8 @@
     const said = words.slice(at + 1)
     const has = (w) => said.includes(w)
     const [n] = numbersFromWords(said)
-    const row = (n >= 1 && n <= rowData.value.length) ? rowData.value[n - 1] : null
+    const rows = shownRows()
+    const row = (n >= 1 && n <= rows.length) ? rows[n - 1] : null
     if (row && !has("drill") && !has("lock"))
       pick(row.id)
     status.value = ""

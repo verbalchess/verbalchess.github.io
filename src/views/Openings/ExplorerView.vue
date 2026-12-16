@@ -152,7 +152,7 @@
   import SingleOption from '@/components/SingleOption.vue'
   import RatingBandPicker from '@/components/RatingBandPicker.vue'
   import RepertoireTree from '@/components/RepertoireTree.vue'
-  import { loadRepertoires, movesAt, addMove, removeMove, movesDropped, setComment, nextKey } from '@/composables/repertoireData.js'
+  import { loadRepertoires, movesAt, addMove, removeMove, movesDropped, setComment, nextKey, markUsed } from '@/composables/repertoireData.js'
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import { buildExplorerPrompt, PERSONAS } from '@/composables/explorerPrompt.js'
   import { useConnectionStore } from '@/stores/connectionStore'
@@ -205,6 +205,8 @@
   var repertoire = building ? loadRepertoires().find((r) => r.id == props.repertoireId) : null
   if (building && !repertoire)
     emit("where-next", "/repertoires")
+  if (repertoire)
+    markUsed(repertoire.id)
   const exitTo = myGames ? "/mygames" : "/openingsmenu"   // the builder opens from the Openings menu too
 
   // ---- voice: "play" and a move plays it ("play knight f three", "play e four",
