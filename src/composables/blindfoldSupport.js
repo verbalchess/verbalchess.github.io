@@ -359,7 +359,9 @@ export function buildVerbalSan(chessJS,sayFileWords) {
   }
   //console.log("files and ranks", ranks,files)
 
-  const takesString = translateEnglishWords("takes")
+  // "takes" lists every word the recognizer accepts for it (Spanish "por toma
+  // captura"); say only the first
+  const takesString = translateEnglishWords("takes").trim().split(" ")[0]
   const toString = translateEnglishWords("to")
 
   // if it is a pawn, could be a move forward, capture, with promotion, check, checkmate
