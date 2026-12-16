@@ -78,8 +78,9 @@
   // legacy repertoires, then choose the file here. Files can also be dragged
   // onto the screen, and PGN text pasted (Ctrl+V / ⌘V, or Paste PGN).
   //
-  // Voice (numbered, as Export): "command three" selects the third and ticks or
-  // unticks it; "command white" / "command black" sets the selected one's colour;
+  // Voice (numbered, as Export): "command three" selects the third row; said
+  // again, with the third selected, it ticks or unticks it. "command white" /
+  // "command black" sets the selected one's colour;
   // "command tree", "command import", "command explain", "command done".
   // Choosing a file needs a tap (browsers allow it only from one). Nothing is
   // spoken here: the status line is read by a screen reader (aria-live).
@@ -432,7 +433,10 @@
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
     else if (n >= 1 && n <= list.length) {
-      toggle(list[n - 1].id)
+      // the row first; its number again (once it's the selected one) ticks or unticks it
+      const id = list[n - 1].id
+      if (id == selectedId.value) toggle(id)
+      else select(id)
     }
   })
 
