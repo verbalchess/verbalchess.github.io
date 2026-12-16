@@ -15,6 +15,16 @@ function keepSynced(path, key, value) {
 // voices. They're still the last resort, if eSpeak can't speak a line (App.vue sayInstead).
 export const SYSTEM_VOICES_OFFERED = false
 
+// The cloud voices (our recordings) are for our own sites, the only ones the clip server
+// answers (bypass_cors.php on the server). A copy of the app anywhere else uses the
+// device's own voices, with no choice. Decided once, when the app starts.
+// On your own machine (npm run dev, a tunnel to it, or vite preview), the cloud voices
+// need VITE_CLOUD_VOICES=yes in .env.development.local (or .env.local), which git ignores.
+const OUR_HOSTS = /^verbalchess\.github\.io$|(^|\.)verbalchess\.fun$/
+const LOCAL_HOSTS = /^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$/
+export const CLOUD_VOICES_HOST = OUR_HOSTS.test(location.hostname) ||
+  (import.meta.env.VITE_CLOUD_VOICES == "yes" && (import.meta.env.DEV || LOCAL_HOSTS.test(location.hostname)))
+
 function voiceKey(name, useServer) {
   return useServer ? name : name + "Standalone"
 }
@@ -397,7 +407,8 @@ export const useConnectionStore = defineStore('connectionStore', {
       }
       // Only the cloud voices are offered now (SYSTEM_VOICES_OFFERED): a line without a
       // recording is said by eSpeak (App.vue). The choice is kept, for if they come back.
-      this.speechSource = SYSTEM_VOICES_OFFERED ? source : "cloud"
+      // Not one of our sites (CLOUD_VOICES_HOST): the system voices, whatever was kept.
+      this.speechSource = !CLOUD_VOICES_HOST ? "system" : SYSTEM_VOICES_OFFERED ? source : "cloud"
       return this.speechSource
     },
     getSystemPlayerName() {

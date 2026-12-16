@@ -154,8 +154,8 @@
   var currentVoiceIndex = 0
   var timerCanStop = false
 
-  const sourceTitle = () => !sourceChoice ? translatePhrase("Cloud Voices") :
-                      listSource.value == "cloud" ? translatePhrase("Cloud Voices") : translatePhrase("System Voices")
+  // our own sites list the cloud voices, anywhere else the system ones (CLOUD_VOICES_HOST)
+  const sourceTitle = () => listSource.value == "cloud" ? translatePhrase("Cloud Voices") : translatePhrase("System Voices")
   const selectVoicesTitle = ref(sourceTitle())
   const voiceWordString = ref(translateEnglishWords("Voice"))
 
