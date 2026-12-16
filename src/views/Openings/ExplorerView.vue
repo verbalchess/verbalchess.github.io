@@ -80,9 +80,9 @@
                            :aria-label="compareLabel + ' ' + m.san" />
                   </td>
                   <td class="ex-move" @click="playListed(i)">{{ m.san }}</td>
-                  <td class="ex-num" v-if="!myGames" @click="playListed(i)">{{ (opponentsTurn ? reachPercent * m.percent / 100 : reachPercent).toFixed(2) }}%</td>
+                  <td class="ex-num" v-if="!myGames" @click="playListed(i)">{{ m.noGames ? "–" : (opponentsTurn ? reachPercent * m.percent / 100 : reachPercent).toFixed(2) + "%" }}</td>
                   <td class="ex-sym" @click="playListed(i)">{{ scoreSymbol(m.score) }}</td>
-                  <td class="ex-num" @click="playListed(i)">{{ gamesText(m.games) }}</td>
+                  <td class="ex-num" @click="playListed(i)">{{ m.noGames ? "–" : gamesText(m.games) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -119,7 +119,9 @@
   // repertoire's move asks first, by a Yes / No list that can be spoken);
   // the list marks the repertoire's move on its turn, and on the opponent's
   // turn the moves still needing an answer at or above the Percent Target
-  // (bold) and those answered (italic). Tree shows the repertoire's moves in
+  // (bold) and those answered (italic). The repertoire's own moves that the
+  // explorer has no games for are listed after its moves, with no figures,
+  // so a line can be followed to its end. Tree shows the repertoire's moves in
   // the chart's place. Comment types a note on the move just played; Options
   // also removes it (and the moves after it).
   //
@@ -411,18 +413,18 @@
     topLineTitle.value = building ? repertoire.name + (openingName ? " - " + openingName : "") : (openingName || TITLE)
     if (myGames)
       return showMyGames(keepPicked)
+    const playerIsWhite = building ? repertoire.color == "w" : orientation.value == "white"
+    opponentsTurn.value = (chess.turn() == "w") != playerIsWhite
     let rows
     try {
       rows = await positionRows(chess.fen())
     } catch (e) {
-      moves.value = []
+      moves.value = ownMovesNotListed([])
       chartOptions.value = null
       status.value = translatePhrase("This position isn't on the device yet. It needs the internet once.")
       return
     }
     lastRows = rows
-    const playerIsWhite = building ? repertoire.color == "w" : orientation.value == "white"
-    opponentsTurn.value = (chess.turn() == "w") != playerIsWhite
     try {
       reachPercent.value = await linePercent(chess.history(), playerIsWhite, shareAt, Chess)
     } catch (e) {
@@ -437,13 +439,26 @@
       try { san = test.move({ from : m.uci.slice(0, 2), to : m.uci.slice(2, 4), promotion : m.uci[4] }).san } catch (e) {}
       return { ...m, san, selected : picked.length ? picked.includes(m.uci) : i < 2, ...coverage(m) }
     })
-    moves.value = listed
+    moves.value = ownMovesNotListed(listed)
     aiNote.value = ""
     const level = levelName()
     status.value = total == 0
       ? (rows.length ? translatePhrase("No games at this level") + ": " + level : translatePhrase("No games reached this position."))
+        + (building && !repertoire.locked ? " " + translatePhrase("Any move played here goes into the repertoire.") : "")
       : (chess.history().length == 0 ? level : "")       // the rating band at the starting position only
     buildChart()
+  }
+
+  // The builder: the repertoire's own moves here that the explorer has no
+  // games for (an imported or hand-built line that goes on past the
+  // explorer) are listed after the explorer's, so the line can be followed,
+  // changed or trimmed to its end.
+  function ownMovesNotListed(listed) {
+    if (!building)
+      return listed
+    const own = movesAt(repertoire.id, chess.fen()).filter((r) => !listed.some((m) => m.uci == r.uci))
+    return listed.concat(own.map((r) => ({ uci : r.uci, san : r.san, games : 0, percent : 0, score : null, binTotal : 0,
+                                           noGames : true, selected : false, ...coverage({ uci : r.uci, percent : 0 }) })))
   }
 
   // My Games: the player's games from here, as the board's side
