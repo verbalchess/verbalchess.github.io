@@ -72,18 +72,21 @@
                                                           : (opponentsTurn ? opponentsChoice : yourChoice) }}</div>
             <table class="ex-moves" v-if="moves.length">
               <tbody>
-                <tr v-for="(m, i) in moves" :key="m.uci"
-                    :class="{ 'ex-picked' : m.selected, 'ex-mine' : m.mine, 'ex-needed' : m.needed, 'ex-answered' : m.answered,
+               <template v-for="(m, i) in moves" :key="m.uci">
+                <!-- moves played only at other levels come after a heading -->
+                <tr v-if="m.firstOther" class="ex-other-head"><td colspan="5">{{ otherLevelsText }}</td></tr>
+                <tr :class="{ 'ex-picked' : m.selected, 'ex-mine' : m.mine, 'ex-needed' : m.needed, 'ex-answered' : m.answered,
                               'ex-plain' : building && !m.needed && !m.mine }">
                   <td>
                     <input type="checkbox" :checked="m.selected" @change="toggleCompare(i)"
                            :aria-label="compareLabel + ' ' + m.san" />
                   </td>
                   <td class="ex-move" @click="playListed(i)">{{ m.san }}</td>
-                  <td class="ex-num" v-if="!myGames" @click="playListed(i)">{{ m.noGames ? "–" : (opponentsTurn ? reachPercent * m.percent / 100 : reachPercent).toFixed(2) + "%" }}</td>
+                  <td class="ex-num" v-if="!myGames" @click="playListed(i)">{{ m.noGames || m.otherLevels ? "–" : (opponentsTurn ? reachPercent * m.percent / 100 : reachPercent).toFixed(2) + "%" }}</td>
                   <td class="ex-sym" @click="playListed(i)">{{ scoreSymbol(m.score) }}</td>
                   <td class="ex-num" @click="playListed(i)">{{ m.noGames ? "–" : gamesText(m.games) }}</td>
                 </tr>
+               </template>
               </tbody>
             </table>
            </div>
@@ -220,6 +223,7 @@
   const lineSans = ref([])
   const availableMoves = ref([])
   const moves = ref([])                // the explorer's moves for this position
+  const otherLevelsText = translatePhrase("Played only at other levels")
   const status = ref("")
   const aiNote = ref("")              // after AI (cleared when the position changes)
   const lineText = ref("")
@@ -434,12 +438,17 @@
     const { moves : found, total } = summarizeMoves(rows, band, bandTo)
     const picked = keepPicked || []
     const listed = found.slice(0, 30).map((m, i) => {
-      const test = new Chess(chess.fen())
-      let san = m.uci
-      try { san = test.move({ from : m.uci.slice(0, 2), to : m.uci.slice(2, 4), promotion : m.uci[4] }).san } catch (e) {}
+      const san = sanOf(m.uci)
       return { ...m, san, selected : picked.length ? picked.includes(m.uci) : i < 2, ...coverage(m) }
     })
-    moves.value = ownMovesNotListed(listed)
+    // then the moves played only at other levels (their games and score are
+    // those levels'), after a heading; the repertoire's own moves with no
+    // games at all go before them
+    const others = summarizeMoves(rows, 0, BANDS.length - 1).moves
+      .filter((m) => !found.some((f) => f.uci == m.uci)).slice(0, 10)
+      .map((m, i) => ({ ...m, san : sanOf(m.uci), selected : false, otherLevels : true, firstOther : i == 0,
+                        ...coverage({ uci : m.uci, percent : 0 }) }))
+    moves.value = ownMovesNotListed(listed, others).concat(others)
     aiNote.value = ""
     const level = levelName()
     status.value = total == 0
@@ -453,12 +462,21 @@
   // games for (an imported or hand-built line that goes on past the
   // explorer) are listed after the explorer's, so the line can be followed,
   // changed or trimmed to its end.
-  function ownMovesNotListed(listed) {
+  function ownMovesNotListed(listed, others = []) {
     if (!building)
       return listed
-    const own = movesAt(repertoire.id, chess.fen()).filter((r) => !listed.some((m) => m.uci == r.uci))
+    const own = movesAt(repertoire.id, chess.fen())
+      .filter((r) => !listed.some((m) => m.uci == r.uci) && !others.some((m) => m.uci == r.uci))
     return listed.concat(own.map((r) => ({ uci : r.uci, san : r.san, games : 0, percent : 0, score : null, binTotal : 0,
                                            noGames : true, selected : false, ...coverage({ uci : r.uci, percent : 0 }) })))
+  }
+
+  function sanOf(uci) {
+    try {
+      return new Chess(chess.fen()).move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] }).san
+    } catch (e) {
+      return uci
+    }
   }
 
   // My Games: the player's games from here, as the board's side
@@ -1121,6 +1139,7 @@
 .ex-moves { width: 100%; border-collapse: collapse; font-size: 0.95em; }
 .ex-moves th { font-weight: normal; font-size: 0.8em; opacity: 0.7; text-align: left; }
 .ex-moves td { padding: 3px 4px; cursor: pointer; }
+.ex-other-head td { font-size: 0.8em; opacity: 0.7; padding-top: 8px; cursor: default; }
 .ex-move { font-weight: bold; }
 .ex-num { text-align: right; }
 .ex-sym { text-align: center; font-weight: bold; }

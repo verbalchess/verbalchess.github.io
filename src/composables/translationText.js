@@ -11754,6 +11754,14 @@ const phraseJson =
         "de": "Jeder Zug, der hier gespielt wird, kommt ins Repertoire.",
         "it": "Ogni mossa giocata qui entra nel repertorio.",
         "pt": "Qualquer lance jogado aqui entra no repertório."
+    },
+    {
+        "en": "Played only at other levels",
+        "es": "Jugadas solo en otros niveles",
+        "fr": "Joués seulement à d'autres niveaux",
+        "de": "Nur auf anderen Stufen gespielt",
+        "it": "Giocate solo ad altri livelli",
+        "pt": "Jogados só noutros níveis"
     }
 ]
 
