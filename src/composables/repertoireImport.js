@@ -228,7 +228,8 @@ function isLegacy(tags) {
 //   { id, name, color : "w" | "b" | null, colorFrom, games, played (a game
 //     collection), plies (the deepest line), positions (Map), moves (count),
 //     dropped (moves of the player's own left out), ticked }
-export function readEntries(text) {
+// baseName: for a game with no name of its own (the file's name, "Pasted text")
+export function readEntries(text, baseName = "Game") {
   const games = parsePgn(text)
   const groups = new Map()
   const played = []
@@ -268,7 +269,7 @@ export function readEntries(text) {
       const event = (t.Event || "").trim()
       const study = (t.StudyName || "").trim()
       const groupName = study || (GENERIC_EVENTS.test(event) ? "" : event)
-      name = groupName || [t.White, t.Black].filter((x) => x && x != "?").join(" - ") || ("Game " + n)
+      name = groupName || [t.White, t.Black].filter((x) => x && x != "?").join(" - ") || (games.length == 1 ? baseName : baseName + " " + n)
       if (!color) {
         color = colorFromName(name + " " + (t.ChapterName || ""))
         if (color) colorFrom = "name"
