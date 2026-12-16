@@ -1,0 +1,41 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Importar repertórios
+</section>
+<section class="all">
+<h3>De um ficheiro PGN para os seus repertórios</h3>
+<p><b>Escolher ficheiro</b> lê um ou mais ficheiros PGN e mostra o que contêm, antes de importar o que quer que seja: repertórios de brancas, repertórios de pretas, aqueles cuja cor não se conseguiu saber, e partidas jogadas. Cada linha diz quantos lances tem e até onde vai.</p>
+<p>Como as partidas se agrupam: uma exportação dos repertórios antigos do ChessVis tem um repertório por partida. Os capítulos de um estudo do Lichess com a mesma orientação formam um repertório. Os ficheiros que dão a cada linha a sua própria partida, como o Chessable, formam um repertório por nome de evento.</p>
+<p>A cor vem das etiquetas do ficheiro, de "White" ou "Black" (ou brancas, pretas) no nome, ou de onde as linhas se ramificam: um repertório ramifica-se nos lances do adversário.</p>
+<ul>
+  <li><b>Cor</b> - toque numa linha e depois em Cor para a pôr de brancas ou de pretas. Uma linha sem cor tem de ter uma antes de ser importada.</li>
+  <li><b>Árvore</b> - os lances da linha tocada em árvore, com comentários, antes de a importar.</li>
+  <li><b>Importar</b> - cada linha marcada passa a ser um repertório novo, ao nível de rating do Explorador de aberturas, e vai para o Gestor de repertórios.</li>
+  <li>Um lance seu por posição: onde um ficheiro tem mais de um, fica o da linha principal, e a linha diz quantos lances ficaram de fora. Pode mudá-lo depois em Construir repertório.</li>
+  <li>As partidas jogadas (uma coleção de partidas, com ratings e resultados) chegam desmarcadas, só com os primeiros 12 lances.</li>
+  <li>As linhas podem ser tão longas quanto quiser. Para lá dos dados do Explorador de aberturas, Construir repertório continua a mostrar os seus lances, e os melhores do Stockfish.</li>
+</ul>
+<h3>Dos repertórios antigos do ChessVis</h3>
+<p>No ChessVis, exporte para um ficheiro PGN os repertórios antigos que quiser e depois escolha esse ficheiro aqui.</p>
+<h3>Por voz</h3>
+<p>"~command~ ~three~" marca ou desmarca a terceira linha. "~command~ ~white~" e "~command~ ~black~" dão a cor à última linha marcada ou tocada. "~command~ ~tree~", "~command~ ~import~", "~command~ ~done~". Escolher um ficheiro exige um toque.</p>
+</section>
+</body>
+</html>

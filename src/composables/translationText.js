@@ -4657,6 +4657,14 @@ const rawJson = [
         "de": "wolke",
         "it": "nuvola",
         "pt": "nuvem"
+    },
+    {
+        "en": "import",
+        "es": "importar",
+        "fr": "importer",
+        "de": "importieren",
+        "it": "importa",
+        "pt": "importar"
     }
 ]
 
@@ -11762,6 +11770,142 @@ const phraseJson =
         "de": "Nur auf anderen Stufen gespielt",
         "it": "Giocate solo ad altri livelli",
         "pt": "Jogados só noutros níveis"
+    },
+    {
+        "en": "Import Repertoires",
+        "es": "Importar repertorios",
+        "fr": "Importer des répertoires",
+        "de": "Repertoires importieren",
+        "it": "Importa repertori",
+        "pt": "Importar repertórios"
+    },
+    {
+        "en": "White Repertoires",
+        "es": "Repertorios de blancas",
+        "fr": "Répertoires avec les Blancs",
+        "de": "Repertoires mit Weiß",
+        "it": "Repertori con il Bianco",
+        "pt": "Repertórios de brancas"
+    },
+    {
+        "en": "Black Repertoires",
+        "es": "Repertorios de negras",
+        "fr": "Répertoires avec les Noirs",
+        "de": "Repertoires mit Schwarz",
+        "it": "Repertori con il Nero",
+        "pt": "Repertórios de pretas"
+    },
+    {
+        "en": "Unknown Color - set White or Black",
+        "es": "Color desconocido: elige blancas o negras",
+        "fr": "Couleur inconnue : choisissez Blancs ou Noirs",
+        "de": "Farbe unbekannt: Weiß oder Schwarz wählen",
+        "it": "Colore sconosciuto: scegli Bianco o Nero",
+        "pt": "Cor desconhecida: escolha brancas ou pretas"
+    },
+    {
+        "en": "Played Games (only their first 12 moves come in)",
+        "es": "Partidas jugadas (solo entran sus 12 primeras jugadas)",
+        "fr": "Parties jouées (seuls leurs 12 premiers coups sont importés)",
+        "de": "Gespielte Partien (nur ihre ersten 12 Züge kommen hinein)",
+        "it": "Partite giocate (entrano solo le prime 12 mosse)",
+        "pt": "Partidas jogadas (só entram os primeiros 12 lances)"
+    },
+    {
+        "en": "up to move",
+        "es": "hasta la jugada",
+        "fr": "jusqu'au coup",
+        "de": "bis Zug",
+        "it": "fino alla mossa",
+        "pt": "até ao lance"
+    },
+    {
+        "en": "moves left out: one move of yours per position is kept, the main line's.",
+        "es": "jugadas omitidas: se guarda una jugada tuya por posición, la de la línea principal.",
+        "fr": "coups laissés de côté : un seul de vos coups par position est gardé, celui de la ligne principale.",
+        "de": "Züge weggelassen: pro Stellung bleibt ein eigener Zug, der der Hauptvariante.",
+        "it": "mosse tralasciate: si tiene una tua mossa per posizione, quella della linea principale.",
+        "pt": "lances deixados de fora: fica um lance seu por posição, o da linha principal."
+    },
+    {
+        "en": "not a PGN file this can read.",
+        "es": "no es un archivo PGN que se pueda leer.",
+        "fr": "ce n'est pas un fichier PGN lisible.",
+        "de": "keine lesbare PGN-Datei.",
+        "it": "non è un file PGN leggibile.",
+        "pt": "não é um ficheiro PGN legível."
+    },
+    {
+        "en": "played games",
+        "es": "partidas jugadas",
+        "fr": "parties jouées",
+        "de": "gespielte Partien",
+        "it": "partite giocate",
+        "pt": "partidas jogadas"
+    },
+    {
+        "en": "games start from another position and were left out",
+        "es": "partidas empiezan en otra posición y se omitieron",
+        "fr": "parties commencent dans une autre position et ont été laissées de côté",
+        "de": "Partien beginnen in einer anderen Stellung und wurden weggelassen",
+        "it": "partite iniziano da un'altra posizione e sono state tralasciate",
+        "pt": "partidas começam noutra posição e foram deixadas de fora"
+    },
+    {
+        "en": "moves couldn't be played and were left out, with the moves after them",
+        "es": "jugadas no se pudieron hacer y se omitieron, con las que las siguen",
+        "fr": "coups n'ont pas pu être joués et ont été laissés de côté, avec les suivants",
+        "de": "Züge waren nicht spielbar und wurden weggelassen, mit den Zügen danach",
+        "it": "mosse non si potevano giocare e sono state tralasciate, con quelle successive",
+        "pt": "lances não puderam ser jogados e foram deixados de fora, com os seguintes"
+    },
+    {
+        "en": "Set White or Black for the ticked ones first.",
+        "es": "Primero elige blancas o negras para los marcados.",
+        "fr": "Choisissez d'abord Blancs ou Noirs pour ceux qui sont cochés.",
+        "de": "Zuerst für die angehakten Weiß oder Schwarz wählen.",
+        "it": "Prima scegli Bianco o Nero per quelli spuntati.",
+        "pt": "Primeiro escolha brancas ou pretas para os marcados."
+    },
+    {
+        "en": "Nothing to import: tick a repertoire first.",
+        "es": "Nada que importar: primero marca un repertorio.",
+        "fr": "Rien à importer : cochez d'abord un répertoire.",
+        "de": "Nichts zu importieren: zuerst ein Repertoire anhaken.",
+        "it": "Niente da importare: prima spunta un repertorio.",
+        "pt": "Nada para importar: primeiro marque um repertório."
+    },
+    {
+        "en": "Imported",
+        "es": "Importados",
+        "fr": "Importés",
+        "de": "Importiert",
+        "it": "Importati",
+        "pt": "Importados"
+    },
+    {
+        "en": "They're in Repertoire Manager.",
+        "es": "Están en el Gestor de repertorios.",
+        "fr": "Ils sont dans le Gestionnaire de répertoires.",
+        "de": "Sie sind in der Repertoire-Verwaltung.",
+        "it": "Sono in Gestione repertori.",
+        "pt": "Estão no Gestor de repertórios."
+    },
+    {
+        "en": "Choose File",
+        "es": "Elegir archivo",
+        "fr": "Choisir un fichier",
+        "de": "Datei wählen",
+        "it": "Scegli file",
+        "pt": "Escolher ficheiro"
+    },
+    {
+        "en": "Choose a PGN file of repertoires: from ChessVis (its legacy repertoires' export), Lichess studies, Chessable or another program.",
+        "es": "Elige un archivo PGN de repertorios: de ChessVis (la exportación de sus repertorios antiguos), estudios de Lichess, Chessable u otro programa.",
+        "fr": "Choisissez un fichier PGN de répertoires : de ChessVis (l'export de ses anciens répertoires), d'études Lichess, de Chessable ou d'un autre programme.",
+        "de": "Wähle eine PGN-Datei mit Repertoires: aus ChessVis (Export der alten Repertoires), Lichess-Studien, Chessable oder einem anderen Programm.",
+        "it": "Scegli un file PGN di repertori: da ChessVis (l'esportazione dei suoi vecchi repertori), studi di Lichess, Chessable o un altro programma.",
+        "pt": "Escolha um ficheiro PGN de repertórios: do ChessVis (a exportação dos seus repertórios antigos), estudos do Lichess, Chessable ou outro programa."
     }
 ]
 

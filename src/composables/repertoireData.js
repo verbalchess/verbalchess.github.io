@@ -173,6 +173,14 @@ export function storePosition(id, key, moves, log = true) {
     logSet("repertoire." + id + ".pos." + key, (moves && moves.length) ? moves : null)
 }
 
+// a whole repertoire's moves at once (an import): one write, each position logged
+export function storeAllPositions(id, positions, log = true) {
+  try { localStorage.setItem(MOVES_KEY + id, JSON.stringify(positions)) } catch (e) {}
+  if (log)
+    for (const [key, moves] of Object.entries(positions))
+      logSet("repertoire." + id + ".pos." + key, moves)
+}
+
 export function movesAt(id, fen) {
   return loadMoves(id)[positionKey(fen)] || []
 }

@@ -54,7 +54,8 @@
     coverage : Boolean,       // % of games and the gaps
     showComments : Boolean,   // the moves' comments, in italics (the Tree Viewer)
     showInit : Boolean,       // "Init" first, for the starting position (the Tree Viewer)
-    startClosed : Boolean     // every branch closed to begin with (the Tree Viewer)
+    startClosed : Boolean,    // every branch closed to begin with (the Tree Viewer)
+    preview : Object          // instead of a stored repertoire: { color, band, bandTo, positions } (Import)
   })
   // go: a move tapped (the moves to it); branch: a (+) / (-) tapped (the moves to the branch)
   const emit = defineEmits(['go', 'branch'])
@@ -78,10 +79,11 @@
   // segment = { moves : [{ san, uci, path, white, number, mine, comment }], branch : [segment] | null, id }
 
   async function build() {
-    const repertoire = loadRepertoires().find((r) => r.id == props.repertoireId)
+    const repertoire = props.preview ? { percent : 1, ...props.preview }
+                                     : loadRepertoires().find((r) => r.id == props.repertoireId)
     if (!repertoire)
       return null
-    const all = loadMoves(props.repertoireId)
+    const all = props.preview ? props.preview.positions : loadMoves(props.repertoireId)
     const shown = new Set()
 
     // a position's moves at the repertoire's ratings: uci -> { games, percent }
@@ -226,6 +228,7 @@
   }
 
   watch(() => props.version, refresh)
+  watch(() => props.preview, refresh)
   watch(() => props.coverage, refresh)
   // the position moved (by voice, or < and >): open the branches along the way
   // to it, so it shows in the tree (a closed branch shows only its first reply)

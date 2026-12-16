@@ -204,6 +204,14 @@
       >
     </RepertoireExportView>
   </div>
+  <div v-if="showState == SHOW_REPERTOIRE_IMPORT" :key="showTrigger">
+    <RepertoireImportView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </RepertoireImportView>
+  </div>
   <div v-if="showState == SHOW_LEARN_WITH_COACH" :key="showTrigger">
     <LearnWithCoachView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
@@ -503,6 +511,7 @@
   import PracticeView from '@/views/Openings/PracticeView.vue';
   import TreeViewerView from '@/views/Openings/TreeViewerView.vue';
   import RepertoireExportView from '@/views/Openings/RepertoireExportView.vue';
+  import RepertoireImportView from '@/views/Openings/RepertoireImportView.vue';
   import MyGamesView from '@/views/Openings/MyGamesView.vue';
   import LearnWithCoachView from '@/views/Learn/LearnWithCoachView.vue';
   import { currentId } from '@/composables/repertoireData.js';
@@ -641,6 +650,7 @@
   const SHOW_MY_GAMES_ANALYSIS = 93
   const SHOW_LEARN_WITH_COACH = 94
   const SHOW_WHATS_NEW = 95
+  const SHOW_REPERTOIRE_IMPORT = 96   // PGN files into repertoires
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1131,7 +1141,7 @@
   const QUIET_SCREENS = [SHOW_VISUALIZATION_MENU, SHOW_WHO_GUARDS_WHOM, SHOW_STATIC_BOARD, SHOW_MOVE_FOLLOWING,
         SHOW_PUZZLES, SHOW_PUZZLE_MENU, SHOW_PUZZLE_HISTORY,
         SHOW_EXPLORER, SHOW_OPENINGS_MENU, SHOW_REPERTOIRES, SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL,
-        SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS]
+        SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_REPERTOIRE_IMPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS]
 
   function stringToSpeak(usePlayerVoice,whatToSay,asked) {
     console.log("********** STRING",usePlayerVoice,whatToSay,asked ? "(spoken on a quiet screen)" : "",audioContext?.state)
@@ -1897,6 +1907,9 @@
         break
       case "/repertoireexport" :
         showState.value = SHOW_REPERTOIRE_EXPORT
+        break
+      case "/repertoireimport" :
+        showState.value = SHOW_REPERTOIRE_IMPORT
         break
       case "/mygames" :
         showState.value = SHOW_MY_GAMES
