@@ -11746,6 +11746,14 @@ const phraseJson =
         "de": "Öffnet sich im Browser",
         "it": "Si apre nel browser",
         "pt": "Abre no navegador"
+    },
+    {
+        "en": "Any move played here goes into the repertoire.",
+        "es": "Cualquier jugada que hagas aquí entra en el repertorio.",
+        "fr": "Tout coup joué ici entre dans le répertoire.",
+        "de": "Jeder Zug, der hier gespielt wird, kommt ins Repertoire.",
+        "it": "Ogni mossa giocata qui entra nel repertorio.",
+        "pt": "Qualquer lance jogado aqui entra no repertório."
     }
 ]
 
