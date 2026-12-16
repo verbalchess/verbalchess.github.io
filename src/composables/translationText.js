@@ -4665,6 +4665,30 @@ const rawJson = [
         "de": "importieren",
         "it": "importa",
         "pt": "importar"
+    },
+    {
+        "en": "outcomes",
+        "es": "resultados",
+        "fr": "résultats",
+        "de": "ergebnisse",
+        "it": "risultati",
+        "pt": "resultados"
+    },
+    {
+        "en": "standing",
+        "es": "situación",
+        "fr": "situation",
+        "de": "stand",
+        "it": "situazione",
+        "pt": "situação"
+    },
+    {
+        "en": "bars",
+        "es": "barras",
+        "fr": "barres",
+        "de": "balken",
+        "it": "barre",
+        "pt": "barras"
     }
 ]
 
@@ -11946,6 +11970,30 @@ const phraseJson =
         "de": "Zuletzt benutzt",
         "it": "Ultimo uso",
         "pt": "Última utilização"
+    },
+    {
+        "en": "Show Outcomes As",
+        "es": "Mostrar resultados como",
+        "fr": "Afficher les résultats en",
+        "de": "Ergebnisse zeigen als",
+        "it": "Mostra i risultati come",
+        "pt": "Mostrar resultados como"
+    },
+    {
+        "en": "Standing at Move 15",
+        "es": "Situación en la jugada 15",
+        "fr": "Situation au coup 15",
+        "de": "Stand bei Zug 15",
+        "it": "Situazione alla mossa 15",
+        "pt": "Situação no lance 15"
+    },
+    {
+        "en": "Win / Loss Bars",
+        "es": "Barras de victorias / derrotas",
+        "fr": "Barres victoires / défaites",
+        "de": "Balken Siege / Niederlagen",
+        "it": "Barre vittorie / sconfitte",
+        "pt": "Barras de vitórias / derrotas"
     }
 ]
 
