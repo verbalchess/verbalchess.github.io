@@ -80,6 +80,12 @@ export async function evaluatePosition(fen) {
   return result.score
 }
 
+// Ends the search in progress early: it resolves at once with what it has.
+export function stopSearch() {
+  if (worker && lineListener)
+    worker.postMessage("stop")
+}
+
 // Starts the engine early (for example when Verbal Play opens), so the first
 // move doesn't wait for the download.
 export function warmUpStockfish() {
@@ -103,8 +109,12 @@ export function analysePosition(fen, milliseconds = 600) {
 // Coach's engine scores, as ChessVis's multi-PV): resolves to a list, best
 // first, of { move (UCI), score } with the score from the side to move's
 // point of view ({ type : "cp" | "mate", value }). Queued with analysePosition.
-export function analyseLines(fen, count = 3, milliseconds = 800) {
+// isWanted (optional): asked when the search's turn comes; false skips it
+// (resolves to []), so searches for positions already left don't pile up.
+export function analyseLines(fen, count = 3, milliseconds = 800, isWanted = null) {
   const next = queue.then(async () => {
+    if (isWanted && !isWanted())
+      return []
     await startEngine()
     return new Promise((resolve) => {
       const lines = []
