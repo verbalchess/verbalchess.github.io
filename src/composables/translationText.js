@@ -11938,6 +11938,14 @@ const phraseJson =
         "de": "Eingefügter Text",
         "it": "Testo incollato",
         "pt": "Texto colado"
+    },
+    {
+        "en": "Last Used",
+        "es": "Último uso",
+        "fr": "Dernière utilisation",
+        "de": "Zuletzt benutzt",
+        "it": "Ultimo uso",
+        "pt": "Última utilização"
     }
 ]
 

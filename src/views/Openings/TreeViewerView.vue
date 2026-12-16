@@ -73,7 +73,7 @@
   import { parsePlay, SQUARE_WORD_LIST } from '@/composables/parsePlay.js'
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import { positionRows, summarizeMoves } from '@/composables/explorerData.js'
-  import { currentRepertoire, movesAt, removeMove, movesDropped } from '@/composables/repertoireData.js'
+  import { currentRepertoire, movesAt, removeMove, movesDropped, markUsed } from '@/composables/repertoireData.js'
   import { loadExplorerSettings, saveExplorerSettings } from '@/composables/explorerSettings.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -94,6 +94,8 @@
 
   // ---- the current repertoire (highlighted in Repertoires)
   var repertoire = currentRepertoire()
+  if (repertoire)
+    markUsed(repertoire.id)
   // a phone held upright: just the repertoire's name, so it isn't cut off
   const title = computed(() => !repertoire ? translatePhrase("Tree Viewer") :
                                windowSizeStore.getWindowSize.width < 500 ? repertoire.name : translatePhrase("Tree Viewer") + ": " + repertoire.name)

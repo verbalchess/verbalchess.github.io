@@ -103,6 +103,14 @@ export function detachPulled(info) {
   return own
 }
 
+// Opened (Build, Tree Viewer, Practice) or drilled: "used", for Repertoire
+// Manager's Last Used. Not a change to the repertoire: Last Update stays.
+export function markUsed(id) {
+  const info = id && loadRepertoires().find((r) => r.id == id)
+  if (info)
+    storeRepertoire(id, { ...info, used : Date.now() })
+}
+
 export function deleteRepertoire(id) {
   for (const key of Object.keys(loadMoves(id)))
     storePosition(id, key, null)
