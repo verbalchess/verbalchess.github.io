@@ -525,6 +525,9 @@
 
   import PasswordResetView from '@/views/Urlactions/PasswordResetView.vue';
 
+  // The audio worklet, with the version in its address, as /vosk.js (vite.config.js
+  // versioned-public-scripts): a CDN's old copy can't outlive a deploy.
+  const RECOGNIZER_PROCESSOR = "recognizer-processor.js?v=" + import.meta.env.VITE_APP_VERSION
   // Vosk comes from the <script src=".../vosk.js"> tag in index.html (global
   // `Vosk`). Do not import "vosk-browser" here: an unused import of it put a
   // second 5.5 MB copy of the recognizer into the main bundle.
@@ -1304,7 +1307,7 @@
    
       console.log("****************************** init audio context",firstCall,audioContext.state)
 
-      await audioContext.audioWorklet.addModule('recognizer-processor.js')
+      await audioContext.audioWorklet.addModule(RECOGNIZER_PROCESSOR)
 
       console.log("after add module")
       const recognizerProcessor = new AudioWorkletNode(
@@ -1581,7 +1584,7 @@
         return
       }
 
-      await audioContext.audioWorklet.addModule('recognizer-processor.js')
+      await audioContext.audioWorklet.addModule(RECOGNIZER_PROCESSOR)
       console.log("after add module")
 
       const recognizerProcessor = new AudioWorkletNode(

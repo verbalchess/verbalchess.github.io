@@ -183,6 +183,14 @@ return {
         .replace('<meta name="apple-mobile-web-app-title" content="Verbal Chess" />',
                  `<meta name="apple-mobile-web-app-title" content="${APP.appleTitle}" />`)
     },
+    // /vosk.js keeps its name (public/), so a CDN in front of the site (Cloudflare,
+    // for verbalchess.fun) could keep handing out the old one after a deploy: the
+    // version in its address makes each release a new file there. The service
+    // worker ignores ?v= (workbox below), so its offline copy still answers.
+    {
+      name : "versioned-public-scripts",
+      transformIndexHtml : (html) => html.replace('src="/vosk.js"', `src="/vosk.js?v=${version}"`)
+    },
     // What search engines and link previews read, for the free version only
     // (the server build, verbalchess.fun, is left as it was).
     {
@@ -233,6 +241,9 @@ return {
         // Maia's runtime (12 MB): downloaded only by those who play Maia (preview)
         globIgnores: ['**/ort-wasm-*.wasm', 'espeak/**'],
         navigateFallback: '/index.html',
+        // ?v=<version> on /vosk.js and recognizer-processor.js (see versioned-public-scripts):
+        // the precached copy answers whatever the version in the address
+        ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^v$/],
         // The fallback answers page navigations with the cached app. Server pages
         // must reach the server instead: the Lichess OAuth callback
         // (lichess_prod_callback.php) was answered with index.html, so the PHP
