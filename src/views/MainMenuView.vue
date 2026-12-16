@@ -164,6 +164,7 @@ import { translateEnglishWords, translatePhrase } from '@/composables/translatio
 import { doStartupCheck } from '@/composables/startupCheck.js'
 import TopLine from '@/components/TopLine.vue'
 import { voiceAddMicrophoneSupport } from '@/composables/voicesSupport.js'
+import { watchNextDeviceSpeech } from '@/composables/deviceVoices.js'
 import { getURLContents } from '@/composables/getData.js'
 import { useGetData } from '@/composables/getData.js'
 
@@ -409,18 +410,28 @@ var playerVoiceNumber = -1
       }
     }
 
-    // Standalone: browsers (iOS and Chrome especially) only let a page speak
-    // after the user taps something, and an attempt without a tap fails
-    // silently. So the button stays until it's tapped; the tap speaks at once
-    // (an empty phrase, which unlocks speech for the session) and then the
-    // welcome, through App.vue like all other speech.
-    // With the cloud voices (the default), standalone plays clips like the hosted
-    // version: its tap plays the welcome clip as below, which is what lets the page's
-    // audio player play clips later (iOS needs a tap for that too).
+    // Browsers (iOS always, Safari on a Mac usually) only let a page make sound after the
+    // user taps something. So the welcome is tried first, and the button stays only if
+    // the browser refuses it.
+    // The device's voices (a copy of the app on another site: CLOUD_VOICES_HOST): the
+    // welcome is said through App.vue like all other speech, and watchNextDeviceSpeech
+    // tells whether it started. The tap speaks at once (an empty phrase, which unlocks
+    // speech for the session) and then the welcome.
+    // The cloud voices, in both versions: the welcome clip, below; play() says whether
+    // the browser allowed it, and a tap's play is what lets the page's audio player play
+    // clips later (iOS needs a tap for that too).
     const serverVoice = connectionStore.getSpeechSource == "cloud"
     if (!connectionStore.getUseServer && !serverVoice) {
-      if (firstTry)
-        return                         // wait for the tap
+      if (firstTry) {
+        watchNextDeviceSpeech((allowed) => {
+          if (!allowed)
+            return                     // the button stays
+          connectionStore.setAudioCanBeHeard(true)
+          audioCanBeHeard.value = true
+        })
+        emit('string-to-speak', true, translatePhrase("Welcome to Verbal Chess"))
+        return
+      }
       if ('speechSynthesis' in window)
         speechSynthesis.speak(new SpeechSynthesisUtterance(""))
       // the same tap unlocks the page's audio player, silently, so the cloud voices play
@@ -439,9 +450,6 @@ var playerVoiceNumber = -1
       disableAudioCanBeHeard.value = false
       return
     }
-
-    if (!connectionStore.getUseServer && firstTry)
-      return                           // standalone: wait for the tap
 
     // (No longer unlocks the device's voice here: on iPhone the empty line took the sound
     // away from the page, so the welcome faded out and the microphone stopped. eSpeak says

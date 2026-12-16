@@ -113,6 +113,20 @@ function defaultVoice(allCandidates, forOpponent) {
   return male || candidates.find((v) => v !== playerVoice) || candidates[0]
 }
 
+// Whether the browser lets the next line be heard: the main menu's welcome, tried before
+// any tap (MainMenuView). callback(true) when speech starts, callback(false) when the
+// browser refuses it ("not-allowed", which Chrome reports; Safari just stays silent, so
+// no answer comes and the main menu's button stays).
+let speechWatchers = []
+export function watchNextDeviceSpeech(callback) {
+  speechWatchers.push(callback)
+}
+function reportSpeech(allowed) {
+  const watchers = speechWatchers
+  speechWatchers = []
+  watchers.forEach((callback) => callback(allowed))
+}
+
 // Says `text`. `name` is a device voice's name, or "" to choose one for
 // `lang`; `forOpponent` chooses the opponent's voice rather than the player's.
 // onFinished (optional) is called once, when the speech ends, fails, or
@@ -140,6 +154,8 @@ export async function speakWithDeviceVoice(text, lang, name, forOpponent, onFini
   if (voice != null)
     utterance.voice = voice
   voiceAddMicrophoneSupport(utterance)     // the microphone is muted while it speaks
+  utterance.addEventListener("start", () => reportSpeech(true))
+  utterance.addEventListener("error", (e) => { if (e.error == "not-allowed") reportSpeech(false) })
   if (onFinished) {
     for (const event of ["onend", "onerror"]) {
       const before = utterance[event]
