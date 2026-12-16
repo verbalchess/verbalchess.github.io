@@ -15,19 +15,34 @@
       <!-- the holding area: what the files hold, by colour, to tick and import -->
       <div v-show="showState == SHOW_LIST" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
         <TopLine :style="styleTopline" :title="title" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
-        <div :style="styleMiddle" class="im-middle">
-          <div class="im-status" aria-live="polite">
+        <!-- a PGN file can also be dropped anywhere here, or PGN text pasted (Ctrl+V / ⌘V) -->
+        <div :style="styleMiddle" class="im-middle" :class="{ 'im-dragging' : dragging }"
+             @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="dropped">
+          <div class="im-status" role="status" aria-live="polite">
             <div v-for="(line, i) in statusLines" :key="i">{{ line }}</div>
           </div>
-          <div class="im-empty" v-if="entries.length == 0">{{ emptyText }}</div>
+          <div class="im-empty" v-if="entries.length == 0">
+            <p>{{ emptyText }}</p>
+            <p>{{ dropText }}</p>
+          </div>
+          <div class="im-paste">
+            <button type="button" class="im-paste-button" @click="pasteClicked">{{ pasteLabel }}</button>
+            <div v-if="pasteBoxOpen" class="im-paste-box">
+              <label for="im-paste-text">{{ pasteHereText }}</label>
+              <textarea id="im-paste-text" ref="pasteBox" v-model="pastedText" rows="6"></textarea>
+              <button type="button" class="im-paste-button" @click="pasteBoxAdd">{{ addLabel }}</button>
+            </div>
+          </div>
           <template v-for="group in groups" :key="group.key">
-            <div class="im-head" v-if="group.items.length">{{ group.title }}</div>
+            <h3 class="im-head" v-if="group.items.length">{{ group.title }}</h3>
             <div v-for="item in group.items" :key="item.entry.id" class="im-row"
                  :class="{ 'im-selected' : item.entry.id == selectedId }" @click="select(item.entry.id)">
-              <input type="checkbox" :checked="item.entry.ticked" :aria-label="importWord + ': ' + item.entry.name"
+              <input type="checkbox" :checked="item.entry.ticked" :aria-label="item.number + '. ' + importWord + ': ' + item.entry.name"
                      @click.stop="toggle(item.entry.id)" />
-              <span class="im-num">{{ item.number }}.</span>
-              <span class="im-name">{{ item.entry.name }}</span>
+              <span class="im-num" aria-hidden="true">{{ item.number }}.</span>
+              <!-- the name selects the row, for Color and Tree (a button, so a screen reader can reach it) -->
+              <button type="button" class="im-name" :aria-pressed="item.entry.id == selectedId"
+                      @click.stop="select(item.entry.id)">{{ item.entry.name }}</button>
               <span class="im-detail">{{ detail(item.entry) }}</span>
               <div class="im-note" v-if="item.entry.dropped">{{ droppedText(item.entry) }}</div>
             </div>
@@ -60,15 +75,17 @@
   // new repertoire, at the explorer's rating bands, and takes it off the list.
   //
   // A ChessVis legacy repertoire comes in this way: export it from ChessVis's
-  // legacy repertoires, then choose the file here.
+  // legacy repertoires, then choose the file here. Files can also be dragged
+  // onto the screen, and PGN text pasted (Ctrl+V / ⌘V, or Paste PGN).
   //
   // Voice (numbered, as Export): "command three" selects the third and ticks or
   // unticks it; "command white" / "command black" sets the selected one's colour;
   // "command tree", "command import", "command explain", "command done".
-  // Choosing a file needs a tap (browsers allow it only from one).
+  // Choosing a file needs a tap (browsers allow it only from one). Nothing is
+  // spoken here: the status line is read by a screen reader (aria-live).
 
   import { IonPage, IonContent } from '@ionic/vue'
-  import { ref, computed, watch } from 'vue'
+  import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
@@ -99,6 +116,11 @@
   const title = computed(() => phone() ? translateEnglishWords("Import") : translatePhrase("Import Repertoires"))
   const emptyText = translatePhrase("Choose a PGN file of repertoires: from ChessVis (its legacy repertoires' export), Lichess studies, Chessable or another program.")
   const importWord = translateEnglishWords("Import")
+  const dropText = translatePhrase("You can also drag PGN files here, or paste PGN text.")
+  const pasteLabel = translatePhrase("Paste PGN")
+  const pasteHereText = translatePhrase("Paste the PGN text here:")
+  const addLabel = translateEnglishWords("Add")
+  const pastedName = translatePhrase("Pasted text")
   const statusLines = ref([])
 
   const entries = ref([])
@@ -136,21 +158,39 @@
   }
 
   async function filesChosen() {
-    const files = Array.from(fileInput.value.files || [])
+    await addFiles(Array.from(fileInput.value.files || []))
+  }
+
+  // files (chosen or dropped) or pasted text: [{ name, text }] into the list
+  async function addFiles(files) {
     if (!files.length)
       return
-    const lines = []
+    const sources = []
     for (const file of files) {
+      try {
+        sources.push({ name : file.name, text : await file.text() })
+      } catch (e) {
+        sources.push({ name : file.name, text : "" })
+      }
+    }
+    addSources(sources)
+  }
+
+  function addSources(sources) {
+    const lines = []
+    for (const source of sources) {
       let found
       try {
-        found = readEntries(await file.text())
+        found = readEntries(source.text, source.name.replace(/\.(pgn|txt)$/i, ""))
+        if (found.entries.length == 0)
+          throw new Error("no games")
       } catch (e) {
-        console.warn("import: could not read", file.name, e)
-        lines.push(file.name + ": " + translatePhrase("not a PGN file this can read."))
+        console.warn("import: could not read", source.name, e)
+        lines.push(source.name + ": " + translatePhrase("not a PGN file this can read."))
         continue
       }
       const repertoires = found.entries.filter((e) => !e.played).length
-      let line = file.name + ": " + repertoires + " " + translateEnglishWords(repertoires == 1 ? "repertoire" : "repertoires")
+      let line = source.name + ": " + repertoires + " " + translateEnglishWords(repertoires == 1 ? "repertoire" : "repertoires")
       const played = found.entries.find((e) => e.played)
       if (played)
         line += ", " + played.games + " " + translatePhrase("played games")
@@ -165,6 +205,61 @@
     if (!selected() && entries.value.length)
       selectedId.value = ordered()[0].id
     setToolbar()
+  }
+
+  // ---- dragging files in, pasting text
+
+  const dragging = ref(false)
+  function dropped(event) {
+    dragging.value = false
+    const files = Array.from(event.dataTransfer.files || [])
+    if (files.length)
+      addFiles(files)
+    else {
+      const text = event.dataTransfer.getData("text/plain")
+      if (text)
+        addSources([{ name : pastedName, text }])
+    }
+  }
+
+  // Ctrl+V / ⌘V anywhere on the screen (not into the paste box, which has its own Add)
+  function pastedAnywhere(event) {
+    if (showState.value != SHOW_LIST || event.target == pasteBox.value)
+      return
+    const files = Array.from((event.clipboardData && event.clipboardData.files) || [])
+    const text = event.clipboardData ? event.clipboardData.getData("text/plain") : ""
+    if (files.length || text)
+      event.preventDefault()
+    if (files.length)
+      addFiles(files)
+    else if (text)
+      addSources([{ name : pastedName, text }])
+  }
+  onMounted(() => document.addEventListener("paste", pastedAnywhere))
+  onUnmounted(() => document.removeEventListener("paste", pastedAnywhere))
+
+  // Paste PGN: the clipboard read at once where the browser allows it; else
+  // (or if it's refused) a box to paste into
+  const pasteBoxOpen = ref(false)
+  const pastedText = ref("")
+  const pasteBox = ref(null)
+  async function pasteClicked() {
+    let text = ""
+    try {
+      text = await navigator.clipboard.readText()
+    } catch (e) {}
+    if (text.trim()) {
+      addSources([{ name : pastedName, text }])
+      return
+    }
+    pasteBoxOpen.value = true
+    nextTick(() => pasteBox.value && pasteBox.value.focus())
+  }
+  function pasteBoxAdd() {
+    if (pastedText.value.trim())
+      addSources([{ name : pastedName, text : pastedText.value }])
+    pastedText.value = ""
+    pasteBoxOpen.value = false
   }
 
   // ---- the rows
@@ -194,7 +289,6 @@
       e.ticked = true
     entries.value = [...entries.value]
     setToolbar()
-    sayAsked(e.name + ": " + translateEnglishWords(e.color == "w" ? "White" : "Black"))
   }
 
   function doImport() {
@@ -204,7 +298,6 @@
     if (!ready.length) {
       statusLines.value = [noColor.length ? translatePhrase("Set White or Black for the ticked ones first.")
                                           : translatePhrase("Nothing to import: tick a repertoire first.")]
-      sayAsked(statusLines.value[0])
       return
     }
     const { band, bandTo } = loadExplorerSettings()
@@ -219,7 +312,6 @@
     if (noColor.length)
       statusLines.value.push(translatePhrase("Set White or Black for the ticked ones first."))
     setToolbar()
-    sayAsked(translatePhrase("Imported") + " " + names.length + " " + translateEnglishWords(names.length == 1 ? "repertoire" : "repertoires"))
   }
 
   // ---- the tree of one entry
@@ -284,11 +376,6 @@
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
 
-  // this screen speaks only what was asked for (App.vue's QUIET_SCREENS)
-  function sayAsked(text) {
-    emit("string-to-speak", true, text, true)
-  }
-
   // ---- explain
   const explainTourWordsSpoken = ref("")
   const explainTourScreen = ref("")
@@ -345,8 +432,7 @@
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
     else if (n >= 1 && n <= list.length) {
-      const e = toggle(list[n - 1].id)
-      sayAsked(e.name + ": " + translateEnglishWords(e.ticked ? "Ticked" : "Unticked"))
+      toggle(list[n - 1].id)
     }
   })
 
@@ -369,12 +455,18 @@
 .im-middle { overflow-y: auto; padding: 0 8px; }
 .im-status { min-height: 1.4em; padding: 4px 0; font-size: 0.9em; }
 .im-empty { padding: 12px 0; }
-.im-head { margin-top: 10px; padding: 4px 8px; background: #3a3a8a; color: white; text-align: center; }
+.im-head { margin: 10px 0 0; padding: 4px 8px; background: #3a3a8a; color: white; text-align: center; font-size: 1em; font-weight: normal; }
+.im-dragging { outline: 3px dashed #4a8cff; outline-offset: -3px; }
+.im-paste { margin: 4px 0 6px; }
+.im-paste-button { padding: 4px 12px; border-radius: 4px; border: 1px solid #4a8cff; background: transparent; color: inherit; cursor: pointer; }
+.im-paste-box { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.im-paste-box textarea { width: 100%; font-family: monospace; font-size: 0.85em; }
+.im-paste-box .im-paste-button { align-self: flex-start; }
 .im-row { padding: 6px 4px; border-bottom: 1px solid rgba(128, 128, 128, 0.35); cursor: pointer; }
 .im-row input { margin-right: 6px; vertical-align: middle; }
 .im-selected { background: rgba(160, 160, 160, 0.3); }
 .im-num { margin-right: 6px; opacity: 0.7; }
-.im-name { font-weight: bold; margin-right: 6px; }
+.im-name { font-weight: bold; margin-right: 6px; padding: 0; border: none; background: none; color: inherit; font-size: 1em; cursor: pointer; text-align: left; }
 .im-detail { font-size: 0.85em; opacity: 0.8; }
 .im-note { font-size: 0.8em; opacity: 0.75; margin-left: 26px; font-style: italic; }
 </style>

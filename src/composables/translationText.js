@@ -11906,6 +11906,38 @@ const phraseJson =
         "de": "Wähle eine PGN-Datei mit Repertoires: aus ChessVis (Export der alten Repertoires), Lichess-Studien, Chessable oder einem anderen Programm.",
         "it": "Scegli un file PGN di repertori: da ChessVis (l'esportazione dei suoi vecchi repertori), studi di Lichess, Chessable o un altro programma.",
         "pt": "Escolha um ficheiro PGN de repertórios: do ChessVis (a exportação dos seus repertórios antigos), estudos do Lichess, Chessable ou outro programa."
+    },
+    {
+        "en": "You can also drag PGN files here, or paste PGN text.",
+        "es": "También puedes arrastrar archivos PGN aquí o pegar texto PGN.",
+        "fr": "Vous pouvez aussi glisser des fichiers PGN ici, ou coller du texte PGN.",
+        "de": "Du kannst auch PGN-Dateien hierher ziehen oder PGN-Text einfügen.",
+        "it": "Puoi anche trascinare qui file PGN o incollare testo PGN.",
+        "pt": "Também pode arrastar ficheiros PGN para aqui ou colar texto PGN."
+    },
+    {
+        "en": "Paste PGN",
+        "es": "Pegar PGN",
+        "fr": "Coller du PGN",
+        "de": "PGN einfügen",
+        "it": "Incolla PGN",
+        "pt": "Colar PGN"
+    },
+    {
+        "en": "Paste the PGN text here:",
+        "es": "Pega aquí el texto PGN:",
+        "fr": "Collez le texte PGN ici :",
+        "de": "Füge den PGN-Text hier ein:",
+        "it": "Incolla qui il testo PGN:",
+        "pt": "Cole aqui o texto PGN:"
+    },
+    {
+        "en": "Pasted text",
+        "es": "Texto pegado",
+        "fr": "Texte collé",
+        "de": "Eingefügter Text",
+        "it": "Testo incollato",
+        "pt": "Texto colado"
     }
 ]
 
