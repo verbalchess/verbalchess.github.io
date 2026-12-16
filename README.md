@@ -71,7 +71,13 @@ ignores:
 VITE_SERVER=http://your-test-server:8888
 # other host names allowed to reach the dev server, e.g. a tunnel for a phone
 VITE_ALLOWED_HOSTS=your-name.ngrok-free.dev
+# the cloud voices (Verbal Chess's recordings) on this machine; without it, the
+# device's own voices
+VITE_CLOUD_VOICES=yes
 ```
+
+The cloud voices are only for verbalchess.github.io and verbalchess.fun. A copy
+of the app on any other site speaks with the device's own voices.
 
 ## Publishing
 
