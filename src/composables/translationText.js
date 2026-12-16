@@ -10956,12 +10956,12 @@ const phraseJson =
         "pt": "Problemas, visualização, aberturas e treinador"
     },
     {
-        "en": "Puzzles, Visualization, Openings & Coach: free in the new Verbal Chess",
-        "es": "Problemas, visualización, aperturas y entrenador: gratis en el nuevo Verbal Chess",
-        "fr": "Problèmes, visualisation, ouvertures et coach : gratuits dans le nouveau Verbal Chess",
-        "de": "Aufgaben, Visualisierung, Eröffnungen & Trainer: kostenlos im neuen Verbal Chess",
-        "it": "Problemi, visualizzazione, aperture e coach: gratis nel nuovo Verbal Chess",
-        "pt": "Problemas, visualização, aberturas e treinador: grátis no novo Verbal Chess"
+        "en": "Puzzles, Visualization, Openings & Repertoires: free in the new Verbal Chess",
+        "es": "Problemas, visualización, aperturas y repertorios: gratis en el nuevo Verbal Chess",
+        "fr": "Problèmes, visualisation, ouvertures et répertoires : gratuits dans le nouveau Verbal Chess",
+        "de": "Aufgaben, Visualisierung, Eröffnungen & Repertoires: kostenlos im neuen Verbal Chess",
+        "it": "Problemi, visualizzazione, aperture e repertori: gratis nel nuovo Verbal Chess",
+        "pt": "Problemas, visualização, aberturas e repertórios: grátis no novo Verbal Chess"
     },
     {
         "en": "Take Back",

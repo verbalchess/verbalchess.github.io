@@ -263,7 +263,7 @@ const preview = true
 // the server version has Play Computer and Lichess, and a link to Standalone
 const standaloneOnly = preview && !connectionStore.getUseServer
 const STANDALONE_URL = "https://verbalchess.github.io/"
-const inStandaloneString = ref(translatePhrase("Puzzles, Visualization, Openings & Coach: free in the new Verbal Chess"))
+const inStandaloneString = ref(translatePhrase("Puzzles, Visualization, Openings & Repertoires: free in the new Verbal Chess"))
 const whatsNewString = ref(translatePhrase("What's New"))
 // after What's New: the newest headline not seen yet, in bold (composables/news.js),
 // or else the date of the latest news
