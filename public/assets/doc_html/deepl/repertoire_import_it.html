@@ -1,0 +1,41 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Importa repertori
+</section>
+<section class="all">
+<h3>Da un file PGN ai tuoi repertori</h3>
+<p><b>Scegli file</b> legge uno o più file PGN e mostra cosa contengono, prima di importare qualsiasi cosa: repertori con il Bianco, repertori con il Nero, quelli di cui non si è capito il colore, e partite giocate. Ogni riga dice quante mosse ha e fin dove arriva.</p>
+<p>Come si raggruppano le partite: un'esportazione dei vecchi repertori di ChessVis ha un repertorio per partita. I capitoli di uno studio di Lichess con lo stesso orientamento diventano un repertorio. I file che danno a ogni linea la sua partita, come Chessable, diventano un repertorio per nome dell'evento.</p>
+<p>Il colore viene dai tag del file, da "White" o "Black" (o Bianco, Nero) nel nome, o da dove le linee si diramano: un repertorio si dirama sulle mosse dell'avversario.</p>
+<ul>
+  <li><b>Colore</b> - tocca una riga, poi Colore per metterla con il Bianco o con il Nero. Una riga senza colore deve averne uno prima di essere importata.</li>
+  <li><b>Albero</b> - le mosse della riga toccata come albero, con i commenti, prima di importarla.</li>
+  <li><b>Importa</b> - ogni riga spuntata diventa un nuovo repertorio, al livello di rating dell'Esploratore di aperture, e va in Gestione repertori.</li>
+  <li>Una tua mossa per posizione: dove un file ne ha più di una, si tiene quella della linea principale, e la riga dice quante mosse sono state tralasciate. Puoi cambiarla dopo in Costruisci repertorio.</li>
+  <li>Le partite giocate (una raccolta di partite, con rating e risultati) arrivano non spuntate, solo con le prime 12 mosse.</li>
+  <li>Le linee possono essere lunghe quanto vuoi. Oltre i dati dell'Esploratore di aperture, Costruisci repertorio mostra ancora le tue mosse, e le migliori di Stockfish.</li>
+</ul>
+<h3>Dai vecchi repertori di ChessVis</h3>
+<p>In ChessVis, esporta in un file PGN i vecchi repertori che vuoi, poi scegli quel file qui.</p>
+<h3>A voce</h3>
+<p>"~command~ ~three~" spunta o toglie la spunta alla terza riga. "~command~ ~white~" e "~command~ ~black~" danno il colore all'ultima riga spuntata o toccata. "~command~ ~tree~", "~command~ ~import~", "~command~ ~done~". Per scegliere un file serve un tocco.</p>
+</section>
+</body>
+</html>

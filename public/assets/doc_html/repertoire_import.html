@@ -1,0 +1,41 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Import Repertoires
+</section>
+<section class="all">
+<h3>From a PGN file into your repertoires</h3>
+<p><b>Choose File</b> reads one or more PGN files and lists what's in them, before anything is imported: White Repertoires, Black Repertoires, those whose color couldn't be told, and played games. Each row shows how many moves it has and how deep it goes.</p>
+<p>How games are grouped: a ChessVis legacy export has one repertoire per game. A Lichess study's chapters with the same orientation become one repertoire. Files that give every line its own game, as Chessable does, become one repertoire per event name.</p>
+<p>The color comes from the file's tags, from "White" or "Black" in the name, or from where the lines branch: a repertoire branches on the opponent's moves.</p>
+<ul>
+  <li><b>Color</b> - tap a row, then Color to make it White or Black. A row with no color must have one before it's imported.</li>
+  <li><b>Tree</b> - the tapped row's moves as a tree, with comments, before importing it.</li>
+  <li><b>Import</b> - each ticked row becomes a new repertoire, at the Opening Explorer's rating level, and goes to Repertoire Manager.</li>
+  <li>One move of yours per position: where a file has more than one, the main line's is kept, and the row says how many moves were left out. You can change it later in Build Repertoire.</li>
+  <li>Played games (a game collection, with ratings and results) come in unticked, with only their first 12 moves.</li>
+  <li>Lines can be as long as you like. Past the Opening Explorer's data, Build Repertoire still lists your moves, and Stockfish's best moves.</li>
+</ul>
+<h3>From ChessVis's legacy repertoires</h3>
+<p>In ChessVis, export the legacy repertoires you want to a PGN file, then choose that file here.</p>
+<h3>By voice</h3>
+<p>"~command~ ~three~" ticks or unticks the third row. "~command~ ~white~" and "~command~ ~black~" set the color of the row last ticked or tapped. "~command~ ~tree~", "~command~ ~import~", "~command~ ~done~". Choosing a file needs a tap.</p>
+</section>
+</body>
+</html>

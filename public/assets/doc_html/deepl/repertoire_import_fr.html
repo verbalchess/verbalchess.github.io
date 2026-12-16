@@ -1,0 +1,41 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Importer des répertoires
+</section>
+<section class="all">
+<h3>D'un fichier PGN à vos répertoires</h3>
+<p><b>Choisir un fichier</b> lit un ou plusieurs fichiers PGN et montre ce qu'ils contiennent, avant toute importation : répertoires avec les Blancs, répertoires avec les Noirs, ceux dont la couleur n'a pas pu être trouvée, et parties jouées. Chaque ligne indique combien de coups elle a et jusqu'où elle va.</p>
+<p>Comment les parties sont regroupées : un export des anciens répertoires de ChessVis a un répertoire par partie. Les chapitres d'une étude Lichess de même orientation forment un répertoire. Les fichiers qui donnent à chaque ligne sa propre partie, comme Chessable, forment un répertoire par nom d'événement.</p>
+<p>La couleur vient des balises du fichier, de « White » ou « Black » (ou Blancs, Noirs) dans le nom, ou de l'endroit où les lignes se ramifient : un répertoire se ramifie sur les coups de l'adversaire.</p>
+<ul>
+  <li><b>Couleur</b> - touchez une ligne, puis Couleur pour la mettre avec les Blancs ou les Noirs. Une ligne sans couleur doit en avoir une avant d'être importée.</li>
+  <li><b>Arbre</b> - les coups de la ligne touchée sous forme d'arbre, avec les commentaires, avant de l'importer.</li>
+  <li><b>Importer</b> - chaque ligne cochée devient un nouveau répertoire, au niveau de classement de l'Explorateur d'ouvertures, et va dans le Gestionnaire de répertoires.</li>
+  <li>Un seul de vos coups par position : là où un fichier en a plusieurs, celui de la ligne principale est gardé, et la ligne indique combien de coups ont été laissés de côté. Vous pourrez le changer ensuite dans Construire le répertoire.</li>
+  <li>Les parties jouées (une collection de parties, avec classements et résultats) arrivent non cochées, avec seulement leurs 12 premiers coups.</li>
+  <li>Les lignes peuvent être aussi longues que vous voulez. Au-delà des données de l'Explorateur d'ouvertures, Construire le répertoire affiche toujours vos coups, et les meilleurs coups de Stockfish.</li>
+</ul>
+<h3>Depuis les anciens répertoires de ChessVis</h3>
+<p>Dans ChessVis, exportez dans un fichier PGN les anciens répertoires voulus, puis choisissez ce fichier ici.</p>
+<h3>À la voix</h3>
+<p>« ~command~ ~three~ » coche ou décoche la troisième ligne. « ~command~ ~white~ » et « ~command~ ~black~ » donnent la couleur de la dernière ligne cochée ou touchée. « ~command~ ~tree~ », « ~command~ ~import~ », « ~command~ ~done~ ». Choisir un fichier demande de toucher l'écran.</p>
+</section>
+</body>
+</html>

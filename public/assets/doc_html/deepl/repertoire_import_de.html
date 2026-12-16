@@ -1,0 +1,41 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Repertoires importieren
+</section>
+<section class="all">
+<h3>Aus einer PGN-Datei in deine Repertoires</h3>
+<p><b>Datei wählen</b> liest eine oder mehrere PGN-Dateien und zeigt, was darin steht, bevor etwas importiert wird: Repertoires mit Weiß, Repertoires mit Schwarz, solche, deren Farbe nicht erkannt wurde, und gespielte Partien. Jede Zeile zeigt, wie viele Züge sie hat und wie tief sie geht.</p>
+<p>Wie Partien zusammengefasst werden: Ein Export der alten Repertoires von ChessVis hat ein Repertoire pro Partie. Die Kapitel einer Lichess-Studie mit derselben Ausrichtung werden ein Repertoire. Dateien, die jeder Variante eine eigene Partie geben, wie Chessable, werden ein Repertoire pro Event-Name.</p>
+<p>Die Farbe kommt aus den Tags der Datei, aus „White“ oder „Black“ (oder Weiß, Schwarz) im Namen, oder daraus, wo sich die Varianten verzweigen: Ein Repertoire verzweigt sich bei den Zügen des Gegners.</p>
+<ul>
+  <li><b>Farbe</b> - tippe eine Zeile an, dann Farbe, um sie auf Weiß oder Schwarz zu setzen. Eine Zeile ohne Farbe braucht eine, bevor sie importiert wird.</li>
+  <li><b>Baum</b> - die Züge der angetippten Zeile als Baum, mit Kommentaren, vor dem Import.</li>
+  <li><b>Importieren</b> - jede angehakte Zeile wird ein neues Repertoire, auf der Wertungsstufe des Eröffnungs-Explorers, und kommt in die Repertoire-Verwaltung.</li>
+  <li>Ein eigener Zug pro Stellung: Wo eine Datei mehrere hat, bleibt der der Hauptvariante, und die Zeile sagt, wie viele Züge weggelassen wurden. Du kannst ihn später unter Repertoire aufbauen ändern.</li>
+  <li>Gespielte Partien (eine Partiesammlung, mit Wertungen und Ergebnissen) kommen nicht angehakt und nur mit ihren ersten 12 Zügen.</li>
+  <li>Varianten dürfen so lang sein, wie du willst. Jenseits der Daten des Eröffnungs-Explorers zeigt Repertoire aufbauen weiter deine Züge und die besten Züge von Stockfish.</li>
+</ul>
+<h3>Aus den alten Repertoires von ChessVis</h3>
+<p>Exportiere in ChessVis die gewünschten alten Repertoires in eine PGN-Datei und wähle diese Datei dann hier.</p>
+<h3>Per Sprache</h3>
+<p>„~command~ ~three~“ hakt die dritte Zeile an oder ab. „~command~ ~white~“ und „~command~ ~black~“ setzen die Farbe der zuletzt angehakten oder angetippten Zeile. „~command~ ~tree~“, „~command~ ~import~“, „~command~ ~done~“. Eine Datei wählen geht nur durch Antippen.</p>
+</section>
+</body>
+</html>

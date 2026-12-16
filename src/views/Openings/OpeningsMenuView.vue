@@ -74,10 +74,12 @@
   const drill = { label : translatePhrase("Daily Drill") + " (" + dueCount() + ")", words : ["drill", "daily"], where : "/repertoiredrill" }
   // the repertoires to a PGN file
   const exportPgn = { label : translatePhrase("Export Repertoires"), words : ["export"], where : "/repertoireexport" }
+  // PGN files (other sites', ChessVis's legacy repertoires) into repertoires
+  const importPgn = { label : translatePhrase("Import Repertoires"), words : ["import"], where : "/repertoireimport" }
   // the player's own games, for Slice & Dice
   const myGames = { label : tiles ? translatePhrase("Analyze My Games") : translatePhrase("My Games"), words : ["games", "my"], where : "/mygames" }
-  const menuItems = [explorer, repertoires, build, tree, drill, practice, exportPgn, myGames]
-  const WORDS = "command done explain mute listen scroll up down explorer opening repertoires manager build builder tree viewer practice drill daily export games my"
+  const menuItems = [explorer, repertoires, build, tree, drill, practice, importPgn, exportPgn, myGames]
+  const WORDS = "command done explain mute listen scroll up down explorer opening repertoires manager build builder tree viewer practice drill daily import export games my"
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1

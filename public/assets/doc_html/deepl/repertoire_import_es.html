@@ -1,0 +1,41 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Importar repertorios
+</section>
+<section class="all">
+<h3>De un archivo PGN a tus repertorios</h3>
+<p><b>Elegir archivo</b> lee uno o varios archivos PGN y muestra lo que contienen, antes de importar nada: repertorios de blancas, repertorios de negras, aquellos cuyo color no se pudo saber y partidas jugadas. Cada fila indica cuántas jugadas tiene y hasta dónde llega.</p>
+<p>Cómo se agrupan las partidas: una exportación de los repertorios antiguos de ChessVis tiene un repertorio por partida. Los capítulos de un estudio de Lichess con la misma orientación forman un repertorio. Los archivos que dan a cada línea su propia partida, como Chessable, forman un repertorio por nombre de evento.</p>
+<p>El color sale de las etiquetas del archivo, de "White" o "Black" (o blancas, negras) en el nombre, o de dónde se ramifican las líneas: un repertorio se ramifica en las jugadas del rival.</p>
+<ul>
+  <li><b>Color</b> - toca una fila y luego Color para hacerla de blancas o de negras. Una fila sin color necesita uno antes de importarse.</li>
+  <li><b>Árbol</b> - las jugadas de la fila tocada como árbol, con comentarios, antes de importarla.</li>
+  <li><b>Importar</b> - cada fila marcada se convierte en un repertorio nuevo, al nivel de rating del Explorador de aperturas, y pasa al Gestor de repertorios.</li>
+  <li>Una jugada tuya por posición: donde un archivo tiene más de una, se guarda la de la línea principal, y la fila dice cuántas jugadas se omitieron. Puedes cambiarla después en Construir repertorio.</li>
+  <li>Las partidas jugadas (una colección de partidas, con ratings y resultados) llegan sin marcar, y solo con sus 12 primeras jugadas.</li>
+  <li>Las líneas pueden ser tan largas como quieras. Más allá de los datos del Explorador de aperturas, Construir repertorio sigue mostrando tus jugadas, y las mejores de Stockfish.</li>
+</ul>
+<h3>Desde los repertorios antiguos de ChessVis</h3>
+<p>En ChessVis, exporta a un archivo PGN los repertorios antiguos que quieras y luego elige ese archivo aquí.</p>
+<h3>Por voz</h3>
+<p>"~command~ ~three~" marca o desmarca la tercera fila. "~command~ ~white~" y "~command~ ~black~" ponen el color de la última fila marcada o tocada. "~command~ ~tree~", "~command~ ~import~", "~command~ ~done~". Para elegir un archivo hay que tocar.</p>
+</section>
+</body>
+</html>
