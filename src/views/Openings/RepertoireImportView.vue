@@ -9,8 +9,9 @@
                     @toolbar-click="explainTourToolbarClick" />
       </div>
 
-      <input ref="fileInput" type="file" accept=".pgn,.txt,application/x-chess-pgn,text/plain" multiple
-             class="hidden-file" @change="filesChosen" />
+      <!-- any file: an iPhone or iPad greys out .pgn files when only .pgn is accepted
+           (it doesn't know the type); one that isn't PGN is said so after reading -->
+      <input ref="fileInput" type="file" multiple class="hidden-file" @change="filesChosen" />
 
       <!-- the holding area: what the files hold, by colour, to tick and import -->
       <div v-show="showState == SHOW_LIST" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
@@ -162,6 +163,9 @@
     await addFiles(Array.from(fileInput.value.files || []))
   }
 
+  // a PGN file bigger than this is a whole database, not a repertoire
+  const MAX_FILE_BYTES = 50 * 1024 * 1024
+
   // files (chosen or dropped) or pasted text: [{ name, text }] into the list
   async function addFiles(files) {
     if (!files.length)
@@ -169,6 +173,8 @@
     const sources = []
     for (const file of files) {
       try {
+        if (file.size > MAX_FILE_BYTES)
+          throw new Error("too big")
         sources.push({ name : file.name, text : await file.text() })
       } catch (e) {
         sources.push({ name : file.name, text : "" })
