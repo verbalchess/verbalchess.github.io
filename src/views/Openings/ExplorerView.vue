@@ -75,6 +75,7 @@
                <template v-for="(m, i) in moves" :key="m.uci">
                 <!-- moves played only at other levels come after a heading -->
                 <tr v-if="m.firstOther" class="ex-other-head"><td colspan="5">{{ otherLevelsText }}</td></tr>
+                <tr v-if="m.firstEngine" class="ex-other-head"><td colspan="5">{{ stockfishText }}</td></tr>
                 <tr :class="{ 'ex-picked' : m.selected, 'ex-mine' : m.mine, 'ex-needed' : m.needed, 'ex-answered' : m.answered,
                               'ex-plain' : building && !m.needed && !m.mine }">
                   <td>
@@ -83,12 +84,13 @@
                   </td>
                   <td class="ex-move" @click="playListed(i)">{{ m.san }}</td>
                   <td class="ex-num" v-if="!myGames" @click="playListed(i)">{{ m.noGames || m.otherLevels ? "–" : (opponentsTurn ? reachPercent * m.percent / 100 : reachPercent).toFixed(2) + "%" }}</td>
-                  <td class="ex-sym" @click="playListed(i)">{{ scoreSymbol(m.score) }}</td>
+                  <td class="ex-sym" @click="playListed(i)">{{ m.engineScore || scoreSymbol(m.score) }}</td>
                   <td class="ex-num" @click="playListed(i)">{{ m.noGames ? "–" : gamesText(m.games) }}</td>
                 </tr>
                </template>
               </tbody>
             </table>
+            <div class="ex-other-head" v-if="engineThinking">{{ thinkingText }}…</div>
            </div>
             <!-- the builder can show the repertoire's tree in the chart's place -->
             <div class="ex-chart ex-tree" :style="styleChart" v-if="building && showTree">
@@ -122,7 +124,8 @@
   // repertoire's move asks first, by a Yes / No list that can be spoken);
   // the list marks the repertoire's move on its turn, and on the opponent's
   // turn the moves still needing an answer at or above the Percent Target
-  // (bold) and those answered (italic). The repertoire's own moves that the
+  // (bold) and those answered (italic). Where no games at any level reached
+  // the position, Stockfish's best 5 moves come last. The repertoire's own moves that the
   // explorer has no games for are listed after its moves, with no figures,
   // so a line can be followed to its end. Tree shows the repertoire's moves in
   // the chart's place. Comment types a note on the move just played; Options
@@ -163,6 +166,7 @@
   import { positionRows, summarizeMoves, loadOpenings, loadExplorerIndex, positionKey, BIN_LABELS, BANDS, bandRange,
            scoreSymbol, gamesText, linePercent } from '@/composables/explorerData.js'
   import { currentGames, myGamesMoves } from '@/composables/userGames.js'
+  import { analyseLines, stopSearch } from '@/composables/stockfishEngine.js'
   import { loadExplorerSettings, saveExplorerSettings } from '@/composables/explorerSettings.js'
 
   ModuleRegistry.registerModules([BarSeriesModule, CategoryAxisModule, NumberAxisModule, LegendModule])
@@ -224,6 +228,10 @@
   const availableMoves = ref([])
   const moves = ref([])                // the explorer's moves for this position
   const otherLevelsText = translatePhrase("Played only at other levels")
+  const stockfishText = translatePhrase("Stockfish Engine")
+  const thinkingText = translatePhrase("Stockfish is thinking")
+  const engineThinking = ref(false)    // Stockfish looking at a position no games reached
+  var positionCount = 0                // which showPosition() a late Stockfish answer belongs to
   const status = ref("")
   const aiNote = ref("")              // after AI (cleared when the position changes)
   const lineText = ref("")
@@ -395,6 +403,10 @@
   const signed = (n) => (n > 0 ? "+" : "") + n.toFixed(2)
 
   async function showPosition(keepPicked = null) {
+    const thisPosition = ++positionCount
+    if (engineThinking.value)
+      stopSearch()                     // a position already left
+    engineThinking.value = false
     boardFen.value = chess.fen()
     keepLine()
     // nothing to take back at the starting position
@@ -449,6 +461,8 @@
       .map((m, i) => ({ ...m, san : sanOf(m.uci), selected : false, otherLevels : true, firstOther : i == 0,
                         ...coverage({ uci : m.uci, percent : 0 }) }))
     moves.value = ownMovesNotListed(listed, others).concat(others)
+    if (!found.length && !others.length)
+      addEngineMoves(thisPosition)
     aiNote.value = ""
     const level = levelName()
     status.value = total == 0
@@ -469,6 +483,43 @@
       .filter((r) => !listed.some((m) => m.uci == r.uci) && !others.some((m) => m.uci == r.uci))
     return listed.concat(own.map((r) => ({ uci : r.uci, san : r.san, games : 0, percent : 0, score : null, binTotal : 0,
                                            noGames : true, selected : false, ...coverage({ uci : r.uci, percent : 0 }) })))
+  }
+
+  // Where no games at any level reached the position: Stockfish's best 5
+  // moves, after a heading, with its score from White's side (+1.20, #3).
+  const ENGINE_LINES = 5
+  const ENGINE_TIME_MS = 2000
+  async function addEngineMoves(thisPosition) {
+    const fen = chess.fen()
+    const whiteToMove = chess.turn() == "w"
+    engineThinking.value = true
+    let lines = []
+    try {
+      lines = await analyseLines(fen, ENGINE_LINES, ENGINE_TIME_MS, () => thisPosition == positionCount)
+    } catch (e) {
+      console.warn("explorer: Stockfish", e)
+    }
+    if (thisPosition != positionCount)          // the board has moved on
+      return
+    engineThinking.value = false
+    // a move already listed (the repertoire's own) gets the score there
+    for (const l of lines) {
+      const listed = moves.value.find((m) => m.uci == l.move)
+      if (listed)
+        listed.engineScore = engineScoreText(l.score, whiteToMove)
+    }
+    const engineMoves = lines.filter((l) => !moves.value.some((m) => m.uci == l.move))
+      .map((l, i) => ({ uci : l.move, san : sanOf(l.move), games : 0, percent : 0, score : null, binTotal : 0,
+                        noGames : true, engine : true, firstEngine : i == 0, engineScore : engineScoreText(l.score, whiteToMove),
+                        selected : false, ...coverage({ uci : l.move, percent : 0 }) }))
+    moves.value = moves.value.concat(engineMoves)
+  }
+
+  function engineScoreText(score, whiteToMove) {
+    if (!score)
+      return ""
+    const value = whiteToMove ? score.value : -score.value
+    return score.type == "mate" ? "#" + value : signed(value / 100)
   }
 
   function sanOf(uci) {
