@@ -181,8 +181,7 @@
     if (c.kind == "left")
       return translatePhrase("You left your repertoire at") + " " + moveText(c.ply, c.played) + ". " + expectedText(c)
     if (c.kind == "gap")
-      return translatePhrase("The opponent left your repertoire at") + " " + moveText(c.ply, c.played) + ". " +
-             translatePhrase("Your repertoire has no answer yet.")
+      return translatePhrase("Your repertoire has no answer yet to") + " " + moveText(c.ply, c.played) + "."
     if (c.kind == "end")
       return translatePhrase("You followed your repertoire to its end.")
     if (c.kind == "through")
