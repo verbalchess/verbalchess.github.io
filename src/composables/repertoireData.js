@@ -18,6 +18,7 @@
 import { Chess } from 'chess.js'
 import { logSet } from '@/composables/userData.js'
 import { positionKey } from '@/composables/explorerData.js'
+import { storage } from '@/composables/profileStorage.js'
 
 export const START_KEY = positionKey(new Chess().fen())
 
@@ -26,12 +27,12 @@ export const START_KEY = positionKey(new Chess().fen())
 // follows the user, as ChessVis keeps it with the account.
 const CURRENT_KEY = "repertoireCurrent"
 export function setCurrent(id, log = true) {
-  try { localStorage.setItem(CURRENT_KEY, id || "") } catch (e) {}
+  try { storage.setItem(CURRENT_KEY, id || "") } catch (e) {}
   if (log)
     logSet("repertoire.current", id || null)
 }
 export function currentId() {
-  try { return localStorage.getItem(CURRENT_KEY) || "" } catch (e) { return "" }
+  try { return storage.getItem(CURRENT_KEY) || "" } catch (e) { return "" }
 }
 // the current repertoire, if it still exists
 export function currentRepertoire() {
@@ -52,7 +53,7 @@ export function gamesInText(percent) {
 
 function readAll() {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY))
+    const saved = JSON.parse(storage.getItem(KEY))
     return (saved && typeof saved == "object") ? saved : {}
   } catch (e) {
     return {}
@@ -60,7 +61,7 @@ function readAll() {
 }
 
 function writeAll(all) {
-  try { localStorage.setItem(KEY, JSON.stringify(all)) } catch (e) {}
+  try { storage.setItem(KEY, JSON.stringify(all)) } catch (e) {}
 }
 
 // White first, then by name, as ChessVis lists them
@@ -114,7 +115,7 @@ export function markUsed(id) {
 export function deleteRepertoire(id) {
   for (const key of Object.keys(loadMoves(id)))
     storePosition(id, key, null)
-  try { localStorage.removeItem(MOVES_KEY + id) } catch (e) {}
+  try { storage.removeItem(MOVES_KEY + id) } catch (e) {}
   storeRepertoire(id, null)
 }
 
@@ -162,7 +163,7 @@ const MOVES_KEY = "repertoireMoves."
 
 export function loadMoves(id) {
   try {
-    const saved = JSON.parse(localStorage.getItem(MOVES_KEY + id))
+    const saved = JSON.parse(storage.getItem(MOVES_KEY + id))
     return (saved && typeof saved == "object") ? saved : {}
   } catch (e) {
     return {}
@@ -176,14 +177,14 @@ export function storePosition(id, key, moves, log = true) {
     all[key] = moves
   else
     delete all[key]
-  try { localStorage.setItem(MOVES_KEY + id, JSON.stringify(all)) } catch (e) {}
+  try { storage.setItem(MOVES_KEY + id, JSON.stringify(all)) } catch (e) {}
   if (log)
     logSet("repertoire." + id + ".pos." + key, (moves && moves.length) ? moves : null)
 }
 
 // a whole repertoire's moves at once (an import): one write, each position logged
 export function storeAllPositions(id, positions, log = true) {
-  try { localStorage.setItem(MOVES_KEY + id, JSON.stringify(positions)) } catch (e) {}
+  try { storage.setItem(MOVES_KEY + id, JSON.stringify(positions)) } catch (e) {}
   if (log)
     for (const [key, moves] of Object.entries(positions))
       logSet("repertoire." + id + ".pos." + key, moves)

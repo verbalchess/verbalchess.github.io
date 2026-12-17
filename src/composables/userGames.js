@@ -24,6 +24,7 @@ import { evaluatePosition } from '@/composables/stockfishEngine.js'
 import { loadExplorerSettings, saveExplorerSettings } from '@/composables/explorerSettings.js'
 import { BIN_WEIGHTS } from '@/composables/explorerData.js'
 import { logAdd, logSet } from '@/composables/userData.js'
+import { storage, dbName, isReadOnly } from '@/composables/profileStorage.js'
 
 export const SITES = ["lichess", "chesscom"]
 export const SCORE_PLY = 30          // after move 15, as the explorer
@@ -37,7 +38,7 @@ export const MIN_PLIES = 10
 
 export function loadUsernames() {
   const s = loadExplorerSettings()
-  return { lichess : s.lichessName || localStorage.getItem("lichessUserid") || "", chesscom : s.chesscomName || "" }
+  return { lichess : s.lichessName || storage.getItem("lichessUserid") || "", chesscom : s.chesscomName || "" }
 }
 
 export function saveUsername(site, name) {
@@ -58,7 +59,7 @@ function openDb() {
   if (!dbPromise)
     dbPromise = new Promise((resolve, reject) => {
       if (!window.indexedDB) { reject(new Error("no IndexedDB")); return }
-      const request = indexedDB.open(DB_NAME, 1)
+      const request = indexedDB.open(dbName(DB_NAME), 1)
       request.onupgradeneeded = () => {
         request.result.createObjectStore(GAMES, { keyPath : "id" })
         request.result.createObjectStore(META, { keyPath : "site" })
@@ -86,6 +87,8 @@ async function putAll(store, items) {
   if (items.length == 0)
     return
   try {
+    if (isReadOnly())
+      throw new Error("read-only")      // kept in memory only
     const db = await openDb()
     await new Promise((resolve, reject) => {
       const tx = db.transaction(store, "readwrite")
@@ -109,6 +112,8 @@ async function dropOtherNames(site, keep) {
   if (gone.length == 0)
     return 0
   try {
+    if (isReadOnly())
+      throw new Error("read-only")      // dropped in memory only
     const db = await openDb()
     await new Promise((resolve, reject) => {
       const tx = db.transaction(GAMES, "readwrite")
@@ -311,7 +316,7 @@ async function downloadLichess(name, since, progress) {
                  "&perfType=blitz,rapid,classical,correspondence" +
                  (since ? "&since=" + (since + 1) : "")
   const headers = { Accept : "application/x-ndjson" }
-  const token = localStorage.getItem("lichessAccessToken")
+  const token = storage.getItem("lichessAccessToken")
   if (token) headers.Authorization = "Bearer " + token
   let response
   try {

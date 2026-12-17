@@ -18,6 +18,8 @@
 // Lichess screens need. The hosted version also saves it on the server for
 // the user's account; a standalone build would skip that step.
 
+import { storage } from '@/composables/profileStorage.js'
+
 const CLIENT_ID = "verbalchess.fun"
 const SCOPES = "board:play challenge:write tournament:write follow:read"
 export const LICHESS_RETURN_ACTION = "lichess_connected"
@@ -38,9 +40,9 @@ function redirectUri() {
 // True when this page load is the return from Lichess's sign-in page:
 // Lichess sent a code (or an error) and a state, and a sign-in was started here.
 export function isReturnFromLichess() {
-  return localStorage.getItem(PENDING_KEY) != null &&
-         localStorage.getItem("url_state") != null &&
-         (localStorage.getItem("url_code") != null || localStorage.getItem("url_error") != null)
+  return storage.getItem(PENDING_KEY) != null &&
+         storage.getItem("url_state") != null &&
+         (storage.getItem("url_code") != null || storage.getItem("url_error") != null)
 }
 
 // Sends this tab to Lichess. Needs a secure page (https or localhost) for crypto.subtle.
@@ -50,7 +52,7 @@ export async function startLichessLogin() {
   const challenge = base64url(new Uint8Array(digest))
   const state = base64url(crypto.getRandomValues(new Uint8Array(16)))
 
-  localStorage.setItem(PENDING_KEY, JSON.stringify({ verifier, state, when: Date.now() }))
+  storage.setItem(PENDING_KEY, JSON.stringify({ verifier, state, when: Date.now() }))
 
   const query = new URLSearchParams({
     response_type: "code",
@@ -65,8 +67,8 @@ export async function startLichessLogin() {
 }
 
 function takeUrlValue(name) {
-  const value = localStorage.getItem("url_" + name)
-  localStorage.removeItem("url_" + name)
+  const value = storage.getItem("url_" + name)
+  storage.removeItem("url_" + name)
   return value
 }
 
@@ -80,11 +82,11 @@ export async function finishLichessLogin() {
 
   let pending = null
   try {
-    pending = JSON.parse(localStorage.getItem(PENDING_KEY))
+    pending = JSON.parse(storage.getItem(PENDING_KEY))
   } catch (e) {
     pending = null
   }
-  localStorage.removeItem(PENDING_KEY)
+  storage.removeItem(PENDING_KEY)
 
   if (lichessError)
     return { error: "Lichess didn't give permission (" + lichessError + ")." }

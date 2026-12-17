@@ -28,6 +28,7 @@ import { loadRepertoires, storeRepertoire, loadMoves, storePosition, deleteReper
 import { addHistory, allHistory, loadRating, saveRating } from '@/composables/puzzleData.js'
 import { addImportedGame } from '@/composables/localGame.js'
 import { importRun } from '@/composables/visualizationProgress.js'
+import { storage } from '@/composables/profileStorage.js'
 
 const SERVER = "https://www.chessvis.com/"
 const COOKIE_KEY = "chessvisCookie"          // this device only (not synced)
@@ -40,17 +41,17 @@ const ROOT = "0~147869767"                   // ChessVis's start: index 0 ~ the 
 // ---- signing in
 
 export function chessvisEmail() {
-  try { return localStorage.getItem(COOKIE_KEY) ? (localStorage.getItem(EMAIL_KEY) || "") : "" } catch (e) { return "" }
+  try { return storage.getItem(COOKIE_KEY) ? (storage.getItem(EMAIL_KEY) || "") : "" } catch (e) { return "" }
 }
 
 export function isChessvisSignedIn() {
-  try { return !!localStorage.getItem(COOKIE_KEY) } catch (e) { return false }
+  try { return !!storage.getItem(COOKIE_KEY) } catch (e) { return false }
 }
 
 export function chessvisSignOut() {
   try {
-    localStorage.removeItem(COOKIE_KEY)
-    localStorage.removeItem(EMAIL_KEY)
+    storage.removeItem(COOKIE_KEY)
+    storage.removeItem(EMAIL_KEY)
   } catch (e) {}
 }
 
@@ -72,8 +73,8 @@ export async function chessvisSignIn(email, password) {
   if (json.stat == "e") return "email"
   if (json.stat != "g" || !json.cookie) return "password"
   try {
-    localStorage.setItem(COOKIE_KEY, json.cookie)
-    localStorage.setItem(EMAIL_KEY, email.trim())
+    storage.setItem(COOKIE_KEY, json.cookie)
+    storage.setItem(EMAIL_KEY, email.trim())
   } catch (e) {}
   return ""
 }
@@ -120,7 +121,7 @@ export function percentFrom(percentage) {
 // ---- pulling
 
 function pulledVersions() {
-  try { return JSON.parse(localStorage.getItem(PULLED_KEY)) || {} } catch (e) { return {} }
+  try { return JSON.parse(storage.getItem(PULLED_KEY)) || {} } catch (e) { return {} }
 }
 
 // log false when the change came from another device (dataRules.js)
@@ -130,7 +131,7 @@ export function storePulled(key, version, log = true) {
     delete all[key]
   else
     all[key] = version
-  try { localStorage.setItem(PULLED_KEY, JSON.stringify(all)) } catch (e) {}
+  try { storage.setItem(PULLED_KEY, JSON.stringify(all)) } catch (e) {}
   if (log)
     logSet("chessvis.pulled." + key, version == null ? null : version)
 }
@@ -167,7 +168,7 @@ function bringIn(rep, copy) {
 // ---- how far puzzles, games and Visualization have been pulled
 
 function throughTimes() {
-  try { return JSON.parse(localStorage.getItem(THROUGH_KEY)) || {} } catch (e) { return {} }
+  try { return JSON.parse(storage.getItem(THROUGH_KEY)) || {} } catch (e) { return {} }
 }
 
 // log false when the change came from another device (dataRules.js)
@@ -176,7 +177,7 @@ export function storeThrough(part, time, log = true) {
   if (time <= (all[part] || 0))
     return
   all[part] = time
-  try { localStorage.setItem(THROUGH_KEY, JSON.stringify(all)) } catch (e) {}
+  try { storage.setItem(THROUGH_KEY, JSON.stringify(all)) } catch (e) {}
   if (log)
     logSet("chessvis.through." + part, time)
 }
@@ -357,7 +358,7 @@ function importVisualization(part, result) {
 // { added, updated, removed, unchanged, puzzles, games, visualization } or { error : "signin" | "server" }
 export async function pullChessvisData() {
   let cookie = ""
-  try { cookie = localStorage.getItem(COOKIE_KEY) || "" } catch (e) {}
+  try { cookie = storage.getItem(COOKIE_KEY) || "" } catch (e) {}
   if (!cookie)
     return { error : "signin" }
   let json

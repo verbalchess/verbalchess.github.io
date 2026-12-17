@@ -9,19 +9,21 @@
 //     accountSid, keySid, secret,          Twilio: an API key (or the Auth Token, keySid empty)
 //     urls, username, credential }        manual
 
+import { storage } from '@/composables/profileStorage.js'
+
 const KEY = "learnRelay"
 
 export function loadRelay() {
   try {
     return { mode : "none", accountSid : "", keySid : "", secret : "", urls : "", username : "", credential : "",
-             ...JSON.parse(localStorage.getItem(KEY) || "{}") }
+             ...JSON.parse(storage.getItem(KEY) || "{}") }
   } catch (e) {
     return { mode : "none", accountSid : "", keySid : "", secret : "", urls : "", username : "", credential : "" }
   }
 }
 
 export function saveRelay(relay) {
-  try { localStorage.setItem(KEY, JSON.stringify(relay)) } catch (e) {}
+  try { storage.setItem(KEY, JSON.stringify(relay)) } catch (e) {}
 }
 
 // Resolves to { iceServers : [...] } or { iceServers : [], error : "what went wrong" }.

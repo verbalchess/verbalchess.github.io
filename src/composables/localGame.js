@@ -30,6 +30,7 @@ import { getMaiaMove, maiaRating } from '@/composables/maiaEngine.js'
 import { ODDS_NONE, isValidOdds, oddsStartFen } from '@/composables/pieceOdds.js'
 import { openingBookMove } from '@/composables/openingBook.js'
 import { logAdd } from '@/composables/userData.js'
+import { storage } from '@/composables/profileStorage.js'
 
 // the book covers the first moves only (openings.json: 6 half-moves)
 const OPENING_BOOK_HALF_MOVES = 6
@@ -40,7 +41,7 @@ const MAX_HISTORY_GAMES = 200
 
 function loadHistory() {
   try {
-    const games = JSON.parse(localStorage.getItem(HISTORY_KEY))
+    const games = JSON.parse(storage.getItem(HISTORY_KEY))
     return Array.isArray(games) ? games : []
   } catch (e) {
     return []
@@ -48,7 +49,7 @@ function loadHistory() {
 }
 
 function saveHistory(games) {
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(games.slice(0, MAX_HISTORY_GAMES)))
+  storage.setItem(HISTORY_KEY, JSON.stringify(games.slice(0, MAX_HISTORY_GAMES)))
 }
 
 // The game's position has come up three times (a draw). chess.js can't tell from

@@ -81,6 +81,7 @@
   import { markUsed } from '@/composables/repertoireData.js'
   import { recordDrillAttempt } from '@/composables/attemptsData.js'
   import { showConfetti } from '@/composables/celebrate.js'
+import { storage } from '@/composables/profileStorage.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -116,7 +117,7 @@
   const BLIND_NAMES = { regular : "Regular Pieces", one_color : "One Color Pieces", two_disks : "Two Color Discs",
                         one_disk : "One Color Disc", invisible : "Empty Board" }
   const BLIND_KEY = "drillBlindfold"
-  const blindLevel = ref((() => { try { return BLIND_LEVELS.includes(localStorage.getItem(BLIND_KEY)) ? localStorage.getItem(BLIND_KEY) : "regular" } catch (e) { return "regular" } })())
+  const blindLevel = ref((() => { try { return BLIND_LEVELS.includes(storage.getItem(BLIND_KEY)) ? storage.getItem(BLIND_KEY) : "regular" } catch (e) { return "regular" } })())
   const revealed = ref(false)
   const pieceSet = ref("regular")
   const pieceLines = ref([])
@@ -134,7 +135,7 @@
   }
   function nextBlindLevel() {
     blindLevel.value = BLIND_LEVELS[(BLIND_LEVELS.indexOf(blindLevel.value) + 1) % BLIND_LEVELS.length]
-    try { localStorage.setItem(BLIND_KEY, blindLevel.value) } catch (e) {}
+    try { storage.setItem(BLIND_KEY, blindLevel.value) } catch (e) {}
     revealed.value = false
     applyBlind()
     listPieces(chess.fen())

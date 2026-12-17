@@ -200,6 +200,7 @@
   import { analyseLines } from '@/composables/stockfishEngine.js'
   import { joinRoom, newId } from '@/composables/sharedRoom.js'
   import { loadRelay, saveRelay, relayServers } from '@/composables/turnServers.js'
+import { storage } from '@/composables/profileStorage.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -233,8 +234,8 @@
   const unmuteMicText = translatePhrase("Mic Off")
 
   // ---- the join screen (the entries are kept on this device for next time)
-  const stored = (key) => { try { return localStorage.getItem(key) || "" } catch (e) { return "" } }
-  const store = (key, value) => { try { localStorage.setItem(key, value) } catch (e) {} }
+  const stored = (key) => { try { return storage.getItem(key) || "" } catch (e) { return "" } }
+  const store = (key, value) => { try { storage.setItem(key, value) } catch (e) {} }
   const email = ref(stored("learnCoachEmail"))
   const roomName = ref(stored("learnRoomName"))
   const displayName = ref(stored("learnDisplayName"))

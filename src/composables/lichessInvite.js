@@ -9,6 +9,7 @@
 // The friends screen (LichessFriendView.vue) gives the user their own link.
 
 import { useConnectionStore } from '@/stores/connectionStore'
+import { storage } from '@/composables/profileStorage.js'
 
 export const LICHESS_INVITE_ACTION = "lichess_invite"
 
@@ -26,13 +27,13 @@ export function inviteLink(lichessUserid) {
 
 export function setLichessInvite(name) {
   try {
-    localStorage.setItem(INVITE_KEY, JSON.stringify({ name : name, at : Date.now() }))
+    storage.setItem(INVITE_KEY, JSON.stringify({ name : name, at : Date.now() }))
   } catch (e) {}
 }
 
 export function clearLichessInvite() {
   try {
-    localStorage.removeItem(INVITE_KEY)
+    storage.removeItem(INVITE_KEY)
   } catch (e) {}
 }
 
@@ -40,7 +41,7 @@ export function clearLichessInvite() {
 export function pendingLichessInvite() {
   var invite = null
   try {
-    invite = JSON.parse(localStorage.getItem(INVITE_KEY))
+    invite = JSON.parse(storage.getItem(INVITE_KEY))
   } catch (e) {}
   if (invite == null || !isLichessUsername(invite.name) || !(Date.now() - invite.at < INVITE_LIFETIME_MS)) {
     clearLichessInvite()

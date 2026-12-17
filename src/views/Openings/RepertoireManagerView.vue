@@ -98,6 +98,7 @@
   import { loadRepertoires, saveRepertoire, newRepertoire, copyRepertoire, deleteRepertoire,
            defaultName, PERCENT_TARGETS, gamesInText, setCurrent, currentId, loadMoves } from '@/composables/repertoireData.js'
   import { forgetSchedule } from '@/composables/drillData.js'
+import { storage } from '@/composables/profileStorage.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -184,12 +185,12 @@
     if (!columnApi)
       return
     const sort = columnApi.getColumnState().filter((c) => c.sort).map((c) => ({ colId : c.colId, sort : c.sort }))
-    try { localStorage.setItem(SORT_KEY, JSON.stringify(sort)) } catch (e) {}
+    try { storage.setItem(SORT_KEY, JSON.stringify(sort)) } catch (e) {}
     gridApi.refreshCells({ force : true })        // the # column follows the new order
   }
   function restoreSort() {
     let sort = []
-    try { sort = JSON.parse(localStorage.getItem(SORT_KEY)) || [] } catch (e) {}
+    try { sort = JSON.parse(storage.getItem(SORT_KEY)) || [] } catch (e) {}
     if (sort.length)
       columnApi.applyColumnState({ state : sort, defaultState : { sort : null } })
   }

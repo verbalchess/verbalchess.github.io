@@ -28,6 +28,7 @@
   // Emits pick(index).
   import { computed, ref, onMounted, nextTick } from 'vue'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
+import { storage } from '@/composables/profileStorage.js'
 
   const props = defineProps({
     items : { type : Array, default : () => [] },
@@ -42,14 +43,14 @@
   // { menu name : { label, index } } of the tile picked last in each menu (this device)
   const LAST_PICKED_KEY = "menuTilesLastPicked"
   function lastPicked() {
-    try { return JSON.parse(localStorage.getItem(LAST_PICKED_KEY)) || {} } catch (e) { return {} }
+    try { return JSON.parse(storage.getItem(LAST_PICKED_KEY)) || {} } catch (e) { return {} }
   }
 
   function picked(i) {
     if (props.remember) {
       const all = lastPicked()
       all[props.remember] = { label : props.items[i]?.label, index : i }
-      try { localStorage.setItem(LAST_PICKED_KEY, JSON.stringify(all)) } catch (e) {}
+      try { storage.setItem(LAST_PICKED_KEY, JSON.stringify(all)) } catch (e) {}
     }
     emit('pick', i)
   }
