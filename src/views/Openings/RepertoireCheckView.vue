@@ -187,7 +187,7 @@
     for (const san of row.game.sans.slice(0, upTo))
       chess.move(san)
     const arrow = (uci, color) => uci.slice(0, 2) + "-" + uci.slice(2, 4) + "-" + color
-    const arrows = c.kind == "left" ? [arrow(c.playedUci, "red"), arrow(c.expectedUci, "green")]
+    const arrows = c.kind == "left" ? [arrow(c.playedUci, "yellow"), arrow(c.expectedUci, "green")]
                  : c.kind == "gap" ? [arrow(c.playedUci, "blue")] : []
     // the board shows a position given once it's there (it starts at the start)
     boardFen.value = new Chess().fen()
