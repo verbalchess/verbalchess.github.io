@@ -205,6 +205,7 @@ def start_worker(command, syzygy, nodes, win, loss, hash_mb):
     global ENGINE, TB, LIMIT, WIN, LOSS
     ENGINE = chess.engine.SimpleEngine.popen_uci(shlex.split(command))
     options = {"Threads" : 1, "Hash" : hash_mb, "UCI_ShowWDL" : True}
+    syzygy = ":".join(os.path.expanduser(d) for d in syzygy.split(":") if d)   # ~ after a ":"
     if syzygy and "SyzygyPath" in ENGINE.options:
         options["SyzygyPath"] = syzygy
     ENGINE.configure({k : v for k, v in options.items() if k in ENGINE.options})
