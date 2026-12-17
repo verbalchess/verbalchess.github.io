@@ -1,0 +1,41 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Verificar repertório
+</section>
+<section class="all">
+<h3>Verificar repertório</h3>
+<p>As suas partidas recentes (as 50 mais novas, ou todas as dos últimos 30 dias se forem mais), cada uma comparada com os seus repertórios. Cada partida diz uma destas coisas:</p>
+<ul>
+  <li><b>Saiu do seu repertório</b> num lance: o seu repertório joga outra coisa aí.</li>
+  <li><b>O adversário saiu do seu repertório</b>: jogou um lance a que o seu repertório ainda não responde. Isso é uma lacuna.</li>
+  <li><b>Seguiu o seu repertório</b> até ao fim, ou até onde a partida é guardada (lance 15).</li>
+  <li><b>Nenhum dos seus repertórios cobre esta partida.</b></li>
+</ul>
+<p>As partidas são comparadas com os seus repertórios dessa cor que têm o Drill ativo, os que joga (todos dessa cor se nenhum o tiver); a linha por baixo do resumo diz quais. O seu lance só conta como saída do repertório se nenhum deles o tiver, e a nota indica o lance de cada um. Se uma lacuna puder ir para mais de um, Adicionar ao repertório pergunta para qual. As partidas descarregadas desde a sua última visita aparecem primeiro; as outras ficam em <b>Já vistas</b>. Marque <b>Só as partidas em que saí do meu repertório</b> para ver só essas.</p>
+<p>Toque numa partida, ou diga o seu número, para ver a posição: uma seta amarela para o lance jogado, uma verde para o lance do seu repertório.</p>
+<ul>
+  <li><b>Adicionar ao treino</b> (saiu do seu repertório) junta as linhas que passam por esse lance ao treino diário de hoje, e ativa o Drill nesse repertório. Marque várias partidas e faça-as numa só sessão.</li>
+  <li><b>Adicionar ao repertório</b> (uma lacuna) adiciona o lance do adversário e o que jogou em resposta, como ponto de partida. Pode mudar a sua resposta mais tarde no construtor.</li>
+</ul>
+<h3>Por voz</h3>
+<p>"~command~ ~three~" abre a terceira partida; "~command~ ~only~" mostra só as partidas em que saiu do seu repertório, e "~command~ ~all~" volta a mostrá-las todas. Numa partida: "~command~ ~add~", "~command~ ~back~".</p>
+</section>
+</body>
+</html>

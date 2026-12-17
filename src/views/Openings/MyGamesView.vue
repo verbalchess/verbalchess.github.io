@@ -53,7 +53,8 @@
   // wait for a score. Stockfish scores them here, in the background, at move
   // 15 (ChessVis does it on a server), while this screen is open. The table
   // counts them by site and speed. Analyze: the games in the explorer
-  // ("Analyzing Your Downloaded Games").
+  // ("Analyzing Your Downloaded Games"). Check Repertoire: the recent games
+  // against the repertoires (RepertoireCheckView.vue).
   //
   // Voice: "command lichess", "command chess com", "command analyze",
   // "command explain", "command done".
@@ -188,8 +189,8 @@
   }
   onUnmounted(stopScoring)
 
-  // ---- toolbar: Pull Lichess Games, Pull Chess.com Games, Analyze, Explain
-  const T_LICHESS = 0, T_CHESSCOM = 1, T_ANALYZE = 2, T_EXPLAIN = 3
+  // ---- toolbar: Pull Lichess Games, Pull Chess.com Games, Analyze, Check Repertoire, Explain
+  const T_LICHESS = 0, T_CHESSCOM = 1, T_ANALYZE = 2, T_CHECK = 3, T_EXPLAIN = 4
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   function setToolbar() {
@@ -199,6 +200,7 @@
       { index : T_LICHESS, label : narrow ? "Lichess" : translatePhrase("Pull Lichess Games"), disabled : busy.value },
       { index : T_CHESSCOM, label : narrow ? "Chess.com" : translatePhrase("Pull Chess.com Games"), disabled : busy.value },
       { index : T_ANALYZE, label : translateEnglishWords("Analyze"), disabled : busy.value || total.value == 0 },
+      { index : T_CHECK, label : narrow ? translateEnglishWords("Check") : translatePhrase("Check Repertoire"), disabled : busy.value || total.value == 0 },
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
     ]
     toolbarTrigger.value++
@@ -208,6 +210,7 @@
     if (i == T_LICHESS) download("lichess")
     else if (i == T_CHESSCOM) download("chesscom")
     else if (i == T_ANALYZE) emit("where-next", "/mygamesanalysis")
+    else if (i == T_CHECK) emit("where-next", "/repertoirecheck")
     else if (i == T_EXPLAIN) explainTourInitialize()
   }
 
@@ -247,7 +250,7 @@
   }
 
   // ---- voice
-  const WORDS = "command lichess lee chess com dot pull analyze analysis explain done mute listen scroll up down"
+  const WORDS = "command lichess lee chess com dot pull analyze analysis check repertoire explain done mute listen scroll up down"
   emit("word-list", WORDS)
   watch(() => props.wordsSaidTrigger, () => {
     const text = props.wordsSaid
@@ -263,6 +266,8 @@
     const said = words.slice(at + 1)
     const has = (w) => said.includes(w)
     if (has("scroll")) scrollElement("my-games-list", has("up") ? "up" : "down")
+    // "check repertoire" before "chess" (Chess.com), as the recognizer can hear "check" near "chess"
+    else if ((has("check") || has("repertoire")) && total.value) emit("where-next", "/repertoirecheck")
     // "pull lee chess" (the recognizer hears Lichess as "lee chess") before "chess" (Chess.com)
     else if (has("lichess") || has("lee")) download("lichess")
     else if (has("chess") || has("com")) download("chesscom")

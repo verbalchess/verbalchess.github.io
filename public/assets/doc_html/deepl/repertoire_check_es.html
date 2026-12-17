@@ -1,0 +1,41 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Revisar repertorio
+</section>
+<section class="all">
+<h3>Revisar repertorio</h3>
+<p>Tus partidas recientes (las 50 más nuevas, o todas las de los últimos 30 días si son más), cada una comparada con tus repertorios. Cada partida dice una de estas cosas:</p>
+<ul>
+  <li><b>Te saliste de tu repertorio</b> en una jugada: tu repertorio juega otra cosa ahí.</li>
+  <li><b>El rival se salió de tu repertorio</b>: jugó una jugada a la que tu repertorio aún no responde. Eso es un hueco.</li>
+  <li><b>Seguiste tu repertorio</b> hasta el final, o hasta donde se guarda la partida (jugada 15).</li>
+  <li><b>Ninguno de tus repertorios cubre esta partida.</b></li>
+</ul>
+<p>Las partidas se comparan con tus repertorios de su color que tienen Drill activado, los que juegas (todos los de ese color si ninguno lo tiene); la línea bajo el resumen dice cuáles. Tu jugada cuenta como salida del repertorio solo si ninguno de ellos la tiene, y la nota dice la jugada de cada uno. Si un hueco puede ir a más de uno, Añadir al repertorio pregunta a cuál. Las partidas descargadas desde tu última visita van primero; las demás quedan bajo <b>Ya vistas</b>. Marca <b>Solo partidas en las que me salí de mi repertorio</b> para ver solo esas.</p>
+<p>Toca una partida, o di su número, para ver la posición: una flecha amarilla para la jugada hecha y una verde para la jugada de tu repertorio.</p>
+<ul>
+  <li><b>Añadir al entrenamiento</b> (te saliste de tu repertorio) añade las líneas que pasan por esa jugada al entrenamiento diario de hoy, y activa Drill en ese repertorio. Marca varias partidas y hazlas en una sola sesión.</li>
+  <li><b>Añadir al repertorio</b> (un hueco) añade la jugada del rival y la que jugaste en respuesta, como punto de partida. Puedes cambiar tu respuesta después en el constructor.</li>
+</ul>
+<h3>Por voz</h3>
+<p>"~command~ ~three~" abre la tercera partida; "~command~ ~only~" muestra solo las partidas en las que te saliste de tu repertorio, y "~command~ ~all~" vuelve a mostrarlas todas. En una partida: "~command~ ~add~", "~command~ ~back~".</p>
+</section>
+</body>
+</html>
