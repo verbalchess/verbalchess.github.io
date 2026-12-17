@@ -11,25 +11,37 @@
 import { storage, activeProfile, isReadOnly, chooseProfile } from '@/composables/profileStorage.js'
 import { translateEnglishWords, translatePhrase } from '@/composables/translation.js'
 
-const LIST_KEY = "profiles"          // [{ id, name }], device-wide (profileStorage.js)
+const LIST_KEY = "profiles"          // device-wide (profileStorage.js), deleted ones kept as markers:
+                                     // [{ id, name, t, syncId?, synced?, deleted? }]
 // every IndexedDB database a profile has (dbName in profileStorage.js)
 const DATABASES = ["verbalchess", "verbalchess-data", "verbalchess-games"]
 
 const defaultName = (n) => translateEnglishWords("Player") + " " + n
 
-export function loadProfiles() {
+// everything kept, deleted markers included
+function allEntries() {
   let list = []
   try { list = JSON.parse(localStorage.getItem(LIST_KEY)) || [] } catch (e) {}
   if (!Array.isArray(list))
     list = []
   list = list.filter((p) => p && typeof p.id == "string" && typeof p.name == "string")
   if (!list.some((p) => p.id == ""))
-    list.unshift({ id : "", name : defaultName(1) })
+    list.unshift({ id : "", name : defaultName(1), t : 0 })
   return list
+}
+
+export function loadProfiles() {
+  return allEntries().filter((p) => !p.deleted)
 }
 
 function saveProfiles(list) {
   localStorage.setItem(LIST_KEY, JSON.stringify(list))
+}
+
+function changeEntries(change) {
+  const list = allEntries()
+  change(list)
+  saveProfiles(list)
 }
 
 export const profileCount = () => loadProfiles().length
@@ -67,13 +79,13 @@ function copyStartingSettings(toId) {
 }
 
 export function addProfile(name) {
-  const list = loadProfiles()
+  const list = allEntries()
   let id
-  do { id = Math.random().toString(36).slice(2, 8) } while (list.some((p) => p.id == id))
-  let n = list.length + 1
-  while (list.some((p) => p.name == defaultName(n)))
+  do { id = Math.random().toString(36).slice(2, 8) } while (list.some((p) => p.id == id || p.syncId == id))
+  let n = loadProfiles().length + 1
+  while (list.some((p) => !p.deleted && p.name == defaultName(n)))
     n++
-  const profile = { id, name : (name || "").trim() || defaultName(n) }
+  const profile = { id, name : (name || "").trim() || defaultName(n), t : Date.now() }
   list.push(profile)
   saveProfiles(list)
   copyStartingSettings(id)
@@ -84,12 +96,13 @@ export function renameProfile(id, name) {
   name = (name || "").trim()
   if (name == "")
     return
-  const list = loadProfiles()
-  const p = list.find((x) => x.id == id)
-  if (p) {
-    p.name = name
-    saveProfiles(list)
-  }
+  changeEntries((list) => {
+    const p = list.find((x) => x.id == id && !x.deleted)
+    if (p) {
+      p.name = name
+      p.t = Date.now()
+    }
+  })
 }
 
 // why a profile can't be deleted, or "" if it can
@@ -101,11 +114,22 @@ export function cantDelete(id) {
   return ""
 }
 
-// deletes the profile and everything it has on this device
+// deletes the profile and everything it has on this device (a marker stays,
+// so the deletion reaches the household's other devices through Dropbox)
 export async function deleteProfile(id) {
   if (cantDelete(id))
     return
-  saveProfiles(loadProfiles().filter((p) => p.id != id))
+  changeEntries((list) => {
+    const p = list.find((x) => x.id == id)
+    if (p) {
+      p.deleted = true
+      p.t = Date.now()
+    }
+  })
+  await removeProfileData(id)
+}
+
+async function removeProfileData(id) {
   const prefix = "profile." + id + "."
   const keys = []
   for (let i = 0; i < localStorage.length; i++) {
@@ -120,6 +144,94 @@ export async function deleteProfile(id) {
       const request = indexedDB.deleteDatabase(name + "-" + id)
       request.onsuccess = request.onerror = request.onblocked = () => resolve()
     })))
+}
+
+// ---- the household's profiles through Dropbox (dropboxSync.js)
+//
+// One Dropbox account holds the household's list of profiles, as a streaming
+// service does: each device shows them all, and each profile's data is in its
+// own folder. A profile's id there ("syncId") is the one it was made with on
+// the first device; elsewhere it may have another local id. A profile made on
+// a device before it was connected, with the name of one already in the
+// account, becomes that one: their data is merged.
+
+const syncIdOf = (p) => p.id == "" ? "" : (p.syncId || p.id)
+const sameName = (a, b) => a.trim().toLowerCase() == b.trim().toLowerCase()
+
+// the Dropbox folder of the profile in use: the first profile's is the one used before profiles
+export function profileSyncFolder() {
+  const p = allEntries().find((x) => x.id == activeProfile())
+  const syncId = p ? syncIdOf(p) : ""
+  return syncId == "" ? "/.sync/devices" : "/.sync/profiles/" + syncId + "/devices"
+}
+
+// a new Dropbox connection: profiles may match the new account's by name again
+export function forgetProfileLinks() {
+  changeEntries((list) => { for (const p of list) delete p.synced })
+}
+
+// Merges the account's list (profiles.json) into this device's and the other way.
+// Resolves to the account's new list, or null if it needn't be written.
+export async function mergeProfileList(remote) {
+  remote = (Array.isArray(remote) ? remote : []).filter((r) => r && typeof r.id == "string" && typeof r.name == "string")
+  const list = allEntries()
+  const active = activeProfile()
+  const byId = new Map(remote.map((r) => [r.id, r]))
+  const removed = []
+
+  // this device's new profiles: the account's of the same name, if any
+  for (const p of list) {
+    if (p.id == "" || p.deleted || p.synced || byId.has(syncIdOf(p)))
+      continue
+    const match = remote.find((r) => !r.deleted && r.id != "" && sameName(r.name, p.name) &&
+                                     !list.some((x) => syncIdOf(x) == r.id))
+    if (match)
+      p.syncId = match.id
+  }
+
+  // the account's into this device's
+  for (const r of remote) {
+    const p = list.find((x) => syncIdOf(x) == r.id)
+    if (!p) {
+      if (!r.deleted) {
+        const id = list.some((x) => x.id == r.id) ? r.id + Math.random().toString(36).slice(2, 4) : r.id
+        list.push({ id, name : r.name, t : r.t || 0, syncId : r.id, synced : true })
+      }
+      continue
+    }
+    if ((r.t || 0) <= (p.t || 0))
+      continue
+    if (r.deleted && !p.deleted) {
+      if (p.id == "" || p.id == active)          // not while it's in use here
+        continue
+      p.deleted = true
+      removed.push(p.id)
+    }
+    p.name = r.name
+    p.t = r.t
+  }
+
+  // this device's into the account's
+  let changed = false
+  for (const p of list) {
+    p.synced = true
+    const id = syncIdOf(p)
+    const r = byId.get(id)
+    if (!r) {
+      byId.set(id, { id, name : p.name, t : p.t || 0, ...(p.deleted ? { deleted : true } : {}) })
+      changed = true
+    }
+    else if ((p.t || 0) > (r.t || 0)) {
+      r.name = p.name
+      r.t = p.t
+      if (p.deleted) r.deleted = true
+      changed = true
+    }
+  }
+  saveProfiles(list)
+  for (const id of removed)
+    await removeProfileData(id)
+  return changed ? [...byId.values()] : null
 }
 
 // uses the profile from now on (read-only: only to look) and starts the app again

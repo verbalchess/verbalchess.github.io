@@ -33,6 +33,8 @@ const DEVICE_KEYS = new Set([
   "isSubscriber", "subscriberExpireDate", "subscriberExpireDisplayString", "lastStartupCheckDate",
   // a sign-in redirect in progress
   "lichessLoginPending", "dropboxLoginPending",
+  // one Dropbox connection for the device, whichever profile is in use (dropboxSync.js)
+  "dropboxAuth",
 ])
 // the voices: what this device has to offer (connectionStore.js; "...Standalone" in V4)
 for (const name of ["playerMp3Name", "playerMp3Lang", "playerMp3Vendor", "opponentMp3Name", "opponentMp3Lang",
@@ -53,10 +55,35 @@ function readDevice(key) {
 
 let active = readDevice(ACTIVE_KEY) || ""
 let readOnly = readDevice(READ_ONLY_KEY) == "yes"
+let receiving = 0                          // > 0: applying the profile's own data from Dropbox
 const memory = new Map()                   // read-only changes: stored key -> value (null: removed)
 
 export const activeProfile = () => active
-export const isReadOnly = () => readOnly
+export const isReadOnly = () => readOnly && receiving == 0
+
+// The profile's own data from its other devices (Dropbox) is saved even when it
+// is open read-only: it changes nothing, it only brings this device up to date.
+// fn must be synchronous.
+export function asReceived(fn) {
+  receiving++
+  try { return fn() } finally { receiving-- }
+}
+
+// Removes a key from every profile on this device (Dropbox's sync records when
+// the connection changes).
+export function removeFromAllProfiles(key) {
+  const keys = []
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i)
+    if (k == key || (k && k.startsWith("profile.") && k.endsWith("." + key)))
+      keys.push(k)
+  }
+  for (const k of keys)
+    localStorage.removeItem(k)
+  for (const k of [...memory.keys()])
+    if (k == key || k.endsWith("." + key))
+      memory.delete(k)
+}
 
 // the localStorage key that holds `key` for the profile in use
 export function storedKey(key) {
@@ -78,17 +105,21 @@ export const storage = {
   },
   setItem(key, value) {
     const k = storedKey(key)
-    if (readOnly && !isDeviceKey(key))
+    if (isReadOnly() && !isDeviceKey(key))
       memory.set(k, String(value))
-    else
+    else {
+      memory.delete(k)
       localStorage.setItem(k, value)
+    }
   },
   removeItem(key) {
     const k = storedKey(key)
-    if (readOnly && !isDeviceKey(key))
+    if (isReadOnly() && !isDeviceKey(key))
       memory.set(k, null)
-    else
+    else {
+      memory.delete(k)
       localStorage.removeItem(k)
+    }
   },
 }
 
