@@ -1,9 +1,12 @@
 // Check Repertoire (My Games): each of the player's recent games against their
-// repertoires. A game is followed through the repertoire of its colour it
-// follows longest (repertoires are kept by position, so transpositions match),
-// until the first of:
-//   left     the player played another move than the repertoire's
-//   gap      the opponent played a reply the repertoire has no answer for
+// repertoires: those of its colour with Drill on (the ones being played and
+// learned), or all of that colour if none has Drill on. The game is followed
+// through all of them at once (they're kept by position, so transpositions
+// match), as far as any goes, until the first of:
+//   left     the player played a move none of them has there (each one that
+//            got that far, and its move, is in expected)
+//   gap      the opponent played a reply none of them answers (the ones that
+//            reach the position, which it can be added to, are in repertoires)
 //   end      the repertoire has no more moves: the game followed it to its end
 //   through  the game's record ends (games keep their first 15 moves) while
 //            still in the repertoire
@@ -63,23 +66,43 @@ function follow(game, color, moves) {
   return { kind : "through", ply : game.sans.length }
 }
 
-// The check of one game: { kind, ply, repertoire, before, played, expected, ... }.
+// the repertoires a game of this colour is checked against
+export function checkedRepertoires(color, repertoires = loadRepertoires()) {
+  const own = repertoires.filter((r) => r.color == color)
+  const drilled = own.filter((r) => r.drill)
+  return drilled.length ? drilled : own
+}
+
+// The check of one game: { kind, ply, before, played, playedUci, repertoire,
+// repertoires (those that got as far), expected ([{ repertoire, san, uci }], left) }.
 // ply: the half move it happened at (0 = White's first move).
 export function checkGame(game, repertoires = loadRepertoires(), movesOf = loadMoves) {
-  const own = repertoires.filter((r) => r.color == game.mine)
-  let best = null
-  for (const repertoire of own) {
-    const result = { ...follow(game, repertoire.color, movesOf(repertoire.id)), repertoire }
-    // the repertoire followed longest; at the same depth, one that says something
-    if (!best || result.ply > best.ply || (result.ply == best.ply && best.kind == "none" && result.kind != "none"))
-      best = result
+  const own = checkedRepertoires(game.mine, repertoires)
+  const results = own.map((repertoire) => ({ ...follow(game, repertoire.color, movesOf(repertoire.id)), repertoire }))
+                     .filter((r) => r.kind != "none")
+  if (results.length == 0)
+    return { kind : "none", ply : 0, repertoire : null, repertoires : [], expected : [] }
+  const ply = Math.max(...results.map((r) => r.ply))
+  const furthest = results.filter((r) => r.ply == ply)
+  const kindOf = (k) => furthest.filter((r) => r.kind == k)
+  const base = { ply, repertoires : furthest.map((r) => r.repertoire), expected : [] }
+  if (kindOf("through").length)
+    return { ...base, kind : "through", repertoire : kindOf("through")[0].repertoire }
+  const left = kindOf("left")
+  if (left.length)
+    return { ...base, kind : "left", repertoire : left[0].repertoire, before : left[0].before, played : left[0].played,
+             playedUci : left[0].playedUci, expected : left.map((r) => ({ repertoire : r.repertoire, san : r.expected, uci : r.expectedUci })),
+             // as before: the first one's move (the full board's green arrow, the note)
+             expectedUci : left[0].expectedUci, expectedSan : left[0].expected }
+  const gap = kindOf("gap")
+  if (gap.length) {
+    // an opponent's first move none of several repertoires answers: no repertoire for it
+    if (ply == 0 && own.length > 1)
+      return { kind : "none", ply : 0, repertoire : null, repertoires : [], expected : [], played : gap[0].played }
+    // it can be added to any repertoire that reaches the position (those that end there too)
+    return { ...base, kind : "gap", repertoire : gap[0].repertoire, before : gap[0].before, played : gap[0].played, playedUci : gap[0].playedUci }
   }
-  if (!best || best.kind == "none")
-    return { kind : "none", ply : 0, repertoire : null }
-  // an opponent's first move none of several repertoires answers: no repertoire for it
-  if (best.kind == "gap" && best.ply == 0 && own.length > 1)
-    return { kind : "none", ply : 0, repertoire : null, played : best.played }
-  return best
+  return { ...base, kind : "end", repertoire : furthest[0].repertoire }
 }
 
 // "6. Bc4" / "6... Nf6"
@@ -101,27 +124,32 @@ export function linesThrough(repertoire, before, expectedUci) {
     line.moves.some((m) => m.uci == expectedUci && positionKey(m.before) == key))
 }
 
-// Resolves to how many lines are due today now.
+// Resolves to how many lines are due today now (in every repertoire left there).
 export function drillMissedMove(check, today = todayNumber()) {
-  const repertoire = loadRepertoires().find((r) => r.id == check.repertoire.id)
-  if (!repertoire)
-    return 0
-  const lines = linesThrough(repertoire, check.before, check.expectedUci)
-  const schedule = loadSchedule(repertoire.id)
-  for (const line of lines) {
-    const old = schedule[line.key]
-    storeLine(repertoire.id, line.key, old ? { ...old, due : today } : { box : 0, due : today, right : 0, wrong : 0 })
+  let count = 0
+  for (const { repertoire : r, uci } of check.expected || []) {
+    const repertoire = loadRepertoires().find((x) => x.id == r.id)
+    if (!repertoire)
+      continue
+    const lines = linesThrough(repertoire, check.before, uci)
+    const schedule = loadSchedule(repertoire.id)
+    for (const line of lines) {
+      const old = schedule[line.key]
+      storeLine(repertoire.id, line.key, old ? { ...old, due : today } : { box : 0, due : today, right : 0, wrong : 0 })
+    }
+    if (lines.length && !repertoire.drill)
+      saveRepertoire({ ...repertoire, drill : true })
+    count += lines.length
   }
-  if (lines.length && !repertoire.drill)
-    saveRepertoire({ ...repertoire, drill : true })
-  return lines.length
+  return count
 }
 
 // ---- Add to Repertoire: the opponent's move and the reply played in the game
 
+// Into repertoireId (one of check.repertoires; the first if not given).
 // Resolves to { added : [ "1... d5", "2. exd5" ] } or { locked : true } or { error : true }
-export function addGapToRepertoire(check, game) {
-  const repertoire = loadRepertoires().find((r) => r.id == check.repertoire.id)
+export function addGapToRepertoire(check, game, repertoireId = check.repertoire.id) {
+  const repertoire = loadRepertoires().find((r) => r.id == repertoireId)
   if (!repertoire)
     return { error : true }
   if (repertoire.locked)

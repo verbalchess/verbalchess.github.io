@@ -9,6 +9,13 @@
                     @toolbar-click="explainTourToolbarClick" />
       </div>
 
+      <!-- Add to Repertoire with several repertoires reaching the position: which one -->
+      <div v-if="showState == SHOW_CHOOSE">
+        <SingleOption :displayArray="chooseArray" :descriptionHeading="chooseHeading" initialSelected=""
+                      :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
+                      @item-selected="chooseClick" @toolbar-click="chooseToolbarClick" />
+      </div>
+
       <!-- one game: the position where it happened -->
       <div v-if="showState == SHOW_GAME && picked" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
         <TopLine :style="styleTopline" :title="gameTitle(picked)" :microphoneIsMuted="microphoneIsMuted" @topline-click="gameTopline"/>
@@ -20,7 +27,7 @@
           </div>
           <div :style="styleInfo">
             <p class="rc-note">{{ noteText(picked) }}</p>
-            <p class="rc-detail" v-if="picked.check.repertoire">{{ repertoireText }}: {{ picked.check.repertoire.name }}</p>
+            <p class="rc-detail" v-if="picked.check.repertoires.length">{{ repertoiresLabel(picked.check) }}: {{ picked.check.repertoires.map((r) => r.name).join(", ") }}</p>
             <p class="rc-detail" v-if="movesText">{{ movesText }}</p>
             <p class="rc-status" aria-live="polite">{{ status }}</p>
           </div>
@@ -32,6 +39,7 @@
         <TopLine :style="styleTopline" :title="title" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <div id="repertoire-check-list" :style="styleMiddle" class="rc">
           <div class="rc-status" aria-live="polite">{{ summary }}</div>
+          <div class="rc-against">{{ againstText }}</div>
           <label class="rc-filter">
             <input type="checkbox" v-model="onlyLeft" />
             {{ onlyLeftText }}
@@ -85,6 +93,7 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import SingleOption from '@/components/SingleOption.vue'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
@@ -93,7 +102,7 @@
            isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
   import { currentGames } from '@/composables/userGames.js'
   import { loadRepertoires, loadMoves } from '@/composables/repertoireData.js'
-  import { recentGames, checkGame, moveText, drillMissedMove, addGapToRepertoire, seenThrough, setSeenThrough } from '@/composables/repertoireCheck.js'
+  import { recentGames, checkGame, checkedRepertoires, moveText, drillMissedMove, addGapToRepertoire, seenThrough, setSeenThrough } from '@/composables/repertoireCheck.js'
   import { boardSvg } from '@/composables/miniBoard.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -108,18 +117,44 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const SHOW_LIST = 0, SHOW_GAME = 1, SHOW_EXPLAINTOUR = 2
+  const SHOW_LIST = 0, SHOW_GAME = 1, SHOW_EXPLAINTOUR = 2, SHOW_CHOOSE = 3
   const showState = ref(SHOW_LIST)
 
   const title = translatePhrase("Check Repertoire")
   const onlyLeftText = translatePhrase("Only games where I left my repertoire")
   const alreadySeenText = translatePhrase("Already seen")
-  const repertoireText = translateEnglishWords("Repertoire")
+  const repertoiresLabel = (check) => translateEnglishWords(check.repertoires.length > 1 ? "Repertoires" : "Repertoire")
 
   // ---- the games, checked
   const rows = ref([])            // [{ game, check, isNew, number, firstSeen }]
   const onlyLeft = ref(false)
   const summary = ref(translatePhrase("Checking your games..."))
+  const againstText = ref("")
+
+  // which repertoires the games are checked against: those with Drill on, per
+  // colour; a colour with none on: all of that colour
+  function against(repertoires) {
+    const colour = (c) => translateEnglishWords(c == "w" ? "White" : "Black")
+    const drilled = [], all = []
+    for (const c of ["w", "b"]) {
+      const own = repertoires.filter((r) => r.color == c)
+      if (own.length == 0)
+        continue
+      if (own.some((r) => r.drill))
+        drilled.push(own.filter((r) => r.drill).length + " " + colour(c))
+      else
+        all.push(c)
+    }
+    if (drilled.length == 0 && all.length == 0)
+      return translatePhrase("You have no repertoires yet.")
+    if (drilled.length == 0)
+      return translatePhrase("None of your repertoires has Drill on, so all of them are used.")
+    let text = translatePhrase("Checked against your repertoires with Drill on:") + " " + drilled.join(", ") + "."
+    for (const c of all)
+      text += " " + translatePhrase(c == "w" ? "No White repertoire has Drill on, so all of them are used." :
+                                               "No Black repertoire has Drill on, so all of them are used.")
+    return text
+  }
   const status = ref("")
 
   const siteName = (site) => site == "lichess" ? "Lichess" : "Chess.com"
@@ -141,8 +176,7 @@
   function noteText(row) {
     const c = row.check
     if (c.kind == "left")
-      return translatePhrase("You left your repertoire at") + " " + moveText(c.ply, c.played) + ". " +
-             translatePhrase("Your repertoire plays") + " " + moveText(c.ply, c.expected) + "."
+      return translatePhrase("You left your repertoire at") + " " + moveText(c.ply, c.played) + ". " + expectedText(c)
     if (c.kind == "gap")
       return translatePhrase("The opponent left your repertoire at") + " " + moveText(c.ply, c.played) + ". " +
              translatePhrase("Your repertoire has no answer yet.")
@@ -171,7 +205,8 @@
     summary.value = games.length == 0 ? translatePhrase("No games yet. Pull your games on My Games first.") :
       fresh + " " + translatePhrase(fresh == 1 ? "new game" : "new games") + ", " + (games.length - fresh) + " " + translatePhrase("already seen") + ". " +
       checked.filter((r) => r.check.kind == "left").length + " " + translatePhrase("where you left your repertoire") + "."
-    say(summary.value)
+    againstText.value = against(repertoires)
+    say(summary.value + " " + againstText.value)
   }
 
   // a row's moves: up to and including the move where it happened (bold);
@@ -224,7 +259,7 @@
     for (const san of row.game.sans.slice(0, upTo))
       chess.move(san)
     const arrow = (uci, color) => uci.slice(0, 2) + "-" + uci.slice(2, 4) + "-" + color
-    const arrows = c.kind == "left" ? [arrow(c.playedUci, "yellow"), arrow(c.expectedUci, "green")]
+    const arrows = c.kind == "left" ? [arrow(c.playedUci, "yellow"), ...[...new Set(c.expected.map((e) => e.uci))].map((uci) => arrow(uci, "green"))]
                  : c.kind == "gap" ? [arrow(c.playedUci, "blue")] : []
     // the board shows a position given once it's there (it starts at the start)
     boardFen.value = new Chess().fen()
@@ -251,8 +286,24 @@
                      n + " " + translatePhrase(n == 1 ? "line added to today's drill" : "lines added to today's drill")
     }
     else if (row.check.kind == "gap") {
-      const name = row.check.repertoire.name
-      const result = addGapToRepertoire(row.check, row.game)
+      if (row.check.repertoires.length > 1) {
+        openChooser()
+        return
+      }
+      addTo(row.check.repertoire)
+      return
+    }
+    else
+      return
+    say(status.value)
+  }
+
+  // the gap into one repertoire
+  function addTo(repertoire) {
+    const row = picked.value
+    {
+      const name = repertoire.name
+      const result = addGapToRepertoire(row.check, row.game, repertoire.id)
       if (result.locked)
         status.value = translatePhrase("Locked: untick Lock to change it.")
       else if (result.error)
@@ -266,14 +317,55 @@
         setGameToolbar()
       }
     }
-    else
-      return
     say(status.value)
+  }
+
+  // ---- which repertoire (several reach the gap's position)
+  const chooseArray = ref([])
+  const chooseHeading = translatePhrase("Add to which repertoire?")
+  const optionsWordsSpoken = ref("")
+  const optionsWordsSpokenTrigger = ref(0)
+  function openChooser() {
+    const list = picked.value.check.repertoires
+    chooseArray.value = list.map((r, i) => ({ index : i, name : (i + 1) + ". " + r.name, id : r.id, words : NUMBER_WORDS[i] || "", radio : r.id }))
+    showState.value = SHOW_CHOOSE
+    emit("word-list", "command done " + list.map((r, i) => NUMBER_WORDS[i]).join(" "))
+    say(chooseHeading + " " + list.map((r, i) => (i + 1) + ", " + r.name).join(". "))
+  }
+  function chooseClick(j) {
+    const repertoire = picked.value.check.repertoires[j]
+    backToGame()
+    if (repertoire)
+      addTo(repertoire)
+  }
+  function chooseToolbarClick(what) {
+    if (what == "mute") setMuted(true)
+    else if (what == "listen") setMuted(false)
+    else if (what == "explain") explainTourInitialize()
+    else if (what == "done") backToGame()
+  }
+  function backToGame() {
+    showState.value = SHOW_GAME
+    emit("word-list", GAME_WORDS)
+    setGameToolbar()
+  }
+  const NUMBER_WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+
+  // "Your repertoire plays 3. d4." / "Your repertoires play 3. d4 (Scotch) or 3. Bc4 (Italian)."
+  function expectedText(c) {
+    const bySan = new Map()
+    for (const e of c.expected)
+      bySan.set(e.san, [...(bySan.get(e.san) || []), e.repertoire.name])
+    if (bySan.size == 1 && c.expected.length == 1)
+      return translatePhrase("Your repertoire plays") + " " + moveText(c.ply, c.expected[0].san) + "."
+    return translatePhrase("Your repertoires play") + " " +
+           [...bySan].map(([san, names]) => moveText(c.ply, san) + " (" + names.join(", ") + ")").join(" " + translateEnglishWords("or") + " ") + "."
   }
 
   // the repertoires changed: every game checked again (what's seen stays)
   function recheck() {
     const repertoires = loadRepertoires()
+    againstText.value = against(repertoires)
     rows.value = rows.value.map((r) => {
       const check = checkGame(r.game, repertoires)
       return { ...r, check, moves : rowMoves(r.game, check), diagram : rowDiagram(r.game, check) }
@@ -350,7 +442,7 @@
     if (what == "mute") setMuted(true)
     else if (what == "listen") setMuted(false)
     else if (what == "done") {
-      if (explainFrom == SHOW_GAME && picked.value) {
+      if ((explainFrom == SHOW_GAME || explainFrom == SHOW_CHOOSE) && picked.value) {
         showState.value = SHOW_GAME
         emit("word-list", GAME_WORDS)
       }
@@ -376,6 +468,11 @@
     if (showState.value == SHOW_EXPLAINTOUR) {
       explainTourWordsSpoken.value = text
       explainTourWordsSpokenTrigger.value++
+      return
+    }
+    if (showState.value == SHOW_CHOOSE) {
+      optionsWordsSpoken.value = text
+      optionsWordsSpokenTrigger.value++
       return
     }
     const words = text.toLowerCase().split(" ")
@@ -440,7 +537,8 @@
 
 <style scoped>
 .rc { overflow-y: auto; padding: 8px 12px; }
-.rc-status { min-height: 1.4em; font-size: 0.95em; margin-bottom: 6px; }
+.rc-status { min-height: 1.4em; font-size: 0.95em; margin-bottom: 2px; }
+.rc-against { font-size: 0.9em; opacity: 0.85; margin-bottom: 6px; }
 .rc-filter { display: flex; align-items: center; gap: 10px; font-size: 1.05em; margin: 4px 0 8px; cursor: pointer; }
 .rc-filter input { width: 22px; height: 22px; }
 .rc-list { list-style: none; padding: 0; margin: 0; }
