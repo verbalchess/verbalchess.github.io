@@ -9,9 +9,11 @@
 //            still in the repertoire
 //   none     no repertoire of that colour applies
 //
-// Drill (for "left") schedules: the repertoire's lines through the move the
-// player missed become due today in Daily Drill, and the repertoire's Drill is
-// turned on. Nothing changes in the drill otherwise.
+// Add to Drill (for "left") schedules: the repertoire's lines through the move
+// the player missed become due today in Daily Drill, and the repertoire's Drill
+// is turned on. Nothing changes in the drill otherwise.
+// Add to Repertoire (for "gap") adds the opponent's move and the player's reply
+// in that game, something to work from (changed in the builder if need be).
 //
 // The newest game shown is kept ("seen"), so the next visit can show the newer
 // games above an "Already seen" divider. It follows the user (logged as
@@ -19,7 +21,7 @@
 
 import { Chess } from 'chess.js'
 import { positionKey } from '@/composables/explorerData.js'
-import { loadRepertoires, loadMoves, saveRepertoire } from '@/composables/repertoireData.js'
+import { loadRepertoires, loadMoves, saveRepertoire, addMove } from '@/composables/repertoireData.js'
 import { repertoireLines, loadSchedule, storeLine, todayNumber } from '@/composables/drillData.js'
 import { logSet } from '@/composables/userData.js'
 import { storage } from '@/composables/profileStorage.js'
@@ -113,6 +115,33 @@ export function drillMissedMove(check, today = todayNumber()) {
   if (lines.length && !repertoire.drill)
     saveRepertoire({ ...repertoire, drill : true })
   return lines.length
+}
+
+// ---- Add to Repertoire: the opponent's move and the reply played in the game
+
+// Resolves to { added : [ "1... d5", "2. exd5" ] } or { locked : true } or { error : true }
+export function addGapToRepertoire(check, game) {
+  const repertoire = loadRepertoires().find((r) => r.id == check.repertoire.id)
+  if (!repertoire)
+    return { error : true }
+  if (repertoire.locked)
+    return { locked : true }
+  const chess = new Chess(check.before)
+  const added = []
+  let move
+  try { move = chess.move(game.sans[check.ply]) } catch (e) { return { error : true } }
+  addMove(repertoire.id, check.before, { uci : uciOf(move), san : move.san }, false)
+  added.push(moveText(check.ply, move.san))
+  const replySan = game.sans[check.ply + 1]
+  if (replySan) {
+    const before = chess.fen()
+    try {
+      const reply = chess.move(replySan)
+      addMove(repertoire.id, before, { uci : uciOf(reply), san : reply.san }, true)
+      added.push(moveText(check.ply + 1, reply.san))
+    } catch (e) {}
+  }
+  return { added }
 }
 
 // ---- what's been seen

@@ -12025,11 +12025,14 @@ const phraseJson =
   {"en": "already seen", "es": "ya vistas", "fr": "déjà vues", "de": "schon gesehen", "it": "già viste", "pt": "já vistas"},
   {"en": "where you left your repertoire", "es": "en las que te saliste de tu repertorio", "fr": "où vous avez quitté votre répertoire", "de": "in denen du dein Repertoire verlassen hast", "it": "in cui sei uscito dal repertorio", "pt": "em que saiu do seu repertório"},
   {"en": "All games", "es": "Todas las partidas", "fr": "Toutes les parties", "de": "Alle Partien", "it": "Tutte le partite", "pt": "Todas as partidas"},
-  {"en": "Answer It", "es": "Responder", "fr": "Répondre", "de": "Antworten", "it": "Rispondi", "pt": "Responder"},
   {"en": "That position isn't on a line of your repertoire.", "es": "Esa posición no está en ninguna línea de tu repertorio.", "fr": "Cette position n'est sur aucune ligne de votre répertoire.", "de": "Diese Stellung liegt auf keiner Linie deines Repertoires.", "it": "Quella posizione non è su nessuna linea del tuo repertorio.", "pt": "Essa posição não está em nenhuma linha do seu repertório."},
   {"en": "line added to today's drill", "es": "línea añadida al entrenamiento de hoy", "fr": "ligne ajoutée à l'entraînement du jour", "de": "Linie zum heutigen Drill hinzugefügt", "it": "linea aggiunta all'allenamento di oggi", "pt": "linha adicionada ao treino de hoje"},
   {"en": "lines added to today's drill", "es": "líneas añadidas al entrenamiento de hoy", "fr": "lignes ajoutées à l'entraînement du jour", "de": "Linien zum heutigen Drill hinzugefügt", "it": "linee aggiunte all'allenamento di oggi", "pt": "linhas adicionadas ao treino de hoje"},
-  {"en": "new game", "es": "partida nueva", "fr": "nouvelle partie", "de": "neue Partie", "it": "partita nuova", "pt": "partida nova"}
+  {"en": "new game", "es": "partida nueva", "fr": "nouvelle partie", "de": "neue Partie", "it": "partita nuova", "pt": "partida nova"},
+  {"en": "and your reply", "es": "y tu respuesta", "fr": "et votre réponse", "de": "und deine Antwort", "it": "e la tua risposta", "pt": "e a sua resposta"},
+  {"en": "Add to Drill", "es": "Añadir al entrenamiento", "fr": "Ajouter à l'entraînement", "de": "Zum Drill hinzufügen", "it": "Aggiungi all'allenamento", "pt": "Adicionar ao treino"},
+  {"en": "Add to Repertoire", "es": "Añadir al repertorio", "fr": "Ajouter au répertoire", "de": "Zum Repertoire hinzufügen", "it": "Aggiungi al repertorio", "pt": "Adicionar ao repertório"},
+  {"en": "That move couldn't be added.", "es": "No se pudo añadir esa jugada.", "fr": "Ce coup n'a pas pu être ajouté.", "de": "Dieser Zug konnte nicht hinzugefügt werden.", "it": "Non è stato possibile aggiungere quella mossa.", "pt": "Não foi possível adicionar esse lance."}
 ]
 
 /*

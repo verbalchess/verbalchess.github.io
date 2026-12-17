@@ -67,14 +67,16 @@
   // repertoires (repertoireCheck.js): where they left the repertoire, where the
   // opponent took them into a gap, or that they followed it. Games pulled since
   // the last visit come first, then "Already seen". A game opens on the
-  // position where it happened: Drill (they left the repertoire) makes the
-  // lines through the move they missed due today in Daily Drill; Answer It (a
-  // gap) opens the builder there. Each row is in one colour, yellow (left)
-  // or blue (gap), with its moves and a small diagram (miniBoard.js).
+  // position where it happened, with one action: Add to Drill (they left the
+  // repertoire) makes the lines through the move they missed due today in
+  // Daily Drill; Add to Repertoire (a gap) adds the opponent's move and the
+  // reply they played, on this screen. Each row is in one colour, yellow (left)
+  // or blue (gap), with its moves and a small diagram of the position with the
+  // move played (miniBoard.js).
   //
   // Voice: "command three" opens the third game; "command only" shows only
   // the games where they left the repertoire (again: all); in a game, "command
-  // drill", "command answer", "command back".
+  // add" (or "command drill"), "command back".
 
   import { IonPage, IonContent } from '@ionic/vue'
   import { ref, computed, watch, nextTick } from 'vue'
@@ -90,8 +92,8 @@
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight,
            isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
   import { currentGames } from '@/composables/userGames.js'
-  import { loadRepertoires, loadMoves, setCurrent, setBuildStart } from '@/composables/repertoireData.js'
-  import { recentGames, checkGame, moveText, drillMissedMove, seenThrough, setSeenThrough } from '@/composables/repertoireCheck.js'
+  import { loadRepertoires, loadMoves } from '@/composables/repertoireData.js'
+  import { recentGames, checkGame, moveText, drillMissedMove, addGapToRepertoire, seenThrough, setSeenThrough } from '@/composables/repertoireCheck.js'
   import { boardSvg } from '@/composables/miniBoard.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -185,14 +187,13 @@
     return { before : numbered(game.sans.slice(0, upTo)).join(" "), last : "" }
   }
 
-  // the small diagram: the position before the move, with the full view's arrows
+  // the small diagram: the position before the move, with the move played
   const DIAGRAM = 120
   function rowDiagram(game, check) {
     if (check.kind != "left" && check.kind != "gap")
       return ""
     const arrow = (uci, color) => ({ from : uci.slice(0, 2), to : uci.slice(2, 4), color })
-    const arrows = check.kind == "left" ? [arrow(check.playedUci, "yellow"), arrow(check.expectedUci, "green")]
-                                        : [arrow(check.playedUci, "blue")]
+    const arrows = [arrow(check.playedUci, check.kind == "left" ? "yellow" : "blue")]
     return boardSvg(check.before, { size : DIAGRAM, flipped : game.mine == "b", arrows, pieceStyle : connectionStore.getPieceStyle })
   }
 
@@ -239,23 +240,45 @@
     say(row.number + ". " + gameTitle(row) + ". " + noteText(row))
   }
 
-  function drill() {
+  // the game's one action: Add to Drill (left) or Add to Repertoire (gap)
+  function act() {
     const row = picked.value
-    if (!row || row.check.kind != "left")
+    if (!row || row.done)
       return
-    const n = drillMissedMove(row.check)
-    status.value = n == 0 ? translatePhrase("That position isn't on a line of your repertoire.") :
-                   n + " " + translatePhrase(n == 1 ? "line added to today's drill" : "lines added to today's drill")
+    if (row.check.kind == "left") {
+      const n = drillMissedMove(row.check)
+      status.value = n == 0 ? translatePhrase("That position isn't on a line of your repertoire.") :
+                     n + " " + translatePhrase(n == 1 ? "line added to today's drill" : "lines added to today's drill")
+    }
+    else if (row.check.kind == "gap") {
+      const name = row.check.repertoire.name
+      const result = addGapToRepertoire(row.check, row.game)
+      if (result.locked)
+        status.value = translatePhrase("Locked: untick Lock to change it.")
+      else if (result.error)
+        status.value = translatePhrase("That move couldn't be added.")
+      else {
+        status.value = translatePhrase("Added") + " " + result.added[0] +
+                       (result.added[1] ? " " + translatePhrase("and your reply") + " " + result.added[1] : "") +
+                       " " + translateEnglishWords("to") + " " + name + "."
+        recheck()
+        picked.value = { ...picked.value, done : true }      // added: the button goes off
+        setGameToolbar()
+      }
+    }
+    else
+      return
     say(status.value)
   }
 
-  function answer() {
-    const row = picked.value
-    if (!row || row.check.kind != "gap")
-      return
-    setCurrent(row.check.repertoire.id)
-    setBuildStart(row.game.sans.slice(0, row.check.ply + 1))
-    emit("where-next", "/repertoirebuild")
+  // the repertoires changed: every game checked again (what's seen stays)
+  function recheck() {
+    const repertoires = loadRepertoires()
+    rows.value = rows.value.map((r) => {
+      const check = checkGame(r.game, repertoires)
+      return { ...r, check, moves : rowMoves(r.game, check), diagram : rowDiagram(r.game, check) }
+    })
+    setGameToolbar()
   }
 
   function backToList() {
@@ -269,21 +292,24 @@
   const gameToolbar = ref([])
   const toolbarTrigger = ref(0)
   const L_EXPLAIN = 0
-  const G_BACK = 0, G_DRILL = 1, G_ANSWER = 2, G_EXPLAIN = 3
+  const G_BACK = 0, G_ACT = 1, G_EXPLAIN = 2
   function setListToolbar() {
     listToolbar.value = [
       { index : L_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
     ]
     toolbarTrigger.value++
   }
+  // in a game: its one action, if it has one (the game as it was opened: once
+  // added, a gap is answered, and the button says so by being off)
   function setGameToolbar() {
     const kind = picked.value ? picked.value.check.kind : ""
-    gameToolbar.value = [
-      { index : G_BACK, label : translateEnglishWords("Back"), disabled : false },
-      { index : G_DRILL, label : translateEnglishWords("Drill"), disabled : kind != "left" },
-      { index : G_ANSWER, label : translatePhrase("Answer It"), disabled : kind != "gap" },
-      { index : G_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
-    ]
+    const list = [{ index : G_BACK, label : translateEnglishWords("Back"), disabled : false }]
+    if (kind == "left")
+      list.push({ index : G_ACT, label : translatePhrase("Add to Drill"), disabled : false })
+    else if (kind == "gap")
+      list.push({ index : G_ACT, label : translatePhrase("Add to Repertoire"), disabled : !!picked.value.done })
+    list.push({ index : G_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false })
+    gameToolbar.value = list
     toolbarTrigger.value++
   }
   function listToolbarClick(i) {
@@ -291,8 +317,7 @@
   }
   function gameToolbarClick(i) {
     if (i == G_BACK) backToList()
-    else if (i == G_DRILL) drill()
-    else if (i == G_ANSWER) answer()
+    else if (i == G_ACT) act()
     else if (i == G_EXPLAIN) explainTourInitialize()
   }
 
@@ -343,7 +368,7 @@
   const NUMBERS = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +
                   "sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred"
   const LIST_WORDS = "command scroll up down only all explain done mute listen " + NUMBERS
-  const GAME_WORDS = "command back drill answer explain done mute listen"
+  const GAME_WORDS = "command back add drill explain done mute listen"
   emit("word-list", LIST_WORDS)
 
   watch(() => props.wordsSaidTrigger, () => {
@@ -363,8 +388,7 @@
     if (has("listen")) { setMuted(false); return }
     if (has("explain")) { explainTourInitialize(); return }
     if (showState.value == SHOW_GAME) {
-      if (has("drill")) drill()
-      else if (has("answer")) answer()
+      if (has("add") || has("drill")) act()
       else if (has("back") || has("done")) backToList()
       return
     }
