@@ -36,13 +36,20 @@
             <input type="checkbox" v-model="onlyLeft" />
             {{ onlyLeftText }}
           </label>
-          <ol class="rc-list">
+          <!-- each row in one colour (heading, moves and note): left your repertoire
+               yellow, as its arrow; a gap blue; the others plain. A small diagram
+               (left or gap) shows the position, with the arrows. -->
+          <ol class="rc-list" :class="{ 'rc-on-dark' : isDark }">
             <template v-for="row in shown" :key="row.game.id">
               <li v-if="row.firstSeen" class="rc-divider" role="separator">{{ alreadySeenText }}</li>
               <li>
-                <button type="button" class="rc-row" @click="openGame(row)">
-                  <span class="rc-head">{{ row.number }}. {{ gameTitle(row) }}</span>
-                  <span class="rc-line" :class="'rc-' + row.check.kind">{{ noteText(row) }}</span>
+                <button type="button" class="rc-row" :class="['rc-' + row.check.kind, { 'rc-narrow' : narrow }]" @click="openGame(row)">
+                  <span v-if="row.diagram" class="rc-diagram" v-html="row.diagram"></span>
+                  <span class="rc-text">
+                    <span class="rc-head">{{ row.number }}. {{ gameTitle(row) }}</span>
+                    <span class="rc-moves" v-if="row.moves.before || row.moves.last">{{ row.moves.before }} <b class="rc-last" v-if="row.moves.last">{{ row.moves.last }}</b></span>
+                    <span class="rc-line">{{ noteText(row) }}</span>
+                  </span>
                 </button>
               </li>
             </template>
@@ -62,7 +69,8 @@
   // the last visit come first, then "Already seen". A game opens on the
   // position where it happened: Drill (they left the repertoire) makes the
   // lines through the move they missed due today in Daily Drill; Answer It (a
-  // gap) opens the builder there.
+  // gap) opens the builder there. Each row is in one colour, yellow (left)
+  // or blue (gap), with its moves and a small diagram (miniBoard.js).
   //
   // Voice: "command three" opens the third game; "command only" shows only
   // the games where they left the repertoire (again: all); in a game, "command
@@ -84,6 +92,7 @@
   import { currentGames } from '@/composables/userGames.js'
   import { loadRepertoires, loadMoves, setCurrent, setBuildStart } from '@/composables/repertoireData.js'
   import { recentGames, checkGame, moveText, drillMissedMove, seenThrough, setSeenThrough } from '@/composables/repertoireCheck.js'
+  import { boardSvg } from '@/composables/miniBoard.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -148,7 +157,10 @@
     const movesOf = (id) => movesCache[id] || (movesCache[id] = loadMoves(id))
     const seenBefore = seenThrough()
     const games = recentGames(await currentGames())
-    const checked = games.map((game) => ({ game, check : checkGame(game, repertoires, movesOf), isNew : (game.time || 0) > seenBefore }))
+    const checked = games.map((game) => {
+      const check = checkGame(game, repertoires, movesOf)
+      return { game, check, isNew : (game.time || 0) > seenBefore, moves : rowMoves(game, check), diagram : rowDiagram(game, check) }
+    })
     // new ones first (they are, newest first), then the seen ones
     rows.value = checked
     if (games.length)
@@ -158,6 +170,30 @@
       fresh + " " + translatePhrase(fresh == 1 ? "new game" : "new games") + ", " + (games.length - fresh) + " " + translatePhrase("already seen") + ". " +
       checked.filter((r) => r.check.kind == "left").length + " " + translatePhrase("where you left your repertoire") + "."
     say(summary.value)
+  }
+
+  // a row's moves: up to and including the move where it happened (bold);
+  // followed: as far as the repertoire went; none: the first few
+  function rowMoves(game, check) {
+    const numbered = (sans) => sans.map((san, i) => i % 2 == 0 ? (i / 2 + 1) + ". " + san : san)
+    if (check.kind == "left" || check.kind == "gap") {
+      const all = numbered(game.sans.slice(0, check.ply + 1))
+      const last = all.pop()
+      return { before : all.join(" "), last }
+    }
+    const upTo = check.kind == "none" ? Math.min(6, game.sans.length) : check.ply
+    return { before : numbered(game.sans.slice(0, upTo)).join(" "), last : "" }
+  }
+
+  // the small diagram: the position before the move, with the full view's arrows
+  const DIAGRAM = 120
+  function rowDiagram(game, check) {
+    if (check.kind != "left" && check.kind != "gap")
+      return ""
+    const arrow = (uci, color) => ({ from : uci.slice(0, 2), to : uci.slice(2, 4), color })
+    const arrows = check.kind == "left" ? [arrow(check.playedUci, "yellow"), arrow(check.expectedUci, "green")]
+                                        : [arrow(check.playedUci, "blue")]
+    return boardSvg(check.before, { size : DIAGRAM, flipped : game.mine == "b", arrows, pieceStyle : connectionStore.getPieceStyle })
   }
 
   // the list as shown: filtered, numbered, with the divider before the first seen game
@@ -371,6 +407,8 @@
   }
   layout()
   watch(() => windowSizeStore.getWindowSize, layout)
+  // a phone held upright: the diagram above the text
+  const narrow = computed(() => windowSizeStore.getWindowSize.width < 500)
 
   setListToolbar()
   load()
@@ -382,15 +420,21 @@
 .rc-filter { display: flex; align-items: center; gap: 10px; font-size: 1.05em; margin: 4px 0 8px; cursor: pointer; }
 .rc-filter input { width: 22px; height: 22px; }
 .rc-list { list-style: none; padding: 0; margin: 0; }
-.rc-row { display: block; width: 100%; text-align: left; padding: 8px 10px; margin: 4px 0; border: 1px solid #888;
-          border-radius: 6px; background: transparent; color: inherit; cursor: pointer; font-size: 1em; }
+.rc-row { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 8px 10px; margin: 4px 0;
+          border: 1px solid #888; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; font-size: 1em; }
+.rc-row.rc-narrow { flex-direction: column; }
+.rc-diagram { flex-shrink: 0; line-height: 0; }
+.rc-text { display: block; min-width: 0; }
 .rc-head { display: block; font-weight: bold; }
+.rc-moves { display: block; margin-top: 2px; }
+.rc-last { text-decoration: underline; }
 .rc-line { display: block; margin-top: 2px; }
-.rc-left { color: #c0392b; }
-.rc-gap { color: #2e6fd8; }
+/* the whole row in its colour: yellow (left, as its arrow), blue (a gap) */
+.rc-list .rc-left { color: #7a5c00; border-color: #b08900; border-width: 2px; }
+.rc-list .rc-gap { color: #1f5fbf; border-color: #1f5fbf; border-width: 2px; }
+.rc-on-dark .rc-left { color: #ffd54f; border-color: #ffd54f; }
+.rc-on-dark .rc-gap { color: #8ab4f8; border-color: #8ab4f8; }
 .rc-divider { margin: 14px 0 6px; padding-top: 6px; border-top: 2px solid #888; font-weight: bold; opacity: 0.8; }
 .rc-note { font-size: 1.15em; margin: 4px 0 8px; }
 .rc-detail { margin: 4px 0; opacity: 0.85; }
-:global(.text-dark) .rc-left { color: #ff8a80; }
-:global(.text-dark) .rc-gap { color: #8ab4f8; }
 </style>
