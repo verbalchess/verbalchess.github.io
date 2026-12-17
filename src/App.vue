@@ -124,6 +124,14 @@
       >
     </AccountMenuView>
   </div>
+  <div v-if="showState == SHOW_PROFILES" :key="showTrigger">
+    <ProfilesView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </ProfilesView>
+  </div>
   <div v-if="showState == SHOW_BOARD_PREFERENCES" :key="showTrigger">
     <BoardPreferencesView 
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
@@ -504,6 +512,7 @@
   import SelectVoicesView from '@/views/Account/SelectVoicesView.vue';
   import VoicesMenuView from '@/views/Account/VoicesMenuView.vue';
   import DataMenuView from '@/views/Account/DataMenuView.vue';
+  import ProfilesView from '@/views/Account/ProfilesView.vue';
   import ExplorerView from '@/views/Openings/ExplorerView.vue';
   import OpeningsMenuView from '@/views/Openings/OpeningsMenuView.vue';
   import RepertoireManagerView from '@/views/Openings/RepertoireManagerView.vue';
@@ -655,6 +664,7 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_LEARN_WITH_COACH = 94
   const SHOW_WHATS_NEW = 95
   const SHOW_REPERTOIRE_IMPORT = 96   // PGN files into repertoires
+  const SHOW_PROFILES = 97            // player profiles (Preferences)
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1887,6 +1897,9 @@ import { storage } from '@/composables/profileStorage.js'
         break
       case "/datamenu" :
         showState.value = SHOW_DATA_MENU
+        break
+      case "/profiles" :
+        showState.value = SHOW_PROFILES
         break
       case "/explorer" :
         showState.value = SHOW_EXPLORER

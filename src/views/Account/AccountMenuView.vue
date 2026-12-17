@@ -51,6 +51,12 @@
           </ion-label>
         </ion-item>
 
+        <ion-item v-if="!useServer">
+          <ion-label @click="onClick('route','/profiles')">
+            {{ translatePhrase("Player Profiles") }}
+          </ion-label>
+        </ion-item>
+
         <ion-item v-if="useServer">
           <ion-label @click="onClick('route','/cancel')">
             {{ translateEnglishWords("Cancel Subscription") }}
@@ -100,6 +106,7 @@
   import { parseWordsSaid , buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import SingleOption from '@/components/SingleOption.vue'
   import MenuTiles from '@/components/MenuTiles.vue'
+  import { profileLabel } from '@/composables/profiles.js'
 
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
@@ -137,7 +144,9 @@
   const tiles = connectionStore.getUseVoice == "no"
 
   // Standalone has no accounts: Preferences, as on the main menu (voice on or off)
-  const accountMenuString = !useServer ? translateEnglishWords("Preferences") : translatePhrase("Account Menu")
+  // with 2+ profiles: "Preferences: Sarah"
+  const accountMenuString = !useServer ? translateEnglishWords("Preferences") + (profileLabel() ? ": " + profileLabel() : "")
+                                       : translatePhrase("Account Menu")
   const accountTiles = computed(() => {
     const list = []
     if (useServer && dummyRef.value != 0) {
@@ -149,6 +158,8 @@
     list.push({ label : translatePhrase("Board & Pieces"), type : "route", go : "/boardpreferences" })
     list.push({ label : translatePhrase("Language & Toggle Speech Recognition"), type : "route", go : "/voicesmenu" })
     list.push({ label : translatePhrase("Your Data, Sync & Connections"), type : "route", go : "/datamenu" })
+    if (!useServer)
+      list.push({ label : translatePhrase("Player Profiles"), sub : profileLabel(), type : "route", go : "/profiles" })
     if (useServer) {
       // here rather than on the main menu (voice off), which keeps to 8 tiles
       list.push(connectionStore.getIsSubscriber == 1 ?
@@ -165,7 +176,7 @@
   })
   const wordlistMenu = useServer ?
         "command log sign in register off contact terms board language your data sync connections explain ignore done cancel delete mute listen scroll down up" :
-        "command contact terms board language your data sync connections explain ignore done mute listen scroll down up";
+        "command contact terms board language your data sync connections player profiles explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
@@ -346,6 +357,10 @@ function processWords(text) {
         case "data" :
           emit("where-next","/datamenu")
           break
+        case "profiles" :
+          if (!useServer)
+            emit("where-next","/profiles")
+          break
         case "done" :
           emit("where-next","/")
           //router.replace({ path: "/"})
@@ -389,6 +404,9 @@ function parseMenuCommands(words,currentWordIndex) {
       // "Your Data, Sync & Connections": any of its words
       if (currentWord == "data" || currentWord == "your" || currentWord == "sync" || currentWord == "connections")
         return ["data",""]
+      // "Player Profiles": either word
+      if (currentWord == "player" || currentWord == "profiles")
+        return ["profiles",""]
       if (currentWord == "contact")
         return ["contact",""]
       if (currentWord == "cancel")

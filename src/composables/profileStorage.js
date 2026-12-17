@@ -3,8 +3,8 @@
 // indexedDB directly.
 //
 // Each profile has its own copy of every localStorage key, except the
-// device-wide ones below (this device's hardware and layout, the server
-// sign-in, sign-in redirects in progress, and the profile choice itself).
+// device-wide ones below (this device's hardware, layout and voices, the
+// server sign-in, sign-in redirects in progress, and the profiles themselves).
 // The first profile (id "") uses the keys as they have always been, so
 // existing data needs no migration; another profile's keys are
 // "profile.<id>.<key>". IndexedDB databases are named the same way
@@ -22,6 +22,7 @@ const READ_ONLY_KEY = "profileReadOnly"    // "yes" while it is open read-only
 // kept once per device, whichever profile is in use
 const DEVICE_KEYS = new Set([
   ACTIVE_KEY, READ_ONLY_KEY,
+  "profiles",                              // the list of profiles (profiles.js)
   "dataDevice",                            // this device's id and name in the change log
   "deviceType", "toolbarHeight", "safariTipDismissed",
   "preview", "espeakTest", "welcomeMp3URL",
@@ -33,6 +34,13 @@ const DEVICE_KEYS = new Set([
   // a sign-in redirect in progress
   "lichessLoginPending", "dropboxLoginPending",
 ])
+// the voices: what this device has to offer (connectionStore.js; "...Standalone" in V4)
+for (const name of ["playerMp3Name", "playerMp3Lang", "playerMp3Vendor", "opponentMp3Name", "opponentMp3Lang",
+                    "opponentMp3Vendor", "systemPlayerName", "systemPlayerLang", "systemOpponentName",
+                    "systemOpponentLang", "voiceSource", "speechSource"]) {
+  DEVICE_KEYS.add(name)
+  DEVICE_KEYS.add(name + "Standalone")
+}
 const DEVICE_PREFIXES = ["url_"]           // what the page was opened with (App.vue)
 
 export function isDeviceKey(key) {
