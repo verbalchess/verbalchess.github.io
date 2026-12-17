@@ -28,7 +28,8 @@ Who judges:
 
 Usage on hp (8 cores):
   python3 endgame_positions.py lichess_db_standard_rated_2026-11.pgn.zst --out endgames \\
-      --syzygy /data/syzygy --workers 8 --per-bucket 3000
+      --syzygy ~/syzygy/3-4-5-wdl:~/syzygy/3-4-5-dtz:~/syzygy/6-wdl:~/syzygy/6-dtz \\
+      --workers 8 --per-bucket 3000
   python3 endgame_positions.py --json-games ../public/move_games/*.json --out sample \\
       --stockfish "node ../public/stockfish/stockfish-19-lite-single.js" --max-games 3000
 
@@ -207,8 +208,11 @@ def start_worker(command, syzygy, nodes, win, loss, hash_mb):
     if syzygy and "SyzygyPath" in ENGINE.options:
         options["SyzygyPath"] = syzygy
     ENGINE.configure({k : v for k, v in options.items() if k in ENGINE.options})
-    if syzygy:
-        TB = chess.syzygy.open_tablebase(syzygy)
+    if syzygy:                                   # one folder, or several separated by ":"
+        folders = [d for d in syzygy.split(":") if d]
+        TB = chess.syzygy.open_tablebase(folders[0])
+        for folder in folders[1:]:
+            TB.add_directory(folder)
     LIMIT, WIN, LOSS = chess.engine.Limit(nodes=nodes), win, loss
 
 def men(board):
