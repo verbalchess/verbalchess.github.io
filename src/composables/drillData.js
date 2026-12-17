@@ -18,6 +18,7 @@ import { Chess } from 'chess.js'
 import { logSet } from '@/composables/userData.js'
 import { loadRepertoires, loadMoves } from '@/composables/repertoireData.js'
 import { positionKey } from '@/composables/explorerData.js'
+import { storage } from '@/composables/profileStorage.js'
 
 const KEY = "repertoireDrill."
 
@@ -62,7 +63,7 @@ export function repertoireLines(repertoire) {
 
 export function loadSchedule(id) {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY + id))
+    const saved = JSON.parse(storage.getItem(KEY + id))
     return (saved && typeof saved == "object") ? saved : {}
   } catch (e) {
     return {}
@@ -76,13 +77,13 @@ export function storeLine(id, line, entry, log = true) {
     all[line] = entry
   else
     delete all[line]
-  try { localStorage.setItem(KEY + id, JSON.stringify(all)) } catch (e) {}
+  try { storage.setItem(KEY + id, JSON.stringify(all)) } catch (e) {}
   if (log)
     logSet("drill." + id + "." + line, entry || null)
 }
 
 export function forgetSchedule(id) {
-  try { localStorage.removeItem(KEY + id) } catch (e) {}
+  try { storage.removeItem(KEY + id) } catch (e) {}
 }
 
 // the repertoire's lines due today (new ones included)

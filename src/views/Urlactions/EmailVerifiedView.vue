@@ -47,6 +47,7 @@
   import TopLine from '@/components/TopLine.vue'
   import { useRouter } from 'vue-router';
   import { translateEnglishWords, translatePhrase } from '@/composables/translation.js';
+import { storage } from '@/composables/profileStorage.js'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
 
@@ -94,8 +95,8 @@
   var verify = ""
   var email = ""
 
-  var url_v = localStorage.getItem("url_v")
-  var url_e = localStorage.getItem("url_e")
+  var url_v = storage.getItem("url_v")
+  var url_e = storage.getItem("url_e")
   if (url_v == null || url_e == null) {
     hasError.value = true
     message.value = "The necessary URL parameters aren't there. If this persists, please contact support@chessvis.com"

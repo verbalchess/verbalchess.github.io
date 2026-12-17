@@ -174,6 +174,7 @@ import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHei
 import ExplainTour from '@/components/ExplainTour.vue'
 import MenuTiles from '@/components/MenuTiles.vue'
 import { readNews, unseenNews } from '@/composables/news.js'
+import { storage } from '@/composables/profileStorage.js'
 
 const emit = defineEmits(['where-next','word-list','mic-is-muted','attempt-audio-resume','string-to-speak'])
 
@@ -219,7 +220,7 @@ const connectionStore = useConnectionStore()
 const mainTitle = connectionStore.getUseServer ? "Verbal Chess Classic" : "Verbal Chess"
 const windowSizeStore = useWindowSizeStore()
 
-var url_a = localStorage.getItem("url_a")
+var url_a = storage.getItem("url_a")
 const isUrlFromAndroid = ref(url_a != null && url_a == "android" && typeof(Android) != "undefined")
 const isUrlFromIOS = ref(url_a != null && url_a == "ios")
 
@@ -245,12 +246,12 @@ const APPLE_MOBILE = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
                      (navigator.platform == "MacIntel" && navigator.maxTouchPoints > 1)
 const SAFARI_TIP_KEY = "safariTipDismissed"
 function safariTipDismissed() {
-  try { return localStorage.getItem(SAFARI_TIP_KEY) == "yes" } catch (e) { return false }
+  try { return storage.getItem(SAFARI_TIP_KEY) == "yes" } catch (e) { return false }
 }
 const showSafariTip = ref(!connectionStore.getUseServer && IOS_OTHER_BROWSER && !safariTipDismissed())
 const safariTipText = translatePhrase("For the best experience on iPhone and iPad, open verbalchess.github.io in Safari and add it to your Home Screen.")
 function dismissSafariTip() {
-  try { localStorage.setItem(SAFARI_TIP_KEY, "yes") } catch (e) {}
+  try { storage.setItem(SAFARI_TIP_KEY, "yes") } catch (e) {}
   showSafariTip.value = false
 }
 

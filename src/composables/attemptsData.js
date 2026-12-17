@@ -13,6 +13,7 @@
 //                       (from White) } or null, scoreText }
 
 import { logAdd } from '@/composables/userData.js'
+import { storage } from '@/composables/profileStorage.js'
 
 const LISTS = {
   drillAttempts : { key : "drillAttempts", max : 3000 },
@@ -21,7 +22,7 @@ const LISTS = {
 
 export function loadAttempts(collection) {
   try {
-    const saved = JSON.parse(localStorage.getItem(LISTS[collection].key))
+    const saved = JSON.parse(storage.getItem(LISTS[collection].key))
     return Array.isArray(saved) ? saved : []
   } catch (e) {
     return []
@@ -35,7 +36,7 @@ export function mergeAttempt(collection, entry) {
   const list = loadAttempts(collection).filter((a) => a.id != entry.id)
   list.push(entry)
   list.sort((a, b) => b.at - a.at)
-  try { localStorage.setItem(LISTS[collection].key, JSON.stringify(list.slice(0, LISTS[collection].max))) } catch (e) {}
+  try { storage.setItem(LISTS[collection].key, JSON.stringify(list.slice(0, LISTS[collection].max))) } catch (e) {}
 }
 
 function newId() {

@@ -19,6 +19,7 @@ import { loadRepertoires, storeRepertoire, loadMoves, storePosition, setCurrent,
 import { loadSchedule, storeLine } from '@/composables/drillData.js'
 import { loadAttempts, mergeAttempt } from '@/composables/attemptsData.js'
 import { storePulled, storeThrough } from '@/composables/chessvisImport.js'
+import { storage } from '@/composables/profileStorage.js'
 
 // localStorage keys logged as "option.<key>" / "secret.<key>" (connectionStore.js)
 export const SYNCED_OPTIONS = ["engineOptions", "lichessOptions", "friendOptions", "languageInUse",
@@ -28,9 +29,9 @@ export const SYNCED_SECRETS = ["lichessAccessToken", "lichessUserid"]
 function storeItem(key, value) {
   try {
     if (value == null)
-      localStorage.removeItem(key)
+      storage.removeItem(key)
     else
-      localStorage.setItem(key, value)
+      storage.setItem(key, value)
   } catch (e) {}
 }
 
@@ -101,11 +102,11 @@ onSet("mygames.pulled.", (site, value) => { mergePulled(site, value) })
 onSeed(async () => {
   await seedMyGames()
   for (const key of SYNCED_OPTIONS)
-    if (localStorage.getItem(key) != null)
-      logSet("option." + key, localStorage.getItem(key))
+    if (storage.getItem(key) != null)
+      logSet("option." + key, storage.getItem(key))
   for (const key of SYNCED_SECRETS)
-    if (localStorage.getItem(key) != null)
-      logSet("secret." + key, localStorage.getItem(key))
+    if (storage.getItem(key) != null)
+      logSet("secret." + key, storage.getItem(key))
 
   const puzzle = savedPuzzleData()
   for (const [exercise, settings] of Object.entries(puzzle.settings || {}))
@@ -127,8 +128,8 @@ onSeed(async () => {
       for (const run of runs)
         logAdd("vis." + exercise, run.when || run.started || 0, run)
 
-  if (localStorage.getItem("explorerSettings"))
-    logSet("explorer.settings", JSON.parse(localStorage.getItem("explorerSettings")))
+  if (storage.getItem("explorerSettings"))
+    logSet("explorer.settings", JSON.parse(storage.getItem("explorerSettings")))
 
   if (currentId())
     logSet("repertoire.current", currentId())

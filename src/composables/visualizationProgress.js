@@ -3,13 +3,14 @@
 // try_count, error_count); here each finished run is one entry.
 
 import { logSet, logAdd } from '@/composables/userData.js'
+import { storage } from '@/composables/profileStorage.js'
 
 const KEY = "visualizationProgress"
 const KEEP = 1000           // most recent runs per exercise (ChessVis's history comes in too)
 
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY))
+    const saved = JSON.parse(storage.getItem(KEY))
     return (saved && typeof saved == "object") ? saved : {}
   } catch (e) {
     return {}
@@ -18,7 +19,7 @@ function load() {
 
 function save(progress) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(progress))
+    storage.setItem(KEY, JSON.stringify(progress))
   } catch (e) {}
 }
 

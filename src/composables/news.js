@@ -12,6 +12,7 @@
 
 import { ref } from 'vue'
 import { useConnectionStore } from '@/stores/connectionStore'
+import { storage } from '@/composables/profileStorage.js'
 
 // in development, the file being edited; otherwise the published one (GitHub Pages
 // allows any site to read it)
@@ -25,7 +26,7 @@ export const newsItems = ref([])
 let reading = null
 
 function seenIds() {
-  try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || [] } catch (e) { return [] }
+  try { return JSON.parse(storage.getItem(SEEN_KEY)) || [] } catch (e) { return [] }
 }
 
 export function isNewsSeen(item) {
@@ -39,7 +40,7 @@ export function unseenNews() {
 
 export function markNewsSeen() {
   const ids = [...new Set([...seenIds(), ...newsItems.value.map((item) => item.id)])]
-  try { localStorage.setItem(SEEN_KEY, JSON.stringify(ids)) } catch (e) {}
+  try { storage.setItem(SEEN_KEY, JSON.stringify(ids)) } catch (e) {}
 }
 
 // once a session (call again with `again` to read it fresh)

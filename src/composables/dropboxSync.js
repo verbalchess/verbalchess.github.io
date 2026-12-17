@@ -14,6 +14,7 @@
 // part of the synced data.
 
 import { thisDevice, allChanges, mergeChanges, flushLog, onLocalChange } from '@/composables/userData.js'
+import { storage, isReadOnly } from '@/composables/profileStorage.js'
 
 const APP_KEY = "iquf8tldjfqspnn"
 export const DROPBOX_RETURN_ACTION = "dropbox_connected"
@@ -28,7 +29,7 @@ const UPLOAD_DELAY_MS = 20 * 1000         // after a change, wait for more befor
 
 function readJson(key, otherwise) {
   try {
-    const value = JSON.parse(localStorage.getItem(key))
+    const value = JSON.parse(storage.getItem(key))
     return value == null ? otherwise : value
   } catch (e) {
     return otherwise
@@ -36,7 +37,7 @@ function readJson(key, otherwise) {
 }
 
 function writeJson(key, value) {
-  localStorage.setItem(key, JSON.stringify(value))
+  storage.setItem(key, JSON.stringify(value))
 }
 
 function base64url(bytes) {
@@ -61,7 +62,7 @@ export function dropboxAccountName() {
 }
 
 export function lastSyncTime() {
-  return parseInt(localStorage.getItem(LAST_SYNC_KEY)) || 0
+  return parseInt(storage.getItem(LAST_SYNC_KEY)) || 0
 }
 
 // Sends this tab to Dropbox to approve; it comes back with ?code=...&state=...
@@ -69,7 +70,7 @@ export async function startDropboxConnect() {
   const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)))
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))
   const state = "dbx" + base64url(crypto.getRandomValues(new Uint8Array(16)))
-  localStorage.setItem(PENDING_KEY, JSON.stringify({ verifier, state, when : Date.now() }))
+  storage.setItem(PENDING_KEY, JSON.stringify({ verifier, state, when : Date.now() }))
   const query = new URLSearchParams({
     client_id : APP_KEY,
     response_type : "code",
@@ -87,14 +88,14 @@ export async function startDropboxConnect() {
 // one kept here, so it can't be mistaken for a Lichess return.
 export function isReturnFromDropbox() {
   const pending = readJson(PENDING_KEY, null)
-  const state = localStorage.getItem("url_state")
+  const state = storage.getItem("url_state")
   return pending != null && state != null && state == pending.state &&
-         (localStorage.getItem("url_code") != null || localStorage.getItem("url_error") != null)
+         (storage.getItem("url_code") != null || storage.getItem("url_error") != null)
 }
 
 function takeUrlValue(name) {
-  const value = localStorage.getItem("url_" + name)
-  localStorage.removeItem("url_" + name)
+  const value = storage.getItem("url_" + name)
+  storage.removeItem("url_" + name)
   return value
 }
 
@@ -105,7 +106,7 @@ export async function finishDropboxConnect() {
   const error = takeUrlValue("error")
   takeUrlValue("error_description")
   const pending = readJson(PENDING_KEY, null)
-  localStorage.removeItem(PENDING_KEY)
+  storage.removeItem(PENDING_KEY)
 
   if (error)
     return { error : "Dropbox didn't give permission." }
@@ -131,8 +132,8 @@ export async function finishDropboxConnect() {
   writeJson(AUTH_KEY, { refresh : json.refresh_token, access : json.access_token,
                         expires : Date.now() + (json.expires_in || 3600) * 1000 - 60000 })
   // a new connection reads everything in the folder once
-  localStorage.removeItem(SEEN_KEY)
-  localStorage.removeItem(SENT_KEY)
+  storage.removeItem(SEEN_KEY)
+  storage.removeItem(SENT_KEY)
 
   let name = ""
   try {
@@ -146,7 +147,7 @@ export async function finishDropboxConnect() {
 export async function disconnectDropbox() {
   try { await rpc("auth/token/revoke", null) } catch (e) {}
   for (const key of [AUTH_KEY, SEEN_KEY, SENT_KEY, LAST_SYNC_KEY, PENDING_KEY])
-    localStorage.removeItem(key)
+    storage.removeItem(key)
 }
 
 // ---- calling Dropbox
@@ -173,7 +174,7 @@ async function accessToken(forceRefresh = false) {
   const json = await response.json().catch(() => ({}))
   if (!json.access_token) {
     if (json.error == "invalid_grant") {             // the user removed the app in Dropbox
-      localStorage.removeItem(AUTH_KEY)
+      storage.removeItem(AUTH_KEY)
       throw new DropboxError("disconnected", response.status, "disconnected")
     }
     throw new DropboxError("token", response.status)
@@ -257,6 +258,8 @@ let running = null
 // Resolves to { received, sent, settingsChanged } or { error : "message for the user" }.
 // Only one runs at a time; a second call waits for the first.
 export function syncNow() {
+  if (isReadOnly())                   // a profile opened only to look neither sends nor receives
+    return Promise.resolve({ received : 0, sent : 0, settingsChanged : false })
   if (!running)
     running = doSync().finally(() => { running = null })
   return running
@@ -306,7 +309,7 @@ async function doSync() {
     const now = Date.now()
     if (sent > 0 || !lastSyncTime())
       await upload(DEVICES + "/" + device.id + "/device.json", JSON.stringify({ name : device.name, synced : new Date(now).toISOString() }))
-    localStorage.setItem(LAST_SYNC_KEY, "" + now)
+    storage.setItem(LAST_SYNC_KEY, "" + now)
     return { received : merged.applied, sent, settingsChanged : merged.settingsChanged }
   } catch (e) {
     if (e.summary == "disconnected")

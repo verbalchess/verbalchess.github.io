@@ -177,6 +177,7 @@
   import { currentGames, myGamesMoves } from '@/composables/userGames.js'
   import { analyseLines, stopSearch } from '@/composables/stockfishEngine.js'
   import { loadExplorerSettings, saveExplorerSettings } from '@/composables/explorerSettings.js'
+import { storage } from '@/composables/profileStorage.js'
 
   ModuleRegistry.registerModules([BarSeriesModule, CategoryAxisModule, NumberAxisModule, LegendModule])
 
@@ -415,12 +416,12 @@
   // the line the explorer was last at (this device only)
   const LAST_LINE_KEY = "explorerLastLine"
   function lastLine() {
-    try { return JSON.parse(localStorage.getItem(LAST_LINE_KEY)) || [] } catch (e) { return [] }
+    try { return JSON.parse(storage.getItem(LAST_LINE_KEY)) || [] } catch (e) { return [] }
   }
   function keepLine() {
     if (building || myGames)
       return
-    try { localStorage.setItem(LAST_LINE_KEY, JSON.stringify(chess.history())) } catch (e) {}
+    try { storage.setItem(LAST_LINE_KEY, JSON.stringify(chess.history())) } catch (e) {}
   }
 
   // ---- the position

@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { logSet } from "@/composables/userData.js";
+import { storage } from '@/composables/profileStorage.js'
 
 // The voices are kept apart for each mode: standalone can use the device's
 // own voices, which the server has no mp3 files for. Server mode keeps the
@@ -7,8 +8,8 @@ import { logSet } from "@/composables/userData.js";
 // a setting kept on the device and logged, so it follows the user to their
 // other devices (see userData.js); the value is logged as it's stored, a string
 function keepSynced(path, key, value) {
-  localStorage.setItem(key, value)
-  logSet(path, localStorage.getItem(key))
+  storage.setItem(key, value)
+  logSet(path, storage.getItem(key))
 }
 
 // The system voices (the device's own) as a choice in Select Voices: off, only the cloud
@@ -161,7 +162,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     getFriendOpenGame() {
       if (this.friendOpenGame == null) {
-        const jsonString = localStorage.getItem("friendOpenGame")
+        const jsonString = storage.getItem("friendOpenGame")
         if (jsonString != null)
           this.friendOpenGame = JSON.parse(jsonString)
       }
@@ -174,7 +175,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     getEngineOptions() {
       if (this.engineOptions == null) {
-        const jsonString = localStorage.getItem("engineOptions")
+        const jsonString = storage.getItem("engineOptions")
         if (jsonString != null)
           this.engineOptions = JSON.parse(jsonString)
       }
@@ -198,7 +199,7 @@ export const useConnectionStore = defineStore('connectionStore', {
         const defaults = { color : "r", time_control : 1005, rated : 0, correspondence : 3, bot : "ai1", coordinate : "", friend_days : 0 }
         var saved = null
         try {
-          saved = JSON.parse(localStorage.getItem("lichessOptions"))
+          saved = JSON.parse(storage.getItem("lichessOptions"))
         } catch (e) {}
         this.lichessOptions = { ...defaults }
         if (saved != null && typeof saved == "object")
@@ -210,7 +211,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     getEngineOpenGame() {
       if (this.engineOpenGame == null) {
-        const jsonString = localStorage.getItem("engineOpenGame")
+        const jsonString = storage.getItem("engineOpenGame")
         if (jsonString != null)
           this.engineOpenGame = JSON.parse(jsonString)
       }
@@ -218,7 +219,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     getFriendOptions() {
       if (this.friendOptions == null) {
-        const jsonString = localStorage.getItem("friendOptions")
+        const jsonString = storage.getItem("friendOptions")
         if (jsonString != null)
           this.friendOptions = JSON.parse(jsonString)
       }
@@ -240,19 +241,19 @@ export const useConnectionStore = defineStore('connectionStore', {
     // device where ?preview=on was opened once (?preview=off hides them again)
     getPreview() {
       if (this.preview == null)
-        this.preview = (localStorage.getItem("preview") == "on")
+        this.preview = (storage.getItem("preview") == "on")
       return this.preview
     },
     getUseVoice() {
       if (this.useVoice == null)
-        this.useVoice = localStorage.getItem("useVoice")
+        this.useVoice = storage.getItem("useVoice")
       if (this.useVoice == null)
         this.useVoice = "yes"
       return this.useVoice
     },
     getRunRequestFromLandingPage() {
       if (this.runRequestFromLandingPage == null)
-        this.runRequestFromLandingPage = localStorage.getItem("runRequestFromLandingPage")
+        this.runRequestFromLandingPage = storage.getItem("runRequestFromLandingPage")
       if (this.runRequestFromLandingPage == null)
         this.runRequestFromLandingPage = "no"
       return this.runRequestFromLandingPage
@@ -266,7 +267,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     getStartOnLandingPage() {
       if (this.startOnLandingPage == null)
-        this.startOnLandingPage = localStorage.getItem("startOnLandingPage")
+        this.startOnLandingPage = storage.getItem("startOnLandingPage")
       if (this.startOnLandingPage == null)
         this.startOnLandingPage = "yes"
       return this.startOnLandingPage
@@ -276,28 +277,28 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     getLanguageInUse() {
       if (this.languageInUse == null)
-        this.languageInUse = localStorage.getItem("languageInUse")
+        this.languageInUse = storage.getItem("languageInUse")
       if (this.languageInUse == null)
         this.languageInUse = ""
       return this.languageInUse
     },
     getLanguageIncludingSystem() {
       if (this.languageIncludingSystem == null)
-        this.languageIncludingSystem = localStorage.getItem("languageIncludingSystem")
+        this.languageIncludingSystem = storage.getItem("languageIncludingSystem")
       if (this.languageIncludingSystem == null)
         this.languageIncludingSystem = ""
       return this.languageIncludingSystem
     },
     getDeviceType() {
       if (this.deviceType == null)
-        this.deviceType = localStorage.getItem("deviceType")
+        this.deviceType = storage.getItem("deviceType")
       if (this.deviceType == null)
         this.deviceType = "web"
       return this.deviceType
     },
     getToolbarHeight() {
       if (this.toolbarHeight == null)
-        this.toolbarHeight = localStorage.getItem("toolbarHeight")
+        this.toolbarHeight = storage.getItem("toolbarHeight")
       if (this.toolbarHeight == null)
         this.toolbarHeight = "50"
       return this.toolbarHeight
@@ -314,63 +315,63 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     getPreviouslySeenProgramVersion() {
       if (this.previouslySeenProgramVersion == null)
-        this.previouslySeenProgramVersion = localStorage.getItem("previouslySeenProgramVersion")
+        this.previouslySeenProgramVersion = storage.getItem("previouslySeenProgramVersion")
       if (this.previouslySeenProgramVersion == null)
         this.previouslySeenProgramVersion = "0.0.0"
       return (this.previouslySeenProgramVersion)
     },
     getSeenTour() {
       if (this.seenTour == null)
-        this.seenTour = localStorage.getItem("seenTour")
+        this.seenTour = storage.getItem("seenTour")
       if (this.seenTour == null)
         this.seenTour = "n"
       return (this.seenTour)
     },
     getFileWords() {
       if (this.fileWords == null)
-        this.fileWords = localStorage.getItem("fileWords")
+        this.fileWords = storage.getItem("fileWords")
       if (this.fileWords == null)
         this.fileWords = "letters"
       return (this.fileWords)
     },
     getCoordinateLocation() {
       if (this.coordinateLocation == null)
-        this.coordinateLocation = localStorage.getItem("coordinateLocation")
+        this.coordinateLocation = storage.getItem("coordinateLocation")
       if (this.coordinateLocation == null)
         this.coordinateLocation = "in"
       return (this.coordinateLocation)
     },
     getIsSubscriber() {
       if (this.isSubscriber == null)
-        this.isSubscriber = localStorage.getItem("isSubscriber")
+        this.isSubscriber = storage.getItem("isSubscriber")
       if (this.isSubscriber == null || this.isSubscriber != "1")
         this.isSubscriber = "0"
       return (this.isSubscriber)
     },
     getSubscriberExpireDate() {
       if (this.subscriberExpireDate == null)
-        this.subscriberExpireDate = localStorage.getItem("subscriberExpireDate")
+        this.subscriberExpireDate = storage.getItem("subscriberExpireDate")
       if (this.subscriberExpireDate == null)
         this.subscriberExpireDate = 0
       return (this.subscriberExpireDate)
     },
     getSubscriberExpireDisplayString() {
       if (this.subscriberExpireDisplayString == null)
-        this.subscriberExpireDisplayString = localStorage.getItem("subscriberExpireDisplayString")
+        this.subscriberExpireDisplayString = storage.getItem("subscriberExpireDisplayString")
       if (this.subscriberExpireDisplayString == null)
         this.subscriberExpireDisplayString = ""
       return (this.subscriberExpireDisplayString)
     },
     getIsMe() {
       if (this.isMe == null)
-        this.isMe = localStorage.getItem("isMe")
+        this.isMe = storage.getItem("isMe")
       if (this.isMe == null)
         this.isMe = "0"
       return this.isMe
     },
      getCanPerpetual() {
       if (this.canPerpetual == null)
-        this.canPerpetual = localStorage.getItem("canPerpetual")
+        this.canPerpetual = storage.getItem("canPerpetual")
       if (this.canPerpetual == null)
         this.canPerpetual = "n"
       return this.canPerpetual
@@ -385,25 +386,25 @@ export const useConnectionStore = defineStore('connectionStore', {
       if (this.speechSource != null)
         return this.speechSource
       const key = voiceKey("voiceSource", this.getUseServer)
-      let source = localStorage.getItem(key)
+      let source = storage.getItem(key)
       if (source == null) {
         source = "cloud"
         for (const side of ["player", "opponent"]) {
           const System = side == "player" ? "systemPlayer" : "systemOpponent"
-          if (localStorage.getItem(voiceKey(side + "Mp3Vendor", this.getUseServer)) == "device") {
-            localStorage.setItem(voiceKey(System + "Name", this.getUseServer),
-                                 localStorage.getItem(voiceKey(side + "Mp3Name", this.getUseServer)) || "")
-            localStorage.setItem(voiceKey(System + "Lang", this.getUseServer),
-                                 localStorage.getItem(voiceKey(side + "Mp3Lang", this.getUseServer)) || "")
+          if (storage.getItem(voiceKey(side + "Mp3Vendor", this.getUseServer)) == "device") {
+            storage.setItem(voiceKey(System + "Name", this.getUseServer),
+                                 storage.getItem(voiceKey(side + "Mp3Name", this.getUseServer)) || "")
+            storage.setItem(voiceKey(System + "Lang", this.getUseServer),
+                                 storage.getItem(voiceKey(side + "Mp3Lang", this.getUseServer)) || "")
             for (const what of ["Name", "Lang", "Vendor"])
-              localStorage.removeItem(voiceKey(side + "Mp3" + what, this.getUseServer))
+              storage.removeItem(voiceKey(side + "Mp3" + what, this.getUseServer))
             source = "system"                  // a device voice, even its default one
           }
-          if (localStorage.getItem(voiceKey(System + "Name", this.getUseServer)))
+          if (storage.getItem(voiceKey(System + "Name", this.getUseServer)))
             source = "system"
         }
-        localStorage.setItem(key, source)
-        localStorage.removeItem(voiceKey("speechSource", this.getUseServer))
+        storage.setItem(key, source)
+        storage.removeItem(voiceKey("speechSource", this.getUseServer))
       }
       // Only the cloud voices are offered now (SYSTEM_VOICES_OFFERED): a line without a
       // recording is said by eSpeak (App.vue). The choice is kept, for if they come back.
@@ -413,28 +414,28 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     getSystemPlayerName() {
       if (this.systemPlayerName == null)
-        this.systemPlayerName = localStorage.getItem(voiceKey("systemPlayerName", this.getUseServer)) || ""
+        this.systemPlayerName = storage.getItem(voiceKey("systemPlayerName", this.getUseServer)) || ""
       return this.systemPlayerName
     },
     getSystemPlayerLang() {
       if (this.systemPlayerLang == null)
-        this.systemPlayerLang = localStorage.getItem(voiceKey("systemPlayerLang", this.getUseServer)) || ""
+        this.systemPlayerLang = storage.getItem(voiceKey("systemPlayerLang", this.getUseServer)) || ""
       return this.systemPlayerLang
     },
     getSystemOpponentName() {
       if (this.systemOpponentName == null)
-        this.systemOpponentName = localStorage.getItem(voiceKey("systemOpponentName", this.getUseServer)) || ""
+        this.systemOpponentName = storage.getItem(voiceKey("systemOpponentName", this.getUseServer)) || ""
       return this.systemOpponentName
     },
     getSystemOpponentLang() {
       if (this.systemOpponentLang == null)
-        this.systemOpponentLang = localStorage.getItem(voiceKey("systemOpponentLang", this.getUseServer)) || ""
+        this.systemOpponentLang = storage.getItem(voiceKey("systemOpponentLang", this.getUseServer)) || ""
       return this.systemOpponentLang
     },
     getPlayerMp3Name() {
       if (this.playerMp3Name == null) {
         this.getSpeechSource                     // first moves a device voice out of these
-        this.playerMp3Name = localStorage.getItem(voiceKey("playerMp3Name", this.getUseServer))
+        this.playerMp3Name = storage.getItem(voiceKey("playerMp3Name", this.getUseServer))
       }
       if (this.playerMp3Name == null)
         this.playerMp3Name = ""
@@ -444,7 +445,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     getPlayerMp3Lang() {
       if (this.playerMp3Lang == null) {
         this.getSpeechSource                     // first moves a device voice out of these
-        this.playerMp3Lang = localStorage.getItem(voiceKey("playerMp3Lang", this.getUseServer))
+        this.playerMp3Lang = storage.getItem(voiceKey("playerMp3Lang", this.getUseServer))
       }
       if (this.playerMp3Lang == null)
         this.playerMp3Lang = ""
@@ -453,7 +454,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     getPlayerMp3Vendor() {
       if (this.playerMp3Vendor == null) {
         this.getSpeechSource                     // first moves a device voice out of these
-        this.playerMp3Vendor = localStorage.getItem(voiceKey("playerMp3Vendor", this.getUseServer))
+        this.playerMp3Vendor = storage.getItem(voiceKey("playerMp3Vendor", this.getUseServer))
       }
       if (this.playerMp3Vendor == null)
         this.playerMp3Vendor = ""
@@ -462,7 +463,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     getOpponentMp3Name() {
       if (this.opponentMp3Name == null) {
         this.getSpeechSource                     // first moves a device voice out of these
-        this.opponentMp3Name = localStorage.getItem(voiceKey("opponentMp3Name", this.getUseServer))
+        this.opponentMp3Name = storage.getItem(voiceKey("opponentMp3Name", this.getUseServer))
       }
       if (this.opponentMp3Name == null)
         this.opponentMp3Name = ""
@@ -471,7 +472,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     getOpponentMp3Lang() {
       if (this.opponentMp3Lang == null) {
         this.getSpeechSource                     // first moves a device voice out of these
-        this.opponentMp3Lang = localStorage.getItem(voiceKey("opponentMp3Lang", this.getUseServer))
+        this.opponentMp3Lang = storage.getItem(voiceKey("opponentMp3Lang", this.getUseServer))
       }
       if (this.opponentMp3Lang == null)
         this.opponentMp3Lang = ""
@@ -480,7 +481,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     getOpponentMp3Vendor() {
       if (this.opponentMp3Vendor == null) {
         this.getSpeechSource                     // first moves a device voice out of these
-        this.opponentMp3Vendor = localStorage.getItem(voiceKey("opponentMp3Vendor", this.getUseServer))
+        this.opponentMp3Vendor = storage.getItem(voiceKey("opponentMp3Vendor", this.getUseServer))
       }
       if (this.opponentMp3Vendor == null)
         this.opponentMp3Vendor = ""
@@ -488,22 +489,22 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     getEmailVerified() {
       if (this.verified == null)
-        this.verified = localStorage.getItem("emailVerified")
+        this.verified = storage.getItem("emailVerified")
       if (this.verified == null)
         this.verified = "no"
       return this.verified
     },
     getEmailAddress() {
       if (this.email == null)
-        this.email = localStorage.getItem("email")
+        this.email = storage.getItem("email")
       if (this.email == null)
         this.email = ""
       return this.email
     },
     getCookie() {
-      //console.log("IN GET COOKIE",localStorage.getItem("cookie"))
+      //console.log("IN GET COOKIE",storage.getItem("cookie"))
       if (this.cookie == null)
-        this.cookie = localStorage.getItem("cookie")
+        this.cookie = storage.getItem("cookie")
       if (this.cookie == null)
         this.cookie = ""
 
@@ -511,21 +512,21 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     getDummy() {
       if (this.dummy == null)
-        this.dummy = localStorage.getItem("dummy")
+        this.dummy = storage.getItem("dummy")
       if (this.dummy == null)
         this.dummy = "1"
       return this.dummy
     },
     getPieceStyle() {
       if (this.pieceStyle == null)
-        this.pieceStyle = localStorage.getItem("pieceStyle")
+        this.pieceStyle = storage.getItem("pieceStyle")
       if (this.pieceStyle == null)
         this.pieceStyle = "standard"
       return this.pieceStyle
     },
     getBoardColors() {
       if (this.boardColors == null)
-        this.boardColors = localStorage.getItem("boardColors")
+        this.boardColors = storage.getItem("boardColors")
       if (this.boardColors == null)
         this.boardColors = "light"
       return this.boardColors
@@ -533,7 +534,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     getDarkmode() {
       // see if darkmode already set, also fix any old values
       if (this.darkmode == null)
-        this.darkmode = localStorage.getItem("dark")
+        this.darkmode = storage.getItem("dark")
       if (this.darkmode == null || this.darkmode == "n" || this.darkmode == "")
         this.darkmode = "light"
       else
@@ -543,64 +544,64 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     getLastStartupCheckDate() {
       if (this.lastStartupCheckDate == null)
-        this.lastStartupCheckDate = localStorage.getItem("lastStartupCheckDate")
+        this.lastStartupCheckDate = storage.getItem("lastStartupCheckDate")
       if (this.lastStartupCheckDate == null)
         this.lastStartupCheckDate = "0"
       return this.lastStartupCheckDate
     },
     getPlayType() {
-      this.playType = localStorage.getItem("playType")
+      this.playType = storage.getItem("playType")
       return this.playType
     },
     getPlayComputerGameId() {
       if (this.playComputerGameId == null)
-        this.playComputerGameId = localStorage.getItem("playComputerGameId")
+        this.playComputerGameId = storage.getItem("playComputerGameId")
       if (this.playComputerGameId == null)
         this.playComputerGameId = "0"
       return this.playComputerGameId
     },
     getReviewGameId() {
       if (this.reviewGameId == null)
-        this.reviewGameId = localStorage.getItem("reviewGameId")
+        this.reviewGameId = storage.getItem("reviewGameId")
       if (this.reviewGameId == null)
         this.reviewGameId = "0"
       return this.reviewGameId
     },
     getLichessGameId() {
       if (this.lichessGameId == null)
-        this.lichessGameId = localStorage.getItem("lichessGameId")
+        this.lichessGameId = storage.getItem("lichessGameId")
       if (this.lichessGameId == null)
         this.lichessGameId = ""
       return this.lichessGameId
     },
     getLichessAccessToken() {
       if (this.lichessAccessToken == null)
-        this.lichessAccessToken = localStorage.getItem("lichessAccessToken")
+        this.lichessAccessToken = storage.getItem("lichessAccessToken")
       if (this.lichessAccessToken == null)
         this.lichessAccessToken = ""
       return (this.lichessAccessToken)
     },
     getLichessUserid() {
       if (this.lichessUserid == null)
-        this.lichessUserid = localStorage.getItem("lichessUserid")
+        this.lichessUserid = storage.getItem("lichessUserid")
       if (this.lichessUserid == null)
         this.lichessUserid = ""
       return (this.lichessUserid)
     },
     getLichessFriend() {
-      this.lichessFriendId = localStorage.getItem("lichessFriendId")
-      this.lichessFriendName = localStorage.getItem("lichessFriendName")
+      this.lichessFriendId = storage.getItem("lichessFriendId")
+      this.lichessFriendName = storage.getItem("lichessFriendName")
       return { id : this.lichessFriendId , name : this.lichessFriendName }
     },
     getVerbalHomePage() {
-      this.verbalHomePage = localStorage.getItem("verbalHomePage")
+      this.verbalHomePage = storage.getItem("verbalHomePage")
       return this.verbalHomePage
     }
   },
   actions: {
     setWelcomeMp3URL(welcomeMp3URL) {
       this.welcomeMp3URL = welcomeMp3URL
-      localStorage.setItem("welcomeMp3URL",welcomeMp3URL)
+      storage.setItem("welcomeMp3URL",welcomeMp3URL)
     },
     setEngineOptions(optionsJson) {
       this.engineOptions = optionsJson
@@ -613,9 +614,9 @@ export const useConnectionStore = defineStore('connectionStore', {
     setEngineOpenGame(gameJson) {
       this.engineOpenGame = gameJson
       if (gameJson == null)
-        localStorage.removeItem("engineOpenGame")
+        storage.removeItem("engineOpenGame")
       else
-        localStorage.setItem("engineOpenGame",JSON.stringify(gameJson))
+        storage.setItem("engineOpenGame",JSON.stringify(gameJson))
     },
     setFriendOptions(friendJson) {
       this.friendOptions = friendJson
@@ -623,11 +624,11 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setFriendOpenGame(friendJson) {
       this.friendOpenGame = friendJson
-      localStorage.setItem("friendOpenGame",JSON.stringify(friendJson))
+      storage.setItem("friendOpenGame",JSON.stringify(friendJson))
     },
     setUseVoice(useVoice) {
       this.useVoice = useVoice
-      localStorage.setItem("useVoice", useVoice)
+      storage.setItem("useVoice", useVoice)
     },
     setAudioCanBeHeard(audioCanBeHeard) {
       this.audioCanBeHeard = audioCanBeHeard
@@ -644,75 +645,75 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setStartOnLandingPage(startOnLandingPage) {
       this.startOnLandingPage = startOnLandingPage
-      localStorage.setItem("startOnLandingPage",startOnLandingPage)
+      storage.setItem("startOnLandingPage",startOnLandingPage)
     },
     setPreview(on) {
       this.preview = on
-      if (on) localStorage.setItem("preview", "on")
-      else localStorage.removeItem("preview")
+      if (on) storage.setItem("preview", "on")
+      else storage.removeItem("preview")
     },
     setRunRequestFromLandingPage(runRequestFromLandingPage) {
       console.log("set run request",runRequestFromLandingPage)
       this.runRequestFromLandingPage = runRequestFromLandingPage
-      localStorage.setItem("runRequestFromLandingPage",runRequestFromLandingPage)
+      storage.setItem("runRequestFromLandingPage",runRequestFromLandingPage)
     },
     setToolbarHeight(toolbarHeight) {
       this.toolbarHeight = toolbarHeight
-      localStorage.setItem("toolbarHeight","" + toolbarHeight)
+      storage.setItem("toolbarHeight","" + toolbarHeight)
     },
     setMicrophoneIsMuted(isMuted) {
       this.microphoneIsMuted = isMuted
     },
     setEmailAddress(email) {
       this.email = email
-      localStorage.setItem("email","" + email)
+      storage.setItem("email","" + email)
     },
     setIsMe(isMeFlag) {
       this.isMe = isMeFlag
-      localStorage.setItem("isMe","" + isMeFlag)
+      storage.setItem("isMe","" + isMeFlag)
     },
     setCanPerpetual(canPerpetualFlag) {
       this.canPerpetual = canPerpetualFlag
-      localStorage.setItem("canPerpetual","" + canPerpetualFlag)
+      storage.setItem("canPerpetual","" + canPerpetualFlag)
     },
     setPlayerMp3(playerName,playerLang,playerVendor) {
       this.playerMp3Name = playerName
       this.playerMp3Lang = playerLang
       this.playerMp3Vendor = playerVendor
-      localStorage.setItem(voiceKey("playerMp3Name", this.getUseServer),playerName)
-      localStorage.setItem(voiceKey("playerMp3Lang", this.getUseServer),playerLang)
-      localStorage.setItem(voiceKey("playerMp3Vendor", this.getUseServer),playerVendor)
+      storage.setItem(voiceKey("playerMp3Name", this.getUseServer),playerName)
+      storage.setItem(voiceKey("playerMp3Lang", this.getUseServer),playerLang)
+      storage.setItem(voiceKey("playerMp3Vendor", this.getUseServer),playerVendor)
     },
     setSpeechSource(source) {
       this.speechSource = source
-      localStorage.setItem(voiceKey("voiceSource", this.getUseServer), source)
+      storage.setItem(voiceKey("voiceSource", this.getUseServer), source)
     },
     setSystemPlayer(name, lang) {
       this.systemPlayerName = name
       this.systemPlayerLang = lang
-      localStorage.setItem(voiceKey("systemPlayerName", this.getUseServer), name)
-      localStorage.setItem(voiceKey("systemPlayerLang", this.getUseServer), lang)
+      storage.setItem(voiceKey("systemPlayerName", this.getUseServer), name)
+      storage.setItem(voiceKey("systemPlayerLang", this.getUseServer), lang)
     },
     setSystemOpponent(name, lang) {
       this.systemOpponentName = name
       this.systemOpponentLang = lang
-      localStorage.setItem(voiceKey("systemOpponentName", this.getUseServer), name)
-      localStorage.setItem(voiceKey("systemOpponentLang", this.getUseServer), lang)
+      storage.setItem(voiceKey("systemOpponentName", this.getUseServer), name)
+      storage.setItem(voiceKey("systemOpponentLang", this.getUseServer), lang)
     },
     setOpponentMp3(opponentName,opponentLang,opponentVendor) {
       this.opponentMp3Name = opponentName
       this.opponentMp3Lang = opponentLang
       this.opponentMp3Vendor = opponentVendor
-      localStorage.setItem(voiceKey("opponentMp3Name", this.getUseServer),opponentName)
-      localStorage.setItem(voiceKey("opponentMp3Lang", this.getUseServer),opponentLang)
-      localStorage.setItem(voiceKey("opponentMp3Vendor", this.getUseServer),opponentVendor)
+      storage.setItem(voiceKey("opponentMp3Name", this.getUseServer),opponentName)
+      storage.setItem(voiceKey("opponentMp3Lang", this.getUseServer),opponentLang)
+      storage.setItem(voiceKey("opponentMp3Vendor", this.getUseServer),opponentVendor)
     },
     setUserCookieDummy(cookie,dummy) {
       //console.log("in setUserCookieDummy",cookie,dummy)
       this.cookie = cookie
-      localStorage.setItem("cookie",cookie)
+      storage.setItem("cookie",cookie)
       this.dummy = dummy
-      localStorage.setItem("dummy",dummy)
+      storage.setItem("dummy",dummy)
 
       // zero out all the other fields on a setting of cookie & dummy. will reload from server
       this.lastStartupCheckDate = null
@@ -722,24 +723,24 @@ export const useConnectionStore = defineStore('connectionStore', {
       this.isMe = null
       this.verified = null
 
-      localStorage.removeItem("isSubscriber")
-      localStorage.removeItem("lastStartupCheckDate")
-      localStorage.removeItem("subscriberExpireDate")
-      localStorage.removeItem("subscriberExpireDisplayString")
-      localStorage.removeItem("isMe")
-      localStorage.removeItem("emailVerified")
+      storage.removeItem("isSubscriber")
+      storage.removeItem("lastStartupCheckDate")
+      storage.removeItem("subscriberExpireDate")
+      storage.removeItem("subscriberExpireDisplayString")
+      storage.removeItem("isMe")
+      storage.removeItem("emailVerified")
     },
     setPlayType(playType) {
       this.playType = playType
-      localStorage.setItem("playType",playType)
+      storage.setItem("playType",playType)
     },
     setEmailVerified(verified) {
       this.verified = verified
-      localStorage.setItem("emailVerified","" + verified)
+      storage.setItem("emailVerified","" + verified)
     },
     setLastStartupDate(startupDate) {
       this.lastStartupCheckDate = startupDate
-      localStorage.setItem("lastStartupCheckDate","" + startupDate)
+      storage.setItem("lastStartupCheckDate","" + startupDate)
     },
     setLichessAccessToken(token) {
       this.lichessAccessToken = token
@@ -751,25 +752,25 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setPlayComputerGameId(playComputerGameId) {
       this.playComputerGameId = playComputerGameId
-      localStorage.setItem("playComputerGameId","" + playComputerGameId)
+      storage.setItem("playComputerGameId","" + playComputerGameId)
     },
     setReviewGameId(reviewGameId) {
       this.reviewGameId = reviewGameId
-      localStorage.setItem("reviewGameId","" + reviewGameId)
+      storage.setItem("reviewGameId","" + reviewGameId)
     },
     setLichessGameId(lichessGameId) {
       this.lichessGameId = lichessGameId
-      localStorage.setItem("lichessGameId",lichessGameId)
+      storage.setItem("lichessGameId",lichessGameId)
     },
     setLichessFriend(friendId,friendName) {
       this.lichessFriendId = friendId
       this.lichessFriendName = friendName
-      localStorage.setItem("lichessFriendId",friendId)
-      localStorage.setItem("lichessFriendName",friendName)
+      storage.setItem("lichessFriendId",friendId)
+      storage.setItem("lichessFriendName",friendName)
     },
     setVerbalHomePage(verbalHomePage) {
       this.verbalHomePage = verbalHomePage
-      localStorage.setItem("verbalHomePage",verbalHomePage)
+      storage.setItem("verbalHomePage",verbalHomePage)
     },
     setLanguageInUse(languageInUse) {
       this.languageInUse = languageInUse
@@ -781,7 +782,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setDeviceType(deviceType) {
       this.deviceType = deviceType
-      localStorage.setItem("deviceType",deviceType)
+      storage.setItem("deviceType",deviceType)
     },
     setDarkMode(darkmode) {
       this.darkmode = darkmode
@@ -801,11 +802,11 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setSeenTour(seenTour) {
       this.seenTour = seenTour
-      localStorage.setItem("seenTour","" + seenTour)
+      storage.setItem("seenTour","" + seenTour)
     },
      setPreviouslySeenProgramVersion(previouslySeenProgramVersion) {
       this.previouslySeenProgramVersion = previouslySeenProgramVersion
-      localStorage.setItem("previouslySeenProgramVersion","" + previouslySeenProgramVersion)
+      storage.setItem("previouslySeenProgramVersion","" + previouslySeenProgramVersion)
     },
     setFileWords(fileWords) {
       this.fileWords = fileWords
@@ -813,15 +814,15 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setIsSubscriber(isSubscriber) {
       this.isSubscriber = isSubscriber
-      localStorage.setItem("isSubscriber","" + isSubscriber)
+      storage.setItem("isSubscriber","" + isSubscriber)
     },
     setSubscriberExpireDate(subscriberExpireDate) {
       this.subscriberExpireDate = subscriberExpireDate
-      localStorage.setItem("subscriberExpireDate","" + subscriberExpireDate)
+      storage.setItem("subscriberExpireDate","" + subscriberExpireDate)
     },
     setSubscriberExpireDisplayString(subscriberExpireDisplayString) {
       this.subscriberExpireDisplayString = subscriberExpireDisplayString
-      localStorage.setItem("subscriberExpireDisplayString",subscriberExpireDisplayString)
+      storage.setItem("subscriberExpireDisplayString",subscriberExpireDisplayString)
     },
   }
 

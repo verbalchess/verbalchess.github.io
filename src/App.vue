@@ -544,6 +544,7 @@
   import DeleteAccountView from '@/views/Account/DeleteAccountView.vue';
   import StripeAccountView from '@/views/Urlactions/StripeAccountView.vue';
   import EmailVerifyView from '@/views/Account/EmailVerifyView.vue';
+import { storage } from '@/composables/profileStorage.js'
 
   var canChangeSize = true
 
@@ -667,7 +668,7 @@
   // Testing eSpeak (a line with no cloud clip), for this visit only, while it's in the
   // address: ?espeak=all (every line) or ?espeak=half (about half the lines). Not kept:
   // an earlier version kept it on the device, so that saved value is cleared.
-  try { localStorage.removeItem("espeakTest") } catch (e) {}
+  try { storage.removeItem("espeakTest") } catch (e) {}
   const espeakTest = ["all", "half"].includes(urlParams.get("espeak")) ? urlParams.get("espeak") : null
   //console.log("***** URL Parameters",urlParams)
 
@@ -677,11 +678,11 @@
   //urlAction = "stripe_success"
   //urlAction = "passwordreset"
   //urlAction = "emailverified"
-  // localStorage.setItem("url_v","NzY2NTcyNjk2Njc5MjAyMA--OGZjMWI0NGMwNzFkMjE0ZDZkMmQ5M2Q1YWQ3MzQ1MWIxZTMxZTg4ZQ--")
-  // localStorage.setItem("url_e","henry@conceptual.com")
+  // storage.setItem("url_v","NzY2NTcyNjk2Njc5MjAyMA--OGZjMWI0NGMwNzFkMjE0ZDZkMmQ5M2Q1YWQ3MzQ1MWIxZTMxZTg4ZQ--")
+  // storage.setItem("url_e","henry@conceptual.com")
 
-  //localStorage.setItem("url_v","NzY2NTcyNjk2Njc5MjAyMA--ZWIyZDY1NTdlNzU4MzYyOTdjODg3OTkyZGI4N2I0YTViYmM4NTlmNQ--")
-  //localStorage.setItem("url_e","henry%40conceptual.com")
+  //storage.setItem("url_v","NzY2NTcyNjk2Njc5MjAyMA--ZWIyZDY1NTdlNzU4MzYyOTdjODg3OTkyZGI4N2I0YTViYmM4NTlmNQ--")
+  //storage.setItem("url_e","henry%40conceptual.com")
 
   if (urlParams.size > 0) {
     var parametersToDelete = []
@@ -689,7 +690,7 @@
       parametersToDelete.push(key)
       if (key == "a")
         urlAction = value
-      localStorage.setItem("url_" + key,value)
+      storage.setItem("url_" + key,value)
     }
     // back from the Lichess sign-in page (?code=...&state=...): finish it on the Lichess Connect screen
     if (urlAction == null && isReturnFromDropbox())
@@ -717,7 +718,7 @@
   }
   else {
     // no url options
-    localStorage.setItem("url_a","")
+    storage.setItem("url_a","")
   }
 
   // (The welcome clip's address is fixed: connectionStore.getWelcomeMp3URL.)
@@ -1008,7 +1009,7 @@
   // ---- the device's voice for a line with no clip: on Android, inside the app, its
   // own text to speech (Android's WebView can't speak); elsewhere the browser's voices
   const MP3_ANSWER_TIMEOUT_MS = 3000
-  const inAndroidApp = () => localStorage.getItem("url_a") == "android" && typeof(Android) != "undefined"
+  const inAndroidApp = () => storage.getItem("url_a") == "android" && typeof(Android) != "undefined"
   var androidSpeechId = 0
   const androidSpeechWaiting = new Map()       // id -> finished()
   window.androidSpeech = (id, event) => {
@@ -1956,7 +1957,7 @@
         //location.href = currentUrl
         
         // if from Android then need to have it request the load again 
-        const url_a = localStorage.getItem("url_a")
+        const url_a = storage.getItem("url_a")
         const isAndroid = url_a != null && url_a == "android" && typeof(Android) != "undefined"
         if (isAndroid)
             Android.AndroidMessage("RELOAD","")
@@ -2192,8 +2193,8 @@
     // if from chessvis, android or ios, the cookie and dummy are passed
     if (urlAction == "landing" || urlAction == "play" || 
             urlAction == "android" || urlAction == "ios") {
-      const url_c = localStorage.getItem("url_c")
-      const url_d = localStorage.getItem("url_d")
+      const url_c = storage.getItem("url_c")
+      const url_d = storage.getItem("url_d")
       if (url_c != null && url_d != null) {
         const c = decodeURIComponent(url_c)
         const d = decodeURIComponent(url_d)

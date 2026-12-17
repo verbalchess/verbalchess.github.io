@@ -15,6 +15,8 @@
 // The log itself is kept in IndexedDB; without IndexedDB nothing is logged and
 // the app works as before.
 
+import { storage, dbName, isReadOnly } from '@/composables/profileStorage.js'
+
 const DB_NAME = "verbalchess-data"
 const CHANGES = "changes"           // every change from every device, key [d, n]
 const REGISTERS = "registers"       // per "set" path, the change now in force: { p, t, d, n }
@@ -51,24 +53,24 @@ export function guessDeviceName(userAgent = navigator.userAgent) {
 
 export function thisDevice() {
   try {
-    const saved = JSON.parse(localStorage.getItem(DEVICE_KEY))
+    const saved = JSON.parse(storage.getItem(DEVICE_KEY))
     if (saved && saved.id)
       return saved
   } catch (e) {}
   const device = { id : randomId(), name : guessDeviceName() }
-  try { localStorage.setItem(DEVICE_KEY, JSON.stringify(device)) } catch (e) {}
+  try { storage.setItem(DEVICE_KEY, JSON.stringify(device)) } catch (e) {}
   return device
 }
 
 export function setDeviceName(name) {
   const device = { ...thisDevice(), name : String(name).trim() || guessDeviceName() }
-  try { localStorage.setItem(DEVICE_KEY, JSON.stringify(device)) } catch (e) {}
+  try { storage.setItem(DEVICE_KEY, JSON.stringify(device)) } catch (e) {}
   return device
 }
 
 function nextNumber() {
-  const n = (parseInt(localStorage.getItem(SEQUENCE_KEY)) || 0) + 1
-  localStorage.setItem(SEQUENCE_KEY, "" + n)
+  const n = (parseInt(storage.getItem(SEQUENCE_KEY)) || 0) + 1
+  storage.setItem(SEQUENCE_KEY, "" + n)
   return n
 }
 
@@ -78,7 +80,7 @@ function openDb() {
   if (!dbPromise)
     dbPromise = new Promise((resolve, reject) => {
       if (!window.indexedDB) { reject(new Error("no IndexedDB")); return }
-      const request = indexedDB.open(DB_NAME, 1)
+      const request = indexedDB.open(dbName(DB_NAME), 1)
       request.onupgradeneeded = () => {
         request.result.createObjectStore(CHANGES, { keyPath : ["d", "n"] })
         request.result.createObjectStore(REGISTERS, { keyPath : "p" })
@@ -107,7 +109,7 @@ function transactionDone(tx) {
 // ---- recording this device's changes
 
 function record(change) {
-  if (applying)
+  if (applying || isReadOnly())       // a profile opened only to look: nothing goes in its log
     return
   let full
   try {
@@ -193,6 +195,8 @@ function applyOne(change) {
 // Returns { applied, skipped, settingsChanged }: settingsChanged when an option or
 // sign-in changed, which the app reads only when it starts.
 export async function mergeChanges(changes) {
+  if (isReadOnly())
+    return { applied : 0, skipped : 0, settingsChanged : false }
   await queue
   const db = await openDb()
   const sorted = changes.filter(isChange).sort((a, b) => a.t - b.t || (a.d < b.d ? -1 : a.d > b.d ? 1 : a.n - b.n))
@@ -246,7 +250,7 @@ export function onSeed(seed) {
 }
 
 export async function seedOnce() {
-  if (localStorage.getItem(SEEDED_KEY))
+  if (isReadOnly() || storage.getItem(SEEDED_KEY))
     return
   try {
     await openDb()
@@ -256,7 +260,7 @@ export async function seedOnce() {
   for (const seed of seeders)
     try { await seed() } catch (e) {}
   await queue
-  localStorage.setItem(SEEDED_KEY, "" + Date.now())
+  storage.setItem(SEEDED_KEY, "" + Date.now())
 }
 
 // ---- a file with everything, for a backup or to move to another device

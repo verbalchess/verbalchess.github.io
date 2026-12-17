@@ -8,12 +8,13 @@
 import { logSet } from '@/composables/userData.js'
 import { loadRating } from '@/composables/puzzleData.js'
 import { bandOf } from '@/composables/explorerData.js'
+import { storage } from '@/composables/profileStorage.js'
 
 const KEY = "explorerSettings"
 
 export function loadExplorerSettings() {
   let saved = {}
-  try { saved = JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) {}
+  try { saved = JSON.parse(storage.getItem(KEY)) || {} } catch (e) {}
   if (!Number.isInteger(saved.band)) {
     const rating = loadRating("puzzles")
     saved = { ...saved, band : rating && rating.r ? bandOf(rating.r) : 2 }
@@ -24,7 +25,7 @@ export function loadExplorerSettings() {
 }
 
 export function saveExplorerSettings(settings, log = true) {
-  try { localStorage.setItem(KEY, JSON.stringify(settings)) } catch (e) {}
+  try { storage.setItem(KEY, JSON.stringify(settings)) } catch (e) {}
   if (log)
     logSet("explorer.settings", settings)
 }

@@ -7,6 +7,8 @@
 // Sign-in, subscription and landing pages come back as the main menu.
 // This device only: it isn't synced.
 
+import { storage } from '@/composables/profileStorage.js'
+
 const RESUME_KEY = "resumeScreen"
 
 const AS_ITSELF = [
@@ -44,12 +46,12 @@ export function rememberScreen(destination) {
   if (NOT_SCREENS.includes(destination))
     return
   const screen = AS_ITSELF.includes(destination) ? destination : (AS_PARENT[destination] || "/")
-  try { localStorage.setItem(RESUME_KEY, screen) } catch (e) {}
+  try { storage.setItem(RESUME_KEY, screen) } catch (e) {}
 }
 
 // the screen to open on, or "/" (the main menu)
 export function screenToResume() {
   let screen = null
-  try { screen = localStorage.getItem(RESUME_KEY) } catch (e) {}
+  try { screen = storage.getItem(RESUME_KEY) } catch (e) {}
   return (screen && AS_ITSELF.includes(screen)) ? screen : "/"
 }

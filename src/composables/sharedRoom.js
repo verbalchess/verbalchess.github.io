@@ -30,6 +30,7 @@
 // device), "error" (detail says what).
 
 import { Peer } from 'peerjs'
+import { storage } from '@/composables/profileStorage.js'
 
 const PREFIX = "verbalchess-room-"
 const RETRY_MS = 4000             // a student tries again this often
@@ -52,7 +53,7 @@ export async function roomPeerId(email, room) {
 function peerOptions(extraIce = []) {
   let options = {}
   try {
-    const stored = localStorage.getItem("peerServer")
+    const stored = storage.getItem("peerServer")
     if (stored) options = JSON.parse(stored)
   } catch (e) {}
   const iceServers = [{ urls : "stun:stun.l.google.com:19302" }, ...extraIce]

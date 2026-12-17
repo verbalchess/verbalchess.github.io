@@ -14,6 +14,7 @@
 
 import { Chess } from 'chess.js'
 import { logSet, logAdd } from '@/composables/userData.js'
+import { storage, dbName, isReadOnly } from '@/composables/profileStorage.js'
 
 // where the puzzle files are: the verbalchess/puzzles repo, built from the whole
 // Lichess database and published by its workflow (both the github.io and the
@@ -223,7 +224,7 @@ export function timeLabel(control, numberWord = String) {
 export const timeText = (control) => timeBase(control) + (timeIncrement(control) ? " + " + timeIncrement(control) : "")
 
 function readAll() {
-  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {} } catch (error) { return {} }
+  try { return JSON.parse(storage.getItem(SETTINGS_KEY)) || {} } catch (error) { return {} }
 }
 export function loadPuzzleSettings(exercise) {
   const all = readAll()
@@ -232,7 +233,7 @@ export function loadPuzzleSettings(exercise) {
 export function savePuzzleSettings(exercise, settings) {
   const all = readAll()
   all.settings = { ...(all.settings || {}), [exercise] : settings }
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
+  try { storage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
   logSet("puzzle.settings." + exercise, settings)
 }
 // Do over: puzzles from the history to be served again, first, in whichever
@@ -244,7 +245,7 @@ export function saveDoOver(list) {
   const all = readAll()
   const before = all.doOver || []
   all.doOver = list
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
+  try { storage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
   // logged per puzzle, so a puzzle added on one device and another taken off
   // on a second device both hold
   for (const p of before)
@@ -262,7 +263,7 @@ export function loadFavorites() {
 export function saveFavorites(favorites) {
   const all = readAll()
   all.favorites = favorites
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
+  try { storage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
   logSet("puzzle.favorites", favorites)
 }
 export function loadRating(exercise) {
@@ -271,7 +272,7 @@ export function loadRating(exercise) {
 export function saveRating(exercise, rating) {
   const all = readAll()
   all.ratings = { ...(all.ratings || {}), [exercise] : rating }
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
+  try { storage.setItem(SETTINGS_KEY, JSON.stringify(all)) } catch (error) {}
   logSet("puzzle.rating." + exercise, rating)
 }
 
@@ -294,7 +295,7 @@ function openDb() {
   if (!dbPromise)
     dbPromise = new Promise((resolve, reject) => {
       if (!window.indexedDB) { reject(new Error("no IndexedDB")); return }
-      const request = indexedDB.open(DB_NAME, 1)
+      const request = indexedDB.open(dbName(DB_NAME), 1)
       request.onupgradeneeded = () => request.result.createObjectStore(STORE, { autoIncrement : true })
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
@@ -305,6 +306,8 @@ function openDb() {
 export async function addHistory(entry) {
   logAdd("puzzles", historyKey(entry), entry)
   try {
+    if (isReadOnly())
+      throw new Error("read-only")      // kept in memory only
     const db = await openDb()
     await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE, "readwrite")
