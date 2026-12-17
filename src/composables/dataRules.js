@@ -19,6 +19,7 @@ import { loadRepertoires, storeRepertoire, loadMoves, storePosition, setCurrent,
 import { loadSchedule, storeLine } from '@/composables/drillData.js'
 import { loadAttempts, mergeAttempt } from '@/composables/attemptsData.js'
 import { storePulled, storeThrough } from '@/composables/chessvisImport.js'
+import { setSeenThrough } from '@/composables/repertoireCheck.js'
 import { storage } from '@/composables/profileStorage.js'
 
 // localStorage keys logged as "option.<key>" / "secret.<key>" (connectionStore.js)
@@ -96,6 +97,9 @@ onSet("drill.", (rest, value) => {
 // "mygames.pulled.<site>": how far each site has been pulled
 onAdd("myGames", (id, game) => { mergeSyncedGame(id, game) })
 onSet("mygames.pulled.", (site, value) => { mergePulled(site, value) })
+
+// "repcheck.seen": the newest game Check Repertoire has shown (repertoireCheck.js)
+onSet("repcheck.seen", (rest, value) => { if (typeof value == "number") setSeenThrough(value, false) })
 
 // ---- the first time: what's already on this device goes into the log
 

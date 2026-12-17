@@ -22,6 +22,13 @@ import { storage } from '@/composables/profileStorage.js'
 
 export const START_KEY = positionKey(new Chess().fen())
 
+// Where the builder opens next (Check Repertoire's "Answer it": a gap's
+// position), as the moves to it in SAN; taken once, then the builder opens at
+// the start as usual.
+let buildStart = []
+export function setBuildStart(sans) { buildStart = Array.isArray(sans) ? sans.slice() : [] }
+export function takeBuildStart() { const line = buildStart; buildStart = []; return line }
+
 // The current repertoire, as ChessVis's: the row highlighted in the manager.
 // The builder and Practice work on it. Logged ("repertoire.current"), so it
 // follows the user, as ChessVis keeps it with the account.

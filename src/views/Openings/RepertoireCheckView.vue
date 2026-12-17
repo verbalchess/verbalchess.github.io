@@ -1,0 +1,396 @@
+<template>
+  <ion-page id="repertoire-check-page">
+    <ion-content>
+
+      <div v-if="showState == SHOW_EXPLAINTOUR">
+        <ExplainTour :screen="explainTourScreen"
+                      :wordsSpoken="explainTourWordsSpoken"
+                      :wordsSpokenTrigger="explainTourWordsSpokenTrigger"
+                    @toolbar-click="explainTourToolbarClick" />
+      </div>
+
+      <!-- one game: the position where it happened -->
+      <div v-if="showState == SHOW_GAME && picked" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+        <TopLine :style="styleTopline" :title="gameTitle(picked)" :microphoneIsMuted="microphoneIsMuted" @topline-click="gameTopline"/>
+        <div :style="styleMiddle">
+          <div :style="styleBoard" aria-hidden="true">
+            <CMChessboard :fen="boardFen" :orientation="picked.game.mine == 'b' ? 'black' : 'white'" :boardSize="boardSize"
+                          :arrows="boardArrows" :validMoves="[]" :flagBadMove="false" :canPromoteToAnyPiece="false"
+                          :pieceSet="'regular'" />
+          </div>
+          <div :style="styleInfo">
+            <p class="rc-note">{{ noteText(picked) }}</p>
+            <p class="rc-detail" v-if="picked.check.repertoire">{{ repertoireText }}: {{ picked.check.repertoire.name }}</p>
+            <p class="rc-detail" v-if="movesText">{{ movesText }}</p>
+            <p class="rc-status" aria-live="polite">{{ status }}</p>
+          </div>
+        </div>
+        <ToolBar :style="styleToolbar" :elements="gameToolbar" :trigger="toolbarTrigger" @toolbar-click="gameToolbarClick" />
+      </div>
+
+      <div v-show="showState == SHOW_LIST" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+        <TopLine :style="styleTopline" :title="title" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
+        <div id="repertoire-check-list" :style="styleMiddle" class="rc">
+          <div class="rc-status" aria-live="polite">{{ summary }}</div>
+          <label class="rc-filter">
+            <input type="checkbox" v-model="onlyLeft" />
+            {{ onlyLeftText }}
+          </label>
+          <ol class="rc-list">
+            <template v-for="row in shown" :key="row.game.id">
+              <li v-if="row.firstSeen" class="rc-divider" role="separator">{{ alreadySeenText }}</li>
+              <li>
+                <button type="button" class="rc-row" @click="openGame(row)">
+                  <span class="rc-head">{{ row.number }}. {{ gameTitle(row) }}</span>
+                  <span class="rc-line" :class="'rc-' + row.check.kind">{{ noteText(row) }}</span>
+                </button>
+              </li>
+            </template>
+          </ol>
+        </div>
+        <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="toolbarTrigger" @toolbar-click="listToolbarClick" />
+      </div>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup>
+  // Check Repertoire (from My Games): the player's recent games (the newest 50
+  // or the last 30 days, whichever is more), each checked against their
+  // repertoires (repertoireCheck.js): where they left the repertoire, where the
+  // opponent took them into a gap, or that they followed it. Games pulled since
+  // the last visit come first, then "Already seen". A game opens on the
+  // position where it happened: Drill (they left the repertoire) makes the
+  // lines through the move they missed due today in Daily Drill; Answer It (a
+  // gap) opens the builder there.
+  //
+  // Voice: "command three" opens the third game; "command only" shows only
+  // the games where they left the repertoire (again: all); in a game, "command
+  // drill", "command answer", "command back".
+
+  import { IonPage, IonContent } from '@ionic/vue'
+  import { ref, computed, watch, nextTick } from 'vue'
+  import { Chess } from 'chess.js'
+  import CMChessboard from '@/components/CMChessboard.vue'
+  import ToolBar from '@/components/ToolBar.vue'
+  import TopLine from '@/components/TopLine.vue'
+  import ExplainTour from '@/components/ExplainTour.vue'
+  import { useConnectionStore } from '@/stores/connectionStore'
+  import { useWindowSizeStore } from '@/stores/windowSizeStore'
+  import { translateEnglishWords, translatePhrase } from '@/composables/translation'
+  import { numbersFromWords } from '@/composables/numberWords.js'
+  import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight,
+           isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
+  import { currentGames } from '@/composables/userGames.js'
+  import { loadRepertoires, loadMoves, setCurrent, setBuildStart } from '@/composables/repertoireData.js'
+  import { recentGames, checkGame, moveText, drillMissedMove, seenThrough, setSeenThrough } from '@/composables/repertoireCheck.js'
+
+  const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
+  const props = defineProps({
+    wordsSaid : { type : String, default : "" },
+    wordsSaidTrigger : { type : Number, default : 0 }
+  })
+
+  const connectionStore = useConnectionStore()
+  const windowSizeStore = useWindowSizeStore()
+  const isDark = ref(connectionStore.getDarkmode != "light")
+  const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
+  emit("mic-is-muted", microphoneIsMuted.value)
+
+  const SHOW_LIST = 0, SHOW_GAME = 1, SHOW_EXPLAINTOUR = 2
+  const showState = ref(SHOW_LIST)
+
+  const title = translatePhrase("Check Repertoire")
+  const onlyLeftText = translatePhrase("Only games where I left my repertoire")
+  const alreadySeenText = translatePhrase("Already seen")
+  const repertoireText = translateEnglishWords("Repertoire")
+
+  // ---- the games, checked
+  const rows = ref([])            // [{ game, check, isNew, number, firstSeen }]
+  const onlyLeft = ref(false)
+  const summary = ref(translatePhrase("Checking your games..."))
+  const status = ref("")
+
+  const siteName = (site) => site == "lichess" ? "Lichess" : "Chess.com"
+  const speedName = (speed) => translateEnglishWords(speed.charAt(0).toUpperCase() + speed.slice(1))
+  function dateText(time) {
+    const d = new Date(time), now = new Date()
+    const options = { month : "short", day : "numeric" }
+    if (d.getFullYear() != now.getFullYear())
+      options.year = "numeric"
+    return d.toLocaleDateString(connectionStore.languageInUse || undefined, options)
+  }
+  function resultText(game) {
+    if (game.result == "d") return translateEnglishWords("Draw")
+    return translateEnglishWords(game.result == game.mine ? "Won" : "Lost")
+  }
+  const gameTitle = (row) => [dateText(row.game.time), siteName(row.game.site) + " " + speedName(row.game.speed),
+                              translateEnglishWords(row.game.mine == "w" ? "White" : "Black"), resultText(row.game)].join(", ")
+
+  function noteText(row) {
+    const c = row.check
+    if (c.kind == "left")
+      return translatePhrase("You left your repertoire at") + " " + moveText(c.ply, c.played) + ". " +
+             translatePhrase("Your repertoire plays") + " " + moveText(c.ply, c.expected) + "."
+    if (c.kind == "gap")
+      return translatePhrase("The opponent left your repertoire at") + " " + moveText(c.ply, c.played) + ". " +
+             translatePhrase("Your repertoire has no answer yet.")
+    if (c.kind == "end")
+      return translatePhrase("You followed your repertoire to its end.")
+    if (c.kind == "through")
+      return translatePhrase("You followed your repertoire as far as the game is kept (move 15).")
+    return translatePhrase("None of your repertoires covers this game.")
+  }
+
+  async function load() {
+    const repertoires = loadRepertoires()
+    const movesCache = {}
+    const movesOf = (id) => movesCache[id] || (movesCache[id] = loadMoves(id))
+    const seenBefore = seenThrough()
+    const games = recentGames(await currentGames())
+    const checked = games.map((game) => ({ game, check : checkGame(game, repertoires, movesOf), isNew : (game.time || 0) > seenBefore }))
+    // new ones first (they are, newest first), then the seen ones
+    rows.value = checked
+    if (games.length)
+      setSeenThrough(Math.max(...games.map((g) => g.time || 0)))
+    const fresh = checked.filter((r) => r.isNew).length
+    summary.value = games.length == 0 ? translatePhrase("No games yet. Pull your games on My Games first.") :
+      fresh + " " + translatePhrase(fresh == 1 ? "new game" : "new games") + ", " + (games.length - fresh) + " " + translatePhrase("already seen") + ". " +
+      checked.filter((r) => r.check.kind == "left").length + " " + translatePhrase("where you left your repertoire") + "."
+    say(summary.value)
+  }
+
+  // the list as shown: filtered, numbered, with the divider before the first seen game
+  const shown = computed(() => {
+    const list = rows.value.filter((r) => !onlyLeft.value || r.check.kind == "left")
+    let dividerDone = !list.some((r) => r.isNew)       // all seen: no divider
+    return list.map((r, i) => {
+      const firstSeen = !r.isNew && !dividerDone
+      if (firstSeen) dividerDone = true
+      return { ...r, number : i + 1, firstSeen }
+    })
+  })
+  watch(onlyLeft, (on) => say(on ? onlyLeftText : translatePhrase("All games")))
+
+  // ---- one game
+  const picked = ref(null)
+  const boardFen = ref(new Chess().fen())
+  const boardArrows = ref([])
+  const movesText = ref("")
+
+  function openGame(row) {
+    picked.value = row
+    status.value = ""
+    const c = row.check
+    const chess = new Chess()
+    const upTo = (c.kind == "left" || c.kind == "gap") ? c.ply : Math.min(c.ply, row.game.sans.length)
+    for (const san of row.game.sans.slice(0, upTo))
+      chess.move(san)
+    const arrow = (uci, color) => uci.slice(0, 2) + "-" + uci.slice(2, 4) + "-" + color
+    const arrows = c.kind == "left" ? [arrow(c.playedUci, "red"), arrow(c.expectedUci, "green")]
+                 : c.kind == "gap" ? [arrow(c.playedUci, "blue")] : []
+    // the board shows a position given once it's there (it starts at the start)
+    boardFen.value = new Chess().fen()
+    boardArrows.value = []
+    nextTick(() => setTimeout(() => {
+      boardFen.value = chess.fen()
+      boardArrows.value = arrows
+    }, 50))
+    movesText.value = chess.history().map((san, i) => i % 2 == 0 ? (i / 2 + 1) + ". " + san : san).join(" ")
+    showState.value = SHOW_GAME
+    setGameToolbar()
+    emit("word-list", GAME_WORDS)
+    say(row.number + ". " + gameTitle(row) + ". " + noteText(row))
+  }
+
+  function drill() {
+    const row = picked.value
+    if (!row || row.check.kind != "left")
+      return
+    const n = drillMissedMove(row.check)
+    status.value = n == 0 ? translatePhrase("That position isn't on a line of your repertoire.") :
+                   n + " " + translatePhrase(n == 1 ? "line added to today's drill" : "lines added to today's drill")
+    say(status.value)
+  }
+
+  function answer() {
+    const row = picked.value
+    if (!row || row.check.kind != "gap")
+      return
+    setCurrent(row.check.repertoire.id)
+    setBuildStart(row.game.sans.slice(0, row.check.ply + 1))
+    emit("where-next", "/repertoirebuild")
+  }
+
+  function backToList() {
+    showState.value = SHOW_LIST
+    emit("word-list", LIST_WORDS)
+    setListToolbar()
+  }
+
+  // ---- toolbars (at most 5)
+  const listToolbar = ref([])
+  const gameToolbar = ref([])
+  const toolbarTrigger = ref(0)
+  const L_EXPLAIN = 0
+  const G_BACK = 0, G_DRILL = 1, G_ANSWER = 2, G_EXPLAIN = 3
+  function setListToolbar() {
+    listToolbar.value = [
+      { index : L_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
+    ]
+    toolbarTrigger.value++
+  }
+  function setGameToolbar() {
+    const kind = picked.value ? picked.value.check.kind : ""
+    gameToolbar.value = [
+      { index : G_BACK, label : translateEnglishWords("Back"), disabled : false },
+      { index : G_DRILL, label : translateEnglishWords("Drill"), disabled : kind != "left" },
+      { index : G_ANSWER, label : translatePhrase("Answer It"), disabled : kind != "gap" },
+      { index : G_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
+    ]
+    toolbarTrigger.value++
+  }
+  function listToolbarClick(i) {
+    if (i == L_EXPLAIN) explainTourInitialize()
+  }
+  function gameToolbarClick(i) {
+    if (i == G_BACK) backToList()
+    else if (i == G_DRILL) drill()
+    else if (i == G_ANSWER) answer()
+    else if (i == G_EXPLAIN) explainTourInitialize()
+  }
+
+  // ---- top line, explain
+  function setMuted(muted) {
+    microphoneIsMuted.value = muted
+    emit("mic-is-muted", muted)
+    connectionStore.setMicrophoneIsMuted(muted)
+  }
+  function toplineClick(what) {
+    if (what == "done") emit("where-next", "/mygames")
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
+  function gameTopline(what) {
+    if (what == "done") backToList()
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
+
+  const explainTourWordsSpoken = ref("")
+  const explainTourScreen = ref("")
+  const explainTourWordsSpokenTrigger = ref(0)
+  var explainFrom = SHOW_LIST
+  function explainTourInitialize() {
+    explainFrom = showState.value
+    showState.value = SHOW_EXPLAINTOUR
+    explainTourScreen.value = "repertoire_check"
+    emit("word-list", connectionStore.getExplainTourWords)
+  }
+  function explainTourToolbarClick(what) {
+    if (what == "mute") setMuted(true)
+    else if (what == "listen") setMuted(false)
+    else if (what == "done") {
+      if (explainFrom == SHOW_GAME && picked.value) {
+        showState.value = SHOW_GAME
+        emit("word-list", GAME_WORDS)
+      }
+      else backToList()
+    }
+  }
+
+  // Openings screens are quiet for now (App.vue QUIET_SCREENS); what this
+  // screen says is what the player asked for: the list's summary, a game.
+  function say(text) {
+    emit("string-to-speak", true, text, true)
+  }
+
+  // ---- voice
+  const NUMBERS = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " +
+                  "sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred"
+  const LIST_WORDS = "command scroll up down only all explain done mute listen " + NUMBERS
+  const GAME_WORDS = "command back drill answer explain done mute listen"
+  emit("word-list", LIST_WORDS)
+
+  watch(() => props.wordsSaidTrigger, () => {
+    const text = props.wordsSaid
+    if (showState.value == SHOW_EXPLAINTOUR) {
+      explainTourWordsSpoken.value = text
+      explainTourWordsSpokenTrigger.value++
+      return
+    }
+    const words = text.toLowerCase().split(" ")
+    const at = words.indexOf("command")
+    if (at < 0)
+      return
+    const said = words.slice(at + 1)
+    const has = (w) => said.includes(w)
+    if (has("mute")) { setMuted(true); return }
+    if (has("listen")) { setMuted(false); return }
+    if (has("explain")) { explainTourInitialize(); return }
+    if (showState.value == SHOW_GAME) {
+      if (has("drill")) drill()
+      else if (has("answer")) answer()
+      else if (has("back") || has("done")) backToList()
+      return
+    }
+    const [n] = numbersFromWords(said)
+    if (n >= 1 && n <= shown.value.length) openGame(shown.value[n - 1])
+    else if (has("only")) onlyLeft.value = true
+    else if (has("all")) onlyLeft.value = false
+    else if (has("scroll")) scrollElement("repertoire-check-list", has("up") ? "up" : "down")
+    else if (has("done")) emit("where-next", "/mygames")
+  })
+
+  // ---- layout: in a game, the board and the text beside it (landscape) or under it (portrait)
+  const styleToolbar = ref({})
+  const styleTopline = ref({})
+  const styleMiddle = ref({})
+  const styleBoard = ref({})
+  const styleInfo = ref({})
+  const boardSize = ref(100)
+  function layout() {
+    const space = availableWidthHeight()
+    styleToolbar.value = buildStyleToolbar(space)
+    styleTopline.value = buildStyleTopline(space)
+    styleMiddle.value = buildStyleMiddle(space)
+    const middleHeight = space.height - 56
+    const left = space.leftRightIndent
+    if (isScreenPortraitOrientation(space)) {
+      const side = Math.floor(Math.min(space.width - left * 2, middleHeight * 0.6))
+      boardSize.value = side
+      styleBoard.value = { position : "absolute", top : "0px", left : Math.floor((space.width - side) / 2) + "px", width : side + "px", height : side + "px" }
+      styleInfo.value = { position : "absolute", top : (side + 8) + "px", left : left + "px", width : (space.width - left * 2) + "px",
+                          height : (middleHeight - side - 8) + "px", "overflow-y" : "auto" }
+    }
+    else {
+      const side = Math.floor(Math.min(space.width * 0.5, middleHeight * 0.95))
+      boardSize.value = side
+      styleBoard.value = { position : "absolute", top : "0px", left : left + "px", width : side + "px", height : side + "px" }
+      styleInfo.value = { position : "absolute", top : "0px", left : (left + side + 16) + "px", width : (space.width - side - left * 2 - 16) + "px",
+                          height : middleHeight + "px", "overflow-y" : "auto" }
+    }
+  }
+  layout()
+  watch(() => windowSizeStore.getWindowSize, layout)
+
+  setListToolbar()
+  load()
+</script>
+
+<style scoped>
+.rc { overflow-y: auto; padding: 8px 12px; }
+.rc-status { min-height: 1.4em; font-size: 0.95em; margin-bottom: 6px; }
+.rc-filter { display: flex; align-items: center; gap: 10px; font-size: 1.05em; margin: 4px 0 8px; cursor: pointer; }
+.rc-filter input { width: 22px; height: 22px; }
+.rc-list { list-style: none; padding: 0; margin: 0; }
+.rc-row { display: block; width: 100%; text-align: left; padding: 8px 10px; margin: 4px 0; border: 1px solid #888;
+          border-radius: 6px; background: transparent; color: inherit; cursor: pointer; font-size: 1em; }
+.rc-head { display: block; font-weight: bold; }
+.rc-line { display: block; margin-top: 2px; }
+.rc-left { color: #c0392b; }
+.rc-gap { color: #2e6fd8; }
+.rc-divider { margin: 14px 0 6px; padding-top: 6px; border-top: 2px solid #888; font-weight: bold; opacity: 0.8; }
+.rc-note { font-size: 1.15em; margin: 4px 0 8px; }
+.rc-detail { margin: 4px 0; opacity: 0.85; }
+:global(.text-dark) .rc-left { color: #ff8a80; }
+:global(.text-dark) .rc-gap { color: #8ab4f8; }
+</style>

@@ -161,7 +161,7 @@
   import SingleOption from '@/components/SingleOption.vue'
   import RatingBandPicker from '@/components/RatingBandPicker.vue'
   import RepertoireTree from '@/components/RepertoireTree.vue'
-  import { loadRepertoires, movesAt, addMove, removeMove, movesDropped, setComment, nextKey, markUsed } from '@/composables/repertoireData.js'
+  import { loadRepertoires, movesAt, addMove, removeMove, movesDropped, setComment, nextKey, markUsed, takeBuildStart } from '@/composables/repertoireData.js'
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import { buildExplorerPrompt, PERSONAS } from '@/composables/explorerPrompt.js'
   import { useConnectionStore } from '@/stores/connectionStore'
@@ -400,8 +400,9 @@ import { storage } from '@/composables/profileStorage.js'
       status.value = translatePhrase("The opening explorer needs the internet the first time you look at a position.")
       return
     }
-    // the explorer opens where it was left (not the builder, which has its repertoire's tree)
-    const line = building ? [] : lastLine()
+    // the explorer opens where it was left; the builder at its start, or where
+    // Check Repertoire sent it (a gap to answer: takeBuildStart)
+    const line = building ? takeBuildStart() : lastLine()
     if (line.length > 0) {
       try {
         goToLine(line)

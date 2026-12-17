@@ -172,6 +172,14 @@
       >
     </ExplorerView>
   </div>
+  <div v-if="showState == SHOW_REPERTOIRE_CHECK" :key="showTrigger">
+    <RepertoireCheckView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </RepertoireCheckView>
+  </div>
   <div v-if="showState == SHOW_MY_GAMES_ANALYSIS" :key="showTrigger">
     <ExplorerView :myGames="true"
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
@@ -513,6 +521,7 @@
   import VoicesMenuView from '@/views/Account/VoicesMenuView.vue';
   import DataMenuView from '@/views/Account/DataMenuView.vue';
   import ProfilesView from '@/views/Account/ProfilesView.vue';
+  import RepertoireCheckView from '@/views/Openings/RepertoireCheckView.vue';
   import ExplorerView from '@/views/Openings/ExplorerView.vue';
   import OpeningsMenuView from '@/views/Openings/OpeningsMenuView.vue';
   import RepertoireManagerView from '@/views/Openings/RepertoireManagerView.vue';
@@ -665,6 +674,7 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_WHATS_NEW = 95
   const SHOW_REPERTOIRE_IMPORT = 96   // PGN files into repertoires
   const SHOW_PROFILES = 97            // player profiles (Preferences)
+  const SHOW_REPERTOIRE_CHECK = 98    // My Games: the games against the repertoires
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1155,7 +1165,8 @@ import { storage } from '@/composables/profileStorage.js'
   const QUIET_SCREENS = [SHOW_VISUALIZATION_MENU, SHOW_WHO_GUARDS_WHOM, SHOW_STATIC_BOARD, SHOW_MOVE_FOLLOWING,
         SHOW_PUZZLES, SHOW_PUZZLE_MENU, SHOW_PUZZLE_HISTORY,
         SHOW_EXPLORER, SHOW_OPENINGS_MENU, SHOW_REPERTOIRES, SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL,
-        SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_REPERTOIRE_IMPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS]
+        SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_REPERTOIRE_IMPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS,
+        SHOW_REPERTOIRE_CHECK]
 
   function stringToSpeak(usePlayerVoice,whatToSay,asked) {
     console.log("********** STRING",usePlayerVoice,whatToSay,asked ? "(spoken on a quiet screen)" : "",audioContext?.state)
@@ -1761,7 +1772,7 @@ import { storage } from '@/composables/profileStorage.js'
         "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
         "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
         "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
-        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/learnwithcoach" ]
+        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/learnwithcoach" ]
 
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
@@ -1900,6 +1911,9 @@ import { storage } from '@/composables/profileStorage.js'
         break
       case "/profiles" :
         showState.value = SHOW_PROFILES
+        break
+      case "/repertoirecheck" :
+        showState.value = SHOW_REPERTOIRE_CHECK
         break
       case "/explorer" :
         showState.value = SHOW_EXPLORER

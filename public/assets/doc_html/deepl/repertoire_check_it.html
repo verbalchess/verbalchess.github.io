@@ -1,0 +1,41 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Controlla repertorio
+</section>
+<section class="all">
+<h3>Controlla repertorio</h3>
+<p>Le tue partite recenti (le 50 più nuove, o tutte quelle degli ultimi 30 giorni se sono di più), ognuna confrontata con i tuoi repertori. Ogni partita dice una di queste cose:</p>
+<ul>
+  <li><b>Sei uscito dal repertorio</b> a una mossa: il tuo repertorio lì gioca altro.</li>
+  <li><b>L'avversario è uscito dal tuo repertorio</b>: ha giocato una mossa a cui il tuo repertorio non risponde ancora. È una lacuna.</li>
+  <li><b>Hai seguito il tuo repertorio</b> fino alla fine, o fin dove la partita è conservata (mossa 15).</li>
+  <li><b>Nessuno dei tuoi repertori copre questa partita.</b></li>
+</ul>
+<p>Ogni partita è confrontata con il repertorio del suo colore che segue più a lungo. Le partite scaricate dalla tua ultima visita vengono prima; le altre sono sotto <b>Già viste</b>. Spunta <b>Solo le partite in cui sono uscito dal repertorio</b> per vedere solo quelle.</p>
+<p>Tocca una partita, o di' il suo numero, per vedere la posizione: una freccia rossa per la mossa giocata, una verde per la mossa del tuo repertorio.</p>
+<ul>
+  <li><b>Drill</b> aggiunge le linee che passano per quella mossa all'allenamento quotidiano di oggi (e attiva Drill per quel repertorio). Segna alcune partite, poi falle in un'unica sessione.</li>
+  <li><b>Rispondi</b> (per una lacuna) apre il costruttore di repertorio in quella posizione, così puoi aggiungere la tua risposta.</li>
+</ul>
+<h3>A voce</h3>
+<p>"~command~ ~three~" apre la terza partita; "~command~ ~only~" mostra solo le partite in cui sei uscito dal repertorio, "~command~ ~all~" le mostra di nuovo tutte. In una partita: "~command~ ~drill~", "~command~ ~answer~", "~command~ ~back~".</p>
+</section>
+</body>
+</html>

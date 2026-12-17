@@ -1,0 +1,41 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Check Repertoire
+</section>
+<section class="all">
+<h3>Check Repertoire</h3>
+<p>Your recent games (the newest 50, or all from the last 30 days if there are more), each checked against your repertoires. Each game says one of:</p>
+<ul>
+  <li><b>You left your repertoire</b> at a move: your repertoire plays something else there.</li>
+  <li><b>The opponent left your repertoire</b>: they played a move your repertoire has no answer for yet. That's a gap.</li>
+  <li><b>You followed your repertoire</b> to its end, or as far as the game is kept (move 15).</li>
+  <li><b>None of your repertoires covers this game.</b></li>
+</ul>
+<p>A game is checked against the repertoire of its colour it follows longest. Games pulled since your last visit come first; the rest are under <b>Already seen</b>. Tick <b>Only games where I left my repertoire</b> to see just those.</p>
+<p>Tap a game, or say its number, to see the position: a red arrow for the move played, a green one for your repertoire's move.</p>
+<ul>
+  <li><b>Drill</b> puts the lines through that move into today's Daily Drill (and turns on Drill for that repertoire). Mark a few games, then do them in one session in Daily Drill.</li>
+  <li><b>Answer It</b> (for a gap) opens the repertoire builder at that position, so you can add your answer.</li>
+</ul>
+<h3>By voice</h3>
+<p>"~command~ ~three~" opens the third game; "~command~ ~only~" shows only the games where you left your repertoire, "~command~ ~all~" shows them all again. In a game: "~command~ ~drill~", "~command~ ~answer~", "~command~ ~back~".</p>
+</section>
+</body>
+</html>
