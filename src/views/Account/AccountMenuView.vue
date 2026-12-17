@@ -148,7 +148,8 @@
 
   // Support Verbal Chess: the Buy Me a Coffee page (one-time, or $3 / $5 a month), V4 only
   const SUPPORT_URL = "https://buymeacoffee.com/hfeldman"
-  const SHOW_SUPPORT = !useServer
+  // off until after the first of the year (Henry): back on with  !useServer
+  const SHOW_SUPPORT = false
 
   // the same choices as tiles (voice off), with shorter names
   const tiles = connectionStore.getUseVoice == "no"
