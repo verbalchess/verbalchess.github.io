@@ -175,6 +175,7 @@ import ExplainTour from '@/components/ExplainTour.vue'
 import MenuTiles from '@/components/MenuTiles.vue'
 import { readNews, unseenNews } from '@/composables/news.js'
 import { storage } from '@/composables/profileStorage.js'
+import { profileLabel, playingAsText } from '@/composables/profiles.js'
 
 const emit = defineEmits(['where-next','word-list','mic-is-muted','attempt-audio-resume','string-to-speak'])
 
@@ -336,10 +337,16 @@ var isSubscriber = connectionStore.getIsSubscriber
 
 const dummyRef = ref(connectionStore.getDummy)
 
+// with 2+ player profiles: "Preferences: Sarah" (said by its first word, as before)
+function preferencesText() {
+  const name = profileLabel()
+  return translateEnglishWords("Preferences") + (name ? ": " + name : "")
+}
+
 // standalone has no accounts: only preferences and support
 function accountMenuText() {
   if (!connectionStore.getUseServer)
-    return translateEnglishWords("Preferences")
+    return preferencesText()
   return (dummyRef.value == 0) ? myAccountString.value : registerSigninString.value
 }
 const youLoginRegisterText = ref(accountMenuText())
@@ -391,6 +398,28 @@ var playerVoiceNumber = -1
     }
   }
 
+  // the welcome, and with 2+ profiles who is playing ("Playing as Sarah")
+  function welcomeText() {
+    const playing = playingAsText()
+    return translatePhrase("Welcome to Verbal Chess") + (playing ? ". " + playing : "")
+  }
+
+  // after the welcome clip (cloud voices), who is playing
+  var playingAsWaiting = false
+  function sayPlayingAsAfter(player) {
+    const playing = playingAsText()
+    if (!playing || !player || playingAsWaiting)
+      return
+    playingAsWaiting = true
+    const ended = () => {
+      if (!player.src.includes(welcomeMp3URL))      // another clip: wait on
+        return
+      player.removeEventListener("ended", ended)
+      emit('string-to-speak', true, playing)
+    }
+    player.addEventListener("ended", ended)
+  }
+
   // https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay
 
   function sayWelcomeMp3(firstTry) {
@@ -430,7 +459,7 @@ var playerVoiceNumber = -1
           connectionStore.setAudioCanBeHeard(true)
           audioCanBeHeard.value = true
         })
-        emit('string-to-speak', true, translatePhrase("Welcome to Verbal Chess"))
+        emit('string-to-speak', true, welcomeText())
         return
       }
       if ('speechSynthesis' in window)
@@ -445,7 +474,7 @@ var playerVoiceNumber = -1
                      .catch(() => { player.muted = false })
       }
       emit('attempt-audio-resume')
-      emit('string-to-speak', true, translatePhrase("Welcome to Verbal Chess"))
+      emit('string-to-speak', true, welcomeText())
       connectionStore.setAudioCanBeHeard(true)
       audioCanBeHeard.value = true
       disableAudioCanBeHeard.value = false
@@ -460,6 +489,7 @@ var playerVoiceNumber = -1
 
     var audioPlayer = document.getElementById("myAudio")
     audioPlayer.src = welcomeMp3URL
+    sayPlayingAsAfter(audioPlayer)
 
     // Fire-and-forget — uses this gesture to also unlock VOSK's AudioContext
     emit('attempt-audio-resume')
@@ -592,7 +622,8 @@ const mainTiles = computed(() => {
     tiles.push({ label : learnString.value, sub : translatePhrase("A shared board with your coach"), go : "/learnwithcoach" })
   }
   // standalone: "Preferences" (no accounts); with the server, sign-in is there too
-  tiles.push({ label : useServer ? youLoginRegisterText.value : translateEnglishWords("Preferences"), go : "/accountmenu" })
+  tiles.push({ label : useServer ? youLoginRegisterText.value : translateEnglishWords("Preferences"),
+               sub : useServer ? "" : profileLabel(), go : "/accountmenu" })
   // (the server version's Subscribe: in its account menu, voice off)
   if (preview)
     tiles.push({ label : whatsNewString.value, sub : unseenTitle.value || lastNewsDate.value,

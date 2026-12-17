@@ -4689,7 +4689,11 @@ const rawJson = [
         "de": "balken",
         "it": "barre",
         "pt": "barras"
-    }
+    },
+  {"en": "switch", "es": "cambiar", "fr": "changer", "de": "wechseln", "it": "cambia", "pt": "trocar"},
+  {"en": "rename", "es": "renombrar", "fr": "renommer", "de": "umbenennen", "it": "rinomina", "pt": "renomear"},
+  {"en": "only", "es": "solo", "fr": "seulement", "de": "nur", "it": "solo", "pt": "só"},
+  {"en": "profiles", "es": "perfiles", "fr": "profils", "de": "profile", "it": "profili", "pt": "perfis"}
 ]
 
 /* Last word */
@@ -11994,7 +11998,15 @@ const phraseJson =
         "de": "Balken Siege / Niederlagen",
         "it": "Barre vittorie / sconfitte",
         "pt": "Barras de vitórias / derrotas"
-    }
+    },
+  {"en": "Player Profiles", "es": "Perfiles de jugador", "fr": "Profils de joueur", "de": "Spielerprofile", "it": "Profili giocatore", "pt": "Perfis de jogador"},
+  {"en": "Read-Only", "es": "Solo lectura", "fr": "Lecture seule", "de": "Nur ansehen", "it": "Sola lettura", "pt": "Só leitura"},
+  {"en": "Read-Only: Switch opens the profile to look at, and nothing is saved.", "es": "Solo lectura: Cambiar abre el perfil solo para mirarlo y no se guarda nada.", "fr": "Lecture seule : Changer ouvre le profil pour le consulter, et rien n'est enregistré.", "de": "Nur ansehen: Wechseln öffnet das Profil zum Ansehen, und nichts wird gespeichert.", "it": "Sola lettura: Cambia apre il profilo solo per guardarlo, e non viene salvato nulla.", "pt": "Só leitura: Trocar abre o perfil só para ver, e nada é guardado."},
+  {"en": "Playing as", "es": "Jugando como", "fr": "Joue en tant que", "de": "Es spielt", "it": "Gioca come", "pt": "A jogar como"},
+  {"en": "Read-Only: switch back to change the profiles.", "es": "Solo lectura: vuelve a tu perfil para cambiar los perfiles.", "fr": "Lecture seule : revenez à votre profil pour modifier les profils.", "de": "Nur ansehen: Wechseln Sie zurück, um die Profile zu ändern.", "it": "Sola lettura: torna al tuo profilo per modificare i profili.", "pt": "Só leitura: volte ao seu perfil para alterar os perfis."},
+  {"en": "The first profile can't be deleted.", "es": "El primer perfil no se puede eliminar.", "fr": "Le premier profil ne peut pas être supprimé.", "de": "Das erste Profil kann nicht gelöscht werden.", "it": "Il primo profilo non può essere eliminato.", "pt": "O primeiro perfil não pode ser eliminado."},
+  {"en": "The profile in use can't be deleted.", "es": "El perfil en uso no se puede eliminar.", "fr": "Le profil utilisé ne peut pas être supprimé.", "de": "Das aktive Profil kann nicht gelöscht werden.", "it": "Il profilo in uso non può essere eliminato.", "pt": "O perfil em uso não pode ser eliminado."},
+  {"en": "Their puzzles, games, repertoires and settings on this device go too.", "es": "También se eliminan sus problemas, partidas, repertorios y ajustes en este dispositivo.", "fr": "Ses problèmes, parties, répertoires et réglages sur cet appareil sont aussi supprimés.", "de": "Auch die Aufgaben, Partien, Repertoires und Einstellungen auf diesem Gerät werden gelöscht.", "it": "Vengono eliminati anche i suoi problemi, partite, repertori e impostazioni su questo dispositivo.", "pt": "Os seus problemas, partidas, repertórios e definições neste dispositivo também são eliminados."}
 ]
 
 /*
