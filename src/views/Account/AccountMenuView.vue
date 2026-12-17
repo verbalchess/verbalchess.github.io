@@ -70,6 +70,12 @@
         </ion-item>
 
 
+        <ion-item v-if="SHOW_SUPPORT">
+          <ion-label @click="onClick('support','')">
+            {{ translatePhrase("Support Verbal Chess") }}
+          </ion-label>
+        </ion-item>
+
         <ion-item>
           <ion-label @click="onClick('list','contact')">
             {{ translateEnglishWords("Contact") }}
@@ -140,6 +146,10 @@
   // standalone mode has no accounts or subscriptions: those items and words are left out
   const useServer = connectionStore.getUseServer
 
+  // Support Verbal Chess: the Buy Me a Coffee page (one-time, or $3 / $5 a month), V4 only
+  const SUPPORT_URL = "https://buymeacoffee.com/hfeldman"
+  const SHOW_SUPPORT = !useServer
+
   // the same choices as tiles (voice off), with shorter names
   const tiles = connectionStore.getUseVoice == "no"
 
@@ -168,6 +178,8 @@
       list.push({ label : translateEnglishWords("Cancel Subscription"), type : "route", go : "/cancel" })
       list.push({ label : translateEnglishWords("Delete Account"), type : "route", go : "/delete_account" })
     }
+    if (SHOW_SUPPORT)
+      list.push({ label : translatePhrase("Support Verbal Chess"), type : "support", go : "" })
     list.push({ label : translateEnglishWords("Contact"), type : "list", go : "contact" })
     list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
     // here rather than on the main menu (voice off), which keeps to 8 tiles
@@ -176,7 +188,7 @@
   })
   const wordlistMenu = useServer ?
         "command log sign in register off contact terms board language your data sync connections explain ignore done cancel delete mute listen scroll down up" :
-        "command contact terms board language your data sync connections player profiles explain ignore done mute listen scroll down up";
+        "command contact terms board language your data sync connections player profiles " + (SHOW_SUPPORT ? "support " : "") + "explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
@@ -223,6 +235,11 @@
 
   function onClick(clickType,option) {
     //console.log("################### Click ",clickType,option)
+
+    if (clickType == 'support') {
+      window.open(SUPPORT_URL, "_blank", "noopener")
+      return
+    }
 
     if (clickType == 'route') {
       emit("where-next",option)
@@ -361,6 +378,10 @@ function processWords(text) {
           if (!useServer)
             emit("where-next","/profiles")
           break
+        case "support" :
+          if (SHOW_SUPPORT)
+            onClick("support","")
+          break
         case "done" :
           emit("where-next","/")
           //router.replace({ path: "/"})
@@ -407,6 +428,8 @@ function parseMenuCommands(words,currentWordIndex) {
       // "Player Profiles": either word
       if (currentWord == "player" || currentWord == "profiles")
         return ["profiles",""]
+      if (currentWord == "support")
+        return ["support",""]
       if (currentWord == "contact")
         return ["contact",""]
       if (currentWord == "cancel")
