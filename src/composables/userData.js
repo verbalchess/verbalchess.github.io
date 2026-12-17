@@ -15,7 +15,7 @@
 // The log itself is kept in IndexedDB; without IndexedDB nothing is logged and
 // the app works as before.
 
-import { storage, dbName, isReadOnly } from '@/composables/profileStorage.js'
+import { storage, dbName, isReadOnly, asReceived } from '@/composables/profileStorage.js'
 
 const DB_NAME = "verbalchess-data"
 const CHANGES = "changes"           // every change from every device, key [d, n]
@@ -194,9 +194,9 @@ function applyOne(change) {
 // Changes already here are skipped, so the same file can be loaded twice.
 // Returns { applied, skipped, settingsChanged }: settingsChanged when an option or
 // sign-in changed, which the app reads only when it starts.
+// (Also when the profile is open read-only: these are its own changes from its
+// other devices, so they are saved; see asReceived in profileStorage.js.)
 export async function mergeChanges(changes) {
-  if (isReadOnly())
-    return { applied : 0, skipped : 0, settingsChanged : false }
   await queue
   const db = await openDb()
   const sorted = changes.filter(isChange).sort((a, b) => a.t - b.t || (a.d < b.d ? -1 : a.d > b.d ? 1 : a.n - b.n))
@@ -220,7 +220,7 @@ export async function mergeChanges(changes) {
     }
     await transactionDone(tx)
     if (use) {
-      applyOne(change)
+      asReceived(() => applyOne(change))
       if (change.op == "set" && (change.p.startsWith("option.") || change.p.startsWith("secret.")))
         settingsChanged = true
     }

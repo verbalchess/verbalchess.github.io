@@ -4,6 +4,13 @@
 //
 //   .sync/devices/<device id>/device.json     { name, synced }
 //   .sync/devices/<device id>/<yyyy-mm>.jsonl that device's changes in that month, one per line
+//   .sync/profiles.json                       the household's player profiles (profiles.js)
+//   .sync/profiles/<profile>/devices/...      another profile's data, as above
+//
+// One connection per device serves every profile on it; the first profile's
+// data stays in .sync/devices, where it was before profiles. A profile syncs
+// while it is in use. Opened read-only, it receives (its own data from its
+// other devices) but sends nothing.
 //
 // A device only ever writes its own folder, so two devices can't overwrite each
 // other. (See the doc "Your data in one place you own".)
@@ -14,17 +21,18 @@
 // part of the synced data.
 
 import { thisDevice, allChanges, mergeChanges, flushLog, onLocalChange } from '@/composables/userData.js'
-import { storage, isReadOnly } from '@/composables/profileStorage.js'
+import { storage, isReadOnly, asReceived, removeFromAllProfiles } from '@/composables/profileStorage.js'
+import { profileSyncFolder, mergeProfileList, forgetProfileLinks } from '@/composables/profiles.js'
 
 const APP_KEY = "iquf8tldjfqspnn"
 export const DROPBOX_RETURN_ACTION = "dropbox_connected"
 const PENDING_KEY = "dropboxLoginPending"
-const AUTH_KEY = "dropboxAuth"            // { refresh, access, expires, name }
+const AUTH_KEY = "dropboxAuth"            // { refresh, access, expires, name }, device-wide
 const SEEN_KEY = "dropboxSeen"            // path -> rev of other devices' files already merged
 const SENT_KEY = "dropboxSent"            // month -> how many of this device's changes are uploaded
 const LAST_SYNC_KEY = "dropboxLastSync"
 const PENDING_MAX_AGE_MS = 30 * 60 * 1000
-const DEVICES = "/.sync/devices"
+const PROFILES_FILE = "/.sync/profiles.json"
 const UPLOAD_DELAY_MS = 20 * 1000         // after a change, wait for more before sending
 
 function readJson(key, otherwise) {
@@ -131,9 +139,10 @@ export async function finishDropboxConnect() {
     return { error : "Dropbox didn't finish connecting (" + (json.error_description || json.error || "no token") + ")." }
   writeJson(AUTH_KEY, { refresh : json.refresh_token, access : json.access_token,
                         expires : Date.now() + (json.expires_in || 3600) * 1000 - 60000 })
-  // a new connection reads everything in the folder once
-  storage.removeItem(SEEN_KEY)
-  storage.removeItem(SENT_KEY)
+  // a new connection reads everything in the folders once, for every profile
+  for (const key of [SEEN_KEY, SENT_KEY, LAST_SYNC_KEY])
+    removeFromAllProfiles(key)
+  forgetProfileLinks()
 
   let name = ""
   try {
@@ -146,8 +155,10 @@ export async function finishDropboxConnect() {
 
 export async function disconnectDropbox() {
   try { await rpc("auth/token/revoke", null) } catch (e) {}
-  for (const key of [AUTH_KEY, SEEN_KEY, SENT_KEY, LAST_SYNC_KEY, PENDING_KEY])
+  for (const key of [AUTH_KEY, PENDING_KEY])
     storage.removeItem(key)
+  for (const key of [SEEN_KEY, SENT_KEY, LAST_SYNC_KEY])
+    removeFromAllProfiles(key)
 }
 
 // ---- calling Dropbox
@@ -258,8 +269,6 @@ let running = null
 // Resolves to { received, sent, settingsChanged } or { error : "message for the user" }.
 // Only one runs at a time; a second call waits for the first.
 export function syncNow() {
-  if (isReadOnly())                   // a profile opened only to look neither sends nor receives
-    return Promise.resolve({ received : 0, sent : 0, settingsChanged : false })
   if (!running)
     running = doSync().finally(() => { running = null })
   return running
@@ -270,13 +279,16 @@ async function doSync() {
     return { error : "Dropbox isn't connected on this device." }
   const device = thisDevice()
   try {
+    await syncProfileList()
+    const folder = profileSyncFolder()
+
     // theirs
     const seen = readJson(SEEN_KEY, {})
-    const files = await listAll(DEVICES)
+    const files = await listAll(folder)
     const incoming = []
     for (const file of files) {
-      const parts = file.path_lower.split("/")            // "", ".sync", "devices", id, name
-      if (parts.length != 5 || parts[3] == device.id || !parts[4].endsWith(".jsonl"))
+      const parts = file.path_lower.slice(folder.length + 1).split("/")     // device id, file name
+      if (parts.length != 2 || parts[0] == device.id || !parts[1].endsWith(".jsonl"))
         continue
       if (seen[file.path_lower] == file.rev)
         continue
@@ -287,7 +299,10 @@ async function doSync() {
       seen[file.path_lower] = file.rev
     }
     const merged = incoming.length ? await mergeChanges(incoming) : { applied : 0, settingsChanged : false }
-    writeJson(SEEN_KEY, seen)
+    asReceived(() => writeJson(SEEN_KEY, seen))
+
+    if (isReadOnly())                     // only to look: nothing of this device's is sent
+      return { received : merged.applied, sent : 0, settingsChanged : merged.settingsChanged }
 
     // ours: each month whose count of changes isn't what was last sent
     await flushLog()
@@ -301,14 +316,14 @@ async function doSync() {
       if (sentCounts[month] == changes.length)
         continue
       changes.sort((a, b) => a.n - b.n)
-      await upload(DEVICES + "/" + device.id + "/" + month + ".jsonl", changes.map((c) => JSON.stringify(c)).join("\n") + "\n")
+      await upload(folder + "/" + device.id + "/" + month + ".jsonl", changes.map((c) => JSON.stringify(c)).join("\n") + "\n")
       sent += changes.length - (sentCounts[month] || 0)
       sentCounts[month] = changes.length
       writeJson(SENT_KEY, sentCounts)
     }
     const now = Date.now()
     if (sent > 0 || !lastSyncTime())
-      await upload(DEVICES + "/" + device.id + "/device.json", JSON.stringify({ name : device.name, synced : new Date(now).toISOString() }))
+      await upload(folder + "/" + device.id + "/device.json", JSON.stringify({ name : device.name, synced : new Date(now).toISOString() }))
     storage.setItem(LAST_SYNC_KEY, "" + now)
     return { received : merged.applied, sent, settingsChanged : merged.settingsChanged }
   } catch (e) {
@@ -320,10 +335,24 @@ async function doSync() {
   }
 }
 
-// The names of the devices syncing through this Dropbox, this one included.
+// The account's list of profiles and this device's, each brought up to date
+async function syncProfileList() {
+  let remote = []
+  try {
+    remote = JSON.parse(await download(PROFILES_FILE)).profiles
+  } catch (e) {
+    if (!(e instanceof SyntaxError) && !(e.summary || "").startsWith("path/not_found"))
+      throw e
+  }
+  const updated = await mergeProfileList(remote)
+  if (updated)
+    await upload(PROFILES_FILE, JSON.stringify({ profiles : updated }, null, 1))
+}
+
+// The names of the devices syncing this profile through this Dropbox, this one included.
 export async function linkedDevices() {
   const names = []
-  for (const file of await listAll(DEVICES))
+  for (const file of await listAll(profileSyncFolder()))
     if (file.name == "device.json")
       try { names.push(JSON.parse(await download(file.path_lower)).name) } catch (e) {}
   return names

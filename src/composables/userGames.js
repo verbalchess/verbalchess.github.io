@@ -83,11 +83,13 @@ async function getAll(store) {
   }
 }
 
-async function putAll(store, items) {
+// saveAnyway: the profile's own data from Dropbox, saved even when read-only
+// (asReceived in profileStorage.js; the caller notes it before its first await)
+async function putAll(store, items, saveAnyway = false) {
   if (items.length == 0)
     return
   try {
-    if (isReadOnly())
+    if (isReadOnly() && !saveAnyway)
       throw new Error("read-only")      // kept in memory only
     const db = await openDb()
     await new Promise((resolve, reject) => {
@@ -105,14 +107,14 @@ async function putAll(store, items) {
 
 // drops the site's games pulled for another name than keep, here (not logged:
 // each device does it when it learns of the new name)
-async function dropOtherNames(site, keep) {
+async function dropOtherNames(site, keep, saveAnyway = false) {
   keep = (keep || "").toLowerCase()
   const all = await loadGames()
   const gone = all.filter((g) => g.site == site && g.name != keep)
   if (gone.length == 0)
     return 0
   try {
-    if (isReadOnly())
+    if (isReadOnly() && !saveAnyway)
       throw new Error("read-only")      // dropped in memory only
     const db = await openDb()
     await new Promise((resolve, reject) => {
@@ -184,6 +186,7 @@ async function addGames(games) {
 export async function mergeSyncedGame(id, v) {
   if (!v || !v.moves)
     return
+  const saveAnyway = !isReadOnly()            // (from Dropbox: asReceived)
   const g = { id, site : v.site, name : v.name, mine : v.mine, result : v.result, speed : v.speed,
               rated : !!v.rated, time : v.time || 0, sans : v.moves.split(" "), score : v.score || null }
   const meta = await siteMeta(v.site)
@@ -193,7 +196,7 @@ export async function mergeSyncedGame(id, v) {
   const here = all.find((x) => x.id == id)
   if (here && (here.score || !g.score))
     return
-  await putAll(GAMES, [g])
+  await putAll(GAMES, [g], saveAnyway)
   if (here) here.score = g.score
   else all.push(g)
 }
@@ -202,8 +205,8 @@ export async function siteMeta(site) {
   return (await getAll(META)).find((m) => m.site == site) || null
 }
 
-async function setMeta(site, name, since, log = true) {
-  await putAll(META, [{ site, name : name.toLowerCase(), since }])
+async function setMeta(site, name, since, log = true, saveAnyway = false) {
+  await putAll(META, [{ site, name : name.toLowerCase(), since }], saveAnyway)
   if (log) logSet("mygames.pulled." + site, { name : name.toLowerCase(), since })
 }
 
@@ -211,12 +214,13 @@ async function setMeta(site, name, since, log = true) {
 export async function mergePulled(site, v) {
   if (!v || !SITES.includes(site))
     return
+  const saveAnyway = !isReadOnly()            // (from Dropbox: asReceived)
   const meta = await siteMeta(site)
   if (meta && meta.name == v.name && !((v.since || "") > (meta.since || "")))
     return
   if (!meta || meta.name != v.name)
-    await dropOtherNames(site, v.name)        // another name: its games go
-  await setMeta(site, v.name, v.since, false)
+    await dropOtherNames(site, v.name, saveAnyway)   // another name: its games go
+  await setMeta(site, v.name, v.since, false, saveAnyway)
 }
 
 // the first time the log is kept: what's here goes into it
