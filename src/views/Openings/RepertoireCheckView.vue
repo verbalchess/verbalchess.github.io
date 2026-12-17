@@ -27,7 +27,10 @@
           </div>
           <div :style="styleInfo">
             <p class="rc-note">{{ noteText(picked) }}</p>
-            <p class="rc-detail" v-if="picked.check.repertoires.length">{{ repertoiresLabel(picked.check) }}: {{ picked.check.repertoires.map((r) => r.name).join(", ") }}</p>
+            <div class="rc-detail" v-if="picked.check.repertoires.length">
+              {{ repertoiresLabel(picked.check) }}:
+              <ul class="rc-reps"><li v-for="r in picked.check.repertoires" :key="r.id">{{ r.name }}</li></ul>
+            </div>
             <p class="rc-detail" v-if="movesText">{{ movesText }}</p>
             <p class="rc-status" aria-live="polite">{{ status }}</p>
           </div>
@@ -559,4 +562,6 @@
 .rc-divider { margin: 14px 0 6px; padding-top: 6px; border-top: 2px solid #888; font-weight: bold; opacity: 0.8; }
 .rc-note { font-size: 1.15em; margin: 4px 0 8px; }
 .rc-detail { margin: 4px 0; opacity: 0.85; }
+.rc-reps { margin: 2px 0 6px 0; padding-left: 22px; }
+.rc-reps li { margin: 1px 0; }
 </style>
