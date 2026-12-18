@@ -61,7 +61,8 @@ Each mistake is a line of records.jsonl in --out:
   the mistake gave; null when the game ended there), patterns, details
 counts.json in --out: games read, skipped (and why), moves by rating band (100s,
 by the mover's rating) and latent weaknesses by band, among them:
-  back_rank_weak       the mover's king on an open back rank with no way off it
+  back_rank_weak       the mover's king on an open back rank with no way off it,
+                       and an enemy rook or queen already reaches that rank
   own_piece_hanging    the mover has a piece hanging when it's their move
   boxed_in             the mover has a piece that can move but has no safe square
 
@@ -219,7 +220,7 @@ def latent(facts, mover):
     m = side_key(mover)
     side = facts[m]
     return {
-        "back_rank_weak": bool(side["king"] and side["king"]["backRankWeak"]),
+        "back_rank_weak": bool(side["king"] and side["king"]["backRankReached"]),
         "own_piece_hanging": bool(side["hanging"]),
         "boxed_in": any(not t["trapped"] for t in side["trapped"]),
     }
