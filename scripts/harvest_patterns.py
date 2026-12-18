@@ -62,11 +62,12 @@ Usage:
       --speed rapid --workers 8 --stockfish /usr/local/bin/stockfish
   (--evaluate DEPTH: evaluate games that have no %eval with Stockfish; slow)
   (--max-games N: stop after N games that were used)
+  A progress line every 30 seconds (--report). Ctrl-C stops it and keeps what's done.
 
 Needs: pip3 install chess zstandard, Stockfish, and Node (for analyzeBoard).
 """
 
-import argparse, io, json, math, os, re, sys, time
+import argparse, io, json, math, os, re, signal, sys, time
 from multiprocessing import Pool
 
 import chess, chess.engine, chess.pgn
@@ -151,6 +152,7 @@ engine = analyzer = settings = None
 
 def init_worker(options):
     global engine, analyzer, settings
+    signal.signal(signal.SIGINT, signal.SIG_IGN)       # Ctrl-C is the main process's to handle
     settings = options
     engine = chess.engine.SimpleEngine.popen_uci(options["stockfish"])
     analyzer = AnalyzeBoard()
@@ -506,33 +508,43 @@ def main():
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--batch", type=int, default=20)
     ap.add_argument("--max-games", type=int, default=0, help="stop after this many games used")
+    ap.add_argument("--report", type=int, default=30, help="seconds between progress lines")
     a = ap.parse_args()
 
     os.makedirs(a.out, exist_ok=True)
     options = {"stockfish": a.stockfish, "depth": a.depth, "evaluate": a.evaluate,
                "speed": a.speed or None, "threshold": a.threshold}
     total = {"games": 0, "skipped": {}, "moves": {}, "latent": {}}
-    started, mistakes = time.time(), 0
+    started, mistakes, last_report = time.time(), 0, time.time()
     out = open(os.path.join(a.out, "records.jsonl"), "w")
-    with Pool(a.workers, initializer=init_worker, initargs=(options,)) as pool:
+    pool = Pool(a.workers, initializer=init_worker, initargs=(options,))
+    stopped = ""
+    try:
         for records, counts in pool.imap_unordered(run_batch, batches(game_texts(a.pgn), a.batch)):
             for r in records:
                 out.write(json.dumps(r) + "\n")
             mistakes += len(records)
             merge(total, counts)
-            if total["games"] and total["games"] % 1000 < a.batch:
-                rate = total["games"] / max(1, time.time() - started)
-                print(f"{total['games']} games, {mistakes} mistakes, {rate:.1f} games/s", file=sys.stderr)
+            if time.time() - last_report >= a.report:
+                last_report = time.time()
+                elapsed = max(1, time.time() - started)
+                read = total["games"] + sum(total["skipped"].values())
+                print(f"{total['games']} games used of {read} read, {mistakes} mistakes, "
+                      f"{total['games'] / elapsed:.1f} used/s, {read / elapsed:.0f} read/s, "
+                      f"{round(elapsed / 60)} min", file=sys.stderr, flush=True)
             if a.max_games and total["games"] >= a.max_games:
-                pool.terminate()
                 break
+    except KeyboardInterrupt:
+        stopped = " (stopped with Ctrl-C: what was done so far is saved)"
+    pool.terminate()
+    pool.join()
     out.close()
     total["mistakes"] = mistakes
     total["seconds"] = round(time.time() - started)
     total["settings"] = {k: v for k, v in options.items() if k != "stockfish"}
     with open(os.path.join(a.out, "counts.json"), "w") as f:
         json.dump(total, f, indent=1, sort_keys=True)
-    print(f"done: {total['games']} games, {mistakes} mistakes, {total['seconds']} s, skipped {total['skipped']}")
+    print(f"done{stopped}: {total['games']} games, {mistakes} mistakes, {total['seconds']} s, skipped {total['skipped']}")
 
 
 if __name__ == "__main__":
