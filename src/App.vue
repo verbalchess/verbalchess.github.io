@@ -244,6 +244,14 @@
       >
     </MyGamesView>
   </div>
+  <div v-if="showState == SHOW_STAY_IN_TOUCH" :key="showTrigger">
+    <StayInTouchView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </StayInTouchView>
+  </div>
   <div v-if="showState == SHOW_DATA_MENU" :key="showTrigger">
     <DataMenuView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
@@ -520,6 +528,7 @@
   import SelectVoicesView from '@/views/Account/SelectVoicesView.vue';
   import VoicesMenuView from '@/views/Account/VoicesMenuView.vue';
   import DataMenuView from '@/views/Account/DataMenuView.vue';
+  import StayInTouchView from '@/views/Account/StayInTouchView.vue';
   import ProfilesView from '@/views/Account/ProfilesView.vue';
   import RepertoireCheckView from '@/views/Openings/RepertoireCheckView.vue';
   import ExplorerView from '@/views/Openings/ExplorerView.vue';
@@ -660,6 +669,7 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_PUZZLE_MENU = 81
   const SHOW_PUZZLE_HISTORY = 82
   const SHOW_DATA_MENU = 83
+  const SHOW_STAY_IN_TOUCH = 100      // Preferences > Stay in Touch (V4)
   const SHOW_EXPLORER = 84
   const SHOW_OPENINGS_MENU = 85
   const SHOW_REPERTOIRES = 86
@@ -1932,6 +1942,9 @@ import { storage } from '@/composables/profileStorage.js'
         break
       case "/datamenu" :
         showState.value = SHOW_DATA_MENU
+        break
+      case "/stayintouch" :
+        showState.value = SHOW_STAY_IN_TOUCH
         break
       case "/profiles" :
         showState.value = SHOW_PROFILES
