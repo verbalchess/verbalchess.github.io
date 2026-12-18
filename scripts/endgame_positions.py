@@ -17,6 +17,12 @@ not taken. The side to move is the player. Then:
   keep         those moves, in UCI, so the app can judge the player's moves on the line
   line         the best line from the position, in UCI
   success      whether the player in the game actually won (win) or didn't lose (hold)
+  walk         tablebase positions only: the keeping-move count at every player turn along the
+               whole best line, to mate, promotion or capture (walk_end), with dtz (moves to
+               the next pawn move or capture), only (turns with one move) and narrow (two or
+               fewer). For wins, track: the moves within 2 of the quickest win (DTZ) at each
+               turn, and track_narrow. Long but easy has few narrow turns; KBN-K, where
+               almost no move loses the win but most lose ground, shows up in track.
 
 Positions where every move keeps the result at every turn are dropped (nothing to learn),
 but kept in dropped.jsonl so the human results by signature and band count them too.
@@ -296,6 +302,59 @@ def judge_turn(board, task, infos=None):
     pv = infos[0].get("pv", []) if infos else []
     return keepers, (pv[0] if pv else None), pv, "sf"
 
+WALK_PLIES = 160
+
+def tb_walk(board, task):
+    """For tablebase positions: walk the best line to its end and count, at every one of the
+    player's turns, how many moves keep the result. The end: mate, a draw on the board, or
+    the material changing (a promotion or capture: the job is done or the ending changes),
+    or 160 plies. A long line where almost every move works (KP-K, kings far from the pawn)
+    gets few narrow turns. But in KBN-K almost no move throws the win away: its difficulty is
+    technique, so for wins it also counts the moves that stay ON TRACK, within 2 of the
+    quickest win by DTZ. Returns (counts, track counts, plies, how it ended)."""
+    b, counts, track, start = board.copy(), [], [], material(board)
+    for ply in range(WALK_PLIES):
+        if b.is_checkmate():
+            return counts, track, ply, "mate"
+        if b.is_game_over(claim_draw=True):
+            return counts, track, ply, "draw"
+        if ply and material(b) != start:
+            return counts, track, ply, "converted"
+        if not tb_ok(b):
+            return counts, track, ply, "left tables"
+        if b.turn == board.turn:                  # the player's turn
+            keepers = []
+            for move in b.legal_moves:
+                b.push(move)
+                try:
+                    if keeps_tb(b, task):
+                        keepers.append(move)
+                finally:
+                    b.pop()
+            if not keepers:
+                return counts, track, ply, "lost the result"
+            counts.append(len(keepers))
+            if task == "win":
+                track.append(on_track(b, keepers))
+            b.push(tb_best(b, task, keepers))
+        else:
+            b.push(tb_best(b, None))
+    return counts, track, WALK_PLIES, "cap"
+
+def on_track(board, keepers, slack=2):
+    """How many of the winning moves are within slack moves of the quickest, by DTZ."""
+    dtz = {}
+    for move in keepers:
+        board.push(move)
+        try:
+            dtz[move] = abs(TB.probe_dtz(board))
+        except (KeyError, chess.syzygy.MissingTableError):
+            return len(keepers)                   # no DTZ table: can't tell
+        finally:
+            board.pop()
+    best = min(dtz.values())
+    return sum(1 for d in dtz.values() if d <= best + slack)
+
 def next_move(board, pv):
     """The next move of the line: the tablebases when small enough, else Stockfish's line
     (searching again only when the line has run out)."""
@@ -374,7 +433,19 @@ def analyse(job):
                 break
             b.push(m)
             line.append(m.uci())
-        return {"fen" : board.fen(), "task" : task, "judge" : judge, "exactness" : exactness,
+        walk = {}
+        if judge == "tb":
+            counts, track, plies, end = tb_walk(board, task)
+            try:
+                dtz = abs(TB.probe_dtz(board))
+            except (KeyError, chess.syzygy.MissingTableError):
+                dtz = None
+            walk = {"dtz" : dtz, "walk" : counts, "walk_plies" : plies, "walk_end" : end,
+                    "only" : sum(1 for c in counts if c == 1),
+                    "narrow" : sum(1 for c in counts if c <= 2)}
+            if task == "win":
+                walk.update({"track" : track, "track_narrow" : sum(1 for c in track if c <= 2)})
+        return {"fen" : board.fen(), "task" : task, "judge" : judge, "exactness" : exactness, **walk,
                 "keep" : keep, "line" : line, "every" : every, "ply" : extra["ply"] + i,
                 **describe(board, extra), **claim}
     except (chess.engine.EngineError, chess.engine.EngineTerminatedError, KeyError,
