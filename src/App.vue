@@ -1325,8 +1325,30 @@ import { storage } from '@/composables/profileStorage.js'
 
   // **** END Computer Speaking Routines
 
+  // The start screen asks for this twice when the model is ready and the player also taps
+  // to start: the second time used to post channel.port2 again, which was already handed
+  // to the first recognizer ("DataCloneError: Port at index 0 is already neutered"). Now
+  // only the first starts the audio; a later one waits for it, then reports it done.
+  var audioStart = null
+
   async function initAudioContext(firstCall) {
-   
+      if (audioStart) {
+        await audioStart
+        await audioContext?.resume().catch(() => {})
+        startASRStatus.value = "audioDone"
+        startASRStatusTrigger.value++
+        return
+      }
+      audioStart = startRecognizerAudio(firstCall)
+      try {
+        await audioStart
+      } catch (error) {
+        audioStart = null                        // let a later tap try again
+        throw error
+      }
+  }
+
+  async function startRecognizerAudio(firstCall) {
       console.log("****************************** init audio context",firstCall,audioContext.state)
 
       await audioContext.audioWorklet.addModule(RECOGNIZER_PROCESSOR)
@@ -1339,6 +1361,8 @@ import { storage } from '@/composables/profileStorage.js'
 
       console.log("after new audioworkletnode")
 
+      channel = new MessageChannel()             // a fresh pair: a port can be sent only once
+      voskModel.registerPort(channel.port1)
       recognizerProcessor.port.postMessage(
        {action: 'init', recognizerId: recognizer.id, handsFree: micIsHandsFree()}, [ channel.port2 ])
 
