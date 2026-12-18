@@ -509,6 +509,12 @@ function kingFacts(pos, color) {
     for (const r of [rankOf(k) + forward, rankOf(k) + 2 * forward])
       if (f >= 0 && f < 8 && r >= 0 && r < 8 && board[r * 8 + f] == pawn)
         shelter++
+  const backRankWeak = onBackRank && rankOpen && heavy && !escapes.some((t) => rankOf(t) != backRank)
+  // a weak back rank only matters once a rook or queen already reaches it
+  let backRankReached = false
+  if (backRankWeak)
+    for (let f = 0; f < 8 && !backRankReached; f++)
+      backRankReached = attackersOf(board, backRank * 8 + f, them).some((a) => "QR".includes(typeOf(board[a])))
   const zone = [k, ...KING_TARGETS[k]]
   const zoneAttackers = new Set()
   for (const z of zone)
@@ -521,7 +527,9 @@ function kingFacts(pos, color) {
     escapeSquares : escapes.map(squareName),
     // on its back rank, which is open, nowhere to go off it, and the other
     // side has a rook or queen
-    backRankWeak : onBackRank && rankOpen && heavy && !escapes.some((t) => rankOf(t) != backRank),
+    backRankWeak,
+    // weak, and an enemy rook or queen already attacks a square on that rank
+    backRankReached,
     shelterPawns : shelter,
     zoneAttackers : [...zoneAttackers].map(squareName),
   }

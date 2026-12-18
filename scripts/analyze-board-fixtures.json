@@ -22,8 +22,17 @@
       "checks": [
         { "path": "w.forcing.mateInOne", "equals": ["Ra8#"] },
         { "path": "b.king.backRankWeak", "equals": true },
+        { "path": "b.king.backRankReached", "equals": true },
         { "path": "b.king.escapeSquares", "equals": ["f8", "h8"] },
         { "path": "w.king.backRankWeak", "equals": false }
+      ]
+    },
+    {
+      "name": "weak back rank that no rook reaches yet: Rc2 is behind its own pawn",
+      "fen": "6k1/5ppp/8/8/8/2P5/2R2PPP/6K1 w - - 0 1",
+      "checks": [
+        { "path": "b.king.backRankWeak", "equals": true },
+        { "path": "b.king.backRankReached", "equals": false }
       ]
     },
     {
