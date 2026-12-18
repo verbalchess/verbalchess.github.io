@@ -11,24 +11,35 @@ design", rating profiles.
              most players are 1400-1800)
     punish   by the opponent's rating band: how often the opponent kept the gain
              (found the punishment), of the times it was there to find
-    ladder   punish50: the rating at which half the players find the punishment
-             (Lichess puzzle ratings mean the same); makesHalf: the rating at which
-             the mistake rate falls to half its rate in the lowest band
+    ladder   punishLevel: the rating at which --level (70%) of players find the
+             punishment, from a curve fitted to the found rates of all bands
+             (weighted by how many faced it, so a thin band can't move it);
+             found1000/1500/2000: the fitted found rate at those ratings;
+             makesHalf: the rating at which the mistake rate falls to half its
+             rate in the first band with --base-moves moves (100,000)
+             Found rates start near or above 50% for every pattern even at 700, so
+             50% doesn't separate them; their levels do: at 1500, mate in one is
+             found 84% of the time and a quiet first move 58%.
   per band   what its mistakes are: each pattern's share of the band's mistakes
-             (frequency) and of the winning chances they lost (cost)
+             (frequency) and of the winning chances they lost (cost). The summary
+             lists the patterns (what went wrong) first; how the punishment starts
+             (quiet_reply, check_first, long_range) and positional/other on a line
+             of their own
   latent     weaknesses per 10,000 positions by band (back rank, ...)
 
 Usage:
   python3 build_profiles.py harvest_2024-01 [harvest_2024-02 ...] --out profiles.json
   (--min-samples N: a band needs N records to count; default 30)
+  (--level 0.7: the found rate for the ladder number)
 
 Prints the ladder and the band profiles; profiles.json holds everything.
 """
 
-import argparse, json, os, sys
+import argparse, json, math, os, sys
 from collections import defaultdict
 
 MODIFIERS = {"long_range", "quiet_reply", "check_first"}
+CATCH_ALL = {"positional", "other"}
 
 
 def read(dirs):
@@ -64,11 +75,52 @@ def crossing(points, level):
     return None
 
 
+def fit_found(points):
+    """A logistic curve through the found rates, p(r) = 1 / (1 + exp(-(a + b (r - 1500) / 100))),
+    from points (rating, found rate, how many faced it): binomial maximum likelihood,
+    Newton's method. (a, b), or None if it can't be fitted."""
+    a = b = 0.0
+    for _ in range(60):
+        ga = gb = haa = hab = hbb = 0.0
+        for r, f, n in points:
+            x = (r - 1500) / 100
+            p = 1 / (1 + math.exp(-(a + b * x)))
+            ga += n * (f - p)
+            gb += n * (f - p) * x
+            w = n * p * (1 - p)
+            haa += w
+            hab += w * x
+            hbb += w * x * x
+        det = haa * hbb - hab * hab
+        if det <= 0:
+            return None
+        da, db = (hbb * ga - hab * gb) / det, (haa * gb - hab * ga) / det
+        a, b = a + da, b + db
+        if abs(da) < 1e-9 and abs(db) < 1e-9:
+            return a, b
+    return a, b
+
+
+def fitted_found(fit, rating):
+    a, b = fit
+    return 1 / (1 + math.exp(-(a + b * (rating - 1500) / 100)))
+
+
+def rating_at(fit, level):
+    """The rating where the fitted found rate reaches level; None if it never rises."""
+    a, b = fit
+    if b <= 0:
+        return None
+    return round(1500 + 100 * (math.log(level / (1 - level)) - a) / b)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("harvest", nargs="+", help="harvest output folders")
     ap.add_argument("--out", default="profiles.json")
     ap.add_argument("--min-samples", type=int, default=30)
+    ap.add_argument("--level", type=float, default=0.7, help="the found rate for the ladder number")
+    ap.add_argument("--base-moves", type=int, default=100000, help="moves a band needs to be makesHalf's baseline")
     a = ap.parse_args()
 
     records, moves, latent, games = read(a.harvest)
@@ -99,18 +151,30 @@ def main():
         punish_rates = {b: round(found[p][b] / faced[p][b], 3) for b in bands_sorted(faced[p]) if faced[p][b] >= a.min_samples}
         make_points = [(int(b), v) for b, v in make_rates.items()]
         punish_points = [(int(b), v) for b, v in punish_rates.items()]
-        punish50 = crossing(punish_points, 0.5)
-        if punish50 is None and punish_points:      # found by half or more everywhere, or nowhere
-            punish50 = "below range" if punish_points[0][1] >= 0.5 else "above range"
-        base = make_points[0][1] if make_points else 0
-        makes_half = crossing(make_points, base / 2) if base else None
+        # the band's middle (1200 band -> 1250), weighted by how many faced it
+        fit = fit_found([(int(b) + 50, v, faced[p][b]) for b, v in punish_rates.items()]) if len(punish_rates) >= 3 else None
+        punish_level = rating_at(fit, a.level) if fit else None
+        # far outside the bands measured is a guess, not a rating
+        measured = [int(b) + 50 for b in punish_rates]
+        if punish_level is not None and punish_level < min(measured) - 300:
+            punish_level = "below range"
+        elif punish_level is not None and punish_level > max(measured) + 300:
+            punish_level = "above range"
+        # makesHalf: from the first band with enough moves to be a steady baseline
+        base_points = [(r, v) for r, v in make_points if moves[str(r)] >= a.base_moves]
+        base = base_points[0][1] if base_points else 0
+        makes_half = crossing([pt for pt in make_points if pt[0] >= base_points[0][0]], base / 2) if base else None
         total = sum(makes[p].values())
         pattern_out[p] = {
             "count": total, "meanDrop": round(drops[p] / max(1, sum(1 for r in records if p in r["patterns"])), 3),
             "makesPer10000": make_rates,
             "punishFound": punish_rates,
             "punishFaced": {b: faced[p][b] for b in bands_sorted(faced[p])},
-            "punish50": punish50, "makesHalf": makes_half,
+            "punishLevel": punish_level, "level": a.level,
+            "found1000": round(fitted_found(fit, 1000), 3) if fit else None,
+            "found1500": round(fitted_found(fit, 1500), 3) if fit else None,
+            "found2000": round(fitted_found(fit, 2000), 3) if fit else None,
+            "makesHalf": makes_half,
         }
 
     # per band
@@ -141,17 +205,30 @@ def main():
     # the summary
     print(f"{games} games, {len(records)} mistakes, bands {good_bands[0] if good_bands else '-'}"
           f"-{good_bands[-1] if good_bands else '-'}\n")
-    print("THE LADDER (by punish50: the rating at which half find the punishment)")
-    print(f"  {'pattern':24} {'count':>7} {'punish50':>12} {'makesHalf':>10}")
-    key = lambda kv: (kv[1]["punish50"] if isinstance(kv[1]["punish50"], int) else
-                      (0 if kv[1]["punish50"] == "below range" else 99999))
-    for p, v in sorted(pattern_out.items(), key=key):
-        print(f"  {p:24} {v['count']:>7} {str(v['punish50']):>12} {str(v['makesHalf']):>10}")
-    print("\nWHAT EACH BAND GETS WRONG (top 5 by cost; frequency / cost)")
+    level = f"{a.level:.0%}"
+    order = {"below range": -1, "above range": 99998, None: 99999}
+    key = lambda kv: kv[1]["punishLevel"] if isinstance(kv[1]["punishLevel"], int) else order[kv[1]["punishLevel"]]
+    def ladder(title, names):
+        rows = [(p, v) for p, v in sorted(pattern_out.items(), key=key) if p in names]
+        if not rows:
+            return
+        print(title)
+        print(f"  {'pattern':24} {'count':>7} {level + ' find':>11}   {'found at 1000 / 1500 / 2000':>27} {'makesHalf':>10}")
+        for p, v in rows:
+            found = " / ".join(f"{v[k]:.0%}" if v[k] is not None else "-" for k in ("found1000", "found1500", "found2000"))
+            print(f"  {p:24} {v['count']:>7} {str(v['punishLevel']):>11}   {found:>27} {str(v['makesHalf']):>10}")
+    core = set(pattern_out) - MODIFIERS - CATCH_ALL
+    ladder(f"THE LADDER (by the rating at which {level} find the punishment)", core)
+    ladder("\nHOW THE PUNISHMENT STARTS", MODIFIERS)
+    ladder("\nNO PATTERN", CATCH_ALL)
+    print("\nWHAT EACH BAND GETS WRONG (top 5 patterns by cost; frequency / cost)")
     for b, v in band_out.items():
-        top = list(v["patterns"].items())[:5]
+        shares = v["patterns"]
+        top = [(p, sh) for p, sh in shares.items() if p in core][:5]
+        aside = ", ".join(f"{p} {shares[p]['frequency']:.0%}" for p in ("positional", "other", "quiet_reply", "check_first") if p in shares)
         print(f"  {b}: {v['per10000Moves']} per 10,000 moves  " +
-              ", ".join(f"{p} {s['frequency']:.0%}/{s['cost']:.0%}" for p, s in top))
+              ", ".join(f"{p} {sh['frequency']:.0%}/{sh['cost']:.0%}" for p, sh in top))
+        print(f"  {'':5} also: {aside}")
     print(f"\nwritten: {a.out}")
 
 
