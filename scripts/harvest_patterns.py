@@ -48,7 +48,8 @@ Each mistake is a line of records.jsonl in --out:
   site, ply, speed, mover ("w"/"b"), moverElo, opponentElo,
   fenBefore, move (uci), san, fenAfter, evalBefore, evalAfter (centipawns, the
   mover's view; mates as +-10000), drop (winning chances lost),
-  pv (Stockfish's punishing line, uci, the opponent first), reply (the move the
+  pv (Stockfish's punishing line, uci, the opponent first), score (Stockfish's
+  score for the opponent: {"cp": n} or {"mate": n}) and depth, reply (the move the
   opponent actually played), punished (the opponent kept at least half of what
   the mistake gave; null when the game ended there), patterns, details
 counts.json in --out: games read, skipped (and why), moves by rating band (100s,
@@ -63,6 +64,9 @@ Usage:
   (--evaluate DEPTH: evaluate games that have no %eval with Stockfish; slow)
   (--max-games N: stop after N games that were used)
   A progress line every 30 seconds (--report). Ctrl-C stops it and keeps what's done.
+
+Changed a detector? scripts/retag_patterns.py runs the detectors again over saved
+records, in minutes and without Stockfish: no need to harvest again.
 
 Needs: pip3 install chess zstandard, Stockfish, and Node (for analyzeBoard).
 """
@@ -165,6 +169,20 @@ def band(rating):
 def winning_chances(cp):
     """Lichess's scale: -1 lost, 0 equal, +1 won."""
     return 2 / (1 + math.exp(-0.00368208 * cp)) - 1
+
+
+def score_record(score, color):
+    """Stockfish's score from color's view, for the record: {"cp": n} or {"mate": n}."""
+    pov = score.pov(color)
+    return {"mate": pov.mate()} if pov.is_mate() else {"cp": pov.score()}
+
+
+def score_from_record(saved, color):
+    """The PovScore back from score_record's dict (None stays None)."""
+    if saved is None:
+        return None
+    value = chess.engine.Mate(saved["mate"]) if "mate" in saved else chess.engine.Cp(saved["cp"])
+    return chess.engine.PovScore(value, color)
 
 
 def cp_of(score, color):
@@ -271,7 +289,7 @@ def detect(before, move, after, pv, score, mover):
                     and after.piece_type_at(mv.from_square) in (chess.ROOK, chess.QUEEN)):
                 patterns.add("back_rank")
         details["mate_in_one"] = mates
-    elif score.pov(not mover).is_mate() and score.pov(not mover).mate() > 0:
+    elif score is not None and score.pov(not mover).is_mate() and score.pov(not mover).mate() > 0:
         patterns.add("mate_attack")
         board = after.copy(stack=False)
         for mv in pv:
@@ -481,7 +499,8 @@ def run_game(text):
             "mover": side_key(mover), "moverElo": mover_elo, "opponentElo": opponent_elo,
             "fenBefore": before.fen(), "move": move.uci(), "san": san, "fenAfter": board.fen(),
             "evalBefore": cp_before, "evalAfter": cp_after, "drop": round(drop, 3),
-            "pv": [mv.uci() for mv in pv], "reply": nodes[i + 1].move.uci() if i + 1 < len(nodes) else None,
+            "pv": [mv.uci() for mv in pv], "score": score_record(info["score"], not mover), "depth": settings["depth"],
+            "reply": nodes[i + 1].move.uci() if i + 1 < len(nodes) else None,
             "punished": punished, "patterns": patterns, "details": details,
         })
     return records, counts
