@@ -1,0 +1,167 @@
+{
+  "about": "Positions with known answers for src/composables/analyzeBoard.js. Run: node --no-warnings scripts/test-analyze-board.mjs. Each check is a path into the answer (\"[]\" maps over a list) and either equals (the whole value; lists compared sorted) or includes (one item in the list, or an object whose listed fields match).",
+  "fixtures": [
+    {
+      "name": "start position: nothing going on",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "checks": [
+        { "path": "w.hanging", "equals": [] },
+        { "path": "b.hanging", "equals": [] },
+        { "path": "pins", "equals": [] },
+        { "path": "w.trapped", "equals": [] },
+        { "path": "w.forcing.checks", "equals": [] },
+        { "path": "w.forcing.captures", "equals": [] },
+        { "path": "w.forcing.threats", "equals": [] },
+        { "path": "w.king.backRankWeak", "equals": false },
+        { "path": "material", "equals": { "w": 39, "b": 39 } }
+      ]
+    },
+    {
+      "name": "back-rank mate: Ra8#",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+      "checks": [
+        { "path": "w.forcing.mateInOne", "equals": ["Ra8#"] },
+        { "path": "b.king.backRankWeak", "equals": true },
+        { "path": "b.king.escapeSquares", "equals": ["f8", "h8"] },
+        { "path": "w.king.backRankWeak", "equals": false }
+      ]
+    },
+    {
+      "name": "a quiet move that threatens back-rank mate: Ra1, then Rxa8#",
+      "fen": "r5k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1",
+      "checks": [
+        { "path": "w.forcing.threats", "includes": { "san": "Ra1", "kind": "mate", "mateWith": ["Rxa8#"] } },
+        { "path": "w.forcing.mateInOne", "equals": [] }
+      ]
+    },
+    {
+      "name": "scholar's mate: Qxf7#, f7 pinned to the king",
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+      "checks": [
+        { "path": "w.forcing.mateInOne", "equals": ["Qxf7#"] },
+        { "path": "pins", "includes": { "by": "h5", "front": "f7", "behind": "e8", "absolute": true } },
+        { "path": "w.hanging", "includes": { "square": "h5", "piece": "wQ", "loses": 9 } }
+      ]
+    },
+    {
+      "name": "castling gives check: O-O+",
+      "fen": "r4k1r/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+      "checks": [
+        { "path": "w.forcing.checks[].san", "includes": "O-O+" }
+      ]
+    },
+    {
+      "name": "en passant capture",
+      "fen": "k7/8/8/3pP3/8/8/8/K7 w - d6 0 1",
+      "checks": [
+        { "path": "w.forcing.captures[].san", "equals": ["exd6"] }
+      ]
+    },
+    {
+      "name": "promotions, with and without capture, giving check",
+      "fen": "r3k3/1P6/8/8/8/8/8/4K3 w - - 0 1",
+      "checks": [
+        { "path": "w.forcing.captures[].san", "equals": ["bxa8=B", "bxa8=N", "bxa8=Q+", "bxa8=R+"] },
+        { "path": "w.forcing.checks[].san", "equals": ["b8=Q+", "b8=R+", "bxa8=Q+", "bxa8=R+"] }
+      ]
+    },
+    {
+      "name": "SAN tells two knights apart by file",
+      "fen": "k7/8/8/8/8/2p5/8/KN1N4 w - - 0 1",
+      "checks": [
+        { "path": "w.forcing.captures[].san", "equals": ["Nbxc3", "Ndxc3"] }
+      ]
+    },
+    {
+      "name": "SAN tells two rooks apart by rank",
+      "fen": "7k/8/8/R7/8/p7/8/R6K w - - 0 1",
+      "checks": [
+        { "path": "w.forcing.captures[].san", "equals": ["R1xa3", "R5xa3"] }
+      ]
+    },
+    {
+      "name": "discovered check: every knight move checks",
+      "fen": "4k3/8/8/8/4N3/8/8/K3R3 w - - 0 1",
+      "checks": [
+        { "path": "w.forcing.checks[].san", "equals": ["Nc3+", "Nc5+", "Nd2+", "Nd6+", "Nf2+", "Nf6+", "Ng3+", "Ng5+"] }
+      ]
+    },
+    {
+      "name": "doubled rooks: the second is an x-ray attacker",
+      "fen": "k7/8/8/3p4/8/8/3R4/K2R4 w - - 0 1",
+      "checks": [
+        { "path": "pieces", "includes": { "square": "d5", "attackers": ["d2"], "xrayAttackers": ["d1"], "hanging": true, "loses": 1 } }
+      ]
+    },
+    {
+      "name": "a queen behind a pawn on the diagonal is an x-ray attacker",
+      "fen": "k7/8/8/3p4/4P3/5Q2/8/K7 w - - 0 1",
+      "checks": [
+        { "path": "pieces", "includes": { "square": "d5", "attackers": ["e4"], "xrayAttackers": ["f3"] } }
+      ]
+    },
+    {
+      "name": "the king can't take a defended pawn",
+      "fen": "k7/8/8/8/8/2p5/1p6/K7 w - - 0 1",
+      "checks": [
+        { "path": "w.king.inCheck", "equals": true },
+        { "path": "w.forcing.captures", "equals": [] },
+        { "path": "pieces", "includes": { "square": "b2", "loses": 0 } },
+        { "path": "b.forcing", "equals": null }
+      ]
+    },
+    {
+      "name": "a hanging knight",
+      "fen": "4k3/8/8/3n4/8/8/3R4/4K3 w - - 0 1",
+      "checks": [
+        { "path": "b.hanging", "equals": [{ "square": "d5", "piece": "bN", "loses": 3 }] },
+        { "path": "w.forcing.captures", "includes": { "san": "Rxd5", "gain": 3 } }
+      ]
+    },
+    {
+      "name": "relative pin: knight pinned to the rook behind it",
+      "fen": "4k3/8/5r2/8/3n4/8/1B6/4K3 w - - 0 1",
+      "checks": [
+        { "path": "pins", "includes": { "by": "b2", "front": "d4", "behind": "f6", "absolute": false, "behindDefended": false } }
+      ]
+    },
+    {
+      "name": "skewer: queen in front of a rook",
+      "fen": "4k3/8/5r2/8/3q4/8/1B6/4K3 w - - 0 1",
+      "checks": [
+        { "path": "skewers", "includes": { "by": "b2", "front": "d4", "behind": "f6", "frontPiece": "bQ", "behindPiece": "bR" } }
+      ]
+    },
+    {
+      "name": "overworked knight: it alone keeps both bishops",
+      "fen": "4k3/8/4n3/2b3b1/8/8/8/2R1K1R1 w - - 0 1",
+      "checks": [
+        { "path": "b.overworked", "equals": [{ "square": "e6", "piece": "bN", "guards": ["c5", "g5"] }] },
+        { "path": "b.hanging", "equals": [] }
+      ]
+    },
+    {
+      "name": "trapped bishop on a7",
+      "fen": "r3k3/B1p5/1p6/8/8/8/8/4K3 w - - 0 1",
+      "checks": [
+        { "path": "w.trapped", "equals": [{ "square": "a7", "piece": "wB", "trapped": true, "loses": 3 }] }
+      ]
+    },
+    {
+      "name": "knight on an outpost",
+      "fen": "4k3/pp3ppp/8/3N4/4P3/8/PP3PPP/4K3 w - - 0 1",
+      "checks": [
+        { "path": "w.outposts", "equals": [{ "square": "d5", "occupiedBy": "wN" }] },
+        { "path": "lines.openFiles", "equals": ["c", "d"] },
+        { "path": "lines.halfOpen.b", "equals": ["e"] }
+      ]
+    },
+    {
+      "name": "a pawn push that forks two knights",
+      "fen": "r3k3/8/3n1n2/8/4P3/8/8/4K3 w - - 0 1",
+      "checks": [
+        { "path": "w.forcing.threats", "includes": { "san": "e5", "kind": "double", "targets": ["d6", "f6"] } }
+      ]
+    }
+  ]
+}
