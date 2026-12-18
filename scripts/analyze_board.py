@@ -10,6 +10,7 @@ Stockfish:
     with AnalyzeBoard() as analyzer:
         facts = analyzer.analyze(fen)                    # everything
         quick = analyzer.analyze(fen, threats=False)     # skips the threat search (about 10x faster)
+        tags = analyzer.detect(fen_before, "e2e4", ["d7d5", ...], {"cp": 250})   # a mistake's patterns
         facts["w"]["hanging"], facts["pins"], facts["b"]["king"]["backRankWeak"], ...
 
 What the answer holds is described at the top of src/composables/analyzeBoard.js.
@@ -30,8 +31,18 @@ class AnalyzeBoard:
         self.next_id = 0
 
     def analyze(self, fen, threats=True):
+        return self._ask({"fen": fen, "options": {"threats": threats}})
+
+    def detect(self, fen_before, move, line, score=None, fen_after=None):
+        """The patterns that explain a mistake (src/composables/detectPatterns.js):
+        move and line in UCI, score from the punisher's view ({"cp": n} or
+        {"mate": n}) or None. Returns {"patterns": [...], "details": {...}}."""
+        return self._ask({"op": "detect", "args": {"fenBefore": fen_before, "move": move, "line": line,
+                                                   "score": score, "fenAfter": fen_after}})
+
+    def _ask(self, request):
         self.next_id += 1
-        request = {"id": self.next_id, "fen": fen, "options": {"threats": threats}}
+        request = {"id": self.next_id, **request}
         self.process.stdin.write(json.dumps(request) + "\n")
         self.process.stdin.flush()
         line = self.process.stdout.readline()
