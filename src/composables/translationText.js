@@ -4696,7 +4696,9 @@ const rawJson = [
   {"en": "profiles", "es": "perfiles", "fr": "profils", "de": "profile", "it": "profili", "pt": "perfis"},
   {"en": "answer", "es": "responder", "fr": "répondre", "de": "antworten", "it": "rispondi", "pt": "responder"},
   {"en": "won", "es": "ganada", "fr": "gagnée", "de": "gewonnen", "it": "vinta", "pt": "ganha"},
-  {"en": "lost", "es": "perdida", "fr": "perdue", "de": "verloren", "it": "persa", "pt": "perdida"}
+  {"en": "lost", "es": "perdida", "fr": "perdue", "de": "verloren", "it": "persa", "pt": "perdida"},
+  {"en": "marble", "es": "mármol", "fr": "marbre", "de": "Marmor", "it": "marmo", "pt": "mármore"},
+  {"en": "wood", "es": "madera", "fr": "bois", "de": "Holz", "it": "legno", "pt": "madeira"}
 ]
 
 /* Last word */

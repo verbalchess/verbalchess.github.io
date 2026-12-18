@@ -237,7 +237,8 @@ return {
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10MB
         // wasm: the in-browser Stockfish (public/stockfish/), so standalone play works offline
         // static_boards/: Static Board's positions (1.8 MB in all), so it works offline
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm}', 'static_boards/*.json'],
+        // assets/boards/: the Marble and Wood boards' textures (about 100 KB in all)
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm}', 'static_boards/*.json', 'assets/boards/*.jpg'],
         // Maia's runtime (12 MB): downloaded only by those who play Maia (preview)
         globIgnores: ['**/ort-wasm-*.wasm', 'espeak/**'],
         navigateFallback: '/index.html',
