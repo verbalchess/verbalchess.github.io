@@ -12041,7 +12041,8 @@ const phraseJson =
   {"en": "Checked against your repertoires with Drill on:", "es": "Comparadas con tus repertorios con Drill activado:", "fr": "Comparées à vos répertoires avec Drill activé :", "de": "Verglichen mit deinen Repertoires mit Drill an:", "it": "Confrontate con i tuoi repertori con Drill attivo:", "pt": "Comparadas com os seus repertórios com o Drill ativo:"},
   {"en": "No White repertoire has Drill on, so all of them are used.", "es": "Ningún repertorio de blancas tiene Drill activado, así que se usan todos.", "fr": "Aucun répertoire des Blancs n'a Drill activé, donc tous sont utilisés.", "de": "Kein Weiß-Repertoire hat Drill an, also werden alle verwendet.", "it": "Nessun repertorio del Bianco ha Drill attivo, quindi si usano tutti.", "pt": "Nenhum repertório das brancas tem o Drill ativo, por isso são usados todos."},
   {"en": "No Black repertoire has Drill on, so all of them are used.", "es": "Ningún repertorio de negras tiene Drill activado, así que se usan todos.", "fr": "Aucun répertoire des Noirs n'a Drill activé, donc tous sont utilisés.", "de": "Kein Schwarz-Repertoire hat Drill an, also werden alle verwendet.", "it": "Nessun repertorio del Nero ha Drill attivo, quindi si usano tutti.", "pt": "Nenhum repertório das pretas tem o Drill ativo, por isso são usados todos."},
-  {"en": "Support Verbal Chess", "es": "Apoya a Verbal Chess", "fr": "Soutenir Verbal Chess", "de": "Verbal Chess unterstützen", "it": "Sostieni Verbal Chess", "pt": "Apoiar o Verbal Chess"}
+  {"en": "Support Verbal Chess", "es": "Apoya a Verbal Chess", "fr": "Soutenir Verbal Chess", "de": "Verbal Chess unterstützen", "it": "Sostieni Verbal Chess", "pt": "Apoiar o Verbal Chess"},
+  {"en": "Lichess Team", "es": "Lichess: equipo", "fr": "Lichess : équipe", "de": "Lichess-Team", "it": "Lichess: squadra", "pt": "Lichess: equipa"}
 ]
 
 /*

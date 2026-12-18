@@ -70,6 +70,12 @@
         </ion-item>
 
 
+        <ion-item v-if="!useServer">
+          <ion-label @click="onClick('team','')">
+            {{ translatePhrase("Lichess Team") }}
+          </ion-label>
+        </ion-item>
+
         <ion-item v-if="SHOW_SUPPORT">
           <ion-label @click="onClick('support','')">
             {{ translatePhrase("Support Verbal Chess") }}
@@ -150,6 +156,8 @@
   const SUPPORT_URL = "https://buymeacoffee.com/hfeldman"
   // off until after the first of the year (Henry): back on with  !useServer
   const SHOW_SUPPORT = false
+  // the Verbal Chess team on Lichess: tournaments for members, a forum, news (V4 only)
+  const TEAM_URL = "https://lichess.org/team/verbalchess"
 
   // the same choices as tiles (voice off), with shorter names
   const tiles = connectionStore.getUseVoice == "no"
@@ -179,6 +187,8 @@
       list.push({ label : translateEnglishWords("Cancel Subscription"), type : "route", go : "/cancel" })
       list.push({ label : translateEnglishWords("Delete Account"), type : "route", go : "/delete_account" })
     }
+    if (!useServer)
+      list.push({ label : translatePhrase("Lichess Team"), type : "team", go : "" })
     if (SHOW_SUPPORT)
       list.push({ label : translatePhrase("Support Verbal Chess"), type : "support", go : "" })
     list.push({ label : translateEnglishWords("Contact"), type : "list", go : "contact" })
@@ -189,7 +199,7 @@
   })
   const wordlistMenu = useServer ?
         "command log sign in register off contact terms board language your data sync connections explain ignore done cancel delete mute listen scroll down up" :
-        "command contact terms board language your data sync connections player profiles " + (SHOW_SUPPORT ? "support " : "") + "explain ignore done mute listen scroll down up";
+        "command contact terms board language your data sync connections player profiles lichess " + (SHOW_SUPPORT ? "support " : "") + "explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
@@ -239,6 +249,11 @@
 
     if (clickType == 'support') {
       window.open(SUPPORT_URL, "_blank", "noopener")
+      return
+    }
+
+    if (clickType == 'team') {
+      window.open(TEAM_URL, "_blank", "noopener")
       return
     }
 
@@ -383,6 +398,10 @@ function processWords(text) {
           if (SHOW_SUPPORT)
             onClick("support","")
           break
+        case "lichess" :
+          if (!useServer)
+            onClick("team","")
+          break
         case "done" :
           emit("where-next","/")
           //router.replace({ path: "/"})
@@ -431,6 +450,8 @@ function parseMenuCommands(words,currentWordIndex) {
         return ["profiles",""]
       if (currentWord == "support")
         return ["support",""]
+      if (currentWord == "lichess")
+        return ["lichess",""]
       if (currentWord == "contact")
         return ["contact",""]
       if (currentWord == "cancel")
