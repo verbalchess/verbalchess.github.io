@@ -30,8 +30,9 @@
 </template>
 
 <script setup>
-  // Stay in Touch (Preferences, V4): the Verbal Chess team on Lichess, Henry's
-  // newsletter on Substack, and email straight to Henry. Each opens outside the
+  // Stay in Touch (Preferences, V4): Henry's newsletter on Substack (where every
+  // new feature is announced), the Verbal Chess team on Lichess, and email
+  // straight to Henry. Each opens outside the
   // app. By voice: "command lichess", "command newsletter", "command email".
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
@@ -64,11 +65,12 @@
   // the same choices as tiles (voice off)
   const tiles = connectionStore.getUseVoice == "no"
 
+  // the newsletter first: every new feature is announced there
   const items = [
+    { label : translatePhrase("Newsletter on Substack"), sub : translatePhrase("I post every new feature here"),
+      external : translatePhrase("Opens in your browser"), go : "newsletter" },
     { label : translatePhrase("Lichess Team"), sub : translatePhrase("Tournaments, questions and news"),
       external : translatePhrase("Opens in your browser"), go : "lichess" },
-    { label : translatePhrase("Newsletter on Substack"), sub : translatePhrase("What's new and what's coming, by email"),
-      external : translatePhrase("Opens in your browser"), go : "newsletter" },
     { label : translatePhrase("Email Directly"), sub : EMAIL, go : "email" },
   ]
 

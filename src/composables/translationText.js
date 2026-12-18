@@ -12047,7 +12047,7 @@ const phraseJson =
   {"en": "Stay in Touch", "es": "Mantente en contacto", "fr": "Restons en contact", "de": "In Kontakt bleiben", "it": "Restiamo in contatto", "pt": "Fique em contacto"},
   {"en": "Tournaments, questions and news", "es": "Torneos, preguntas y novedades", "fr": "Tournois, questions et nouvelles", "de": "Turniere, Fragen und Neuigkeiten", "it": "Tornei, domande e novità", "pt": "Torneios, perguntas e novidades"},
   {"en": "Newsletter on Substack", "es": "Boletín en Substack", "fr": "Newsletter sur Substack", "de": "Newsletter auf Substack", "it": "Newsletter su Substack", "pt": "Boletim no Substack"},
-  {"en": "What's new and what's coming, by email", "es": "Lo nuevo y lo que viene, por correo", "fr": "Les nouveautés et ce qui arrive, par e-mail", "de": "Was neu ist und was kommt, per E-Mail", "it": "Novità e prossime uscite, per email", "pt": "O que há de novo e o que vem aí, por email"},
+  {"en": "I post every new feature here", "es": "Aquí publico cada novedad", "fr": "J'y publie chaque nouvelle fonction", "de": "Hier stelle ich jede neue Funktion vor", "it": "Qui pubblico ogni nuova funzione", "pt": "Aqui publico cada nova funcionalidade"},
   {"en": "Email Directly", "es": "Correo directo", "fr": "E-mail direct", "de": "Direkt per E-Mail", "it": "Email diretta", "pt": "Email direto"}
 ]
 
