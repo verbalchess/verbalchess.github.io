@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Run the harvest's detectors again over records it already saved, without
-Stockfish: for a new or changed detector in harvest_patterns.py, minutes instead
+Run the detectors (src/composables/detectPatterns.js) again over records a harvest
+already saved, without Stockfish: for a new or changed detector, minutes instead
 of another day's harvest. Each record keeps the positions, the move, Stockfish's
 punishing line and its score, which is all the detectors read.
 
@@ -16,35 +16,30 @@ Records from before scores were saved have no "score": they are retagged too,
 but without it a longer forced mate (mate_attack, back_rank_combined) can't be
 recognised, so those two tags are kept as they were for them.
 
-Needs: pip3 install chess, and Node (for analyzeBoard).
+Needs: Node (for detectPatterns and analyzeBoard).
 """
 
 import argparse, json, os, shutil, sys, time
 from collections import Counter
 from multiprocessing import Pool
 
-import chess
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import harvest_patterns as harvest
 from analyze_board import AnalyzeBoard
 
 NEEDS_SCORE = {"mate_attack", "back_rank_combined"}
+analyzer = None
 
 
 def init_worker():
-    harvest.analyzer = AnalyzeBoard()
+    global analyzer
+    analyzer = AnalyzeBoard()
 
 
 def retag(line):
     r = json.loads(line)
-    mover = chess.WHITE if r["mover"] == "w" else chess.BLACK
-    before = chess.Board(r["fenBefore"])
-    after = chess.Board(r["fenAfter"])
-    move = chess.Move.from_uci(r["move"])
-    pv = [chess.Move.from_uci(u) for u in r["pv"]]
-    score = harvest.score_from_record(r.get("score"), not mover)
-    patterns, details = harvest.detect(before, move, after, pv, score, mover)
+    score = r.get("score")
+    tags = analyzer.detect(r["fenBefore"], r["move"], r["pv"], score, r["fenAfter"])
+    patterns, details = tags["patterns"], tags["details"]
     if score is None:                        # can't judge longer mates: keep what the harvest found
         kept = NEEDS_SCORE & set(r["patterns"])
         if kept:
