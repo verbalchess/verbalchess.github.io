@@ -35,6 +35,12 @@ the punishing reply:
     promotion            a pawn runs through to promote
     attacked_bigger_piece  the reply attacks one piece worth more than the attacker,
                          and it falls
+    passed_pawn          a passed pawn is pushed to the 6th or 7th rank
+    endgame              no queens and at most one piece each besides pawns:
+                         king-and-pawn or simple endgame technique
+  The fork, discovered attack, attacked bigger piece, capturing the guard and
+  passed pawn are looked for on each of the punisher's first three moves: the
+  tactic often comes after a check or a trade.
   modifiers (how)
     long_range           the first winning capture comes from 4 or more squares away
     quiet_reply          the punishment starts with a quiet move (no check, no
@@ -86,7 +92,7 @@ SPEEDS = {"bullet": (0, 180), "blitz": (180, 480), "rapid": (480, 1500), "classi
 CORE = ["mate_in_one", "back_rank", "back_rank_combined", "mate_attack", "moved_piece_hangs",
         "removed_defender", "newly_hanging", "ignored_threat", "fork", "discovered_attack",
         "pin", "skewer", "trapped_piece", "overworked_defender", "defender_captured", "promotion",
-        "attacked_bigger_piece"]
+        "attacked_bigger_piece", "passed_pawn", "endgame"]
 
 
 # ---------------------------------------------------------------- reading games
@@ -266,6 +272,72 @@ def material_won(after, pv, mover):
     return material(board, not mover) - material(board, mover) - start
 
 
+def reply_tactics(board, mv, answer, f_before, f_after, taken, mover, patterns, details, ply):
+    """Fork, discovered attack and attack on a bigger piece by one of the punisher's
+    moves (mv, played on board), judged from the facts before and after it."""
+    m = side_key(mover)
+    to_name = chess.square_name(mv.to_square)
+    attacker_type = board.piece_type_at(mv.from_square)
+    king = chess.square_name(board.king(mover))
+    targets = []
+    for piece in f_after["pieces"]:
+        if piece["piece"][0] != m or to_name not in piece["attackers"]:
+            continue
+        kind = chess.Piece.from_symbol(piece["piece"][1]).piece_type
+        if kind == chess.KING or piece["hanging"] or VALUE[kind] > VALUE[attacker_type]:
+            targets.append(piece["square"])
+    taken_back = answer is not None and answer.to_square == mv.to_square
+    by = chess.piece_symbol(attacker_type).upper() + to_name
+    bigger = [t for t in targets if t in taken and t != king
+              and VALUE[board.piece_type_at(chess.parse_square(t))] > VALUE[attacker_type]]
+    if bigger and not taken_back and len(targets) < 2 and "attacked_bigger_piece" not in patterns:
+        patterns.add("attacked_bigger_piece")
+        details["attacked_bigger_piece"] = {"by": by, "target": bigger[0], "ply": ply}
+    if (len(targets) >= 2 and not taken_back and (set(targets) & taken or king in targets and taken)
+            and "fork" not in patterns):
+        patterns.add("fork")
+        details["fork"] = {"by": by, "targets": targets, "ply": ply}
+
+    attackers_before = {x["square"]: set(x["attackers"]) for x in f_before["pieces"]}
+    for piece in f_after["pieces"]:
+        if piece["piece"][0] != m:
+            continue
+        new = set(piece["attackers"]) - attackers_before.get(piece["square"], set()) - {to_name}
+        kind = chess.Piece.from_symbol(piece["piece"][1]).piece_type
+        if new and (kind == chess.KING or (VALUE[kind] >= 3 and piece["hanging"] and piece["square"] in taken)):
+            if "discovered_attack" not in patterns:
+                patterns.add("discovered_attack")
+                details["discovered_attack"] = {"by": sorted(new), "target": piece["square"], "ply": ply}
+            break
+
+
+def passed_pawn(board, mv):
+    """A pawn move to the 6th or 7th rank (the mover's view) by a pawn no enemy pawn
+    can stop: none ahead of it on its own file or the files beside it."""
+    color = board.turn
+    rank = chess.square_rank(mv.to_square)
+    if (rank if color == chess.WHITE else 7 - rank) not in (5, 6):
+        return False
+    f = chess.square_file(mv.to_square)
+    for sq in board.pieces(chess.PAWN, not color):
+        if abs(chess.square_file(sq) - f) <= 1:
+            ahead = chess.square_rank(sq) > rank if color == chess.WHITE else chess.square_rank(sq) < rank
+            if ahead:
+                return False
+    return True
+
+
+def endgame(board):
+    """No queens, and at most one piece besides pawns for each side."""
+    if board.pieces(chess.QUEEN, chess.WHITE) or board.pieces(chess.QUEEN, chess.BLACK):
+        return False
+    for color in (chess.WHITE, chess.BLACK):
+        pieces = sum(len(board.pieces(t, color)) for t in (chess.KNIGHT, chess.BISHOP, chess.ROOK))
+        if pieces > 1:
+            return False
+    return True
+
+
 def detect(before, move, after, pv, score, mover):
     """The patterns that explain this mistake, and details for each."""
     m, p = side_key(mover), side_key(not mover)
@@ -328,71 +400,55 @@ def detect(before, move, after, pv, score, mover):
             details["long_range"] = board.san(mv)
     taken = {chess.square_name(c[2]) for c in captures}
 
-    # capturing the guard: the first move takes a defender (often giving up more
-    # than it takes), and a later capture wins what it guarded
-    if after.is_capture(first):
-        guard = chess.square_name(first.to_square)
-        for ply, mv, square, kind, board in captures:
-            target = piece_facts(fA, square)
-            if ply > 0 and target and guard in target["defenders"]:
-                patterns.add("defender_captured")
-                details["defender_captured"] = {"guard": guard, "won": chess.square_name(square)}
-                break
+    # The punisher's first three moves (plies 0, 2, 4), each with the facts
+    # before and after it: a tactic often comes on the second or third move,
+    # after a check or a trade.
+    positions = [after.copy(stack=False)]
+    for mv in pv[:5]:
+        nxt = positions[-1].copy(stack=False)
+        nxt.push(mv)
+        positions.append(nxt)
+    facts = [fA, fC] + [facts_of(b) for b in positions[2:]]
+    steps = [(ply, positions[ply], pv[ply], facts[ply], facts[ply + 1], pv[ply + 1] if ply + 1 < len(pv) else None)
+             for ply in (0, 2, 4) if ply < len(pv)]
+
+    for ply, board, mv, f_before, f_after, answer in steps:
+        # capturing the guard: this move takes a defender (often giving up more
+        # than it takes, or in a trade), and a later capture wins what it guarded
+        if board.is_capture(mv):
+            guard = chess.square_name(mv.to_square)
+            for cply, cmv, square, kind, cboard in captures:
+                target = piece_facts(f_before, square)
+                if cply > ply and target and guard in target["defenders"]:
+                    patterns.add("defender_captured")
+                    details["defender_captured"] = {"guard": guard, "won": chess.square_name(square), "ply": ply}
+                    break
+        reply_tactics(board, mv, answer, f_before, f_after, taken, mover, patterns, details, ply)
+        # a passed pawn pushed to the 6th or 7th rank
+        if board.piece_type_at(mv.from_square) == chess.PAWN and passed_pawn(board, mv):
+            patterns.add("passed_pawn")
+            details["passed_pawn"] = {"move": board.san(mv), "ply": ply}
 
     # a pawn that runs through to promote
-    board = after.copy(stack=False)
     for ply, mv in enumerate(pv):
         if ply % 2 == 0 and mv.promotion:
             patterns.add("promotion")
             break
-        board.push(mv)
 
-    # the reply's tactics
-    to_name = chess.square_name(first.to_square)
-    attacker_type = after.piece_type_at(first.from_square)
-    targets = []
-    for piece in fC["pieces"]:
-        if piece["piece"][0] != m or to_name not in piece["attackers"]:
-            continue
-        kind = chess.Piece.from_symbol(piece["piece"][1]).piece_type
-        if kind == chess.KING or piece["hanging"] or VALUE[kind] > VALUE[attacker_type]:
-            targets.append(piece["square"])
-    taken_back = len(pv) > 1 and pv[1].to_square == first.to_square
-    bigger = [t for t in targets if t in taken and t != chess.square_name(after.king(mover))
-              and VALUE[after.piece_type_at(chess.parse_square(t))] > VALUE[attacker_type]]
-    if bigger and not taken_back and len(targets) < 2:
-        patterns.add("attacked_bigger_piece")
-        details["attacked_bigger_piece"] = {"by": chess.piece_symbol(attacker_type).upper() + to_name, "target": bigger[0]}
-    if len(targets) >= 2 and not taken_back and (set(targets) & taken or any(
-            t == chess.square_name(after.king(mover)) for t in targets) and taken):
-        patterns.add("fork")
-        details["fork"] = {"by": chess.piece_symbol(attacker_type).upper() + to_name, "targets": targets}
-
-    attackers_before = {x["square"]: set(x["attackers"]) for x in fA["pieces"]}
-    for piece in fC["pieces"]:
-        if piece["piece"][0] != m:
-            continue
-        new = set(piece["attackers"]) - attackers_before.get(piece["square"], set()) - {to_name}
-        kind = chess.Piece.from_symbol(piece["piece"][1]).piece_type
-        if new and (kind == chess.KING or (VALUE[kind] >= 3 and piece["hanging"] and piece["square"] in taken)):
-            patterns.add("discovered_attack")
-            details["discovered_attack"] = {"by": sorted(new), "target": piece["square"]}
-            break
-
-    for facts in (fA, fC):
-        hanging = {x["square"] for x in facts["pieces"] if x["hanging"]}
-        for pin in facts["pins"]:
+    for f in facts:
+        hanging = {x["square"] for x in f["pieces"] if x["hanging"]}
+        for pin in f["pins"]:
             if (pin["frontPiece"][0] == m and pin["front"] in taken and pin["front"] in hanging
                     and (pin["absolute"] or pin["frontPiece"][1] != "P")):
                 patterns.add("pin")
                 details["pin"] = pin
-        for skewer in facts["skewers"]:
+        for skewer in f["skewers"]:
             if skewer["frontPiece"][0] == m and skewer["behind"] in taken:
                 patterns.add("skewer")
                 details["skewer"] = skewer
-        for trapped in facts[m]["trapped"]:
+        for trapped in f[m]["trapped"]:
             # in check, nothing else can move: that isn't being trapped
-            if trapped["trapped"] and trapped["square"] in taken and not facts[m]["king"]["inCheck"]:
+            if trapped["trapped"] and trapped["square"] in taken and not f[m]["king"]["inCheck"]:
                 patterns.add("trapped_piece")
                 details["trapped_piece"] = trapped
     for over in fA[m]["overworked"]:
@@ -405,6 +461,8 @@ def detect(before, move, after, pv, score, mover):
         patterns.add("quiet_reply")
     if after.gives_check(first):
         patterns.add("check_first")
+    if endgame(after):
+        patterns.add("endgame")
     if not patterns & set(CORE):
         patterns.add("other" if material_won(after, pv, mover) >= 1 else "positional")
     return sorted(patterns), details
