@@ -4698,7 +4698,8 @@ const rawJson = [
   {"en": "won", "es": "ganada", "fr": "gagnée", "de": "gewonnen", "it": "vinta", "pt": "ganha"},
   {"en": "lost", "es": "perdida", "fr": "perdue", "de": "verloren", "it": "persa", "pt": "perdida"},
   {"en": "marble", "es": "mármol", "fr": "marbre", "de": "Marmor", "it": "marmo", "pt": "mármore"},
-  {"en": "wood", "es": "madera", "fr": "bois", "de": "Holz", "it": "legno", "pt": "madeira"}
+  {"en": "wood", "es": "madera", "fr": "bois", "de": "Holz", "it": "legno", "pt": "madeira"},
+  {"en": "newsletter", "es": "boletín", "fr": "newsletter", "de": "Newsletter", "it": "newsletter", "pt": "boletim"}
 ]
 
 /* Last word */
@@ -12042,7 +12043,12 @@ const phraseJson =
   {"en": "No White repertoire has Drill on, so all of them are used.", "es": "Ningún repertorio de blancas tiene Drill activado, así que se usan todos.", "fr": "Aucun répertoire des Blancs n'a Drill activé, donc tous sont utilisés.", "de": "Kein Weiß-Repertoire hat Drill an, also werden alle verwendet.", "it": "Nessun repertorio del Bianco ha Drill attivo, quindi si usano tutti.", "pt": "Nenhum repertório das brancas tem o Drill ativo, por isso são usados todos."},
   {"en": "No Black repertoire has Drill on, so all of them are used.", "es": "Ningún repertorio de negras tiene Drill activado, así que se usan todos.", "fr": "Aucun répertoire des Noirs n'a Drill activé, donc tous sont utilisés.", "de": "Kein Schwarz-Repertoire hat Drill an, also werden alle verwendet.", "it": "Nessun repertorio del Nero ha Drill attivo, quindi si usano tutti.", "pt": "Nenhum repertório das pretas tem o Drill ativo, por isso são usados todos."},
   {"en": "Support Verbal Chess", "es": "Apoya a Verbal Chess", "fr": "Soutenir Verbal Chess", "de": "Verbal Chess unterstützen", "it": "Sostieni Verbal Chess", "pt": "Apoiar o Verbal Chess"},
-  {"en": "Lichess Team", "es": "Lichess: equipo", "fr": "Lichess : équipe", "de": "Lichess-Team", "it": "Lichess: squadra", "pt": "Lichess: equipa"}
+  {"en": "Lichess Team", "es": "Lichess: equipo", "fr": "Lichess : équipe", "de": "Lichess-Team", "it": "Lichess: squadra", "pt": "Lichess: equipa"},
+  {"en": "Stay in Touch", "es": "Mantente en contacto", "fr": "Restons en contact", "de": "In Kontakt bleiben", "it": "Restiamo in contatto", "pt": "Fique em contacto"},
+  {"en": "Tournaments, questions and news", "es": "Torneos, preguntas y novedades", "fr": "Tournois, questions et nouvelles", "de": "Turniere, Fragen und Neuigkeiten", "it": "Tornei, domande e novità", "pt": "Torneios, perguntas e novidades"},
+  {"en": "Newsletter on Substack", "es": "Boletín en Substack", "fr": "Newsletter sur Substack", "de": "Newsletter auf Substack", "it": "Newsletter su Substack", "pt": "Boletim no Substack"},
+  {"en": "What's new and what's coming, by email", "es": "Lo nuevo y lo que viene, por correo", "fr": "Les nouveautés et ce qui arrive, par e-mail", "de": "Was neu ist und was kommt, per E-Mail", "it": "Novità e prossime uscite, per email", "pt": "O que há de novo e o que vem aí, por email"},
+  {"en": "Email Directly", "es": "Correo directo", "fr": "E-mail direct", "de": "Direkt per E-Mail", "it": "Email diretta", "pt": "Email direto"}
 ]
 
 /*

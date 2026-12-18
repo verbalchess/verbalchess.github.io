@@ -71,8 +71,8 @@
 
 
         <ion-item v-if="!useServer">
-          <ion-label @click="onClick('team','')">
-            {{ translatePhrase("Lichess Team") }}
+          <ion-label @click="onClick('route','/stayintouch')">
+            {{ translatePhrase("Stay in Touch") }}
           </ion-label>
         </ion-item>
 
@@ -82,7 +82,7 @@
           </ion-label>
         </ion-item>
 
-        <ion-item>
+        <ion-item v-if="useServer">
           <ion-label @click="onClick('list','contact')">
             {{ translateEnglishWords("Contact") }}
           </ion-label>
@@ -156,8 +156,6 @@
   const SUPPORT_URL = "https://buymeacoffee.com/hfeldman"
   // off until after the first of the year (Henry): back on with  !useServer
   const SHOW_SUPPORT = false
-  // the Verbal Chess team on Lichess: tournaments for members, a forum, news (V4 only)
-  const TEAM_URL = "https://lichess.org/team/verbalchess"
 
   // the same choices as tiles (voice off), with shorter names
   const tiles = connectionStore.getUseVoice == "no"
@@ -187,11 +185,13 @@
       list.push({ label : translateEnglishWords("Cancel Subscription"), type : "route", go : "/cancel" })
       list.push({ label : translateEnglishWords("Delete Account"), type : "route", go : "/delete_account" })
     }
+    // V4: the Lichess team, the newsletter and email (Classic keeps its Contact page)
     if (!useServer)
-      list.push({ label : translatePhrase("Lichess Team"), type : "team", go : "" })
+      list.push({ label : translatePhrase("Stay in Touch"), type : "route", go : "/stayintouch" })
     if (SHOW_SUPPORT)
       list.push({ label : translatePhrase("Support Verbal Chess"), type : "support", go : "" })
-    list.push({ label : translateEnglishWords("Contact"), type : "list", go : "contact" })
+    if (useServer)
+      list.push({ label : translateEnglishWords("Contact"), type : "list", go : "contact" })
     list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
     // here rather than on the main menu (voice off), which keeps to 8 tiles
     list.push({ label : translateEnglishWords("Show Landing Page"), type : "route", go : "/landingpage" })
@@ -199,7 +199,7 @@
   })
   const wordlistMenu = useServer ?
         "command log sign in register off contact terms board language your data sync connections explain ignore done cancel delete mute listen scroll down up" :
-        "command contact terms board language your data sync connections player profiles lichess " + (SHOW_SUPPORT ? "support " : "") + "explain ignore done mute listen scroll down up";
+        "command stay terms board language your data sync connections player profiles " + (SHOW_SUPPORT ? "support " : "") + "explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
@@ -249,11 +249,6 @@
 
     if (clickType == 'support') {
       window.open(SUPPORT_URL, "_blank", "noopener")
-      return
-    }
-
-    if (clickType == 'team') {
-      window.open(TEAM_URL, "_blank", "noopener")
       return
     }
 
@@ -361,7 +356,8 @@ function processWords(text) {
           connectionStore.setMicrophoneIsMuted(false)
           break
         case "contact" :
-          explainTourInitialize("contact",null)
+          if (useServer)
+            explainTourInitialize("contact",null)
           break
         case "terms" :
           explainTourInitialize(termsPage,null)
@@ -398,9 +394,9 @@ function processWords(text) {
           if (SHOW_SUPPORT)
             onClick("support","")
           break
-        case "lichess" :
+        case "stay" :
           if (!useServer)
-            onClick("team","")
+            emit("where-next","/stayintouch")
           break
         case "done" :
           emit("where-next","/")
@@ -450,8 +446,8 @@ function parseMenuCommands(words,currentWordIndex) {
         return ["profiles",""]
       if (currentWord == "support")
         return ["support",""]
-      if (currentWord == "lichess")
-        return ["lichess",""]
+      if (currentWord == "stay")
+        return ["stay",""]
       if (currentWord == "contact")
         return ["contact",""]
       if (currentWord == "cancel")
