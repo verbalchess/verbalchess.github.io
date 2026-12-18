@@ -109,6 +109,33 @@ def game_texts(paths):
             yield "".join(lines)
 
 
+TIME_CONTROL = re.compile(r'\[TimeControl "([^"]*)"\]')
+
+
+def quick_skip(text, options):
+    """Why a game won't be used, from its raw text, before the costly parse: most
+    games in a month aren't the wanted speed or have no %eval. None if it may be used."""
+    if "[FEN " in text or ("[Variant " in text and '[Variant "Standard"]' not in text):
+        return "variant"
+    if options["speed"]:
+        m = TIME_CONTROL.search(text)
+        if speed_of({"TimeControl": m.group(1) if m else "-"}) != options["speed"]:
+            return "speed"
+    if not options["evaluate"] and "%eval" not in text:
+        return "no_eval"
+    return None
+
+
+def wanted(texts, options, skipped):
+    """The games worth sending to the workers; the rest counted in skipped."""
+    for text in texts:
+        why = quick_skip(text, options)
+        if why:
+            skipped[why] = skipped.get(why, 0) + 1
+        else:
+            yield text
+
+
 def speed_of(headers):
     """bullet / blitz / rapid / classical from TimeControl, as Lichess counts them."""
     tc = headers.get("TimeControl", "-")
@@ -519,8 +546,9 @@ def main():
     out = open(os.path.join(a.out, "records.jsonl"), "w")
     pool = Pool(a.workers, initializer=init_worker, initargs=(options,))
     stopped = ""
+    prefiltered = {}             # skipped from the raw text, before the workers (counted by the feeding thread)
     try:
-        for records, counts in pool.imap_unordered(run_batch, batches(game_texts(a.pgn), a.batch)):
+        for records, counts in pool.imap_unordered(run_batch, batches(wanted(game_texts(a.pgn), options, prefiltered), a.batch)):
             for r in records:
                 out.write(json.dumps(r) + "\n")
             mistakes += len(records)
@@ -528,7 +556,7 @@ def main():
             if time.time() - last_report >= a.report:
                 last_report = time.time()
                 elapsed = max(1, time.time() - started)
-                read = total["games"] + sum(total["skipped"].values())
+                read = total["games"] + sum(total["skipped"].values()) + sum(prefiltered.values())
                 print(f"{total['games']} games used of {read} read, {mistakes} mistakes, "
                       f"{total['games'] / elapsed:.1f} used/s, {read / elapsed:.0f} read/s, "
                       f"{round(elapsed / 60)} min", file=sys.stderr, flush=True)
@@ -539,6 +567,8 @@ def main():
     pool.terminate()
     pool.join()
     out.close()
+    for why, n in dict(prefiltered).items():
+        total["skipped"][why] = total["skipped"].get(why, 0) + n
     total["mistakes"] = mistakes
     total["seconds"] = round(time.time() - started)
     total["settings"] = {k: v for k, v in options.items() if k != "stockfish"}
