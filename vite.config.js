@@ -305,7 +305,7 @@ return {
             // ... and every puzzle file kept once downloaded (about 750 KB each, a
             // band of 5,000 puzzles; ?v= is the build, so a new build's files are
             // fetched fresh and the old ones age out)
-            urlPattern: ({ url }) => /\/(puzzles(_sample)?|exercises)\/.+\.json$/.test(url.pathname) && !url.pathname.endsWith('/index.json'),
+            urlPattern: ({ url }) => /\/(puzzles(_sample)?|exercises(_sample)?)\/.+\.json$/.test(url.pathname) && !url.pathname.endsWith('/index.json'),
             handler: 'CacheFirst',
             options: { cacheName: 'puzzle-files', expiration: { maxEntries: 300 },
                        cacheableResponse: { statuses: [200] } }

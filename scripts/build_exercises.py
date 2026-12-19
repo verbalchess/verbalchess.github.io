@@ -15,8 +15,15 @@ A record keeps only what the screen needs:
   count_*        count, answer (the moves, or the pieces as "Nc6")
   threat_*       threat (their threat, as a move), threatSan, accept (the moves that meet it)
 
+The app reads them from verbalchess.github.io/puzzles/exercises/: pack them, tar them
+and attach exercises.tar.gz to the verbalchess/puzzles repo's "exercises" release, then
+run its workflow (its README says how). public/exercises_sample is a small sample for
+the dev server, and for the app until the files are published.
+
 Usage:
-  python3 build_exercises.py ~/forcing_rated --out ../public/exercises
+  python3 build_exercises.py ~/forcing_rated --out ~/exercises_site
+  tar -czf exercises.tar.gz -C ~/exercises_site .
+  python3 build_exercises.py sample_dir --out ../public/exercises_sample
   python3 build_exercises.py ~/forcing_rated --out out --buckets count_,threat_ --per-bucket 400
 """
 

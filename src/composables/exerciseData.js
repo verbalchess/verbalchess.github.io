@@ -1,6 +1,8 @@
 // Exercises (Learn & My Games): real positions from Lichess games, from
-// scripts/forcing_positions.py, packed by scripts/build_exercises.py into
-// public/exercises (index.json, then <bucket>/<band>/<n>.json). The device
+// scripts/forcing_positions.py, packed by scripts/build_exercises.py (index.json,
+// then <bucket>/<band>/<n>.json) and published with the puzzles, at
+// verbalchess.github.io/puzzles/exercises/ (the verbalchess/puzzles repo's
+// workflow, from its "exercises" release). The device
 // downloads only the chunks near the player's rating (the service worker keeps
 // them), picks a position that hasn't been seen, mixes in "none" positions at the
 // chosen share, and keeps a rating per exercise and mode (Glicko-2, as Puzzles).
@@ -12,7 +14,14 @@ import { logSet } from '@/composables/userData.js'
 import { ratePuzzle, NEW_RATING } from '@/composables/puzzleData.js'
 import { currentGames } from '@/composables/userGames.js'
 
-const BASE = import.meta.env.VITE_EXERCISES_URL || (import.meta.env.BASE_URL + "exercises/")
+// where the files are: the published ones; while developing, or until they're
+// published, the small sample in public/exercises_sample. VITE_EXERCISES_URL
+// overrides both.
+const PUBLISHED = "https://verbalchess.github.io/puzzles/exercises/"
+const SAMPLE = import.meta.env.BASE_URL + "exercises_sample/"
+const BASES = import.meta.env.VITE_EXERCISES_URL ? [import.meta.env.VITE_EXERCISES_URL]
+            : import.meta.env.DEV ? [SAMPLE] : [PUBLISHED, SAMPLE]
+let BASE = BASES[0]
 
 // each exercise: the buckets with something to find, and the "none" buckets
 export const EXERCISE_BUCKETS = {
@@ -29,10 +38,20 @@ export const NEAR = 150                                      // a position withi
 let indexPromise = null
 export function loadExerciseIndex() {
   if (!indexPromise)
-    indexPromise = fetch(BASE + "index.json").then((r) => {
-      if (!r.ok) throw new Error("exercise index: " + r.status)
-      return r.json()
-    }).catch((error) => { indexPromise = null; throw error })
+    indexPromise = (async () => {
+      let error = null
+      for (const base of BASES) {
+        try {
+          const r = await fetch(base + "index.json")
+          if (!r.ok) throw new Error("exercise index: " + r.status)
+          const index = await r.json()
+          BASE = base
+          return index
+        }
+        catch (e) { error = e }
+      }
+      throw error
+    })().catch((error) => { indexPromise = null; throw error })
   return indexPromise
 }
 
