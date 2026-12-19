@@ -38,8 +38,8 @@
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="ex-heading" aria-live="polite">{{ heading }}</div>
-            <div class="ex-question">{{ question }}</div>
-            <div class="ex-line" v-for="(line, i) in infoLines" :key="i">{{ line }}</div>
+            <div v-if="playsAs" class="ex-plays">{{ playsAs }}</div>
+            <div v-if="question" class="ex-question">{{ question }}</div>
             <div v-if="pieceLines.length" class="ex-pieces">
               <div v-for="(line, i) in pieceLines" :key="i">{{ line }}</div>
             </div>
@@ -192,7 +192,7 @@
   const pieceLines = ref([])
   const heading = ref("")
   const question = ref("")
-  const infoLines = ref([])
+  const playsAs = ref("")
   const feedback = ref("")
   const feedbackClass = ref("")
   const detail = ref("")
@@ -277,7 +277,7 @@
     feedbackClass.value = ""
     detail.value = ""
     question.value = ""
-    infoLines.value = []
+    playsAs.value = ""
     availableMoves.value = []
     tapping.value = false
     found = []; mistakes = []; marked = []
@@ -303,8 +303,8 @@
     chess = new Chess(record.fen)
     playerColour = chess.turn() == "w" ? "b" : "w"
     orientation.value = playerColour == "w" ? "white" : "black"
-    heading.value = name(exercise) + " · " + record.rating.toLocaleString() + (practice ? " · " + translatePhrase("not rated") : "")
-    infoLines.value = [translatePhrase("You play") + " " + colourName(playerColour) + " · " + translatePhrase("Your rating") + ": " + Math.round(player.r)]
+    setHeading()
+    playsAs.value = translatePhrase("You play") + " " + colourName(playerColour)
     feedback.value = ""
     showFen(record.fen)
     blindPieces(false)
@@ -319,7 +319,7 @@
         if (record != thisRecord) return
         showFen(chess.fen())
         phase.value = ANSWER
-        question.value = translatePhrase(QUESTIONS[exercise])
+        question.value = exercise == "free" ? "" : translatePhrase(QUESTIONS[exercise])     // (Free Pieces: the name says it)
         if (kind() == "squares") {
           tapping.value = true
           resetFromTo.value++
@@ -560,12 +560,17 @@
     addSeen(exercise, record.id)
   }
   function ratingChangeText() {
-    if (practice) return translatePhrase("Not rated (again).")
-    return translatePhrase("Your rating") + ": " + Math.round(player.r) + " (" + (lastChange >= 0 ? "+" : "") + lastChange + ")"
+    return practice ? translatePhrase("Not rated (again).") : ""
+  }
+  // "Board Rating 800 - You 711", and after an answer "... - You 694 (-17)" (Henry, Dec 19)
+  function setHeading() {
+    const change = (lastChange != null && !practice) ? " (" + (lastChange >= 0 ? "+" : "") + lastChange + ")" : ""
+    heading.value = translatePhrase("Board Rating") + " " + record.rating + " - " + translatePhrase("You") + " " +
+                    Math.round(player.r) + change
   }
   function finish(right, text, arrowList = null) {
     rate(right)
-    infoLines.value = [translatePhrase("You play") + " " + colourName(playerColour)]     // (the new rating is below)
+    setHeading()
     phase.value = RESULT
     availableMoves.value = []
     tapping.value = false
@@ -740,7 +745,7 @@
 .ex-settings { font-size: 15px; opacity: 0.85; white-space: normal; }
 .ex-heading { font-weight: 600; font-size: 18px; margin: 6px 0 2px; }
 .ex-question { font-size: 19px; font-weight: 700; margin: 6px 0; }
-.ex-line { font-size: 15px; margin: 2px 0; }
+.ex-plays { font-size: 20px; font-weight: 700; margin: 6px 0; }
 .ex-pieces { font-size: 17px; margin: 8px 0; word-spacing: 2px; line-height: 1.5; }
 .ex-feedback { margin-top: 8px; font-size: 17px; line-height: 1.4; font-weight: 600; }
 .ex-detail { margin-top: 6px; font-size: 15px; opacity: 0.9; }

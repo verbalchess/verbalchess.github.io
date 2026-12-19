@@ -12711,6 +12711,22 @@ const phraseJson =
         "de": "nichts ist frei.",
         "it": "niente è libero.",
         "pt": "nada está livre."
+    },
+    {
+        "en": "Board Rating",
+        "es": "Puntuación del tablero",
+        "fr": "Classement de la position",
+        "de": "Stellungswertung",
+        "it": "Valutazione della posizione",
+        "pt": "Pontuação da posição"
+    },
+    {
+        "en": "You",
+        "es": "Tú",
+        "fr": "Vous",
+        "de": "Du",
+        "it": "Tu",
+        "pt": "Você"
     }
 ]
 
