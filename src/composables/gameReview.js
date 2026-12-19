@@ -28,7 +28,7 @@ import { pgnSans } from '@/composables/userGames.js'
 import { translateEnglishWords, translatePhrase } from '@/composables/translation'
 
 export const MAX_POINTS = 5
-const MATE = 10000
+export const MATE = 10000
 const INACCURACY = 0.2, MISTAKE = 0.4, BLUNDER = 0.6
 const QUICK_MS = 150          // the score of each position, when the site has none
 const DEEP_MS = 1500          // the better move and the punishing line, at a turning point
@@ -94,7 +94,9 @@ function whiteCp(score, whiteToMove) {
 
 // progress({ stage : "scoring" | "looking", done, total })
 // isWanted(): false stops it (the player left); resolves to null then.
-// Resolves to { points : [...], scored : "lichess" | "stockfish" }.
+// Resolves to { points : [...], scores, scored : "lichess" | "stockfish" };
+// scores[i] is White's view before the i-th move (scores[n] after the last),
+// for the move list's numbers.
 export async function reviewGame(full, mine, progress = () => {}, isWanted = () => true) {
   // every position: fen, and the move from it
   const chess = new Chess()
@@ -107,7 +109,7 @@ export async function reviewGame(full, mine, progress = () => {}, isWanted = () 
     steps.push({ fen, move, after : chess.fen(), over : chess.isGameOver(), mate : chess.isCheckmate() })
   }
   if (steps.length == 0)
-    return { points : [], scored : "none" }
+    return { points : [], scores : [], scored : "none" }
 
   // scores[i]: White's view in the position before steps[i]; scores[n] after the last move
   const n = steps.length
@@ -186,7 +188,7 @@ export async function reviewGame(full, mine, progress = () => {}, isWanted = () 
     })
   }
   progress({ stage : "looking", done : picked.length, total : picked.length })
-  return { points, scored }
+  return { points, scores, scored }
 }
 
 const uciOf = (m) => m.from + m.to + (m.promotion || "")
@@ -238,6 +240,11 @@ const ALLOWED = {
 
 export function mainPattern(patterns) {
   return ORDER.find((p) => patterns.includes(p)) || null
+}
+
+// the mark beside the move in the move list
+export function severityMark(drop) {
+  return drop >= BLUNDER ? "??" : drop >= MISTAKE ? "?" : "?!"
 }
 
 function severity(drop) {
