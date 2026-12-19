@@ -4699,7 +4699,15 @@ const rawJson = [
   {"en": "lost", "es": "perdida", "fr": "perdue", "de": "verloren", "it": "persa", "pt": "perdida"},
   {"en": "marble", "es": "mármol", "fr": "marbre", "de": "Marmor", "it": "marmo", "pt": "mármore"},
   {"en": "wood", "es": "madera", "fr": "bois", "de": "Holz", "it": "legno", "pt": "madeira"},
-  {"en": "newsletter", "es": "boletín", "fr": "newsletter", "de": "Newsletter", "it": "newsletter", "pt": "boletim"}
+  {"en": "newsletter", "es": "boletín", "fr": "newsletter", "de": "Newsletter", "it": "newsletter", "pt": "boletim"},
+    {
+        "en": "study",
+        "es": "estudia",
+        "fr": "étudier",
+        "de": "studieren",
+        "it": "studia",
+        "pt": "estudar"
+    }
 ]
 
 /* Last word */
@@ -12111,6 +12119,46 @@ const phraseJson =
         "de": "Mit den Bewertungen, die mit der Partie gespeichert sind.",
         "it": "Uso le valutazioni salvate con la partita.",
         "pt": "A usar as avaliações guardadas com a partida."
+    },
+    {
+        "en": "Learn & My Games",
+        "es": "Aprender y mis partidas",
+        "fr": "Apprendre & mes parties",
+        "de": "Lernen & meine Partien",
+        "it": "Impara & le mie partite",
+        "pt": "Aprender & as minhas partidas"
+    },
+    {
+        "en": "Learn and My Games",
+        "es": "Aprender y mis partidas",
+        "fr": "Apprendre et mes parties",
+        "de": "Lernen und meine Partien",
+        "it": "Impara e le mie partite",
+        "pt": "Aprender e as minhas partidas"
+    },
+    {
+        "en": "Study With Your Coach",
+        "es": "Estudia con tu entrenador",
+        "fr": "Étudier avec votre entraîneur",
+        "de": "Studieren mit deinem Trainer",
+        "it": "Studia con il tuo allenatore",
+        "pt": "Estudar com o seu treinador"
+    },
+    {
+        "en": "Study With Coach",
+        "es": "Estudia con el entrenador",
+        "fr": "Étudier avec l'entraîneur",
+        "de": "Studieren mit Trainer",
+        "it": "Studia con l'allenatore",
+        "pt": "Estudar com o treinador"
+    },
+    {
+        "en": "Your games, and study with your coach",
+        "es": "Tus partidas, y estudia con tu entrenador",
+        "fr": "Vos parties, et étudier avec votre entraîneur",
+        "de": "Deine Partien, und studieren mit deinem Trainer",
+        "it": "Le tue partite, e studia con il tuo allenatore",
+        "pt": "As suas partidas, e estudar com o seu treinador"
     }
 ]
 

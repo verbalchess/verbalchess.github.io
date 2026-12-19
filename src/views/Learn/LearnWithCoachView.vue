@@ -264,7 +264,7 @@ import { storage } from '@/composables/profileStorage.js'
   }
 
   function joinTopline(what) {
-    if (what == "done") emit("where-next", "/")
+    if (what == "done") emit("where-next", "/learnmenu")
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
 
@@ -1193,7 +1193,7 @@ import { storage } from '@/composables/profileStorage.js'
         else if (has("coach") && joinToolbar.value[J_COACH] && !joinToolbar.value[J_COACH].disabled) enterRoom("coach")
         else if (has("relay")) openRelay()
         else if (has("explain")) explainTourInitialize("learn_join")
-        else if (has("done")) emit("where-next", "/")
+        else if (has("done")) emit("where-next", "/learnmenu")
       }
       else if (showState.value == SHOW_SETUP) {
         if (has("source") || has("board")) openBoardSource()

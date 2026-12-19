@@ -61,6 +61,7 @@
   // "command pull chess com" (one), "command review", "command analyze", "command check
   // repertoire", "command explain", "command done".
 
+  import { menuToReturnTo } from '@/composables/menuReturn.js'
   import { IonPage, IonContent } from '@ionic/vue'
   import { ref, watch, onUnmounted } from 'vue'
   import ToolBar from '@/components/ToolBar.vue'
@@ -235,7 +236,7 @@
   }
 
   function toplineClick(what) {
-    if (what == "done") emit("where-next", "/openingsmenu")
+    if (what == "done") emit("where-next", menuToReturnTo("/mygames", "/openingsmenu"))
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
 
@@ -289,7 +290,7 @@
     else if (has("review") && total.value) emit("where-next", "/reviewgames")
     else if ((has("analyze") || has("analysis")) && total.value) emit("where-next", "/mygamesanalysis")
     else if (has("explain")) explainTourInitialize()
-    else if (has("done")) emit("where-next", "/openingsmenu")
+    else if (has("done")) emit("where-next", menuToReturnTo("/mygames", "/openingsmenu"))
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
   })

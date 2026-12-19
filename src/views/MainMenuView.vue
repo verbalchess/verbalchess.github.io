@@ -74,7 +74,7 @@
           </ion-label>
         </ion-item>
         <ion-item v-if="standaloneOnly">
-          <ion-label @click="onClick('/learnwithcoach')">
+          <ion-label @click="onClick('/learnmenu')">
             {{ learnString }}
           </ion-label>
         </ion-item>
@@ -280,7 +280,8 @@ if (preview)
 const visualizationString = ref(translateEnglishWords("Visualization"))
 const puzzlesString = ref(translateEnglishWords("Puzzles"))
 const openingsString = ref(translatePhrase("Openings and Repertoires"))
-const learnString = ref(translatePhrase("Learn With Coach"))
+// Learn & My Games: My Games and Study With Your Coach (LearnMenuView.vue)
+const learnString = ref(connectionStore.getUseVoice != "no" ? translatePhrase("Learn and My Games") : translatePhrase("Learn & My Games"))
 const showLandingPageString = ref(translateEnglishWords("Show Landing Page"))
 
 // touch only: no "Say 'Command Explain'" line
@@ -619,7 +620,7 @@ const mainTiles = computed(() => {
   tiles.push({ label : translatePhrase("Play Lichess"), sub : translatePhrase("Challenge Players Everywhere"), go : "/lichessmenu" })
   if (standaloneOnly) {
     tiles.push({ label : translatePhrase("Openings & Repertoires"), sub : translatePhrase("Explore and Build Repertoires"), go : "/openingsmenu" })
-    tiles.push({ label : learnString.value, sub : translatePhrase("A shared board with your coach"), go : "/learnwithcoach" })
+    tiles.push({ label : learnString.value, sub : translatePhrase("Your games, and study with your coach"), go : "/learnmenu" })
   }
   // standalone: "Preferences" (no accounts); with the server, sign-in is there too
   tiles.push({ label : useServer ? youLoginRegisterText.value : translateEnglishWords("Preferences"),
@@ -819,7 +820,7 @@ function mainMenuProcessWord(returnArray) {
     case "explorer" :
     case "learn" :
       if (standaloneOnly)
-        emit("where-next", (returnArray[0] == "explorer") ? "/openingsmenu" : "/learnwithcoach")
+        emit("where-next", (returnArray[0] == "explorer") ? "/openingsmenu" : "/learnmenu")
       else
       if (preview)
         onClick("standalone")
