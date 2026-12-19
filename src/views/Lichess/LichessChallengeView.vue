@@ -984,7 +984,7 @@
       if (!isBotAccount(botCurrentValue))   // Lichess AI games are never rated
         parameterString3.value = translateEnglishWords("Rated") + ": " + translateEnglishWords("No")
     }
-    statusString.value = translateEnglishWords("Issue Challenge ?")
+    statusString.value = translatePhrase("Issue Challenge ?")
   }
     
 

@@ -3333,10 +3333,10 @@ const rawJson = [
     },
     {
         "en": "issue",
-        "es": "emitir",
-        "fr": "émission",
-        "de": "ausstellen",
-        "it": "emesso",
+        "es": "fallo",
+        "fr": "faute",
+        "de": "fehler",
+        "it": "sbaglio",
         "pt": "problema"
     },
     {
@@ -12095,7 +12095,15 @@ const phraseJson =
   {"en": "No turning points: neither side gave much away.", "es": "Sin momentos clave: ningún bando regaló mucho.", "fr": "Aucun moment clé : aucun camp n'a beaucoup cédé.", "de": "Keine Wendepunkte: keine Seite hat viel hergegeben.", "it": "Nessun momento chiave: nessuno dei due ha concesso molto.", "pt": "Sem momentos-chave: nenhum dos lados cedeu muito."},
   {"en": "Turning points", "es": "Momentos clave", "fr": "Moments clés", "de": "Wendepunkte", "it": "Momenti chiave", "pt": "Momentos-chave"},
   {"en": "Yours", "es": "Tuyos", "fr": "Les vôtres", "de": "Deine", "it": "Tuoi", "pt": "Seus"},
-  {"en": "theirs", "es": "suyos", "fr": "les leurs", "de": "ihre", "it": "loro", "pt": "deles"}
+  {"en": "theirs", "es": "suyos", "fr": "les leurs", "de": "ihre", "it": "loro", "pt": "deles"},
+    {
+        "en": "Issue Challenge ?",
+        "es": "¿Enviar desafío?",
+        "fr": "Envoyer le défi ?",
+        "de": "Herausforderung senden?",
+        "it": "Inviare la sfida?",
+        "pt": "Enviar desafio?"
+    }
 ]
 
 /*
