@@ -1186,7 +1186,7 @@ import { storage } from '@/composables/profileStorage.js'
         SHOW_PUZZLES, SHOW_PUZZLE_MENU, SHOW_PUZZLE_HISTORY,
         SHOW_EXPLORER, SHOW_OPENINGS_MENU, SHOW_REPERTOIRES, SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL,
         SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_REPERTOIRE_IMPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS,
-        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES]
+        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_GAME_REVIEW]
 
   function stringToSpeak(usePlayerVoice,whatToSay,asked) {
     console.log("********** STRING",usePlayerVoice,whatToSay,asked ? "(spoken on a quiet screen)" : "",audioContext?.state)

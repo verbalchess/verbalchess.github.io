@@ -73,8 +73,10 @@
   }
   emit("word-list", "command" + SCREEN_WORDS)
 
+  // Quiet (App.vue QUIET_SCREENS): the review is read, not spoken; the
+  // screen still listens. The words stay here in case that changes.
   function say(text) {
-    emit("string-to-speak", true, text, true)
+    emit("string-to-speak", true, text, false)
   }
 
   function setMuted(muted) {
