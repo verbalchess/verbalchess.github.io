@@ -3,6 +3,48 @@
  "built": "2026-12-19",
  "chunk": 200,
  "buckets": {
+  "free_bigger": {
+   "total": 196,
+   "bands": {
+    "700": 1,
+    "800": 1,
+    "900": 1,
+    "1000": 1
+   }
+  },
+  "free_left": {
+   "total": 400,
+   "bands": {
+    "700": 2,
+    "800": 1,
+    "900": 1,
+    "1000": 1
+   }
+  },
+  "free_moved": {
+   "total": 400,
+   "bands": {
+    "700": 2,
+    "800": 1,
+    "900": 1
+   }
+  },
+  "free_none_defended": {
+   "total": 400,
+   "bands": {
+    "700": 2,
+    "800": 1,
+    "900": 1
+   }
+  },
+  "free_none_safe": {
+   "total": 400,
+   "bands": {
+    "700": 2,
+    "800": 1,
+    "900": 1
+   }
+  },
   "count_attacked": {
    "total": 400,
    "bands": {

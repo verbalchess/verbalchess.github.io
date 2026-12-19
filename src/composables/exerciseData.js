@@ -23,18 +23,21 @@ const BASES = import.meta.env.VITE_EXERCISES_URL ? [import.meta.env.VITE_EXERCIS
             : import.meta.env.DEV ? [SAMPLE] : [PUBLISHED, SAMPLE]
 let BASE = BASES[0]
 
-// each exercise: the buckets with something to find, and the "none" buckets
-// (Henry, Dec 19: the counting questions as separate exercises, so they don't
-// switch from one kind to another)
+// each exercise: the buckets with something to find, and the "none" buckets.
+// A bucket named twice is picked twice as often: Free Pieces' decoys are mostly
+// look-alikes (defended, poisoned), fewer plainly safe moves.
+// (Henry, Dec 19: separate exercises, one question at a time, in the order of the
+// path: Free Pieces first.)
 export const EXERCISE_BUCKETS = {
+  free : { some : ["free_moved", "free_left", "free_bigger"],
+           none : ["free_none_defended", "free_none_defended", "free_none_poisoned", "free_none_poisoned", "free_none_safe"] },
   threats : { some : ["threat_mate_in_one", "threat_mate", "threat_capture", "threat_fork", "threat_double", "threat_other"],
               none : ["threat_none"] },
-  checks : { some : ["count_checks"], none : [] },
   captures : { some : ["count_captures"], none : [] },
+  checks : { some : ["count_checks"], none : [] },
   attacked : { some : ["count_attacked"], none : ["count_attacked_none"] },
-  hanging : { some : ["count_hanging"], none : ["count_hanging_none"] },
 }
-export const EXERCISE_LIST = ["threats", "checks", "captures", "attacked", "hanging"]     // in the list's order
+export const EXERCISE_LIST = ["free", "threats", "captures", "checks", "attacked"]     // in the list's order
 export const MODES = ["board", "blindfold"]
 export const NONE_SHARES = [0, 25, 50, 75]
 export const NEAR = 150                                      // a position within this of the player's rating

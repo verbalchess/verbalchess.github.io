@@ -55,12 +55,14 @@
 
 <script setup>
   // Exercises (Learn & My Games), from "Learn screens: checks, captures and threats":
-  // real positions from games, the opponent's move played first. Three ways to answer:
+  // real positions from games, the opponent's move played first. Four ways to answer:
+  //   Free Pieces      take what their move left free, or None (some boards only look
+  //                    loose: defended, or poisoned). Any capture that wins counts.
   //   Their Threats    a move that meets the threat, or None
   //   Your Checks,     play every one on the board (each shows green or red for a moment
   //   Your Captures    and goes back), then That's All (finding the last one ends it too)
-  //   Attacked Pieces, tap your pieces to mark them (tap again to unmark), then
-  //   Hanging Pieces   That's All; or None when there are none
+  //   Attacked Pieces  tap your pieces to mark them (tap again to unmark), then
+  //                    That's All; or None when there are none
   // Separate exercises, each with its own rating, so the questions don't switch from
   // one kind to another (Henry, Dec 19). About a quarter of the positions have nothing
   // to find where an exercise has such positions (Options: 0 to 75%). Right or wrong,
@@ -105,17 +107,17 @@
 
   const SHOW_LIST = 0, SHOW_EXERCISE = 1, SHOW_EXPLAINTOUR = 2
   const showState = ref(SHOW_LIST)
-  const NAMES = { threats : "Their Threats", checks : "Your Checks", captures : "Your Captures",
-                  attacked : "Attacked Pieces", hanging : "Hanging Pieces" }
+  const NAMES = { free : "Free Pieces", threats : "Their Threats", checks : "Your Checks", captures : "Your Captures",
+                  attacked : "Attacked Pieces" }
   const name = (exercise) => translatePhrase(NAMES[exercise])
   const listTitle = translateEnglishWords("Exercises")
   // how each exercise is answered
-  const KIND = { threats : "threat", checks : "moves", captures : "moves", attacked : "squares", hanging : "squares" }
+  const KIND = { free : "free", threats : "threat", checks : "moves", captures : "moves", attacked : "squares" }
   const kind = () => KIND[exercise]
 
   // ---- voice
   const LIST_WORDS = "command done explain mute listen scroll up down board blindfold none one two three four five " +
-                     "threats threat checks captures attacked hanging"
+                     "free pieces threats threat checks captures attacked"
   const EXERCISE_WORDS = buildWordList("computer", languageInUse) +
         " command done explain mute listen none all show next again repeat read"
   emit("word-list", LIST_WORDS)
@@ -227,9 +229,9 @@
       pieceLines.value = []
   }
 
-  const QUESTIONS = { threats : "What does their move threaten?", checks : "Play every check you have.",
-                      captures : "Play every capture you have.", attacked : "Tap your pieces that are attacked.",
-                      hanging : "Tap your pieces that are hanging (attacked and not defended)." }
+  const QUESTIONS = { free : "Did their move leave anything to take?", threats : "What does their move threaten?",
+                      checks : "Play every check you have.", captures : "Play every capture you have.",
+                      attacked : "Tap your pieces that are attacked." }
 
   // the toolbar
   const toolbarElements = ref([])
@@ -237,7 +239,8 @@
   const T_NONE = 0, T_ALL = 1, T_SHOW = 2, T_NEXT = 3, T_AGAIN = 4, T_EXPLAIN = 5
   const LABELS = ["None", "That's All", "Show", "Next", "Again", "Explain"]
   function setToolbar() {
-    const answering = { threat : [T_NONE, T_SHOW, T_EXPLAIN], moves : [T_ALL, T_SHOW, T_EXPLAIN], squares : [T_ALL, T_NONE, T_SHOW, T_EXPLAIN] }
+    const answering = { free : [T_NONE, T_SHOW, T_EXPLAIN], threat : [T_NONE, T_SHOW, T_EXPLAIN],
+                        moves : [T_ALL, T_SHOW, T_EXPLAIN], squares : [T_ALL, T_NONE, T_SHOW, T_EXPLAIN] }
     const list = phase.value == ANSWER ? answering[kind()] : phase.value == RESULT ? [T_NEXT, T_AGAIN, T_EXPLAIN] : [T_EXPLAIN]
     toolbarElements.value = list.map((i) => ({ index : i, label : i == T_ALL ? translatePhrase(LABELS[i]) : translateEnglishWords(LABELS[i]), disabled : false }))
     toolbarTrigger.value++
@@ -330,13 +333,50 @@
     }, 700)
   }
 
-  const isNone = () => record.bucket.endsWith("_none")
+  const isNone = () => /_none($|_)/.test(record.bucket)      // threat_none, count_attacked_none, free_none_defended
   const moveFrom = (fen, uci) => {
     try { return new Chess(fen).move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined }) }
     catch (error) { return null }
   }
   const moveBySan = (san) => { try { return new Chess(chess.fen()).move(san) } catch (error) { return null } }
   const arrow = (m, colour) => m.from + "-" + m.to + "-" + colour
+
+  // ---- Free Pieces
+  // (no piece names in the sentences: their articles change with the piece in the other languages)
+  // the capture to show: the first that takes the most
+  function bestTake() {
+    const moves = record.accept.map((u) => moveFrom(chess.fen(), u)).filter(Boolean)
+    const worth = { p : 1, n : 3, b : 3, r : 5, q : 9 }
+    return moves.sort((a, b) => (worth[b.captured] || 0) - (worth[a.captured] || 0))[0] || null
+  }
+  function takeText() {
+    const best = bestTake()
+    return best ? best.san + " " + translatePhrase("wins material.") : ""
+  }
+  // the piece their move put where it looks loose
+  function decoyText(capital = false) {
+    const square = record.setup.slice(2, 4)
+    const piece = translatePhrase(capital ? "The piece on" : "the piece on") + " " + square + " "
+    if (record.bucket == "free_none_defended") return piece + translatePhrase("is defended: taking it loses material.")
+    if (record.bucket == "free_none_poisoned") return piece + translatePhrase("is poisoned: taking it loses to something worse.")
+    return translatePhrase(capital ? "Nothing is free." : "nothing is free.")
+  }
+  function freeArrows(played) {
+    const list = played ? [arrow(played, "yellow")] : []
+    const best = isNone() ? null : bestTake()
+    if (best && (!played || best.san != played.san)) list.push(arrow(best, "blue"))
+    return list
+  }
+  function freeMove(chosen, uci) {
+    if (!isNone() && record.accept.includes(uci))
+      finish(true, translatePhrase("Yes:") + " " + chosen.san + " " + translatePhrase("wins material."), freeArrows(chosen))
+    else if (isNone())
+      finish(false, chosen.san + ". " + (chosen.captured ? translatePhrase("Not free:") + " " + decoyText()
+                                                          : translatePhrase("Nothing was free: the answer was None.")), freeArrows(chosen))
+    else
+      finish(false, chosen.san + " " + (chosen.captured ? translatePhrase("doesn't win anything.") : translatePhrase("takes nothing.")) + " " +
+                    translatePhrase("Something was free.") + " " + takeText(), freeArrows(chosen))
+  }
 
   // ---- Their Threats
   // the threat: their move if the player passed
@@ -370,7 +410,11 @@
 
   function noneAnswer() {
     if (phase.value != ANSWER) return
-    if (kind() == "threat") {
+    if (kind() == "free") {
+      if (isNone()) finish(true, translatePhrase("Yes:") + " " + decoyText())
+      else finish(false, translatePhrase("Something was free.") + " " + takeText(), freeArrows(null))
+    }
+    else if (kind() == "threat") {
       if (isNone()) finish(true, translatePhrase("Yes: their move threatens nothing."))
       else finish(false, translatePhrase("There was a threat.") + " " + threatText() + " " + meetsText(), threatArrows(null))
     }
@@ -386,6 +430,7 @@
     sayAloud(spoken(chosen) + ".")
     if (kind() == "moves") { findMove(chosen); return }
     const uci = chosen.from + chosen.to + (chosen.promotion || "")
+    if (kind() == "free") { freeMove(chosen, uci); return }
     if (isNone())
       finish(false, chosen.san + ". " + translatePhrase("Their move threatens nothing: the answer was None."), threatArrows(chosen))
     else if (record.accept.includes(uci))
@@ -396,7 +441,7 @@
 
   // ---- Your Checks, Your Captures: play every one
   const NOUNS = { checks : ["check", "checks"], captures : ["capture", "captures"],
-                  attacked : ["piece attacked", "pieces attacked"], hanging : ["piece hanging", "pieces hanging"] }
+                  attacked : ["piece attacked", "pieces attacked"] }
   const countText = () => record.count + " " + translatePhrase(NOUNS[exercise][record.count == 1 ? 0 : 1]) +
                           (record.count ? ": " + record.answer.join(", ") : "") + "."
   const NOT_ONE = { checks : "isn't a check.", captures : "isn't a capture." }
@@ -489,7 +534,9 @@
   // ---- Show: the answer, counted as wrong
   function showAnswer() {
     if (phase.value != ANSWER || flashing) return
-    if (kind() == "threat")
+    if (kind() == "free")
+      finish(false, isNone() ? translatePhrase("Nothing was free: the answer was None.") + " " + (record.bucket == "free_none_safe" ? "" : decoyText(true)) : takeText(), freeArrows(null))
+    else if (kind() == "threat")
       finish(false, isNone() ? translatePhrase("Their move threatens nothing: the answer was None.") : threatText() + " " + meetsText(), threatArrows(null))
     else if (kind() == "moves") {
       setArrows(record.answer.map(moveBySan).filter(Boolean).map((m) => arrow(m, found.includes(m.san) ? "green" : "blue")))
@@ -590,11 +637,11 @@
     else if (has("blindfold")) setMode("blindfold")
     else if (has("board")) setMode("board")
     else if (has("none")) nextNoneShare()
+    else if (has("free")) openExercise(EXERCISE_LIST.indexOf("free"))
     else if (has("threats") || has("threat")) openExercise(EXERCISE_LIST.indexOf("threats"))
     else if (has("checks")) openExercise(EXERCISE_LIST.indexOf("checks"))
     else if (has("captures")) openExercise(EXERCISE_LIST.indexOf("captures"))
     else if (has("attacked")) openExercise(EXERCISE_LIST.indexOf("attacked"))
-    else if (has("hanging")) openExercise(EXERCISE_LIST.indexOf("hanging"))
     else if (n >= 1 && n <= EXERCISE_LIST.length) openExercise(n - 1)
   }
 

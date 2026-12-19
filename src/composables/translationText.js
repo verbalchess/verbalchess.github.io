@@ -4771,6 +4771,14 @@ const rawJson = [
         "de": "hängend",
         "it": "presa",
         "pt": "penduradas"
+    },
+    {
+        "en": "free",
+        "es": "libres",
+        "fr": "libres",
+        "de": "freie",
+        "it": "liberi",
+        "pt": "livres"
     }
 ]
 
@@ -12433,22 +12441,6 @@ const phraseJson =
         "pt": "peças atacadas"
     },
     {
-        "en": "piece hanging",
-        "es": "pieza colgada",
-        "fr": "pièce en prise",
-        "de": "Figur hängt",
-        "it": "pezzo in presa",
-        "pt": "peça pendurada"
-    },
-    {
-        "en": "pieces hanging",
-        "es": "piezas colgadas",
-        "fr": "pièces en prise",
-        "de": "Figuren hängen",
-        "it": "pezzi in presa",
-        "pt": "peças penduradas"
-    },
-    {
         "en": "Not",
         "es": "No",
         "fr": "Pas",
@@ -12505,14 +12497,6 @@ const phraseJson =
         "pt": "Peças atacadas"
     },
     {
-        "en": "Hanging Pieces",
-        "es": "Piezas colgadas",
-        "fr": "Pièces en prise",
-        "de": "Hängende Figuren",
-        "it": "Pezzi in presa",
-        "pt": "Peças penduradas"
-    },
-    {
         "en": "Play every check you have.",
         "es": "Juega todos los jaques que tienes.",
         "fr": "Jouez tous vos échecs.",
@@ -12535,14 +12519,6 @@ const phraseJson =
         "de": "Tippe deine Figuren an, die angegriffen werden.",
         "it": "Tocca i tuoi pezzi che sono attaccati.",
         "pt": "Toque nas suas peças que estão atacadas."
-    },
-    {
-        "en": "Tap your pieces that are hanging (attacked and not defended).",
-        "es": "Toca tus piezas que están colgadas (atacadas y sin defensa).",
-        "fr": "Touchez vos pièces qui sont en prise (attaquées et non défendues).",
-        "de": "Tippe deine Figuren an, die hängen (angegriffen und nicht gedeckt).",
-        "it": "Tocca i tuoi pezzi che sono in presa (attaccati e non difesi).",
-        "pt": "Toque nas suas peças que estão penduradas (atacadas e sem defesa)."
     },
     {
         "en": "That's All",
@@ -12623,6 +12599,118 @@ const phraseJson =
         "de": "Keine deiner Figuren.",
         "it": "Nessuno dei tuoi pezzi.",
         "pt": "Nenhuma das suas peças."
+    },
+    {
+        "en": "Free Pieces",
+        "es": "Piezas libres",
+        "fr": "Pièces libres",
+        "de": "Freie Figuren",
+        "it": "Pezzi liberi",
+        "pt": "Peças livres"
+    },
+    {
+        "en": "Did their move leave anything to take?",
+        "es": "¿Su jugada dejó algo para capturar?",
+        "fr": "Leur coup a-t-il laissé quelque chose à prendre ?",
+        "de": "Hat ihr Zug etwas zum Schlagen stehen lassen?",
+        "it": "La loro mossa ha lasciato qualcosa da prendere?",
+        "pt": "O lance deles deixou algo para capturar?"
+    },
+    {
+        "en": "wins material.",
+        "es": "gana material.",
+        "fr": "gagne du matériel.",
+        "de": "gewinnt Material.",
+        "it": "vince materiale.",
+        "pt": "ganha material."
+    },
+    {
+        "en": "Something was free.",
+        "es": "Había algo libre.",
+        "fr": "Il y avait quelque chose de libre.",
+        "de": "Etwas war frei.",
+        "it": "C'era qualcosa di libero.",
+        "pt": "Havia algo livre."
+    },
+    {
+        "en": "Not free:",
+        "es": "No está libre:",
+        "fr": "Pas libre :",
+        "de": "Nicht frei:",
+        "it": "Non è libero:",
+        "pt": "Não está livre:"
+    },
+    {
+        "en": "Nothing was free: the answer was None.",
+        "es": "No había nada libre: la respuesta era Ninguna.",
+        "fr": "Rien n'était libre : la réponse était Aucune.",
+        "de": "Nichts war frei: die Antwort war Keine.",
+        "it": "Non c'era niente di libero: la risposta era Nessuna.",
+        "pt": "Nada estava livre: a resposta era Nenhuma."
+    },
+    {
+        "en": "doesn't win anything.",
+        "es": "no gana nada.",
+        "fr": "ne gagne rien.",
+        "de": "gewinnt nichts.",
+        "it": "non vince niente.",
+        "pt": "não ganha nada."
+    },
+    {
+        "en": "takes nothing.",
+        "es": "no captura nada.",
+        "fr": "ne prend rien.",
+        "de": "schlägt nichts.",
+        "it": "non prende niente.",
+        "pt": "não captura nada."
+    },
+    {
+        "en": "The piece on",
+        "es": "La pieza en",
+        "fr": "La pièce en",
+        "de": "Die Figur auf",
+        "it": "Il pezzo in",
+        "pt": "A peça em"
+    },
+    {
+        "en": "the piece on",
+        "es": "la pieza en",
+        "fr": "la pièce en",
+        "de": "die Figur auf",
+        "it": "il pezzo in",
+        "pt": "a peça em"
+    },
+    {
+        "en": "is defended: taking it loses material.",
+        "es": "está defendida: capturarla pierde material.",
+        "fr": "est défendue : la prendre perd du matériel.",
+        "de": "ist gedeckt: sie zu schlagen verliert Material.",
+        "it": "è difeso: prenderlo perde materiale.",
+        "pt": "está defendida: capturá-la perde material."
+    },
+    {
+        "en": "is poisoned: taking it loses to something worse.",
+        "es": "está envenenada: capturarla pierde ante algo peor.",
+        "fr": "est empoisonnée : la prendre perd face à pire.",
+        "de": "ist vergiftet: sie zu schlagen verliert gegen etwas Schlimmeres.",
+        "it": "è avvelenato: prenderlo perde contro qualcosa di peggio.",
+        "pt": "está envenenada: capturá-la perde para algo pior."
+    },
+    {
+        "en": "Nothing is free.",
+        "es": "No hay nada libre.",
+        "fr": "Rien n'est libre.",
+        "de": "Nichts ist frei.",
+        "it": "Niente è libero.",
+        "pt": "Nada está livre."
+    },
+    {
+        "en": "nothing is free.",
+        "es": "no hay nada libre.",
+        "fr": "rien n'est libre.",
+        "de": "nichts ist frei.",
+        "it": "niente è libero.",
+        "pt": "nada está livre."
     }
 ]
 
