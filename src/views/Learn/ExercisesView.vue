@@ -57,8 +57,8 @@
   // Exercises (Learn & My Games), from "Learn screens: checks, captures and threats":
   // real positions from games, the opponent's move played first. Three ways to answer:
   //   Their Threats    a move that meets the threat, or None
-  //   Your Checks,     play every one on the board (each found stays as a green arrow),
-  //   Your Captures    then That's All (finding the last one ends it too)
+  //   Your Checks,     play every one on the board (each shows green or red for a moment
+  //   Your Captures    and goes back), then That's All (finding the last one ends it too)
   //   Attacked Pieces, tap your pieces to mark them (tap again to unmark), then
   //   Hanging Pieces   That's All; or None when there are none
   // Separate exercises, each with its own rating, so the questions don't switch from
@@ -400,28 +400,40 @@
   const countText = () => record.count + " " + translatePhrase(NOUNS[exercise][record.count == 1 ? 0 : 1]) +
                           (record.count ? ": " + record.answer.join(", ") : "") + "."
   const NOT_ONE = { checks : "isn't a check.", captures : "isn't a capture." }
-  function foundArrows(extra = []) {
-    setArrows([...found.map(moveBySan).filter(Boolean).map((m) => arrow(m, "green")), ...extra])
-  }
+  // a move played: it stays on its square for a moment, green if it's one, red if
+  // not, then goes back. No arrows while finding them (they'd give the earlier ones
+  // away); they come with the result.
+  const FLASH_MS = 900
+  var flashing = false
   function findMove(chosen) {
+    if (flashing) return
     const san = chosen.san
-    showFen(chess.fen())                  // the board takes the move back
-    if (record.answer.includes(san)) {
-      if (!found.includes(san)) found.push(san)
-      foundArrows()
+    const right = record.answer.includes(san)
+    if (right && !found.includes(san)) found.push(san)
+    if (!right && !mistakes.includes(san)) mistakes.push(san)
+    const after = new Chess(chess.fen())
+    after.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
+    showFen(after.fen())                  // (a dragged piece is there already; a spoken one is shown)
+    setMarks([{ square : chosen.to, color : right ? "green" : "red" }])
+    feedback.value = right ? san + " ✓ · " + translatePhrase("Found") + ": " + found.length
+                           : san + " " + translatePhrase(NOT_ONE[exercise])
+    feedbackClass.value = right ? "ex-good" : "ex-bad"
+    flashing = true
+    availableMoves.value = []
+    const thisRecord = record
+    setTimeout(() => {
+      flashing = false
+      if (record != thisRecord || phase.value != ANSWER) return
+      showFen(chess.fen())
       setMarks([])
-      feedback.value = san + " ✓ · " + translatePhrase("Found") + ": " + found.length
-      feedbackClass.value = "ex-good"
-    }
-    else {
-      if (!mistakes.includes(san)) mistakes.push(san)
-      setMarks([{ square : chosen.to, color : "red" }])
-      feedback.value = san + " " + translatePhrase(NOT_ONE[exercise])
-      feedbackClass.value = "ex-bad"
-    }
-    if (found.length == record.count)
-      finish(mistakes.length == 0, (mistakes.length ? translatePhrase("All found, with a mistake:") + " " + mistakes.join(", ") + ". "
-                                                    : translatePhrase("All found:") + " ") + countText(), null)
+      if (found.length == record.count) {
+        finish(mistakes.length == 0, (mistakes.length ? translatePhrase("All found, with a mistake:") + " " + mistakes.join(", ") + ". "
+                                                      : translatePhrase("All found:") + " ") + countText(),
+               found.map(moveBySan).filter(Boolean).map((m) => arrow(m, "green")))
+        return
+      }
+      availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
+    }, FLASH_MS)
   }
 
   // ---- Attacked Pieces, Hanging Pieces: tap them
@@ -451,10 +463,12 @@
   function thatsAll() {
     if (phase.value != ANSWER) return
     if (kind() == "moves") {
+      if (flashing) return
       const missed = record.answer.filter((s) => !found.includes(s))
       if (!missed.length) return              // (finding the last one ends it)
-      foundArrows(missed.map(moveBySan).filter(Boolean).map((m) => arrow(m, "blue")))
-      finish(false, translatePhrase("Missed") + ": " + missed.join(", ") + ". " + countText(), null)
+      finish(false, translatePhrase("Missed") + ": " + missed.join(", ") + ". " + countText(),
+             [...found.map(moveBySan).filter(Boolean).map((m) => arrow(m, "green")),
+              ...missed.map(moveBySan).filter(Boolean).map((m) => arrow(m, "blue"))])
       return
     }
     if (kind() != "squares") return
@@ -474,7 +488,7 @@
 
   // ---- Show: the answer, counted as wrong
   function showAnswer() {
-    if (phase.value != ANSWER) return
+    if (phase.value != ANSWER || flashing) return
     if (kind() == "threat")
       finish(false, isNone() ? translatePhrase("Their move threatens nothing: the answer was None.") : threatText() + " " + meetsText(), threatArrows(null))
     else if (kind() == "moves") {
