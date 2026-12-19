@@ -175,7 +175,7 @@
   import { positionRows, summarizeMoves, loadOpenings, loadExplorerIndex, positionKey, BIN_LABELS, BANDS, bandRange,
            scoreSymbol, gamesText, linePercent } from '@/composables/explorerData.js'
   import { currentGames, myGamesMoves } from '@/composables/userGames.js'
-  import { analyseLines, stopSearch } from '@/composables/stockfishEngine.js'
+  import { analyseLinesRemembered, stopSearch } from '@/composables/stockfishEngine.js'
   import { loadExplorerSettings, saveExplorerSettings } from '@/composables/explorerSettings.js'
 import { storage } from '@/composables/profileStorage.js'
 
@@ -521,7 +521,7 @@ import { storage } from '@/composables/profileStorage.js'
     engineThinking.value = true
     let lines = []
     try {
-      lines = await analyseLines(fen, ENGINE_LINES, ENGINE_TIME_MS, () => thisPosition == positionCount)
+      lines = await analyseLinesRemembered(fen, ENGINE_LINES, ENGINE_TIME_MS, () => thisPosition == positionCount)
     } catch (e) {
       console.warn("explorer: Stockfish", e)
     }

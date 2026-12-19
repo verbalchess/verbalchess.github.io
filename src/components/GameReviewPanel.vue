@@ -90,7 +90,7 @@
   import { reviewGame, pointText, summaryText, severityMark, moveNumber, MATE } from '@/composables/gameReview.js'
   import { buildVerbalSan, buildAvailableMoves } from '@/composables/blindfoldSupport.js'
   import { parsePlay, SQUARE_WORD_LIST } from '@/composables/parsePlay.js'
-  import { stopSearch, analyseLines } from '@/composables/stockfishEngine.js'
+  import { stopSearch, analyseLines, rememberedLines } from '@/composables/stockfishEngine.js'
 
   const emit = defineEmits(['word-list', 'string-to-speak', 'explain'])
   const props = defineProps({
@@ -148,7 +148,6 @@
     const token = ++reviewing
     const wanted = () => token == reviewing
     analysisToken++
-    exploreCache.clear()
     exploring.value = false
     reviewed.value = false
     points.value = []
@@ -279,8 +278,9 @@
 
   // ---- Explore: from the position shown, the player makes any moves, and
   // Stockfish (on the device) shows its best four with their scores. What
-  // Stockfish found is kept by position for this game, so taking a move back
-  // (or coming back to a position) shows its four at once.
+  // Stockfish found is kept by position (stockfishEngine.js, shared with the
+  // explorer), so taking a move back, or coming back to a position, shows
+  // its four at once.
   const exploring = ref(false)
   const availableMoves = ref([])
   const lines = ref([])                 // { uci, san, white (score for White), text }
@@ -293,7 +293,6 @@
                       (voiceOn ? " (" + translateEnglishWords("play") + " " + translateEnglishWords("move") + ")" : "")
   const thinkingText = translatePhrase("Stockfish is thinking") + "..."
   const exploreNote = translatePhrase("Scores are for White: + White is better, - Black is better.")
-  const exploreCache = new Map()        // position (FEN) -> its lines
   let exploreChess = null
   let exploreFromFen = ""
   let analysisToken = 0
@@ -389,18 +388,15 @@
       return
     }
     const fenNow = exploreChess.fen()
-    if (exploreCache.has(fenNow)) {
-      stopSearch()                    // a search for the position before may still be running
-      thinking.value = false
-      lines.value = exploreCache.get(fenNow)
-      return
-    }
-    thinking.value = true
     const whiteToMove = exploreChess.turn() == "w"
-    let found = []
-    try { found = await analyseLines(fenNow, 4, 800) } catch (e) {}
-    if (token != analysisToken)
-      return                          // the position changed while it thought
+    // a search for the position just left goes on, so it's remembered too
+    let found = rememberedLines(fenNow, 4, 800)
+    if (!found) {
+      thinking.value = true
+      try { found = await analyseLines(fenNow, 4, 800) } catch (e) { found = [] }
+      if (token != analysisToken)
+        return                        // the position changed while it thought
+    }
     thinking.value = false
     lines.value = found.map((l) => {
       const test = new Chess(fenNow)
@@ -414,8 +410,6 @@
       const white = sign * l.score.value / 100
       return { uci : l.move, san, white, text : (white > 0 ? "+" : "") + white.toFixed(2) }
     })
-    if (lines.value.length)
-      exploreCache.set(fenNow, lines.value)
   }
 
   // ---- toolbar (at most 5)

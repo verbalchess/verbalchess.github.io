@@ -82,9 +82,12 @@ export async function evaluatePosition(fen) {
 
 // Ends the search in progress early: it resolves at once with what it has.
 export function stopSearch() {
-  if (worker && lineListener)
+  if (worker && lineListener) {
+    searchStopped = true
     worker.postMessage("stop")
+  }
 }
+let searchStopped = false      // the search running now was cut short by stopSearch
 
 // Starts the engine early (for example when Verbal Play opens), so the first
 // move doesn't wait for the download.
@@ -105,6 +108,31 @@ export function analysePosition(fen, milliseconds = 600) {
   return next
 }
 
+// What analyseLines found, by position (and how many lines, and how long),
+// for this visit: going back to a position (Explore's take back, the
+// explorer's Back) shows its lines at once instead of searching again.
+// Searches cut short by stopSearch aren't kept. The oldest are let go past 500.
+const remembered = new Map()
+const linesKey = (fen, count, milliseconds) => fen + "|" + count + "|" + milliseconds
+function rememberLines(fen, count, milliseconds, lines) {
+  const key = linesKey(fen, count, milliseconds)
+  remembered.delete(key)
+  remembered.set(key, lines)
+  if (remembered.size > 500)
+    remembered.delete(remembered.keys().next().value)
+}
+
+// The lines already found for the position, or null.
+export function rememberedLines(fen, count = 3, milliseconds = 800) {
+  return remembered.get(linesKey(fen, count, milliseconds)) || null
+}
+
+// analyseLines, answered at once when the position was searched before.
+export function analyseLinesRemembered(fen, count = 3, milliseconds = 800, isWanted = null) {
+  const known = rememberedLines(fen, count, milliseconds)
+  return known ? Promise.resolve(known) : analyseLines(fen, count, milliseconds, isWanted)
+}
+
 // The engine's best few moves in the position, at full strength (Learn With
 // Coach's engine scores, as ChessVis's multi-PV): resolves to a list, best
 // first, of { move (UCI), score } with the score from the side to move's
@@ -116,6 +144,7 @@ export function analyseLines(fen, count = 3, milliseconds = 800, isWanted = null
     if (isWanted && !isWanted())
       return []
     await startEngine()
+    searchStopped = false
     return new Promise((resolve) => {
       const lines = []
       lineListener = (line) => {
@@ -129,7 +158,10 @@ export function analyseLines(fen, count = 3, milliseconds = 800, isWanted = null
         if (line.startsWith("bestmove")) {
           lineListener = null
           worker.postMessage("setoption name MultiPV value 1")
-          resolve(lines.filter((l) => l))
+          const found = lines.filter((l) => l)
+          if (!searchStopped && found.length)
+            rememberLines(fen, count, milliseconds, found)
+          resolve(found)
         }
       }
       worker.postMessage("ucinewgame")
