@@ -12048,7 +12048,10 @@ const phraseJson =
   {"en": "Tournaments, questions and news", "es": "Torneos, preguntas y novedades", "fr": "Tournois, questions et nouvelles", "de": "Turniere, Fragen und Neuigkeiten", "it": "Tornei, domande e novità", "pt": "Torneios, perguntas e novidades"},
   {"en": "Newsletter on Substack", "es": "Boletín en Substack", "fr": "Newsletter sur Substack", "de": "Newsletter auf Substack", "it": "Newsletter su Substack", "pt": "Boletim no Substack"},
   {"en": "I post every new feature here", "es": "Aquí publico cada novedad", "fr": "J'y publie chaque nouvelle fonction", "de": "Hier stelle ich jede neue Funktion vor", "it": "Qui pubblico ogni nuova funzione", "pt": "Aqui publico cada nova funcionalidade"},
-  {"en": "Email Directly", "es": "Correo directo", "fr": "E-mail direct", "de": "Direkt per E-Mail", "it": "Email diretta", "pt": "Email direto"}
+  {"en": "Email Directly", "es": "Correo directo", "fr": "E-mail direct", "de": "Direkt per E-Mail", "it": "Email diretta", "pt": "Email direto"},
+  {"en": "Pull Games", "es": "Descargar partidas", "fr": "Récupérer les parties", "de": "Partien holen", "it": "Scarica partite", "pt": "Descarregar partidas"},
+  {"en": "Pull", "es": "Descargar", "fr": "Récupérer", "de": "Holen", "it": "Scarica", "pt": "Descarregar"},
+  {"en": "Type your Lichess or Chess.com user name first.", "es": "Escribe primero tu nombre de usuario de Lichess o de Chess.com.", "fr": "Tapez d'abord votre nom d'utilisateur Lichess ou Chess.com.", "de": "Gib zuerst deinen Lichess- oder Chess.com-Benutzernamen ein.", "it": "Scrivi prima il tuo nome utente Lichess o Chess.com.", "pt": "Digite primeiro seu nome de usuário do Lichess ou do Chess.com."}
 ]
 
 /*

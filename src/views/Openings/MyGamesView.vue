@@ -47,8 +47,8 @@
 
 <script setup>
   // My Games, as ChessVis's download screen: the player's Lichess and
-  // Chess.com usernames, and Pull Lichess Games / Pull Chess.com Games, which
-  // bring their games onto this device (all of them the first time, then the
+  // Chess.com usernames, and Pull Games, which brings their games from both
+  // sites onto this device, the two at once (all of them the first time, then the
   // new ones: userGames.js), how far each has been pulled, and how many games
   // wait for a score. Stockfish scores them here, in the background, at move
   // 15 (ChessVis does it on a server), while this screen is open. The table
@@ -56,8 +56,9 @@
   // ("Analyzing Your Downloaded Games"). Check Repertoire: the recent games
   // against the repertoires (RepertoireCheckView.vue).
   //
-  // Voice: "command lichess", "command chess com", "command analyze",
-  // "command explain", "command done".
+  // Voice: "command pull" (both sites), "command pull lichess" or
+  // "command pull chess com" (one), "command analyze", "command check
+  // repertoire", "command explain", "command done".
 
   import { IonPage, IonContent } from '@ionic/vue'
   import { ref, watch, onUnmounted } from 'vue'
@@ -127,26 +128,38 @@
     setToolbar()
   }
 
-  async function download(site) {
+  // Pull Games: every site with a user name, at the same time. One site
+  // (Enter in its box, or "command pull lichess"): just that one.
+  async function download(only = null) {
     if (busy.value)
       return
-    const name = names.value[site].trim()
-    if (!name) {
-      status.value = translatePhrase(site == "lichess" ? "Type your Lichess user name first." : "Type your Chess.com user name first.")
+    const sites = (only ? [only] : SITES).filter((site) => names.value[site].trim())
+    if (!sites.length) {
+      status.value = translatePhrase(only == "lichess" ? "Type your Lichess user name first." :
+                                     only == "chesscom" ? "Type your Chess.com user name first." :
+                                     "Type your Lichess or Chess.com user name first.")
       say(status.value)
       return
     }
     stopScoring()
     busy.value = true
     setToolbar()
-    await nameChanged(site)
-    status.value = siteName(site) + ": " + translatePhrase("downloading...")
-    const result = await downloadGames(site, name, (p) => {
-      status.value = siteName(site) + ": " + p.games + " " + translateEnglishWords("games") + (p.note ? " (" + p.note + ")" : "")
-    })
+    const line = {}
+    const show = () => { status.value = sites.map((site) => siteName(site) + ": " + line[site]).join(" · ") }
+    for (const site of sites) {
+      line[site] = translatePhrase("downloading...")
+      await nameChanged(site)
+    }
+    show()
+    await Promise.all(sites.map(async (site) => {
+      const result = await downloadGames(site, names.value[site].trim(), (p) => {
+        line[site] = p.games + " " + translateEnglishWords("games") + (p.note ? " (" + p.note + ")" : "")
+        show()
+      })
+      line[site] = result.error ? translatePhrase(result.error) : (result.added || 0) + " " + translatePhrase("new games")
+      show()
+    }))
     busy.value = false
-    status.value = siteName(site) + ": " + (result.error ? translatePhrase(result.error) :
-                   (result.added || 0) + " " + translatePhrase("new games"))
     say(status.value)
     await refresh()
     startScoring()
@@ -189,16 +202,15 @@
   }
   onUnmounted(stopScoring)
 
-  // ---- toolbar: Pull Lichess Games, Pull Chess.com Games, Analyze, Check Repertoire, Explain
-  const T_LICHESS = 0, T_CHESSCOM = 1, T_ANALYZE = 2, T_CHECK = 3, T_EXPLAIN = 4
+  // ---- toolbar: Pull Games, Analyze, Check Repertoire, Explain
+  const T_PULL = 0, T_ANALYZE = 2, T_CHECK = 3, T_EXPLAIN = 4
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   function setToolbar() {
     // a phone held upright: just the site's name, so the buttons don't wrap
     const narrow = windowSizeStore.getWindowSize.width < 500
     toolbarElements.value = [
-      { index : T_LICHESS, label : narrow ? "Lichess" : translatePhrase("Pull Lichess Games"), disabled : busy.value },
-      { index : T_CHESSCOM, label : narrow ? "Chess.com" : translatePhrase("Pull Chess.com Games"), disabled : busy.value },
+      { index : T_PULL, label : narrow ? translatePhrase("Pull") : translatePhrase("Pull Games"), disabled : busy.value },
       { index : T_ANALYZE, label : translateEnglishWords("Analyze"), disabled : busy.value || total.value == 0 },
       { index : T_CHECK, label : narrow ? translateEnglishWords("Check") : translatePhrase("Check Repertoire"), disabled : busy.value || total.value == 0 },
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
@@ -207,8 +219,7 @@
   }
 
   function toolbarClick(i) {
-    if (i == T_LICHESS) download("lichess")
-    else if (i == T_CHESSCOM) download("chesscom")
+    if (i == T_PULL) download()
     else if (i == T_ANALYZE) emit("where-next", "/mygamesanalysis")
     else if (i == T_CHECK) emit("where-next", "/repertoirecheck")
     else if (i == T_EXPLAIN) explainTourInitialize()
@@ -250,7 +261,7 @@
   }
 
   // ---- voice
-  const WORDS = "command lichess lee chess com dot pull analyze analysis check repertoire explain done mute listen scroll up down"
+  const WORDS = "command lichess lee chess com dot pull games analyze analysis check repertoire explain done mute listen scroll up down"
   emit("word-list", WORDS)
   watch(() => props.wordsSaidTrigger, () => {
     const text = props.wordsSaid
@@ -271,6 +282,7 @@
     // "pull lee chess" (the recognizer hears Lichess as "lee chess") before "chess" (Chess.com)
     else if (has("lichess") || has("lee")) download("lichess")
     else if (has("chess") || has("com")) download("chesscom")
+    else if (has("pull") || has("games")) download()
     else if ((has("analyze") || has("analysis")) && total.value) emit("where-next", "/mygamesanalysis")
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/openingsmenu")
