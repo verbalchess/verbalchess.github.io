@@ -142,3 +142,43 @@ export function analyseLines(fen, count = 3, milliseconds = 800, isWanted = null
   queue = next.catch(() => {})
   return next
 }
+
+// The engine's best line in the position, at full strength (Game Review):
+// resolves to { pv : [UCI moves], score } with the score from the side to
+// move's point of view ({ type : "cp" | "mate", value }), or { pv : [], score
+// : null } if it gave none. Queued with analysePosition. isWanted as above.
+export function analyseLine(fen, milliseconds = 1000, isWanted = null) {
+  const next = queue.then(async () => {
+    if (isWanted && !isWanted())
+      return { pv : [], score : null }
+    await startEngine()
+    return new Promise((resolve) => {
+      let pv = [], score = null
+      lineListener = (line) => {
+        if (line.startsWith("info") && line.includes(" pv ")) {
+          const multipv = line.match(/ multipv (\d+)/)
+          const found = line.match(/ score (cp|mate) (-?\d+)/)
+          const moves = line.match(/ pv (.+)$/)
+          if (found && moves && (multipv == null || multipv[1] == "1")) {
+            score = { type : found[1], value : parseInt(found[2]) }
+            pv = moves[1].trim().split(/\s+/)
+          }
+        }
+        if (line.startsWith("bestmove")) {
+          lineListener = null
+          const best = line.split(" ")[1] || ""
+          if (pv.length == 0 && best && best != "(none)")
+            pv = [best]
+          resolve({ pv, score })
+        }
+      }
+      worker.postMessage("ucinewgame")
+      worker.postMessage("setoption name Skill Level value 20")
+      worker.postMessage("setoption name MultiPV value 1")
+      worker.postMessage("position fen " + fen)
+      worker.postMessage("go movetime " + milliseconds)
+    })
+  })
+  queue = next.catch(() => {})
+  return next
+}

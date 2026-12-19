@@ -53,11 +53,12 @@
   // wait for a score. Stockfish scores them here, in the background, at move
   // 15 (ChessVis does it on a server), while this screen is open. The table
   // counts them by site and speed. Analyze: the games in the explorer
-  // ("Analyzing Your Downloaded Games"). Check Repertoire: the recent games
+  // ("Analyzing Your Downloaded Games"). Review: one game explained, its
+  // turning points (ReviewGamesView.vue). Check Repertoire: the recent games
   // against the repertoires (RepertoireCheckView.vue).
   //
   // Voice: "command pull" (both sites), "command pull lichess" or
-  // "command pull chess com" (one), "command analyze", "command check
+  // "command pull chess com" (one), "command review", "command analyze", "command check
   // repertoire", "command explain", "command done".
 
   import { IonPage, IonContent } from '@ionic/vue'
@@ -202,8 +203,8 @@
   }
   onUnmounted(stopScoring)
 
-  // ---- toolbar: Pull Games, Analyze, Check Repertoire, Explain
-  const T_PULL = 0, T_ANALYZE = 2, T_CHECK = 3, T_EXPLAIN = 4
+  // ---- toolbar: Pull Games, Review, Analyze, Check Repertoire, Explain
+  const T_PULL = 0, T_REVIEW = 1, T_ANALYZE = 2, T_CHECK = 3, T_EXPLAIN = 4
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   function setToolbar() {
@@ -211,6 +212,7 @@
     const narrow = windowSizeStore.getWindowSize.width < 500
     toolbarElements.value = [
       { index : T_PULL, label : narrow ? translatePhrase("Pull") : translatePhrase("Pull Games"), disabled : busy.value },
+      { index : T_REVIEW, label : translateEnglishWords("Review"), disabled : busy.value || total.value == 0 },
       { index : T_ANALYZE, label : translateEnglishWords("Analyze"), disabled : busy.value || total.value == 0 },
       { index : T_CHECK, label : narrow ? translateEnglishWords("Check") : translatePhrase("Check Repertoire"), disabled : busy.value || total.value == 0 },
       { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false },
@@ -220,6 +222,7 @@
 
   function toolbarClick(i) {
     if (i == T_PULL) download()
+    else if (i == T_REVIEW) emit("where-next", "/reviewgames")
     else if (i == T_ANALYZE) emit("where-next", "/mygamesanalysis")
     else if (i == T_CHECK) emit("where-next", "/repertoirecheck")
     else if (i == T_EXPLAIN) explainTourInitialize()
@@ -261,7 +264,7 @@
   }
 
   // ---- voice
-  const WORDS = "command lichess lee chess com dot pull games analyze analysis check repertoire explain done mute listen scroll up down"
+  const WORDS = "command lichess lee chess com dot pull games review analyze analysis check repertoire explain done mute listen scroll up down"
   emit("word-list", WORDS)
   watch(() => props.wordsSaidTrigger, () => {
     const text = props.wordsSaid
@@ -283,6 +286,7 @@
     else if (has("lichess") || has("lee")) download("lichess")
     else if (has("chess") || has("com")) download("chesscom")
     else if (has("pull") || has("games")) download()
+    else if (has("review") && total.value) emit("where-next", "/reviewgames")
     else if ((has("analyze") || has("analysis")) && total.value) emit("where-next", "/mygamesanalysis")
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/openingsmenu")

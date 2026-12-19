@@ -1,0 +1,38 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Revoir les parties
+</section>
+<section class="all">
+<h3>Revoir les parties</h3>
+<p>Vos parties récentes (les 50 plus récentes, ou toutes celles des 30 derniers jours s'il y en a plus). Touchez une partie, ou dites son numéro, pour qu'elle vous soit expliquée.</p>
+<p>La partie entière est récupérée sur Lichess ou Chess.com à l'ouverture. Si vous l'avez fait analyser sur Lichess, cette analyse est utilisée ; sinon Stockfish évalue chaque coup ici, ce qui prend quelques secondes.</p>
+<p>La revue trouve jusqu'à cinq <b>moments clés</b>, les vôtres et ceux de votre adversaire : les coups qui ont le plus coûté. Chacun dit, simplement :</p>
+<ul>
+  <li>le coup, et s'il s'agit d'une imprécision, d'une erreur ou d'une gaffe ;</li>
+  <li>ce qu'il a permis : une fourchette, un clouage, un mat du couloir, une pièce laissée en prise, etc. ;</li>
+  <li>le meilleur coup ;</li>
+  <li>la suite : si la réponse en a profité, ou l'a manqué.</li>
+</ul>
+<p>L'échiquier montre la position avant le coup : le coup joué en rouge, le meilleur en vert. Vos propres moments clés sont marqués à gauche de la liste.</p>
+<h3>À la voix</h3>
+<p>"~command~ ~three~" ouvre la troisième partie. Dans une partie : "~command~ ~next~", "~command~ ~previous~", "~command~ ~again~", "~command~ ~back~".</p>
+</section>
+</body>
+</html>
