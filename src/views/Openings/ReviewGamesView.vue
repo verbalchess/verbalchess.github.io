@@ -60,8 +60,8 @@
   // position here. Then up to five turning points, both sides', each named by
   // its pattern: "Move 14, you played h3. A mistake. It allowed a fork,
   // starting with Nxf7. Better was Nf5. They answered Nxf7 and took advantage."
-  // The board shows the position before the move, the move played in red and
-  // the better one in green.
+  // The board shows the position before the move, the move played in yellow
+  // and the better one in blue (a pair colour-blind players can tell apart).
   //
   // Voice: "command three" opens the third game; in a game, "command next",
   // "command previous", "command again" (or "repeat"), "command back".
@@ -191,16 +191,16 @@
   }
 
   // the board at a turning point: the position before the move, the move in
-  // red, the better one in green
+  // yellow, the better one in blue
   function showPoint(i, asked = true, before = "") {
     if (i < 0 || i >= points.value.length)
       return
     current.value = i
     const p = points.value[i]
     const arrow = (m, color) => m.from + "-" + m.to + "-" + color
-    const arrows = [arrow(p.played, "red")]
+    const arrows = [arrow(p.played, "yellow")]
     if (p.better && p.better.san != p.played.san)
-      arrows.push(arrow(p.better, "green"))
+      arrows.push(arrow(p.better, "blue"))
     boardArrows.value = []
     nextTick(() => setTimeout(() => {
       boardFen.value = p.fenBefore
