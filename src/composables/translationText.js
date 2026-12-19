@@ -12727,6 +12727,14 @@ const phraseJson =
         "de": "Du",
         "it": "Tu",
         "pt": "Você"
+    },
+    {
+        "en": "Play as",
+        "es": "Juegas con",
+        "fr": "Vous jouez",
+        "de": "Du spielst",
+        "it": "Giochi con",
+        "pt": "Você joga com"
     }
 ]
 

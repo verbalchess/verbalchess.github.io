@@ -68,6 +68,8 @@
   // to find where an exercise has such positions (Options: 0 to 75%). Right or wrong,
   // the rating changes once per position, and the answer waits on the board for Next
   // (Again: the same position, not rated). Board or blindfold, rated separately.
+  // One colour per session (Play as White or Black, on the list): a board from the
+  // other side's game is mirrored, so it's the same position from that side.
   // Quiet, as the review screens: only the moves are spoken.
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
@@ -88,7 +90,7 @@
   import { buildAvailableMoves, buildVerbalSan, buildPieceLocationStrings } from '@/composables/blindfoldSupport.js'
   import { fenToPosition, positionWords, squareWords } from '@/composables/boardRebuild.js'
   import { numberFromWords } from '@/composables/numberWords.js'
-  import { EXERCISE_LIST, NONE_SHARES, loadExerciseIndex, nextExercise, loadExerciseSettings, saveExerciseSettings,
+  import { EXERCISE_LIST, NONE_SHARES, asColour, loadExerciseIndex, nextExercise, loadExerciseSettings, saveExerciseSettings,
            loadExerciseRating, saveExerciseRating, playerRating, rateAnswer, loadSeen, addSeen } from '@/composables/exerciseData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -116,7 +118,7 @@
   const kind = () => KIND[exercise]
 
   // ---- voice
-  const LIST_WORDS = "command done explain mute listen scroll up down board blindfold none one two three four five " +
+  const LIST_WORDS = "command done explain mute listen scroll up down board blindfold none white black one two three four five " +
                      "free pieces threats threat checks captures attacked"
   const EXERCISE_WORDS = buildWordList("computer", languageInUse) +
         " command done explain mute listen none all show next again repeat read"
@@ -136,13 +138,15 @@
                 ratingText(loadExerciseRating(ex, "blindfold")) + " (" + translateEnglishWords("blindfold") + ")" }))
   }
   const modeName = (mode) => translateEnglishWords(mode == "blindfold" ? "Blindfold" : "Board")
-  const settingsLine = computed(() => translatePhrase("Mode") + ": " + modeName(settings.value.mode) + " · " +
+  const settingsLine = computed(() => translatePhrase("Play as") + ": " + colourName(settings.value.colour) + " · " +
+                                      translatePhrase("Mode") + ": " + modeName(settings.value.mode) + " · " +
                                       translatePhrase("Nothing to find") + ": " + settings.value.noneShare + "%")
   const listToolbar = ref([])
   const listToolbarTrigger = ref(0)
-  const L_MODE = 0, L_NONE = 1, L_EXPLAIN = 2
+  const L_MODE = 0, L_NONE = 1, L_EXPLAIN = 2, L_COLOUR = 3
   function setListToolbar() {
     listToolbar.value = [
+      { index : L_COLOUR, label : colourName(settings.value.colour == "w" ? "b" : "w"), disabled : false },
       { index : L_MODE, label : modeName(settings.value.mode == "board" ? "blindfold" : "board"), disabled : false },
       { index : L_NONE, label : translateEnglishWords("None") + " " + settings.value.noneShare + "%", disabled : false },
       { index : L_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false }]
@@ -153,6 +157,11 @@
     saveExerciseSettings(settings.value)
     setListToolbar()
   }
+  function setColour(colour) {
+    settings.value = { ...settings.value, colour }
+    saveExerciseSettings(settings.value)
+    setListToolbar()
+  }
   function nextNoneShare() {
     const i = NONE_SHARES.indexOf(settings.value.noneShare)
     settings.value = { ...settings.value, noneShare : NONE_SHARES[(i + 1) % NONE_SHARES.length] }
@@ -160,7 +169,8 @@
     setListToolbar()
   }
   function listToolbarClick(i) {
-    if (i == L_MODE) setMode(settings.value.mode == "board" ? "blindfold" : "board")
+    if (i == L_COLOUR) setColour(settings.value.colour == "w" ? "b" : "w")
+    else if (i == L_MODE) setMode(settings.value.mode == "board" ? "blindfold" : "board")
     else if (i == L_NONE) nextNoneShare()
     else if (i == L_EXPLAIN) explainTourInitialize()
   }
@@ -299,7 +309,7 @@
       feedback.value = translatePhrase("No positions are left for this exercise.")
       return
     }
-    record = next
+    record = asColour(next, settings.value.colour)       // (one colour per session: mirrored if need be)
     chess = new Chess(record.fen)
     playerColour = chess.turn() == "w" ? "b" : "w"
     orientation.value = playerColour == "w" ? "white" : "black"
@@ -641,6 +651,8 @@
     else if (has("listen")) setMuted(false)
     else if (has("blindfold")) setMode("blindfold")
     else if (has("board")) setMode("board")
+    else if (has("white")) setColour("w")
+    else if (has("black")) setColour("b")
     else if (has("none")) nextNoneShare()
     else if (has("free")) openExercise(EXERCISE_LIST.indexOf("free"))
     else if (has("threats") || has("threat")) openExercise(EXERCISE_LIST.indexOf("threats"))

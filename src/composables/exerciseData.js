@@ -126,9 +126,37 @@ export async function nextExercise(exercise, rating, noneShare, seen) {
   return null
 }
 
+// ---- one colour per session (Henry, Dec 19): a board from the other side's game is
+// mirrored, top to bottom with the colours swapped: the same position and the same
+// answer from the other side, so every board serves both colours.
+const flipRank = (text) => text.replace(/[1-8]/g, (d) => String(9 - Number(d)))
+const swapCase = (c) => c == c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()
+export function mirrorFen(fen) {
+  const [placement, turn, castling, ep, half, full] = fen.split(" ")
+  const rows = placement.split("/").reverse().map((row) => row.replace(/[a-zA-Z]/g, swapCase))
+  const castle = castling == "-" ? "-" : ["K", "Q", "k", "q"].filter((c) => castling.includes(swapCase(c))).join("")
+  return [rows.join("/"), turn == "w" ? "b" : "w", castle || "-", ep == "-" ? "-" : flipRank(ep), half, full].join(" ")
+}
+// every field that holds a square or a move: uci ("e2e4"), SAN ("Qxh2+", "R1e2") and
+// pieces ("Nc6") all name ranks by digits only, so flipping each digit mirrors them
+const MOVE_FIELDS = ["setup", "threat", "threatSan", "accept", "answer", "target"]
+export function mirrorRecord(record) {
+  const out = { ...record, fen : mirrorFen(record.fen), mirrored : !record.mirrored }
+  for (const field of MOVE_FIELDS) {
+    if (Array.isArray(record[field])) out[field] = record[field].map(flipRank)
+    else if (typeof record[field] == "string") out[field] = flipRank(record[field])
+  }
+  return out
+}
+// the colour that answers: the side to move after the setup move
+export const answeringColour = (record) => record.fen.split(" ")[1] == "w" ? "b" : "w"
+export function asColour(record, colour) {
+  return answeringColour(record) == colour ? record : mirrorRecord(record)
+}
+
 // ---- settings, ratings and the positions seen, per profile
 const KEY = "exercises"
-const DEFAULTS = { mode : "board", noneShare : 25 }
+const DEFAULTS = { mode : "board", noneShare : 25, colour : "w" }
 function readAll() {
   try { return JSON.parse(storage.getItem(KEY)) || {} } catch (error) { return {} }
 }
