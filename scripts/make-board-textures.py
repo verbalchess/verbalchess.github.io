@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the textured boards' images (public/assets/boards/): Marble and Wood.
+"""Make the textured boards' images (public/assets/boards/): Marble, Wood and Linen.
 
 The images are drawn from noise, not photographs, so they belong to the
 project. Run again to change them:
@@ -119,6 +119,51 @@ def dark_wood(rng):           # cherry
                 (144, 96, 82), 7, figure_waves(rng, 6) * 0.3)
 
 
+# ---- linen (Henry's father's old board: cream printed on navy book cloth) ----
+
+def weave(rng, pitch):
+    """The threads of a plain weave: rows across and columns down, each thread
+    a little thicker or thinner than the next (slubs). -0.5..0.5 around 0."""
+    y, x = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    rows = np.sin(y / pitch * np.pi) ** 2                          # weft
+    cols = np.sin(x / (pitch * 0.85) * np.pi) ** 2                 # warp, finer
+    thick_rows = noise(rng, 6, SIZE // int(pitch))                 # each row its own
+    thick_cols = noise(rng, SIZE // int(pitch * 0.85), 6)
+    return (rows * (0.6 + thick_rows) * 0.6 + cols * (0.6 + thick_cols) * 0.4) - 0.55
+
+
+def dashes(rng, pitch, density):
+    """Tiny dots where the weave's threads cross and the ink missed, so the
+    cloth shows through, in dotted lines along the weft: some threads carry
+    many, others few, as on a real print. 0..1."""
+    y, x = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    in_gap = np.cos(y / pitch * np.pi) ** 10                       # between weft threads
+    crossing = np.cos(x / (pitch * 0.85) * np.pi) ** 2             # where a warp thread dips
+    rows = SIZE // int(pitch)
+    row_strength = noise(rng, 4, rows)                             # this thread's share
+    bits = noise(rng, SIZE // 2, rows)
+    level = 1 - density - (row_strength - 0.5) * 0.7
+    return np.clip(in_gap * crossing * np.clip((bits - level) * 8, 0, 1) * 1.6, 0, 1)
+
+
+def light_linen(rng):
+    img = base((242, 231, 210))                                     # cream
+    img = mix(img, (228, 218, 196), (fractal(rng, start=4, octaves=4) - 0.4) * 1.2)   # uneven print
+    img = mix(img, (218, 208, 186), weave(rng, 4.0) * 0.7)
+    img = mix(img, (248, 243, 229), -weave(rng, 4.0) * 0.5)
+    img = mix(img, (52, 66, 92), dashes(rng, 4.0, 0.32) * 0.95)    # navy showing through
+    return img
+
+
+def dark_linen(rng):
+    img = base((37, 53, 80))                                        # navy
+    img = mix(img, (26, 38, 60), (fractal(rng, start=4, octaves=4) - 0.4) * 1.0)
+    img = mix(img, (50, 67, 96), weave(rng, 3.6) * 0.9)             # lit threads
+    img = mix(img, (20, 30, 50), -weave(rng, 3.6) * 0.8)            # shadowed threads
+    img = mix(img, (66, 84, 112), dashes(rng, 3.6, 0.04) * 0.3)     # a few loose fibres
+    return img
+
+
 def save(img, name):
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, name)
@@ -134,3 +179,5 @@ if __name__ == "__main__":
     save(dark_marble(rng), "marble-dark.jpg")
     save(light_wood(rng), "wood-light.jpg")
     save(dark_wood(rng), "wood-dark.jpg")
+    save(light_linen(rng), "linen-light.jpg")
+    save(dark_linen(rng), "linen-dark.jpg")
