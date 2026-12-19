@@ -1,0 +1,103 @@
+{
+ "v": 1,
+ "built": "2026-12-19",
+ "chunk": 200,
+ "buckets": {
+  "count_attacked": {
+   "total": 400,
+   "bands": {
+    "400": 1,
+    "500": 2,
+    "600": 1,
+    "700": 1
+   }
+  },
+  "count_attacked_none": {
+   "total": 400,
+   "bands": {
+    "400": 2,
+    "500": 1
+   }
+  },
+  "count_captures": {
+   "total": 400,
+   "bands": {
+    "400": 1,
+    "500": 2,
+    "600": 1,
+    "700": 1
+   }
+  },
+  "count_checks": {
+   "total": 400,
+   "bands": {
+    "400": 1,
+    "500": 2,
+    "600": 1,
+    "700": 1
+   }
+  },
+  "count_hanging": {
+   "total": 400,
+   "bands": {
+    "400": 1,
+    "500": 2
+   }
+  },
+  "count_hanging_none": {
+   "total": 400,
+   "bands": {
+    "400": 1,
+    "500": 2
+   }
+  },
+  "threat_capture": {
+   "total": 159,
+   "bands": {
+    "500": 1,
+    "600": 1
+   }
+  },
+  "threat_double": {
+   "total": 30,
+   "bands": {
+    "700": 1,
+    "800": 1
+   }
+  },
+  "threat_fork": {
+   "total": 33,
+   "bands": {
+    "600": 1,
+    "700": 1
+   }
+  },
+  "threat_mate": {
+   "total": 17,
+   "bands": {
+    "700": 1,
+    "800": 1
+   }
+  },
+  "threat_mate_in_one": {
+   "total": 25,
+   "bands": {
+    "400": 1,
+    "500": 1
+   }
+  },
+  "threat_none": {
+   "total": 15,
+   "bands": {
+    "600": 1
+   }
+  },
+  "threat_other": {
+   "total": 134,
+   "bands": {
+    "700": 1,
+    "800": 1
+   }
+  }
+ }
+}
