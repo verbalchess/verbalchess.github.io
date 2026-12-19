@@ -97,9 +97,11 @@ function whiteCp(score, whiteToMove) {
 // Resolves to { points : [...], scores, scored : "lichess" | "stockfish" };
 // scores[i] is White's view before the i-th move (scores[n] after the last),
 // for the move list's numbers.
+//
+// full.startFen: a game that didn't start from the usual position (piece odds).
 export async function reviewGame(full, mine, progress = () => {}, isWanted = () => true) {
   // every position: fen, and the move from it
-  const chess = new Chess()
+  const chess = full.startFen ? new Chess(full.startFen) : new Chess()
   const steps = []
   for (const san of full.sans) {
     const fen = chess.fen()
@@ -115,6 +117,10 @@ export async function reviewGame(full, mine, progress = () => {}, isWanted = () 
   const n = steps.length
   const scores = new Array(n + 1).fill(null)
   scores[0] = 20
+  if (full.startFen) {                 // piece odds: the start isn't level
+    const result = await analyseLine(full.startFen, QUICK_MS, isWanted)
+    scores[0] = whiteCp(result.score, full.startFen.split(" ")[1] == "w") ?? 0
+  }
   let scored = "lichess"
   if (full.evals) {
     for (let i = 0; i < n; i++)
@@ -179,7 +185,7 @@ export async function reviewGame(full, mine, progress = () => {}, isWanted = () 
       punished = kept >= 0.5 * drop
     }
     points.push({
-      ply, number : Math.floor(ply / 2) + 1, mover : step.move.color, drop,
+      ply, number : moveNumber(step.fen), mover : step.move.color, drop,
       fenBefore : step.fen, fenAfter : step.after,
       played : step.move,
       better : moveFrom(step.fen, better.pv[0]),
@@ -192,6 +198,26 @@ export async function reviewGame(full, mine, progress = () => {}, isWanted = () 
 }
 
 const uciOf = (m) => m.from + m.to + (m.promotion || "")
+
+// the move number of the move made from a position (its FEN's last field)
+export function moveNumber(fen) {
+  return parseInt(fen.split(" ")[5]) || 1
+}
+
+// Play the Engine keeps a score after each move, as text in White's view
+// ("+0.4", "-9.9", "#3", "#-2", "##" for mate on the board, "draw"); as
+// reviewGame's evals (centipawns, White's view), null where there's none, so
+// Stockfish fills it in.
+export function evalsFromScoreText(texts) {
+  return texts.map((t) => {
+    t = (t || "").trim()
+    if (t == "draw") return 0
+    let m = t.match(/^#(-?)(\d+)$/)
+    if (m) return m[1] == "-" ? -MATE + parseInt(m[2]) : MATE - parseInt(m[2])
+    if (/^[+-]?\d+(\.\d+)?$/.test(t)) return Math.round(parseFloat(t) * 100)
+    return null                        // "", "##" (the checkmate itself is found from the board)
+  })
+}
 
 // a UCI move in a position, as chess.js's move object (san, piece, ...), or null
 function moveFrom(fen, uci) {
