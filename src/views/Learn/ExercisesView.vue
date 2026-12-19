@@ -33,7 +33,8 @@
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :flagBadMove="true" :canPromoteToAnyPiece="false"
-                          :setSquareColor="squareMarks" :arrows="arrows" @board-move="boardMove" :pieceSet="pieceSet" />
+                          :setSquareColor="squareMarks" :arrows="arrows" @board-move="boardMove" :pieceSet="pieceSet"
+                          :reportFromTo="tapping" :resetFromTo="resetFromTo" @board-from-to-tap="squareTap" />
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="ex-heading" aria-live="polite">{{ heading }}</div>
@@ -41,9 +42,6 @@
             <div class="ex-line" v-for="(line, i) in infoLines" :key="i">{{ line }}</div>
             <div v-if="pieceLines.length" class="ex-pieces">
               <div v-for="(line, i) in pieceLines" :key="i">{{ line }}</div>
-            </div>
-            <div v-if="numberButtons" class="ex-numbers">
-              <button v-for="n in 6" :key="n" class="ex-number" @click="countAnswer(n - 1)">{{ n - 1 }}</button>
             </div>
             <div class="ex-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
             <div v-if="detail" class="ex-detail">{{ detail }}</div>
@@ -57,16 +55,18 @@
 
 <script setup>
   // Exercises (Learn & My Games), from "Learn screens: checks, captures and threats":
-  // real positions from Lichess games. The opponent's move is played, then:
-  //   Their Threats  "What does their move threaten?" A move that meets the threat,
-  //                  or None when there's nothing to meet.
-  //   Count Them     "How many checks do you have?" (or captures, pieces attacked,
-  //                  pieces hanging): a number, 0 to 5. Wrong about checks or
-  //                  captures: the player plays them out one by one to find them.
-  // About a quarter of the positions have nothing to find (Options: 0 to 75%).
-  // Right or wrong, the rating changes once per position, and the answer waits on
-  // the board for Next (Again: the same position, not rated). Board or blindfold,
-  // rated separately. Quiet, as the review screens: only the moves are spoken.
+  // real positions from games, the opponent's move played first. Three ways to answer:
+  //   Their Threats    a move that meets the threat, or None
+  //   Your Checks,     play every one on the board (each found stays as a green arrow),
+  //   Your Captures    then That's All (finding the last one ends it too)
+  //   Attacked Pieces, tap your pieces to mark them (tap again to unmark), then
+  //   Hanging Pieces   That's All; or None when there are none
+  // Separate exercises, each with its own rating, so the questions don't switch from
+  // one kind to another (Henry, Dec 19). About a quarter of the positions have nothing
+  // to find where an exercise has such positions (Options: 0 to 75%). Right or wrong,
+  // the rating changes once per position, and the answer waits on the board for Next
+  // (Again: the same position, not rated). Board or blindfold, rated separately.
+  // Quiet, as the review screens: only the moves are spoken.
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
   import { ref, computed, watch, onMounted, nextTick } from 'vue'
@@ -82,9 +82,9 @@
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { buildStyleToolbar, buildStyleTopline, availableWidthHeight, buildStyleMiddle,
            calculateChessBoardRect, isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
-  import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
+  import { buildWordList, parseGameWordsSaid, processDescribe, fileFromWord, rankFromWord } from '@/composables/parsePlay.js'
   import { buildAvailableMoves, buildVerbalSan, buildPieceLocationStrings } from '@/composables/blindfoldSupport.js'
-  import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
+  import { fenToPosition, positionWords, squareWords } from '@/composables/boardRebuild.js'
   import { numberFromWords } from '@/composables/numberWords.js'
   import { EXERCISE_LIST, NONE_SHARES, loadExerciseIndex, nextExercise, loadExerciseSettings, saveExerciseSettings,
            loadExerciseRating, saveExerciseRating, playerRating, rateAnswer, loadSeen, addSeen } from '@/composables/exerciseData.js'
@@ -105,23 +105,22 @@
 
   const SHOW_LIST = 0, SHOW_EXERCISE = 1, SHOW_EXPLAINTOUR = 2
   const showState = ref(SHOW_LIST)
-  const NAMES = { threats : "Their Threats", count : "Count Them" }
+  const NAMES = { threats : "Their Threats", checks : "Your Checks", captures : "Your Captures",
+                  attacked : "Attacked Pieces", hanging : "Hanging Pieces" }
   const name = (exercise) => translatePhrase(NAMES[exercise])
   const listTitle = translateEnglishWords("Exercises")
+  // how each exercise is answered
+  const KIND = { threats : "threat", checks : "moves", captures : "moves", attacked : "squares", hanging : "squares" }
+  const kind = () => KIND[exercise]
 
   // ---- voice
-  const NUMBER_WORDS = "zero one two three four five"
-  const LIST_WORDS = "command done explain mute listen scroll up down board blindfold none threats threat count " + NUMBER_WORDS
+  const LIST_WORDS = "command done explain mute listen scroll up down board blindfold none one two three four five " +
+                     "threats threat checks captures attacked hanging"
   const EXERCISE_WORDS = buildWordList("computer", languageInUse) +
-        " command done explain mute listen none show next again repeat read " + NUMBER_WORDS
+        " command done explain mute listen none all show next again repeat read"
   emit("word-list", LIST_WORDS)
 
   // quiet (App.vue QUIET_SCREENS), except the moves played and what the player asks for
-  var lastSpoken = ""
-  function say(text) {                 // kept for when this screen speaks (not now)
-    lastSpoken = text
-    emit('string-to-speak', true, text, false)
-  }
   const sayAloud = (text) => emit('string-to-speak', true, text, true)
 
   // ---- settings and the list
@@ -178,7 +177,7 @@
   var playerColour = "w"
   var practice = false                 // Again: the same position, not rated
   var lastMoveText = ""                // the opponent's move, as said
-  const LOADING = 0, ANSWER = 1, FIND = 2, RESULT = 3
+  const LOADING = 0, ANSWER = 1, RESULT = 2
   const phase = ref(LOADING)
   const boardFen = ref("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
   const orientation = ref("white")
@@ -195,9 +194,11 @@
   const feedback = ref("")
   const feedbackClass = ref("")
   const detail = ref("")
-  const shownExercise = ref("")          // (exercise, for the template)
-  const numberButtons = computed(() => shownExercise.value == "count" && phase.value == ANSWER)
-  var found = []                       // Count Them, finding them: the moves found so far
+  const tapping = ref(false)           // the board reports taps (Attacked, Hanging)
+  const resetFromTo = ref(0)
+  var found = []                       // Checks, Captures: the moves found
+  var mistakes = []                    // ... and the moves played that aren't
+  var marked = []                      // Attacked, Hanging: the squares marked
 
   var redrawSpaces = ""
   function showFen(fen) {
@@ -226,32 +227,25 @@
       pieceLines.value = []
   }
 
-  // the questions
-  const COUNT_QUESTIONS = {
-    count_checks : "How many checks do you have?",
-    count_captures : "How many captures do you have?",
-    count_attacked : "How many of your pieces are attacked?",
-    count_attacked_none : "How many of your pieces are attacked?",
-    count_hanging : "How many of your pieces are hanging (attacked and not defended)?",
-    count_hanging_none : "How many of your pieces are hanging (attacked and not defended)?" }
-  const questionFor = (bucket) => translatePhrase(exercise == "threats" ? "What does their move threaten?" : COUNT_QUESTIONS[bucket])
+  const QUESTIONS = { threats : "What does their move threaten?", checks : "Play every check you have.",
+                      captures : "Play every capture you have.", attacked : "Tap your pieces that are attacked.",
+                      hanging : "Tap your pieces that are hanging (attacked and not defended)." }
 
   // the toolbar
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
-  const T_NONE = 0, T_SHOW = 1, T_NEXT = 2, T_AGAIN = 3, T_EXPLAIN = 4
-  const LABELS = ["None", "Show", "Next", "Again", "Explain"]
+  const T_NONE = 0, T_ALL = 1, T_SHOW = 2, T_NEXT = 3, T_AGAIN = 4, T_EXPLAIN = 5
+  const LABELS = ["None", "That's All", "Show", "Next", "Again", "Explain"]
   function setToolbar() {
-    const list = phase.value == ANSWER ? (exercise == "threats" ? [T_NONE, T_SHOW, T_EXPLAIN] : [T_SHOW, T_EXPLAIN])
-               : phase.value == FIND ? [T_SHOW, T_NEXT, T_EXPLAIN]
-               : phase.value == RESULT ? [T_NEXT, T_AGAIN, T_EXPLAIN]
-               : [T_EXPLAIN]
-    toolbarElements.value = list.map((i) => ({ index : i, label : translateEnglishWords(LABELS[i]), disabled : false }))
+    const answering = { threat : [T_NONE, T_SHOW, T_EXPLAIN], moves : [T_ALL, T_SHOW, T_EXPLAIN], squares : [T_ALL, T_NONE, T_SHOW, T_EXPLAIN] }
+    const list = phase.value == ANSWER ? answering[kind()] : phase.value == RESULT ? [T_NEXT, T_AGAIN, T_EXPLAIN] : [T_EXPLAIN]
+    toolbarElements.value = list.map((i) => ({ index : i, label : i == T_ALL ? translatePhrase(LABELS[i]) : translateEnglishWords(LABELS[i]), disabled : false }))
     toolbarTrigger.value++
   }
   function toolbarClick(i) {
     switch (i) {
       case T_NONE : noneAnswer(); break
+      case T_ALL : thatsAll(); break
       case T_SHOW : showAnswer(); break
       case T_NEXT : startPosition(); break
       case T_AGAIN : startPosition(record); break
@@ -263,7 +257,6 @@
     exercise = EXERCISE_LIST[i]
     if (!exercise) return
     exerciseTitle.value = name(exercise)
-    shownExercise.value = exercise
     player = await playerRating(exercise, settings.value.mode)
     seen = loadSeen(exercise)
     showState.value = SHOW_EXERCISE
@@ -276,12 +269,15 @@
   async function startPosition(again = null) {
     phase.value = LOADING
     practice = !!again
+    lastChange = null
     feedback.value = translatePhrase("Loading") + "..."
     feedbackClass.value = ""
     detail.value = ""
     question.value = ""
     infoLines.value = []
     availableMoves.value = []
+    tapping.value = false
+    found = []; mistakes = []; marked = []
     setArrows([])
     setMarks([])
     setToolbar()
@@ -320,8 +316,12 @@
         if (record != thisRecord) return
         showFen(chess.fen())
         phase.value = ANSWER
-        question.value = questionFor(record.bucket)
-        if (exercise == "threats")
+        question.value = translatePhrase(QUESTIONS[exercise])
+        if (kind() == "squares") {
+          tapping.value = true
+          resetFromTo.value++
+        }
+        else
           availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
         blindPieces(true)
         setToolbar()
@@ -330,56 +330,62 @@
     }, 700)
   }
 
-  // ---- Their Threats
   const isNone = () => record.bucket.endsWith("_none")
-  const sanOf = (fen, uci) => {
+  const moveFrom = (fen, uci) => {
     try { return new Chess(fen).move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined }) }
     catch (error) { return null }
   }
-  // the threat, as their move if the player passed
+  const moveBySan = (san) => { try { return new Chess(chess.fen()).move(san) } catch (error) { return null } }
+  const arrow = (m, colour) => m.from + "-" + m.to + "-" + colour
+
+  // ---- Their Threats
+  // the threat: their move if the player passed
   function threatMove() {
     const parts = chess.fen().split(" ")
     parts[1] = parts[1] == "w" ? "b" : "w"
     parts[3] = "-"
-    return sanOf(parts.join(" "), record.threat)
+    return moveFrom(parts.join(" "), record.threat)
   }
   const THREAT_KINDS = { threat_mate_in_one : "mate in one", threat_mate : "a mating attack", threat_capture : "to win material",
                          threat_fork : "a fork", threat_double : "two of your pieces at once" }
   function threatText() {
-    const kind = THREAT_KINDS[record.bucket]
-    return translatePhrase("They threatened") + " " + (kind ? translatePhrase(kind) + " (" + record.threatSan + ")" : record.threatSan) + "."
+    const k = THREAT_KINDS[record.bucket]
+    return translatePhrase("They threatened") + " " + (k ? translatePhrase(k) + " (" + record.threatSan + ")" : record.threatSan) + "."
   }
   function meetsText() {
-    const best = sanOf(chess.fen(), record.accept[0])
+    const best = moveFrom(chess.fen(), record.accept[0])
     return best ? best.san + " " + translatePhrase("meets it.") : ""
   }
   function threatArrows(played) {
     const list = []
-    if (played) list.push(played.from + "-" + played.to + "-yellow")
+    if (played) list.push(arrow(played, "yellow"))
     if (!isNone()) {
       const threat = threatMove()
-      if (threat) list.push(threat.from + "-" + threat.to + "-red")
-      const best = sanOf(chess.fen(), record.accept[0])
-      if (best && (!played || best.san != played.san)) list.push(best.from + "-" + best.to + "-blue")
+      if (threat) list.push(arrow(threat, "red"))
+      const best = moveFrom(chess.fen(), record.accept[0])
+      if (best && (!played || best.san != played.san)) list.push(arrow(best, "blue"))
     }
     return list
   }
 
   function noneAnswer() {
-    if (phase.value != ANSWER || exercise != "threats") return
-    if (isNone())
-      finish(true, translatePhrase("Yes: their move threatens nothing."))
-    else
-      finish(false, translatePhrase("There was a threat.") + " " + threatText() + " " + meetsText(), threatArrows(null))
+    if (phase.value != ANSWER) return
+    if (kind() == "threat") {
+      if (isNone()) finish(true, translatePhrase("Yes: their move threatens nothing."))
+      else finish(false, translatePhrase("There was a threat.") + " " + threatText() + " " + meetsText(), threatArrows(null))
+    }
+    else if (kind() == "squares") {
+      marked = []
+      thatsAll()
+    }
   }
 
   function boardMove(i) {
-    if (i == null || i < 0 || i >= availableMoves.value.length) return
+    if (phase.value != ANSWER || i == null || i < 0 || i >= availableMoves.value.length) return
     const chosen = availableMoves.value[i].chessJS
-    if (phase.value == FIND) { findMove(chosen); return }
-    if (phase.value != ANSWER || exercise != "threats") return
-    const uci = chosen.from + chosen.to + (chosen.promotion || "")
     sayAloud(spoken(chosen) + ".")
+    if (kind() == "moves") { findMove(chosen); return }
+    const uci = chosen.from + chosen.to + (chosen.promotion || "")
     if (isNone())
       finish(false, chosen.san + ". " + translatePhrase("Their move threatens nothing: the answer was None."), threatArrows(chosen))
     else if (record.accept.includes(uci))
@@ -388,95 +394,102 @@
       finish(false, chosen.san + " " + translatePhrase("doesn't meet it.") + " " + threatText() + " " + meetsText(), threatArrows(chosen))
   }
 
-  // ---- Count Them
-  const countIsMoves = () => record.bucket == "count_checks" || record.bucket == "count_captures"
-  const NOUNS = { count_checks : ["check", "checks"], count_captures : ["capture", "captures"],
-                  count_attacked : ["piece attacked", "pieces attacked"], count_attacked_none : ["piece attacked", "pieces attacked"],
-                  count_hanging : ["piece hanging", "pieces hanging"], count_hanging_none : ["piece hanging", "pieces hanging"] }
-  const countText = () => record.count + " " + translatePhrase(NOUNS[record.bucket][record.count == 1 ? 0 : 1]) +
+  // ---- Your Checks, Your Captures: play every one
+  const NOUNS = { checks : ["check", "checks"], captures : ["capture", "captures"],
+                  attacked : ["piece attacked", "pieces attacked"], hanging : ["piece hanging", "pieces hanging"] }
+  const countText = () => record.count + " " + translatePhrase(NOUNS[exercise][record.count == 1 ? 0 : 1]) +
                           (record.count ? ": " + record.answer.join(", ") : "") + "."
-  // the answer on the board: arrows for the moves, the pieces' squares marked
-  function countMarks(list = record.answer) {
-    if (countIsMoves()) {
-      setArrows(list.map(moveBySan).filter(Boolean).map((m) => m.from + "-" + m.to + "-green"))
-      setMarks([])
-    }
-    else {
-      setArrows([])
-      setMarks(list.map((p) => ({ square : p.slice(1), color : "red" })))
-    }
+  const NOT_ONE = { checks : "isn't a check.", captures : "isn't a capture." }
+  function foundArrows(extra = []) {
+    setArrows([...found.map(moveBySan).filter(Boolean).map((m) => arrow(m, "green")), ...extra])
   }
-  function moveBySan(san) {
-    try { return new Chess(chess.fen()).move(san) } catch (error) { return null }
-  }
-
-  function countAnswer(n) {
-    if (phase.value != ANSWER || exercise != "count") return
-    if (n == record.count) {
-      countMarks()
-      finish(true, translatePhrase("Yes:") + " " + countText())
-      return
-    }
-    record_(false)
-    if (countIsMoves()) {
-      // the player finds them, playing each one on the board
-      phase.value = FIND
-      found = []
-      feedback.value = translatePhrase("Not") + " " + n + ". " + translatePhrase("Play each one on the board to find them.") + " " +
-                       translatePhrase("Found") + ": 0 / " + record.count
-      feedbackClass.value = "ex-bad"
-      detail.value = ratingChangeText()
-      infoLines.value = [translatePhrase("You play") + " " + colourName(playerColour)]
-      availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
-      setToolbar()
-      return
-    }
-    countMarks()
-    finish(false, translatePhrase("Not") + " " + n + ". " + countText())
-  }
-
   function findMove(chosen) {
     const san = chosen.san
-    sayAloud(spoken(chosen) + ".")
     showFen(chess.fen())                  // the board takes the move back
-    if (record.answer.includes(san) && !found.includes(san)) {
-      found.push(san)
-      setArrows(found.map((s) => moveBySan(s)).filter(Boolean).map((m) => m.from + "-" + m.to + "-green"))
+    if (record.answer.includes(san)) {
+      if (!found.includes(san)) found.push(san)
+      foundArrows()
       setMarks([])
+      feedback.value = san + " ✓ · " + translatePhrase("Found") + ": " + found.length
+      feedbackClass.value = "ex-good"
     }
-    else if (!record.answer.includes(san))
+    else {
+      if (!mistakes.includes(san)) mistakes.push(san)
       setMarks([{ square : chosen.to, color : "red" }])
-    feedback.value = (record.answer.includes(san) ? san + " ✓" : san + " ✗") + " · " + translatePhrase("Found") + ": " + found.length + " / " + record.count
-    if (found.length == record.count) {
-      phase.value = RESULT
-      availableMoves.value = []
-      feedback.value = translatePhrase("All found:") + " " + countText()
-      setToolbar()
+      feedback.value = san + " " + translatePhrase(NOT_ONE[exercise])
+      feedbackClass.value = "ex-bad"
     }
+    if (found.length == record.count)
+      finish(mistakes.length == 0, (mistakes.length ? translatePhrase("All found, with a mistake:") + " " + mistakes.join(", ") + ". "
+                                                    : translatePhrase("All found:") + " ") + countText(), null)
+  }
+
+  // ---- Attacked Pieces, Hanging Pieces: tap them
+  // a tap on the board (the board reports "from", then "to": either one is a tap)
+  function squareTap(fromN, toN, fromUci, toUci) {
+    resetFromTo.value++                   // every tap starts again
+    if (phase.value != ANSWER || kind() != "squares") return
+    toggleSquare(toUci || fromUci)
+  }
+  function toggleSquare(square) {
+    const piece = chess.get(square)
+    if (!piece || piece.color != playerColour || piece.type == "k") {
+      feedback.value = squareWords(square, fileWords) + ": " + translatePhrase("tap your own pieces (not the king).")
+      feedbackClass.value = ""
+      return
+    }
+    marked = marked.includes(square) ? marked.filter((s) => s != square) : [...marked, square]
+    setMarks(marked.map((s) => ({ square : s, color : "blue_frame" })))
+    feedback.value = translatePhrase("Marked") + ": " + (marked.length ? marked.map(pieceName).join(", ") : "-")
+    feedbackClass.value = ""
+    sayAloud(squareWords(square, fileWords) + (marked.includes(square) ? "" : " " + translatePhrase("unmarked")) + ".")
+  }
+  const pieceName = (square) => { const p = chess.get(square); return (p.type == "p" ? "P" : p.type.toUpperCase()) + square }
+  const answerSquares = () => record.answer.map((p) => p.slice(1))
+
+  // That's All: the moves found, or the pieces marked, are the answer
+  function thatsAll() {
+    if (phase.value != ANSWER) return
+    if (kind() == "moves") {
+      const missed = record.answer.filter((s) => !found.includes(s))
+      if (!missed.length) return              // (finding the last one ends it)
+      foundArrows(missed.map(moveBySan).filter(Boolean).map((m) => arrow(m, "blue")))
+      finish(false, translatePhrase("Missed") + ": " + missed.join(", ") + ". " + countText(), null)
+      return
+    }
+    if (kind() != "squares") return
+    const answer = answerSquares()
+    const missed = answer.filter((s) => !marked.includes(s))
+    const extra = marked.filter((s) => !answer.includes(s))
+    setMarks([...answer.filter((s) => marked.includes(s)).map((square) => ({ square, color : "green" })),
+              ...missed.map((square) => ({ square, color : "red" })),
+              ...extra.map((square) => ({ square, color : "yellow" }))])
+    if (!missed.length && !extra.length)
+      finish(true, translatePhrase("Yes:") + " " + (record.count ? countText() : translatePhrase("none of your pieces.")), null)
+    else
+      finish(false, (missed.length ? translatePhrase("Missed") + ": " + missed.map(pieceName).join(", ") + ". " : "") +
+                    (extra.length ? translatePhrase("Not") + ": " + extra.map(pieceName).join(", ") + ". " : "") +
+                    (record.count ? countText() : translatePhrase("None of your pieces.")), null)
   }
 
   // ---- Show: the answer, counted as wrong
   function showAnswer() {
-    if (phase.value == FIND) {
-      countMarks()
-      phase.value = RESULT
-      availableMoves.value = []
-      feedback.value = countText()
-      setToolbar()
-      return
-    }
     if (phase.value != ANSWER) return
-    if (exercise == "threats")
+    if (kind() == "threat")
       finish(false, isNone() ? translatePhrase("Their move threatens nothing: the answer was None.") : threatText() + " " + meetsText(), threatArrows(null))
+    else if (kind() == "moves") {
+      setArrows(record.answer.map(moveBySan).filter(Boolean).map((m) => arrow(m, found.includes(m.san) ? "green" : "blue")))
+      finish(false, countText(), null)
+    }
     else {
-      countMarks()
-      finish(false, countText())
+      setMarks(answerSquares().map((square) => ({ square, color : "red" })))
+      finish(false, record.count ? countText() : translatePhrase("None of your pieces."), null)
     }
   }
 
   // ---- the result: the rating changes once per position (not on Again)
   var lastChange = null
-  function record_(right) {
+  function rate(right) {
     if (practice || lastChange != null) return
     const before = Math.round(player.r)
     player = rateAnswer(player, record.rating, right)
@@ -490,52 +503,58 @@
     return translatePhrase("Your rating") + ": " + Math.round(player.r) + " (" + (lastChange >= 0 ? "+" : "") + lastChange + ")"
   }
   function finish(right, text, arrowList = null) {
-    record_(right)
+    rate(right)
     infoLines.value = [translatePhrase("You play") + " " + colourName(playerColour)]     // (the new rating is below)
     phase.value = RESULT
     availableMoves.value = []
+    tapping.value = false
     blindPieces(false)
     if (arrowList) setArrows(arrowList)
     feedback.value = (right ? "✓ " : "✗ ") + text
     feedbackClass.value = right ? "ex-good" : "ex-bad"
     detail.value = ratingChangeText()
-    lastSpoken = feedback.value
     setToolbar()
   }
-  watch(phase, (p) => { if (p == LOADING) lastChange = null })
 
   function readBoard() {
     if (!chess) return
     sayAloud(positionWords(fenToPosition(chess.fen()), fileWords) + " " + colourName(chess.turn()) + " " + translatePhrase("to move") + ".")
   }
 
+  // a square said ("e five", "command e five"): the first file and rank in the words
+  function squareFromWords(words) {
+    for (let i = 0; i + 1 < words.length; i++) {
+      const f = fileFromWord(words[i]), r = rankFromWord(words[i + 1])
+      if (f && r) return f + r
+    }
+    return ""
+  }
+
   // ---- what was said
   function exerciseWords(words) {
     const at = words.indexOf("command")
+    const said = at >= 0 ? words.slice(at + 1) : words
+    const has = (w) => said.includes(w)
     if (at >= 0) {
-      const said = words.slice(at + 1)
-      const has = (w) => said.includes(w)
-      const n = numberFromWords(said.map((w) => w == "zero" ? "0" : w))
-      if (has("explain")) explainTourInitialize()
-      else if (has("done")) backToList()
-      else if (has("mute")) setMuted(true)
-      else if (has("listen")) setMuted(false)
-      else if (has("none")) noneAnswer()
-      else if (has("show")) showAnswer()
-      else if (has("next")) { if (phase.value == RESULT || phase.value == FIND) startPosition() }
-      else if (has("again")) { if (phase.value == RESULT && record) startPosition(record) }
-      else if (has("repeat")) sayAloud([lastMoveText, question.value, feedback.value].filter(Boolean).join(" "))
-      else if (has("read")) readBoard()
-      else if (n >= 0 && exercise == "count") countAnswer(n)
+      if (has("explain")) { explainTourInitialize(); return }
+      if (has("done")) { backToList(); return }
+      if (has("mute")) { setMuted(true); return }
+      if (has("listen")) { setMuted(false); return }
+      if (has("none")) { noneAnswer(); return }
+      if (has("all")) { thatsAll(); return }
+      if (has("show")) { showAnswer(); return }
+      if (has("next")) { if (phase.value == RESULT) startPosition(); return }
+      if (has("again")) { if (phase.value == RESULT && record) startPosition(record); return }
+      if (has("repeat")) { sayAloud([lastMoveText, question.value, feedback.value].filter(Boolean).join(" ")); return }
+      if (has("read")) { readBoard(); return }
+    }
+    if (phase.value != ANSWER) return
+    // Attacked, Hanging: a square marks or unmarks that piece
+    if (kind() == "squares") {
+      const square = squareFromWords(said)
+      if (square) toggleSquare(square)
       return
     }
-    // Count Them: a number alone
-    if (exercise == "count" && phase.value == ANSWER) {
-      const n = numberFromWords(words.map((w) => w == "zero" ? "0" : w))
-      if (n >= 0) countAnswer(n)
-      return
-    }
-    if (phase.value != ANSWER && phase.value != FIND) return
     const result = parseGameWordsSaid(words.join(" "), true, false, availableMoves, "no")
     if (result[0] == "play") boardMove(result[1])
     else if (result[0] == "describe")
@@ -558,7 +577,10 @@
     else if (has("board")) setMode("board")
     else if (has("none")) nextNoneShare()
     else if (has("threats") || has("threat")) openExercise(EXERCISE_LIST.indexOf("threats"))
-    else if (has("count")) openExercise(EXERCISE_LIST.indexOf("count"))
+    else if (has("checks")) openExercise(EXERCISE_LIST.indexOf("checks"))
+    else if (has("captures")) openExercise(EXERCISE_LIST.indexOf("captures"))
+    else if (has("attacked")) openExercise(EXERCISE_LIST.indexOf("attacked"))
+    else if (has("hanging")) openExercise(EXERCISE_LIST.indexOf("hanging"))
     else if (n >= 1 && n <= EXERCISE_LIST.length) openExercise(n - 1)
   }
 
@@ -576,6 +598,7 @@
 
   function backToList() {
     record = null
+    tapping.value = false
     showState.value = SHOW_LIST
     buildList()
     emit("word-list", LIST_WORDS)
@@ -618,7 +641,7 @@
   const styleBoard = ref({ position : "absolute", top : "0px", left : "0px", width : "0px", height : "0px" })
   const styleTextArea = ref({ position : "absolute", "overflow-y" : "auto", top : "0px", left : "0px",
                               width : "0px", height : "0px", "font-size" : "16px", "text-align" : "center" })
-  const BELOW_BOARD = 170
+  const BELOW_BOARD = 150
   function updateWidthHeights() {
     const space = availableWidthHeight()
     styleToolbar.value = buildStyleToolbar(space)
@@ -658,9 +681,6 @@
 .ex-question { font-size: 19px; font-weight: 700; margin: 6px 0; }
 .ex-line { font-size: 15px; margin: 2px 0; }
 .ex-pieces { font-size: 17px; margin: 8px 0; word-spacing: 2px; line-height: 1.5; }
-.ex-numbers { display: flex; justify-content: center; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
-.ex-number { width: 48px; height: 48px; font-size: 22px; font-weight: 700; border-radius: 8px; border: 1px solid #888;
-             background: var(--ion-color-step-100, #f0f0f0); color: inherit; cursor: pointer; }
 .ex-feedback { margin-top: 8px; font-size: 17px; line-height: 1.4; font-weight: 600; }
 .ex-detail { margin-top: 6px; font-size: 15px; opacity: 0.9; }
 .ex-good { color: #2fb14f; }

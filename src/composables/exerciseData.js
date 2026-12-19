@@ -24,13 +24,17 @@ const BASES = import.meta.env.VITE_EXERCISES_URL ? [import.meta.env.VITE_EXERCIS
 let BASE = BASES[0]
 
 // each exercise: the buckets with something to find, and the "none" buckets
+// (Henry, Dec 19: the counting questions as separate exercises, so they don't
+// switch from one kind to another)
 export const EXERCISE_BUCKETS = {
   threats : { some : ["threat_mate_in_one", "threat_mate", "threat_capture", "threat_fork", "threat_double", "threat_other"],
               none : ["threat_none"] },
-  count : { some : ["count_checks", "count_captures", "count_attacked", "count_hanging"],
-            none : ["count_attacked_none", "count_hanging_none"] },
+  checks : { some : ["count_checks"], none : [] },
+  captures : { some : ["count_captures"], none : [] },
+  attacked : { some : ["count_attacked"], none : ["count_attacked_none"] },
+  hanging : { some : ["count_hanging"], none : ["count_hanging_none"] },
 }
-export const EXERCISE_LIST = ["threats", "count"]          // in the order of the list (the design's numbering)
+export const EXERCISE_LIST = ["threats", "checks", "captures", "attacked", "hanging"]     // in the list's order
 export const MODES = ["board", "blindfold"]
 export const NONE_SHARES = [0, 25, 50, 75]
 export const NEAR = 150                                      // a position within this of the player's rating

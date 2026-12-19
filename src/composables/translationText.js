@@ -4747,6 +4747,30 @@ const rawJson = [
         "de": "Drohung",
         "it": "minaccia",
         "pt": "ameaça"
+    },
+    {
+        "en": "checks",
+        "es": "jaques",
+        "fr": "échecs",
+        "de": "schachs",
+        "it": "scacchi",
+        "pt": "xeques"
+    },
+    {
+        "en": "attacked",
+        "es": "atacadas",
+        "fr": "attaquées",
+        "de": "angegriffen",
+        "it": "attaccati",
+        "pt": "atacadas"
+    },
+    {
+        "en": "hanging",
+        "es": "colgadas",
+        "fr": "prise",
+        "de": "hängend",
+        "it": "presa",
+        "pt": "penduradas"
     }
 ]
 
@@ -12209,52 +12233,12 @@ const phraseJson =
         "pt": "As ameaças deles"
     },
     {
-        "en": "Count Them",
-        "es": "Cuéntalos",
-        "fr": "Comptez-les",
-        "de": "Zähl sie",
-        "it": "Contali",
-        "pt": "Conte-os"
-    },
-    {
         "en": "What does their move threaten?",
         "es": "¿Qué amenaza su jugada?",
         "fr": "Que menace leur coup ?",
         "de": "Was droht ihr Zug?",
         "it": "Che cosa minaccia la loro mossa?",
         "pt": "O que ameaça o lance deles?"
-    },
-    {
-        "en": "How many checks do you have?",
-        "es": "¿Cuántos jaques tienes?",
-        "fr": "Combien d'échecs avez-vous ?",
-        "de": "Wie viele Schachgebote hast du?",
-        "it": "Quanti scacchi hai?",
-        "pt": "Quantos xeques você tem?"
-    },
-    {
-        "en": "How many captures do you have?",
-        "es": "¿Cuántas capturas tienes?",
-        "fr": "Combien de prises avez-vous ?",
-        "de": "Wie viele Schlagzüge hast du?",
-        "it": "Quante catture hai?",
-        "pt": "Quantas capturas você tem?"
-    },
-    {
-        "en": "How many of your pieces are attacked?",
-        "es": "¿Cuántas de tus piezas están atacadas?",
-        "fr": "Combien de vos pièces sont attaquées ?",
-        "de": "Wie viele deiner Figuren werden angegriffen?",
-        "it": "Quanti dei tuoi pezzi sono attaccati?",
-        "pt": "Quantas das suas peças estão atacadas?"
-    },
-    {
-        "en": "How many of your pieces are hanging (attacked and not defended)?",
-        "es": "¿Cuántas de tus piezas están colgadas (atacadas y sin defensa)?",
-        "fr": "Combien de vos pièces sont en prise (attaquées et non défendues) ?",
-        "de": "Wie viele deiner Figuren hängen (angegriffen und nicht gedeckt)?",
-        "it": "Quanti dei tuoi pezzi sono in presa (attaccati e non difesi)?",
-        "pt": "Quantas das suas peças estão penduradas (atacadas e sem defesa)?"
     },
     {
         "en": "Mode",
@@ -12473,14 +12457,6 @@ const phraseJson =
         "pt": "Não"
     },
     {
-        "en": "Play each one on the board to find them.",
-        "es": "Juega cada una en el tablero para encontrarlas.",
-        "fr": "Jouez chacun sur l'échiquier pour les trouver.",
-        "de": "Spiele jeden auf dem Brett, um sie zu finden.",
-        "it": "Gioca ciascuna sulla scacchiera per trovarle.",
-        "pt": "Jogue cada um no tabuleiro para encontrá-los."
-    },
-    {
         "en": "Found",
         "es": "Encontradas",
         "fr": "Trouvés",
@@ -12503,6 +12479,150 @@ const phraseJson =
         "de": "Nicht gewertet (nochmal).",
         "it": "Non valutato (di nuovo).",
         "pt": "Sem pontuação (de novo)."
+    },
+    {
+        "en": "Your Checks",
+        "es": "Tus jaques",
+        "fr": "Vos échecs",
+        "de": "Deine Schachgebote",
+        "it": "I tuoi scacchi",
+        "pt": "Os seus xeques"
+    },
+    {
+        "en": "Your Captures",
+        "es": "Tus capturas",
+        "fr": "Vos prises",
+        "de": "Deine Schlagzüge",
+        "it": "Le tue catture",
+        "pt": "As suas capturas"
+    },
+    {
+        "en": "Attacked Pieces",
+        "es": "Piezas atacadas",
+        "fr": "Pièces attaquées",
+        "de": "Angegriffene Figuren",
+        "it": "Pezzi attaccati",
+        "pt": "Peças atacadas"
+    },
+    {
+        "en": "Hanging Pieces",
+        "es": "Piezas colgadas",
+        "fr": "Pièces en prise",
+        "de": "Hängende Figuren",
+        "it": "Pezzi in presa",
+        "pt": "Peças penduradas"
+    },
+    {
+        "en": "Play every check you have.",
+        "es": "Juega todos los jaques que tienes.",
+        "fr": "Jouez tous vos échecs.",
+        "de": "Spiele jedes Schachgebot, das du hast.",
+        "it": "Gioca tutti gli scacchi che hai.",
+        "pt": "Jogue todos os xeques que você tem."
+    },
+    {
+        "en": "Play every capture you have.",
+        "es": "Juega todas las capturas que tienes.",
+        "fr": "Jouez toutes vos prises.",
+        "de": "Spiele jeden Schlagzug, den du hast.",
+        "it": "Gioca tutte le catture che hai.",
+        "pt": "Jogue todas as capturas que você tem."
+    },
+    {
+        "en": "Tap your pieces that are attacked.",
+        "es": "Toca tus piezas que están atacadas.",
+        "fr": "Touchez vos pièces qui sont attaquées.",
+        "de": "Tippe deine Figuren an, die angegriffen werden.",
+        "it": "Tocca i tuoi pezzi che sono attaccati.",
+        "pt": "Toque nas suas peças que estão atacadas."
+    },
+    {
+        "en": "Tap your pieces that are hanging (attacked and not defended).",
+        "es": "Toca tus piezas que están colgadas (atacadas y sin defensa).",
+        "fr": "Touchez vos pièces qui sont en prise (attaquées et non défendues).",
+        "de": "Tippe deine Figuren an, die hängen (angegriffen und nicht gedeckt).",
+        "it": "Tocca i tuoi pezzi che sono in presa (attaccati e non difesi).",
+        "pt": "Toque nas suas peças que estão penduradas (atacadas e sem defesa)."
+    },
+    {
+        "en": "That's All",
+        "es": "Eso es todo",
+        "fr": "C'est tout",
+        "de": "Das ist alles",
+        "it": "È tutto",
+        "pt": "É tudo"
+    },
+    {
+        "en": "isn't a check.",
+        "es": "no es jaque.",
+        "fr": "n'est pas un échec.",
+        "de": "ist kein Schach.",
+        "it": "non è scacco.",
+        "pt": "não é xeque."
+    },
+    {
+        "en": "isn't a capture.",
+        "es": "no es una captura.",
+        "fr": "n'est pas une prise.",
+        "de": "ist kein Schlagzug.",
+        "it": "non è una cattura.",
+        "pt": "não é uma captura."
+    },
+    {
+        "en": "All found, with a mistake:",
+        "es": "Todas encontradas, con un error:",
+        "fr": "Tous trouvés, avec une erreur :",
+        "de": "Alle gefunden, mit einem Fehler:",
+        "it": "Tutte trovate, con un errore:",
+        "pt": "Todos encontrados, com um erro:"
+    },
+    {
+        "en": "tap your own pieces (not the king).",
+        "es": "toca tus propias piezas (no el rey).",
+        "fr": "touchez vos propres pièces (pas le roi).",
+        "de": "tippe deine eigenen Figuren an (nicht den König).",
+        "it": "tocca i tuoi pezzi (non il re).",
+        "pt": "toque nas suas próprias peças (não o rei)."
+    },
+    {
+        "en": "Marked",
+        "es": "Marcadas",
+        "fr": "Marquées",
+        "de": "Markiert",
+        "it": "Segnati",
+        "pt": "Marcadas"
+    },
+    {
+        "en": "unmarked",
+        "es": "desmarcada",
+        "fr": "démarquée",
+        "de": "nicht mehr markiert",
+        "it": "non più segnato",
+        "pt": "desmarcada"
+    },
+    {
+        "en": "Missed",
+        "es": "Faltaron",
+        "fr": "Oubliés",
+        "de": "Übersehen",
+        "it": "Mancati",
+        "pt": "Faltaram"
+    },
+    {
+        "en": "none of your pieces.",
+        "es": "ninguna de tus piezas.",
+        "fr": "aucune de vos pièces.",
+        "de": "keine deiner Figuren.",
+        "it": "nessuno dei tuoi pezzi.",
+        "pt": "nenhuma das suas peças."
+    },
+    {
+        "en": "None of your pieces.",
+        "es": "Ninguna de tus piezas.",
+        "fr": "Aucune de vos pièces.",
+        "de": "Keine deiner Figuren.",
+        "it": "Nessuno dei tuoi pezzi.",
+        "pt": "Nenhuma das suas peças."
     }
 ]
 

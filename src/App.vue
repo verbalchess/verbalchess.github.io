@@ -700,7 +700,7 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_STAY_IN_TOUCH = 100      // Preferences > Stay in Touch (V4)
   const SHOW_REVIEW_GAMES = 101       // My Games: one game explained, its turning points
   const SHOW_LEARN_MENU = 102         // Learn & My Games: My Games, Exercises, Study With Your Coach
-  const SHOW_EXERCISES = 103          // Learn & My Games > Exercises: Their Threats, Count Them
+  const SHOW_EXERCISES = 103          // Learn & My Games > Exercises: Their Threats, Your Checks, ...
   const SHOW_EXPLORER = 84
   const SHOW_OPENINGS_MENU = 85
   const SHOW_REPERTOIRES = 86
