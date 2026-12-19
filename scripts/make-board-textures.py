@@ -156,11 +156,12 @@ def light_linen(rng):
 
 
 def dark_linen(rng):
-    img = base((37, 53, 80))                                        # navy
-    img = mix(img, (26, 38, 60), (fractal(rng, start=4, octaves=4) - 0.4) * 1.0)
-    img = mix(img, (50, 67, 96), weave(rng, 3.6) * 0.9)             # lit threads
-    img = mix(img, (20, 30, 50), -weave(rng, 3.6) * 0.8)            # shadowed threads
-    img = mix(img, (66, 84, 112), dashes(rng, 3.6, 0.04) * 0.3)     # a few loose fibres
+    # a lighter navy than the old board's, so black pieces stand out on it
+    img = base((84, 108, 146))                                      # navy
+    img = mix(img, (70, 92, 128), (fractal(rng, start=4, octaves=4) - 0.4) * 1.0)
+    img = mix(img, (102, 126, 164), weave(rng, 3.6) * 0.9)          # lit threads
+    img = mix(img, (62, 82, 116), -weave(rng, 3.6) * 0.8)           # shadowed threads
+    img = mix(img, (120, 142, 176), dashes(rng, 3.6, 0.04) * 0.3)   # a few loose fibres
     return img
 
 
