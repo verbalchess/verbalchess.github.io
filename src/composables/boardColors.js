@@ -29,6 +29,9 @@ export const BOARD_COLOR_SCHEMES = [
     texture : { light : "boards/marble-light.jpg", dark : "boards/marble-dark.jpg" } },
   { pref : "wood",     css : "wood",           name : "Wood",           light : "#dec89b", dark : "#9a6959",
     texture : { light : "boards/wood-light.jpg", dark : "boards/wood-dark.jpg" } },
+  // cream printed on navy book cloth, after the board Henry played on with his father
+  { pref : "linen",    css : "linen",          name : "Linen",          light : "#e8decb", dark : "#51698e",
+    texture : { light : "boards/linen-light.jpg", dark : "boards/linen-dark.jpg" } },
 ]
 
 // The parts of a texture image the squares show: the left, top, and size of

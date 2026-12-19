@@ -4707,6 +4707,14 @@ const rawJson = [
         "de": "studieren",
         "it": "studia",
         "pt": "estudar"
+    },
+    {
+        "en": "linen",
+        "es": "lino",
+        "fr": "lin",
+        "de": "Leinen",
+        "it": "lino",
+        "pt": "linho"
     }
 ]
 
