@@ -41,6 +41,7 @@
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { dueCount } from '@/composables/drillData.js'
   import { currentRepertoire } from '@/composables/repertoireData.js'
+  import { openedFrom } from '@/composables/menuReturn.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
@@ -97,8 +98,10 @@
   })
 
   function go(i) {
-    if (menuItems[i])
-      emit("where-next", menuItems[i].where)
+    if (!menuItems[i])
+      return
+    openedFrom(menuItems[i].where, "/openingsmenu")  // My Games is in Learn & My Games too
+    emit("where-next", menuItems[i].where)
   }
 
   function setMuted(muted) {
