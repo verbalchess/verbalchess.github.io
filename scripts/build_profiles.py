@@ -42,11 +42,9 @@ MODIFIERS = {"long_range", "quiet_reply", "check_first"}
 CATCH_ALL = {"positional", "other"}
 
 
-def read(dirs):
-    records, moves, latent, games = [], defaultdict(int), defaultdict(lambda: defaultdict(int)), 0
+def read_counts(dirs):
+    moves, latent, games = defaultdict(int), defaultdict(lambda: defaultdict(int)), 0
     for d in dirs:
-        with open(os.path.join(d, "records.jsonl")) as f:
-            records.extend(json.loads(line) for line in f if line.strip())
         counts = json.load(open(os.path.join(d, "counts.json")))
         games += counts["games"]
         for band, n in counts["moves"].items():
@@ -54,7 +52,16 @@ def read(dirs):
         for name, bands in counts["latent"].items():
             for band, n in bands.items():
                 latent[name][band] += n
-    return records, moves, latent, games
+    return moves, latent, games
+
+
+def records_of(dirs):
+    # one record at a time: a month's harvest (millions of records) doesn't fit in memory
+    for d in dirs:
+        with open(os.path.join(d, "records.jsonl")) as f:
+            for line in f:
+                if line.strip():
+                    yield json.loads(line)
 
 
 def band_of(rating):
@@ -123,27 +130,40 @@ def main():
     ap.add_argument("--base-moves", type=int, default=100000, help="moves a band needs to be makesHalf's baseline")
     a = ap.parse_args()
 
-    records, moves, latent, games = read(a.harvest)
-    patterns = sorted({p for r in records for p in r["patterns"]})
+    moves, latent, games = read_counts(a.harvest)
     good_bands = [b for b in bands_sorted(moves) if moves[b] >= a.min_samples * 50]
 
-    # per pattern
+    # one pass over the records, keeping only totals
     makes = defaultdict(lambda: defaultdict(int))
     faced = defaultdict(lambda: defaultdict(int))
     found = defaultdict(lambda: defaultdict(int))
     drops = defaultdict(float)
+    with_pattern = defaultdict(int)
     combos = defaultdict(int)
-    for r in records:
+    band_n, band_cost = defaultdict(int), defaultdict(float)
+    band_p_n = defaultdict(lambda: defaultdict(int))
+    band_p_cost = defaultdict(lambda: defaultdict(float))
+    mistakes = 0
+    for r in records_of(a.harvest):
+        mistakes += 1
         mb, ob = band_of(r["moverElo"]), band_of(r["opponentElo"])
         core = sorted(p for p in r["patterns"] if p not in MODIFIERS)
         combos["+".join(core)] += 1
+        band_n[mb] += 1
+        band_cost[mb] += r["drop"]
         for p in r["patterns"]:
             drops[p] += r["drop"]
+            with_pattern[p] += 1
+            band_p_n[mb][p] += 1
+            band_p_cost[mb][p] += r["drop"]
             if mb:
                 makes[p][mb] += 1
             if ob and r["punished"] is not None:
                 faced[p][ob] += 1
                 found[p][ob] += r["punished"]
+        if mistakes % 1000000 == 0:
+            print(f"  read {mistakes:,} records", file=sys.stderr, flush=True)
+    patterns = sorted(with_pattern)
 
     pattern_out = {}
     for p in patterns:
@@ -166,7 +186,7 @@ def main():
         makes_half = crossing([pt for pt in make_points if pt[0] >= base_points[0][0]], base / 2) if base else None
         total = sum(makes[p].values())
         pattern_out[p] = {
-            "count": total, "meanDrop": round(drops[p] / max(1, sum(1 for r in records if p in r["patterns"])), 3),
+            "count": total, "meanDrop": round(drops[p] / max(1, with_pattern[p]), 3),
             "makesPer10000": make_rates,
             "punishFound": punish_rates,
             "punishFaced": {b: faced[p][b] for b in bands_sorted(faced[p])},
@@ -180,30 +200,28 @@ def main():
     # per band
     band_out = {}
     for b in good_bands:
-        mine = [r for r in records if band_of(r["moverElo"]) == b]
-        if len(mine) < a.min_samples:
+        if band_n[b] < a.min_samples:
             continue
-        cost = sum(r["drop"] for r in mine)
+        cost = band_cost[b]
         shares = {}
         for p in patterns:
-            with_p = [r for r in mine if p in r["patterns"]]
-            if with_p:
-                shares[p] = {"frequency": round(len(with_p) / len(mine), 3),
-                             "cost": round(sum(r["drop"] for r in with_p) / cost, 3)}
-        band_out[b] = {"mistakes": len(mine), "per10000Moves": round(len(mine) / moves[b] * 10000, 1),
+            if band_p_n[b][p]:
+                shares[p] = {"frequency": round(band_p_n[b][p] / band_n[b], 3),
+                             "cost": round(band_p_cost[b][p] / cost, 3) if cost else 0}
+        band_out[b] = {"mistakes": band_n[b], "per10000Moves": round(band_n[b] / moves[b] * 10000, 1),
                        "patterns": dict(sorted(shares.items(), key=lambda kv: -kv[1]["cost"]))}
 
     latent_out = {name: {b: round(bands[b] / moves[b] * 10000, 1) for b in good_bands if b in bands}
                   for name, bands in latent.items()}
 
-    out = {"games": games, "mistakes": len(records), "moves": dict(moves), "patterns": pattern_out,
+    out = {"games": games, "mistakes": mistakes, "moves": dict(moves), "patterns": pattern_out,
            "bands": band_out, "latent": latent_out,
            "combinations": dict(sorted(combos.items(), key=lambda kv: -kv[1])[:40])}
     with open(a.out, "w") as f:
         json.dump(out, f, indent=1)
 
     # the summary
-    print(f"{games} games, {len(records)} mistakes, bands {good_bands[0] if good_bands else '-'}"
+    print(f"{games} games, {mistakes} mistakes, bands {good_bands[0] if good_bands else '-'}"
           f"-{good_bands[-1] if good_bands else '-'}\n")
     level = f"{a.level:.0%}"
     order = {"below range": -1, "above range": 99998, None: 99999}
