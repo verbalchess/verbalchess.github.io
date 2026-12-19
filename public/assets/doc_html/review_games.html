@@ -1,0 +1,38 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Review Games
+</section>
+<section class="all">
+<h3>Review Games</h3>
+<p>Your recent games (the newest 50, or all from the last 30 days if there are more). Tap a game, or say its number, to have it explained.</p>
+<p>The whole game is fetched from Lichess or Chess.com when you open it. If you had the game analyzed on Lichess, its analysis is used; otherwise Stockfish scores every move here, which takes a few seconds.</p>
+<p>The review finds up to five <b>turning points</b>, yours and your opponent's: the moves that gave away the most. Each one says, in plain words:</p>
+<ul>
+  <li>the move, and whether it was an inaccuracy, a mistake or a blunder;</li>
+  <li>what it allowed: a fork, a pin, a back-rank mate, a piece left to be taken, and so on;</li>
+  <li>the better move;</li>
+  <li>what came next: whether the reply took advantage, or missed it.</li>
+</ul>
+<p>The board shows the position before the move: the move played in yellow, the better one in blue. Your own turning points are marked on the left of the list.</p>
+<h3>By voice</h3>
+<p>"~command~ ~three~" opens the third game. In a game: "~command~ ~next~", "~command~ ~previous~", "~command~ ~again~", "~command~ ~back~".</p>
+</section>
+</body>
+</html>

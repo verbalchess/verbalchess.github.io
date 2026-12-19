@@ -172,6 +172,14 @@
       >
     </ExplorerView>
   </div>
+  <div v-if="showState == SHOW_REVIEW_GAMES" :key="showTrigger">
+    <ReviewGamesView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </ReviewGamesView>
+  </div>
   <div v-if="showState == SHOW_REPERTOIRE_CHECK" :key="showTrigger">
     <RepertoireCheckView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
@@ -531,6 +539,7 @@
   import StayInTouchView from '@/views/Account/StayInTouchView.vue';
   import ProfilesView from '@/views/Account/ProfilesView.vue';
   import RepertoireCheckView from '@/views/Openings/RepertoireCheckView.vue';
+  import ReviewGamesView from '@/views/Openings/ReviewGamesView.vue';
   import ExplorerView from '@/views/Openings/ExplorerView.vue';
   import OpeningsMenuView from '@/views/Openings/OpeningsMenuView.vue';
   import RepertoireManagerView from '@/views/Openings/RepertoireManagerView.vue';
@@ -670,6 +679,7 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_PUZZLE_HISTORY = 82
   const SHOW_DATA_MENU = 83
   const SHOW_STAY_IN_TOUCH = 100      // Preferences > Stay in Touch (V4)
+  const SHOW_REVIEW_GAMES = 101       // My Games: one game explained, its turning points
   const SHOW_EXPLORER = 84
   const SHOW_OPENINGS_MENU = 85
   const SHOW_REPERTOIRES = 86
@@ -1176,7 +1186,7 @@ import { storage } from '@/composables/profileStorage.js'
         SHOW_PUZZLES, SHOW_PUZZLE_MENU, SHOW_PUZZLE_HISTORY,
         SHOW_EXPLORER, SHOW_OPENINGS_MENU, SHOW_REPERTOIRES, SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL,
         SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_REPERTOIRE_IMPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS,
-        SHOW_REPERTOIRE_CHECK]
+        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES]
 
   function stringToSpeak(usePlayerVoice,whatToSay,asked) {
     console.log("********** STRING",usePlayerVoice,whatToSay,asked ? "(spoken on a quiet screen)" : "",audioContext?.state)
@@ -1806,7 +1816,7 @@ import { storage } from '@/composables/profileStorage.js'
         "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
         "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
         "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
-        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/learnwithcoach" ]
+        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach" ]
 
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
@@ -1951,6 +1961,9 @@ import { storage } from '@/composables/profileStorage.js'
         break
       case "/repertoirecheck" :
         showState.value = SHOW_REPERTOIRE_CHECK
+        break
+      case "/reviewgames" :
+        showState.value = SHOW_REVIEW_GAMES
         break
       case "/explorer" :
         showState.value = SHOW_EXPLORER
