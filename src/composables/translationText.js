@@ -12103,6 +12103,14 @@ const phraseJson =
         "de": "Herausforderung senden?",
         "it": "Inviare la sfida?",
         "pt": "Enviar desafio?"
+    },
+    {
+        "en": "Using the scores kept with the game.",
+        "es": "Usando las evaluaciones guardadas con la partida.",
+        "fr": "Avec les évaluations gardées avec la partie.",
+        "de": "Mit den Bewertungen, die mit der Partie gespeichert sind.",
+        "it": "Uso le valutazioni salvate con la partita.",
+        "pt": "A usar as avaliações guardadas com a partida."
     }
 ]
 

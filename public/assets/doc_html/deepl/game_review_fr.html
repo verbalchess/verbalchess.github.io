@@ -20,15 +20,9 @@
 Analyse de la partie
 </section>
 <section class="all">
-<p>Cet écran affiche les coups de la partie et les évaluations de Stockfish.</p>
-<p>'~command move~ ~twelve~' va au coup douze (celui des Blancs), et '~command last~' au dernier coup. '~command first~', '~command back~' et '~command next~' parcourent la partie.</p>
-<p>S'il y a plus de coups que l'écran ne peut en afficher, dites '~command scroll up~' ou '~command scroll down~'.</p>
-<p><b>~explore~</b> permet d'essayer d'autres coups à partir de la position de l'échiquier. Stockfish, qui tourne sur votre appareil,
-affiche ses quatre meilleurs coups avec leur évaluation (du point de vue des Blancs : + signifie que les Blancs sont mieux, - que les Noirs sont mieux).
-Jouez n'importe quel coup sur l'échiquier, ou touchez l'un de ceux de Stockfish, et les évaluations se mettent à jour. <b>~take back~</b> reprend
-votre dernier coup. <b>~game~</b> revient à la partie là où vous l'avez laissée.</p>
-<p>À la voix : '~command explore~', puis '~play~' et n'importe quel coup, de Stockfish ou le vôtre ('~play~ ~knight~ f ~three~',
-'~play~ e ~four~'). '~command back~' en reprend un, et '~command game~' revient à la partie.</p>
+<p>La partie entière est affichée, chaque coup avec son évaluation (+ avantage aux Blancs, - avantage aux Noirs). Parcourez-la avec <b>Retour</b> et <b>Suivant</b>, ou touchez n'importe quel coup. Jusqu'à cinq moments clés, les vôtres et ceux du moteur, sont sous leur coup, marqués ?! (une imprécision), ? (une erreur) ou ?? (une gaffe), chacun expliqué en mots, et <b>Faute</b> passe au suivant. Sur un moment clé, l'échiquier montre le coup joué en jaune et le meilleur en bleu. Vos propres moments clés sont marqués à gauche.</p>
+<p><b>Explorer</b> part de la position affichée : jouez les coups que vous voulez, et Stockfish, sur votre appareil, montre ses quatre meilleurs avec leur évaluation. Ce qu'il a déjà trouvé est gardé, donc en revenant en arrière il s'affiche aussitôt. <b>Coups</b> revient à la liste là où vous étiez.</p>
+<p>À la voix : '~command~ ~next~', '~command~ ~back~', '~command~ ~issue~', '~command~ ~move~ ~twelve~' (le douzième coup des Blancs), '~command~ ~first~', '~command~ ~last~', '~command~ ~scroll~ ~up~', '~command~ ~explore~'. En explorant : '~play~' et un coup ('~play~ ~knight~ f ~three~'), '~command~ ~back~' pour le reprendre, '~command~ ~moves~'.</p>
 </section>
 </body>
 </html>

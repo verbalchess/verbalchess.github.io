@@ -109,7 +109,7 @@
   </div>
   <div v-if="showState == SHOW_GAME_REVIEW" :key="showTrigger">
     <GameReviewView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
                   @where-next="whereNext"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
       >
