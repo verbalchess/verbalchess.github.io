@@ -520,6 +520,8 @@
 
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import { rememberScreen, screenToResume } from '@/composables/resumeScreen.js'
+  import { noteScreen, pingIfNewDay } from '@/composables/usagePing.js'
+  import { exercisesSwitchFromUrl } from '@/composables/exerciseData.js'
 
   import { translateEnglishWords, translateForeignWords, setTranslationLanguage, translatePhrase } from '@/composables/translation';
   import { getCompleteWordlist } from "@/composables/translationText";
@@ -1846,6 +1848,7 @@ import { storage } from '@/composables/profileStorage.js'
     if (connectionStore.getUseServer && STANDALONE_ONLY_SCREENS.includes(destination))
       destination = "/"
     rememberScreen(destination)
+    noteScreen(destination)              // for the day's usage ping (usagePing.js)
     switch (destination) {
       case "initAudio" :
         startAudioContext();
@@ -2218,6 +2221,14 @@ import { storage } from '@/composables/profileStorage.js'
     // the first time: the data already on this device goes into the change log;
     // then sync with Dropbox, if this device is connected
     startUserData().then(() => startAutoSync())
+
+    // ?exercises=on shows Exercises on this device (hidden until ready); the day's usage ping
+    exercisesSwitchFromUrl()
+    const usagePing = () => pingIfNewDay({ language : connectionStore.getLanguageInUse,
+                                           voiceOn : connectionStore.getUseVoice != "no",
+                                           standalone : !connectionStore.getUseServer })
+    usagePing()
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') usagePing() })
 
     document.addEventListener('visibilitychange', async () => {
       if (!isInitialized) 

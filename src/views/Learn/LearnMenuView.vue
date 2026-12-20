@@ -26,6 +26,7 @@
 </template>
 
 <script setup>
+  import { exercisesVisible } from '@/composables/exerciseData.js'
   // Learn & My Games: the player's own games (My Games, also in Openings, with
   // its Pull, Review, Analyze and Check), Exercises (checks, captures and threats
   // from real games; ExercisesView.vue) and Study With Your Coach (a shared board
@@ -69,7 +70,7 @@
                   words : ["study", "coach", "lesson"], where : "/learnwithcoach" }
   // checks, captures and threats, from real games (ExercisesView.vue)
   const exercises = { label : translateEnglishWords("Exercises"), words : ["exercises", "exercise"], where : "/exercises" }
-  const menuItems = [myGames, exercises, coach]
+  const menuItems = exercisesVisible() ? [myGames, exercises, coach] : [myGames, coach]     // (hidden until ready)
   const WORDS = "command done explain mute listen scroll up down games my exercises exercise study coach lesson"
   emit("word-list", WORDS)
 
