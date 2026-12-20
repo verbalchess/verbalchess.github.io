@@ -45,6 +45,18 @@
             </div>
             <div class="ex-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
             <div v-if="detail" class="ex-detail">{{ detail }}</div>
+            <!-- Explore, after an answer: any moves, with Stockfish's best four -->
+            <div v-if="explore.exploring.value" class="explore-panel">
+              <div class="explore-heading">{{ exploreHeading }}</div>
+              <div class="explore-line">{{ explore.lineText.value || exploreHint }}</div>
+              <div v-if="explore.over.value" class="explore-over" role="status">{{ explore.over.value }}</div>
+              <div v-else-if="explore.thinking.value" class="explore-thinking" role="status">{{ thinkingText }}</div>
+              <button type="button" v-for="l in explore.lines.value" :key="l.uci" class="explore-move" @click="explorePlay(l.uci)">
+                <span class="explore-san">{{ l.san }}</span>
+                <span class="explore-score" :class="{ 'explore-plus' : l.white > 0, 'explore-minus' : l.white < 0 }">{{ l.text }}</span>
+              </button>
+              <div class="explore-note">{{ exploreNote }}</div>
+            </div>
           </div>
         </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
@@ -71,6 +83,8 @@
   // One colour per session (Play as White or Black, on the list): a board from the
   // other side's game is mirrored, so it's the same position from that side.
   // Quiet, as the review screens: only the moves are spoken.
+  // After an answer, Explore plays on from the position, with Stockfish's best four
+  // and their scores (as Game Review): Back takes a move back, Exercise returns.
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
   import { ref, computed, watch, onMounted, nextTick } from 'vue'
@@ -90,6 +104,7 @@
   import { buildAvailableMoves, buildVerbalSan, buildPieceLocationStrings } from '@/composables/blindfoldSupport.js'
   import { fenToPosition, positionWords, squareWords } from '@/composables/boardRebuild.js'
   import { numberFromWords } from '@/composables/numberWords.js'
+  import { useExplore } from '@/composables/exploreLines.js'
   import { EXERCISE_LIST, NONE_SHARES, asColour, loadExerciseIndex, nextExercise, loadExerciseSettings, saveExerciseSettings,
            loadExerciseRating, saveExerciseRating, playerRating, rateAnswer, loadSeen, addSeen } from '@/composables/exerciseData.js'
 
@@ -121,7 +136,7 @@
   const LIST_WORDS = "command done explain mute listen scroll up down board blindfold none white black one two three four five " +
                      "free pieces threats threat checks captures attacked"
   const EXERCISE_WORDS = buildWordList("computer", languageInUse) +
-        " command done explain mute listen none all show next again repeat read"
+        " command done explain mute listen none all show next again repeat read explore exercise back"
   emit("word-list", LIST_WORDS)
 
   // quiet (App.vue QUIET_SCREENS), except the moves played and what the player asks for
@@ -189,7 +204,7 @@
   var playerColour = "w"
   var practice = false                 // Again: the same position, not rated
   var lastMoveText = ""                // the opponent's move, as said
-  const LOADING = 0, ANSWER = 1, RESULT = 2
+  const LOADING = 0, ANSWER = 1, RESULT = 2, EXPLORE = 3
   const phase = ref(LOADING)
   const boardFen = ref("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
   const orientation = ref("white")
@@ -246,13 +261,15 @@
   // the toolbar
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
-  const T_NONE = 0, T_ALL = 1, T_SHOW = 2, T_NEXT = 3, T_AGAIN = 4, T_EXPLAIN = 5
-  const LABELS = ["None", "That's All", "Show", "Next", "Again", "Explain"]
+  const T_NONE = 0, T_ALL = 1, T_SHOW = 2, T_NEXT = 3, T_AGAIN = 4, T_EXPLAIN = 5, T_EXPLORE = 6, T_BACK = 7, T_EXERCISE = 8
+  const LABELS = ["None", "That's All", "Show", "Next", "Again", "Explain", "Explore", "Back", "Exercise"]
   function setToolbar() {
     const answering = { free : [T_NONE, T_SHOW, T_EXPLAIN], threat : [T_NONE, T_SHOW, T_EXPLAIN],
                         moves : [T_ALL, T_SHOW, T_EXPLAIN], squares : [T_ALL, T_NONE, T_SHOW, T_EXPLAIN] }
-    const list = phase.value == ANSWER ? answering[kind()] : phase.value == RESULT ? [T_NEXT, T_AGAIN, T_EXPLAIN] : [T_EXPLAIN]
-    toolbarElements.value = list.map((i) => ({ index : i, label : i == T_ALL ? translatePhrase(LABELS[i]) : translateEnglishWords(LABELS[i]), disabled : false }))
+    const list = phase.value == ANSWER ? answering[kind()] : phase.value == RESULT ? [T_NEXT, T_AGAIN, T_EXPLORE, T_EXPLAIN]
+               : phase.value == EXPLORE ? [T_BACK, T_EXERCISE, T_EXPLAIN] : [T_EXPLAIN]
+    toolbarElements.value = list.map((i) => ({ index : i, label : i == T_ALL ? translatePhrase(LABELS[i]) : translateEnglishWords(LABELS[i]),
+                                               disabled : i == T_BACK && !explore.canTakeBack() }))
     toolbarTrigger.value++
   }
   function toolbarClick(i) {
@@ -263,6 +280,9 @@
       case T_NEXT : startPosition(); break
       case T_AGAIN : startPosition(record); break
       case T_EXPLAIN : explainTourInitialize(); break
+      case T_EXPLORE : startExplore(); break
+      case T_BACK : exploreTakeBack(); break
+      case T_EXERCISE : endExplore(); break
     }
   }
 
@@ -280,6 +300,7 @@
 
   // the next position, or (again) this one
   async function startPosition(again = null) {
+    explore.stop()
     phase.value = LOADING
     practice = !!again
     lastChange = null
@@ -435,6 +456,11 @@
   }
 
   function boardMove(i) {
+    if (phase.value == EXPLORE && i != null && availableMoves.value[i]) {
+      const chosen = availableMoves.value[i].chessJS
+      explorePlay(chosen.from + chosen.to + (chosen.promotion || ""))
+      return
+    }
     if (phase.value != ANSWER || i == null || i < 0 || i >= availableMoves.value.length) return
     const chosen = availableMoves.value[i].chessJS
     sayAloud(spoken(chosen) + ".")
@@ -592,6 +618,48 @@
     setToolbar()
   }
 
+  // ---- Explore, after an answer (never rated)
+  const explore = useExplore()
+  const exploreHeading = translateEnglishWords("Explore")
+  const exploreHint = translatePhrase("Make a move on the board, or tap one of Stockfish's.")
+  const thinkingText = translatePhrase("Stockfish is thinking") + "..."
+  const exploreNote = translatePhrase("Scores are for White: + White is better, - Black is better.")
+  var resultArrows = [], resultMarks = []
+  function startExplore() {
+    if (phase.value != RESULT || !chess) return
+    resultArrows = arrows.value
+    resultMarks = squareMarks.value
+    setArrows([])
+    setMarks([])
+    phase.value = EXPLORE
+    explore.start(chess.fen())
+    setToolbar()
+  }
+  function endExplore() {
+    if (phase.value != EXPLORE) return
+    explore.stop()
+    phase.value = RESULT
+    availableMoves.value = []
+    showFen(chess.fen())
+    setArrows(resultArrows)
+    setMarks(resultMarks)
+    setToolbar()
+  }
+  function explorePlay(uci) {
+    const made = explore.playUci(uci)
+    if (made) sayAloud(spoken(made) + ".")
+  }
+  function exploreTakeBack() {
+    explore.takeBack()
+  }
+  // the board follows the explored position
+  watch(() => explore.fen.value, (fen) => {
+    if (phase.value != EXPLORE || !fen) return
+    showFen(fen)
+    availableMoves.value = buildAvailableMoves(explore.moves(), false)
+    setToolbar()
+  })
+
   function readBoard() {
     if (!chess) return
     sayAloud(positionWords(fenToPosition(chess.fen()), fileWords) + " " + colourName(chess.turn()) + " " + translatePhrase("to move") + ".")
@@ -623,6 +691,14 @@
       if (has("again")) { if (phase.value == RESULT && record) startPosition(record); return }
       if (has("repeat")) { sayAloud([lastMoveText, question.value, feedback.value].filter(Boolean).join(" ")); return }
       if (has("read")) { readBoard(); return }
+      if (has("explore")) { startExplore(); return }
+      if (has("exercise")) { endExplore(); return }
+      if (has("back")) { if (phase.value == EXPLORE) exploreTakeBack(); return }
+    }
+    if (phase.value == EXPLORE) {
+      const result = parseGameWordsSaid(words.join(" "), true, false, availableMoves, "no")
+      if (result[0] == "play") boardMove(result[1])
+      return
     }
     if (phase.value != ANSWER) return
     // Attacked, Hanging: a square marks or unmarks that piece
@@ -675,6 +751,7 @@
   })
 
   function backToList() {
+    explore.stop()
     record = null
     tapping.value = false
     showState.value = SHOW_LIST
@@ -762,5 +839,17 @@
 .ex-feedback { margin-top: 8px; font-size: 17px; line-height: 1.4; font-weight: 600; }
 .ex-detail { margin-top: 6px; font-size: 15px; opacity: 0.9; }
 .ex-good { color: #2fb14f; }
+.explore-panel { padding: 8px 2px; text-align: left; }
+.explore-heading { font-weight: 700; margin-bottom: 4px; }
+.explore-line { margin-bottom: 8px; min-height: 1.2em; }
+.explore-thinking, .explore-over { font-style: italic; margin: 6px 0; }
+.explore-over { font-weight: 700; font-style: normal; }
+.explore-move { display: flex; width: 100%; justify-content: space-between; padding: 8px 10px; margin: 4px 0; border: none;
+                border-radius: 6px; cursor: pointer; color: inherit; font-size: 1em; background: rgba(var(--ion-color-primary-rgb), 0.12); }
+.explore-san { font-weight: 600; }
+.explore-score { font-variant-numeric: tabular-nums; }
+.explore-plus { color: var(--ion-color-success); }
+.explore-minus { color: var(--ion-color-danger); }
+.explore-note { font-size: 0.8em; opacity: 0.7; margin-top: 8px; }
 .ex-bad { color: #e05252; }
 </style>
