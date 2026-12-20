@@ -17,7 +17,7 @@
         <p class="hero-tagline">Train smarter. Prepare deeper. Play better.</p>
         <p class="hero-sub">Visualization training, 5 million puzzles, and opening preparation built on
           games at your rating. Free, with no account.</p>
-        <ion-button expand="block" class="hero-cta" @click="start">Start Free, No Account Needed</ion-button>
+        <ion-button expand="block" class="hero-cta" @click="start">Start Training</ion-button>
       </section>
 
       <!-- Coming from the old ChessVis -->
@@ -76,7 +76,7 @@
             <div class="step-label ai-label">Step 3 · Play &amp; Review</div>
           </div>
           <h3 class="journey-card-title">Play, then look back</h3>
-          <p class="journey-card-body">Play Stockfish on your device, or anyone on Lichess. Then bring in your Lichess
+          <p class="journey-card-body">Play Stockfish or Maia on your device, or anyone on Lichess. Then bring in your Lichess
             and Chess.com games, see where each one turned, and check them against your repertoire.</p>
           <div class="journey-features">
             <div class="journey-feature" v-for="f in playFeatures" :key="f">
@@ -112,7 +112,7 @@
       <section class="final-cta-section">
         <h2 class="final-cta-title">Start where you are.</h2>
         <p class="final-cta-sub">Everything is free. No account, no commitment: just better chess training, right now.</p>
-        <ion-button expand="block" class="final-cta-btn" @click="start">Start Free</ion-button>
+        <ion-button expand="block" class="final-cta-btn" @click="start">Start Training</ion-button>
       </section>
 
       <!-- Stores -->
@@ -160,7 +160,7 @@
     "Practice your repertoire into the middlegame",
   ]
   const playFeatures = [
-    "Stockfish on your device, at any strength",
+    "Stockfish and Maia on your device",
     "Lichess games and challenges",
     "Your games' turning points, explained",
     "Your games checked against your repertoire",
