@@ -237,6 +237,11 @@
   // voice off: tiles, each opening a page (panel) that explains it, with its buttons
   const tiles = connectionStore.getUseVoice == "no"
   const panel = ref(null)
+  // the ChessVis landing page's Set Up Dropbox button opens the Dropbox panel
+  try {
+    if (sessionStorage.getItem("dataMenuPanel") == "dropbox") panel.value = "dropbox"
+    sessionStorage.removeItem("dataMenuPanel")
+  } catch (e) {}
   const panelTitles = {
     device : translatePhrase("This device"),
     file : translatePhrase("Save/Load User Data File"),

@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { logSet } from "@/composables/userData.js";
 import { storage } from '@/composables/profileStorage.js'
+import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 
 // The voices are kept apart for each mode: standalone can use the device's
 // own voices, which the server has no mp3 files for. Server mode keeps the
@@ -21,7 +22,7 @@ export const SYSTEM_VOICES_OFFERED = false
 // device's own voices, with no choice. Decided once, when the app starts.
 // On your own machine (npm run dev, a tunnel to it, or vite preview), the cloud voices
 // need VITE_CLOUD_VOICES=yes in .env.development.local (or .env.local), which git ignores.
-const OUR_HOSTS = /^verbalchess\.github\.io$|(^|\.)verbalchess\.fun$/
+const OUR_HOSTS = /^verbalchess\.github\.io$|(^|\.)verbalchess\.fun$|^(www\.)?chessvis\.com$/
 const LOCAL_HOSTS = /^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$/
 export const CLOUD_VOICES_HOST = OUR_HOSTS.test(location.hostname) ||
   (import.meta.env.VITE_CLOUD_VOICES == "yes" && (import.meta.env.DEV || LOCAL_HOSTS.test(location.hostname)))
@@ -249,6 +250,8 @@ export const useConnectionStore = defineStore('connectionStore', {
         this.useVoice = storage.getItem("useVoice")
       if (this.useVoice == null)
         this.useVoice = "yes"
+      if (IS_CHESSVIS)
+        this.useVoice = "no"                            // ChessVis has no voice (Henry, Dec 20)
       return this.useVoice
     },
     getRunRequestFromLandingPage() {
@@ -269,7 +272,7 @@ export const useConnectionStore = defineStore('connectionStore', {
       if (this.startOnLandingPage == null)
         this.startOnLandingPage = storage.getItem("startOnLandingPage")
       if (this.startOnLandingPage == null)
-        this.startOnLandingPage = "yes"
+        this.startOnLandingPage = "yes"         // (the ChessVis build shows its own, ChessVisLandingView)
       return this.startOnLandingPage
     },
     getUseVerbalWebsite() {

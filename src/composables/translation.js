@@ -1,5 +1,15 @@
 
 import { getLanguageString } from "@/composables/translationText";
+import { brand, IS_CHESSVIS } from "@/composables/appFlavour.js";
+import { storage } from "@/composables/profileStorage.js";
+
+// Button labels are translated word by word ("Give Up": "rendir arriba"), the words a
+// voice user says (Henry: a compromise, for the other languages). With voice off (the
+// ChessVis build, Touch Only), nobody says them, so a label of several words that has a
+// translation as a whole phrase shows that instead ("Rendirse").
+function wholeLabels() {
+  try { return IS_CHESSVIS || storage.getItem("useVoice") == "no" } catch (e) { return IS_CHESSVIS }
+}
 
 var languageInUse = "en"
 
@@ -35,7 +45,7 @@ export function translateForeignWords(string) {
   return (outputString)
 }
 
-export function translateEnglishWords(string,isWordList) {
+export function translateEnglishWords(string,isWordList,asIs) {
 
   if (languageInUse == "en")
     return (string)
@@ -43,6 +53,13 @@ export function translateEnglishWords(string,isWordList) {
   // if a wordlist, then build the reverse map while here
   if (isWordList == true)
     foreignLanguageToEnglishMap.clear()
+  else if (!asIs && string.includes(" ") && phraseMap.has(string) && wholeLabels())
+    return brand(phraseMap.get(string))
+  else if (!asIs && !string.includes(" ") && /^[A-Z]/.test(string) && wholeLabels()) {
+    // a one-word label, capitalized as in English ("Preferencias", not "preferencias")
+    const word = translateEnglishWords(string.toLowerCase(), false, true)
+    return word.charAt(0).toUpperCase() + word.slice(1)
+  }
 
   const words = string.split(" ")
   var outputWords = []
@@ -134,11 +151,11 @@ export function translateEnglishWords(string,isWordList) {
 
 export function translatePhrase(string) {
   if (languageInUse == "en")
-    return (string)
+    return brand(string)
   const oneString = phraseMap.get(string)
   if (oneString == null)
-      return (string.toUpperCase())
-  return (oneString)
+      return brand(string.toUpperCase())
+  return brand(oneString)
 }
 
 export function setTranslationLanguage(language) {

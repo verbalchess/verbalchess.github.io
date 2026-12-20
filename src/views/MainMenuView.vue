@@ -156,6 +156,7 @@ import { storeToRefs } from 'pinia';
 
 import { ref, watch , onMounted } from 'vue'
 import ToolBar from '@/components/ToolBar.vue'
+import { APP_NAME } from '@/composables/appFlavour.js'
 import { useConnectionStore } from '@/stores/connectionStore';
 import { useWindowSizeStore } from '@/stores/windowSizeStore';
 import { usePwaStore } from '@/stores/pwaStore';
@@ -218,7 +219,7 @@ const connectionStore = useConnectionStore()
 
 // the free version, everything on the device, is "Verbal Chess"; the server
 // version is now "Verbal Chess Classic"
-const mainTitle = connectionStore.getUseServer ? "Verbal Chess Classic" : "Verbal Chess"
+const mainTitle = connectionStore.getUseServer ? "Verbal Chess Classic" : APP_NAME     // (ChessVis in that build)
 const windowSizeStore = useWindowSizeStore()
 
 var url_a = storage.getItem("url_a")

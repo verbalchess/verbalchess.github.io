@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Explorador de aberturas</section>
+<section class="all">
+<p><b>A preparação de aberturas, refeita do zero.</b> A maioria das ferramentas de abertura diz o que os grandes mestres jogam. Esta diz o que funciona de verdade, para alguém exatamente como você.</p>
+<h3>Por que as porcentagens de vitória enganam</h3>
+<p>Uma ótima abertura seguida de uma grande falha no lance 35 parece idêntica, nos dados de vitórias e derrotas, a uma abertura ruim que de algum jeito sobreviveu. Por isso o explorador mede como a partida estava no lance 15: tarde o bastante para captar o que a abertura produziu, cedo o bastante para não ser apagado por uma tática aleatória, um apuro de tempo ou uma falha vinte lances depois.</p>
+<h3>Feito para o seu nível</h3>
+<p>Um lance perfeito no nível de grande mestre pode ser uma armadilha no nível de clube, se exigir uma continuação precisa que a maioria dos jogadores do seu nível não vai achar. Por isso só contam partidas entre jogadores a até 50 pontos um do outro, no seu nível. Ao lado de cada lance aparece quantas vezes ele é jogado de verdade no seu nível: os lances que valem o estudo são os que seus adversários reais vão escolher.</p>
+<h3>O que o explorador mostra</h3>
+<p>Embaixo do tabuleiro: os lances feitos até agora e, na posição inicial, a faixa de pontuação mostrada. Para a posição no tabuleiro: os lances jogados nas partidas rápidas do Lichess, quantas vezes as brancas venceram e como as partidas estavam no lance 15 segundo o Stockfish. Os níveis são Novato (abaixo de 1200), Iniciante (1200-1399), Intermediário (1400-1599), Avançado (1600-1799), Especialista (1800-1999) e Mestre (2000 ou mais). Empates não contam.</p>
+<p>Você joga com o lado de baixo do tabuleiro (<b>Girar</b> para jogar com o outro). A barra acima da lista diz de quem é a escolha, e a porcentagem ao lado de cada lance é a parte das suas partidas que chega ali:</p>
+<ul>
+<li><b>% das partidas - Sua escolha</b> (sua vez): igual para todos os lances, porque a escolha é sua: quantas vezes suas partidas chegam a esta posição. O número de partidas mostra quantas vezes os jogadores deste nível escolheram cada lance.</li>
+<li><b>% das partidas - Escolha do adversário</b> (vez dele): quantas vezes suas partidas chegam a cada lance dele nesta linha. Seus próprios lances não a reduzem, porque você os escolhe; só as escolhas dos adversários reduzem.</li>
+<li><b>W++, W+, =, B+, B++</b> - como as partidas estavam em média no lance 15 segundo o Stockfish: brancas muito melhores, brancas melhores, mais ou menos igual, pretas melhores, pretas muito melhores.</li>
+<li>A última coluna é o número de partidas (582K são 582 mil).</li>
+</ul>
+<h3>Além das partidas do seu nível</h3>
+<ul>
+<li><b>Jogados só em outros níveis</b> - até 10 lances jogados em outros níveis mas não no seu, com como estavam no lance 15 lá. Eles não têm porcentagem, porque suas partidas não chegam a eles.</li>
+<li><b>Motor Stockfish</b> - onde nenhuma partida de nenhum nível chegou à posição: os 5 melhores lances do Stockfish após 2 segundos de cálculo, cada um com sua avaliação em peões do lado das brancas: +0.50 é brancas meio peão melhores, -1.20 pretas melhores, #3 mate em 3.</li>
+</ul>
+<h3>Jogar lances e o gráfico</h3>
+<p>Toque em um lance da lista ou faça qualquer lance no tabuleiro. O gráfico compara lances: para cada lance marcado, a parte das partidas em cada faixa no lance 15, das pretas já vencedoras à esquerda (B#), passando pelo equilíbrio (=), até as brancas já vencedoras à direita (W#). No início, os dois primeiros lances estão marcados; toque numa caixa para acrescentar ou tirar um lance.</p>
+<h3>Um treinador que lê os dados para você</h3>
+<p>Marque os lances entre os quais você está em dúvida e toque em <b>AI</b>. Uma pergunta sobre esses lances é copiada, para colar no ChatGPT, no Claude ou em outra IA. A IA compara como as partidas estavam no lance 15 e diz, com palavras simples, quais lances são sólidos, quais são apostas arriscadas e qual os dados recomendam para um jogador do seu nível. A pergunta pede uma resposta baseada só nos números: se os dados contradisserem os livros, a IA vai dizer. Acrescente os lances escolhidos a um repertório com Montar repertório e treine-os no Treino diário.</p>
+<h3>Os botões</h3>
+<ul>
+<li><b>Voltar</b> - desfaz o último lance. Continue voltando para chegar à posição inicial.</li>
+<li><b>Girar</b> - vira o tabuleiro.</li>
+<li><b>AI</b> - copia a pergunta sobre os lances marcados, com a voz do personagem escolhido em Opções.</li>
+<li><b>Opções</b>:
+<ul>
+<li><b>Faixa de pontuação</b> - de quais jogadores mostrar as partidas. Começa na faixa da sua pontuação de problemas (Intermediário se você não tiver). Marque uma faixa, ou várias vizinhas. Seus outros dispositivos recebem as mesmas faixas.</li>
+<li><b>Mostrar resultados como</b> - Situação no lance 15 (o gráfico) ou Barras de vitória / derrota: ao lado de cada lance, quantas vezes as brancas e as pretas venceram. Empates não contam (cerca de 3% das partidas rápidas).</li>
+<li><b>Personagem</b> - quem responde à sua pergunta para a IA: Treinador prestativo, Malandro da praça, Treinador infantil, Escola soviética rigorosa, Espadachim, Morphy ou o Treinador de Shakespeare.</li>
+<li><b>Posição para a área de transferência</b> e <b>Partida para a área de transferência</b> - copia a posição (em FEN) ou os lances jogados (em PGN), para colar em outro lugar.</li>
+</ul></li>
+</ul>
+</section>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Importer des répertoires</section>
+<section class="all">
+<p><b>D'un fichier PGN vers vos répertoires.</b> Choisir un fichier lit un ou plusieurs fichiers PGN et liste leur contenu avant toute importation : répertoires des Blancs, répertoires des Noirs, ceux dont la couleur n'a pas pu être déterminée, et parties jouées. Chaque ligne indique son nombre de coups et sa profondeur. Vous pouvez aussi faire glisser des fichiers PGN sur l'écran, ou coller du texte PGN : Coller le PGN, ou Ctrl+V (⌘V sur Mac).</p>
+<p><b>Comment les parties sont regroupées :</b> un ancien export ChessVis a un répertoire par partie. Les chapitres d'une étude Lichess de même orientation forment un répertoire. Les fichiers qui donnent à chaque ligne sa propre partie, comme Chessable, forment un répertoire par nom d'événement. La couleur vient des balises du fichier, de « White » ou « Black » dans le nom, ou de l'endroit où les lignes se séparent : un répertoire se ramifie sur les coups de l'adversaire.</p>
+<ul>
+<li><b>Couleur</b> - touchez une ligne, puis Couleur pour la mettre en Blancs ou en Noirs. Une ligne sans couleur doit en avoir une avant d'être importée.</li>
+<li><b>Arbre</b> - les coups de la ligne touchée sous forme d'arbre, avec les commentaires, avant de l'importer.</li>
+<li><b>Importer</b> - chaque ligne cochée devient un nouveau répertoire, au niveau de classement de l'Explorateur d'ouvertures, et va dans Répertoires.</li>
+<li><b>Un seul coup de votre part par position</b> : là où un fichier en a plusieurs, celui de la ligne principale est gardé, et la ligne indique combien de coups ont été laissés de côté. Vous pourrez le changer dans Construire un répertoire.</li>
+<li><b>Les parties jouées</b> (une collection de parties, avec classements et résultats) arrivent décochées, avec seulement leurs 12 premiers coups.</li>
+<li><b>Les lignes peuvent être aussi longues que vous voulez.</b> Au-delà des données de l'Explorateur d'ouvertures, Construire un répertoire liste quand même vos coups, et les meilleurs coups de Stockfish.</li>
+</ul>
+<p><b>Depuis les anciens répertoires ChessVis :</b> dans ChessVis, exportez les anciens répertoires voulus dans un fichier PGN, puis choisissez ce fichier ici.</p>
+</section>
+</body>
+</html>

@@ -74,45 +74,61 @@ const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
 
 // The standalone build is "Verbal Chess" (free, everything on the device), with the
 // same artwork on a green tile; the server version is now "Verbal Chess Classic".
-const STANDALONE = (env.VITE_STANDALONE == "yes")
-const APP = STANDALONE ? {
+// The ChessVis build (npm run build:chessvis, Henry Dec 20): the free app under the
+// ChessVis name and icon, for chessvis.com, starting with voice off. It's the standalone
+// build with another identity; everything else is the same code.
+const CHESSVIS = (env.VITE_FLAVOUR == "chessvis")
+const STANDALONE = (env.VITE_STANDALONE == "yes") || CHESSVIS
+const APP = CHESSVIS ? {
+  name : "ChessVis", short_name : "ChessVis",
+  description : "Train smarter. Prepare deeper. Play better.",
+  icon192 : "/chessvis/icon_192.png", icon512 : "/chessvis/icon_512.png", appleIcon : "/chessvis/icon_180.png",
+  appleTitle : "ChessVis", favicon : "/chessvis/favicon.png", themeColor : "#12122a"
+} : STANDALONE ? {
   name : "Verbal Chess", short_name : "Verbal Chess",
   description : "Play chess entirely by voice. Free, and works offline.",
   icon192 : "/verbal_free_192.png", icon512 : "/verbal_free_512.png", appleIcon : "/verbal_free_180.png",
-  appleTitle : "Verbal Chess"
+  appleTitle : "Verbal Chess", favicon : "/verbal_icon.png", themeColor : "#1a1a1a"
 } : {
   name : "Verbal Chess Classic", short_name : "Verbal Classic",
   description : "Play chess entirely by voice",
   icon192 : "/verbal_chess_two_kings_black_web_192.png", icon512 : "/verbal_chess_two_kings_black_web_512.png",
   appleIcon : "/verbal_chess_two_kings_black_web_192.png",
-  appleTitle : "Verbal Classic"
+  appleTitle : "Verbal Classic", favicon : "/verbal_icon.png", themeColor : "#1a1a1a"
 }
 
 // Search engines and link previews (free version only). Google's
 // verification code, if one is set, comes from the GOOGLE_SITE_VERIFICATION
 // Actions variable (see .github/workflows/publish.yml).
-const SITE_URL = "https://verbalchess.github.io/"
-const SEO_TITLE = "Verbal Chess (free): play chess by voice"
-const SEO_DESCRIPTION = "Play chess entirely by voice, free. Say your moves and hear your "
+const SITE_URL = CHESSVIS ? "https://www.chessvis.com/" : "https://verbalchess.github.io/"
+const SEO_TITLE = CHESSVIS ? "ChessVis (free): visualization training, puzzles and openings"
+                           : "Verbal Chess (free): play chess by voice"
+const SEO_DESCRIPTION = CHESSVIS ?
+    "Free chess training: 5 million puzzles, visualization tools like Who's Guarding Whom and "
+  + "visualized puzzles, and opening preparation from games at your rating. Build and drill "
+  + "your repertoire, play Stockfish or Lichess. No subscription, no cost, no account."
+  : "Play chess entirely by voice, free. Say your moves and hear your "
   + "opponent's: play Stockfish or bots, practice blindfold chess, or play on Lichess. "
   + "Made for blind and visually impaired players and anyone who wants hands-free chess. "
   + "No account needed, and it works offline."
+const SEO_APP = CHESSVIS ? "ChessVis" : "Verbal Chess"
+const SEO_IMAGE = CHESSVIS ? "chessvis/icon_512.png" : "verbal_free_512.png"
 const htmlAttr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")
 const SEO_HEAD = [
   `<meta name="description" content="${htmlAttr(SEO_DESCRIPTION)}" />`,
   `<link rel="canonical" href="${SITE_URL}" />`,
   `<meta property="og:type" content="website" />`,
-  `<meta property="og:site_name" content="Verbal Chess" />`,
+  `<meta property="og:site_name" content="${SEO_APP}" />`,
   `<meta property="og:title" content="${htmlAttr(SEO_TITLE)}" />`,
   `<meta property="og:description" content="${htmlAttr(SEO_DESCRIPTION)}" />`,
   `<meta property="og:url" content="${SITE_URL}" />`,
-  `<meta property="og:image" content="${SITE_URL}verbal_free_512.png" />`,
+  `<meta property="og:image" content="${SITE_URL}${SEO_IMAGE}" />`,
   `<meta name="twitter:card" content="summary" />`,
   env.GOOGLE_SITE_VERIFICATION
     ? `<meta name="google-site-verification" content="${htmlAttr(env.GOOGLE_SITE_VERIFICATION)}" />` : "",
   `<script type="application/ld+json">${JSON.stringify({
     "@context" : "https://schema.org", "@type" : "WebApplication",
-    name : "Verbal Chess (free version)", url : SITE_URL,
+    name : SEO_APP + " (free version)", url : SITE_URL,
     description : SEO_DESCRIPTION, applicationCategory : "GameApplication",
     operatingSystem : "Any (web browser)", isAccessibleForFree : true,
     offers : { "@type" : "Offer", price : "0", priceCurrency : "USD" },
@@ -120,8 +136,8 @@ const SEO_HEAD = [
   })}</script>`
 ].filter((line) => line != "").map((line) => "  " + line).join("\n")
 // Shown if scripts are off, and read by crawlers that don't run the app.
-const SEO_NOSCRIPT = `<noscript><h1>Verbal Chess: play chess by voice</h1><p>${htmlAttr(SEO_DESCRIPTION)}</p>`
-  + `<p>Verbal Chess needs JavaScript turned on.</p></noscript>`
+const SEO_NOSCRIPT = `<noscript><h1>${htmlAttr(SEO_TITLE)}</h1><p>${htmlAttr(SEO_DESCRIPTION)}</p>`
+  + `<p>${SEO_APP} needs JavaScript turned on.</p></noscript>`
 
 return {
   define: {
@@ -151,6 +167,7 @@ return {
     },
   },
   build: {
+    outDir: CHESSVIS ? 'dist-chessvis' : 'dist',
     target: 'es2020',
     sourcemap: true,
     chunkSizeWarningLimit: 10000,
@@ -182,6 +199,8 @@ return {
         .replace('<title>Verbal Chess</title>', `<title>${APP.name}</title>`)
         .replace('<meta name="apple-mobile-web-app-title" content="Verbal Chess" />',
                  `<meta name="apple-mobile-web-app-title" content="${APP.appleTitle}" />`)
+        .replace('<link rel="icon" href="/verbal_icon.png" />', `<link rel="icon" href="${APP.favicon}" />`)
+        .replace('<meta name="theme-color" content="#1a1a1a" />', `<meta name="theme-color" content="${APP.themeColor}" />`)
     },
     // /vosk.js keeps its name (public/), so a CDN in front of the site (Cloudflare,
     // for verbalchess.fun) could keep handing out the old one after a deploy: the
@@ -202,7 +221,7 @@ return {
         .replace('</head>', SEO_HEAD + '\n</head>')
         .replace('<div id="app"></div>', '<div id="app"></div>\n    ' + SEO_NOSCRIPT) : html,
       generateBundle() {
-        if (!STANDALONE)
+        if (!STANDALONE || CHESSVIS)
           return
         this.emitFile({ type : "asset", fileName : "robots.txt",
           source : `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n` })
@@ -223,8 +242,8 @@ return {
         name: APP.name,
         short_name: APP.short_name,
         description: APP.description,
-        theme_color: '#1a1a1a',
-        background_color: '#1a1a1a',
+        theme_color: APP.themeColor,
+        background_color: APP.themeColor,
         display: 'standalone',
         start_url: '/index.html',
         scope: "/index.html",
@@ -240,7 +259,7 @@ return {
         // assets/boards/: the Marble and Wood boards' textures (about 100 KB in all)
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm}', 'static_boards/*.json', 'assets/boards/*.jpg'],
         // Maia's runtime (12 MB): downloaded only by those who play Maia (preview)
-        globIgnores: ['**/ort-wasm-*.wasm', 'espeak/**'],
+        globIgnores: ['**/ort-wasm-*.wasm', 'espeak/**', ...(CHESSVIS ? [] : ['chessvis/**'])],
         navigateFallback: '/index.html',
         // ?v=<version> on /vosk.js and recognizer-processor.js (see versioned-public-scripts):
         // the precached copy answers whatever the version in the address

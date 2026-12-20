@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Eröffnungs-Explorer</section>
+<section class="all">
+<p><b>Eröffnungsvorbereitung, von Grund auf neu gedacht.</b> Die meisten Eröffnungswerkzeuge sagen dir, was Großmeister spielen. Dieses sagt dir, was wirklich funktioniert, für jemanden genau wie dich.</p>
+<h3>Warum Gewinnprozente täuschen</h3>
+<p>Eine starke Eröffnung, gefolgt von einem groben Fehler im 35. Zug, sieht in den Gewinn- und Verluststatistiken genauso aus wie eine schlechte Eröffnung, die irgendwie überlebt hat. Deshalb misst der Explorer, wie die Partie beim 15. Zug stand: spät genug, um zu erfassen, was die Eröffnung gebracht hat, früh genug, dass es nicht von einer zufälligen Taktik, Zeitnot oder einem Fehler zwanzig Züge später überdeckt wird.</p>
+<h3>Für deine Wertungsklasse gebaut</h3>
+<p>Ein Zug, der auf Großmeisterniveau perfekt ist, kann auf Vereinsniveau eine Falle sein, wenn er eine genaue Fortsetzung verlangt, die die meisten Spieler deiner Klasse nicht finden. Deshalb zählen nur Partien zwischen Spielern, die höchstens 50 Punkte auseinanderliegen, in deiner Klasse. Neben jedem Zug steht, wie oft er in deiner Klasse wirklich gespielt wird: Lernenswert sind die Züge, die deine echten Gegner wählen.</p>
+<h3>Was der Explorer zeigt</h3>
+<p>Unter dem Brett: die bisherigen Züge und, in der Ausgangsstellung, die angezeigte Wertungsklasse. Für die Stellung auf dem Brett: die in Schnellschachpartien auf Lichess gespielten Züge, wie oft Weiß gewann und wie die Partien laut Stockfish beim 15. Zug standen. Die Stufen sind Novize (unter 1200), Anfänger (1200-1399), Fortgeschrittener (1400-1599), Erfahren (1600-1799), Experte (1800-1999) und Meister (ab 2000). Remis zählen nicht.</p>
+<p>Du spielst die Seite unten auf dem Brett (<b>Drehen</b>, um die andere zu spielen). Der Balken über der Liste sagt, wer die Wahl hat, und der Prozentsatz neben jedem Zug ist der Anteil deiner Partien, die dorthin kommen:</p>
+<ul>
+<li><b>% der Partien - Deine Wahl</b> (du bist am Zug): für jeden Zug gleich, denn die Wahl liegt bei dir: wie oft deine Partien diese Stellung erreichen. Die Partienzahl zeigt, wie oft Spieler dieser Klasse jeden Zug gewählt haben.</li>
+<li><b>% der Partien - Wahl des Gegners</b> (er ist am Zug): wie oft deine Partien jeden seiner Züge auf dieser Linie erreichen. Deine eigenen Züge senken ihn nicht, denn du wählst sie; nur die Entscheidungen deiner Gegner tun das.</li>
+<li><b>W++, W+, =, B+, B++</b> - wie die Partien laut Stockfish im Schnitt beim 15. Zug standen: Weiß viel besser, Weiß besser, etwa ausgeglichen, Schwarz besser, Schwarz viel besser.</li>
+<li>Die letzte Spalte ist die Anzahl der Partien (582K heißt 582 Tausend).</li>
+</ul>
+<h3>Über die Partien deiner Klasse hinaus</h3>
+<ul>
+<li><b>Nur in anderen Klassen gespielt</b> - bis zu 10 Züge, die in anderen Klassen gespielt wurden, aber nicht in deiner, mit ihrem Stand beim 15. Zug dort. Sie haben keinen Prozentsatz, weil deine Partien sie nicht erreichen.</li>
+<li><b>Stockfish-Engine</b> - wo keine Partie irgendeiner Klasse die Stellung erreicht hat: Stockfishs beste 5 Züge nach 2 Sekunden Rechenzeit, jeder mit seiner Bewertung in Bauern aus Sicht von Weiß: +0.50 heißt Weiß einen halben Bauern besser, -1.20 Schwarz besser, #3 Matt in 3.</li>
+</ul>
+<h3>Züge spielen und das Diagramm</h3>
+<p>Tippe auf einen Zug in der Liste oder spiele einen beliebigen Zug auf dem Brett. Das Diagramm vergleicht Züge: für jeden angehakten Zug der Anteil der Partien in jeder Stufe beim 15. Zug, von bereits gewonnen für Schwarz links (B#) über ausgeglichen (=) bis bereits gewonnen für Weiß rechts (W#). Zu Beginn sind die beiden obersten Züge angehakt; tippe auf ein Kästchen, um einen Zug hinzuzufügen oder zu entfernen.</p>
+<h3>Ein Trainer, der die Daten für dich liest</h3>
+<p>Hake die Züge an, zwischen denen du schwankst, und tippe auf <b>AI</b>. Eine Frage zu diesen Zügen wird kopiert, zum Einfügen in ChatGPT, Claude oder eine andere KI. Die KI vergleicht, wie die Partien beim 15. Zug standen, und sagt dir in einfachen Worten, welche Züge solide sind, welche riskante Wetten, und welchen die Daten für einen Spieler deiner Klasse empfehlen. Die Frage verlangt eine Antwort, die nur auf den Zahlen beruht: Widersprechen die Daten den Büchern, sagt die KI das auch. Füge die gewählten Züge mit Repertoire aufbauen zu einem Repertoire hinzu und übe sie im täglichen Training.</p>
+<h3>Die Schaltflächen</h3>
+<ul>
+<li><b>Zurück</b> - nimmt den letzten Zug zurück. Weiter zurück führt bis zur Ausgangsstellung.</li>
+<li><b>Drehen</b> - dreht das Brett.</li>
+<li><b>AI</b> - kopiert die Frage zu den angehakten Zügen, in der Stimme der in den Optionen gewählten Persona.</li>
+<li><b>Optionen</b>:
+<ul>
+<li><b>Wertungsklasse</b> - wessen Partien gezeigt werden. Sie beginnt bei der Klasse deiner Aufgabenwertung (Fortgeschrittener, wenn du keine hast). Hake eine Klasse an oder mehrere nebeneinander. Deine anderen Geräte bekommen dieselben Klassen.</li>
+<li><b>Ergebnisse anzeigen als</b> - Stand beim 15. Zug (das Diagramm) oder Gewinn-/Verlustbalken: neben jedem Zug, wie oft Weiß und wie oft Schwarz gewann. Remis zählen nicht (etwa 3 % der Schnellschachpartien).</li>
+<li><b>Persona</b> - wer deine KI-Frage beantwortet: Hilfsbereiter Trainer, Park-Zocker, Kindertrainer, Strenge Sowjetschule, Draufgänger, Morphy oder Shakespeares Trainer.</li>
+<li><b>Stellung in die Zwischenablage</b> und <b>Partie in die Zwischenablage</b> - kopiert die Stellung (als FEN) oder die gespielten Züge (als PGN), um sie anderswo einzufügen.</li>
+</ul></li>
+</ul>
+</section>
+</body>
+</html>

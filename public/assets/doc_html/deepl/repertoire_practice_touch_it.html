@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Pratica</section>
+<section class="all">
+<p><b>Pratica un repertorio.</b> Il repertorio attuale (quello evidenziato in Repertori), giocato come una partita fino alla mossa 12. Ogni pratica viene salvata: le sue mosse, da dove viene ciascuna, i tuoi errori e suggerimenti, e la valutazione.</p>
+<ul>
+<li><b>Nel repertorio</b> - gioca le mosse del repertorio. Una mossa legale che non è quella del repertorio torna indietro: la casa del pezzo sbagliato diventa rossa o, per il pezzo giusto nella casa sbagliata, quella casa. Riprova. Una mossa illegale non conta. L'avversario gioca le risposte del repertorio, scelte a caso in base a quanto le giocano i giocatori delle fasce del repertorio.</li>
+<li><b>Oltre il repertorio</b> - gioca qualsiasi mossa. L'avversario gioca ciò che giocano i giocatori delle fasce del repertorio, a caso in base alla frequenza (quando i dati d'apertura hanno abbastanza partite), poi Stockfish a piena forza.</li>
+<li><b>Alla mossa 12</b> - si ferma e dà la valutazione di Stockfish ("White by 0.45"). I tuoi pedoni sono su case verdi, quelli dell'avversario su case rosse.</li>
+</ul>
+<p><b>I pulsanti</b></p>
+<ul>
+<li><b>Suggerimento</b> - mostra la mossa del repertorio (va e torna, con una freccia blu). Solo dentro il repertorio.</li>
+<li><b>Ancora</b> - lo stesso repertorio, dallo stesso inizio.</li>
+<li><b>Scegli l'inizio</b> - mostra l'albero del repertorio: tocca una mossa per partire da lì, e lavorare sulle mosse successive senza rigiocare le prime. Prima della prima mossa, o alla fine.</li>
+</ul>
+</section>
+</body>
+</html>

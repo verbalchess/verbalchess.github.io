@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Esploratore di aperture</section>
+<section class="all">
+<p><b>La preparazione delle aperture, ripensata da zero.</b> La maggior parte degli strumenti per le aperture ti dice cosa giocano i grandi maestri. Questo ti dice cosa funziona davvero, per qualcuno esattamente come te.</p>
+<h3>Perché le percentuali di vittoria ingannano</h3>
+<p>Un'ottima apertura seguita da un grave errore alla mossa 35 sembra identica, nei dati di vittorie e sconfitte, a una cattiva apertura sopravvissuta per caso. Per questo l'esploratore misura com'era la partita alla mossa 15: abbastanza avanti da cogliere ciò che l'apertura ha prodotto, abbastanza presto da non essere cancellato da una tattica casuale, da una crisi di tempo o da un errore venti mosse dopo.</p>
+<h3>Fatto per il tuo livello</h3>
+<p>Una mossa perfetta a livello di grande maestro può essere una trappola a livello di circolo, se richiede un seguito preciso che la maggior parte dei giocatori del tuo livello non troverà. Per questo contano solo le partite tra giocatori entro 50 punti l'uno dall'altro, al tuo livello. Accanto a ogni mossa c'è quanto spesso viene giocata davvero al tuo livello: le mosse che vale la pena studiare sono quelle che sceglieranno i tuoi veri avversari.</p>
+<h3>Cosa mostra l'esploratore</h3>
+<p>Sotto la scacchiera: le mosse giocate finora e, nella posizione iniziale, la fascia di punteggio mostrata. Per la posizione sulla scacchiera: le mosse giocate nelle partite rapid di Lichess, quanto spesso ha vinto il Bianco e come stavano le partite alla mossa 15 secondo Stockfish. I livelli sono Novizio (sotto 1200), Principiante (1200-1399), Intermedio (1400-1599), Avanzato (1600-1799), Esperto (1800-1999) e Maestro (da 2000). Le patte non contano.</p>
+<p>Giochi il colore in basso sulla scacchiera (<b>Ruotare</b> per giocare l'altro). La barra sopra l'elenco dice a chi tocca scegliere, e la percentuale accanto a ogni mossa è la parte delle tue partite che ci arriva:</p>
+<ul>
+<li><b>% delle partite - Tua scelta</b> (tocca a te): uguale per ogni mossa, perché la scelta è tua: quanto spesso le tue partite arrivano a questa posizione. Il numero di partite mostra quanto spesso i giocatori di questo livello hanno scelto ogni mossa.</li>
+<li><b>% delle partite - Scelta dell'avversario</b> (tocca a lui): quanto spesso le tue partite arrivano a ciascuna delle sue mosse lungo questa linea. Le tue mosse non la abbassano, perché le scegli tu; solo le scelte degli avversari la abbassano.</li>
+<li><b>W++, W+, =, B+, B++</b> - come stavano in media le partite alla mossa 15 secondo Stockfish: Bianco molto meglio, Bianco meglio, circa pari, Nero meglio, Nero molto meglio.</li>
+<li>L'ultima colonna è il numero di partite (582K vuol dire 582 mila).</li>
+</ul>
+<h3>Oltre le partite del tuo livello</h3>
+<ul>
+<li><b>Giocate solo ad altri livelli</b> - fino a 10 mosse giocate ad altri livelli ma non al tuo, con come stavano alla mossa 15 lì. Non hanno percentuale, perché le tue partite non ci arrivano.</li>
+<li><b>Motore Stockfish</b> - dove nessuna partita di nessun livello ha raggiunto la posizione: le 5 migliori mosse di Stockfish dopo 2 secondi di calcolo, ognuna con la sua valutazione in pedoni dal lato del Bianco: +0.50 è Bianco meglio di mezzo pedone, -1.20 Nero meglio, #3 matto in 3.</li>
+</ul>
+<h3>Giocare le mosse e il grafico</h3>
+<p>Tocca una mossa nell'elenco, o gioca qualsiasi mossa sulla scacchiera. Il grafico confronta le mosse: per ogni mossa spuntata, la parte di partite in ogni fascia alla mossa 15, dal Nero già vincente a sinistra (B#), passando per la parità (=), fino al Bianco già vincente a destra (W#). All'inizio sono spuntate le prime due mosse; tocca una casella per aggiungere o togliere una mossa.</p>
+<h3>Un allenatore che legge i dati per te</h3>
+<p>Spunta le mosse tra cui sei indeciso e tocca <b>AI</b>. Viene copiata una domanda su quelle mosse, da incollare in ChatGPT, Claude o un'altra IA. L'IA confronta come stavano le partite alla mossa 15 e ti dice, in parole semplici, quali mosse sono solide, quali sono scommesse rischiose e quale consigliano i dati per un giocatore del tuo livello. La domanda chiede una risposta basata solo sui numeri: se i dati contraddicono i libri, l'IA lo dirà. Aggiungi le mosse scelte a un repertorio con Costruisci repertorio e allenale nell'Allenamento quotidiano.</p>
+<h3>I pulsanti</h3>
+<ul>
+<li><b>Indietro</b> - annulla l'ultima mossa. Continua per tornare alla posizione iniziale.</li>
+<li><b>Ruotare</b> - gira la scacchiera.</li>
+<li><b>AI</b> - copia la domanda sulle mosse spuntate, con la voce del personaggio scelto in Opzioni.</li>
+<li><b>Opzioni</b>:
+<ul>
+<li><b>Fascia di punteggio</b> - di quali giocatori mostrare le partite. Parte dalla fascia del tuo punteggio dei problemi (Intermedio se non ne hai). Spunta una fascia, o più fasce vicine. Gli altri tuoi dispositivi ricevono le stesse fasce.</li>
+<li><b>Mostra i risultati come</b> - Situazione alla mossa 15 (il grafico) o Barre vittorie / sconfitte: accanto a ogni mossa, quanto spesso hanno vinto il Bianco e il Nero. Le patte non contano (circa il 3% delle partite rapid).</li>
+<li><b>Personaggio</b> - chi risponde alla tua domanda all'IA: Allenatore gentile, Imbroglione del parco, Allenatore per bambini, Severa scuola sovietica, Spadaccino, Morphy o l'Allenatore di Shakespeare.</li>
+<li><b>Posizione negli appunti</b> e <b>Partita negli appunti</b> - copia la posizione (in FEN) o le mosse giocate (in PGN), da incollare altrove.</li>
+</ul></li>
+</ul>
+</section>
+</body>
+</html>

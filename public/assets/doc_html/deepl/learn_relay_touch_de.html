@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Sprach-Relay</section>
+<section class="all">
+<p><b>Für Netze, die sich nicht erreichen.</b> Die Geräte von Trainer und Schülern verbinden sich normalerweise direkt. Manche Netze (Schulen, Büros, manche Mobilfunknetze) erlauben das nicht; dann trägt ein Relay (ein TURN-Server) den Sprachchat und das Brett zwischen ihnen. Nur der Trainer braucht eins: Sein Gerät gibt es an die Schüler weiter.</p>
+<ul>
+<li><b>Keins</b>: kein Relay; die meisten Heimnetze brauchen keins.</li>
+<li><b>Twilio</b>, wie bei ChessVis: aus deiner Twilio-Konsole die Account SID sowie SID und Secret eines API-Schlüssels. (Oder lass API Key SID leer und nimm den Auth Token des Kontos; ein API-Schlüssel ist besser, weil er sich einzeln widerrufen lässt.)</li>
+<li><b>TURN-Server</b>: Adresse (turn:…), Benutzername und Passwort eines beliebigen TURN-Anbieters.</li>
+</ul>
+<p><b>Testen</b> prüft die Angaben sofort. Sie bleiben nur auf diesem Gerät; sie werden nicht an deine anderen Geräte geschickt.</p>
+</section>
+</body>
+</html>

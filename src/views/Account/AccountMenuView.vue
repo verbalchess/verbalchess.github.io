@@ -123,6 +123,7 @@
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
   import { translateEnglishWords , translatePhrase } from '@/composables/translation.js';
+  import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
 
@@ -173,7 +174,11 @@
     if (useServer && dummyRef.value == 0)
       list.push({ label : translateEnglishWords("Sign off"), type : "route", go : "/logoff" })
     list.push({ label : translatePhrase("Board & Pieces"), type : "route", go : "/boardpreferences" })
-    list.push({ label : translatePhrase("Language & Toggle Speech Recognition"), type : "route", go : "/voicesmenu" })
+    // ChessVis offers no voice (Henry, Dec 20): just the language, straight to its list
+    if (IS_CHESSVIS)
+      list.push({ label : translateEnglishWords("Language"), type : "route", go : "/selectlanguage" })
+    else
+      list.push({ label : translatePhrase("Language & Toggle Speech Recognition"), type : "route", go : "/voicesmenu" })
     list.push({ label : translatePhrase("Your Data, Sync & Connections"), type : "route", go : "/datamenu" })
     if (!useServer)
       list.push({ label : translatePhrase("Player Profiles"), sub : profileLabel(), type : "route", go : "/profiles" })
@@ -193,7 +198,8 @@
     if (useServer)
       list.push({ label : translateEnglishWords("Contact"), type : "list", go : "contact" })
     list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
-    // here rather than on the main menu (voice off), which keeps to 8 tiles
+    // here rather than on the main menu (voice off), which keeps to 8 tiles (the ChessVis
+    // build shows its own landing page)
     list.push({ label : translateEnglishWords("Show Landing Page"), type : "route", go : "/landingpage" })
     return list
   })

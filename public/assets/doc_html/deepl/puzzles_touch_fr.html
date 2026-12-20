@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Problèmes</section>
+<section class="all">
+<p><b>5 millions de problèmes.</b> Toute la bibliothèque de problèmes classés et catégorisés de Lichess, avec des choses que vous ne trouverez nulle part ailleurs. Vous choisissez à la fois la catégorie et le classement des problèmes : des fourchettes faciles un jour, des mats difficiles en plusieurs coups le lendemain. Chaque problème essayé est gardé dans votre historique, et vous ne le reverrez pas.</p>
+<h3>Trouvez le meilleur coup</h3>
+<p>Les problèmes viennent de vraies parties sur Lichess. Le coup de l'adversaire est joué, puis c'est à vous : trouvez le meilleur coup en déplaçant une pièce sur l'échiquier. Certains problèmes demandent plusieurs coups ; l'adversaire répond à chaque fois. Un coup qui fait mat résout toujours le problème.</p>
+<p>Un mauvais coup, <b>Indice</b> (le bon coup, montré), <b>Révéler</b> (le reste de la solution, joué coup par coup) ou l'abandon (directement à la fin, avec la solution en liste) signifient que le problème n'est pas résolu. Votre classement monte quand vous en résolvez un et baisse sinon ; le classement du problème décide de combien. <b>Révéler</b> peut servir à nouveau pour revoir la solution ; l'abandon passe alors au problème suivant.</p>
+<h3>Explorer</h3>
+<p>Rejouez à partir du début du problème et voyez pourquoi d'autres coups ne marchent pas : vous jouez les coups des deux camps. Après votre coup, la meilleure réponse de Stockfish est montrée (la pièce part et revient) avec l'évaluation, par exemple "W by 4.48" (les Blancs ont environ quatre pions et demi d'avance) ou "B mates in 3". À votre tour, seule l'évaluation est montrée ; <b>Indice</b> montre le coup de Stockfish. <b>Retour</b> annule le dernier coup. Explorer avant d'avoir fini le problème compte comme non résolu.</p>
+<h3>Problèmes de visualisation</h3>
+<p>L'échiquier est montré quelques coups avant le problème, et les coups qui y mènent sont listés sous "Visualiser". Jouez-les dans votre tête, puis résolvez le problème : l'échiquier ne change jamais. Touchez la case de départ d'une pièce, puis sa case d'arrivée. Les réponses de l'adversaire s'ajoutent à la liste. La case d'arrivée clignote en vert si le coup est juste (et reste verte au dernier coup) ou en rouge s'il est faux. <b>Indice</b> montre un instant une flèche pour le coup suivant, <b>Révéler</b> joue les coups visualisés et la solution, et <b>Explorer</b>, l'abandon et la résolution du problème montrent la vraie position.</p>
+<p>Dans <b>Options</b>, "Visualize # Moves" règle combien de coups plus tôt l'échiquier est montré, de "No Visualized Moves" (la position du problème elle-même, toujours jouée en touchant départ et arrivée) et "Half Move - 1 Opponent Move" jusqu'à dix coups complets. Les coups précédents viennent de la partie sur Lichess, il faut donc une connexion ; sans elle, vous n'avez que le coup de l'adversaire.</p>
+<h3>Problèmes chronométrés</h3>
+<p>Les mêmes problèmes contre la montre, avec leur propre classement. La pendule ne tourne que pendant votre tour ; avec un incrément (par exemple 15 secondes plus 5 d'incrément), les secondes en plus s'ajoutent après chacun de vos coups. Si le temps est écoulé, le problème n'est pas résolu et la solution est montrée. Dans <b>Options</b>, "When Timer Starts" peut être "Immediately When Puzzle Shown" ou "After First Move" : regardez aussi longtemps que vous voulez, puis jouez vite. Vous gardez la couleur de votre premier problème tant que vous restez sur l'écran, pour que l'échiquier ne se retourne jamais pendant que la pendule tourne.</p>
+<h3>Problèmes à l'aveugle</h3>
+<p>Les mêmes problèmes, avec leur propre classement, mais les pièces sont difficiles à distinguer, ou absentes, et leurs cases sont listées sous l'échiquier, les vôtres d'abord. Les pièces bougent quand même quand vous jouez. Dans <b>Options</b>, le niveau à l'aveugle peut être pièces d'une couleur, disques de deux couleurs, disques d'une couleur ou échiquier vide. <b>Révéler</b>, <b>Explorer</b> et la fin du problème remontrent les pièces normales. Les catégories par nombre de pièces (par exemple six pièces) sont un bon point de départ.</p>
+<h3>Options (avant de commencer)</h3>
+<p>Les lignes du type de problème (coups à visualiser, cadence, démarrage de la pendule, niveau à l'aveugle) viennent d'abord, puis le classement.</p>
+<ul>
+<li><b>Groupes de catégories</b> - les types de problèmes : tactique, mats, phases, ouvertures, nombre de pièces et plus. Cochez-en autant que vous voulez.</li>
+<li><b>Rester dans une plage</b> - des problèmes au hasard entre le classement minimum et maximum choisis. Des problèmes faciles faits vite sont un bon entraînement pour les parties rapides.</li>
+<li><b>Partir d'un classement et le suivre</b> - des problèmes proches de votre classement, qui suit vos résultats. Réglez le classement de départ avec le curseur.</li>
+</ul>
+</section>
+</body>
+</html>

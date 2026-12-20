@@ -453,7 +453,10 @@
     </PasswordResetView>
   </div>
   <div v-if="showState == SHOW_NEW_LANDING_PAGE || showState == SHOW_NEW_LANDING_PAGE_FROM_MAIN" :key="showTrigger">
-    <NewLandingPageView
+    <ChessVisLandingView v-if="IS_CHESSVIS" @where-next="whereNext"
+                  :fromMainPage="showState == SHOW_NEW_LANDING_PAGE_FROM_MAIN">
+    </ChessVisLandingView>
+    <NewLandingPageView v-else
      @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
                   @where-next="whereNext"
                   :fromMainPage="showState == SHOW_NEW_LANDING_PAGE_FROM_MAIN"
@@ -579,6 +582,9 @@
   import StartASRView from '@/views/StartASRView.vue';
   import DisplayLandingPageView from '@/views/DisplayLandingPageView.vue';
   import NewLandingPageView from '@/views/NewLandingPageView.vue';
+  import ChessVisLandingView from '@/views/ChessVisLandingView.vue';   // the ChessVis build's
+  import { IS_CHESSVIS } from '@/composables/appFlavour.js'
+  import { autoPullOldChessvis } from '@/composables/chessvisImport.js'
 
   import PasswordResetView from '@/views/Urlactions/PasswordResetView.vue';
 
@@ -2223,7 +2229,10 @@ import { storage } from '@/composables/profileStorage.js'
   onMounted(() => {
     // the first time: the data already on this device goes into the change log;
     // then sync with Dropbox, if this device is connected
-    startUserData().then(() => startAutoSync())
+    startUserData().then(() => {
+      startAutoSync()
+      autoPullOldChessvis()           // the ChessVis build: an old ChessVis user's data, once
+    })
 
     // the day's usage ping
     const usagePing = () => pingIfNewDay({ language : connectionStore.getLanguageInUse,
@@ -2336,7 +2345,10 @@ import { storage } from '@/composables/profileStorage.js'
       // touch only: no speech model, no microphone, straight in
       connectionStore.setRunRequestFromLandingPage("no")
       connectionStore.setAudioCanBeHeard(true)       // (no "enable audio" button on the main menu)
-      whereNext("/main_or_urlaction")
+      // a button on the ChessVis landing page asked for a screen (Set Up Dropbox: /datamenu)
+      let afterLanding = null
+      try { afterLanding = sessionStorage.getItem("afterLanding"); sessionStorage.removeItem("afterLanding") } catch (e) {}
+      whereNext(afterLanding == "/datamenu" ? afterLanding : "/main_or_urlaction")
     }
     else {
       connectionStore.setRunRequestFromLandingPage("no")

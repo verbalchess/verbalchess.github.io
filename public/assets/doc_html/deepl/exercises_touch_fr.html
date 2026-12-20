@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Exercices</section>
+<section class="all">
+<p>Échecs, prises et menaces, travaillés sur de vraies positions de parties Lichess. Le coup de l'adversaire est joué sur l'échiquier, puis vous répondez. Chaque exercice a son propre classement.</p>
+<ul>
+<li><b>Pièces en prise</b> - son coup a-t-il laissé quelque chose à prendre ? Prenez-le, ou touchez Aucune. Certaines positions ont seulement l'air ouvertes : la pièce est défendue, ou la prendre mène à pire. Toute prise qui gagne du matériel compte.</li>
+<li><b>Leurs menaces</b> - que menace son coup ? Jouez un coup qui pare la menace, ou touchez Aucune s'il n'y a rien à parer.</li>
+<li><b>Vos échecs</b> et <b>Vos prises</b> - jouez tous vos échecs (ou prises), un par un. Chaque coup joué reste un instant sur sa case, en vert si c'en est un et en rouge sinon, puis revient ; les flèches arrivent à la fin. Trouver le dernier termine l'exercice ; touchez C'est tout si vous pensez les avoir tous.</li>
+<li><b>Pièces attaquées</b> - touchez chacune de vos pièces attaquées ; touchez-la à nouveau pour la démarquer. Puis touchez C'est tout, ou Aucune s'il n'y en a pas. Les pièces oubliées apparaissent en rouge, celles marquées à tort en jaune.</li>
+</ul>
+<p>Après une réponse, <b>Explorer</b> continue depuis la position avec les quatre meilleurs coups de Stockfish et leurs évaluations, comme dans la revue de partie : jouez n'importe quel coup, <b>Retour</b> en annule un, et <b>Exercice</b> revient. L'exploration n'est jamais classée.</p>
+<p>Juste ou fausse, la réponse reste sur l'échiquier jusqu'à ce que vous touchiez <b>Suivant</b>. <b>Encore</b> redonne la même position, sans classement. <b>Montrer</b> donne la réponse, comptée comme fausse.</p>
+<p>Chaque exercice a un classement sur échiquier et un classement à l'aveugle, séparés. Toutes les positions d'une séance sont montrées du côté de la couleur que vous jouez : les positions venant des parties de l'autre camp sont inversées. Sur la liste, le premier bouton passe des Blancs aux Noirs, le deuxième de l'échiquier à l'aveugle, et le troisième fixe combien de positions n'ont rien à trouver (0, 25, 50 ou 75 %) dans les exercices qui en ont.</p>
+</section>
+</body>
+</html>

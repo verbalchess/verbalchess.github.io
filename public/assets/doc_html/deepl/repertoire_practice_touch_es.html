@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Práctica</section>
+<section class="all">
+<p><b>Practica un repertorio.</b> El repertorio actual (el resaltado en Repertorios), jugado como una partida hasta la jugada 12. Cada práctica se guarda: sus jugadas, de dónde salió cada una, tus errores y pistas, y la evaluación.</p>
+<ul>
+<li><b>Dentro del repertorio</b> - haz las jugadas del repertorio. Una jugada legal que no es la del repertorio vuelve atrás: la casilla de la pieza equivocada se pone roja o, si era la pieza correcta en la casilla equivocada, esa casilla. Inténtalo otra vez. Una jugada ilegal no cuenta. El rival juega las respuestas del repertorio, elegidas al azar según cuánto las juegan los jugadores de las puntuaciones del repertorio.</li>
+<li><b>Más allá del repertorio</b> - haz cualquier jugada. El rival juega lo que juegan los jugadores de las puntuaciones del repertorio, al azar según la frecuencia (cuando los datos de aperturas tienen suficientes partidas), y luego Stockfish a plena fuerza.</li>
+<li><b>En la jugada 12</b> - se detiene y da la evaluación de Stockfish ("White by 0.45"). Tus peones están en casillas verdes, los del rival en rojas.</li>
+</ul>
+<p><b>Los botones</b></p>
+<ul>
+<li><b>Pista</b> - muestra la jugada del repertorio (sale y vuelve, con una flecha azul). Solo dentro del repertorio.</li>
+<li><b>Otra vez</b> - el mismo repertorio, desde el mismo inicio.</li>
+<li><b>Elegir inicio</b> - muestra el árbol del repertorio: toca una jugada para empezar desde ahí y trabajar las jugadas posteriores sin repetir las primeras. Antes de la primera jugada, o al final.</li>
+</ul>
+</section>
+</body>
+</html>

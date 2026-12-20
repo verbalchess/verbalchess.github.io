@@ -69,6 +69,7 @@
   import TopLine from '@/components/TopLine.vue'
   import { parseWordsSaid , buildWordListFromChoiceList, parseNumberWords } from '@/composables/wordlistSupport.js'
 import { translateEnglishWords , translatePhrase } from '@/composables/translation';
+import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
 
@@ -355,7 +356,7 @@ import { translateEnglishWords , translatePhrase } from '@/composables/translati
         explainTourInitialize(null)
         break
       case "done" :                                // (by voice, or the Done button)
-        emit("where-next","/voicesmenu")
+        emit("where-next", IS_CHESSVIS ? "/accountmenu" : "/voicesmenu")   // (ChessVis: no voices menu)
         break
     }
   }
