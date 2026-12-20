@@ -10,14 +10,11 @@
         <ion-button fill="clear" class="back-btn" @click="start">&lt; {{ doneLabel }}</ion-button>
       </div>
 
-      <!-- Hero -->
-      <section class="hero">
+      <!-- Logo and name, then the data news (Henry: the logo, the name, then "your data has
+           moved", then the landing page) -->
+      <section class="hero hero-top">
         <img src="/chessvis/hero.png" alt="ChessVis" class="hero-logo-img" />
         <h1 class="hero-title">Chess<em>Vis</em></h1>
-        <p class="hero-tagline">Train smarter. Prepare deeper. Play better.</p>
-        <p class="hero-sub">Visualization training, 5 million puzzles, and opening preparation built on
-          games at your rating. Free, with no account.</p>
-        <ion-button expand="block" class="hero-cta" @click="start">Start Training</ion-button>
       </section>
 
       <!-- Coming from the old ChessVis: in this browser, their data comes in by itself -->
@@ -36,6 +33,14 @@
         <p class="returning-text"><b>On more than one device?</b> Connect your own Dropbox, and ChessVis keeps your
           puzzles, repertoires and games the same on every device, with a copy safely backed up in your Dropbox.</p>
         <ion-button fill="outline" class="dropbox-btn" @click="setUpDropbox">Set Up Dropbox</ion-button>
+      </section>
+
+      <!-- The pitch -->
+      <section class="hero hero-pitch">
+        <p class="hero-tagline">Train smarter. Prepare deeper. Play better.</p>
+        <p class="hero-sub">Visualization training, 5 million puzzles, and opening preparation built on
+          games at your rating. Free, with no account.</p>
+        <ion-button expand="block" class="hero-cta" @click="start">Start Training</ion-button>
       </section>
 
       <!-- Origin story -->
@@ -232,6 +237,9 @@
 .back-btn { --color: #AFA9EC; }
 .returning-section { padding: 18px 24px; border-bottom: 0.5px solid #2a2a4a; }
 .not-updated { color: #e0b96a; font-style: normal; margin: 0 0 10px; }
+.hero-top { padding-bottom: 8px; border-bottom: none; }
+.hero-top .hero-title { margin-bottom: 0; }
+.hero-pitch { padding-top: 28px; }
 .returning-status { font-size: 14px; color: #9FE1CB; margin: 8px 0 0; text-align: center; }
 .dropbox-section { padding: 18px 24px; border-bottom: 0.5px solid #2a2a4a; display: flex; flex-direction: column; align-items: center; }
 .dropbox-btn { --color: #AFA9EC; --border-color: #AFA9EC; margin-top: 10px; }
