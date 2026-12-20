@@ -19,6 +19,11 @@
 //
 // The version last pulled of each ChessVis repertoire is kept as "chessvis.pulled.<key>"
 // (synced, so another device doesn't bring in the same copy again).
+//
+// A new copy's id comes from the ChessVis repertoire and its version ("cvn123-1a2b3c4d5e"),
+// not a random one: two devices that pull before Dropbox has carried the "pulled" marker
+// across make the same copy, and syncing merges them into one. A later version gets a
+// new id, so it never lands on a copy edited here (which keeps its own).
 
 import { Chess } from 'chess.js'
 import { logSet } from '@/composables/userData.js'
@@ -151,10 +156,18 @@ function writeMoves(id, positions) {
       storePosition(id, key, list)
 }
 
+// the same on every device for the same ChessVis repertoire and version
+export function copyId(rep) {
+  const clean = (text) => String(text || "").replace(/[^A-Za-z0-9]/g, "")
+  const id = "cv" + clean(rep.key) + "-" + clean(rep.version).slice(0, 10)
+  // (should a repertoire here already have it, one that isn't this copy: a random one)
+  return loadRepertoires().some((r) => r.id == id) ? newId() : id
+}
+
 function bringIn(rep, copy) {
   const now = Date.now()
   const info = copy ? { ...copy } :
-               { id : newId(), drill : !!rep.drill, locked : !!rep.locked,
+               { id : copyId(rep), drill : !!rep.drill, locked : !!rep.locked,
                  band : bandOf(rep.rating_min), bandTo : bandOf(rep.rating_max),
                  percent : percentFrom(rep.percentage), created : (rep.created || 0) * 1000 || now }
   info.name = rep.name + PULLED_SUFFIX
