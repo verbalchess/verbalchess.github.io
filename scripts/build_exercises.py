@@ -11,7 +11,8 @@ app reads only the chunks near the player's rating.
   <bucket>/<band>/<n>.json            { "records" : [ ... ] }
 
 A record keeps only what the screen needs:
-  every bucket   id, fen (before the opponent's move), setup (that move), rating
+  every bucket   id, fen (before the opponent's move), setup (that move), rating (for
+                 count_checks and count_captures, worked out from the board: board_points)
   count_*        count, answer (the moves, or the pieces as "Nc6")
   threat_*       threat (their threat, as a move), threatSan, accept (the moves that meet it)
   free_*         accept (the captures that win), target (their squares); from free_positions.py
@@ -29,6 +30,7 @@ Usage:
 """
 
 import argparse, datetime, glob, hashlib, json, os, random, shutil
+import chess
 
 KEEP = {
     "count" : ["count", "answer"],
@@ -36,11 +38,55 @@ KEEP = {
     "free" : ["accept", "target"],
 }
 
+# ---- Your Checks, Your Captures: rated by the board, not by a player (Henry, Dec 20):
+# no one made a mistake there, so what makes a board hard is the board itself. Simple to
+# complex: one piece with one check, up to several pieces with several, harder pieces
+# (Q easiest, then R, B, P, N), and the ones people don't see (discovered, backwards,
+# long, castling, promotion). Rating = BASE + STEP x points; players' results can tune
+# the weights later.
+PIECE_POINTS = { chess.QUEEN : 1, chess.ROOK : 2, chess.BISHOP : 3, chess.PAWN : 4, chess.KNIGHT : 5, chess.KING : 4 }
+BASE, STEP = 400, 60
+
+def board_points(fen, setup, answers, kind):
+    board = chess.Board(fen)
+    board.push(chess.Move.from_uci(setup))
+    points, pieces = 0, set()
+    for san in answers:
+        try:
+            move = board.parse_san(san)
+        except ValueError:
+            continue
+        piece = board.piece_at(move.from_square)
+        pieces.add(move.from_square)
+        points += PIECE_POINTS.get(piece.piece_type, 3)
+        distance = max(abs(chess.square_file(move.from_square) - chess.square_file(move.to_square)),
+                       abs(chess.square_rank(move.from_square) - chess.square_rank(move.to_square)))
+        if distance >= 4: points += 1                                         # long
+        forward = chess.square_rank(move.to_square) - chess.square_rank(move.from_square)
+        if (forward < 0) if piece.color == chess.WHITE else (forward > 0): points += 2   # backwards
+        if move.promotion: points += 3
+        if board.is_castling(move): points += 4
+        if kind == "checks":
+            if board.is_capture(move): points += 1                              # a check that also takes
+            after = board.copy(stack=False)
+            after.push(move)
+            if any(sq != move.to_square for sq in after.checkers()): points += 6   # discovered
+        else:
+            if board.is_en_passant(move): points += 3
+            if piece.piece_type == chess.KING: points += 1
+    points += 2 * max(0, len(pieces) - 1)                                     # each extra piece
+    return points
+
+def board_rating(r):
+    kind = "checks" if r["bucket"] == "count_checks" else "captures"
+    return min(2800, BASE + STEP * board_points(r["fen"], r["setup"], r.get("answer", []), kind))
+
 def compact(r):
     family = r["bucket"].split("_")[0]
     key = r["bucket"] + r["fen"] + r["setup"]
+    rating = board_rating(r) if r["bucket"] in ("count_checks", "count_captures") else int(r["rating"])
     out = { "id" : hashlib.md5(key.encode()).hexdigest()[:10], "fen" : r["fen"], "setup" : r["setup"],
-            "rating" : int(r["rating"]) }
+            "rating" : rating }
     for k in KEEP.get(family, []):
         if k in r:
             out[k] = r[k]
