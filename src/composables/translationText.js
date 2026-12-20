@@ -12743,6 +12743,422 @@ const phraseJson =
         "de": "Diese Partie ist auf diesem Gerät nicht mehr offen. Starte eine neue.",
         "it": "Quella partita non è più aperta su questo dispositivo. Iniziane una nuova.",
         "pt": "Essa partida já não está aberta neste dispositivo. Comece uma nova."
+    },
+    {
+        "en": "Welcome back",
+        "es": "Bienvenido de nuevo",
+        "fr": "Bon retour",
+        "de": "Willkommen zurück",
+        "it": "Bentornato",
+        "pt": "Bem-vindo de volta"
+    },
+    {
+        "en": "Your repertoires and puzzle history come with you.",
+        "es": "Tus repertorios y tu historial de problemas vienen contigo.",
+        "fr": "Vos répertoires et votre historique de problèmes vous suivent.",
+        "de": "Deine Repertoires und deine Aufgabenhistorie kommen mit.",
+        "it": "I tuoi repertori e la cronologia dei problemi vengono con te.",
+        "pt": "Seus repertórios e seu histórico de problemas vêm com você."
+    },
+    {
+        "en": "Already used ChessVis?",
+        "es": "¿Ya usabas ChessVis?",
+        "fr": "Vous utilisiez déjà ChessVis ?",
+        "de": "Hast du ChessVis schon benutzt?",
+        "it": "Usavi già ChessVis?",
+        "pt": "Já usava o ChessVis?"
+    },
+    {
+        "en": "Your repertoires and puzzle history can come with you: in {1}, open {2}, then {3}.",
+        "es": "Tus repertorios y tu historial de problemas pueden venir contigo: en {1}, abre {2} y luego {3}.",
+        "fr": "Vos répertoires et votre historique de problèmes peuvent vous suivre : dans {1}, ouvrez {2}, puis {3}.",
+        "de": "Deine Repertoires und deine Aufgabenhistorie können mitkommen: Öffne unter {1} den Punkt {2}, dann {3}.",
+        "it": "I tuoi repertori e la cronologia dei problemi possono venire con te: in {1}, apri {2}, poi {3}.",
+        "pt": "Seus repertórios e seu histórico de problemas podem vir com você: em {1}, abra {2} e depois {3}."
+    },
+    {
+        "en": "On more than one device?",
+        "es": "¿Usas más de un dispositivo?",
+        "fr": "Sur plusieurs appareils ?",
+        "de": "Auf mehr als einem Gerät?",
+        "it": "Su più di un dispositivo?",
+        "pt": "Em mais de um dispositivo?"
+    },
+    {
+        "en": "Connect your own Dropbox, and ChessVis keeps your puzzles, repertoires and games the same on every device, with a copy safely backed up in your Dropbox.",
+        "es": "Conecta tu propio Dropbox y ChessVis mantendrá tus problemas, repertorios y partidas iguales en todos tus dispositivos, con una copia de seguridad en tu Dropbox.",
+        "fr": "Connectez votre propre Dropbox : ChessVis garde vos problèmes, répertoires et parties identiques sur tous vos appareils, avec une copie de sauvegarde dans votre Dropbox.",
+        "de": "Verbinde dein eigenes Dropbox, und ChessVis hält deine Aufgaben, Repertoires und Partien auf jedem Gerät gleich, mit einer sicheren Sicherungskopie in deinem Dropbox.",
+        "it": "Collega il tuo Dropbox e ChessVis manterrà problemi, repertori e partite uguali su ogni dispositivo, con una copia di backup al sicuro nel tuo Dropbox.",
+        "pt": "Conecte o seu próprio Dropbox e o ChessVis mantém seus problemas, repertórios e partidas iguais em todos os dispositivos, com uma cópia de segurança no seu Dropbox."
+    },
+    {
+        "en": "Set Up Dropbox",
+        "es": "Configurar Dropbox",
+        "fr": "Configurer Dropbox",
+        "de": "Dropbox einrichten",
+        "it": "Configura Dropbox",
+        "pt": "Configurar o Dropbox"
+    },
+    {
+        "en": "Train smarter. Prepare deeper. Play better.",
+        "es": "Entrena mejor. Prepárate a fondo. Juega mejor.",
+        "fr": "Entraînez-vous mieux. Préparez-vous à fond. Jouez mieux.",
+        "de": "Klüger trainieren. Tiefer vorbereiten. Besser spielen.",
+        "it": "Allenati meglio. Preparati a fondo. Gioca meglio.",
+        "pt": "Treine melhor. Prepare-se a fundo. Jogue melhor."
+    },
+    {
+        "en": "Visualization training, 5 million puzzles, and opening preparation built on games at your rating. Free, with no account.",
+        "es": "Entrenamiento de visualización, 5 millones de problemas y preparación de aperturas basada en partidas de tu nivel. Gratis y sin cuenta.",
+        "fr": "Entraînement à la visualisation, 5 millions de problèmes et préparation des ouvertures fondée sur des parties à votre niveau. Gratuit, sans compte.",
+        "de": "Visualisierungstraining, 5 Millionen Aufgaben und Eröffnungsvorbereitung auf Basis von Partien in deiner Wertungsklasse. Kostenlos und ohne Konto.",
+        "it": "Allenamento alla visualizzazione, 5 milioni di problemi e preparazione delle aperture basata su partite del tuo livello. Gratis, senza account.",
+        "pt": "Treino de visualização, 5 milhões de problemas e preparação de aberturas baseada em partidas do seu nível. Grátis e sem conta."
+    },
+    {
+        "en": "Start Training",
+        "es": "Empezar a entrenar",
+        "fr": "Commencer l'entraînement",
+        "de": "Training starten",
+        "it": "Inizia ad allenarti",
+        "pt": "Começar a treinar"
+    },
+    {
+        "en": "ChessVis started as a visualization app. It's in the name. While other apps were adding more puzzles, we were asking a harder question: <em>what does it actually take to see the board better?</em> That question never went away. It just grew into something bigger.",
+        "es": "ChessVis nació como una app de visualización. Está en el nombre. Mientras otras apps añadían más problemas, nosotros nos hacíamos una pregunta más difícil: <em>¿qué hace falta de verdad para ver mejor el tablero?</em> Esa pregunta nunca desapareció. Simplemente creció hasta convertirse en algo más grande.",
+        "fr": "ChessVis est né comme une application de visualisation. C'est dans le nom. Pendant que d'autres applications ajoutaient des problèmes, nous nous posions une question plus difficile : <em>que faut-il vraiment pour mieux voir l'échiquier ?</em> Cette question ne nous a jamais quittés. Elle est simplement devenue quelque chose de plus grand.",
+        "de": "ChessVis begann als Visualisierungs-App. Das steckt schon im Namen. Während andere Apps immer mehr Aufgaben hinzufügten, stellten wir eine schwierigere Frage: <em>Was braucht es wirklich, um das Brett besser zu sehen?</em> Diese Frage ist nie verschwunden. Sie ist nur zu etwas Größerem gewachsen.",
+        "it": "ChessVis è nato come app di visualizzazione. È nel nome. Mentre altre app aggiungevano altri problemi, noi ci ponevamo una domanda più difficile: <em>cosa serve davvero per vedere meglio la scacchiera?</em> Quella domanda non è mai andata via. È solo cresciuta fino a diventare qualcosa di più grande.",
+        "pt": "O ChessVis nasceu como um app de visualização. Está no nome. Enquanto outros apps acrescentavam mais problemas, nós fazíamos uma pergunta mais difícil: <em>o que é preciso, de verdade, para enxergar melhor o tabuleiro?</em> Essa pergunta nunca foi embora. Só cresceu e virou algo maior."
+    },
+    {
+        "en": "One app. A complete training loop.",
+        "es": "Una app. Un ciclo de entrenamiento completo.",
+        "fr": "Une application. Un cycle d'entraînement complet.",
+        "de": "Eine App. Ein vollständiger Trainingskreislauf.",
+        "it": "Un'app. Un ciclo di allenamento completo.",
+        "pt": "Um app. Um ciclo de treino completo."
+    },
+    {
+        "en": "Step 1 · Puzzles & Visualization",
+        "es": "Paso 1 · Problemas y visualización",
+        "fr": "Étape 1 · Problèmes et visualisation",
+        "de": "Schritt 1 · Aufgaben & Visualisierung",
+        "it": "Passo 1 · Problemi e visualizzazione",
+        "pt": "Passo 1 · Problemas e visualização"
+    },
+    {
+        "en": "Train your board vision",
+        "es": "Entrena tu visión del tablero",
+        "fr": "Entraînez votre vision de l'échiquier",
+        "de": "Trainiere deinen Blick fürs Brett",
+        "it": "Allena la tua visione della scacchiera",
+        "pt": "Treine sua visão do tabuleiro"
+    },
+    {
+        "en": "Come for the puzzles and visualization: 5 million rated puzzles from Lichess, sorted by theme, with visualized and blindfold ways to solve them, and board tools no other app has built. The kind of training that makes patterns click.",
+        "es": "Ven por los problemas y la visualización: 5 millones de problemas con puntuación de Lichess, ordenados por tema, para resolver de forma visualizada o a ciegas, y herramientas de tablero que ninguna otra app ha creado. El tipo de entrenamiento que hace que los patrones encajen.",
+        "fr": "Venez pour les problèmes et la visualisation : 5 millions de problèmes classés de Lichess, triés par thème, à résoudre en mode visualisé ou à l'aveugle, et des outils d'échiquier qu'aucune autre application n'a créés. Le genre d'entraînement qui rend les motifs évidents.",
+        "de": "Komm wegen der Aufgaben und der Visualisierung: 5 Millionen bewertete Aufgaben von Lichess, nach Themen sortiert, visualisiert oder blind zu lösen, und Brett-Werkzeuge, die keine andere App hat. Die Art von Training, bei der Muster plötzlich sitzen.",
+        "it": "Vieni per i problemi e la visualizzazione: 5 milioni di problemi con punteggio da Lichess, ordinati per tema, da risolvere in modo visualizzato o alla cieca, e strumenti per la scacchiera che nessun'altra app ha creato. Il tipo di allenamento che fa scattare gli schemi.",
+        "pt": "Venha pelos problemas e pela visualização: 5 milhões de problemas pontuados do Lichess, organizados por tema, para resolver de forma visualizada ou às cegas, e ferramentas de tabuleiro que nenhum outro app criou. O tipo de treino que faz os padrões se encaixarem."
+    },
+    {
+        "en": "5 million puzzles, sorted by theme",
+        "es": "5 millones de problemas, ordenados por tema",
+        "fr": "5 millions de problèmes, triés par thème",
+        "de": "5 Millionen Aufgaben, nach Themen sortiert",
+        "it": "5 milioni di problemi, ordinati per tema",
+        "pt": "5 milhões de problemas, organizados por tema"
+    },
+    {
+        "en": "Visualized puzzles, unique to ChessVis",
+        "es": "Problemas visualizados, exclusivos de ChessVis",
+        "fr": "Problèmes visualisés, propres à ChessVis",
+        "de": "Visualisierte Aufgaben, nur bei ChessVis",
+        "it": "Problemi visualizzati, esclusivi di ChessVis",
+        "pt": "Problemas visualizados, exclusivos do ChessVis"
+    },
+    {
+        "en": "Who's Guarding Whom, unique to ChessVis",
+        "es": "Quién protege a quién, exclusivo de ChessVis",
+        "fr": "Qui protège qui, propre à ChessVis",
+        "de": "Wer deckt wen, nur bei ChessVis",
+        "it": "Chi protegge chi, esclusivo di ChessVis",
+        "pt": "Quem protege quem, exclusivo do ChessVis"
+    },
+    {
+        "en": "Board memory and move-following drills",
+        "es": "Ejercicios de memoria del tablero y de seguir jugadas",
+        "fr": "Exercices de mémoire de l'échiquier et de suivi des coups",
+        "de": "Übungen zum Brettgedächtnis und zum Mitverfolgen von Zügen",
+        "it": "Esercizi di memoria della scacchiera e per seguire le mosse",
+        "pt": "Exercícios de memória do tabuleiro e de acompanhar lances"
+    },
+    {
+        "en": "Step 2 · Openings & Repertoires",
+        "es": "Paso 2 · Aperturas y repertorios",
+        "fr": "Étape 2 · Ouvertures et répertoires",
+        "de": "Schritt 2 · Eröffnungen & Repertoires",
+        "it": "Passo 2 · Aperture e repertori",
+        "pt": "Passo 2 · Aberturas e repertórios"
+    },
+    {
+        "en": "Prepare the openings you'll actually meet",
+        "es": "Prepara las aperturas que de verdad te vas a encontrar",
+        "fr": "Préparez les ouvertures que vous rencontrerez vraiment",
+        "de": "Bereite die Eröffnungen vor, die dir wirklich begegnen",
+        "it": "Prepara le aperture che incontrerai davvero",
+        "pt": "Prepare as aberturas que você vai encontrar de verdade"
+    },
+    {
+        "en": "Most players study openings wrong: memorizing long lines they'll rarely see, against players who don't play like them. The ChessVis explorer shows what players at your rating really play, and where each move leaves you by move 15. Build a repertoire, drill it, and practice it into the middlegame.",
+        "es": "La mayoría de los jugadores estudia mal las aperturas: memoriza líneas largas que casi nunca verá, contra rivales que no juegan como ellos. El explorador de ChessVis muestra lo que de verdad juegan los jugadores de tu nivel y dónde te deja cada jugada en la jugada 15. Crea un repertorio, entrénalo y practícalo hasta el medio juego.",
+        "fr": "La plupart des joueurs étudient mal les ouvertures : ils mémorisent de longues lignes qu'ils verront rarement, contre des adversaires qui ne jouent pas comme eux. L'explorateur de ChessVis montre ce que jouent vraiment les joueurs de votre niveau, et où chaque coup vous mène au 15e coup. Construisez un répertoire, entraînez-le et pratiquez-le jusqu'au milieu de partie.",
+        "de": "Die meisten Spieler lernen Eröffnungen falsch: Sie pauken lange Varianten, die sie kaum je sehen, gegen Gegner, die nicht so spielen wie sie. Der ChessVis-Explorer zeigt, was Spieler deiner Wertungsklasse wirklich spielen und wo dich jeder Zug bis zum 15. Zug hinführt. Baue ein Repertoire auf, übe es und spiele es bis ins Mittelspiel.",
+        "it": "La maggior parte dei giocatori studia male le aperture: memorizza lunghe varianti che vedrà di rado, contro avversari che non giocano come loro. L'esploratore di ChessVis mostra cosa giocano davvero i giocatori del tuo livello e dove ti porta ogni mossa alla quindicesima. Costruisci un repertorio, allenalo e praticalo fino al mediogioco.",
+        "pt": "A maioria dos jogadores estuda aberturas do jeito errado: decora linhas longas que quase nunca vai ver, contra adversários que não jogam como eles. O explorador do ChessVis mostra o que os jogadores do seu nível jogam de verdade e onde cada lance deixa você no lance 15. Monte um repertório, treine-o e pratique-o até o meio-jogo."
+    },
+    {
+        "en": "Openings at your rating, not the masters'",
+        "es": "Aperturas de tu nivel, no las de los maestros",
+        "fr": "Les ouvertures de votre niveau, pas celles des maîtres",
+        "de": "Eröffnungen deiner Wertungsklasse, nicht die der Meister",
+        "it": "Aperture del tuo livello, non quelle dei maestri",
+        "pt": "Aberturas do seu nível, não as dos mestres"
+    },
+    {
+        "en": "Where each move leaves you at move 15",
+        "es": "Dónde te deja cada jugada en la jugada 15",
+        "fr": "Où chaque coup vous mène au 15e coup",
+        "de": "Wohin dich jeder Zug bis zum 15. Zug führt",
+        "it": "Dove ti porta ogni mossa alla mossa 15",
+        "pt": "Onde cada lance deixa você no lance 15"
+    },
+    {
+        "en": "Repertoire builder with a daily drill",
+        "es": "Creador de repertorios con entrenamiento diario",
+        "fr": "Création de répertoires avec un entraînement quotidien",
+        "de": "Repertoire-Baukasten mit täglichem Training",
+        "it": "Costruttore di repertori con allenamento quotidiano",
+        "pt": "Montador de repertórios com treino diário"
+    },
+    {
+        "en": "Practice your repertoire into the middlegame",
+        "es": "Practica tu repertorio hasta el medio juego",
+        "fr": "Pratiquez votre répertoire jusqu'au milieu de partie",
+        "de": "Übe dein Repertoire bis ins Mittelspiel",
+        "it": "Pratica il tuo repertorio fino al mediogioco",
+        "pt": "Pratique seu repertório até o meio-jogo"
+    },
+    {
+        "en": "Step 3 · Play & Review",
+        "es": "Paso 3 · Juega y repasa",
+        "fr": "Étape 3 · Jouer et revoir",
+        "de": "Schritt 3 · Spielen & Auswerten",
+        "it": "Passo 3 · Gioca e rivedi",
+        "pt": "Passo 3 · Jogue e reveja"
+    },
+    {
+        "en": "Play, then look back",
+        "es": "Juega y luego mira atrás",
+        "fr": "Jouez, puis revenez sur vos parties",
+        "de": "Spielen, dann zurückblicken",
+        "it": "Gioca, poi guarda indietro",
+        "pt": "Jogue e depois olhe para trás"
+    },
+    {
+        "en": "Play Stockfish or Maia on your device, or anyone on Lichess. Then bring in your Lichess and Chess.com games, see where each one turned, and check them against your repertoire.",
+        "es": "Juega contra Stockfish o Maia en tu dispositivo, o contra cualquiera en Lichess. Luego trae tus partidas de Lichess y Chess.com, mira dónde cambió cada una y compáralas con tu repertorio.",
+        "fr": "Jouez contre Stockfish ou Maia sur votre appareil, ou contre n'importe qui sur Lichess. Importez ensuite vos parties Lichess et Chess.com, voyez où chacune a basculé et comparez-les à votre répertoire.",
+        "de": "Spiele gegen Stockfish oder Maia auf deinem Gerät oder gegen jeden auf Lichess. Hol dann deine Partien von Lichess und Chess.com, sieh, wo jede gekippt ist, und prüfe sie gegen dein Repertoire.",
+        "it": "Gioca contro Stockfish o Maia sul tuo dispositivo, o contro chiunque su Lichess. Poi importa le tue partite di Lichess e Chess.com, guarda dove ognuna ha svoltato e confrontale con il tuo repertorio.",
+        "pt": "Jogue contra o Stockfish ou o Maia no seu dispositivo, ou contra qualquer pessoa no Lichess. Depois traga suas partidas do Lichess e do Chess.com, veja onde cada uma virou e compare-as com seu repertório."
+    },
+    {
+        "en": "Stockfish and Maia on your device",
+        "es": "Stockfish y Maia en tu dispositivo",
+        "fr": "Stockfish et Maia sur votre appareil",
+        "de": "Stockfish und Maia auf deinem Gerät",
+        "it": "Stockfish e Maia sul tuo dispositivo",
+        "pt": "Stockfish e Maia no seu dispositivo"
+    },
+    {
+        "en": "Lichess games and challenges",
+        "es": "Partidas y desafíos en Lichess",
+        "fr": "Parties et défis sur Lichess",
+        "de": "Partien und Herausforderungen auf Lichess",
+        "it": "Partite e sfide su Lichess",
+        "pt": "Partidas e desafios no Lichess"
+    },
+    {
+        "en": "Your games' turning points, explained",
+        "es": "Los momentos clave de tus partidas, explicados",
+        "fr": "Les tournants de vos parties, expliqués",
+        "de": "Die Wendepunkte deiner Partien, erklärt",
+        "it": "I punti di svolta delle tue partite, spiegati",
+        "pt": "Os momentos decisivos das suas partidas, explicados"
+    },
+    {
+        "en": "Your games checked against your repertoire",
+        "es": "Tus partidas comparadas con tu repertorio",
+        "fr": "Vos parties comparées à votre répertoire",
+        "de": "Deine Partien mit deinem Repertoire abgeglichen",
+        "it": "Le tue partite confrontate con il tuo repertorio",
+        "pt": "Suas partidas comparadas com seu repertório"
+    },
+    {
+        "en": "Why ChessVis?",
+        "es": "¿Por qué ChessVis?",
+        "fr": "Pourquoi ChessVis ?",
+        "de": "Warum ChessVis?",
+        "it": "Perché ChessVis?",
+        "pt": "Por que o ChessVis?"
+    },
+    {
+        "en": "Built different from the start",
+        "es": "Diferente desde el principio",
+        "fr": "Différent dès le départ",
+        "de": "Von Anfang an anders gebaut",
+        "it": "Diverso fin dall'inizio",
+        "pt": "Diferente desde o início"
+    },
+    {
+        "en": "ChessVis didn't start by copying other chess apps. It started by asking what visualization training should actually look like, and built the tools to answer that question. No other app has Visualized Puzzles or Who's Guarding Whom, because no other app started from the same place.",
+        "es": "ChessVis no empezó copiando otras apps de ajedrez. Empezó preguntándose cómo debería ser de verdad el entrenamiento de visualización, y creó las herramientas para responder a esa pregunta. Ninguna otra app tiene Problemas visualizados ni Quién protege a quién, porque ninguna otra app partió del mismo lugar.",
+        "fr": "ChessVis n'a pas commencé en copiant d'autres applications d'échecs. Il a commencé en se demandant à quoi devrait vraiment ressembler un entraînement à la visualisation, puis a construit les outils pour y répondre. Aucune autre application n'a les Problèmes visualisés ni Qui protège qui, parce qu'aucune n'est partie du même endroit.",
+        "de": "ChessVis hat nicht damit begonnen, andere Schach-Apps zu kopieren. Es begann mit der Frage, wie Visualisierungstraining wirklich aussehen sollte, und baute die Werkzeuge, um sie zu beantworten. Keine andere App hat Visualisierte Aufgaben oder Wer deckt wen, weil keine andere App am selben Punkt angefangen hat.",
+        "it": "ChessVis non è nato copiando altre app di scacchi. È nato chiedendosi come dovrebbe essere davvero l'allenamento alla visualizzazione, e ha costruito gli strumenti per rispondere. Nessun'altra app ha i Problemi visualizzati o Chi protegge chi, perché nessun'altra app è partita dallo stesso punto.",
+        "pt": "O ChessVis não começou copiando outros apps de xadrez. Começou perguntando como deveria ser, de verdade, um treino de visualização, e criou as ferramentas para responder a essa pergunta. Nenhum outro app tem Problemas visualizados ou Quem protege quem, porque nenhum outro app começou do mesmo lugar."
+    },
+    {
+        "en": "Real games, at your rating",
+        "es": "Partidas reales, de tu nivel",
+        "fr": "De vraies parties, à votre niveau",
+        "de": "Echte Partien, in deiner Wertungsklasse",
+        "it": "Partite vere, del tuo livello",
+        "pt": "Partidas reais, do seu nível"
+    },
+    {
+        "en": "Studying the masters is a nice theory. In reality, they don't play like us. The ChessVis explorer is built from 200 million real games, sorted by rating, so you prepare for the moves your opponents will actually play.",
+        "es": "Estudiar a los maestros es una bonita teoría. En la práctica, no juegan como nosotros. El explorador de ChessVis se basa en 200 millones de partidas reales, ordenadas por puntuación, para que te prepares para las jugadas que de verdad harán tus rivales.",
+        "fr": "Étudier les maîtres, c'est une belle théorie. En réalité, ils ne jouent pas comme nous. L'explorateur de ChessVis repose sur 200 millions de vraies parties, triées par classement, pour que vous prépariez les coups que vos adversaires joueront vraiment.",
+        "de": "Die Meister zu studieren ist eine schöne Theorie. In Wirklichkeit spielen sie nicht wie wir. Der ChessVis-Explorer beruht auf 200 Millionen echten Partien, nach Wertung sortiert, damit du dich auf die Züge vorbereitest, die deine Gegner wirklich spielen.",
+        "it": "Studiare i maestri è una bella teoria. In realtà, non giocano come noi. L'esploratore di ChessVis si basa su 200 milioni di partite vere, ordinate per punteggio, così ti prepari alle mosse che i tuoi avversari giocheranno davvero.",
+        "pt": "Estudar os mestres é uma bela teoria. Na prática, eles não jogam como nós. O explorador do ChessVis é feito com 200 milhões de partidas reais, separadas por rating, para você se preparar para os lances que seus adversários vão jogar de verdade."
+    },
+    {
+        "en": "No subscription. No cost. No account.",
+        "es": "Sin suscripción. Sin coste. Sin cuenta.",
+        "fr": "Pas d'abonnement. Aucun coût. Pas de compte.",
+        "de": "Kein Abo. Keine Kosten. Kein Konto.",
+        "it": "Nessun abbonamento. Nessun costo. Nessun account.",
+        "pt": "Sem assinatura. Sem custo. Sem conta."
+    },
+    {
+        "en": "Your puzzles, repertoires and games are kept on your device, not on our servers. Want them on your other devices too? Dropbox sync keeps them in step.",
+        "es": "Tus problemas, repertorios y partidas se guardan en tu dispositivo, no en nuestros servidores. ¿Los quieres también en tus otros dispositivos? La sincronización con Dropbox los mantiene al día.",
+        "fr": "Vos problèmes, répertoires et parties sont conservés sur votre appareil, pas sur nos serveurs. Vous les voulez aussi sur vos autres appareils ? La synchronisation Dropbox les garde à jour.",
+        "de": "Deine Aufgaben, Repertoires und Partien bleiben auf deinem Gerät, nicht auf unseren Servern. Du willst sie auch auf deinen anderen Geräten? Die Dropbox-Synchronisierung hält sie auf demselben Stand.",
+        "it": "I tuoi problemi, repertori e partite restano sul tuo dispositivo, non sui nostri server. Li vuoi anche sugli altri tuoi dispositivi? La sincronizzazione Dropbox li tiene allineati.",
+        "pt": "Seus problemas, repertórios e partidas ficam no seu dispositivo, não nos nossos servidores. Quer tê-los também nos seus outros dispositivos? A sincronização com o Dropbox mantém tudo em dia."
+    },
+    {
+        "en": "Start where you are.",
+        "es": "Empieza desde donde estás.",
+        "fr": "Commencez là où vous en êtes.",
+        "de": "Fang da an, wo du stehst.",
+        "it": "Inizia da dove sei.",
+        "pt": "Comece de onde você está."
+    },
+    {
+        "en": "Everything is free. No account, no commitment: just better chess training, right now.",
+        "es": "Todo es gratis. Sin cuenta ni compromiso: solo un mejor entrenamiento de ajedrez, ahora mismo.",
+        "fr": "Tout est gratuit. Sans compte ni engagement : juste un meilleur entraînement aux échecs, tout de suite.",
+        "de": "Alles ist kostenlos. Kein Konto, keine Verpflichtung: einfach besseres Schachtraining, sofort.",
+        "it": "È tutto gratis. Nessun account, nessun impegno: solo un allenamento di scacchi migliore, subito.",
+        "pt": "Tudo é grátis. Sem conta, sem compromisso: só um treino de xadrez melhor, agora mesmo."
+    },
+    {
+        "en": "Also available on",
+        "es": "También disponible en",
+        "fr": "Également disponible sur",
+        "de": "Auch erhältlich bei",
+        "it": "Disponibile anche su",
+        "pt": "Também disponível em"
+    },
+    {
+        "en": "Not yet updated: the App Store and Google Play apps are still the earlier ChessVis.",
+        "es": "Aún sin actualizar: las apps de App Store y Google Play siguen siendo el ChessVis anterior.",
+        "fr": "Pas encore mises à jour : les applications de l'App Store et de Google Play sont encore l'ancien ChessVis.",
+        "de": "Noch nicht aktualisiert: Die Apps im App Store und bei Google Play sind noch das frühere ChessVis.",
+        "it": "Non ancora aggiornate: le app di App Store e Google Play sono ancora il ChessVis precedente.",
+        "pt": "Ainda não atualizados: os apps da App Store e do Google Play ainda são o ChessVis anterior."
+    },
+    {
+        "en": "Tip: add ChessVis to your home screen from your browser's menu. It then opens like an app.",
+        "es": "Consejo: añade ChessVis a tu pantalla de inicio desde el menú del navegador. Así se abrirá como una app.",
+        "fr": "Astuce : ajoutez ChessVis à votre écran d'accueil depuis le menu de votre navigateur. Il s'ouvrira alors comme une application.",
+        "de": "Tipp: Füge ChessVis über das Menü deines Browsers zum Startbildschirm hinzu. Dann öffnet es sich wie eine App.",
+        "it": "Suggerimento: aggiungi ChessVis alla schermata iniziale dal menu del browser. Così si aprirà come un'app.",
+        "pt": "Dica: adicione o ChessVis à tela inicial pelo menu do navegador. Assim ele abre como um app."
+    },
+    {
+        "en": "Bringing in your ChessVis data...",
+        "es": "Trayendo tus datos de ChessVis...",
+        "fr": "Récupération de vos données ChessVis...",
+        "de": "Deine ChessVis-Daten werden geholt...",
+        "it": "Sto importando i tuoi dati di ChessVis...",
+        "pt": "Trazendo seus dados do ChessVis..."
+    },
+    {
+        "en": "ChessVis can't be reached right now. It will try again the next time you open ChessVis.",
+        "es": "Ahora mismo no se puede conectar con ChessVis. Se volverá a intentar la próxima vez que abras ChessVis.",
+        "fr": "ChessVis est injoignable pour le moment. Une nouvelle tentative aura lieu la prochaine fois que vous ouvrirez ChessVis.",
+        "de": "ChessVis ist gerade nicht erreichbar. Beim nächsten Öffnen von ChessVis wird es erneut versucht.",
+        "it": "Al momento ChessVis non è raggiungibile. Riproverà la prossima volta che apri ChessVis.",
+        "pt": "Não foi possível acessar o ChessVis agora. Vamos tentar de novo na próxima vez que você abrir o ChessVis."
+    },
+    {
+        "en": "Your ChessVis data is here:",
+        "es": "Tus datos de ChessVis ya están aquí:",
+        "fr": "Vos données ChessVis sont là :",
+        "de": "Deine ChessVis-Daten sind da:",
+        "it": "I tuoi dati di ChessVis sono qui:",
+        "pt": "Seus dados do ChessVis estão aqui:"
+    },
+    {
+        "en": "repertoires",
+        "es": "repertorios",
+        "fr": "répertoires",
+        "de": "Repertoires",
+        "it": "repertori",
+        "pt": "repertórios"
+    },
+    {
+        "en": "puzzles tried",
+        "es": "problemas intentados",
+        "fr": "problèmes essayés",
+        "de": "versuchte Aufgaben",
+        "it": "problemi provati",
+        "pt": "problemas tentados"
+    },
+    {
+        "en": "games",
+        "es": "partidas",
+        "fr": "parties",
+        "de": "Partien",
+        "it": "partite",
+        "pt": "partidas"
+    },
+    {
+        "en": "Your ChessVis data is already here.",
+        "es": "Tus datos de ChessVis ya están aquí.",
+        "fr": "Vos données ChessVis sont déjà là.",
+        "de": "Deine ChessVis-Daten sind schon da.",
+        "it": "I tuoi dati di ChessVis sono già qui.",
+        "pt": "Seus dados do ChessVis já estão aqui."
     }
 ]
 

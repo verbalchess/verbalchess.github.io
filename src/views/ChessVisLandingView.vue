@@ -1,10 +1,9 @@
 <template>
   <ion-page>
     <ion-content :fullscreen="true" class="cv-landing">
-      <!-- DRAFT for Henry (Dec 20): the ChessVis build's landing page, shown on the first visit
-           (and from Preferences > Show Landing Page). Look and structure from the old ChessVis
-           landing (ChessVisLanding.vue); the wording updated for the free app. English only
-           until the wording is settled, then translated like the rest. -->
+      <!-- The ChessVis build's landing page (Henry, Dec 20), shown on the first visit and from
+           Preferences > Show Landing Page. Look and structure from the old ChessVis landing
+           (ChessVisLanding.vue); every line through T (translatePhrase), in 6 languages. -->
 
       <div v-if="fromMainPage" class="back-row">
         <ion-button fill="clear" class="back-btn" @click="start">&lt; {{ doneLabel }}</ion-button>
@@ -20,84 +19,45 @@
       <!-- Coming from the old ChessVis: in this browser, their data comes in by itself -->
       <section class="returning-section">
         <template v-if="returning">
-          <p class="returning-text"><b>Welcome back{{ returning.email ? ", " + returning.email : "" }}.</b>
-            Your repertoires and puzzle history come with you.</p>
+          <p class="returning-text"><b>{{ T("Welcome back") }}{{ returning.email ? ", " + returning.email : "" }}.</b>
+            {{ T("Your repertoires and puzzle history come with you.") }}</p>
           <p class="returning-status">{{ pullStatus }}</p>
         </template>
-        <p v-else class="returning-text"><b>Already used ChessVis?</b> Your repertoires and puzzle history can come
-          with you: in Preferences, open Your Data, Sync &amp; Connections, then Get my ChessVis data.</p>
+        <p v-else class="returning-text"><b>{{ T("Already used ChessVis?") }}</b> {{ howToBringIn }}</p>
       </section>
 
       <!-- Dropbox -->
       <section class="dropbox-section">
-        <p class="returning-text"><b>On more than one device?</b> Connect your own Dropbox, and ChessVis keeps your
-          puzzles, repertoires and games the same on every device, with a copy safely backed up in your Dropbox.</p>
-        <ion-button fill="outline" class="dropbox-btn" @click="setUpDropbox">Set Up Dropbox</ion-button>
+        <p class="returning-text"><b>{{ T("On more than one device?") }}</b>
+          {{ T("Connect your own Dropbox, and ChessVis keeps your puzzles, repertoires and games the same on every device, with a copy safely backed up in your Dropbox.") }}</p>
+        <ion-button fill="outline" class="dropbox-btn" @click="setUpDropbox">{{ T("Set Up Dropbox") }}</ion-button>
       </section>
 
       <!-- The pitch -->
       <section class="hero hero-pitch">
-        <p class="hero-tagline">Train smarter. Prepare deeper. Play better.</p>
-        <p class="hero-sub">Visualization training, 5 million puzzles, and opening preparation built on
-          games at your rating. Free, with no account.</p>
-        <ion-button expand="block" class="hero-cta" @click="start">Start Training</ion-button>
+        <p class="hero-tagline">{{ T("Train smarter. Prepare deeper. Play better.") }}</p>
+        <p class="hero-sub">{{ T("Visualization training, 5 million puzzles, and opening preparation built on games at your rating. Free, with no account.") }}</p>
+        <ion-button expand="block" class="hero-cta" @click="start">{{ T("Start Training") }}</ion-button>
       </section>
 
-      <!-- Origin story -->
+      <!-- Origin story (its question in <em>) -->
       <section class="origin-section">
-        <p class="origin-text">ChessVis started as a visualization app. It's in the name. While other apps were
-          adding more puzzles, we were asking a harder question: <em>what does it actually take to see the
-          board better?</em> That question never went away. It just grew into something bigger.</p>
+        <p class="origin-text" v-html="T(ORIGIN)"></p>
       </section>
 
       <!-- The journey -->
       <section class="journey-section">
-        <h2 class="journey-title">One app. A complete training loop.</h2>
-
-        <div class="journey-card teal-card">
+        <h2 class="journey-title">{{ T("One app. A complete training loop.") }}</h2>
+        <div v-for="card in cards" :key="card.label" :class="['journey-card', card.colour + '-card']">
           <div class="journey-step">
-            <div class="step-icon-wrap teal"><ion-icon :icon="barbellOutline" aria-hidden="true" /></div>
-            <div class="step-label teal-label">Step 1 · Puzzles &amp; Visualization</div>
+            <div :class="['step-icon-wrap', card.colour]"><ion-icon :icon="card.icon" aria-hidden="true" /></div>
+            <div :class="['step-label', card.colour + '-label']">{{ T(card.label) }}</div>
           </div>
-          <h3 class="journey-card-title">Train your board vision</h3>
-          <p class="journey-card-body">Come for the puzzles and visualization: 5 million rated puzzles from Lichess,
-            sorted by theme, with visualized and blindfold ways to solve them, and board tools no other app
-            has built. The kind of training that makes patterns click.</p>
+          <h3 class="journey-card-title">{{ T(card.title) }}</h3>
+          <p class="journey-card-body">{{ T(card.body) }}</p>
           <div class="journey-features">
-            <div class="journey-feature" v-for="f in visionFeatures" :key="f">
-              <ion-icon :icon="checkmarkOutline" class="check teal-check" aria-hidden="true" /><span>{{ f }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="journey-card purple-card">
-          <div class="journey-step">
-            <div class="step-icon-wrap purple"><ion-icon :icon="libraryOutline" aria-hidden="true" /></div>
-            <div class="step-label purple-label">Step 2 · Openings &amp; Repertoires</div>
-          </div>
-          <h3 class="journey-card-title">Prepare the openings you'll actually meet</h3>
-          <p class="journey-card-body">Most players study openings wrong: memorizing long lines they'll rarely see,
-            against players who don't play like them. The ChessVis explorer shows what players at your rating
-            really play, and where each move leaves you by move 15. Build a repertoire, drill it, and practice
-            it into the middlegame.</p>
-          <div class="journey-features">
-            <div class="journey-feature" v-for="f in openingFeatures" :key="f">
-              <ion-icon :icon="checkmarkOutline" class="check purple-check" aria-hidden="true" /><span>{{ f }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="journey-card ai-card">
-          <div class="journey-step">
-            <div class="step-icon-wrap ai"><ion-icon :icon="trophyOutline" aria-hidden="true" /></div>
-            <div class="step-label ai-label">Step 3 · Play &amp; Review</div>
-          </div>
-          <h3 class="journey-card-title">Play, then look back</h3>
-          <p class="journey-card-body">Play Stockfish or Maia on your device, or anyone on Lichess. Then bring in your Lichess
-            and Chess.com games, see where each one turned, and check them against your repertoire.</p>
-          <div class="journey-features">
-            <div class="journey-feature" v-for="f in playFeatures" :key="f">
-              <ion-icon :icon="checkmarkOutline" class="check ai-check" aria-hidden="true" /><span>{{ f }}</span>
+            <div class="journey-feature" v-for="f in card.features" :key="f">
+              <ion-icon :icon="checkmarkOutline" :class="['check', card.colour + '-check']" aria-hidden="true" /><span>{{ T(f) }}</span>
             </div>
           </div>
         </div>
@@ -105,36 +65,23 @@
 
       <!-- Why ChessVis -->
       <section class="confidence-section">
-        <h2 class="confidence-title">Why ChessVis?</h2>
-        <div class="confidence-card">
-          <h3>Built different from the start</h3>
-          <p>ChessVis didn't start by copying other chess apps. It started by asking what visualization training
-            should actually look like, and built the tools to answer that question. No other app has Visualized
-            Puzzles or Who's Guarding Whom, because no other app started from the same place.</p>
-        </div>
-        <div class="confidence-card">
-          <h3>Real games, at your rating</h3>
-          <p>Studying the masters is a nice theory. In reality, they don't play like us. The ChessVis explorer is
-            built from 200 million real games, sorted by rating, so you prepare for the moves your opponents
-            will actually play.</p>
-        </div>
-        <div class="confidence-card">
-          <h3>No subscription. No cost. No account.</h3>
-          <p>Your puzzles, repertoires and games are kept on your device, not on our servers. Want them on your
-            other devices too? Dropbox sync keeps them in step.</p>
+        <h2 class="confidence-title">{{ T("Why ChessVis?") }}</h2>
+        <div class="confidence-card" v-for="why in whys" :key="why[0]">
+          <h3>{{ T(why[0]) }}</h3>
+          <p>{{ T(why[1]) }}</p>
         </div>
       </section>
 
       <!-- Final CTA -->
       <section class="final-cta-section">
-        <h2 class="final-cta-title">Start where you are.</h2>
-        <p class="final-cta-sub">Everything is free. No account, no commitment: just better chess training, right now.</p>
-        <ion-button expand="block" class="final-cta-btn" @click="start">Start Training</ion-button>
+        <h2 class="final-cta-title">{{ T("Start where you are.") }}</h2>
+        <p class="final-cta-sub">{{ T("Everything is free. No account, no commitment: just better chess training, right now.") }}</p>
+        <ion-button expand="block" class="final-cta-btn" @click="start">{{ T("Start Training") }}</ion-button>
       </section>
 
       <!-- Stores -->
-      <p class="also-available">Also available on</p>
-      <p class="install-note not-updated before-stores">Not yet updated: the App Store and Google Play apps are still the earlier ChessVis.</p>
+      <p class="also-available">{{ T("Also available on") }}</p>
+      <p class="install-note not-updated before-stores">{{ T("Not yet updated: the App Store and Google Play apps are still the earlier ChessVis.") }}</p>
       <div class="store-buttons">
         <ion-button fill="outline" class="store-btn" @click="openStore('ios')">
           <ion-icon :icon="logoApple" slot="start" />App Store
@@ -143,8 +90,7 @@
           <ion-icon :icon="logoGooglePlaystore" slot="start" />Google Play
         </ion-button>
       </div>
-      <p class="install-note">Tip: add ChessVis to your home screen from your browser's menu. It then opens like
-        an app.</p>
+      <p class="install-note">{{ T("Tip: add ChessVis to your home screen from your browser's menu. It then opens like an app.") }}</p>
     </ion-content>
   </ion-page>
 </template>
@@ -153,7 +99,7 @@
   import { IonPage, IonContent, IonIcon, IonButton } from '@ionic/vue'
   import { barbellOutline, libraryOutline, trophyOutline, checkmarkOutline, logoApple, logoGooglePlaystore } from 'ionicons/icons'
   import { useConnectionStore } from '@/stores/connectionStore'
-  import { translateEnglishWords } from '@/composables/translation.js'
+  import { translateEnglishWords, translatePhrase } from '@/composables/translation.js'
   import { ref } from 'vue'
   import { oldChessvisUser, autoPullOldChessvis } from '@/composables/chessvisImport.js'
 
@@ -166,24 +112,33 @@
   const connectionStore = useConnectionStore()
   const doneLabel = translateEnglishWords("Done")
 
-  const visionFeatures = [
-    "5 million puzzles, sorted by theme",
-    "Visualized puzzles, unique to ChessVis",
-    "Who's Guarding Whom, unique to ChessVis",
-    "Board memory and move-following drills",
+  const T = translatePhrase
+
+  const ORIGIN = "ChessVis started as a visualization app. It's in the name. While other apps were adding more puzzles, we were asking a harder question: <em>what does it actually take to see the board better?</em> That question never went away. It just grew into something bigger."
+  const cards = [
+    { colour : "teal", icon : barbellOutline, label : "Step 1 · Puzzles & Visualization", title : "Train your board vision",
+      body : "Come for the puzzles and visualization: 5 million rated puzzles from Lichess, sorted by theme, with visualized and blindfold ways to solve them, and board tools no other app has built. The kind of training that makes patterns click.",
+      features : ["5 million puzzles, sorted by theme", "Visualized puzzles, unique to ChessVis",
+                  "Who's Guarding Whom, unique to ChessVis", "Board memory and move-following drills"] },
+    { colour : "purple", icon : libraryOutline, label : "Step 2 · Openings & Repertoires", title : "Prepare the openings you'll actually meet",
+      body : "Most players study openings wrong: memorizing long lines they'll rarely see, against players who don't play like them. The ChessVis explorer shows what players at your rating really play, and where each move leaves you by move 15. Build a repertoire, drill it, and practice it into the middlegame.",
+      features : ["Openings at your rating, not the masters'", "Where each move leaves you at move 15",
+                  "Repertoire builder with a daily drill", "Practice your repertoire into the middlegame"] },
+    { colour : "ai", icon : trophyOutline, label : "Step 3 · Play & Review", title : "Play, then look back",
+      body : "Play Stockfish or Maia on your device, or anyone on Lichess. Then bring in your Lichess and Chess.com games, see where each one turned, and check them against your repertoire.",
+      features : ["Stockfish and Maia on your device", "Lichess games and challenges",
+                  "Your games' turning points, explained", "Your games checked against your repertoire"] },
   ]
-  const openingFeatures = [
-    "Openings at your rating, not the masters'",
-    "Where each move leaves you at move 15",
-    "Repertoire builder with a daily drill",
-    "Practice your repertoire into the middlegame",
+  const whys = [
+    ["Built different from the start", "ChessVis didn't start by copying other chess apps. It started by asking what visualization training should actually look like, and built the tools to answer that question. No other app has Visualized Puzzles or Who's Guarding Whom, because no other app started from the same place."],
+    ["Real games, at your rating", "Studying the masters is a nice theory. In reality, they don't play like us. The ChessVis explorer is built from 200 million real games, sorted by rating, so you prepare for the moves your opponents will actually play."],
+    ["No subscription. No cost. No account.", "Your puzzles, repertoires and games are kept on your device, not on our servers. Want them on your other devices too? Dropbox sync keeps them in step."],
   ]
-  const playFeatures = [
-    "Stockfish and Maia on your device",
-    "Lichess games and challenges",
-    "Your games' turning points, explained",
-    "Your games checked against your repertoire",
-  ]
+  const capital = (w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w
+  // the menu names as the app shows them, in the person's language
+  const howToBringIn = T("Your repertoires and puzzle history can come with you: in {1}, open {2}, then {3}.")
+    .replace("{1}", capital(translateEnglishWords("Preferences")))      // (word lookups come back in lower case).replace("{2}", T("Your Data, Sync & Connections"))
+    .replace("{3}", T("Get my ChessVis data"))
 
   // someone who used the old ChessVis in this browser: their data comes in by itself
   const returning = oldChessvisUser()
@@ -191,22 +146,22 @@
   if (returning) {
     const pulling = autoPullOldChessvis()
     if (pulling) {
-      pullStatus.value = "Bringing in your ChessVis data..."
+      pullStatus.value = T("Bringing in your ChessVis data...")
       pulling.then((r) => {
         if (r.error)
-          pullStatus.value = "ChessVis can't be reached right now. It will try again the next time you open ChessVis."
+          pullStatus.value = T("ChessVis can't be reached right now. It will try again the next time you open ChessVis.")
         else {
           const parts = []
-          if (r.added + r.updated) parts.push((r.added + r.updated) + " repertoires")
-          if (r.puzzles) parts.push(r.puzzles + " puzzles tried")
-          if (r.games) parts.push(r.games + " games")
-          if (r.visualization) parts.push(r.visualization + " Visualization runs")
-          pullStatus.value = parts.length ? "Your ChessVis data is here: " + parts.join(", ") + "." : "Your ChessVis data is already here."
+          if (r.added + r.updated) parts.push((r.added + r.updated) + " " + T("repertoires"))
+          if (r.puzzles) parts.push(r.puzzles + " " + T("puzzles tried"))
+          if (r.games) parts.push(r.games + " " + T("games"))
+          if (r.visualization) parts.push(r.visualization + " " + T("Visualization runs"))
+          pullStatus.value = parts.length ? T("Your ChessVis data is here:") + " " + parts.join(", ") + "." : T("Your ChessVis data is already here.")
         }
       })
     }
     else
-      pullStatus.value = "Your ChessVis data is already here."
+      pullStatus.value = T("Your ChessVis data is already here.")
   }
 
   // into the app: this page isn't shown again (Preferences > Show Landing Page brings it back)
