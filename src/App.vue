@@ -504,6 +504,8 @@
 
 <script setup>
   import { speakWithDeviceVoice, DEVICE_VENDOR } from '@/composables/deviceVoices.js'
+  import { NATIVE_ANDROID_ACTION, inNativeApp, nativeListens, nativeListen, nativeStopListening,
+           nativeResumeListening, onNativeHeard } from '@/composables/nativeBridge.js'
   import { espeakWavUrl, preloadEspeak } from '@/composables/espeakVoice.js'
   import { isReturnFromLichess, LICHESS_RETURN_ACTION } from '@/composables/lichessLogin.js'
   import { LICHESS_INVITE_ACTION, isLichessUsername, setLichessInvite, lichessInviteDestination } from '@/composables/lichessInvite.js'
@@ -830,6 +832,9 @@ import { storage } from '@/composables/profileStorage.js'
   const currentWordlist = ref("")
   var voskModel = null
   var isInitialized = false  // ← add this flag
+  // In the Android app (nativeBridge.js), its own recognizer listens (English): no model
+  // to download, no microphone here. Set when the app starts.
+  var nativeListening = false
 
   console.log("show state here",showState.value)
 
@@ -926,7 +931,7 @@ import { storage } from '@/composables/profileStorage.js'
 
   function attemptAudioResume() {
     console.log("***************************** in attempt audio resume")
-    audioContext.resume().then(() => {
+    audioContext?.resume().then(() => {
       console.log("********************************** attempt to resume",audioContext.state)
     });
   }
@@ -1654,7 +1659,9 @@ import { storage } from '@/composables/profileStorage.js'
     console.log("***************************  new word list",wordList)
     const translatedWordlist = translateEnglishWords(wordList,true)
     console.log("***************************  translated new word list",translatedWordlist)
-    if (recognizer != null)
+    if (nativeListening)
+      nativeListen(translatedWordlist)          // the Android app's recognizer (nativeBridge.js)
+    else if (recognizer != null)
       recognizer.setGrammar(JSON.stringify([translatedWordlist,'[unk]']),recognizerSampleRate())
     console.log("***************************  set Grammar")
   }
@@ -2074,7 +2081,7 @@ import { storage } from '@/composables/profileStorage.js'
         
         // if from Android then need to have it request the load again 
         const url_a = storage.getItem("url_a")
-        const isAndroid = url_a != null && url_a == "android" && typeof(Android) != "undefined"
+        const isAndroid = (url_a == "android" && typeof(Android) != "undefined") || inNativeApp()
         if (isAndroid)
             Android.AndroidMessage("RELOAD","")
         else
@@ -2242,6 +2249,13 @@ import { storage } from '@/composables/profileStorage.js'
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') usagePing() })
 
     document.addEventListener('visibilitychange', async () => {
+      if (nativeListening) {                     // the Android app's recognizer
+        if (document.visibilityState === 'hidden')
+          nativeStopListening()
+        else
+          nativeResumeListening()
+        return
+      }
       if (!isInitialized) 
         return  // ← skip if first init hasn't completed yet
 
@@ -2318,7 +2332,7 @@ import { storage } from '@/composables/profileStorage.js'
 
     // if from chessvis, android or ios, the cookie and dummy are passed
     if (urlAction == "landing" || urlAction == "play" || 
-            urlAction == "android" || urlAction == "ios") {
+            urlAction == "android" || urlAction == "ios" || urlAction == NATIVE_ANDROID_ACTION) {
       const url_c = storage.getItem("url_c")
       const url_d = storage.getItem("url_d")
       if (url_c != null && url_d != null) {
@@ -2326,11 +2340,14 @@ import { storage } from '@/composables/profileStorage.js'
         const d = decodeURIComponent(url_d)
         connectionStore.setUserCookieDummy(c,d)            
       }
-      if (urlAction == "play" || urlAction == "android" || urlAction == "ios")
+      if (urlAction == "play" || urlAction == "android" || urlAction == "ios" || urlAction == NATIVE_ANDROID_ACTION)
         startOnLandingPage = "no"
     }
     // an invite link goes straight to the challenge, not the landing page
     if (urlAction == LICHESS_INVITE_ACTION)
+      startOnLandingPage = "no"
+    // in the Android app, never the landing page, also after a reload (no ?a= then)
+    if (inNativeApp())
       startOnLandingPage = "no"
     
     // once a user plays a game, the "startOn..." flag is set to "no"
@@ -2349,6 +2366,17 @@ import { storage } from '@/composables/profileStorage.js'
       let afterLanding = null
       try { afterLanding = sessionStorage.getItem("afterLanding"); sessionStorage.removeItem("afterLanding") } catch (e) {}
       whereNext(afterLanding == "/datamenu" ? afterLanding : "/main_or_urlaction")
+    }
+    else if (nativeListens(languageInUse)) {
+      // the Android app listens (nativeBridge.js): straight in, as with touch only; the
+      // screens' word lists go to the app (newWordList), and what it hears comes back here
+      nativeListening = true
+      onNativeHeard((text) => handleResult({ result : { text } }))
+      connectionStore.setRunRequestFromLandingPage("no")
+      connectionStore.setAudioCanBeHeard(false)      // until the main menu's welcome is heard
+      if (currentWordlist.value)
+        nativeListen(translateEnglishWords(currentWordlist.value, true))
+      whereNext("/main_or_urlaction")
     }
     else {
       connectionStore.setRunRequestFromLandingPage("no")
