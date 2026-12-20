@@ -18,7 +18,15 @@ bucket's average made-up rating, so the old rules still order positions inside a
 comes from real games. Ratings are rounded to 10.
 
 Count records have no game evidence (the player was never asked), so they keep their
-ratings. Players' own attempts in the app rate every position later.
+ratings (build_exercises.py rates checks and captures from the board). Players' own
+attempts in the app rate every position later.
+
+--by board (the default; Henry, Dec 20): rate each board instead, at the player who had
+to answer in the real game: their rating when they missed it (the mistake is theirs),
+--found-shift (100) lower when they found it (likely a little easier than their rating).
+The bucket curves above put a whole kind at one high level (where 70% meet a threat, which
+real games reach late or never: forks at 2,800), with no climb inside it; per board, each
+kind spreads over the players who met it. --by bucket keeps the curves.
 
 Usage:
   python3 rate_positions.py ~/forcing --out ~/forcing_rated
@@ -88,6 +96,9 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--level", type=float, default=0.7, help="the found rate a bucket's level stands for")
     ap.add_argument("--min-samples", type=int, default=30, help="records a rating band needs to count")
+    ap.add_argument("--by", choices=["board", "bucket"], default="board",
+                    help="board: each board at the rating of the player who had to answer; bucket: the curves")
+    ap.add_argument("--found-shift", type=int, default=100, help="--by board: how much lower when they found it")
     a = ap.parse_args()
     if any(os.path.abspath(f) == os.path.abspath(a.out) for f in a.folders):
         sys.exit("--out must be a different folder")
@@ -99,6 +110,28 @@ def main():
     for name in sorted(buckets):
         records = buckets[name]
         lv = None
+        if a.by == "board" and all("gameFound" in r for r in records):
+            curve, _ = bucket_curve(records, a.min_samples, a.level)
+            out = []
+            for r in records:
+                elo = answerer_elo(r)
+                if elo:
+                    r = { **r, "placeholderRating" : r["rating"],
+                          "rating" : int(round((int(elo) - (a.found_shift if r["gameFound"] else 0)) / 10) * 10) }
+                out.append(r)
+            with open(os.path.join(a.out, name + ".jsonl"), "w") as f:
+                for r in out:
+                    f.write(json.dumps(r) + "\n")
+            ratings = sorted(r["rating"] for r in out)
+            bands = defaultdict(int)
+            for x in ratings:
+                bands[x // 100 * 100] += 1
+            curve.update({ "positions" : len(out), "low" : ratings[0], "high" : ratings[-1], "by" : "board" })
+            summary[name] = curve
+            print(f"{name:22} {len(out):9} {curve.get('found1000', 0):6.2f} {curve.get('found1500', 0):6.2f} "
+                  f"{curve.get('found2000', 0):6.2f} {'board':>6}  {ratings[0]}-{ratings[-1]}, median {ratings[len(ratings) // 2]}")
+            print("      by band: " + "  ".join(f"{k}:{v}" for k, v in sorted(bands.items())))
+            continue
         if all("gameFound" in r for r in records):
             curve, lv = bucket_curve(records, a.min_samples, a.level)
         else:
@@ -122,7 +155,7 @@ def main():
                   f"{curve['found2000']:6.2f} {lv:6}  {min(ratings)}-{max(ratings)}")
     json.dump({ "level" : a.level, "buckets" : summary }, open(os.path.join(a.out, "ratings.json"), "w"), indent=1)
     print(f"\nfound at 1000/1500/2000: the share of players at that rating who found it in their game; "
-          f"level: where {round(a.level * 100)}% do")
+          f"level: where {round(a.level * 100)}% do; board: each board at the rating of the player who answered")
 
 
 if __name__ == "__main__":
