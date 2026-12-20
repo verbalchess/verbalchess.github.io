@@ -137,7 +137,8 @@
   const capital = (w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w
   // the menu names as the app shows them, in the person's language
   const howToBringIn = T("Your repertoires and puzzle history can come with you: in {1}, open {2}, then {3}.")
-    .replace("{1}", capital(translateEnglishWords("Preferences")))      // (word lookups come back in lower case).replace("{2}", T("Your Data, Sync & Connections"))
+    .replace("{1}", capital(translateEnglishWords("Preferences")))     // (word lookups come back in lower case)
+    .replace("{2}", T("Your Data, Sync & Connections"))
     .replace("{3}", T("Get my ChessVis data"))
 
   // someone who used the old ChessVis in this browser: their data comes in by itself
