@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Relé de voz</section>
+<section class="all">
+<p><b>Para redes que no se alcanzan entre sí.</b> Los dispositivos del entrenador y de los alumnos se conectan normalmente de forma directa. Algunas redes (colegios, oficinas, algunas redes móviles) no lo permiten; un relé (un servidor TURN) lleva entonces el chat de voz y el tablero entre ellos. Solo el entrenador necesita uno: su dispositivo se lo pasa a los alumnos.</p>
+<ul>
+<li><b>Ninguno</b>: sin relé; la mayoría de las redes domésticas no lo necesitan.</li>
+<li><b>Twilio</b>, como ChessVis: desde tu consola de Twilio, el Account SID y el SID y el secreto de una clave de API. (O deja vacío API Key SID y usa el Auth Token de la cuenta; es mejor una clave de API, porque se puede retirar por separado.)</li>
+<li><b>Servidor TURN</b>: la dirección (turn:…), el usuario y la contraseña de cualquier proveedor TURN.</li>
+</ul>
+<p><b>Probar</b> comprueba los datos al momento. Se quedan solo en este dispositivo; no se envían a tus otros dispositivos.</p>
+</section>
+</body>
+</html>

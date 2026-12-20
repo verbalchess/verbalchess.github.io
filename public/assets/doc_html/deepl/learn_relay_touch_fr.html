@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Relais vocal</section>
+<section class="all">
+<p><b>Pour les réseaux qui ne se joignent pas.</b> Les appareils de l'entraîneur et des élèves se connectent normalement directement. Certains réseaux (écoles, bureaux, certains réseaux mobiles) ne le permettent pas ; un relais (un serveur TURN) transporte alors la discussion vocale et l'échiquier entre eux. Seul l'entraîneur en a besoin : son appareil le transmet aux élèves.</p>
+<ul>
+<li><b>Aucun</b> : pas de relais ; la plupart des réseaux domestiques n'en ont pas besoin.</li>
+<li><b>Twilio</b>, comme ChessVis : depuis votre console Twilio, l'Account SID, ainsi que le SID et le secret d'une clé d'API. (Ou laissez API Key SID vide et utilisez l'Auth Token du compte ; une clé d'API est préférable, car on peut la retirer à part.)</li>
+<li><b>Serveur TURN</b> : l'adresse (turn:…), le nom d'utilisateur et le mot de passe de n'importe quel fournisseur TURN.</li>
+</ul>
+<p><b>Tester</b> vérifie les informations tout de suite. Elles restent sur cet appareil ; elles ne sont pas envoyées à vos autres appareils.</p>
+</section>
+</body>
+</html>

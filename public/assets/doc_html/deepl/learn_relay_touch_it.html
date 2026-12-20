@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Relay vocale</section>
+<section class="all">
+<p><b>Per reti che non si raggiungono.</b> I dispositivi di allenatore e allievi di solito si collegano direttamente. Alcune reti (scuole, uffici, alcune reti mobili) non lo permettono; allora un relay (un server TURN) porta tra loro la chat vocale e la scacchiera. Serve solo all'allenatore: il suo dispositivo lo passa agli allievi.</p>
+<ul>
+<li><b>Nessuno</b>: nessun relay; la maggior parte delle reti domestiche non ne ha bisogno.</li>
+<li><b>Twilio</b>, come ChessVis: dalla tua console Twilio, l'Account SID, e il SID e il segreto di una chiave API. (Oppure lascia vuoto API Key SID e usa l'Auth Token dell'account; meglio una chiave API, perché si può revocare da sola.)</li>
+<li><b>Server TURN</b>: l'indirizzo (turn:…), il nome utente e la password di qualsiasi fornitore TURN.</li>
+</ul>
+<p><b>Prova</b> controlla subito i dati. Restano solo su questo dispositivo; non vengono inviati agli altri dispositivi.</p>
+</section>
+</body>
+</html>
