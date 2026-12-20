@@ -630,8 +630,15 @@ import { storage } from '@/composables/profileStorage.js'
                             ? "en" : language2char
     languageInUse = systemLanguage
   }
+  // the Verbal Chess apps listen in English only (nativeBridge.js): English for this
+  // visit, without saving it, so the language chosen elsewhere (and synced) is kept
+  if (inNativeApp()) {
+    languageInUse = "en"
+    connectionStore.languageInUse = "en"
+  }
+  else
+    connectionStore.setLanguageInUse(languageInUse)
   console.log("******* language in use",languageInUse)
-  connectionStore.setLanguageInUse(languageInUse)
   setTranslationLanguage(languageInUse)
 
   // check the voice and language for MP3
