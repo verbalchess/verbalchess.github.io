@@ -35,7 +35,7 @@ Each record: bucket, fen (before their move), setup (their move, uci), rating, a
 
 Usage:
   python3 free_positions.py --harvest ~/harvest_2020_12 --safe ~/safe_2020_12 --out ~/free \\
-      --stockfish stockfish --workers 15
+      --stockfish stockfish --workers 15   (up to --per-band 1500 of each kind per 100-point band)
   python3 free_positions.py --json-games ../public/move_games/*.json --out /tmp/free   (a sample:
       no evals or ratings in those games, so captures that win by exchange stand in for the
       harvest and ratings are placeholders)
@@ -203,7 +203,9 @@ def main():
     ap.add_argument("--safe", help="safe_positions.py output folder")
     ap.add_argument("--json-games", nargs="*", help="the app's games, for a sample")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--per-bucket", type=int, default=25000, help="kept per bucket (a random sample)")
+    ap.add_argument("--per-band", type=int, default=1500,
+                    help="kept per bucket and 100-point rating band (a random sample): every band as well covered as the "
+                         "crowded middle, not in proportion to how many players are there")
     ap.add_argument("--per-game", type=int, default=3, help="sample: positions kept from one game")
     ap.add_argument("--stockfish", help="Stockfish, to check captures besides the punishing one (without it, only that one counts)")
     ap.add_argument("--depth", type=int, default=12)
@@ -213,19 +215,20 @@ def main():
     a = ap.parse_args()
     random.seed(a.seed)
 
-    # a random sample of each bucket, in one pass (reservoir sampling): the inputs are millions of lines
-    kept, seen = {}, {}
+    # a random sample of each bucket and rating band, in one pass (reservoir sampling): the inputs
+    # are millions of lines, most of them from the crowded middle ratings
+    pools, seen = {}, {}
     def offer(r):
         if r is None:
             return
-        b = r["bucket"]
-        seen[b] = seen.get(b, 0) + 1
-        pool = kept.setdefault(b, [])
-        if len(pool) < a.per_bucket:
+        key = (r["bucket"], r["rating"] // 100 * 100)
+        seen[key] = seen.get(key, 0) + 1
+        pool = pools.setdefault(key, [])
+        if len(pool) < a.per_band:
             pool.append(r)
         else:
-            i = random.randrange(seen[b])
-            if i < a.per_bucket:
+            i = random.randrange(seen[key])
+            if i < a.per_band:
                 pool[i] = r
 
     read = 0
@@ -241,6 +244,13 @@ def main():
     if a.json_games:
         for r in from_games(a.json_games, a.per_game):
             offer(r)
+
+    kept = {}
+    for (b, band), pool in sorted(pools.items()):
+        kept.setdefault(b, []).extend(pool)
+    seen_bucket = {}
+    for (b, band), n in seen.items():
+        seen_bucket[b] = seen_bucket.get(b, 0) + n
 
     # the kept harvest boards: Stockfish checks their other captures
     to_check = [r for pool in kept.values() for r in pool if "candidates" in r]
@@ -261,7 +271,11 @@ def main():
             for r in pool:
                 f.write(json.dumps(r) + "\n")
         ratings = sorted(r["rating"] for r in pool)
-        print(f"{b:20} {len(pool):7} kept of {seen[b]:9,}   ratings {ratings[0]}-{ratings[-1]}, median {ratings[len(ratings) // 2]}")
+        bands = {}
+        for r in pool:
+            bands[r["rating"] // 100 * 100] = bands.get(r["rating"] // 100 * 100, 0) + 1
+        print(f"{b:20} {len(pool):7} kept of {seen_bucket[b]:9,}   ratings {ratings[0]}-{ratings[-1]}, median {ratings[len(ratings) // 2]}")
+        print("      by band: " + "  ".join(f"{k}:{v}" for k, v in sorted(bands.items())))
     print("written:", a.out)
 
 if __name__ == "__main__":
