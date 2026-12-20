@@ -123,6 +123,7 @@
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
   import { translateEnglishWords , translatePhrase } from '@/composables/translation.js';
+  import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
 
@@ -193,8 +194,10 @@
     if (useServer)
       list.push({ label : translateEnglishWords("Contact"), type : "list", go : "contact" })
     list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
-    // here rather than on the main menu (voice off), which keeps to 8 tiles
-    list.push({ label : translateEnglishWords("Show Landing Page"), type : "route", go : "/landingpage" })
+    // here rather than on the main menu (voice off), which keeps to 8 tiles; not in the
+    // ChessVis build, whose app has no landing page (Verbal's is about voice)
+    if (!IS_CHESSVIS)
+      list.push({ label : translateEnglishWords("Show Landing Page"), type : "route", go : "/landingpage" })
     return list
   })
   const wordlistMenu = useServer ?

@@ -1,5 +1,6 @@
 
 import { getLanguageString } from "@/composables/translationText";
+import { brand } from "@/composables/appFlavour.js";
 
 var languageInUse = "en"
 
@@ -134,11 +135,11 @@ export function translateEnglishWords(string,isWordList) {
 
 export function translatePhrase(string) {
   if (languageInUse == "en")
-    return (string)
+    return brand(string)
   const oneString = phraseMap.get(string)
   if (oneString == null)
-      return (string.toUpperCase())
-  return (oneString)
+      return brand(string.toUpperCase())
+  return brand(oneString)
 }
 
 export function setTranslationLanguage(language) {

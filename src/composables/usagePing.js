@@ -8,10 +8,11 @@
 // Kept per device, not per profile and not synced: it counts installs, not people.
 
 import { CLOUD_VOICES_HOST } from '@/stores/connectionStore'
+import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 
 const KEY = "usagePing"                       // { id, last : "YYYY-MM-DD", screens : [] }
 const ENDPOINT = "https://www.chessvis.com/app_usage_ping.php"
-const OUR_SITE = /^verbalchess\.github\.io$/
+const OUR_SITE = /^verbalchess\.github\.io$|^(www\.)?chessvis\.com$/      // the free app; the ChessVis build
 const MAX_SCREENS = 30
 
 function read() {
@@ -49,7 +50,7 @@ export function pingIfNewDay({ language = "en", voiceOn = false, standalone = tr
   const day = today()
   if (state.last == day) return
   const id = state.id || newId()
-  const fields = { id, cook : "2", app : "verbal", version : String(import.meta.env.VITE_APP_VERSION || "").slice(0, 16),
+  const fields = { id, cook : "2", app : IS_CHESSVIS ? "chessvis" : "verbal", version : String(import.meta.env.VITE_APP_VERSION || "").slice(0, 16),
                    lang : String(language || "en").slice(0, 2), voice : voiceOn ? "1" : "0",
                    standalone : standalone ? "1" : "0", screens : (state.screens || []).join(",").slice(0, 400) }
   write({ id, last : day, screens : [] })     // (sent or not, once a day: a failed ping isn't retried)

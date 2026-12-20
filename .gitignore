@@ -1,6 +1,7 @@
 .DS_Store
 node_modules
 /dist
+/dist-chessvis
 
 # the Vosk speech models: npm run get-models downloads them
 /public/vosk-model-*.zip

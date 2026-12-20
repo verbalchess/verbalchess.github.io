@@ -9,6 +9,8 @@
 //   an attribute whose value is exactly "new"   (class="new")    a "new" page -> new0, ...
 //   anything else, including class="all" and class="new all"     a page       -> page0, ...
 
+import { brand } from "@/composables/appFlavour.js"
+
 const DOC_DIRECTORY = "/assets/doc_html"
 
 async function fetchPage(url) {
@@ -38,6 +40,7 @@ export async function localTourPages(formData, callback) {
     return
   }
 
+  source = brand(source)                 // the ChessVis build: its own name in the help pages
   const page = new DOMParser().parseFromString(source, "text/html")
   for (const section of page.querySelectorAll("section")) {
     const values = Array.from(section.attributes).map((attribute) => attribute.value)

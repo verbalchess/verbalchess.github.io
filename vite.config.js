@@ -74,18 +74,27 @@ const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
 
 // The standalone build is "Verbal Chess" (free, everything on the device), with the
 // same artwork on a green tile; the server version is now "Verbal Chess Classic".
-const STANDALONE = (env.VITE_STANDALONE == "yes")
-const APP = STANDALONE ? {
+// The ChessVis build (npm run build:chessvis, Henry Dec 20): the free app under the
+// ChessVis name and icon, for chessvis.com, starting with voice off. It's the standalone
+// build with another identity; everything else is the same code.
+const CHESSVIS = (env.VITE_FLAVOUR == "chessvis")
+const STANDALONE = (env.VITE_STANDALONE == "yes") || CHESSVIS
+const APP = CHESSVIS ? {
+  name : "ChessVis", short_name : "ChessVis",
+  description : "Train smarter. Prepare deeper. Play better.",
+  icon192 : "/chessvis/icon_192.png", icon512 : "/chessvis/icon_512.png", appleIcon : "/chessvis/icon_180.png",
+  appleTitle : "ChessVis", favicon : "/chessvis/favicon.png", themeColor : "#12122a"
+} : STANDALONE ? {
   name : "Verbal Chess", short_name : "Verbal Chess",
   description : "Play chess entirely by voice. Free, and works offline.",
   icon192 : "/verbal_free_192.png", icon512 : "/verbal_free_512.png", appleIcon : "/verbal_free_180.png",
-  appleTitle : "Verbal Chess"
+  appleTitle : "Verbal Chess", favicon : "/verbal_icon.png", themeColor : "#1a1a1a"
 } : {
   name : "Verbal Chess Classic", short_name : "Verbal Classic",
   description : "Play chess entirely by voice",
   icon192 : "/verbal_chess_two_kings_black_web_192.png", icon512 : "/verbal_chess_two_kings_black_web_512.png",
   appleIcon : "/verbal_chess_two_kings_black_web_192.png",
-  appleTitle : "Verbal Classic"
+  appleTitle : "Verbal Classic", favicon : "/verbal_icon.png", themeColor : "#1a1a1a"
 }
 
 // Search engines and link previews (free version only). Google's
@@ -151,6 +160,7 @@ return {
     },
   },
   build: {
+    outDir: CHESSVIS ? 'dist-chessvis' : 'dist',
     target: 'es2020',
     sourcemap: true,
     chunkSizeWarningLimit: 10000,
@@ -182,6 +192,8 @@ return {
         .replace('<title>Verbal Chess</title>', `<title>${APP.name}</title>`)
         .replace('<meta name="apple-mobile-web-app-title" content="Verbal Chess" />',
                  `<meta name="apple-mobile-web-app-title" content="${APP.appleTitle}" />`)
+        .replace('<link rel="icon" href="/verbal_icon.png" />', `<link rel="icon" href="${APP.favicon}" />`)
+        .replace('<meta name="theme-color" content="#1a1a1a" />', `<meta name="theme-color" content="${APP.themeColor}" />`)
     },
     // /vosk.js keeps its name (public/), so a CDN in front of the site (Cloudflare,
     // for verbalchess.fun) could keep handing out the old one after a deploy: the
@@ -196,13 +208,13 @@ return {
     {
       name : "search-engines",
       apply : "build",
-      transformIndexHtml : (html) => STANDALONE ? html
+      transformIndexHtml : (html) => (STANDALONE && !CHESSVIS) ? html
         .replace('<html lang="">', '<html lang="en">')
         .replace(`<title>${APP.name}</title>`, `<title>${SEO_TITLE}</title>`)
         .replace('</head>', SEO_HEAD + '\n</head>')
         .replace('<div id="app"></div>', '<div id="app"></div>\n    ' + SEO_NOSCRIPT) : html,
       generateBundle() {
-        if (!STANDALONE)
+        if (!STANDALONE || CHESSVIS)
           return
         this.emitFile({ type : "asset", fileName : "robots.txt",
           source : `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n` })
@@ -223,8 +235,8 @@ return {
         name: APP.name,
         short_name: APP.short_name,
         description: APP.description,
-        theme_color: '#1a1a1a',
-        background_color: '#1a1a1a',
+        theme_color: APP.themeColor,
+        background_color: APP.themeColor,
         display: 'standalone',
         start_url: '/index.html',
         scope: "/index.html",
@@ -240,7 +252,7 @@ return {
         // assets/boards/: the Marble and Wood boards' textures (about 100 KB in all)
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm}', 'static_boards/*.json', 'assets/boards/*.jpg'],
         // Maia's runtime (12 MB): downloaded only by those who play Maia (preview)
-        globIgnores: ['**/ort-wasm-*.wasm', 'espeak/**'],
+        globIgnores: ['**/ort-wasm-*.wasm', 'espeak/**', ...(CHESSVIS ? [] : ['chessvis/**'])],
         navigateFallback: '/index.html',
         // ?v=<version> on /vosk.js and recognizer-processor.js (see versioned-public-scripts):
         // the precached copy answers whatever the version in the address
