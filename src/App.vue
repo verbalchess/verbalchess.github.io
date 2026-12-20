@@ -453,7 +453,10 @@
     </PasswordResetView>
   </div>
   <div v-if="showState == SHOW_NEW_LANDING_PAGE || showState == SHOW_NEW_LANDING_PAGE_FROM_MAIN" :key="showTrigger">
-    <NewLandingPageView
+    <ChessVisLandingView v-if="IS_CHESSVIS" @where-next="whereNext"
+                  :fromMainPage="showState == SHOW_NEW_LANDING_PAGE_FROM_MAIN">
+    </ChessVisLandingView>
+    <NewLandingPageView v-else
      @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
                   @where-next="whereNext"
                   :fromMainPage="showState == SHOW_NEW_LANDING_PAGE_FROM_MAIN"
@@ -579,6 +582,8 @@
   import StartASRView from '@/views/StartASRView.vue';
   import DisplayLandingPageView from '@/views/DisplayLandingPageView.vue';
   import NewLandingPageView from '@/views/NewLandingPageView.vue';
+  import ChessVisLandingView from '@/views/ChessVisLandingView.vue';   // the ChessVis build's
+  import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 
   import PasswordResetView from '@/views/Urlactions/PasswordResetView.vue';
 

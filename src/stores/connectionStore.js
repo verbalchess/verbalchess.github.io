@@ -272,7 +272,7 @@ export const useConnectionStore = defineStore('connectionStore', {
       if (this.startOnLandingPage == null)
         this.startOnLandingPage = storage.getItem("startOnLandingPage")
       if (this.startOnLandingPage == null)
-        this.startOnLandingPage = IS_CHESSVIS ? "no" : "yes"   // ChessVis: no voice-or-touch landing page
+        this.startOnLandingPage = "yes"         // (the ChessVis build shows its own, ChessVisLandingView)
       return this.startOnLandingPage
     },
     getUseVerbalWebsite() {

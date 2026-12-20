@@ -100,28 +100,35 @@ const APP = CHESSVIS ? {
 // Search engines and link previews (free version only). Google's
 // verification code, if one is set, comes from the GOOGLE_SITE_VERIFICATION
 // Actions variable (see .github/workflows/publish.yml).
-const SITE_URL = "https://verbalchess.github.io/"
-const SEO_TITLE = "Verbal Chess (free): play chess by voice"
-const SEO_DESCRIPTION = "Play chess entirely by voice, free. Say your moves and hear your "
+const SITE_URL = CHESSVIS ? "https://www.chessvis.com/" : "https://verbalchess.github.io/"
+const SEO_TITLE = CHESSVIS ? "ChessVis (free): visualization training, puzzles and openings"
+                           : "Verbal Chess (free): play chess by voice"
+const SEO_DESCRIPTION = CHESSVIS ?
+    "Free chess training: 5 million puzzles, visualization tools like Who's Guarding Whom and "
+  + "visualized puzzles, and opening preparation from games at your rating. Build and drill "
+  + "your repertoire, play Stockfish or Lichess. No account needed, and it works offline."
+  : "Play chess entirely by voice, free. Say your moves and hear your "
   + "opponent's: play Stockfish or bots, practice blindfold chess, or play on Lichess. "
   + "Made for blind and visually impaired players and anyone who wants hands-free chess. "
   + "No account needed, and it works offline."
+const SEO_APP = CHESSVIS ? "ChessVis" : "Verbal Chess"
+const SEO_IMAGE = CHESSVIS ? "chessvis/icon_512.png" : "verbal_free_512.png"
 const htmlAttr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")
 const SEO_HEAD = [
   `<meta name="description" content="${htmlAttr(SEO_DESCRIPTION)}" />`,
   `<link rel="canonical" href="${SITE_URL}" />`,
   `<meta property="og:type" content="website" />`,
-  `<meta property="og:site_name" content="Verbal Chess" />`,
+  `<meta property="og:site_name" content="${SEO_APP}" />`,
   `<meta property="og:title" content="${htmlAttr(SEO_TITLE)}" />`,
   `<meta property="og:description" content="${htmlAttr(SEO_DESCRIPTION)}" />`,
   `<meta property="og:url" content="${SITE_URL}" />`,
-  `<meta property="og:image" content="${SITE_URL}verbal_free_512.png" />`,
+  `<meta property="og:image" content="${SITE_URL}${SEO_IMAGE}" />`,
   `<meta name="twitter:card" content="summary" />`,
   env.GOOGLE_SITE_VERIFICATION
     ? `<meta name="google-site-verification" content="${htmlAttr(env.GOOGLE_SITE_VERIFICATION)}" />` : "",
   `<script type="application/ld+json">${JSON.stringify({
     "@context" : "https://schema.org", "@type" : "WebApplication",
-    name : "Verbal Chess (free version)", url : SITE_URL,
+    name : SEO_APP + " (free version)", url : SITE_URL,
     description : SEO_DESCRIPTION, applicationCategory : "GameApplication",
     operatingSystem : "Any (web browser)", isAccessibleForFree : true,
     offers : { "@type" : "Offer", price : "0", priceCurrency : "USD" },
@@ -129,8 +136,8 @@ const SEO_HEAD = [
   })}</script>`
 ].filter((line) => line != "").map((line) => "  " + line).join("\n")
 // Shown if scripts are off, and read by crawlers that don't run the app.
-const SEO_NOSCRIPT = `<noscript><h1>Verbal Chess: play chess by voice</h1><p>${htmlAttr(SEO_DESCRIPTION)}</p>`
-  + `<p>Verbal Chess needs JavaScript turned on.</p></noscript>`
+const SEO_NOSCRIPT = `<noscript><h1>${htmlAttr(SEO_TITLE)}</h1><p>${htmlAttr(SEO_DESCRIPTION)}</p>`
+  + `<p>${SEO_APP} needs JavaScript turned on.</p></noscript>`
 
 return {
   define: {
@@ -208,7 +215,7 @@ return {
     {
       name : "search-engines",
       apply : "build",
-      transformIndexHtml : (html) => (STANDALONE && !CHESSVIS) ? html
+      transformIndexHtml : (html) => STANDALONE ? html
         .replace('<html lang="">', '<html lang="en">')
         .replace(`<title>${APP.name}</title>`, `<title>${SEO_TITLE}</title>`)
         .replace('</head>', SEO_HEAD + '\n</head>')

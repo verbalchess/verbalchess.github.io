@@ -198,10 +198,9 @@
     if (useServer)
       list.push({ label : translateEnglishWords("Contact"), type : "list", go : "contact" })
     list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
-    // here rather than on the main menu (voice off), which keeps to 8 tiles; not in the
-    // ChessVis build, whose app has no landing page (Verbal's is about voice)
-    if (!IS_CHESSVIS)
-      list.push({ label : translateEnglishWords("Show Landing Page"), type : "route", go : "/landingpage" })
+    // here rather than on the main menu (voice off), which keeps to 8 tiles (the ChessVis
+    // build shows its own landing page)
+    list.push({ label : translateEnglishWords("Show Landing Page"), type : "route", go : "/landingpage" })
     return list
   })
   const wordlistMenu = useServer ?
