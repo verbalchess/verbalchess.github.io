@@ -174,7 +174,11 @@
     if (useServer && dummyRef.value == 0)
       list.push({ label : translateEnglishWords("Sign off"), type : "route", go : "/logoff" })
     list.push({ label : translatePhrase("Board & Pieces"), type : "route", go : "/boardpreferences" })
-    list.push({ label : translatePhrase("Language & Toggle Speech Recognition"), type : "route", go : "/voicesmenu" })
+    // ChessVis offers no voice (Henry, Dec 20): just the language, straight to its list
+    if (IS_CHESSVIS)
+      list.push({ label : translateEnglishWords("Language"), type : "route", go : "/selectlanguage" })
+    else
+      list.push({ label : translatePhrase("Language & Toggle Speech Recognition"), type : "route", go : "/voicesmenu" })
     list.push({ label : translatePhrase("Your Data, Sync & Connections"), type : "route", go : "/datamenu" })
     if (!useServer)
       list.push({ label : translatePhrase("Player Profiles"), sub : profileLabel(), type : "route", go : "/profiles" })

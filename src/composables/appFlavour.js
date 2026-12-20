@@ -1,6 +1,6 @@
 // Which app this build is: Verbal Chess, or the same app as ChessVis (npm run build:chessvis,
 // for chessvis.com; Henry, Dec 20). The ChessVis build is the free app under another name
-// and icon that starts with voice off; everything else is shared.
+// and icon, touch only: no voice, and no way to turn it on. Everything else is shared.
 
 export const IS_CHESSVIS = import.meta.env.VITE_FLAVOUR == "chessvis"
 export const APP_NAME = IS_CHESSVIS ? "ChessVis" : "Verbal Chess"

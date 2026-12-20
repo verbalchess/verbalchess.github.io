@@ -249,7 +249,9 @@ export const useConnectionStore = defineStore('connectionStore', {
       if (this.useVoice == null)
         this.useVoice = storage.getItem("useVoice")
       if (this.useVoice == null)
-        this.useVoice = IS_CHESSVIS ? "no" : "yes"      // ChessVis starts with voice off
+        this.useVoice = "yes"
+      if (IS_CHESSVIS)
+        this.useVoice = "no"                            // ChessVis has no voice (Henry, Dec 20)
       return this.useVoice
     },
     getRunRequestFromLandingPage() {
