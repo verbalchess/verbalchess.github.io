@@ -28,7 +28,11 @@ any other capture that Stockfish confirms still wins: --stockfish looks at each 
 that wins material by a straight exchange and keeps it only if the taker is still
 --win-cp or more ahead after it (a capture that falls into a trap, like a bishop taking
 a pawn and being shut in, is wrong). Without --stockfish only the punishing move counts.
-A decoy where some capture wins material by exchange is left out, so None is right there.
+A defended or safe decoy where some capture wins material by exchange is left out, so None
+is right there. A poisoned decoy always has such a capture (that's the bait): --stockfish
+checks every capture that looks like it wins and keeps the board only if none still leaves
+the taker --win-cp ahead; without --stockfish, only if those captures all take the poisoned
+piece itself.
 
 Each record: bucket, fen (before their move), setup (their move, uci), rating, accept
 (the right captures, uci), target (the squares those captures take on), source.
@@ -111,9 +115,17 @@ def from_safe(r):
     if bucket is None or not r.get("moverElo"):
         return None
     board = chess.Board(r["fenAfter"])
-    if winning_captures(board):              # something is free after all: None wouldn't be right
+    wins = winning_captures(board)
+    out = record(bucket, r["fenBefore"], r["move"], r["moverElo"], [], r.get("site", "") + "#" + str(r.get("ply", "")))
+    if bucket == "free_none_poisoned":
+        # the bait looks like it wins by exchange; Stockfish (check_decoy) says whether anything really does
+        out["candidates"] = [m.uci() for m in wins]
+        out["fenAfter"] = r["fenAfter"]
+        out["bait"] = chess.Move.from_uci(r["move"]).uci()[2:4]
+        return out
+    if wins:                                 # something is free after all: None wouldn't be right
         return None
-    return record(bucket, r["fenBefore"], r["move"], r["moverElo"], [], r.get("site", "") + "#" + str(r.get("ply", "")))
+    return out
 
 # ---------------------------------------------------------------- Stockfish checks the other captures
 
@@ -142,8 +154,36 @@ def check_others(r):
         r["target"] = sorted({u[2:4] for u in r["accept"]})
     return r
 
+def check_decoy(r):
+    """A poisoned decoy: kept (returned) only if no capture leaves the taker win_cp ahead."""
+    candidates = r.pop("candidates", [])
+    fen = r.pop("fenAfter")
+    r.pop("bait", None)
+    if candidates:
+        depth, win_cp = settings
+        board = chess.Board(fen)
+        moves = [chess.Move.from_uci(u) for u in candidates]
+        try:
+            infos = engine.analyse(board, chess.engine.Limit(depth=depth), multipv=len(moves), root_moves=moves)
+        except chess.engine.EngineError:
+            return None
+        for info in infos:
+            score = info["score"].pov(board.turn).score(mate_score=100000)
+            if score is None or score >= win_cp:
+                return None                  # something really is free: not a decoy
+    return r
+
+def check(r):
+    return check_decoy(r) if r["bucket"].startswith("free_none") else check_others(r)
+
 def drop_check_fields(r):
-    r.pop("candidates", None); r.pop("fenAfter", None)
+    """Without Stockfish: the other captures don't count; a poisoned decoy stays only if every
+    capture that looks like it wins takes the bait."""
+    candidates = r.pop("candidates", None)
+    r.pop("fenAfter", None)
+    bait = r.pop("bait", None)
+    if bait is not None and any(u[2:4] != bait for u in candidates or []):
+        return None
     return r
 
 # ---------------------------------------------------------------- a sample from the app's games
@@ -255,18 +295,22 @@ def main():
     # the kept harvest boards: Stockfish checks their other captures
     to_check = [r for pool in kept.values() for r in pool if "candidates" in r]
     if to_check and a.stockfish:
-        print(f"  Stockfish checks the other captures on {sum(1 for r in to_check if r['candidates']):,} boards", file=sys.stderr, flush=True)
+        print(f"  Stockfish checks the other captures on {sum(1 for r in to_check if r['candidates'] and not r['bucket'].startswith('free_none')):,} boards,"
+              f" and the poisoned decoys' {sum(1 for r in to_check if r['bucket'].startswith('free_none')):,}", file=sys.stderr, flush=True)
         with Pool(a.workers, initializer=start_engine, initargs=(a.stockfish, a.depth, a.win_cp)) as workers:
-            checked = workers.map(check_others, to_check, chunksize=50)
+            checked = workers.map(check, to_check, chunksize=50)
         by_id = {id(r) : c for r, c in zip(to_check, checked)}
-        for b in kept:
-            kept[b] = [by_id.get(id(r), r) for r in kept[b]]
     else:
-        for r in to_check:
-            drop_check_fields(r)
+        by_id = {id(r) : drop_check_fields(r) for r in to_check}
+    for b in kept:
+        kept[b] = [by_id[id(r)] if id(r) in by_id else r for r in kept[b]]
+        kept[b] = [r for r in kept[b] if r is not None]
 
     os.makedirs(a.out, exist_ok=True)
     for b, pool in sorted(kept.items()):
+        if not pool:
+            print(f"{b:20}       0 kept of {seen_bucket[b]:9,}")
+            continue
         with open(os.path.join(a.out, b + ".jsonl"), "w") as f:
             for r in pool:
                 f.write(json.dumps(r) + "\n")
