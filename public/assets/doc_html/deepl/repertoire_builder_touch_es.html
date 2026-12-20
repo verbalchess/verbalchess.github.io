@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Construir un repertorio</section>
+<section class="all">
+<p>Es el Explorador de aperturas trabajando sobre el repertorio actual (el resaltado en Repertorios): el tablero es el bando del repertorio y las partidas son de sus tramos de puntuación. Cada jugada que haces, en el tablero o desde la lista, entra en el repertorio al momento. <b>Atrás</b> retrocede por la línea sin cambiar nada.</p>
+<ul>
+<li><b>Tu jugada</b> (tu turno): la jugada del repertorio aparece recuadrada en la lista. Hacer otra jugada la cambia; se te pregunta antes (Sí o No), porque las jugadas que seguían a la antigua se eliminan.</li>
+<li><b>La jugada del rival</b>: una jugada en negrita se juega en al menos el porcentaje objetivo del repertorio y aún no tiene respuesta. Una jugada en cursiva ya tiene tu respuesta. Las demás están por debajo del objetivo: responde a las de negrita antes de profundizar.</li>
+<li><b>Más allá del explorador</b>: las jugadas de tu repertorio aparecen aunque ninguna partida llegara a la posición, con "–" en las cifras, para poder seguir una línea larga (importada o de ChessVis) hasta el final. Cualquier jugada que hagas ahí sigue entrando en el repertorio, y se muestran las mejores jugadas de Stockfish para ayudarte a elegir.</li>
+</ul>
+<p><b>Los botones</b></p>
+<ul>
+<li><b>Atrás</b> - una jugada atrás.</li>
+<li><b>Árbol / Gráfico</b> - muestra las jugadas del repertorio como un árbol en lugar del gráfico, o vuelve al gráfico. Tus jugadas van en negrita. Donde el rival tiene varias respuestas, (-) cierra la rama y (+) la abre; cerrada, la línea sigue con la respuesta más jugada. Toca una jugada para ir a ella.</li>
+<li><b>Comentario</b> - escribe una nota sobre la jugada recién hecha. Aparece bajo las jugadas.</li>
+<li><b>Opciones</b> - Cobertura en el árbol (Sí o No), Posición al portapapeles y Partida al portapapeles, y Quitar jugada: saca del repertorio la jugada recién hecha, con las que la siguen (pregunta antes).</li>
+<li><b>Mostrar resultados como</b> (en Opciones) - el gráfico, o barras de victorias / derrotas junto a cada jugada, como en el Explorador de aperturas. Con las barras, Árbol muestra el árbol en el espacio extra de la lista, y su botón dice entonces Barras para volver.</li>
+</ul>
+<p><b>Cobertura en el árbol.</b> Activada, cada jugada del rival en el árbol muestra su % de partidas: cuántas veces llegan ahí tus partidas. Los huecos aparecen en su sitio, en negrita con un "?": respuestas jugadas en al menos el porcentaje objetivo del repertorio y sin respuesta aún, en el orden en que se juegan. Toca uno para ir allí y responderlo: ahí es donde trabajar a continuación. El árbol necesita las cifras del explorador para cada posición del rival, que se obtienen la primera vez (lo indica mientras trabaja); desactívala para un árbol simple que funciona sin conexión.</p>
+<p>Un repertorio bloqueado se puede recorrer pero no cambiar.</p>
+</section>
+</body>
+</html>

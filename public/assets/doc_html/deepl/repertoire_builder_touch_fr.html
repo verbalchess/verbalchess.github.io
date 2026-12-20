@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Construire un répertoire</section>
+<section class="all">
+<p>C'est l'Explorateur d'ouvertures appliqué au répertoire actuel (celui mis en évidence dans Répertoires) : l'échiquier est du côté du répertoire, et les parties viennent de ses tranches de classement. Chaque coup joué, sur l'échiquier ou dans la liste, entre aussitôt dans le répertoire. <b>Retour</b> recule le long de la ligne sans rien changer.</p>
+<ul>
+<li><b>Votre coup</b> (votre tour) : le coup du répertoire est encadré dans la liste. Jouer un autre coup le remplace ; on vous le demande d'abord (Oui ou Non), car les coups qui suivaient l'ancien sont supprimés.</li>
+<li><b>Le coup de l'adversaire</b> : un coup en gras est joué dans au moins le pourcentage cible du répertoire et n'a pas encore de réponse. Un coup en italique a déjà votre réponse. Les autres sont sous la cible : répondez aux coups en gras avant d'aller plus loin.</li>
+<li><b>Au-delà de l'explorateur</b> : les coups de votre répertoire sont listés même si aucune partie n'a atteint la position, avec « – » pour les chiffres, pour suivre une longue ligne (importée, ou venue de ChessVis) jusqu'au bout. Tout coup joué là entre quand même dans le répertoire, et les meilleurs coups de Stockfish sont listés pour vous aider à choisir.</li>
+</ul>
+<p><b>Les boutons</b></p>
+<ul>
+<li><b>Retour</b> - un coup en arrière.</li>
+<li><b>Arbre / Graphique</b> - montre les coups du répertoire en arbre à la place du graphique, ou le graphique à nouveau. Vos coups sont en gras. Là où l'adversaire a plusieurs réponses, (-) ferme la branche et (+) l'ouvre ; fermée, la ligne continue avec la réponse la plus jouée. Touchez un coup pour y aller.</li>
+<li><b>Commentaire</b> - tapez une note sur le coup qui vient d'être joué. Elle s'affiche sous les coups.</li>
+<li><b>Options</b> - Couverture dans l'arbre (Oui ou Non), Position dans le presse-papiers et Partie dans le presse-papiers, et Retirer le coup : retire du répertoire le coup qui vient d'être joué, avec les coups suivants (demandé d'abord).</li>
+<li><b>Afficher les résultats comme</b> (dans Options) - le graphique, ou des barres de victoires / défaites à côté de chaque coup, comme dans l'Explorateur d'ouvertures. Avec les barres, Arbre affiche l'arbre dans la largeur en plus de la liste, et son bouton indique alors Barres pour revenir.</li>
+</ul>
+<p><b>Couverture dans l'arbre.</b> Activée, chaque coup de l'adversaire dans l'arbre montre son % de parties : la fréquence à laquelle vos parties y arrivent. Les trous apparaissent sur place, en gras avec un « ? » : des réponses jouées dans au moins le pourcentage cible du répertoire et sans réponse, dans l'ordre où elles sont jouées. Touchez-en un pour y aller et y répondre : c'est là qu'il faut travailler ensuite. L'arbre a besoin des chiffres de l'explorateur pour chaque position de l'adversaire, récupérés la première fois (il l'indique pendant ce temps) ; désactivez-la pour un arbre simple qui marche hors ligne.</p>
+<p>Un répertoire verrouillé peut être parcouru mais pas modifié.</p>
+</section>
+</body>
+</html>

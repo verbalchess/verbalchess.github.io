@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Montar um repertório</section>
+<section class="all">
+<p>É o Explorador de aberturas trabalhando sobre o repertório atual (o destacado em Repertórios): o tabuleiro fica do lado do repertório, e as partidas vêm das suas faixas de pontuação. Cada lance que você joga, no tabuleiro ou na lista, entra no repertório na hora. <b>Voltar</b> recua pela linha sem mudar nada.</p>
+<ul>
+<li><b>Seu lance</b> (sua vez): o lance do repertório aparece num quadro na lista. Jogar outro lance o substitui; você é perguntado antes (Sim ou Não), porque os lances depois do antigo são descartados.</li>
+<li><b>O lance do adversário</b>: um lance em negrito é jogado em pelo menos a porcentagem alvo do repertório e ainda não tem resposta. Um lance em itálico já tem sua resposta. Os outros estão abaixo do alvo: responda aos de negrito antes de ir mais fundo.</li>
+<li><b>Além do explorador</b>: os lances do seu repertório aparecem mesmo onde nenhuma partida chegou à posição, com "–" nos números, para seguir uma linha longa (importada, ou do ChessVis) até o fim. Qualquer lance jogado ali continua entrando no repertório, e os melhores lances do Stockfish aparecem para ajudar na escolha.</li>
+</ul>
+<p><b>Os botões</b></p>
+<ul>
+<li><b>Voltar</b> - um lance para trás.</li>
+<li><b>Árvore / Gráfico</b> - mostra os lances do repertório como árvore no lugar do gráfico, ou o gráfico de novo. Seus lances ficam em negrito. Onde o adversário tem várias respostas, (-) fecha o ramo e (+) o abre; fechada, a linha segue com a resposta mais jogada. Toque num lance para ir até ele.</li>
+<li><b>Comentário</b> - escreva uma nota sobre o lance que acabou de ser jogado. Ela aparece embaixo dos lances.</li>
+<li><b>Opções</b> - Cobertura na árvore (Sim ou Não), Posição para a área de transferência e Partida para a área de transferência, e Remover lance: tira do repertório o lance recém-jogado, com os seguintes (pergunta antes).</li>
+<li><b>Mostrar resultados como</b> (em Opções) - o gráfico, ou barras de vitória / derrota ao lado de cada lance, como no Explorador de aberturas. Com as barras, Árvore mostra a árvore no espaço extra da lista, e o botão passa a dizer Barras para voltar.</li>
+</ul>
+<p><b>Cobertura na árvore.</b> Ligada, cada lance do adversário na árvore mostra sua % de partidas: quantas vezes suas partidas chegam ali. As lacunas aparecem no lugar, em negrito com um "?": respostas jogadas em pelo menos a porcentagem alvo e ainda sem resposta, na ordem em que são jogadas. Toque numa para ir até ela e respondê-la: é ali o próximo trabalho. A árvore precisa dos números do explorador para cada posição do adversário, buscados da primeira vez (ela avisa enquanto trabalha); desligue para uma árvore simples que funciona offline.</p>
+<p>Um repertório bloqueado pode ser percorrido, mas não alterado.</p>
+</section>
+</body>
+</html>

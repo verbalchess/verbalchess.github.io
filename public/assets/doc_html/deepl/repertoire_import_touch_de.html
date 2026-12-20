@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Repertoires importieren</section>
+<section class="all">
+<p><b>Aus einer PGN-Datei in deine Repertoires.</b> Datei wählen liest eine oder mehrere PGN-Dateien und listet ihren Inhalt, bevor etwas importiert wird: Weiß-Repertoires, Schwarz-Repertoires, solche ohne erkennbare Farbe, und gespielte Partien. Jede Zeile zeigt, wie viele Züge sie hat und wie tief sie geht. Du kannst PGN-Dateien auch auf den Bildschirm ziehen oder PGN-Text einfügen: PGN einfügen, oder Strg+V (⌘V auf dem Mac).</p>
+<p><b>Wie Partien gruppiert werden:</b> Ein alter ChessVis-Export hat ein Repertoire pro Partie. Die Kapitel einer Lichess-Studie mit derselben Brettausrichtung werden ein Repertoire. Dateien, die jeder Variante eine eigene Partie geben, wie Chessable, werden ein Repertoire pro Turniername. Die Farbe kommt aus den Tags der Datei, aus „White“ oder „Black“ im Namen, oder daraus, wo sich die Varianten verzweigen: Ein Repertoire verzweigt sich bei den Zügen des Gegners.</p>
+<ul>
+<li><b>Farbe</b> - tippe auf eine Zeile, dann auf Farbe, um sie Weiß oder Schwarz zu machen. Eine Zeile ohne Farbe braucht eine, bevor sie importiert wird.</li>
+<li><b>Baum</b> - die Züge der angetippten Zeile als Baum, mit Kommentaren, vor dem Import.</li>
+<li><b>Importieren</b> - jede angehakte Zeile wird ein neues Repertoire, in der Wertungsklasse des Eröffnungs-Explorers, und kommt zu den Repertoires.</li>
+<li><b>Ein eigener Zug pro Stellung</b>: wo eine Datei mehr als einen hat, bleibt der der Hauptvariante, und die Zeile sagt, wie viele Züge weggelassen wurden. Du kannst ihn später in Repertoire aufbauen ändern.</li>
+<li><b>Gespielte Partien</b> (eine Partiesammlung, mit Wertungen und Ergebnissen) kommen ohne Haken, nur mit ihren ersten 12 Zügen.</li>
+<li><b>Varianten dürfen beliebig lang sein.</b> Jenseits der Daten des Eröffnungs-Explorers zeigt Repertoire aufbauen weiterhin deine Züge und Stockfishs beste Züge.</li>
+</ul>
+<p><b>Aus den alten ChessVis-Repertoires:</b> Exportiere in ChessVis die gewünschten alten Repertoires in eine PGN-Datei, dann wähle diese Datei hier.</p>
+</section>
+</body>
+</html>

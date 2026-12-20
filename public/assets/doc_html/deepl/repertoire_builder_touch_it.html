@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Costruire un repertorio</section>
+<section class="all">
+<p>È l'Esploratore di aperture applicato al repertorio attuale (quello evidenziato in Repertori): la scacchiera è dal lato del repertorio e le partite vengono dalle sue fasce di punteggio. Ogni mossa che giochi, sulla scacchiera o dall'elenco, entra subito nel repertorio. <b>Indietro</b> torna indietro lungo la variante senza cambiare nulla.</p>
+<ul>
+<li><b>La tua mossa</b> (tocca a te): la mossa del repertorio è riquadrata nell'elenco. Giocare un'altra mossa la cambia; ti viene chiesto prima (Sì o No), perché le mosse che seguivano la vecchia vengono eliminate.</li>
+<li><b>La mossa dell'avversario</b>: una mossa in grassetto è giocata in almeno la percentuale obiettivo del repertorio e non ha ancora risposta. Una mossa in corsivo ha già la tua risposta. Le altre sono sotto l'obiettivo: rispondi a quelle in grassetto prima di andare più a fondo.</li>
+<li><b>Oltre l'esploratore</b>: le mosse del tuo repertorio sono elencate anche dove nessuna partita ha raggiunto la posizione, con "–" al posto dei numeri, così si può seguire fino in fondo una lunga variante (importata o da ChessVis). Ogni mossa che giochi lì entra comunque nel repertorio, e le migliori mosse di Stockfish sono elencate per aiutarti a scegliere.</li>
+</ul>
+<p><b>I pulsanti</b></p>
+<ul>
+<li><b>Indietro</b> - una mossa indietro.</li>
+<li><b>Albero / Grafico</b> - mostra le mosse del repertorio come albero al posto del grafico, o di nuovo il grafico. Le tue mosse sono in grassetto. Dove l'avversario ha più risposte, (-) chiude il ramo e (+) lo apre; chiuso, la variante prosegue con la risposta più giocata. Tocca una mossa per andarci.</li>
+<li><b>Commento</b> - scrivi una nota sulla mossa appena giocata. Compare sotto le mosse.</li>
+<li><b>Opzioni</b> - Copertura nell'albero (Sì o No), Posizione negli appunti e Partita negli appunti, e Rimuovi mossa: toglie dal repertorio la mossa appena giocata, con quelle successive (chiede prima).</li>
+<li><b>Mostra i risultati come</b> (in Opzioni) - il grafico, o barre vittorie / sconfitte accanto a ogni mossa, come nell'Esploratore di aperture. Con le barre, Albero mostra l'albero nello spazio in più dell'elenco, e il suo pulsante dice allora Barre per tornare.</li>
+</ul>
+<p><b>Copertura nell'albero.</b> Attiva, ogni mossa dell'avversario nell'albero mostra la sua % di partite: quanto spesso le tue partite ci arrivano. I buchi compaiono al loro posto, in grassetto con un "?": risposte giocate in almeno la percentuale obiettivo e ancora senza risposta, nell'ordine in cui vengono giocate. Toccane uno per andarci e rispondere: è lì che lavorare dopo. L'albero ha bisogno dei numeri dell'esploratore per ogni posizione dell'avversario, scaricati la prima volta (lo indica mentre lavora); disattivala per un albero semplice che funziona offline.</p>
+<p>Un repertorio bloccato si può sfogliare ma non modificare.</p>
+</section>
+</body>
+</html>
