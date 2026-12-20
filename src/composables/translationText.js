@@ -13159,6 +13159,470 @@ const phraseJson =
         "de": "Deine ChessVis-Daten sind schon da.",
         "it": "I tuoi dati di ChessVis sono già qui.",
         "pt": "Seus dados do ChessVis já estão aqui."
+    },
+    {
+        "en": "Give Up",
+        "es": "Rendirse",
+        "fr": "Abandonner",
+        "de": "Aufgeben",
+        "it": "Arrenditi",
+        "pt": "Desistir"
+    },
+    {
+        "en": "Check Work",
+        "es": "Comprobar",
+        "fr": "Vérifier",
+        "de": "Prüfen",
+        "it": "Controlla",
+        "pt": "Conferir"
+    },
+    {
+        "en": "Show Mine",
+        "es": "Mostrar la mía",
+        "fr": "Afficher la mienne",
+        "de": "Meine zeigen",
+        "it": "Mostra la mia",
+        "pt": "Mostrar o meu"
+    },
+    {
+        "en": "Show Actual",
+        "es": "Mostrar la real",
+        "fr": "Afficher la vraie",
+        "de": "Richtige zeigen",
+        "it": "Mostra quella vera",
+        "pt": "Mostrar o real"
+    },
+    {
+        "en": "Get Next",
+        "es": "Siguiente",
+        "fr": "Suivante",
+        "de": "Nächste",
+        "it": "Successiva",
+        "pt": "Próxima"
+    },
+    {
+        "en": "Next Move",
+        "es": "Siguiente jugada",
+        "fr": "Coup suivant",
+        "de": "Nächster Zug",
+        "it": "Mossa successiva",
+        "pt": "Próximo lance"
+    },
+    {
+        "en": "Your Rating",
+        "es": "Tu puntuación",
+        "fr": "Votre classement",
+        "de": "Deine Wertung",
+        "it": "Il tuo punteggio",
+        "pt": "Sua pontuação"
+    },
+    {
+        "en": "New Game",
+        "es": "Nueva partida",
+        "fr": "Nouvelle partie",
+        "de": "Neue Partie",
+        "it": "Nuova partita",
+        "pt": "Nova partida"
+    },
+    {
+        "en": "End Game",
+        "es": "Terminar partida",
+        "fr": "Terminer la partie",
+        "de": "Partie beenden",
+        "it": "Termina partita",
+        "pt": "Encerrar partida"
+    },
+    {
+        "en": "Start Game",
+        "es": "Empezar partida",
+        "fr": "Commencer la partie",
+        "de": "Partie starten",
+        "it": "Inizia partita",
+        "pt": "Começar partida"
+    },
+    {
+        "en": "Game History",
+        "es": "Historial de partidas",
+        "fr": "Historique des parties",
+        "de": "Partieverlauf",
+        "it": "Cronologia partite",
+        "pt": "Histórico de partidas"
+    },
+    {
+        "en": "Play Friend",
+        "es": "Jugar con un amigo",
+        "fr": "Jouer avec un ami",
+        "de": "Gegen einen Freund",
+        "it": "Gioca con un amico",
+        "pt": "Jogar com um amigo"
+    },
+    {
+        "en": "Continue Previous Game",
+        "es": "Continuar la partida anterior",
+        "fr": "Reprendre la partie précédente",
+        "de": "Vorherige Partie fortsetzen",
+        "it": "Continua la partita precedente",
+        "pt": "Continuar a partida anterior"
+    },
+    {
+        "en": "Continue Game Later",
+        "es": "Continuar la partida más tarde",
+        "fr": "Reprendre la partie plus tard",
+        "de": "Partie später fortsetzen",
+        "it": "Continua la partita più tardi",
+        "pt": "Continuar a partida mais tarde"
+    },
+    {
+        "en": "Continue later",
+        "es": "Continuar más tarde",
+        "fr": "Reprendre plus tard",
+        "de": "Später fortsetzen",
+        "it": "Continua più tardi",
+        "pt": "Continuar mais tarde"
+    },
+    {
+        "en": "Board Colors",
+        "es": "Colores del tablero",
+        "fr": "Couleurs de l'échiquier",
+        "de": "Brettfarben",
+        "it": "Colori della scacchiera",
+        "pt": "Cores do tabuleiro"
+    },
+    {
+        "en": "Board Coordinates",
+        "es": "Coordenadas del tablero",
+        "fr": "Coordonnées de l'échiquier",
+        "de": "Brettkoordinaten",
+        "it": "Coordinate della scacchiera",
+        "pt": "Coordenadas do tabuleiro"
+    },
+    {
+        "en": "Board Preferences",
+        "es": "Preferencias del tablero",
+        "fr": "Préférences de l'échiquier",
+        "de": "Brett-Einstellungen",
+        "it": "Preferenze della scacchiera",
+        "pt": "Preferências do tabuleiro"
+    },
+    {
+        "en": "Board & Play Preferences",
+        "es": "Preferencias de tablero y juego",
+        "fr": "Préférences d'échiquier et de jeu",
+        "de": "Brett- und Spieleinstellungen",
+        "it": "Preferenze di scacchiera e gioco",
+        "pt": "Preferências de tabuleiro e jogo"
+    },
+    {
+        "en": "Piece Style",
+        "es": "Estilo de piezas",
+        "fr": "Style des pièces",
+        "de": "Figurenstil",
+        "it": "Stile dei pezzi",
+        "pt": "Estilo das peças"
+    },
+    {
+        "en": "Piece Odds",
+        "es": "Ventaja de piezas",
+        "fr": "Pièces d'avantage",
+        "de": "Figurenvorgabe",
+        "it": "Vantaggio di pezzi",
+        "pt": "Vantagem de peças"
+    },
+    {
+        "en": "Select Language",
+        "es": "Elegir idioma",
+        "fr": "Choisir la langue",
+        "de": "Sprache wählen",
+        "it": "Scegli la lingua",
+        "pt": "Escolher idioma"
+    },
+    {
+        "en": "Current Language",
+        "es": "Idioma actual",
+        "fr": "Langue actuelle",
+        "de": "Aktuelle Sprache",
+        "it": "Lingua attuale",
+        "pt": "Idioma atual"
+    },
+    {
+        "en": "Update Language",
+        "es": "Cambiar idioma",
+        "fr": "Changer de langue",
+        "de": "Sprache ändern",
+        "it": "Cambia lingua",
+        "pt": "Mudar idioma"
+    },
+    {
+        "en": "Show Landing Page",
+        "es": "Mostrar la página de inicio",
+        "fr": "Afficher la page d'accueil",
+        "de": "Startseite anzeigen",
+        "it": "Mostra la pagina iniziale",
+        "pt": "Mostrar a página inicial"
+    },
+    {
+        "en": "Game Over",
+        "es": "Partida terminada",
+        "fr": "Partie terminée",
+        "de": "Partie beendet",
+        "it": "Partita finita",
+        "pt": "Partida encerrada"
+    },
+    {
+        "en": "Open Games List",
+        "es": "Lista de partidas abiertas",
+        "fr": "Liste des parties ouvertes",
+        "de": "Liste offener Partien",
+        "it": "Elenco partite aperte",
+        "pt": "Lista de partidas abertas"
+    },
+    {
+        "en": "Opponent Name",
+        "es": "Nombre del rival",
+        "fr": "Nom de l'adversaire",
+        "de": "Name des Gegners",
+        "it": "Nome dell'avversario",
+        "pt": "Nome do adversário"
+    },
+    {
+        "en": "Opponent Time",
+        "es": "Tiempo del rival",
+        "fr": "Temps de l'adversaire",
+        "de": "Zeit des Gegners",
+        "it": "Tempo dell'avversario",
+        "pt": "Tempo do adversário"
+    },
+    {
+        "en": "Player Time",
+        "es": "Tiempo del jugador",
+        "fr": "Temps du joueur",
+        "de": "Zeit des Spielers",
+        "it": "Tempo del giocatore",
+        "pt": "Tempo do jogador"
+    },
+    {
+        "en": "Black Wins",
+        "es": "Ganan las negras",
+        "fr": "Les Noirs gagnent",
+        "de": "Schwarz gewinnt",
+        "it": "Vince il Nero",
+        "pt": "Pretas vencem"
+    },
+    {
+        "en": "White Wins",
+        "es": "Ganan las blancas",
+        "fr": "Les Blancs gagnent",
+        "de": "Weiß gewinnt",
+        "it": "Vince il Bianco",
+        "pt": "Brancas vencem"
+    },
+    {
+        "en": "Empty board",
+        "es": "Tablero vacío",
+        "fr": "Échiquier vide",
+        "de": "Leeres Brett",
+        "it": "Scacchiera vuota",
+        "pt": "Tabuleiro vazio"
+    },
+    {
+        "en": "Arena Tournaments",
+        "es": "Torneos arena",
+        "fr": "Tournois arène",
+        "de": "Arena-Turniere",
+        "it": "Tornei arena",
+        "pt": "Torneios arena"
+    },
+    {
+        "en": "Challenge Friend",
+        "es": "Desafiar a un amigo",
+        "fr": "Défier un ami",
+        "de": "Freund herausfordern",
+        "it": "Sfida un amico",
+        "pt": "Desafiar um amigo"
+    },
+    {
+        "en": "Lichess Friends",
+        "es": "Amigos de Lichess",
+        "fr": "Amis Lichess",
+        "de": "Lichess-Freunde",
+        "it": "Amici di Lichess",
+        "pt": "Amigos do Lichess"
+    },
+    {
+        "en": "Install App",
+        "es": "Instalar la app",
+        "fr": "Installer l'application",
+        "de": "App installieren",
+        "it": "Installa l'app",
+        "pt": "Instalar o app"
+    },
+    {
+        "en": "Invite Link",
+        "es": "Enlace de invitación",
+        "fr": "Lien d'invitation",
+        "de": "Einladungslink",
+        "it": "Link di invito",
+        "pt": "Link de convite"
+    },
+    {
+        "en": "Invite Link Copied",
+        "es": "Enlace de invitación copiado",
+        "fr": "Lien d'invitation copié",
+        "de": "Einladungslink kopiert",
+        "it": "Link di invito copiato",
+        "pt": "Link de convite copiado"
+    },
+    {
+        "en": "Go to Game",
+        "es": "Ir a la partida",
+        "fr": "Aller à la partie",
+        "de": "Zur Partie",
+        "it": "Vai alla partita",
+        "pt": "Ir para a partida"
+    },
+    {
+        "en": "Claim Win",
+        "es": "Reclamar la victoria",
+        "fr": "Réclamer la victoire",
+        "de": "Sieg beanspruchen",
+        "it": "Rivendica la vittoria",
+        "pt": "Reivindicar a vitória"
+    },
+    {
+        "en": "Scroll Up",
+        "es": "Subir",
+        "fr": "Monter",
+        "de": "Nach oben",
+        "it": "Su",
+        "pt": "Rolar para cima"
+    },
+    {
+        "en": "Scroll Down",
+        "es": "Bajar",
+        "fr": "Descendre",
+        "de": "Nach unten",
+        "it": "Giù",
+        "pt": "Rolar para baixo"
+    },
+    {
+        "en": "Set Opponent",
+        "es": "Elegir rival",
+        "fr": "Choisir l'adversaire",
+        "de": "Gegner wählen",
+        "it": "Scegli l'avversario",
+        "pt": "Escolher adversário"
+    },
+    {
+        "en": "Set Player",
+        "es": "Elegir jugador",
+        "fr": "Choisir le joueur",
+        "de": "Spieler wählen",
+        "it": "Scegli il giocatore",
+        "pt": "Escolher jogador"
+    },
+    {
+        "en": "Explain & Show New Info",
+        "es": "Explicar y mostrar novedades",
+        "fr": "Expliquer et afficher les nouveautés",
+        "de": "Erklären & Neues zeigen",
+        "it": "Spiega e mostra le novità",
+        "pt": "Explicar e mostrar novidades"
+    },
+    {
+        "en": "Not Timed",
+        "es": "Sin reloj",
+        "fr": "Sans pendule",
+        "de": "Ohne Uhr",
+        "it": "Senza orologio",
+        "pt": "Sem relógio"
+    },
+    {
+        "en": "Game Created",
+        "es": "Partida creada",
+        "fr": "Partie créée",
+        "de": "Partie erstellt",
+        "it": "Partita creata",
+        "pt": "Partida criada"
+    },
+    {
+        "en": "Game Not Created",
+        "es": "Partida no creada",
+        "fr": "Partie non créée",
+        "de": "Partie nicht erstellt",
+        "it": "Partita non creata",
+        "pt": "Partida não criada"
+    },
+    {
+        "en": "Loading Game",
+        "es": "Cargando la partida",
+        "fr": "Chargement de la partie",
+        "de": "Partie wird geladen",
+        "it": "Caricamento partita",
+        "pt": "Carregando a partida"
+    },
+    {
+        "en": "Connect to Lichess",
+        "es": "Conectar con Lichess",
+        "fr": "Se connecter à Lichess",
+        "de": "Mit Lichess verbinden",
+        "it": "Collegati a Lichess",
+        "pt": "Conectar ao Lichess"
+    },
+    {
+        "en": "Export PGN",
+        "es": "Exportar PGN",
+        "fr": "Exporter en PGN",
+        "de": "PGN exportieren",
+        "it": "Esporta PGN",
+        "pt": "Exportar PGN"
+    },
+    {
+        "en": "Robot Challenge",
+        "es": "Desafío contra un bot",
+        "fr": "Défi contre un robot",
+        "de": "Bot-Herausforderung",
+        "it": "Sfida contro un bot",
+        "pt": "Desafio contra um robô"
+    },
+    {
+        "en": "No Response",
+        "es": "Sin respuesta",
+        "fr": "Pas de réponse",
+        "de": "Keine Antwort",
+        "it": "Nessuna risposta",
+        "pt": "Sem resposta"
+    },
+    {
+        "en": "Delete Account",
+        "es": "Eliminar cuenta",
+        "fr": "Supprimer le compte",
+        "de": "Konto löschen",
+        "it": "Elimina account",
+        "pt": "Excluir conta"
+    },
+    {
+        "en": "White Make Move",
+        "es": "Las blancas juegan",
+        "fr": "Les Blancs jouent",
+        "de": "Weiß zieht",
+        "it": "Muove il Bianco",
+        "pt": "As brancas jogam"
+    },
+    {
+        "en": "Play Engines & Friends",
+        "es": "Jugar contra motores y amigos",
+        "fr": "Jouer contre des moteurs et des amis",
+        "de": "Gegen Engines & Freunde",
+        "it": "Gioca contro motori e amici",
+        "pt": "Jogar contra motores e amigos"
+    },
+    {
+        "en": "Select Voices",
+        "es": "Elegir voces",
+        "fr": "Choisir les voix",
+        "de": "Stimmen wählen",
+        "it": "Scegli le voci",
+        "pt": "Escolher vozes"
     }
 ]
 
