@@ -24,9 +24,11 @@ in the open, high-rated ones among other pieces, so the rating carries the diffi
 
 Right answers ("a win is a win", but "wrong is wrong"): Stockfish's punishing move, which
 must be a capture (a board where it isn't is not a free-piece board and is left out), and
-any other capture that Stockfish confirms still wins: --stockfish looks at each capture
-that wins material by a straight exchange and keeps it only if the taker is still
---win-cp or more ahead after it (a capture that falls into a trap, like a bishop taking
+any other capture that Stockfish confirms is about as good: --stockfish looks at each
+capture that wins material by a straight exchange and keeps it if the taker is still
+--win-cp or more ahead after it, or within --close-cp of the punishing capture's score
+(Henry, Dec 20: taking the loose queen with the bishop, +0.13, is right beside the
+knight's +0.37, even though taking it only restores the balance) (a capture that falls into a trap, like a bishop taking
 a pawn and being shut in, is wrong). Without --stockfish only the punishing move counts.
 A defended or safe decoy where some capture wins material by exchange is left out, so None
 is right there. A poisoned decoy always has such a capture (that's the bait): --stockfish
@@ -130,25 +132,29 @@ def from_safe(r):
 # ---------------------------------------------------------------- Stockfish checks the other captures
 
 engine = None
-def start_engine(path, depth, win_cp):
+def start_engine(path, depth, win_cp, close_cp=100):
     global engine, settings
     engine = chess.engine.SimpleEngine.popen_uci(path)
-    settings = (depth, win_cp)
+    settings = (depth, win_cp, close_cp)
 
 def check_others(r):
     """Keep the other captures only if the taker is still win_cp ahead after them."""
     candidates = r.pop("candidates", [])
     fen = r.pop("fenAfter")
     if candidates and engine is not None:
-        depth, win_cp = settings
+        depth, win_cp, close_cp = settings
         board = chess.Board(fen)
-        moves = [chess.Move.from_uci(u) for u in candidates]
+        first = chess.Move.from_uci(r["accept"][0])
+        moves = [chess.Move.from_uci(u) for u in candidates] + [first]
         try:
             infos = engine.analyse(board, chess.engine.Limit(depth=depth), multipv=len(moves), root_moves=moves)
-            for info in infos:
-                score = info["score"].pov(board.turn).score(mate_score=100000)
-                if score is not None and score >= win_cp:
-                    r["accept"].append(info["pv"][0].uci())
+            scores = {info["pv"][0] : info["score"].pov(board.turn).score(mate_score=100000) for info in infos}
+            best = scores.get(first)
+            for move, score in scores.items():
+                if move == first or score is None:
+                    continue
+                if score >= win_cp or (best is not None and score >= best - close_cp):
+                    r["accept"].append(move.uci())
         except chess.engine.EngineError:
             pass
         r["target"] = sorted({u[2:4] for u in r["accept"]})
@@ -160,7 +166,7 @@ def check_decoy(r):
     fen = r.pop("fenAfter")
     r.pop("bait", None)
     if candidates:
-        depth, win_cp = settings
+        depth, win_cp, close_cp = settings
         board = chess.Board(fen)
         moves = [chess.Move.from_uci(u) for u in candidates]
         try:
@@ -250,6 +256,8 @@ def main():
     ap.add_argument("--stockfish", help="Stockfish, to check captures besides the punishing one (without it, only that one counts)")
     ap.add_argument("--depth", type=int, default=12)
     ap.add_argument("--win-cp", type=int, default=80, help="how far ahead the taker must still be (centipawns; 80: about a pawn)")
+    ap.add_argument("--close-cp", type=int, default=100,
+                    help="or how close to the punishing capture's score another capture may be (centipawns)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--seed", type=int, default=1)
     a = ap.parse_args()
@@ -297,7 +305,7 @@ def main():
     if to_check and a.stockfish:
         print(f"  Stockfish checks the other captures on {sum(1 for r in to_check if r['candidates'] and not r['bucket'].startswith('free_none')):,} boards,"
               f" and the poisoned decoys' {sum(1 for r in to_check if r['bucket'].startswith('free_none')):,}", file=sys.stderr, flush=True)
-        with Pool(a.workers, initializer=start_engine, initargs=(a.stockfish, a.depth, a.win_cp)) as workers:
+        with Pool(a.workers, initializer=start_engine, initargs=(a.stockfish, a.depth, a.win_cp, a.close_cp)) as workers:
             checked = workers.map(check, to_check, chunksize=50)
         by_id = {id(r) : c for r, c in zip(to_check, checked)}
     else:
