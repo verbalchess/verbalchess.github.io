@@ -117,6 +117,7 @@
 
       <!-- Stores -->
       <p class="also-available">Also available on</p>
+      <p class="install-note not-updated before-stores">Not yet updated: the App Store and Google Play apps are still the earlier ChessVis.</p>
       <div class="store-buttons">
         <ion-button fill="outline" class="store-btn" @click="openStore('ios')">
           <ion-icon :icon="logoApple" slot="start" />App Store
@@ -125,7 +126,6 @@
           <ion-icon :icon="logoGooglePlaystore" slot="start" />Google Play
         </ion-button>
       </div>
-      <p class="install-note not-updated">Not yet updated: the App Store and Google Play apps are still the earlier ChessVis.</p>
       <p class="install-note">Tip: add ChessVis to your home screen from your browser's menu. It then opens like
         an app.</p>
     </ion-content>
@@ -187,7 +187,7 @@
 .back-row { display: flex; padding: 4px 8px; }
 .back-btn { --color: #AFA9EC; }
 .returning-section { padding: 18px 24px; border-bottom: 0.5px solid #2a2a4a; }
-.not-updated { color: #e0b96a; font-style: normal; margin-top: 10px; }
+.not-updated { color: #e0b96a; font-style: normal; margin: 0 0 10px; }
 .returning-text { font-size: 14px; color: #c9c6ee; line-height: 1.6; margin: 0; text-align: center; }
 /* ── Hero ── */
 .hero {
