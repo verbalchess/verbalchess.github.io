@@ -34,6 +34,7 @@ import { addHistory, allHistory, loadRating, saveRating } from '@/composables/pu
 import { addImportedGame } from '@/composables/localGame.js'
 import { importRun } from '@/composables/visualizationProgress.js'
 import { storage } from '@/composables/profileStorage.js'
+import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 
 const SERVER = "https://www.chessvis.com/"
 const COOKIE_KEY = "chessvisCookie"          // this device only (not synced)
@@ -82,6 +83,54 @@ export async function chessvisSignIn(email, password) {
     storage.setItem(EMAIL_KEY, email.trim())
   } catch (e) {}
   return ""
+}
+
+// ---- the ChessVis build at chessvis.com (Henry, Dec 20): someone who used the old ChessVis
+// in this browser still has its sign-in, kept as "cookie" (with "dummy": "0" an account,
+// "1" a guest; the old app gave guests a sign-in too, and their history is on the server).
+// The first time, that sign-in becomes this import's, and their data is brought in once,
+// by itself. Later pulls are the usual Get my ChessVis data (nothing comes in twice).
+const ADOPTED_KEY = "chessvisAdopted"         // "yes" once the old sign-in has been looked at
+const AUTO_KEY = "chessvisAutoPulled"         // "yes" once the automatic pull has worked
+
+// { email, guest } when the old ChessVis's sign-in is (now) this import's, else null
+export function oldChessvisUser() {
+  if (!IS_CHESSVIS)
+    return null
+  try {
+    if (storage.getItem(ADOPTED_KEY) != "yes") {
+      storage.setItem(ADOPTED_KEY, "yes")
+      const cookie = localStorage.getItem("cookie") || ""
+      if (cookie && !storage.getItem(COOKIE_KEY)) {
+        const guest = localStorage.getItem("dummy") != "0"
+        storage.setItem(COOKIE_KEY, cookie)
+        storage.setItem(EMAIL_KEY, guest ? "" : (localStorage.getItem("email") || ""))
+        storage.setItem("chessvisGuest", guest ? "yes" : "no")
+      }
+    }
+    if (!storage.getItem(COOKIE_KEY))
+      return null
+    return { email : storage.getItem(EMAIL_KEY) || "", guest : storage.getItem("chessvisGuest") == "yes" }
+  } catch (e) {
+    return null
+  }
+}
+
+// The automatic first pull: a promise of pullChessvisData's result, or null when there's
+// nothing to do (not the ChessVis build, no old sign-in, or already done). One at a time.
+let autoPull = null
+export function autoPullOldChessvis() {
+  if (!oldChessvisUser())
+    return null
+  try { if (storage.getItem(AUTO_KEY) == "yes") return null } catch (e) { return null }
+  if (!autoPull)
+    autoPull = pullChessvisData().then((result) => {
+      if (!result.error)
+        try { storage.setItem(AUTO_KEY, "yes") } catch (e) {}
+      autoPull = null                         // (after an error, the next start tries again)
+      return result
+    })
+  return autoPull
 }
 
 // ---- ChessVis's moves -> this app's, position by position

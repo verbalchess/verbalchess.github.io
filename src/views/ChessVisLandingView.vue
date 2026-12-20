@@ -20,10 +20,22 @@
         <ion-button expand="block" class="hero-cta" @click="start">Start Training</ion-button>
       </section>
 
-      <!-- Coming from the old ChessVis -->
+      <!-- Coming from the old ChessVis: in this browser, their data comes in by itself -->
       <section class="returning-section">
-        <p class="returning-text"><b>Already used ChessVis?</b> Your repertoires and puzzle history can come
+        <template v-if="returning">
+          <p class="returning-text"><b>Welcome back{{ returning.email ? ", " + returning.email : "" }}.</b>
+            Your repertoires and puzzle history come with you.</p>
+          <p class="returning-status">{{ pullStatus }}</p>
+        </template>
+        <p v-else class="returning-text"><b>Already used ChessVis?</b> Your repertoires and puzzle history can come
           with you: in Preferences, open Your Data, Sync &amp; Connections, then Get my ChessVis data.</p>
+      </section>
+
+      <!-- Dropbox -->
+      <section class="dropbox-section">
+        <p class="returning-text"><b>On more than one device?</b> Connect your own Dropbox, and ChessVis keeps your
+          puzzles, repertoires and games the same on every device, with a copy safely backed up in your Dropbox.</p>
+        <ion-button fill="outline" class="dropbox-btn" @click="setUpDropbox">Set Up Dropbox</ion-button>
       </section>
 
       <!-- Origin story -->
@@ -137,6 +149,8 @@
   import { barbellOutline, libraryOutline, trophyOutline, checkmarkOutline, logoApple, logoGooglePlaystore } from 'ionicons/icons'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { translateEnglishWords } from '@/composables/translation.js'
+  import { ref } from 'vue'
+  import { oldChessvisUser, autoPullOldChessvis } from '@/composables/chessvisImport.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
   const props = defineProps({
@@ -166,15 +180,45 @@
     "Your games checked against your repertoire",
   ]
 
+  // someone who used the old ChessVis in this browser: their data comes in by itself
+  const returning = oldChessvisUser()
+  const pullStatus = ref("")
+  if (returning) {
+    const pulling = autoPullOldChessvis()
+    if (pulling) {
+      pullStatus.value = "Bringing in your ChessVis data..."
+      pulling.then((r) => {
+        if (r.error)
+          pullStatus.value = "ChessVis can't be reached right now. It will try again the next time you open ChessVis."
+        else {
+          const parts = []
+          if (r.added + r.updated) parts.push((r.added + r.updated) + " repertoires")
+          if (r.puzzles) parts.push(r.puzzles + " puzzles tried")
+          if (r.games) parts.push(r.games + " games")
+          if (r.visualization) parts.push(r.visualization + " Visualization runs")
+          pullStatus.value = parts.length ? "Your ChessVis data is here: " + parts.join(", ") + "." : "Your ChessVis data is already here."
+        }
+      })
+    }
+    else
+      pullStatus.value = "Your ChessVis data is already here."
+  }
+
   // into the app: this page isn't shown again (Preferences > Show Landing Page brings it back)
-  function start() {
+  function start(next) {
     if (props.fromMainPage) {
-      emit("where-next", "/")
+      emit("where-next", typeof next == "string" ? next : "/")
       return
     }
     connectionStore.setStartOnLandingPage("no")
     connectionStore.setRunRequestFromLandingPage("yes")
+    try { if (typeof next == "string") sessionStorage.setItem("afterLanding", next) } catch (e) {}
     location.reload()
+  }
+  // Set Up Dropbox: into the app, at the Dropbox panel of Your Data, Sync & Connections
+  function setUpDropbox() {
+    try { sessionStorage.setItem("dataMenuPanel", "dropbox") } catch (e) {}
+    start("/datamenu")
   }
   function openStore(which) {
     window.open(which == "ios" ? "https://itunes.apple.com/us/app/chessvis/id1229226444"
@@ -188,6 +232,9 @@
 .back-btn { --color: #AFA9EC; }
 .returning-section { padding: 18px 24px; border-bottom: 0.5px solid #2a2a4a; }
 .not-updated { color: #e0b96a; font-style: normal; margin: 0 0 10px; }
+.returning-status { font-size: 14px; color: #9FE1CB; margin: 8px 0 0; text-align: center; }
+.dropbox-section { padding: 18px 24px; border-bottom: 0.5px solid #2a2a4a; display: flex; flex-direction: column; align-items: center; }
+.dropbox-btn { --color: #AFA9EC; --border-color: #AFA9EC; margin-top: 10px; }
 .returning-text { font-size: 14px; color: #c9c6ee; line-height: 1.6; margin: 0; text-align: center; }
 /* ── Hero ── */
 .hero {
