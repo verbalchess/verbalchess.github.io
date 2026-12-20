@@ -87,7 +87,10 @@
 
   const isDark = ref(connectionStore.getDarkmode != "light")
   var isSubscriber = connectionStore.getIsSubscriber
-  var openGameId = connectionStore.getPlayComputerGameId
+  // on this device: Continue Previous Game only when a game is open here (its own id; the
+  // separately kept playComputerGameId can be out of step after a data load, Henry Dec 20)
+  var openGameId = connectionStore.getUseServer ? connectionStore.getPlayComputerGameId
+                 : ((connectionStore.getEngineOpenGame || {}).gameid || 0)
 
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted",microphoneIsMuted.value)

@@ -144,7 +144,13 @@ const props = defineProps({
   //console.log("PLAY TYPE",playType)
   switch (playType) {
     case "continue" :
-      openGameId = connectionStore.getPlayComputerGameId
+      // On this device, the game to continue is the one open here; its own id, not the
+      // separately kept playComputerGameId, which another screen can reset (Henry, Dec 20:
+      // "This game isn't open on this device any more" on Continue Previous Game)
+      openGameId = connectionStore.getUseServer ? connectionStore.getPlayComputerGameId
+                 : ((connectionStore.getEngineOpenGame || {}).gameid || connectionStore.getPlayComputerGameId)
+      if (!connectionStore.getUseServer && openGameId)
+        connectionStore.setPlayComputerGameId(openGameId)
       playTitle.value = translatePhrase("Continue Game")
       break
     case "computer" :
@@ -1209,6 +1215,12 @@ function calculateLandscapeWidthHeights(availableSpace) {
   function processOpenGameJsonResponse (json) {
     //console.log(" in open game callback",json)
     if (json.hasOwnProperty('error')) {
+      // on this device: no open game after all, which isn't a bug to report
+      if (!useServer) {
+        connectionStore.setPlayComputerGameId("0")
+        explainTourInitialize(null, translatePhrase("That game is no longer open on this device. Start a new one."))
+        return
+      }
       explainTourInitialize(null,generateErrorAlertText(json))
       return;
     }
