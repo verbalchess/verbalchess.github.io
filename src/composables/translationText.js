@@ -12735,6 +12735,14 @@ const phraseJson =
         "de": "Du spielst",
         "it": "Giochi con",
         "pt": "Você joga com"
+    },
+    {
+        "en": "That game is no longer open on this device. Start a new one.",
+        "es": "Esa partida ya no está abierta en este dispositivo. Empieza una nueva.",
+        "fr": "Cette partie n'est plus ouverte sur cet appareil. Commencez-en une nouvelle.",
+        "de": "Diese Partie ist auf diesem Gerät nicht mehr offen. Starte eine neue.",
+        "it": "Quella partita non è più aperta su questo dispositivo. Iniziane una nuova.",
+        "pt": "Essa partida já não está aberta neste dispositivo. Comece uma nova."
     }
 ]
 
