@@ -22,16 +22,20 @@ Rating: the rating of the player who made the move, the one who left the piece l
 (Henry, Dec 19: "we don't want to be that player"). Low-rated players leave pieces loose
 in the open, high-rated ones among other pieces, so the rating carries the difficulty.
 
-Right answers ("a win is a win"): Stockfish's punishing move when it's a capture, and
-any other capture that wins material in a straight exchange (static exchange, no
-tactics). A harvest board with neither isn't a free-piece board and is left out. A decoy
-where some capture wins material anyway is left out too, so None is always right there.
+Right answers ("a win is a win", but "wrong is wrong"): Stockfish's punishing move, which
+must be a capture (a board where it isn't is not a free-piece board and is left out), and
+any other capture that Stockfish confirms still wins: --stockfish looks at each capture
+that wins material by a straight exchange and keeps it only if the taker is still
+--win-cp or more ahead after it (a capture that falls into a trap, like a bishop taking
+a pawn and being shut in, is wrong). Without --stockfish only the punishing move counts.
+A decoy where some capture wins material by exchange is left out, so None is right there.
 
 Each record: bucket, fen (before their move), setup (their move, uci), rating, accept
 (the right captures, uci), target (the squares those captures take on), source.
 
 Usage:
-  python3 free_positions.py --harvest ~/harvest_2020_12 --safe ~/safe_2020_12 --out ~/free
+  python3 free_positions.py --harvest ~/harvest_2020_12 --safe ~/safe_2020_12 --out ~/free \\
+      --stockfish stockfish --workers 15
   python3 free_positions.py --json-games ../public/move_games/*.json --out /tmp/free   (a sample:
       no evals or ratings in those games, so captures that win by exchange stand in for the
       harvest and ratings are placeholders)
@@ -39,7 +43,8 @@ Then build_exercises.py packs ~/free with the other exercises (it takes several 
 """
 
 import argparse, json, os, random, sys
-import chess
+from multiprocessing import Pool
+import chess, chess.engine
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from learning_positions import json_games
@@ -89,15 +94,17 @@ def from_harvest(r):
     if bucket is None or not r.get("moverElo"):
         return None
     board = chess.Board(r["fenAfter"])
-    accept = winning_captures(board)
     pv = r.get("pv") or []
-    if pv:
-        first = chess.Move.from_uci(pv[0])
-        if first in board.legal_moves and board.is_capture(first) and first not in accept:
-            accept.append(first)
-    if not accept:
+    if not pv:
         return None
-    return record(bucket, r["fenBefore"], r["move"], r["moverElo"], accept, r.get("site", "") + "#" + str(r.get("ply", "")))
+    first = chess.Move.from_uci(pv[0])
+    if first not in board.legal_moves or not board.is_capture(first):
+        return None                          # the punishment doesn't start by taking: not a free piece
+    out = record(bucket, r["fenBefore"], r["move"], r["moverElo"], [first], r.get("site", "") + "#" + str(r.get("ply", "")))
+    # other captures that look like they win: Stockfish checks them (check_others), or they don't count
+    out["candidates"] = [m.uci() for m in winning_captures(board) if m != first]
+    out["fenAfter"] = r["fenAfter"]
+    return out
 
 def from_safe(r):
     bucket = DECOYS.get(r.get("kind"))
@@ -107,6 +114,37 @@ def from_safe(r):
     if winning_captures(board):              # something is free after all: None wouldn't be right
         return None
     return record(bucket, r["fenBefore"], r["move"], r["moverElo"], [], r.get("site", "") + "#" + str(r.get("ply", "")))
+
+# ---------------------------------------------------------------- Stockfish checks the other captures
+
+engine = None
+def start_engine(path, depth, win_cp):
+    global engine, settings
+    engine = chess.engine.SimpleEngine.popen_uci(path)
+    settings = (depth, win_cp)
+
+def check_others(r):
+    """Keep the other captures only if the taker is still win_cp ahead after them."""
+    candidates = r.pop("candidates", [])
+    fen = r.pop("fenAfter")
+    if candidates and engine is not None:
+        depth, win_cp = settings
+        board = chess.Board(fen)
+        moves = [chess.Move.from_uci(u) for u in candidates]
+        try:
+            infos = engine.analyse(board, chess.engine.Limit(depth=depth), multipv=len(moves), root_moves=moves)
+            for info in infos:
+                score = info["score"].pov(board.turn).score(mate_score=100000)
+                if score is not None and score >= win_cp:
+                    r["accept"].append(info["pv"][0].uci())
+        except chess.engine.EngineError:
+            pass
+        r["target"] = sorted({u[2:4] for u in r["accept"]})
+    return r
+
+def drop_check_fields(r):
+    r.pop("candidates", None); r.pop("fenAfter", None)
+    return r
 
 # ---------------------------------------------------------------- a sample from the app's games
 
@@ -167,6 +205,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--per-bucket", type=int, default=25000, help="kept per bucket (a random sample)")
     ap.add_argument("--per-game", type=int, default=3, help="sample: positions kept from one game")
+    ap.add_argument("--stockfish", help="Stockfish, to check captures besides the punishing one (without it, only that one counts)")
+    ap.add_argument("--depth", type=int, default=12)
+    ap.add_argument("--win-cp", type=int, default=80, help="how far ahead the taker must still be (centipawns; 80: about a pawn)")
+    ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--seed", type=int, default=1)
     a = ap.parse_args()
     random.seed(a.seed)
@@ -199,6 +241,19 @@ def main():
     if a.json_games:
         for r in from_games(a.json_games, a.per_game):
             offer(r)
+
+    # the kept harvest boards: Stockfish checks their other captures
+    to_check = [r for pool in kept.values() for r in pool if "candidates" in r]
+    if to_check and a.stockfish:
+        print(f"  Stockfish checks the other captures on {sum(1 for r in to_check if r['candidates']):,} boards", file=sys.stderr, flush=True)
+        with Pool(a.workers, initializer=start_engine, initargs=(a.stockfish, a.depth, a.win_cp)) as workers:
+            checked = workers.map(check_others, to_check, chunksize=50)
+        by_id = {id(r) : c for r, c in zip(to_check, checked)}
+        for b in kept:
+            kept[b] = [by_id.get(id(r), r) for r in kept[b]]
+    else:
+        for r in to_check:
+            drop_check_fields(r)
 
     os.makedirs(a.out, exist_ok=True)
     for b, pool in sorted(kept.items()):
