@@ -119,9 +119,9 @@
             will actually play.</p>
         </div>
         <div class="confidence-card">
-          <h3>Yours, on your device</h3>
-          <p>No subscription. No cost. No account. Your puzzles, repertoires and games stay on your device. If you
-            want them on your other devices too, Dropbox sync keeps them in step.</p>
+          <h3>No subscription. No cost. No account.</h3>
+          <p>Your puzzles, repertoires and games are kept on your device, not on our servers. Want them on your
+            other devices too? Dropbox sync keeps them in step.</p>
         </div>
       </section>
 
