@@ -26,11 +26,13 @@
 </template>
 
 <script setup>
+  import { exercisesVisible } from '@/composables/exerciseData.js'
   // Learn & My Games: the player's own games (My Games, also in Openings, with
-  // its Pull, Review, Analyze and Check) and Study With Your Coach (a shared
-  // board with a human coach; LearnWithCoachView.vue). The Endgame Trainer and
-  // the exercises go here as they're built. Chosen by tapping or by name
-  // ("command games", "command study").
+  // its Pull, Review, Analyze and Check), Exercises (checks, captures and threats
+  // from real games; ExercisesView.vue) and Study With Your Coach (a shared board
+  // with a human coach; LearnWithCoachView.vue). The Endgame Trainer goes here
+  // when it's built. Chosen by tapping or by name ("command games", "command
+  // exercises", "command study").
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
   import { ref, watch, computed } from 'vue'
@@ -66,8 +68,10 @@
   // a human coach: "your" coach, so it isn't read as the program coaching
   const coach = { label : narrow ? translatePhrase("Study With Coach") : translatePhrase("Study With Your Coach"),
                   words : ["study", "coach", "lesson"], where : "/learnwithcoach" }
-  const menuItems = [myGames, coach]
-  const WORDS = "command done explain mute listen scroll up down games my study coach lesson"
+  // checks, captures and threats, from real games (ExercisesView.vue)
+  const exercises = { label : translateEnglishWords("Exercises"), words : ["exercises", "exercise"], where : "/exercises" }
+  const menuItems = exercisesVisible() ? [myGames, exercises, coach] : [myGames, coach]     // (hidden until ready)
+  const WORDS = "command done explain mute listen scroll up down games my exercises exercise study coach lesson"
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1

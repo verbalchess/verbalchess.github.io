@@ -4715,6 +4715,70 @@ const rawJson = [
         "de": "Leinen",
         "it": "lino",
         "pt": "linho"
+    },
+    {
+        "en": "exercises",
+        "es": "ejercicios",
+        "fr": "exercices",
+        "de": "Übungen",
+        "it": "esercizi",
+        "pt": "exercícios"
+    },
+    {
+        "en": "exercise",
+        "es": "ejercicio",
+        "fr": "exercice",
+        "de": "Übung",
+        "it": "esercizio",
+        "pt": "exercício"
+    },
+    {
+        "en": "threats",
+        "es": "amenazas",
+        "fr": "menaces",
+        "de": "Drohungen",
+        "it": "minacce",
+        "pt": "ameaças"
+    },
+    {
+        "en": "threat",
+        "es": "amenaza",
+        "fr": "menace",
+        "de": "Drohung",
+        "it": "minaccia",
+        "pt": "ameaça"
+    },
+    {
+        "en": "checks",
+        "es": "jaques",
+        "fr": "échecs",
+        "de": "schachs",
+        "it": "scacchi",
+        "pt": "xeques"
+    },
+    {
+        "en": "attacked",
+        "es": "atacadas",
+        "fr": "attaquées",
+        "de": "angegriffen",
+        "it": "attaccati",
+        "pt": "atacadas"
+    },
+    {
+        "en": "hanging",
+        "es": "colgadas",
+        "fr": "prise",
+        "de": "hängend",
+        "it": "presa",
+        "pt": "penduradas"
+    },
+    {
+        "en": "free",
+        "es": "libres",
+        "fr": "libres",
+        "de": "freie",
+        "it": "liberi",
+        "pt": "livres"
     }
 ]
 
@@ -12167,6 +12231,510 @@ const phraseJson =
         "de": "Deine Partien, und studieren mit deinem Trainer",
         "it": "Le tue partite, e studia con il tuo allenatore",
         "pt": "As suas partidas, e estudar com o seu treinador"
+    },
+    {
+        "en": "Their Threats",
+        "es": "Sus amenazas",
+        "fr": "Leurs menaces",
+        "de": "Ihre Drohungen",
+        "it": "Le loro minacce",
+        "pt": "As ameaças deles"
+    },
+    {
+        "en": "What does their move threaten?",
+        "es": "¿Qué amenaza su jugada?",
+        "fr": "Que menace leur coup ?",
+        "de": "Was droht ihr Zug?",
+        "it": "Che cosa minaccia la loro mossa?",
+        "pt": "O que ameaça o lance deles?"
+    },
+    {
+        "en": "Mode",
+        "es": "Modo",
+        "fr": "Mode",
+        "de": "Modus",
+        "it": "Modalità",
+        "pt": "Modo"
+    },
+    {
+        "en": "Nothing to find",
+        "es": "Nada que encontrar",
+        "fr": "Rien à trouver",
+        "de": "Nichts zu finden",
+        "it": "Niente da trovare",
+        "pt": "Nada a encontrar"
+    },
+    {
+        "en": "The exercises could not be loaded.",
+        "es": "No se pudieron cargar los ejercicios.",
+        "fr": "Les exercices n'ont pas pu être chargés.",
+        "de": "Die Übungen konnten nicht geladen werden.",
+        "it": "Non è stato possibile caricare gli esercizi.",
+        "pt": "Não foi possível carregar os exercícios."
+    },
+    {
+        "en": "These exercises aren't on this device yet. Connect to the internet to download them.",
+        "es": "Estos ejercicios aún no están en este dispositivo. Conéctate a internet para descargarlos.",
+        "fr": "Ces exercices ne sont pas encore sur cet appareil. Connectez-vous à Internet pour les télécharger.",
+        "de": "Diese Übungen sind noch nicht auf diesem Gerät. Verbinde dich mit dem Internet, um sie herunterzuladen.",
+        "it": "Questi esercizi non sono ancora su questo dispositivo. Connettiti a internet per scaricarli.",
+        "pt": "Estes exercícios ainda não estão neste dispositivo. Conecte-se à internet para baixá-los."
+    },
+    {
+        "en": "No positions are left for this exercise.",
+        "es": "No quedan posiciones para este ejercicio.",
+        "fr": "Il ne reste plus de positions pour cet exercice.",
+        "de": "Für diese Übung sind keine Stellungen mehr übrig.",
+        "it": "Non restano posizioni per questo esercizio.",
+        "pt": "Não restam posições para este exercício."
+    },
+    {
+        "en": "not rated",
+        "es": "sin puntuar",
+        "fr": "non classé",
+        "de": "nicht gewertet",
+        "it": "non valutato",
+        "pt": "sem pontuação"
+    },
+    {
+        "en": "They threatened",
+        "es": "Amenazaban",
+        "fr": "Ils menaçaient",
+        "de": "Sie drohten",
+        "it": "Minacciavano",
+        "pt": "Eles ameaçavam"
+    },
+    {
+        "en": "mate in one",
+        "es": "mate en uno",
+        "fr": "mat en un",
+        "de": "Matt in eins",
+        "it": "matto in uno",
+        "pt": "mate em um"
+    },
+    {
+        "en": "a mating attack",
+        "es": "un ataque de mate",
+        "fr": "une attaque de mat",
+        "de": "einen Mattangriff",
+        "it": "un attacco di matto",
+        "pt": "um ataque de mate"
+    },
+    {
+        "en": "to win material",
+        "es": "ganar material",
+        "fr": "de gagner du matériel",
+        "de": "Material zu gewinnen",
+        "it": "di vincere materiale",
+        "pt": "ganhar material"
+    },
+    {
+        "en": "a fork",
+        "es": "una horquilla",
+        "fr": "une fourchette",
+        "de": "eine Gabel",
+        "it": "una forchetta",
+        "pt": "um garfo"
+    },
+    {
+        "en": "two of your pieces at once",
+        "es": "dos de tus piezas a la vez",
+        "fr": "deux de vos pièces à la fois",
+        "de": "zwei deiner Figuren zugleich",
+        "it": "due dei tuoi pezzi insieme",
+        "pt": "duas das suas peças ao mesmo tempo"
+    },
+    {
+        "en": "meets it.",
+        "es": "lo para.",
+        "fr": "y répond.",
+        "de": "pariert das.",
+        "it": "la para.",
+        "pt": "defende isso."
+    },
+    {
+        "en": "Yes: their move threatens nothing.",
+        "es": "Sí: su jugada no amenaza nada.",
+        "fr": "Oui : leur coup ne menace rien.",
+        "de": "Ja: ihr Zug droht nichts.",
+        "it": "Sì: la loro mossa non minaccia niente.",
+        "pt": "Sim: o lance deles não ameaça nada."
+    },
+    {
+        "en": "There was a threat.",
+        "es": "Había una amenaza.",
+        "fr": "Il y avait une menace.",
+        "de": "Es gab eine Drohung.",
+        "it": "C'era una minaccia.",
+        "pt": "Havia uma ameaça."
+    },
+    {
+        "en": "Their move threatens nothing: the answer was None.",
+        "es": "Su jugada no amenaza nada: la respuesta era Ninguna.",
+        "fr": "Leur coup ne menace rien : la réponse était Aucune.",
+        "de": "Ihr Zug droht nichts: die Antwort war Keine.",
+        "it": "La loro mossa non minaccia niente: la risposta era Nessuna.",
+        "pt": "O lance deles não ameaça nada: a resposta era Nenhuma."
+    },
+    {
+        "en": "Yes:",
+        "es": "Sí:",
+        "fr": "Oui :",
+        "de": "Ja:",
+        "it": "Sì:",
+        "pt": "Sim:"
+    },
+    {
+        "en": "doesn't meet it.",
+        "es": "no lo para.",
+        "fr": "n'y répond pas.",
+        "de": "pariert das nicht.",
+        "it": "non la para.",
+        "pt": "não defende isso."
+    },
+    {
+        "en": "check",
+        "es": "jaque",
+        "fr": "échec",
+        "de": "Schach",
+        "it": "scacco",
+        "pt": "xeque"
+    },
+    {
+        "en": "checks",
+        "es": "jaques",
+        "fr": "échecs",
+        "de": "Schachgebote",
+        "it": "scacchi",
+        "pt": "xeques"
+    },
+    {
+        "en": "capture",
+        "es": "captura",
+        "fr": "prise",
+        "de": "Schlagzug",
+        "it": "cattura",
+        "pt": "captura"
+    },
+    {
+        "en": "captures",
+        "es": "capturas",
+        "fr": "prises",
+        "de": "Schlagzüge",
+        "it": "catture",
+        "pt": "capturas"
+    },
+    {
+        "en": "piece attacked",
+        "es": "pieza atacada",
+        "fr": "pièce attaquée",
+        "de": "Figur angegriffen",
+        "it": "pezzo attaccato",
+        "pt": "peça atacada"
+    },
+    {
+        "en": "pieces attacked",
+        "es": "piezas atacadas",
+        "fr": "pièces attaquées",
+        "de": "Figuren angegriffen",
+        "it": "pezzi attaccati",
+        "pt": "peças atacadas"
+    },
+    {
+        "en": "Not",
+        "es": "No",
+        "fr": "Pas",
+        "de": "Nicht",
+        "it": "Non",
+        "pt": "Não"
+    },
+    {
+        "en": "Found",
+        "es": "Encontradas",
+        "fr": "Trouvés",
+        "de": "Gefunden",
+        "it": "Trovate",
+        "pt": "Encontrados"
+    },
+    {
+        "en": "All found:",
+        "es": "Todas encontradas:",
+        "fr": "Tous trouvés :",
+        "de": "Alle gefunden:",
+        "it": "Tutte trovate:",
+        "pt": "Todos encontrados:"
+    },
+    {
+        "en": "Not rated (again).",
+        "es": "Sin puntuar (otra vez).",
+        "fr": "Non classé (à nouveau).",
+        "de": "Nicht gewertet (nochmal).",
+        "it": "Non valutato (di nuovo).",
+        "pt": "Sem pontuação (de novo)."
+    },
+    {
+        "en": "Your Checks",
+        "es": "Tus jaques",
+        "fr": "Vos échecs",
+        "de": "Deine Schachgebote",
+        "it": "I tuoi scacchi",
+        "pt": "Os seus xeques"
+    },
+    {
+        "en": "Your Captures",
+        "es": "Tus capturas",
+        "fr": "Vos prises",
+        "de": "Deine Schlagzüge",
+        "it": "Le tue catture",
+        "pt": "As suas capturas"
+    },
+    {
+        "en": "Attacked Pieces",
+        "es": "Piezas atacadas",
+        "fr": "Pièces attaquées",
+        "de": "Angegriffene Figuren",
+        "it": "Pezzi attaccati",
+        "pt": "Peças atacadas"
+    },
+    {
+        "en": "Play every check you have.",
+        "es": "Juega todos los jaques que tienes.",
+        "fr": "Jouez tous vos échecs.",
+        "de": "Spiele jedes Schachgebot, das du hast.",
+        "it": "Gioca tutti gli scacchi che hai.",
+        "pt": "Jogue todos os xeques que você tem."
+    },
+    {
+        "en": "Play every capture you have.",
+        "es": "Juega todas las capturas que tienes.",
+        "fr": "Jouez toutes vos prises.",
+        "de": "Spiele jeden Schlagzug, den du hast.",
+        "it": "Gioca tutte le catture che hai.",
+        "pt": "Jogue todas as capturas que você tem."
+    },
+    {
+        "en": "Tap your pieces that are attacked.",
+        "es": "Toca tus piezas que están atacadas.",
+        "fr": "Touchez vos pièces qui sont attaquées.",
+        "de": "Tippe deine Figuren an, die angegriffen werden.",
+        "it": "Tocca i tuoi pezzi che sono attaccati.",
+        "pt": "Toque nas suas peças que estão atacadas."
+    },
+    {
+        "en": "That's All",
+        "es": "Eso es todo",
+        "fr": "C'est tout",
+        "de": "Das ist alles",
+        "it": "È tutto",
+        "pt": "É tudo"
+    },
+    {
+        "en": "isn't a check.",
+        "es": "no es jaque.",
+        "fr": "n'est pas un échec.",
+        "de": "ist kein Schach.",
+        "it": "non è scacco.",
+        "pt": "não é xeque."
+    },
+    {
+        "en": "isn't a capture.",
+        "es": "no es una captura.",
+        "fr": "n'est pas une prise.",
+        "de": "ist kein Schlagzug.",
+        "it": "non è una cattura.",
+        "pt": "não é uma captura."
+    },
+    {
+        "en": "All found, with a mistake:",
+        "es": "Todas encontradas, con un error:",
+        "fr": "Tous trouvés, avec une erreur :",
+        "de": "Alle gefunden, mit einem Fehler:",
+        "it": "Tutte trovate, con un errore:",
+        "pt": "Todos encontrados, com um erro:"
+    },
+    {
+        "en": "tap your own pieces (not the king).",
+        "es": "toca tus propias piezas (no el rey).",
+        "fr": "touchez vos propres pièces (pas le roi).",
+        "de": "tippe deine eigenen Figuren an (nicht den König).",
+        "it": "tocca i tuoi pezzi (non il re).",
+        "pt": "toque nas suas próprias peças (não o rei)."
+    },
+    {
+        "en": "Marked",
+        "es": "Marcadas",
+        "fr": "Marquées",
+        "de": "Markiert",
+        "it": "Segnati",
+        "pt": "Marcadas"
+    },
+    {
+        "en": "unmarked",
+        "es": "desmarcada",
+        "fr": "démarquée",
+        "de": "nicht mehr markiert",
+        "it": "non più segnato",
+        "pt": "desmarcada"
+    },
+    {
+        "en": "Missed",
+        "es": "Faltaron",
+        "fr": "Oubliés",
+        "de": "Übersehen",
+        "it": "Mancati",
+        "pt": "Faltaram"
+    },
+    {
+        "en": "none of your pieces.",
+        "es": "ninguna de tus piezas.",
+        "fr": "aucune de vos pièces.",
+        "de": "keine deiner Figuren.",
+        "it": "nessuno dei tuoi pezzi.",
+        "pt": "nenhuma das suas peças."
+    },
+    {
+        "en": "None of your pieces.",
+        "es": "Ninguna de tus piezas.",
+        "fr": "Aucune de vos pièces.",
+        "de": "Keine deiner Figuren.",
+        "it": "Nessuno dei tuoi pezzi.",
+        "pt": "Nenhuma das suas peças."
+    },
+    {
+        "en": "Free Pieces",
+        "es": "Piezas libres",
+        "fr": "Pièces libres",
+        "de": "Freie Figuren",
+        "it": "Pezzi liberi",
+        "pt": "Peças livres"
+    },
+    {
+        "en": "Did their move leave anything to take?",
+        "es": "¿Su jugada dejó algo para capturar?",
+        "fr": "Leur coup a-t-il laissé quelque chose à prendre ?",
+        "de": "Hat ihr Zug etwas zum Schlagen stehen lassen?",
+        "it": "La loro mossa ha lasciato qualcosa da prendere?",
+        "pt": "O lance deles deixou algo para capturar?"
+    },
+    {
+        "en": "wins material.",
+        "es": "gana material.",
+        "fr": "gagne du matériel.",
+        "de": "gewinnt Material.",
+        "it": "vince materiale.",
+        "pt": "ganha material."
+    },
+    {
+        "en": "Something was free.",
+        "es": "Había algo libre.",
+        "fr": "Il y avait quelque chose de libre.",
+        "de": "Etwas war frei.",
+        "it": "C'era qualcosa di libero.",
+        "pt": "Havia algo livre."
+    },
+    {
+        "en": "Not free:",
+        "es": "No está libre:",
+        "fr": "Pas libre :",
+        "de": "Nicht frei:",
+        "it": "Non è libero:",
+        "pt": "Não está livre:"
+    },
+    {
+        "en": "Nothing was free: the answer was None.",
+        "es": "No había nada libre: la respuesta era Ninguna.",
+        "fr": "Rien n'était libre : la réponse était Aucune.",
+        "de": "Nichts war frei: die Antwort war Keine.",
+        "it": "Non c'era niente di libero: la risposta era Nessuna.",
+        "pt": "Nada estava livre: a resposta era Nenhuma."
+    },
+    {
+        "en": "doesn't win anything.",
+        "es": "no gana nada.",
+        "fr": "ne gagne rien.",
+        "de": "gewinnt nichts.",
+        "it": "non vince niente.",
+        "pt": "não ganha nada."
+    },
+    {
+        "en": "takes nothing.",
+        "es": "no captura nada.",
+        "fr": "ne prend rien.",
+        "de": "schlägt nichts.",
+        "it": "non prende niente.",
+        "pt": "não captura nada."
+    },
+    {
+        "en": "The piece on",
+        "es": "La pieza en",
+        "fr": "La pièce en",
+        "de": "Die Figur auf",
+        "it": "Il pezzo in",
+        "pt": "A peça em"
+    },
+    {
+        "en": "the piece on",
+        "es": "la pieza en",
+        "fr": "la pièce en",
+        "de": "die Figur auf",
+        "it": "il pezzo in",
+        "pt": "a peça em"
+    },
+    {
+        "en": "is defended: taking it loses material.",
+        "es": "está defendida: capturarla pierde material.",
+        "fr": "est défendue : la prendre perd du matériel.",
+        "de": "ist gedeckt: sie zu schlagen verliert Material.",
+        "it": "è difeso: prenderlo perde materiale.",
+        "pt": "está defendida: capturá-la perde material."
+    },
+    {
+        "en": "is poisoned: taking it loses to something worse.",
+        "es": "está envenenada: capturarla pierde ante algo peor.",
+        "fr": "est empoisonnée : la prendre perd face à pire.",
+        "de": "ist vergiftet: sie zu schlagen verliert gegen etwas Schlimmeres.",
+        "it": "è avvelenato: prenderlo perde contro qualcosa di peggio.",
+        "pt": "está envenenada: capturá-la perde para algo pior."
+    },
+    {
+        "en": "Nothing is free.",
+        "es": "No hay nada libre.",
+        "fr": "Rien n'est libre.",
+        "de": "Nichts ist frei.",
+        "it": "Niente è libero.",
+        "pt": "Nada está livre."
+    },
+    {
+        "en": "nothing is free.",
+        "es": "no hay nada libre.",
+        "fr": "rien n'est libre.",
+        "de": "nichts ist frei.",
+        "it": "niente è libero.",
+        "pt": "nada está livre."
+    },
+    {
+        "en": "Board Rating",
+        "es": "Puntuación del tablero",
+        "fr": "Classement de la position",
+        "de": "Stellungswertung",
+        "it": "Valutazione della posizione",
+        "pt": "Pontuação da posição"
+    },
+    {
+        "en": "You",
+        "es": "Tú",
+        "fr": "Vous",
+        "de": "Du",
+        "it": "Tu",
+        "pt": "Você"
+    },
+    {
+        "en": "Play as",
+        "es": "Juegas con",
+        "fr": "Vous jouez",
+        "de": "Du spielst",
+        "it": "Giochi con",
+        "pt": "Você joga com"
     }
 ]
 

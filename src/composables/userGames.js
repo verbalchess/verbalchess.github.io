@@ -166,7 +166,7 @@ const isFinal = (g) => !!g.score || g.sans.length < SCORE_PLY
 // what's synced: the game, its moves as one string
 function syncGame(g) {
   logAdd("myGames", g.id, { site : g.site, name : g.name, mine : g.mine, result : g.result, speed : g.speed,
-                            rated : g.rated, time : g.time, moves : g.sans.join(" "), score : g.score })
+                            rated : g.rated, time : g.time, rating : g.rating || null, moves : g.sans.join(" "), score : g.score })
 }
 
 // adds the games not here yet; resolves to how many were new
@@ -188,7 +188,7 @@ export async function mergeSyncedGame(id, v) {
     return
   const saveAnyway = !isReadOnly()            // (from Dropbox: asReceived)
   const g = { id, site : v.site, name : v.name, mine : v.mine, result : v.result, speed : v.speed,
-              rated : !!v.rated, time : v.time || 0, sans : v.moves.split(" "), score : v.score || null }
+              rated : !!v.rated, time : v.time || 0, rating : v.rating || null, sans : v.moves.split(" "), score : v.score || null }
   const meta = await siteMeta(v.site)
   if (meta && meta.name != v.name)
     return                                    // pulled for a name no longer used
@@ -286,6 +286,7 @@ export function fromLichess(j, name) {
   const speed = j.speed == "correspondence" ? "daily" : j.speed
   return { id : "l:" + j.id, site : "lichess", name : name.toLowerCase(), mine, result : j.winner == "white" ? "w" : j.winner == "black" ? "b" : "d",
            speed, rated : !!j.rated, time : j.createdAt || j.lastMoveAt || 0,
+           rating : ((mine == "w" ? white : black) || {}).rating || null,     // the player's, for Exercises' first rating
            sans, score : null }
 }
 
@@ -309,6 +310,7 @@ export function fromChesscom(j, name) {
                : CHESSCOM_DRAWS.includes(j.white.result) ? "d" : (pgnTag(j.pgn, "Result") == "1-0" ? "w" : pgnTag(j.pgn, "Result") == "0-1" ? "b" : "d")
   const id = (j.url || "").split("/").pop() || j.uuid
   return { id : "c:" + id, site : "chesscom", name : name.toLowerCase(), mine, result, speed, rated : !!j.rated, time : (j.end_time || 0) * 1000,
+           rating : ((mine == "w" ? j.white : j.black) || {}).rating || null,
            sans, score : null }
 }
 
