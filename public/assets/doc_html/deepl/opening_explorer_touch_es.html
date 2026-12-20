@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Explorador de aperturas</section>
+<section class="all">
+<p><b>La preparación de aperturas, rehecha desde cero.</b> La mayoría de las herramientas de aperturas te dicen qué juegan los grandes maestros. Esta te dice qué funciona de verdad, para alguien exactamente como tú.</p>
+<h3>Por qué engañan los porcentajes de victorias</h3>
+<p>Una gran apertura seguida de un error grave en la jugada 35 parece idéntica, en los datos de victorias y derrotas, a una mala apertura que de algún modo sobrevivió. Por eso el explorador mide cómo estaba la partida en la jugada 15: lo bastante tarde para captar lo que produjo la apertura, y lo bastante pronto para que no lo tape una táctica al azar, un apuro de tiempo o un error veinte jugadas después.</p>
+<h3>Hecho para tu nivel</h3>
+<p>Una jugada perfecta a nivel de gran maestro puede ser una trampa a nivel de club, si exige una continuación precisa que la mayoría de jugadores de tu nivel no encontrará. Por eso solo cuentan las partidas entre jugadores a menos de 50 puntos entre sí, a tu nivel. Junto a cada jugada está cuántas veces se juega de verdad a tu nivel: las jugadas que vale la pena estudiar son las que elegirán tus rivales reales.</p>
+<h3>Lo que muestra el explorador</h3>
+<p>Bajo el tablero: las jugadas hechas hasta ahora y, en la posición inicial, el tramo de puntuación que se muestra. Para la posición del tablero: las jugadas de partidas rápidas de Lichess, cuántas veces ganaron las blancas y cómo estaban las partidas en la jugada 15 según Stockfish. Los niveles son Novato (menos de 1200), Principiante (1200-1399), Intermedio (1400-1599), Avanzado (1600-1799), Experto (1800-1999) y Maestro (2000 o más). Las tablas no cuentan.</p>
+<p>Juegas con el bando de abajo del tablero (<b>Girar</b> para jugar con el otro). La barra sobre la lista dice a quién le toca elegir, y el porcentaje junto a cada jugada es la parte de tus partidas que llegan ahí:</p>
+<ul>
+<li><b>% de partidas - Tu elección</b> (tu turno): el mismo para todas las jugadas, porque la elección es tuya: cuántas veces tus partidas llegan a esta posición. El número de partidas muestra cuántas veces los jugadores de este nivel eligieron cada jugada.</li>
+<li><b>% de partidas - Elección del rival</b> (su turno): cuántas veces tus partidas llegan a cada una de sus jugadas en esta línea. Tus propias jugadas no lo bajan, porque las eliges tú; solo lo bajan las elecciones de tus rivales.</li>
+<li><b>W++, W+, =, B+, B++</b> - cómo estaban de media las partidas en la jugada 15 según Stockfish: blancas mucho mejor, blancas mejor, igualadas, negras mejor, negras mucho mejor.</li>
+<li>La última columna es el número de partidas (582K son 582 mil).</li>
+</ul>
+<h3>Más allá de las partidas de tu nivel</h3>
+<ul>
+<li><b>Jugadas solo en otros niveles</b> - hasta 10 jugadas hechas en otros niveles pero no en el tuyo, con cómo estaban en la jugada 15 allí. No tienen porcentaje, porque tus partidas no llegan a ellas.</li>
+<li><b>Motor Stockfish</b> - donde ninguna partida de ningún nivel llegó a la posición: las 5 mejores jugadas de Stockfish tras 2 segundos de cálculo, cada una con su evaluación en peones desde el lado de las blancas: +0.50 es blancas medio peón mejor, -1.20 negras mejor, #3 mate en 3.</li>
+</ul>
+<h3>Hacer jugadas y el gráfico</h3>
+<p>Toca una jugada de la lista o haz cualquier jugada en el tablero. El gráfico compara jugadas: para cada jugada marcada, la parte de partidas en cada tramo en la jugada 15, desde las negras ya ganadas a la izquierda (B#), pasando por igualadas (=), hasta las blancas ya ganadas (W#) a la derecha. Al principio están marcadas las dos primeras jugadas; toca una casilla para añadir o quitar una jugada.</p>
+<h3>Un entrenador que lee los datos por ti</h3>
+<p>Marca las jugadas entre las que dudas y toca <b>AI</b>. Copia una pregunta sobre esas jugadas para pegarla en ChatGPT, Claude u otra IA. La IA compara cómo estaban las partidas en la jugada 15 y te dice, con palabras sencillas, qué jugadas son sólidas, cuáles son apuestas arriesgadas y cuál recomiendan los datos para un jugador de tu nivel. La pregunta pide una respuesta basada solo en los números: si los datos contradicen a los libros, la IA lo dirá. Añade las jugadas que elijas a un repertorio con Construir repertorio y entrénalas en el Entrenamiento diario.</p>
+<h3>Los botones</h3>
+<ul>
+<li><b>Atrás</b> - deshace la última jugada. Sigue atrás para volver a la posición inicial.</li>
+<li><b>Girar</b> - da la vuelta al tablero.</li>
+<li><b>AI</b> - copia la pregunta sobre las jugadas marcadas, con la voz del personaje elegido en Opciones.</li>
+<li><b>Opciones</b>:
+<ul>
+<li><b>Tramo de puntuación</b> - de qué jugadores se muestran las partidas. Empieza en el tramo de tu puntuación de problemas (Intermedio si no tienes). Marca un tramo, o varios seguidos. Tus otros dispositivos reciben los mismos tramos.</li>
+<li><b>Mostrar resultados como</b> - Situación en la jugada 15 (el gráfico) o Barras de victorias / derrotas: junto a cada jugada, cuántas veces ganaron las blancas y cuántas las negras. Las tablas no cuentan (cerca del 3% de las partidas rápidas).</li>
+<li><b>Personaje</b> - quién responde a tu pregunta de IA: Entrenador amable, Buscavidas del parque, Entrenador infantil, Escuela soviética severa, Espadachín, Morphy o el Entrenador de Shakespeare.</li>
+<li><b>Posición al portapapeles</b> y <b>Partida al portapapeles</b> - copia la posición (como FEN) o las jugadas hechas (como PGN), para pegarlas en otro sitio.</li>
+</ul></li>
+</ul>
+</section>
+</body>
+</html>

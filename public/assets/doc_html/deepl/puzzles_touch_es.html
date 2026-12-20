@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Problemas</section>
+<section class="all">
+<p><b>5 millones de problemas.</b> Toda la biblioteca de problemas de Lichess, clasificados y con puntuación, con cosas que no encontrarás en ningún otro sitio. Tú eliges tanto la categoría como la puntuación de los problemas: horquillas fáciles un día, mates difíciles en varias jugadas al siguiente. Cada problema que intentas se guarda en tu historial y no lo volverás a ver.</p>
+<h3>Encuentra la mejor jugada</h3>
+<p>Los problemas vienen de partidas reales de Lichess. Se juega la jugada del rival y luego te toca a ti: encuentra la mejor jugada moviendo una pieza en el tablero. Algunos problemas requieren varias jugadas; el rival responde cada vez. Una jugada que da jaque mate siempre lo resuelve.</p>
+<p>Una jugada equivocada, <b>Pista</b> (se muestra la jugada correcta), <b>Revelar</b> (el resto de la solución, jugada a jugada) o rendirse (directo al final, con la solución en una lista) significan que el problema no está resuelto. Tu puntuación sube cuando resuelves uno y baja cuando no; la puntuación del propio problema decide cuánto. <b>Revelar</b> se puede volver a usar para ver la solución otra vez; rendirse pasa entonces al siguiente problema.</p>
+<h3>Explorar</h3>
+<p>Sigue jugando desde el inicio del problema y mira por qué otras jugadas no funcionan: haces las jugadas de los dos bandos. Tras tu jugada, se muestra la mejor respuesta de Stockfish (la pieza sale y vuelve) con la evaluación, por ejemplo "W by 4.48" (las blancas van unos cuatro peones y medio por delante) o "B mates in 3". En tu turno solo se muestra la evaluación; <b>Pista</b> muestra la jugada de Stockfish. <b>Atrás</b> deshace la última jugada. Explorar antes de terminar el problema cuenta como no resuelto.</p>
+<h3>Problemas de visualización</h3>
+<p>El tablero se muestra unas jugadas antes del problema, y las jugadas que llevan a él aparecen en la lista bajo "Visualizar". Júgalas en tu cabeza y luego resuelve el problema: el tablero nunca cambia. Toca la casilla de la que sale una pieza y luego la casilla a la que va. Las respuestas del rival se añaden a la lista. La casilla a la que mueves parpadea en verde si la jugada es correcta (y se queda en verde en la última jugada) o en rojo si no lo es. <b>Pista</b> muestra un momento una flecha con la siguiente jugada, <b>Revelar</b> juega las jugadas visualizadas y la solución, y <b>Explorar</b>, rendirse y resolver el problema muestran la posición real.</p>
+<p>En <b>Opciones</b>, "Visualize # Moves" fija cuántas jugadas antes se muestra el tablero, desde "No Visualized Moves" (la posición del problema, que igualmente se juega tocando origen y destino) y "Half Move - 1 Opponent Move" hasta diez jugadas completas. Las jugadas anteriores vienen de la partida en Lichess, así que hace falta conexión; sin ella solo tendrás la jugada del rival.</p>
+<h3>Problemas cronometrados</h3>
+<p>Los mismos problemas contra el reloj, con su propia puntuación. El reloj solo corre en tu turno; con incremento (por ejemplo 15 segundos más 5 de incremento), los segundos extra se añaden tras cada jugada tuya. Si se acaba el tiempo, el problema no está resuelto y se muestra la solución. En <b>Opciones</b>, "When Timer Starts" puede ser "Immediately When Puzzle Shown" o "After First Move": mira todo el tiempo que quieras y luego juega rápido. Mantienes el color de tu primer problema mientras sigas en la pantalla, para que el tablero no gire con el reloj en marcha.</p>
+<h3>Problemas a ciegas</h3>
+<p>Los mismos problemas, con su propia puntuación, pero las piezas son difíciles de distinguir, o no están, y sus casillas aparecen en una lista bajo el tablero, las tuyas primero. Las piezas se siguen moviendo cuando juegas. En <b>Opciones</b>, el nivel a ciegas puede ser piezas de un color, discos de dos colores, discos de un color o tablero vacío. <b>Revelar</b>, <b>Explorar</b> y el final del problema muestran de nuevo las piezas normales. Las categorías por número de piezas (por ejemplo, seis piezas) son un buen punto de partida.</p>
+<h3>Opciones (antes de iniciar)</h3>
+<p>Primero vienen las filas del tipo de problema (jugadas a visualizar, control de tiempo, cuándo empieza el reloj, nivel a ciegas) y luego la puntuación.</p>
+<ul>
+<li><b>Grupos de categorías</b> - los tipos de problemas: táctica, mates, fases, aperturas, número de piezas y más. Marca tantos como quieras.</li>
+<li><b>Dentro de un rango</b> - problemas al azar entre la puntuación mínima y máxima que elijas. Problemas fáciles hechos rápido son buena práctica para partidas rápidas.</li>
+<li><b>Empezar en una puntuación y seguirla</b> - problemas cerca de tu puntuación, que sigue cómo te va. Fija la puntuación inicial con el control deslizante.</li>
+</ul>
+</section>
+</body>
+</html>

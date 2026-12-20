@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Puzzles</section>
+<section class="all">
+<p><b>5 million puzzles.</b> The entire Lichess library of categorized and rated puzzles, with things you won't find anywhere else. You choose both the category and the rating of the puzzles you face: easy forks one day, hard multi-move mates the next. Every puzzle you try is kept in your history, and you won't see it again.</p>
+<h3>Find the best move</h3>
+<p>Puzzles come from real games on Lichess. The opponent's move is played, then it's your turn: find the best move by moving a piece on the board. Some puzzles take several moves; the opponent replies each time. A move that gives checkmate always solves it.</p>
+<p>A wrong move, <b>Hint</b> (the right move, shown), <b>Reveal</b> (the rest of the solution, played out one move at a time) or <b>Give Up</b> (straight to the end, with the solution listed) means the puzzle isn't solved. Your rating goes up when you solve one and down when you don't; the puzzle's own rating decides by how much. <b>Reveal</b> can be used again to see the solution once more; <b>Give Up</b> then goes on to the next puzzle.</p>
+<h3>Explore</h3>
+<p>Play on from the puzzle's start and see why other moves don't work: you make the moves for both sides. After your move, Stockfish's best reply is shown (the piece goes out and back) with the score, such as "W by 4.48" (White is ahead by about four and a half pawns) or "B mates in 3". On your turn only the score is shown; <b>Hint</b> shows Stockfish's move. <b>Back</b> takes the last move back. Exploring before you've finished the puzzle counts as not solved.</p>
+<h3>Visualization Puzzles</h3>
+<p>The board is shown some moves before the puzzle, and the moves that lead to it are listed under "Visualize". Play them in your head, then solve the puzzle: the board never changes. Tap the square a piece moves from, then the square it moves to. The opponent's replies are added to the list. The square you move to flashes green if the move is right (and stays green on the last move) or red if it's wrong. <b>Hint</b> shows an arrow for the next move for a moment, <b>Reveal</b> plays out the visualized moves and the solution, and <b>Explore</b>, <b>Give Up</b> and solving the puzzle show the real position.</p>
+<p>In <b>Options</b>, "Visualize # Moves" sets how far back the board is shown, from "No Visualized Moves" (the puzzle position itself, still tapped from and to) and "Half Move - 1 Opponent Move" up to ten full moves. The earlier moves come from the game on Lichess, so this needs a connection; without one you get just the opponent's move.</p>
+<h3>Timed Puzzles</h3>
+<p>The same puzzles against the clock, with a rating of their own. The clock runs only on your turn; with an increment (such as 15 seconds, 5 increment), the extra seconds are added after each of your moves. If it runs out, the puzzle isn't solved and the solution is shown. In <b>Options</b>, "When Timer Starts" can be "Immediately When Puzzle Shown" or "After First Move": look as long as you like, then play it quickly. You keep the colour of your first puzzle for as long as you stay on the screen, so the board never turns round while the clock is running.</p>
+<h3>Blindfold Puzzles</h3>
+<p>The same puzzles, with a rating of their own, but the pieces are hard to tell apart, or not there at all, and their squares are listed under the board, yours first. The pieces still move when you play. In <b>Options</b>, Blindfold Level can be One Color Pieces, Two Color Discs, One Color Disc or Empty Board. <b>Reveal</b>, <b>Explore</b> and the end of the puzzle show the regular pieces again. The Piece Count categories (such as six pieces) are a good place to start.</p>
+<h3>Options (before you Start)</h3>
+<p>The rows for the kind of puzzle (Visualize # Moves, Time Control, When Timer Starts, Blindfold Level) come first, then the rating.</p>
+<ul>
+<li><b>Category Groups</b> - the kinds of puzzles: tactics, mates, phases, openings, piece counts and more. Tick as many as you like.</li>
+<li><b>Stay within a range</b> - puzzles chosen at random between the lowest and highest ratings you pick. Easy puzzles done fast are good practice for quick games.</li>
+<li><b>Start at a rating and drift</b> - puzzles near your rating, which follows how you do. Set the starting rating with the slider.</li>
+</ul>
+</section>
+</body>
+</html>

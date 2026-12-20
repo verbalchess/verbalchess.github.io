@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<!-- Touch Only: the whole tour on one page, without voice commands (localTour.js). -->
+<section class="title">Explorateur d'ouvertures</section>
+<section class="all">
+<p><b>La préparation des ouvertures, repensée de fond en comble.</b> La plupart des outils d'ouvertures vous disent ce que jouent les grands maîtres. Celui-ci vous dit ce qui marche vraiment, pour quelqu'un exactement comme vous.</p>
+<h3>Pourquoi les pourcentages de victoires trompent</h3>
+<p>Une excellente ouverture suivie d'une gaffe au 35e coup ressemble, dans les statistiques de victoires et de défaites, à une mauvaise ouverture qui a survécu par chance. L'explorateur mesure donc où en était la partie au 15e coup : assez loin pour saisir ce que l'ouverture a produit, assez tôt pour que ce ne soit pas effacé par une tactique au hasard, un zeitnot ou une gaffe vingt coups plus tard.</p>
+<h3>Conçu pour votre niveau</h3>
+<p>Un coup parfait au niveau grand maître peut être un piège au niveau club, s'il demande une suite précise que la plupart des joueurs de votre niveau ne trouveront pas. Seules comptent donc les parties entre joueurs à moins de 50 points l'un de l'autre, à votre niveau. À côté de chaque coup figure la fréquence à laquelle il est vraiment joué à votre niveau : les coups qui valent d'être étudiés sont ceux que choisiront vos vrais adversaires.</p>
+<h3>Ce que montre l'explorateur</h3>
+<p>Sous l'échiquier : les coups joués jusqu'ici et, dans la position de départ, la tranche de classement affichée. Pour la position sur l'échiquier : les coups joués dans les parties rapides de Lichess, la fréquence de victoire des Blancs et où en étaient les parties au 15e coup selon Stockfish. Les niveaux sont Novice (moins de 1200), Débutant (1200-1399), Intermédiaire (1400-1599), Avancé (1600-1799), Expert (1800-1999) et Maître (2000 et plus). Les nulles ne comptent pas.</p>
+<p>Vous jouez le camp en bas de l'échiquier (<b>Retourner</b> pour jouer l'autre). La barre au-dessus de la liste dit à qui revient le choix, et le pourcentage à côté de chaque coup est la part de vos parties qui y arrivent :</p>
+<ul>
+<li><b>% des parties - Votre choix</b> (votre tour) : le même pour tous les coups, puisque le choix vous appartient : la fréquence à laquelle vos parties atteignent cette position. Le nombre de parties montre combien de fois les joueurs de ce niveau ont choisi chaque coup.</li>
+<li><b>% des parties - Choix de l'adversaire</b> (son tour) : la fréquence à laquelle vos parties atteignent chacun de ses coups dans cette ligne. Vos propres coups ne la font pas baisser, puisque vous les choisissez ; seuls les choix de vos adversaires la font baisser.</li>
+<li><b>W++, W+, =, B+, B++</b> - où en étaient en moyenne les parties au 15e coup selon Stockfish : Blancs bien mieux, Blancs mieux, à peu près égal, Noirs mieux, Noirs bien mieux.</li>
+<li>La dernière colonne est le nombre de parties (582K signifie 582 000).</li>
+</ul>
+<h3>Au-delà des parties de votre niveau</h3>
+<ul>
+<li><b>Joués seulement à d'autres niveaux</b> - jusqu'à 10 coups joués à d'autres niveaux mais pas au vôtre, avec leur situation au 15e coup là-bas. Ils n'ont pas de pourcentage, puisque vos parties n'y arrivent pas.</li>
+<li><b>Moteur Stockfish</b> - quand aucune partie d'aucun niveau n'a atteint la position : les 5 meilleurs coups de Stockfish après 2 secondes de réflexion, chacun avec son évaluation en pions du point de vue des Blancs : +0.50, les Blancs ont un demi-pion de mieux, -1.20, les Noirs sont mieux, #3 mat en 3.</li>
+</ul>
+<h3>Jouer des coups et le graphique</h3>
+<p>Touchez un coup de la liste, ou jouez n'importe quel coup sur l'échiquier. Le graphique compare les coups : pour chaque coup coché, la part des parties dans chaque tranche au 15e coup, des Noirs déjà gagnants à gauche (B#), en passant par l'égalité (=), jusqu'aux Blancs déjà gagnants (W#) à droite. Les deux premiers coups sont cochés au départ ; touchez une case pour ajouter ou retirer un coup.</p>
+<h3>Un entraîneur qui lit les données pour vous</h3>
+<p>Cochez les coups entre lesquels vous hésitez et touchez <b>AI</b>. Une question sur ces coups est copiée, à coller dans ChatGPT, Claude ou une autre IA. L'IA compare où en étaient les parties au 15e coup et vous dit, simplement, quels coups sont solides, lesquels sont des paris risqués, et lequel les données recommandent pour un joueur de votre niveau. La question demande une réponse fondée uniquement sur les chiffres : si les données contredisent les livres, l'IA le dira. Ajoutez les coups choisis à un répertoire avec Construire un répertoire, et entraînez-les dans l'Entraînement quotidien.</p>
+<h3>Les boutons</h3>
+<ul>
+<li><b>Retour</b> - annule le dernier coup. Continuez pour revenir à la position de départ.</li>
+<li><b>Retourner</b> - tourne l'échiquier.</li>
+<li><b>AI</b> - copie la question sur les coups cochés, avec la voix du personnage choisi dans Options.</li>
+<li><b>Options</b> :
+<ul>
+<li><b>Tranche de classement</b> - les parties de quels joueurs montrer. Elle part de la tranche de votre classement de problèmes (Intermédiaire si vous n'en avez pas). Cochez une tranche, ou plusieurs voisines. Vos autres appareils reçoivent les mêmes tranches.</li>
+<li><b>Afficher les résultats comme</b> - Situation au 15e coup (le graphique) ou Barres de victoires / défaites : à côté de chaque coup, la fréquence de victoire des Blancs et des Noirs. Les nulles ne comptent pas (environ 3 % des parties rapides).</li>
+<li><b>Personnage</b> - qui répond à votre question d'IA : Entraîneur bienveillant, Arnaqueur du parc, Entraîneur pour enfants, École soviétique sévère, Bretteur, Morphy ou l'Entraîneur de Shakespeare.</li>
+<li><b>Position dans le presse-papiers</b> et <b>Partie dans le presse-papiers</b> - copie la position (en FEN) ou les coups joués (en PGN), pour les coller ailleurs.</li>
+</ul></li>
+</ul>
+</section>
+</body>
+</html>
