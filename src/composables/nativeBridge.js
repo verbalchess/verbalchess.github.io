@@ -1,13 +1,15 @@
-// The Verbal Chess store app for Android (verbal_chess_android_vosk_only) opens
-// this web version in its WebView as https://www.verbalchess.fun/?a=android_vosk
-// and does the listening and speaking natively:
+// The Verbal Chess store apps open this web version in their WebView and do the
+// listening and speaking natively:
+//   Android (verbal_chess_android_vosk_only): https://verbalchess.github.io/?a=android_vosk
+//   iOS (verbal_chess_ios_vosk_only):         https://verbalchess.github.io/?a=ios_vosk
 //
 //   listening: the app's own Vosk recognizer, with the English model built in, so
 //              the web version downloads no model and never opens the microphone
-//   speaking:  Android's TextToSpeech voices (Android's WebView has no
-//              speechSynthesis), listed in Select Voices as the system voices
+//   speaking:  the device's voices (TextToSpeech, AVSpeechSynthesizer: Android's
+//              WebView has no speechSynthesis), listed in Select Voices as the system voices
 //
-// Messages to the app go through Android.AndroidMessage(key, value):
+// Messages to the app: on Android Android.AndroidMessage(key, value), on iOS
+// webkit.messageHandlers.myHandler.postMessage({ key, value }):
 //   LISTEN       value: the words to listen for, space-separated (already translated)
 //   STOP_LISTEN  stop listening (the page is hidden)
 //   SPEAK        value: JSON { id, text, lang, voice } (voice: a name from VOICES, or "")
@@ -20,24 +22,35 @@
 //   window.nativeVoices(json)              [{ name, lang, network }]
 // While it speaks, the app stops listening by itself, so it never hears its own voice.
 //
-// The older store app opened ?a=android, which keeps its old behaviour (App.vue).
+// The older store apps opened ?a=android and ?a=ios, which keep their old behaviour (App.vue).
 // Other languages: the app has only the English model, so they listen with the
 // browser recognizer as before; speaking still uses the app's voices.
 
 export const NATIVE_ANDROID_ACTION = "android_vosk"
+export const NATIVE_IOS_ACTION = "ios_vosk"
+export const NATIVE_ACTIONS = [NATIVE_ANDROID_ACTION, NATIVE_IOS_ACTION]
 const SESSION_KEY = "nativeApp"
 
 // Read from the address as soon as this module loads, before App.vue clears it, and
 // kept for the tab (a reload inside the app, after a profile switch say, has no ?a=).
 try {
-  if (new URLSearchParams(location.search).get("a") == NATIVE_ANDROID_ACTION)
-    sessionStorage.setItem(SESSION_KEY, NATIVE_ANDROID_ACTION)
+  const action = new URLSearchParams(location.search).get("a")
+  if (NATIVE_ACTIONS.includes(action))
+    sessionStorage.setItem(SESSION_KEY, action)
 } catch (e) {}
 
-export function inNativeApp() {
+function nativeApp() {
   let app = null
   try { app = sessionStorage.getItem(SESSION_KEY) } catch (e) {}
-  return app == NATIVE_ANDROID_ACTION && typeof window.Android != "undefined"
+  if (app == NATIVE_ANDROID_ACTION && typeof window.Android != "undefined")
+    return "android"
+  if (app == NATIVE_IOS_ACTION && window.webkit?.messageHandlers?.myHandler)
+    return "ios"
+  return null
+}
+
+export function inNativeApp() {
+  return nativeApp() != null
 }
 
 // Whether the app's recognizer does the listening: it has only the English model.
@@ -46,11 +59,20 @@ export function nativeListens(language) {
 }
 
 function send(key, value) {
+  value = (value == null) ? "" : String(value)
   try {
-    window.Android.AndroidMessage(key, value == null ? "" : String(value))
+    if (nativeApp() == "ios")
+      window.webkit.messageHandlers.myHandler.postMessage({ key, value })
+    else
+      window.Android.AndroidMessage(key, value)
   } catch (e) {
     console.warn("native bridge:", key, e)
   }
+}
+
+// load the web version again (the app opens it with its ?a=)
+export function nativeReload() {
+  send("RELOAD")
 }
 
 // ---- listening

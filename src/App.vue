@@ -504,8 +504,8 @@
 
 <script setup>
   import { speakWithDeviceVoice, DEVICE_VENDOR } from '@/composables/deviceVoices.js'
-  import { NATIVE_ANDROID_ACTION, inNativeApp, nativeListens, nativeListen, nativeStopListening,
-           nativeResumeListening, onNativeHeard } from '@/composables/nativeBridge.js'
+  import { NATIVE_ACTIONS, inNativeApp, nativeListens, nativeListen, nativeStopListening,
+           nativeResumeListening, onNativeHeard, nativeReload } from '@/composables/nativeBridge.js'
   import { espeakWavUrl, preloadEspeak } from '@/composables/espeakVoice.js'
   import { isReturnFromLichess, LICHESS_RETURN_ACTION } from '@/composables/lichessLogin.js'
   import { LICHESS_INVITE_ACTION, isLichessUsername, setLichessInvite, lichessInviteDestination } from '@/composables/lichessInvite.js'
@@ -1372,7 +1372,7 @@ import { storage } from '@/composables/profileStorage.js'
   // Select Voices sample), so on iPhone and iPad the microphone is always
   // released for it and reopened afterwards.
   function speakDeviceVoice(text, lang, name, forOpponent) {
-    if (IS_APPLE_MOBILE) {
+    if (IS_APPLE_MOBILE && !inNativeApp()) {      // (in the iOS app, the app speaks and handles the microphone)
       startSpeechOnApple()
       speakWithDeviceVoice(text, lang, name, forOpponent, speechFinished)
     }
@@ -2081,8 +2081,10 @@ import { storage } from '@/composables/profileStorage.js'
         
         // if from Android then need to have it request the load again 
         const url_a = storage.getItem("url_a")
-        const isAndroid = (url_a == "android" && typeof(Android) != "undefined") || inNativeApp()
-        if (isAndroid)
+        const isAndroid = url_a != null && url_a == "android" && typeof(Android) != "undefined"
+        if (inNativeApp())
+            nativeReload()
+        else if (isAndroid)
             Android.AndroidMessage("RELOAD","")
         else
           location.reload();
@@ -2332,7 +2334,7 @@ import { storage } from '@/composables/profileStorage.js'
 
     // if from chessvis, android or ios, the cookie and dummy are passed
     if (urlAction == "landing" || urlAction == "play" || 
-            urlAction == "android" || urlAction == "ios" || urlAction == NATIVE_ANDROID_ACTION) {
+            urlAction == "android" || urlAction == "ios" || NATIVE_ACTIONS.includes(urlAction)) {
       const url_c = storage.getItem("url_c")
       const url_d = storage.getItem("url_d")
       if (url_c != null && url_d != null) {
@@ -2340,7 +2342,7 @@ import { storage } from '@/composables/profileStorage.js'
         const d = decodeURIComponent(url_d)
         connectionStore.setUserCookieDummy(c,d)            
       }
-      if (urlAction == "play" || urlAction == "android" || urlAction == "ios" || urlAction == NATIVE_ANDROID_ACTION)
+      if (urlAction == "play" || urlAction == "android" || urlAction == "ios" || NATIVE_ACTIONS.includes(urlAction))
         startOnLandingPage = "no"
     }
     // an invite link goes straight to the challenge, not the landing page

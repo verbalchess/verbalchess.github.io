@@ -156,6 +156,7 @@ import { storeToRefs } from 'pinia';
 
 import { ref, watch , onMounted } from 'vue'
 import ToolBar from '@/components/ToolBar.vue'
+import { inNativeApp } from '@/composables/nativeBridge.js'
 import { APP_NAME } from '@/composables/appFlavour.js'
 import { useConnectionStore } from '@/stores/connectionStore';
 import { useWindowSizeStore } from '@/stores/windowSizeStore';
@@ -464,7 +465,7 @@ var playerVoiceNumber = -1
         emit('string-to-speak', true, welcomeText())
         return
       }
-      if ('speechSynthesis' in window)
+      if ('speechSynthesis' in window && !inNativeApp())      // (in the apps, the app speaks)
         speechSynthesis.speak(new SpeechSynthesisUtterance(""))
       // the same tap unlocks the page's audio player, silently, so the cloud voices play
       // if they're chosen later (iOS refuses a clip in a player no tap has started)
