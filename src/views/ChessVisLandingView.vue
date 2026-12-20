@@ -16,7 +16,7 @@
         <h1 class="hero-title">Chess<em>Vis</em></h1>
         <p class="hero-tagline">Train smarter. Prepare deeper. Play better.</p>
         <p class="hero-sub">Visualization training, 5 million puzzles, and opening preparation built on
-          games at your rating. Free, with no account, and it works offline.</p>
+          games at your rating. Free, with no account.</p>
         <ion-button expand="block" class="hero-cta" @click="start">Start Free, No Account Needed</ion-button>
       </section>
 
@@ -98,12 +98,12 @@
         <div class="confidence-card">
           <h3>Real games, at your rating</h3>
           <p>Studying the masters is a nice theory. In reality, they don't play like us. The ChessVis explorer is
-            built from millions of real games, sorted by rating, so you prepare for the moves your opponents
+            built from 200 million real games, sorted by rating, so you prepare for the moves your opponents
             will actually play.</p>
         </div>
         <div class="confidence-card">
           <h3>Yours, on your device</h3>
-          <p>No account and no subscription. Your puzzles, repertoires and games stay on your device. If you
+          <p>No subscription. No cost. No account. Your puzzles, repertoires and games stay on your device. If you
             want them on your other devices too, Dropbox sync keeps them in step.</p>
         </div>
       </section>
@@ -125,8 +125,9 @@
           <ion-icon :icon="logoGooglePlaystore" slot="start" />Google Play
         </ion-button>
       </div>
+      <p class="install-note not-updated">Not yet updated: the App Store and Google Play apps are still the earlier ChessVis.</p>
       <p class="install-note">Tip: add ChessVis to your home screen from your browser's menu. It then opens like
-        an app, and works offline too.</p>
+        an app.</p>
     </ion-content>
   </ion-page>
 </template>
@@ -186,6 +187,7 @@
 .back-row { display: flex; padding: 4px 8px; }
 .back-btn { --color: #AFA9EC; }
 .returning-section { padding: 18px 24px; border-bottom: 0.5px solid #2a2a4a; }
+.not-updated { color: #e0b96a; font-style: normal; margin-top: 10px; }
 .returning-text { font-size: 14px; color: #c9c6ee; line-height: 1.6; margin: 0; text-align: center; }
 /* ── Hero ── */
 .hero {

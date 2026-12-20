@@ -106,7 +106,7 @@ const SEO_TITLE = CHESSVIS ? "ChessVis (free): visualization training, puzzles a
 const SEO_DESCRIPTION = CHESSVIS ?
     "Free chess training: 5 million puzzles, visualization tools like Who's Guarding Whom and "
   + "visualized puzzles, and opening preparation from games at your rating. Build and drill "
-  + "your repertoire, play Stockfish or Lichess. No account needed, and it works offline."
+  + "your repertoire, play Stockfish or Lichess. No subscription, no cost, no account."
   : "Play chess entirely by voice, free. Say your moves and hear your "
   + "opponent's: play Stockfish or bots, practice blindfold chess, or play on Lichess. "
   + "Made for blind and visually impaired players and anyone who wants hands-free chess. "
