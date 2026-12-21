@@ -1,10 +1,10 @@
 <template>
   <!-- A menu as big tiles, as Chessvis AI's: for tapping (voice off). With voice
        on, the menus stay plain numbered lists, which are easier to say. -->
-  <div ref="grid" class="mt-grid" :class="'mt-' + tone" :style="{ 'grid-template-columns' : 'repeat(' + columns + ', 1fr)' }"
+  <div ref="grid" class="mt-grid" :class="['mt-' + tone, { 'mt-fit' : fitHeight > 0 }]" :style="gridStyle"
        role="list">
     <div v-for="(item, i) in shown" :key="i" role="listitem" class="mt-cell">
-      <button type="button" class="mt-tile" :class="{ 'mt-highlight' : item.highlight }" :disabled="item.disabled"
+      <button type="button" class="mt-tile" :style="tileStyle" :class="{ 'mt-highlight' : item.highlight }" :disabled="item.disabled"
               :aria-pressed="item.highlight === undefined ? undefined : (item.highlight ? 'true' : 'false')"
               :aria-label="[item.label, item.sub, item.external].filter(Boolean).join('. ')" @click="picked(i)">
         <span class="mt-label" :class="{ 'mt-external' : item.external }" aria-hidden="true">{{ item.label }}<span v-if="item.external">&nbsp;&#x2197;</span></span>
@@ -25,8 +25,11 @@
   // split: a label's part after " - " or ": " goes on the line under (menus; not options)
   // remember: a name for the menu; the tile picked last is scrolled into view
   //   when the menu opens again (coming back to it, or on the next run)
+  // fit: every tile on screen, no scrolling (the main menu, Henry Dec 21): 2 across
+  //   when the space is upright, in 2 rows when it's sideways (8 tiles: 2x4 or 4x2),
+  //   the tiles as tall as the space allows
   // Emits pick(index).
-  import { computed, ref, onMounted, nextTick } from 'vue'
+  import { computed, ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
 import { storage } from '@/composables/profileStorage.js'
 
@@ -34,11 +37,54 @@ import { storage } from '@/composables/profileStorage.js'
     items : { type : Array, default : () => [] },
     tone : { type : String, default : "navy" },
     split : { type : Boolean, default : true },
-    remember : { type : String, default : "" }
+    remember : { type : String, default : "" },
+    fit : { type : Boolean, default : false }
   })
   const emit = defineEmits(['pick'])
   const windowSizeStore = useWindowSizeStore()
   const grid = ref(null)
+
+  // fit: the space the tiles have (the menu's middle area), measured as it changes
+  const space = ref({ width : 0, height : 0 })
+  let observer = null
+  onMounted(() => {
+    if (!props.fit || !grid.value?.parentElement || typeof ResizeObserver == "undefined")
+      return
+    const area = grid.value.parentElement
+    // the area's inside, less its padding and anything else in it (a message line)
+    const measure = () => {
+      const cs = getComputedStyle(area)
+      const others = [...area.children].filter((c) => c != grid.value)
+                                       .reduce((sum, c) => sum + c.getBoundingClientRect().height, 0)
+      space.value = { width : area.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+                      height : area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - others }
+    }
+    observer = new ResizeObserver(measure)
+    observer.observe(area)
+    measure()
+  })
+  onBeforeUnmount(() => observer?.disconnect())
+
+  const PADDING = 10, GAP = 12
+  const fitColumns = computed(() => {
+    const n = props.items.length
+    if (n <= 2)
+      return Math.max(1, n)
+    return space.value.width > space.value.height ? Math.ceil(n / 2) : 2
+  })
+  // the tile height that fills the space exactly; 0 until measured (or not fit)
+  const fitHeight = computed(() => {
+    if (!props.fit || !space.value.height)
+      return 0
+    const rows = Math.ceil(props.items.length / fitColumns.value)
+    return Math.max(60, Math.floor((space.value.height - 2 * PADDING - GAP * (rows - 1)) / rows))
+  })
+  const gridStyle = computed(() => ({
+    'grid-template-columns' : 'repeat(' + (fitHeight.value ? fitColumns.value : columns.value) + ', 1fr)',
+    '--tile-h' : fitHeight.value + 'px'
+  }))
+  const tileStyle = computed(() => fitHeight.value ?
+    { height : fitHeight.value + 'px', 'aspect-ratio' : 'auto', 'min-height' : '0', 'max-height' : 'none' } : {})
 
   // { menu name : { label, index } } of the tile picked last in each menu (this device)
   const LAST_PICKED_KEY = "menuTilesLastPicked"
@@ -104,4 +150,10 @@ import { storage } from '@/composables/profileStorage.js'
 .mt-sub { margin-top: 8px; font-size: clamp(0.95em, 1.5vw, 1.15em); font-style: italic; letter-spacing: 0.04em; opacity: 0.95; }
 /* something to notice (subBold), as What's New's unread headline */
 .mt-sub-bold { font-weight: 700; font-style: normal; opacity: 1; }
+/* fit: the words shrink with short tiles (a phone on its side) */
+.mt-fit { overflow-y: hidden; }
+.mt-fit .mt-tile { padding: 6px 10px; overflow: hidden; }
+.mt-fit .mt-label { font-size: min(clamp(1.35em, 2.6vw, 2.1em), calc(var(--tile-h) * 0.2)); }
+.mt-fit .mt-sub { margin-top: min(8px, calc(var(--tile-h) * 0.04));
+                  font-size: min(clamp(0.95em, 1.5vw, 1.15em), calc(var(--tile-h) * 0.12)); }
 </style>

@@ -38,7 +38,7 @@
           </ion-button>
         </ion-item>
         <!-- voice off: big tiles to tap, as Chessvis AI; voice on: the list -->
-        <MenuTiles remember="main" v-if="!voiceOn" :items="mainTiles" tone="red" @pick="mainTilePicked" />
+        <MenuTiles remember="main" fit v-if="!voiceOn" :items="mainTiles" tone="red" @pick="mainTilePicked" />
         <template v-if="voiceOn">
         <ion-item>
           <ion-label @click="onClick('/accountmenu')">
