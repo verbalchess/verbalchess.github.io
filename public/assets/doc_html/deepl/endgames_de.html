@@ -1,0 +1,31 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Endspieltrainer
+</section>
+<section class="all">
+<p>Echte Endspiele aus Schnell- und klassischen Partien auf Lichess, auf deiner Stufe. Jede Stellung hat eine Aufgabe: <b>gewinnen</b> oder <b>Remis halten</b>. Dein Gegner ist Maia, eine Engine, die so spielt wie Spieler dieser Stufe. So übst du gegen die Verteidigung, die dir wirklich begegnet.</p>
+<p>Deine ersten Züge (bis zu drei) werden geprüft. Jeder Zug, der das Ergebnis hält, zählt, nicht nur der Lieblingszug der Engine. Ein Zug, der den Gewinn verspielt oder das Remis verliert, beendet die Prüfung: Das Brett zeigt deinen Zug gelb und die Züge, die es gehalten hätten, blau. Zeigen ("~command~ ~show~") gibt diese Züge an und zählt als nicht geschafft.</p>
+<p>Nach den geprüften Zügen spielst du es gegen Maia zu Ende, oder tippst Weiter ("~command~ ~next~"). Weiterspielen ("~command~ ~continue~") macht nach einem Fehler weiter, ohne Wertung. Nochmal ("~command~ ~again~") gibt dieselbe Stellung, ohne Wertung. Erkunden ("~command~ ~explore~") spielt von der Stellung aus mit den besten Zügen von Stockfish weiter; Endspiel ("~command~ ~endgame~") kehrt zurück.</p>
+<p>Am Ende siehst du, was der echte Spieler in dieser Partie getan hat und wie oft Spieler dieser Stufe solche Endspiele schaffen. Stellungen mit sechs Steinen oder weniger bewertet die Endspieldatenbank exakt, die anderen Stockfish.</p>
+<p>In der Liste: Beliebiges Endspiel oder eine Art (Bauern, Turm, Läufer und Springer, Dame, gemischt, komplex), mit deinen Ergebnissen und denen der echten Spieler. Die Stufe richtet sich nach deiner Aufgabenwertung; Stufe ("~command~ ~level~") ändert sie.</p>
+<p>Der Bildschirm ist ruhig: Die Aufgabe und wie sie ausging werden gesprochen. Ein gesagter Zug wird mit der Stimme des Spielers wiederholt, und die Antwort des Gegners kommt mit der Stimme des Gegners, so kannst du ohne Hinsehen spielen. Auf dem Brett gemachte Züge werden nicht wiederholt. „~command~ ~repeat~" sagt den letzten Zug, die Aufgabe und das Urteil; „~command~ ~read~" liest das Brett vor.</p>
+</section>
+</body>
+</html>

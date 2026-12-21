@@ -1,0 +1,151 @@
+// Endgame Trainer (Learn & My Games): real endgames from Lichess rapid and classical games,
+// from scripts/endgame_positions.py, packed by scripts/build_endgames.py (index.json, then
+// <family>/<band>/<n>.json) and published with the puzzles, at
+// verbalchess.github.io/puzzles/endgames/ (the verbalchess/puzzles repo's workflow, from
+// its "endgames" release). The device downloads one chunk at a time of the family and
+// level being played, picks a position that hasn't been seen, and keeps, per family and
+// level, how many were tried and how many managed.
+//
+// The design: "Endgame Trainer: harvesting positions from Lichess games" (Dec 17, 2026).
+
+import { storage } from '@/composables/profileStorage.js'
+import { logSet } from '@/composables/userData.js'
+import { loadRating } from '@/composables/puzzleData.js'
+import { startingRating } from '@/composables/exerciseData.js'
+
+// where the files are: the published ones; while developing, or if they can't be reached,
+// the small sample in public/endgames_sample. VITE_ENDGAMES_URL overrides both.
+const PUBLISHED = "https://verbalchess.github.io/puzzles/endgames/"
+const SAMPLE = import.meta.env.BASE_URL + "endgames_sample/"
+const BASES = import.meta.env.VITE_ENDGAMES_URL ? [import.meta.env.VITE_ENDGAMES_URL]
+            : import.meta.env.DEV ? [SAMPLE] : [PUBLISHED, SAMPLE]
+let BASE = BASES[0]
+
+export const FAMILIES = ["pawn", "rook", "minor", "queen", "mixed", "complex"]
+export const BANDS = ["novice", "beginner", "intermediate", "advanced", "expert", "master"]
+// the ratings of each level (endgame_positions.py's BANDS), and the rating Maia plays at
+const BAND_LOW = { novice : 0, beginner : 1200, intermediate : 1400, advanced : 1600, expert : 1800, master : 2000 }
+const BAND_PLAY = { novice : 1000, beginner : 1300, intermediate : 1500, advanced : 1700, expert : 1900, master : 2100 }
+export const bandOfRating = (rating) => BANDS.slice().reverse().find((b) => rating >= BAND_LOW[b]) || "novice"
+export const maiaRatingOfBand = (band) => BAND_PLAY[band] || 1500
+
+let indexPromise = null
+export function loadEndgameIndex() {
+  if (!indexPromise)
+    indexPromise = (async () => {
+      let error = null
+      for (const base of BASES) {
+        try {
+          const r = await fetch(base + "index.json")
+          if (!r.ok) throw new Error("endgame index: " + r.status)
+          const index = await r.json()
+          BASE = base
+          return index
+        }
+        catch (e) { error = e }
+      }
+      throw error
+    })().catch((error) => { indexPromise = null; throw error })
+  return indexPromise
+}
+
+const chunkCache = {}
+function loadChunk(index, path) {
+  if (!chunkCache[path])
+    chunkCache[path] = fetch(BASE + path + "?v=" + encodeURIComponent(index.built)).then((r) => {
+      if (!r.ok) throw new Error(path + ": " + r.status)
+      return r.json()
+    }).then((file) => file.records).catch((error) => { delete chunkCache[path]; throw error })
+  return chunkCache[path]
+}
+
+const cursors = {}               // family/band -> { loaded, pool }
+async function pickFromBand(index, family, band, seen) {
+  const chunks = ((((index.families[family] || {}).bands || {})[band]) || {}).chunks || 0
+  const key = family + "/" + band
+  const state = cursors[key] || (cursors[key] = { loaded : 0, pool : [] })
+  for (;;) {
+    const fresh = state.pool.filter((r) => !seen.has(r.id))
+    if (fresh.length)
+      return { ...fresh[Math.floor(Math.random() * fresh.length)], family, band }
+    if (state.loaded >= chunks)
+      return null
+    const records = await loadChunk(index, key + "/" + state.loaded + ".json")
+    state.loaded++
+    state.pool.push(...records)
+  }
+}
+
+// the next position: of the family ("any": one picked at random each time) at the level.
+// null when none are left.
+export async function nextEndgame(family, band, seen) {
+  const index = await loadEndgameIndex()
+  const families = family == "any" ? FAMILIES.filter((f) => index.families[f]).sort(() => Math.random() - 0.5) : [family]
+  for (const f of families) {
+    const found = await pickFromBand(index, f, band, seen)
+    if (found) return found
+  }
+  return null
+}
+
+// how often the real players at a level managed a family's positions (0 - 1), from the index
+export async function realSuccess(family, band) {
+  try {
+    const index = await loadEndgameIndex()
+    const entry = (((index.families[family] || {}).bands || {})[band])
+    return entry ? entry.success : null
+  } catch (error) { return null }
+}
+
+// ---- settings, results and the positions seen, per profile
+const KEY = "endgames"
+function readAll() {
+  try { return JSON.parse(storage.getItem(KEY)) || {} } catch (error) { return {} }
+}
+function writeAll(all) {
+  try { storage.setItem(KEY, JSON.stringify(all)) } catch (error) {}
+}
+// { family : "any", band : null } (band null: from the player's puzzle rating)
+export function loadEndgameSettings() {
+  return { family : "any", band : null, ...(readAll().settings || {}) }
+}
+export function saveEndgameSettings(settings) {
+  const all = readAll()
+  all.settings = settings
+  writeAll(all)
+  logSet("endgame.settings", settings)
+}
+// the level to play: the one chosen, else the puzzle rating's, else My Games' rating, else 1200's
+export async function startingBand() {
+  const chosen = loadEndgameSettings().band
+  if (chosen) return chosen
+  const puzzles = loadRating("puzzles")
+  return bandOfRating(puzzles ? puzzles.r : await startingRating())
+}
+
+// tried and managed, per family and level: { "rook.novice" : { tried, managed } }
+export function loadEndgameResults() {
+  return readAll().results || {}
+}
+export function addEndgameResult(family, band, managed) {
+  const all = readAll()
+  const key = family + "." + band
+  const was = (all.results || {})[key] || { tried : 0, managed : 0 }
+  const now = { tried : was.tried + 1, managed : was.managed + (managed ? 1 : 0) }
+  all.results = { ...(all.results || {}), [key] : now }
+  writeAll(all)
+  logSet("endgame.result." + key, now)
+}
+
+// the positions seen, so none comes twice (the newest SEEN_KEPT)
+const SEEN_KEPT = 20000
+export function loadEndgameSeen() {
+  return new Set(readAll().seen || [])
+}
+export function addEndgameSeen(id) {
+  const all = readAll()
+  const list = (all.seen || []).filter((x) => x != id)
+  list.push(id)
+  all.seen = list.slice(-SEEN_KEPT)
+  writeAll(all)
+}
