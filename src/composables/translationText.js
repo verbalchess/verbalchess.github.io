@@ -13790,12 +13790,12 @@ const phraseJson =
         "pt": "Cole o código que o Dropbox lhe mostrou."
     },
     {
-        "en": "Dropbox has opened in your browser. Sign in, tap Allow, then copy the code it shows and paste it here.",
-        "es": "Dropbox se ha abierto en tu navegador. Inicia sesión, toca Permitir, copia el código que aparece y pégalo aquí.",
-        "fr": "Dropbox s'est ouvert dans votre navigateur. Connectez-vous, touchez Autoriser, puis copiez le code affiché et collez-le ici.",
-        "de": "Dropbox wurde in deinem Browser geöffnet. Melde dich an, tippe auf Zulassen, kopiere dann den angezeigten Code und füge ihn hier ein.",
-        "it": "Dropbox si è aperto nel browser. Accedi, tocca Consenti, poi copia il codice che appare e incollalo qui.",
-        "pt": "O Dropbox abriu no seu navegador. Inicie sessão, toque em Permitir, copie o código apresentado e cole-o aqui."
+        "en": "Dropbox has opened in your browser. Sign in and tap Allow. Dropbox then shows a long code: tap and hold it, choose Select All and Copy, come back here and paste it below.",
+        "es": "Dropbox se ha abierto en tu navegador. Inicia sesión y toca Permitir. Dropbox mostrará un código largo: mantenlo pulsado, elige Seleccionar todo y Copiar, vuelve aquí y pégalo abajo.",
+        "fr": "Dropbox s'est ouvert dans votre navigateur. Connectez-vous et touchez Autoriser. Dropbox affiche alors un long code : touchez-le longuement, choisissez Tout sélectionner puis Copier, revenez ici et collez-le ci-dessous.",
+        "de": "Dropbox wurde in deinem Browser geöffnet. Melde dich an und tippe auf Zulassen. Dropbox zeigt dann einen langen Code: Halte ihn gedrückt, wähle Alles auswählen und Kopieren, komm hierher zurück und füge ihn unten ein.",
+        "it": "Dropbox si è aperto nel browser. Accedi e tocca Consenti. Dropbox mostra poi un codice lungo: tienilo premuto, scegli Seleziona tutto e Copia, torna qui e incollalo qui sotto.",
+        "pt": "O Dropbox abriu no seu navegador. Inicie sessão e toque em Permitir. O Dropbox mostra então um código longo: toque sem soltar, escolha Selecionar tudo e Copiar, volte aqui e cole-o abaixo."
     }
 ]
 

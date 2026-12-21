@@ -386,7 +386,7 @@
   // the store apps (dropboxUsesCode): after Sync with Dropbox, the code Dropbox shows
   const awaitingCode = ref(false)
   const dropboxCode = ref("")
-  const codeSteps = translatePhrase("Dropbox has opened in your browser. Sign in, tap Allow, then copy the code it shows and paste it here.")
+  const codeSteps = translatePhrase("Dropbox has opened in your browser. Sign in and tap Allow. Dropbox then shows a long code: tap and hold it, choose Select All and Copy, come back here and paste it below.")
   const codePlaceholder = translatePhrase("Code from Dropbox")
   const codeConnectLabel = translatePhrase("Connect")
   async function connectWithCode() {
