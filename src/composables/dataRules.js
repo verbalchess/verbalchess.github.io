@@ -9,9 +9,9 @@
 // its own), the server sign-in, screen layout, open games and tours.
 
 import { mergeSyncedGame, mergePulled, seedMyGames } from '@/composables/userGames.js'
-import { onSet, onAdd, onSeed, logSet, logAdd, seedOnce } from '@/composables/userData.js'
+import { onSet, onAdd, onBeforeMerge, onSeed, logSet, logAdd, seedOnce } from '@/composables/userData.js'
 import { savePuzzleSettings, saveRating, saveFavorites, loadDoOver, savedPuzzleData,
-         addHistory, allHistory, historyKey } from '@/composables/puzzleData.js'
+         addHistory, allHistory, historyKey, readHistoryKeys, isInHistory } from '@/composables/puzzleData.js'
 import { saveSettings, insertRun, savedProgress } from '@/composables/visualizationProgress.js'
 import { mergeGame, savedGames } from '@/composables/localGame.js'
 import { saveExplorerSettings } from '@/composables/explorerSettings.js'
@@ -53,7 +53,9 @@ onSet("puzzle.doover.", (id, puzzle) => {
   all.doOver = list
   storeItem("puzzleSettings", JSON.stringify(all))
 })
-onAdd("puzzles", (id, entry) => { if (entry) addHistory(entry) })
+// (an attempt already here isn't added again: puzzleData.js isInHistory)
+onBeforeMerge(readHistoryKeys)
+onAdd("puzzles", (id, entry) => { if (entry && !isInHistory(entry)) addHistory(entry) })
 
 onSet("vis.settings.", (exercise, values) => { if (values) saveSettings(exercise, values) })
 for (const exercise of ["guarding", "static", "moves"])
