@@ -94,6 +94,7 @@
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
   import { numberFromWords } from '@/composables/numberWords.js'
   import { useExplore } from '@/composables/exploreLines.js'
+  import { analyseChances, warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { getMaiaMove, warmUpMaia } from '@/composables/maiaEngine.js'
   import { FAMILIES, BANDS, maiaRatingOfBand, loadEndgameIndex, nextEndgame, loadEndgameSettings, saveEndgameSettings,
            startingBand, loadEndgameResults, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
@@ -204,6 +205,7 @@
   var lastSaid = ""
   const LOADING = 0, PLAYING = 1, THINKING = 2, RESULT = 3, EXPLORE = 4
   const phase = ref(LOADING)
+  var moveCheck = 0                    // the latest check of a move by Stockfish; an older one is dropped
   var over = false                     // the game has ended (mate, draw)
   const boardFen = ref("8/8/8/8/8/8/8/8 w - - 0 1")
   const orientation = ref("white")
@@ -278,6 +280,7 @@
     seen = loadEndgameSeen()
     showState.value = SHOW_GAME
     emit("word-list", GAME_WORDS)
+    warmUpStockfish()                  // (it checks the moves that aren't in a position's list)
     warmUpMaia()                       // (its first download is about 35 MB: started now, not at the first reply)
     nextTick(updateWidthHeights)
     startPosition()
@@ -287,6 +290,7 @@
   // the next position, or (again) this one
   async function startPosition(again = null) {
     explore.stop()
+    moveCheck++
     phase.value = LOADING
     practice = !!again
     counted = false
@@ -349,9 +353,51 @@
     const chosen = availableMoves.value[i].chessJS
     const uci = uciOf(chosen)
     if (judging && !(record.keep[turn] || []).includes(uci)) {
+      checkMove(chosen, said)
+      return
+    }
+    acceptMove(chosen, said)
+  }
+
+  // A move that isn't in the position's list. The tablebase's lists are complete, so it lets
+  // the result slip. Stockfish's aren't: the harvest looked at its five best moves only, and
+  // left out moves a little under its mark. So Stockfish looks at the position after the
+  // move, and only a move that more likely than not gives the result away is a slip.
+  const CHECK_MS = 600, KEEPS = 0.5, LISTED = 5
+  const listIsFull = () => record.judge != "tb" && (record.keep[turn] || []).length == LISTED && chess.moves().length > LISTED
+  async function checkMove(chosen, said) {
+    if (record.judge == "tb") {
       slipped(chosen)
       return
     }
+    const thisRecord = record
+    const thisCheck = ++moveCheck
+    const after = new Chess(chess.fen())
+    after.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
+    phase.value = THINKING
+    availableMoves.value = []
+    feedback.value = chosen.san + ": " + thinkingText
+    feedbackClass.value = ""
+    setToolbar()
+    const wanted = () => record == thisRecord && moveCheck == thisCheck && phase.value == THINKING
+    let keeps
+    if (after.isGameOver())
+      keeps = after.isCheckmate() || record.task == "hold"
+    else {
+      let chances = null
+      try { chances = await analyseChances(after.fen(), CHECK_MS, wanted) } catch (error) { chances = null }
+      if (!wanted()) return
+      // the chances are the opponent's; with no answer, a full list gets the benefit of the doubt
+      if (!chances) keeps = listIsFull()
+      else keeps = record.task == "win" ? chances.loss >= KEEPS : 1 - chances.win >= KEEPS
+    }
+    phase.value = PLAYING
+    feedback.value = ""
+    if (keeps) acceptMove(chosen, said)
+    else slipped(chosen)
+  }
+  function acceptMove(chosen, said) {
+    const uci = uciOf(chosen)
     playMove(chosen)
     if (said) sayAloud(spoken(chosen) + ".")
     if (judging) {
@@ -384,6 +430,9 @@
     availableMoves.value = []
   }
 
+  // the keeping moves, ending in "..." when there may be more than the five listed
+  const sanList = (moves) => moves.map((m) => m.san).join(", ") + (listIsFull() ? ", ..." : ".")
+
   // a move that lets the result slip: the judging ends (not managed); the board goes back,
   // with the move played (yellow) and the moves that kept it (blue)
   function slipped(chosen) {
@@ -394,7 +443,7 @@
     setArrows([arrow(chosen, "yellow"), ...keeping.slice(0, 5).map((m) => arrow(m, "blue"))])
     const verdict = record.task == "win" ? translatePhrase("lets the win slip.") : translatePhrase("loses the draw.")
     feedback.value = "✗ " + chosen.san + " " + verdict + " " + translatePhrase("Moves that kept it") + ": " +
-                     keeping.map((m) => m.san).join(", ") + "."
+                     sanList(keeping)
     feedbackClass.value = "eg-bad"
     sayAloud(spoken(chosen) + " " + verdict)
     toResult()
@@ -406,7 +455,7 @@
     count(false)
     const keeping = (record.keep[turn] || []).map((u) => moveFrom(chess.fen(), u)).filter(Boolean)
     setArrows(keeping.slice(0, 5).map((m) => arrow(m, "blue")))
-    feedback.value = translatePhrase("Moves that kept it") + ": " + keeping.map((m) => m.san).join(", ") + "."
+    feedback.value = translatePhrase("Moves that kept it") + ": " + sanList(keeping)
     feedbackClass.value = ""
     toResult()
   }
