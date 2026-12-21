@@ -37,9 +37,6 @@ export const useConnectionStore = defineStore('connectionStore', {
     cookie : null,
     dummy : null,
 
-    isSubscriber : null,
-    subscriberExpireDate : null,
-    subscriberExpireDisplayString : null,
     lastStartupCheckDate : null,
     coordinateLocation : null,
     fileWords : null,
@@ -52,7 +49,6 @@ export const useConnectionStore = defineStore('connectionStore', {
 
     email : null,
     isMe : null,
-    canPerpetual : null,
 
     lichessAccessToken : null,
     lichessUserid : null,
@@ -345,40 +341,12 @@ export const useConnectionStore = defineStore('connectionStore', {
         this.coordinateLocation = "in"
       return (this.coordinateLocation)
     },
-    getIsSubscriber() {
-      if (this.isSubscriber == null)
-        this.isSubscriber = storage.getItem("isSubscriber")
-      if (this.isSubscriber == null || this.isSubscriber != "1")
-        this.isSubscriber = "0"
-      return (this.isSubscriber)
-    },
-    getSubscriberExpireDate() {
-      if (this.subscriberExpireDate == null)
-        this.subscriberExpireDate = storage.getItem("subscriberExpireDate")
-      if (this.subscriberExpireDate == null)
-        this.subscriberExpireDate = 0
-      return (this.subscriberExpireDate)
-    },
-    getSubscriberExpireDisplayString() {
-      if (this.subscriberExpireDisplayString == null)
-        this.subscriberExpireDisplayString = storage.getItem("subscriberExpireDisplayString")
-      if (this.subscriberExpireDisplayString == null)
-        this.subscriberExpireDisplayString = ""
-      return (this.subscriberExpireDisplayString)
-    },
     getIsMe() {
       if (this.isMe == null)
         this.isMe = storage.getItem("isMe")
       if (this.isMe == null)
         this.isMe = "0"
       return this.isMe
-    },
-     getCanPerpetual() {
-      if (this.canPerpetual == null)
-        this.canPerpetual = storage.getItem("canPerpetual")
-      if (this.canPerpetual == null)
-        this.canPerpetual = "n"
-      return this.canPerpetual
     },
     // "cloud" or "system". The first time: standalone used to keep a device voice in the
     // Mp3 voices (vendor "device"); it moves to the system voices, and then speaks as before.
@@ -677,10 +645,6 @@ export const useConnectionStore = defineStore('connectionStore', {
       this.isMe = isMeFlag
       storage.setItem("isMe","" + isMeFlag)
     },
-    setCanPerpetual(canPerpetualFlag) {
-      this.canPerpetual = canPerpetualFlag
-      storage.setItem("canPerpetual","" + canPerpetualFlag)
-    },
     setPlayerMp3(playerName,playerLang,playerVendor) {
       this.playerMp3Name = playerName
       this.playerMp3Lang = playerLang
@@ -722,16 +686,10 @@ export const useConnectionStore = defineStore('connectionStore', {
 
       // zero out all the other fields on a setting of cookie & dummy. will reload from server
       this.lastStartupCheckDate = null
-      this.isSubscriber = null
-      this.subscriberExpireDate = null
-      this.subscriberExpireDisplayString = null
       this.isMe = null
       this.verified = null
 
-      storage.removeItem("isSubscriber")
       storage.removeItem("lastStartupCheckDate")
-      storage.removeItem("subscriberExpireDate")
-      storage.removeItem("subscriberExpireDisplayString")
       storage.removeItem("isMe")
       storage.removeItem("emailVerified")
     },
@@ -816,18 +774,6 @@ export const useConnectionStore = defineStore('connectionStore', {
     setFileWords(fileWords) {
       this.fileWords = fileWords
       keepSynced("option.fileWords", "fileWords", "" + fileWords)
-    },
-    setIsSubscriber(isSubscriber) {
-      this.isSubscriber = isSubscriber
-      storage.setItem("isSubscriber","" + isSubscriber)
-    },
-    setSubscriberExpireDate(subscriberExpireDate) {
-      this.subscriberExpireDate = subscriberExpireDate
-      storage.setItem("subscriberExpireDate","" + subscriberExpireDate)
-    },
-    setSubscriberExpireDisplayString(subscriberExpireDisplayString) {
-      this.subscriberExpireDisplayString = subscriberExpireDisplayString
-      storage.setItem("subscriberExpireDisplayString",subscriberExpireDisplayString)
     },
   }
 

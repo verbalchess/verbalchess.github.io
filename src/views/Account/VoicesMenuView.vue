@@ -117,7 +117,6 @@
   const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
 
   const isDark = ref(connectionStore.getDarkmode != "light")
-  var isSubscriber = connectionStore.getIsSubscriber
 
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted",microphoneIsMuted.value)

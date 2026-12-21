@@ -223,7 +223,6 @@ const completeWordlist = [
  "square",
  "start",
  "strength",
- "subscribe",
  "subscriber",
  "system",
  "take",
@@ -914,22 +913,6 @@ const rawJson = [
         "de": "starten",
         "it": "inizia",
         "pt": "iniciar"
-    },
-    {
-        "en": "subscribe",
-        "es": "suscribirse",
-        "fr": "s'abonner",
-        "de": "abonnieren",
-        "it": "iscriviti",
-        "pt": "assinar"
-    },
-    {
-        "en": "subscriber",
-        "es": "suscriptor",
-        "fr": "abonné",
-        "de": "Abonnent",
-        "it": "iscritto",
-        "pt": "assinante"
     },
     {
         "en": "takeback",
@@ -3412,14 +3395,6 @@ const rawJson = [
         "pt": "não"
     },
     {
-        "en": "subscription",
-        "es": "suscripción",
-        "fr": "abonnement",
-        "de": "Abonnement",
-        "it": "abbonamento",
-        "pt": "assinatura"
-    },
-    {
         "en": "language",
         "es": "idioma",
         "fr": "langue",
@@ -3556,28 +3531,12 @@ const rawJson = [
         "pt": "verificar"
     },
     {
-        "en": "subscribing",
-        "es": "suscribiéndose",
-        "fr": "abonnement",
-        "de": "abonniert",
-        "it": "abbonamento",
-        "pt": "assinando"
-    },
-    {
         "en": "verified",
         "es": "verificado",
         "fr": "vérifié",
         "de": "verifiziert",
         "it": "verificato",
         "pt": "verificado"
-    },
-    {
-        "en": "perpetual",
-        "es": "perpetuo",
-        "fr": "perpétuel",
-        "de": "ewig",
-        "it": "perpetuo",
-        "pt": "perpétuo"
     },
     {
         "en": "lifetime",
@@ -4137,14 +4096,6 @@ const rawJson = [
         "de": "männlich",
         "it": "maschile",
         "pt": "masculina"
-    },
-    {
-        "en": "stripe",
-        "es": "Stripe",
-        "fr": "Stripe",
-        "de": "Stripe",
-        "it": "Stripe",
-        "pt": "Stripe"
     },
     {
         "en": "pgn",
@@ -7843,22 +7794,6 @@ const phraseJson =
         "pt": "para ajuda em qualquer tela"
     },
     {
-        "en": "Thanks for being a Subscriber! -- You have access to both Komodo & Stockfish Engines at all skill levels. Plus All Blindfold Stepping Stones",
-        "es": "¡Gracias por ser suscriptor! -- Tienes acceso a los motores Komodo y Stockfish en todos los niveles. Además, todos los niveles de ajedrez a ciegas.",
-        "fr": "Merci d'être abonné ! -- Vous avez accès aux moteurs Komodo et Stockfish à tous les niveaux. Plus tous les niveaux pour le jeu à l'aveugle.",
-        "de": "Danke, dass du Abonnent bist! -- Du hast Zugriff auf die Komodo- und Stockfish-Motoren auf allen Spielstärken. Plus alle Blindfold-Level.",
-        "it": "Grazie per essere abbonato! -- Hai accesso ai motori Komodo e Stockfish a tutti i livelli. Inoltre, tutti i livelli per il gioco a occhi chiusi.",
-        "pt": "Obrigado por ser assinante! — Você tem acesso aos motores Komodo e Stockfish em todos os níveis. Além de todos os níveis 'stepping stone' para xadrez às cegas"
-    },
-    {
-        "en": "Your free account gives access to the Komodo Engine at its easiest setting only. For blindfold chess, you'll have two 'stepping stone' levels. See the 'Subscribe' screen for all the subscriber benefits",
-        "es": "Tu cuenta gratuita solo da acceso al motor Komodo en su nivel más fácil. Para ajedrez a ciegas tendrás dos niveles 'stepping stone'. Mira la pantalla 'Suscribirse' para todos los beneficios.",
-        "fr": "Votre compte gratuit donne accès uniquement au moteur Komodo au niveau le plus facile. Pour les échecs à l'aveugle, vous aurez deux niveaux 'stepping stone'. Consultez l'écran 'S'abonner' pour tous les avantages.",
-        "de": "Dein kostenloses Konto gibt nur Zugriff auf den Komodo-Motor im einfachsten Modus. Für Blindschach gibt es zwei 'Stepping Stone'-Level. Siehe den 'Abonnieren'-Bildschirm für alle Vorteile.",
-        "it": "Il tuo account gratuito dà accesso solo al motore Komodo al livello più facile. Per gli scacchi a occhi chiusi avrai due livelli 'stepping stone'. Guarda lo schermo 'Iscriviti' per tutti i vantaggi.",
-        "pt": "Sua conta gratuita dá acesso ao motor Komodo apenas na configuração mais fácil. Para xadrez às cegas, você terá dois níveis 'stepping stone'. Veja a tela 'Assinar' para todos os benefícios de assinante"
-    },
-    {
         "en": "Engines Menu",
         "es": "Menú de Motores",
         "fr": "Menu des moteurs",
@@ -8459,22 +8394,6 @@ const phraseJson =
         "pt": "Enviando email de verificação"
     },
     {
-        "en": "To Subscribe, please verify your email address",
-        "es": "Para suscribirte, verifica tu correo electrénico",
-        "fr": "Pour vous abonner, vérifiez votre email",
-        "de": "Um zu abonnieren, bestätige deine E-mail",
-        "it": "Per iscriverti, verifica la tua email",
-        "pt": "Para assinar, verifique seu email"
-    },
-    {
-        "en": "Please Verify to Subscribe",
-        "es": "Por favor verifica para suscribirte",
-        "fr": "Veuillez vérifier pour vous abonner",
-        "de": "Bitte bestätigen, um zu abonnieren",
-        "it": "Verifica per iscriverti",
-        "pt": "Por favor, verifique para assinar"
-    },
-    {
         "en": "When you're done with that page, you should automatically be back in Verbal Chess.",
         "es": "Cuando termines con esa página, deberías volver automáticamente a Verbal Chess.",
         "fr": "Quand vous aurez fini cette page, vous reviendrez automatiquement sur Verbal Chess.",
@@ -8489,14 +8408,6 @@ const phraseJson =
         "de": "Nachdem du auf einen der folgenden Buttons geklickt hast oder gesagt hast",
         "it": "Dopo aver cliccato uno dei seguenti pulsanti o detto",
         "pt": "Depois de clicar em um dos botões abaixo, ou dizer"
-    },
-    {
-        "en": "you'll be taken to the secure 'Stripe.com' website. (This might take a couple of seconds.)",
-        "es": "serás llevado al sitio seguro 'Stripe.com'. (Esto puede tardar unos segundos.)",
-        "fr": "vous serez redirigé vers le site sécurisé 'Stripe.com'. (Cela peut prendre quelques secondes.)",
-        "de": "wirst du zur sicheren 'Stripe.com'-Website weitergeleitet. (Das kann ein paar Sekunden dauern.)",
-        "it": "verrai portato al sito sicuro 'Stripe.com'. (Questo potrebbe richiedere qualche secondo.)",
-        "pt": "você será redirecionado para o site seguro 'Stripe.com'. (Isto pode demorar alguns segundos.)"
     },
     {
         "en": "Password Reset Request",
@@ -8625,30 +8536,6 @@ const phraseJson =
         "de": "Du bist zurück in Verbal Chess",
         "it": "Sei tornato in Verbal Chess",
         "pt": "Você voltou para o Verbal Chess"
-    },
-    {
-        "en": "Subscribe Cancel",
-        "es": "Cancelar suscripción",
-        "fr": "Annuler l'abonnement",
-        "de": "Abonnement kündigen",
-        "it": "Annulla abbonamento",
-        "pt": "Cancelar assinatura"
-    },
-    {
-        "en": "Subscribing Success",
-        "es": "Suscripción exitosa",
-        "fr": "Abonnement réussi",
-        "de": "Abonnement erfolgreich",
-        "it": "Abbonamento riuscito",
-        "pt": "Assinatura realizada com sucesso"
-    },
-    {
-        "en": "Thank you for Subscribing",
-        "es": "Gracias por suscribirte",
-        "fr": "Merci pour votre abonnement",
-        "de": "Danke für dein Abonnement",
-        "it": "Grazie per esserti abbonato",
-        "pt": "Obrigado por assinar"
     },
     {
         "en": "This should be reflected on the main menu",
@@ -9323,14 +9210,6 @@ const phraseJson =
     "pt": "Senha redefinida. Faça login com a nova senha."
   },
   {
-    "en": "Subscription cancellation is handled by you at the Stripe Customer Portal",
-    "es": "La cancelación de la suscripción se gestiona desde el Portal de Clientes de Stripe.",
-    "fr": "L’annulation de l’abonnement se fait depuis le portail client Stripe.",
-    "de": "Die Kündigung des Abonnements erfolgt durch dich im Stripe-Kundenportal.",
-    "it": "La cancellazione dell'abbonamento viene gestita da te nel Portale Clienti Stripe.",
-    "pt": "O cancelamento da assinatura é feito por você no Portal do Cliente Stripe."
-  },
-  {
     "en": "Note: no voice recognition will be available",
     "es": "Nota: el reconocimiento de voz no estará disponible.",
     "fr": "Remarque : la reconnaissance vocale ne sera pas disponible.",
@@ -9554,14 +9433,6 @@ const phraseJson =
     "it": "Si installa nella schermata iniziale e funziona come un'app",
     "pt": "Instala na tela inicial e funciona como um aplicativo"
   },
-   {
-    "en": "Thanks for being a Subscriber! -- You have access to both Komodo & Stockfish Engines at all skill levels. Plus All Blindfold Stepping Stones. And the new, 'Play Friend'",
-    "es": "¡Gracias por suscribirte! Tienes acceso a los motores Komodo y Stockfish en todos los niveles de juego. Además, a todos los desafíos de juego a ciegas. Y también a la nueva función 'Jugar con un amigo'.",
-    "fr": "Merci d’être abonné ! Vous avez accès aux moteurs Komodo et Stockfish à tous les niveaux de jeu. Ainsi qu’à tous les exercices de jeu à l’aveugle. Et à la nouvelle fonctionnalité « Jouer avec un ami ».",
-    "de": "Danke für dein Abo! Du hast Zugriff auf die Schach-Engines Komodo und Stockfish auf allen Spielstärken. Außerdem auf alle Blindschach-Übungen. Und auf die neue Funktion „Gegen einen Freund spielen“.",
-    "it": "Grazie per il tuo abbonamento! Hai accesso ai motori Komodo e Stockfish a tutti i livelli di gioco. Inoltre, a tutte le sfide di scacchi alla cieca. E alla nuova funzione 'Gioca con un amico'.",
-    "pt": "Obrigado por ser assinante! Você tem acesso aos motores Komodo e Stockfish em todos os níveis de habilidade. Além de todos os desafios de xadrez às cegas. E também ao novo recurso 'Jogar com um amigo'."
-  },
   {
     "en": "Manual Flip",
     "es": "Girar tablero manualmente",
@@ -9612,15 +9483,6 @@ const phraseJson =
     "pt": "3: Maia - Ajustado aos ratings do Lichess",
     "sv": "3: Maia - Anpassat till Lichess-ratingar"
   },
-  {
-    "en": "Thanks for being a Subscriber! -- You have access to Komodo, Stockfish Maia Engines at all skill levels. Plus All Blindfold Stepping Stones. And the new, 'Play Friend'",
-    "es": "¡Gracias por suscribirte! Tienes acceso a los motores Komodo, Stockfish y Maia en todos los niveles. Además, desbloqueas todas las etapas de entrenamiento de ajedrez a ciegas y la nueva función «Jugar con un amigo».",
-    "fr": "Merci pour votre abonnement ! Vous avez accès aux moteurs Komodo, Stockfish et Maia à tous les niveaux. Vous débloquez également toutes les étapes du jeu à l'aveugle ainsi que la nouvelle fonctionnalité « Jouer avec un ami ».",
-    "de": "Danke für dein Abonnement! Du hast Zugriff auf die Engines Komodo, Stockfish und Maia auf allen Spielstärken. Außerdem sind alle Blindschach-Trainingsstufen sowie die neue Funktion „Gegen einen Freund spielen“ freigeschaltet.",
-    "it": "Grazie per il tuo abbonamento! Hai accesso ai motori Komodo, Stockfish e Maia a tutti i livelli di difficoltà. Inoltre, sblocchi tutte le fasi del percorso di allenamento per gli scacchi alla cieca e la nuova funzione «Gioca con un amico».",
-    "pt": "Obrigado por ser assinante! Você tem acesso aos motores Komodo, Stockfish e Maia em todos os níveis. Além disso, desbloqueia todas as etapas de treinamento de xadrez às cegas e o novo recurso «Jogar com um amigo».",
-    "sv": "Tack för att du är prenumerant! Du har tillgång till motorerna Komodo, Stockfish och Maia på alla nivåer. Dessutom får du tillgång till alla steg i blindschacksträningen och den nya funktionen ”Spela mot en vän”."
-  },
     {
         "en": "Verbal Chess Web Edition",
         "es": "Verbal Chess, edición web",
@@ -9662,14 +9524,6 @@ const phraseJson =
         "pt": "Peças compartilhadas"
     },
     {
-        "en": "Stripe Portal Return",
-        "es": "Regreso del portal de Stripe",
-        "fr": "Retour du portail Stripe",
-        "de": "Rückkehr vom Stripe-Portal",
-        "it": "Ritorno dal portale Stripe",
-        "pt": "Retorno do portal Stripe"
-    },
-    {
         "en": "Please enter your email address",
         "es": "Introduce tu dirección de correo electrónico",
         "fr": "Veuillez saisir votre adresse email",
@@ -9684,14 +9538,6 @@ const phraseJson =
         "de": "Wörter für die Spalten sprechen?",
         "it": "Pronunciare parole per le colonne?",
         "pt": "Falar palavras para as colunas?"
-    },
-    {
-        "en": "Stripe Account Manager",
-        "es": "Administrar cuenta de Stripe",
-        "fr": "Gérer le compte Stripe",
-        "de": "Stripe-Konto verwalten",
-        "it": "Gestisci account Stripe",
-        "pt": "Gerenciar conta Stripe"
     },
     {
         "en": "My Games",
@@ -12122,7 +11968,6 @@ const phraseJson =
   {"en": "Checked against your repertoires with Drill on:", "es": "Comparadas con tus repertorios con Drill activado:", "fr": "Comparées à vos répertoires avec Drill activé :", "de": "Verglichen mit deinen Repertoires mit Drill an:", "it": "Confrontate con i tuoi repertori con Drill attivo:", "pt": "Comparadas com os seus repertórios com o Drill ativo:"},
   {"en": "No White repertoire has Drill on, so all of them are used.", "es": "Ningún repertorio de blancas tiene Drill activado, así que se usan todos.", "fr": "Aucun répertoire des Blancs n'a Drill activé, donc tous sont utilisés.", "de": "Kein Weiß-Repertoire hat Drill an, also werden alle verwendet.", "it": "Nessun repertorio del Bianco ha Drill attivo, quindi si usano tutti.", "pt": "Nenhum repertório das brancas tem o Drill ativo, por isso são usados todos."},
   {"en": "No Black repertoire has Drill on, so all of them are used.", "es": "Ningún repertorio de negras tiene Drill activado, así que se usan todos.", "fr": "Aucun répertoire des Noirs n'a Drill activé, donc tous sont utilisés.", "de": "Kein Schwarz-Repertoire hat Drill an, also werden alle verwendet.", "it": "Nessun repertorio del Nero ha Drill attivo, quindi si usano tutti.", "pt": "Nenhum repertório das pretas tem o Drill ativo, por isso são usados todos."},
-  {"en": "Support Verbal Chess", "es": "Apoya a Verbal Chess", "fr": "Soutenir Verbal Chess", "de": "Verbal Chess unterstützen", "it": "Sostieni Verbal Chess", "pt": "Apoiar o Verbal Chess"},
   {"en": "Lichess Team", "es": "Lichess: equipo", "fr": "Lichess : équipe", "de": "Lichess-Team", "it": "Lichess: squadra", "pt": "Lichess: equipa"},
   {"en": "Stay in Touch", "es": "Mantente en contacto", "fr": "Restons en contact", "de": "In Kontakt bleiben", "it": "Restiamo in contatto", "pt": "Fique em contacto"},
   {"en": "Tournaments, questions and news", "es": "Torneos, preguntas y novedades", "fr": "Tournois, questions et nouvelles", "de": "Turniere, Fragen und Neuigkeiten", "it": "Tornei, domande e novità", "pt": "Torneios, perguntas e novidades"},

@@ -17,25 +17,17 @@ function processStartupJsonResponse (json,afterProcessingCallbackRoutine) {
   const connectionStore = useConnectionStore()
 
   const isMe = json['isme']
-  const canPerpetual = json["can_perpetual"]
-  const isSubscriber = json['sp']
-  const subscriberExpireDisplayString = json['expdate']
-  const subscriberExpireDate = json['expires']
   const coordinateLocation = json['coor']
   const verified = json['verified']         // y/n
 
   const timeNow = Math.floor(Date.now() / 1000)
 
   connectionStore.setCoordinateLocation(coordinateLocation)
-  connectionStore.setIsSubscriber(isSubscriber)
-  connectionStore.setSubscriberExpireDate(subscriberExpireDate)
-  connectionStore.setSubscriberExpireDisplayString(subscriberExpireDisplayString)
   connectionStore.setLastStartupDate(timeNow)
 
   connectionStore.setEmailVerified(verified)
 
   connectionStore.setIsMe(isMe)
-  connectionStore.setCanPerpetual(canPerpetual)
 
   const lichessAccessToken = json['t']
   const lichessUserid = json['u']
