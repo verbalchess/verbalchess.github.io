@@ -159,6 +159,13 @@ export function onAdd(collection, apply) {
   addAppliers[collection] = apply
 }
 
+// something to get ready before other devices' changes are applied (dataRules.js: the
+// puzzle history's keys, so an attempt already here isn't added twice)
+const beforeMerge = []
+export function onBeforeMerge(prepare) {
+  beforeMerge.push(prepare)
+}
+
 // Is change a newer than register b? The time; in the same millisecond, the
 // device id, and on the same device its number (a device often saves the
 // same thing twice in one millisecond: the second must win everywhere).
@@ -198,6 +205,8 @@ function applyOne(change) {
 // other devices, so they are saved; see asReceived in profileStorage.js.)
 export async function mergeChanges(changes) {
   await queue
+  for (const prepare of beforeMerge)
+    await prepare()
   const db = await openDb()
   const sorted = changes.filter(isChange).sort((a, b) => a.t - b.t || (a.d < b.d ? -1 : a.d > b.d ? 1 : a.n - b.n))
   let applied = 0, skipped = 0, settingsChanged = false

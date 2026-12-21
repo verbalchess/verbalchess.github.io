@@ -303,7 +303,23 @@ function openDb() {
   return dbPromise
 }
 
+// The keys of the attempts in the history: read before other devices' changes are applied
+// (readHistoryKeys), then kept up to date as attempts are added.
+let knownKeys = null
+export async function readHistoryKeys() {
+  if (!knownKeys)
+    knownKeys = new Set((await allHistory()).map(historyKey))
+}
+// Whether an attempt is here already. Two devices that each brought in the same ChessVis
+// history (Get my ChessVis data) log the same attempts, with the same key, as their own
+// additions; without this check each would get the other's copies too (dataRules.js).
+export function isInHistory(entry) {
+  return !!knownKeys && knownKeys.has(historyKey(entry))
+}
+
 export async function addHistory(entry) {
+  if (knownKeys)
+    knownKeys.add(historyKey(entry))
   logAdd("puzzles", historyKey(entry), entry)
   try {
     if (isReadOnly())
