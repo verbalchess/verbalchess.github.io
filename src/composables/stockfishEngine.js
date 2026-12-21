@@ -175,6 +175,40 @@ export function analyseLines(fen, count = 3, milliseconds = 800, isWanted = null
   return next
 }
 
+// The chances in the position, at full strength: resolves to { win, draw, loss }, each 0
+// to 1, for the side to move, or null if the engine gave none (the Endgame Trainer: does a
+// move that isn't in the position's list keep the result?). Queued with analysePosition.
+// isWanted as above.
+export function analyseChances(fen, milliseconds = 600, isWanted = null) {
+  const next = queue.then(async () => {
+    if (isWanted && !isWanted())
+      return null
+    await startEngine()
+    return new Promise((resolve) => {
+      let chances = null
+      lineListener = (line) => {
+        // (a bound, from a search still settling or cut short, isn't a score)
+        const found = line.startsWith("info") && !/ (lower|upper)bound/.test(line) && line.match(/ wdl (\d+) (\d+) (\d+)/)
+        if (found)
+          chances = { win : found[1] / 1000, draw : found[2] / 1000, loss : found[3] / 1000 }
+        if (line.startsWith("bestmove")) {
+          lineListener = null
+          worker.postMessage("setoption name UCI_ShowWDL value false")
+          resolve(chances)
+        }
+      }
+      worker.postMessage("ucinewgame")
+      worker.postMessage("setoption name Skill Level value 20")
+      worker.postMessage("setoption name MultiPV value 1")
+      worker.postMessage("setoption name UCI_ShowWDL value true")
+      worker.postMessage("position fen " + fen)
+      worker.postMessage("go movetime " + milliseconds)
+    })
+  })
+  queue = next.catch(() => {})
+  return next
+}
+
 // The engine's best line in the position, at full strength (Game Review):
 // resolves to { pv : [UCI moves], score } with the score from the side to
 // move's point of view ({ type : "cp" | "mate", value }), or { pv : [], score

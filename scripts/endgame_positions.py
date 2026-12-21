@@ -12,8 +12,7 @@ not taken. The side to move is the player. Then:
   task         "win" if the player is winning, "hold" if the position is a draw for them;
                positions where they are lost, or Stockfish isn't sure, are left out
   exactness    how many moves keep the result at each of the player's first 3 turns along
-               the best line, e.g. [5, 1, 1] (Henry's "5-1-1": harder than 5-3-3); Stockfish
-               shows at most 5 moves, so 5 means "5 or more"
+               the best line, e.g. [5, 1, 1] (Henry's "5-1-1": harder than 5-3-3)
   keep         those moves, in UCI, so the app can judge the player's moves on the line
   line         the best line from the position, in UCI
   success      whether the player in the game actually won (win) or didn't lose (hold)
@@ -29,7 +28,8 @@ but kept in dropped.jsonl so the human results by signature and band count them 
 
 Who judges:
   6 men or fewer (kings and pawns included): the Syzygy tablebases directly, exactly
-  7 men or more: Stockfish (with the tablebases loaded, if it can), MultiPV 5, WDL output:
+  7 men or more: Stockfish (with the tablebases loaded, if it can), MultiPV 5, or every move
+      when all 5 keep the result (so keep has them all), WDL output:
       win  = win chance of 80% or more (--win), hold = loss chance under 20% (--loss)
 
 Usage on hp (8 cores):
@@ -281,6 +281,11 @@ def tb_best(board, task_for_mover, keepers=None):
         return (wdl, -abs(dtz) if wdl > 0 else abs(dtz))   # losing: slowest; winning: quickest
     return min(moves, key=score)
 
+def all_moves(board):
+    """Every legal move, with as many nodes a move as multipv's five get."""
+    n = board.legal_moves.count()
+    return ENGINE.analyse(board, chess.engine.Limit(nodes=LIMIT.nodes * n // MULTIPV), multipv=n)
+
 def multipv(board):
     return ENGINE.analyse(board, LIMIT, multipv=min(MULTIPV, board.legal_moves.count()))
 
@@ -298,8 +303,13 @@ def judge_turn(board, task, infos=None):
                 board.pop()
         return keepers, (tb_best(board, task, keepers) if keepers else None), [], "tb"
     infos = infos or multipv(board)
-    keepers = [i["pv"][0] for i in infos if i.get("pv") and "wdl" in i and keeps_sf(i["wdl"], task)]
+    def keeping(found):    # (an upper bound, from a search cut short, only says "no better than this")
+        return [i["pv"][0] for i in found if i.get("pv") and "wdl" in i and not i.get("upperbound")
+                and keeps_sf(i["wdl"], task)]
+    keepers = keeping(infos)
     pv = infos[0].get("pv", []) if infos else []
+    if len(keepers) == MULTIPV < board.legal_moves.count():    # there may be more: look at them all
+        keepers += [m for m in keeping(all_moves(board)) if m not in keepers]
     return keepers, (pv[0] if pv else None), pv, "sf"
 
 WALK_PLIES = 160
@@ -412,7 +422,7 @@ def analyse(job):
                 break
             exactness.append(len(keepers))
             legal = b.legal_moves.count()
-            # every move keeps it: all of them (tablebases), or all Stockfish showed
+            # every move keeps it: all of them (tablebases), or Stockfish's five best
             every = every and len(keepers) >= (legal if how == "tb" else min(legal, MULTIPV))
             keep.append([m.uci() for m in keepers])
             b.push(best)
