@@ -13758,12 +13758,12 @@ const phraseJson =
         "pt": "Os seus dados foram trazidos."
     },
     {
-        "en": "Say \"{1}\" for OK, or \"{2}\" to set up Dropbox.",
-        "es": "Di \"{1}\" para aceptar, o \"{2}\" para configurar Dropbox.",
-        "fr": "Dites « {1} » pour OK, ou « {2} » pour configurer Dropbox.",
-        "de": "Sag „{1}“ für OK oder „{2}“, um Dropbox einzurichten.",
-        "it": "Di' \"{1}\" per OK, oppure \"{2}\" per configurare Dropbox.",
-        "pt": "Diga \"{1}\" para OK, ou \"{2}\" para configurar o Dropbox."
+        "en": "Say \"{1}\" when you've read this, or \"{2}\" to set up Dropbox.",
+        "es": "Di \"{1}\" cuando lo hayas leído, o \"{2}\" para configurar Dropbox.",
+        "fr": "Dites « {1} » une fois que vous avez lu ceci, ou « {2} » pour configurer Dropbox.",
+        "de": "Sag „{1}“, wenn du das gelesen hast, oder „{2}“, um Dropbox einzurichten.",
+        "it": "Di' \"{1}\" quando hai letto, oppure \"{2}\" per configurare Dropbox.",
+        "pt": "Diga \"{1}\" quando tiver lido isto, ou \"{2}\" para configurar o Dropbox."
     }
 ]
 

@@ -3,7 +3,7 @@
     <ion-content>
       <!-- Verbal Chess, for someone who used the old apps or Classic (Henry, Dec 21): their data is
            now kept on the device, and what was brought over. A screen of its own, with the
-           buttons on the toolbar; it comes back at each start until OK. Not read aloud (VoiceOver
+           buttons on the toolbar; it comes back at each start until Done. Not read aloud (VoiceOver
            and TalkBack read it). ChessVis has the same as a dialog (ChessvisMovedNotice). -->
       <TopLine :style="styleTopline" :title="T('Your data has moved')" :showDone="false"
                :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
@@ -81,7 +81,7 @@
   const TOOLBAR_OK = 1
   const toolbarElements = ref([
     { index : TOOLBAR_DROPBOX, label : T("Set Up Dropbox"), disabled : true },
-    { index : TOOLBAR_OK, label : T("OK"), disabled : true },
+    { index : TOOLBAR_OK, label : capital(translateEnglishWords("done")), disabled : true },
   ])
   const toolbarTrigger = ref(0)
 
@@ -111,7 +111,7 @@
     .replace("{2}", T("Your Data, Sync & Connections"))
     .replace("{3}", T("Get my ChessVis data"))
 
-  const sayLine = T('Say "{1}" for OK, or "{2}" to set up Dropbox.')
+  const sayLine = T("Say \"{1}\" when you've read this, or \"{2}\" to set up Dropbox.")
     .replace("{1}", translateEnglishWords("command done"))
     .replace("{2}", translateEnglishWords("command dropbox"))
 
