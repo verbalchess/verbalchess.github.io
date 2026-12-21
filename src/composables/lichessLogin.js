@@ -34,7 +34,45 @@ function base64url(bytes) {
 }
 
 function redirectUri() {
-  return window.location.origin + "/"
+  return inStoreApp() ? APP_RETURN : window.location.origin + "/"
+}
+
+// ---- the ChessVis apps (Capacitor; Henry, Dec 21): the app's own address (capacitor://localhost,
+// https://localhost) can't be opened from a browser, so Lichess sends the person back to the
+// app's link scheme instead, which the phone opens in the app (Info.plist CFBundleURLTypes,
+// AndroidManifest intent-filter in chessvis_free). Lichess opens in a sign-in sheet over the
+// app (the Browser plugin), which is closed when the link comes back.
+const APP_RETURN = "com.conceptual.chessvis://lichess"
+function capacitor() {
+  try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor : null } catch (e) { return null }
+}
+function inStoreApp() {
+  return !!capacitor()
+}
+
+// The link the app was opened by: the return from Lichess goes to this page's address with its
+// ?code=...&state=..., so App.vue goes on exactly as on the website.
+function cameBack(url) {
+  if (!url || !String(url).startsWith(APP_RETURN))
+    return
+  const query = String(url).split("?")[1] || ""
+  try { capacitor()?.Plugins?.Browser?.close() } catch (e) {}
+  window.location.replace(window.location.origin + "/?" + query)
+}
+
+// App.vue, at start: in the ChessVis apps, listen for the return link (and look at the one that
+// started the app, if the phone closed it while the person was at Lichess).
+export function listenForAppReturns() {
+  const app = capacitor()?.Plugins?.App
+  if (!app)
+    return
+  try {
+    app.addListener("appUrlOpen", (event) => cameBack(event && event.url))
+    app.getLaunchUrl?.().then((launch) => {
+      if (launch && launch.url && storage.getItem(PENDING_KEY) != null)
+        cameBack(launch.url)
+    }).catch(() => {})
+  } catch (e) {}
 }
 
 // True when this page load is the return from Lichess's sign-in page:
@@ -63,7 +101,12 @@ export async function startLichessLogin() {
     scope: SCOPES,
     state: state,
   })
-  window.location.assign("https://lichess.org/oauth?" + query.toString())
+  const url = "https://lichess.org/oauth?" + query.toString()
+  const browser = capacitor()?.Plugins?.Browser
+  if (browser)
+    browser.open({ url }).catch(() => window.location.assign(url))
+  else
+    window.location.assign(url)
 }
 
 function takeUrlValue(name) {
