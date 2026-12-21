@@ -29,8 +29,7 @@ const DEVICE_KEYS = new Set([
   "startOnLandingPage", "runRequestFromLandingPage",
   "peerServer", "learnRelay",
   // the server sign-in (Classic)
-  "cookie", "dummy", "email", "emailVerified", "isMe", "canPerpetual",
-  "isSubscriber", "subscriberExpireDate", "subscriberExpireDisplayString", "lastStartupCheckDate",
+  "cookie", "dummy", "email", "emailVerified", "isMe", "lastStartupCheckDate",
   // a sign-in redirect in progress
   "lichessLoginPending", "dropboxLoginPending",
   // one Dropbox connection for the device, whichever profile is in use (dropboxSync.js)

@@ -58,12 +58,6 @@
         </ion-item>
 
         <ion-item v-if="useServer">
-          <ion-label @click="onClick('route','/cancel')">
-            {{ translateEnglishWords("Cancel Subscription") }}
-          </ion-label>
-        </ion-item>
-
-        <ion-item v-if="useServer">
           <ion-label @click="onClick('route','/delete_account')">
             {{ translateEnglishWords("Delete Account") }}
           </ion-label>
@@ -144,7 +138,7 @@
   
   const wordlistTrigger = ref(0)
 
-  // standalone mode has no accounts or subscriptions: those items and words are left out
+  // standalone mode has no accounts: those items and words are left out
   const useServer = connectionStore.getUseServer
 
 
@@ -173,11 +167,6 @@
     if (!useServer)
       list.push({ label : translatePhrase("Player Profiles"), sub : profileLabel(), type : "route", go : "/profiles" })
     if (useServer) {
-      // here rather than on the main menu (voice off), which keeps to 8 tiles
-      list.push(connectionStore.getIsSubscriber == 1 ?
-                { label : translateEnglishWords("Subscriber"), sub : connectionStore.getSubscriberExpireDisplayString, type : "route", go : "/subscribe" } :
-                { label : translateEnglishWords("Subscribe"), type : "route", go : "/subscribe" })
-      list.push({ label : translateEnglishWords("Cancel Subscription"), type : "route", go : "/cancel" })
       list.push({ label : translateEnglishWords("Delete Account"), type : "route", go : "/delete_account" })
     }
     // V4: the Lichess team, the newsletter and email (Classic keeps its Contact page)
@@ -192,7 +181,7 @@
     return list
   })
   const wordlistMenu = useServer ?
-        "command log sign in register off contact terms board language your data sync connections explain ignore done cancel delete mute listen scroll down up" :
+        "command log sign in register off contact terms board language your data sync connections explain ignore done delete mute listen scroll down up" :
         "command stay terms board language your data sync connections player profiles explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
@@ -351,8 +340,6 @@ function processWords(text) {
         case "terms" :
           explainTourInitialize(termsPage,null)
           break
-        case "cancel" :
-          emit("where-next","/cancel")
           break
         case "delete" :
           emit("where-next","/delete_account")
@@ -433,8 +420,6 @@ function parseMenuCommands(words,currentWordIndex) {
         return ["stay",""]
       if (currentWord == "contact")
         return ["contact",""]
-      if (currentWord == "cancel")
-        return ["cancel",""]
      if (currentWord == "delete")
         return ["delete",""]
       if (currentWord == "terms")
