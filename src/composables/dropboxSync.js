@@ -279,7 +279,7 @@ async function listAll(path) {
   try {
     result = await rpc("files/list_folder", { path, recursive : true })
   } catch (e) {
-    if (e.summary.startsWith("path/not_found"))
+    if ((e?.summary || "").startsWith("path/not_found"))
       return []
     throw e
   }
@@ -359,7 +359,7 @@ async function doSync() {
     storage.setItem(LAST_SYNC_KEY, "" + now)
     return { received : merged.applied, sent, settingsChanged : merged.settingsChanged }
   } catch (e) {
-    if (e.summary == "disconnected")
+    if (e?.summary == "disconnected")
       return { error : "Dropbox has disconnected this device. Connect again to keep syncing." }
     if (e instanceof DropboxError)
       return { error : "Dropbox didn't accept the sync (" + (e.summary || e.status) + "). It will try again later." }
@@ -373,7 +373,7 @@ async function syncProfileList() {
   try {
     remote = JSON.parse(await download(PROFILES_FILE)).profiles
   } catch (e) {
-    if (!(e instanceof SyntaxError) && !(e.summary || "").startsWith("path/not_found"))
+    if (!(e instanceof SyntaxError) && !(e?.summary || "").startsWith("path/not_found"))
       throw e
   }
   const updated = await mergeProfileList(remote)
