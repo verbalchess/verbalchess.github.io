@@ -318,14 +318,6 @@
     </RegisterView>
   </div>
 
-  <div v-if="showState == SHOW_CANCEL" :key="showTrigger">
-    <CancelSubscriptionView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-      >
-    </CancelSubscriptionView>
-  </div>
 
   <div v-if="showState == SHOW_DELETE_ACCOUNT" :key="showTrigger">
     <DeleteAccountView 
@@ -428,14 +420,6 @@
     >
     </LichessConnectView>
   </div>
-  <div v-if="showState == SHOW_SUBSCRIBE" :key="showTrigger">
-    <SubscribeBlurbView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-    >
-    </SubscribeBlurbView>
-  </div>
   <div v-if="showState == SHOW_LANDING_PAGE" :key="showTrigger">
     <DisplayLandingPageView
      @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
@@ -471,30 +455,6 @@
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
     >
     </EmailVerifiedView>
-  </div>
-  <div v-if="showState == SHOW_STRIPE_CANCEL" :key="showTrigger">
-    <StripeCancelView
-     @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-    >
-    </StripeCancelView>
-  </div>
-  <div v-if="showState == SHOW_STRIPE_ACCOUNT" :key="showTrigger">
-    <StripeAccountView
-     @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-    >
-    </StripeAccountView>
-  </div>
-  <div v-if="showState == SHOW_STRIPE_SUCCESS" :key="showTrigger">
-    <StripeSuccessView
-     @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-    >
-    </StripeSuccessView>
   </div>
   </ion-page>
   </ion-app>
@@ -578,7 +538,6 @@
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
-  import SubscribeBlurbView from '@/views/SubscribeBlurbView.vue';
   import StartASRView from '@/views/StartASRView.vue';
   import DisplayLandingPageView from '@/views/DisplayLandingPageView.vue';
   import NewLandingPageView from '@/views/NewLandingPageView.vue';
@@ -597,15 +556,11 @@
 
   import BoardPreferencesView from '@/views/Account/BoardPreferencesView.vue';
   import EmailVerifiedView from '@/views/Urlactions/EmailVerifiedView.vue';
-  import StripeCancelView from '@/views/Urlactions/StripeCancelView.vue';
-  import StripeSuccessView from '@/views/Urlactions/StripeSuccessView.vue';
   import RecognizerDemoView from '@/views/Account/RecognizerDemoView.vue';
 
   import { verifyMp3NameLanguage } from '@/composables/mp3Support.js'
   import { openMicrophone, setAudioSessionType } from '@/composables/micAudioRoute.js'
-  import CancelSubscriptionView from '@/views/Account/CancelSubscriptionView.vue';
   import DeleteAccountView from '@/views/Account/DeleteAccountView.vue';
-  import StripeAccountView from '@/views/Urlactions/StripeAccountView.vue';
   import EmailVerifyView from '@/views/Account/EmailVerifyView.vue';
 import { storage } from '@/composables/profileStorage.js'
 
@@ -674,20 +629,15 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_VOICES_MENU = 16
   const SHOW_SELECT_LANGUAGE = 17
   const SHOW_RECOGNIZER_DEMO = 18
-  const SHOW_CANCEL = 19
   const SHOW_DELETE_ACCOUNT = 20
   const SHOW_EMAIL_VERIFY = 21
 
-  const SHOW_SUBSCRIBE = 30
   const SHOW_LANDING_PAGE = 31
   const SHOW_NEW_LANDING_PAGE = 32
   const SHOW_NEW_LANDING_PAGE_FROM_MAIN = 33
 
   const SHOW_PASSWORD_RESET = 40
-  const SHOW_STRIPE_CANCEL = 41
-  const SHOW_STRIPE_SUCCESS = 42
   const SHOW_EMAIL_VERIFIED = 43
-  const SHOW_STRIPE_ACCOUNT = 44
 
   const SHOW_LICHESS_MENU = 50
   const SHOW_LICHESS_CHALLENGE = 51
@@ -746,8 +696,6 @@ import { storage } from '@/composables/profileStorage.js'
 
   var urlAction = null
   // testing
-  //urlAction = "stripe_cancel"
-  //urlAction = "stripe_success"
   //urlAction = "passwordreset"
   //urlAction = "emailverified"
   // storage.setItem("url_v","NzY2NTcyNjk2Njc5MjAyMA--OGZjMWI0NGMwNzFkMjE0ZDZkMmQ5M2Q1YWQ3MzQ1MWIxZTMxZTg4ZQ--")
@@ -1832,7 +1780,7 @@ import { storage } from '@/composables/profileStorage.js'
   //   console.log("got window error", message)
   // });
 
-  // the account and subscription screens need the server
+  // the account screens need the server
   // the main menu shows the tour the first time (MainMenuView checkForForceTour), so it
   // opens first then. (Not after a new version any more: the "what's new" tour is off,
   // and the version it would have recorded is never saved, so the app would always open
@@ -1841,7 +1789,7 @@ import { storage } from '@/composables/profileStorage.js'
     return connectionStore.getSeenTour != "y"
   }
 
-  const SERVER_ONLY_SCREENS = [ "/login", "/logoff", "/register", "/cancel", "/delete_account", "/subscribe" ]
+  const SERVER_ONLY_SCREENS = [ "/login", "/logoff", "/register", "/delete_account" ]
   // Puzzles, Visualization, Openings and Learn With Coach are only in Standalone
   // (the server version links to it)
   const STANDALONE_ONLY_SCREENS = [ "/puzzlemenu", "/puzzlehistory", "/puzzles/puzzles", "/puzzles/timed",
@@ -1853,7 +1801,7 @@ import { storage } from '@/composables/profileStorage.js'
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
     if (!connectionStore.getUseServer && SERVER_ONLY_SCREENS.includes(destination))
-      destination = "/"         // standalone has no accounts or subscriptions: the main menu
+      destination = "/"         // standalone has no accounts: the main menu
     if (connectionStore.getUseServer && STANDALONE_ONLY_SCREENS.includes(destination))
       destination = "/"
     rememberScreen(destination)
@@ -1889,16 +1837,6 @@ import { storage } from '@/composables/profileStorage.js'
           break
         }
         switch (urlAction) {
-          case "stripe_cancel" :
-            showState.value = SHOW_STRIPE_CANCEL
-            break
-          case "stripe_success" :
-            showState.value = SHOW_STRIPE_SUCCESS
-            break
-          case "stripe_account" :
-            showState.value = SHOW_STRIPE_ACCOUNT
-            break
-
           // back from the Lichess sign-in page (see composables/lichessLogin.js)
           case "lichess_connected" :
             showState.value = SHOW_LICHESS_CONNECT
@@ -2058,9 +1996,6 @@ import { storage } from '@/composables/profileStorage.js'
       case "/selectvoices" :
         showState.value = SHOW_SELECT_VOICES
         break
-      case "/cancel" :
-        showState.value = SHOW_CANCEL
-        break
       case "/delete_account" :
         showState.value = SHOW_DELETE_ACCOUNT
         break
@@ -2102,9 +2037,6 @@ import { storage } from '@/composables/profileStorage.js'
         showState.value = SHOW_LICHESS_PLAY
         break
 
-      case "/subscribe" :
-        showState.value = SHOW_SUBSCRIBE
-        break
       case "/landingpage" :
         //console.log("show landing page")
         showState.value = SHOW_NEW_LANDING_PAGE_FROM_MAIN

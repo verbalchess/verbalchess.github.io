@@ -78,13 +78,6 @@
             {{ learnString }}
           </ion-label>
         </ion-item>
-        <ion-item v-if="connectionStore.getUseServer">
-        <ion-label @click="onClick('/subscribe')">
-          <span v-show="isSubscriberDisabledFlag">{{ subscribeText }}!</span>
-          <span v-show="!isSubscriberDisabledFlag">{{ subscriberText }}: {{ subscriptionExpireText }}</span>
-          
-        </ion-label>
-        </ion-item>
         <ion-item v-if="preview">
         <ion-label class="ion-text-wrap" @click="onClick('/whatsnew')">
           {{ whatsNewString }}<span v-if="unseenTitle">: <b>{{ unseenTitle }}</b></span><span v-else-if="lastNewsDate"> ({{ lastNewsDate }})</span>
@@ -231,8 +224,8 @@ const audioCanBeHeard = ref(connectionStore.audioCanBeHeard)
 const enableSpeechButton = ref(translatePhrase("For this device, you must click this button to allow program to speak"))
 
 const wordlistMainMenu = connectionStore.getUseServer ?
-  "command scroll up down sign log in register my account subscribe subscriber explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done install" :
-  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done install"   // standalone: no accounts or subscriptions
+  "command scroll up down sign log in register my account explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done install" :
+  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done install"   // standalone: no accounts
 const wordlistTrigger = ref(0)
 
 const disableAudioCanBeHeard = ref(false)
@@ -335,8 +328,6 @@ const explainTourWordsSpoken = ref("")
 const explainTourScreen = ref("")
 const explainTourWordsSpokenTrigger = ref(0)
 
-var isSubscriber = connectionStore.getIsSubscriber
-
 const dummyRef = ref(connectionStore.getDummy)
 
 // with 2+ player profiles: "Preferences: Sarah" (said by its first word, as before)
@@ -345,19 +336,13 @@ function preferencesText() {
   return translateEnglishWords("Preferences") + (name ? ": " + name : "")
 }
 
-// standalone has no accounts: only preferences and support
+// standalone has no accounts: only preferences
 function accountMenuText() {
   if (!connectionStore.getUseServer)
     return preferencesText()
   return (dummyRef.value == 0) ? myAccountString.value : registerSigninString.value
 }
 const youLoginRegisterText = ref(accountMenuText())
-const isSubscriberDisabledFlag = ref(isSubscriber != 1)
-const subscribeText = ref(translateEnglishWords("Subscribe"))
-const subscriberText = ref(translateEnglishWords("Subscriber"))
-const subscriptionExpireText = ref(connectionStore.getSubscriberExpireDisplayString)
-// const subscriberText = ref((isSubscriberDisabledFlag.value) ? "Subscribe!" : "Subscriber: " +
-//             connectionStore.getSubscriberExpireDisplayString)
 
 const welcomeMessageSaid = false
 
@@ -569,13 +554,9 @@ function afterStartupCallbackRoutine(stuffChanged) {
   //   toolbarTrigger.value++
   // }
   
-  isSubscriber = connectionStore.getIsSubscriber
   dummyRef.value = connectionStore.getDummy
   
   youLoginRegisterText.value = accountMenuText()
-  isSubscriberDisabledFlag.value = isSubscriber != 1
-  subscriberText.value = (isSubscriberDisabledFlag.value) ? "Subscribe!" : "Subscriber: " +
-                connectionStore.getSubscriberExpireDisplayString
 
   checkForForceTour()
 }
@@ -626,7 +607,6 @@ const mainTiles = computed(() => {
   // standalone: "Preferences" (no accounts); with the server, sign-in is there too
   tiles.push({ label : useServer ? youLoginRegisterText.value : translateEnglishWords("Preferences"),
                sub : useServer ? "" : profileLabel(), go : "/accountmenu" })
-  // (the server version's Subscribe: in its account menu, voice off)
   if (preview)
     tiles.push({ label : whatsNewString.value, sub : unseenTitle.value || lastNewsDate.value,
                  subBold : !!unseenTitle.value, go : "/whatsnew" })
@@ -841,10 +821,6 @@ function mainMenuProcessWord(returnArray) {
     case "landing" :
       emit("where-next","/landingpage")
       break
-    case "subscribe" :
-      //console.log("SUBSCRIBE MENU")
-      emit("where-next","/subscribe")
-      break
     case "account" :
       //console.log("Account menu")
       emit("where-next","/accountmenu")
@@ -949,9 +925,6 @@ function parseCommands(words,currentWordIndex) {
       }
       if (currentWord == "support") {
           return ["support",""]
-      }
-      if (currentWord == "subscribe" || currentWord == "subscriber") {
-          return ["subscribe",""]
       }
       if (currentWord == "return") {
           return ["return",""]
