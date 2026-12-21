@@ -85,6 +85,42 @@ export async function chessvisSignIn(email, password) {
   return ""
 }
 
+// ---- a forgotten password, with a code by email (chessvis_password_reset_*.php, as
+// ChessVis's own): a code rather than a link, so it works in the apps too (a link in the
+// email would open the browser, not the app)
+
+// "" when the code was sent, else "email" (no such account) or "server"
+export async function chessvisSendResetCode(email) {
+  try {
+    const json = await post("chessvis_password_reset_code.php", { e : email.trim() })
+    return json.stat == "g" ? "" : json.stat == "e" ? "email" : "server"
+  } catch (e) {
+    return "server"
+  }
+}
+
+// "" when the code is right, else "bad", "expire" or "server"
+export async function chessvisCheckResetCode(email, code) {
+  try {
+    const json = await post("chessvis_password_reset_verify_check.php", { e : email.trim(), code : code.trim() })
+    return json.stat == "good" ? "" : json.stat == "expire" ? "expire" : json.stat == "bad" ? "bad" : "server"
+  } catch (e) {
+    return "server"
+  }
+}
+
+// "" when the new password is set, else "server". Other devices stay signed in
+// (reset_cookie "n"), so old ChessVis apps people still have keep working.
+export async function chessvisSetPassword(email, code, password) {
+  try {
+    const json = await post("chessvis_password_reset_with_code.php",
+                            { e : email.trim(), v : code.trim(), p : password, reset_cookie : "n" })
+    return json.stat == "g" ? "" : "server"
+  } catch (e) {
+    return "server"
+  }
+}
+
 // ---- the ChessVis build at chessvis.com (Henry, Dec 20): someone who used the old ChessVis
 // in this browser still has its sign-in, kept as "cookie" (with "dummy": "0" an account,
 // "1" a guest; the old app gave guests a sign-in too, and their history is on the server).
