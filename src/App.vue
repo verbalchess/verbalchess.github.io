@@ -477,7 +477,7 @@
   import { NATIVE_ACTIONS, inNativeApp, nativeListens, nativeListen, nativeStopListening,
            nativeResumeListening, onNativeHeard, nativeReload } from '@/composables/nativeBridge.js'
   import { espeakWavUrl, preloadEspeak } from '@/composables/espeakVoice.js'
-  import { isReturnFromLichess, LICHESS_RETURN_ACTION } from '@/composables/lichessLogin.js'
+  import { isReturnFromLichess, LICHESS_RETURN_ACTION, listenForAppReturns } from '@/composables/lichessLogin.js'
   import { LICHESS_INVITE_ACTION, isLichessUsername, setLichessInvite, lichessInviteDestination } from '@/composables/lichessInvite.js'
 
   import { setInterval, setTimeout, clearInterval, clearTimeout } from 'requestanimationframe-timer';
@@ -2208,6 +2208,8 @@ import { storage } from '@/composables/profileStorage.js'
   };
 
   onMounted(() => {
+    listenForAppReturns()             // the ChessVis apps: back from Lichess's sign-in (lichessLogin.js)
+
     // the first time: the data already on this device goes into the change log;
     // then sync with Dropbox, if this device is connected
     startUserData().then(() => {
