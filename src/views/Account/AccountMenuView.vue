@@ -13,7 +13,7 @@
         <TopLine :style="styleTopline" :title="accountMenuString" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
 
         <!-- voice off: tiles to tap; voice on: the list -->
-        <MenuTiles remember="account" v-if="tiles" id="account-menu" :style="styleMiddle" :split="false" :items="accountTiles"
+        <MenuTiles remember="account" fit v-if="tiles" id="account-menu" :style="styleMiddle" :split="false" :items="accountTiles"
                    @pick="(i) => onClick(accountTiles[i].type, accountTiles[i].go)" />
         <ion-list v-else id="account-menu" :style="styleMiddle">
 

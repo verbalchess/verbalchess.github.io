@@ -24,7 +24,7 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <!-- voice off: the options as tiles, each with its value; voice on: the list -->
-        <MenuTiles remember="voices" v-if="!voiceOn" id="voice-menu-list" :style="styleMiddle" :split="false" :items="voiceTiles"
+        <MenuTiles remember="voices" fit v-if="!voiceOn" id="voice-menu-list" :style="styleMiddle" :split="false" :items="voiceTiles"
                    @pick="voiceTilePicked" />
         <ion-list v-else id="voice-menu-list" :style="styleMiddle">
        

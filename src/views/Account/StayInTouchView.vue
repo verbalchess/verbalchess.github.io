@@ -13,7 +13,7 @@
         <TopLine :style="styleTopline" :title="translatePhrase('Stay in Touch')" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
 
         <!-- voice off: tiles to tap; voice on: the list -->
-        <MenuTiles remember="stayintouch" v-if="tiles" id="stayintouch-menu" :style="styleMiddle" :split="false" :items="items"
+        <MenuTiles remember="stayintouch" fit v-if="tiles" id="stayintouch-menu" :style="styleMiddle" :split="false" :items="items"
                    @pick="(i) => open(items[i].go)" />
         <ion-list v-else id="stayintouch-menu" :style="styleMiddle">
           <ion-item v-for="item in items" :key="item.go">

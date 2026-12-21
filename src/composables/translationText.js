@@ -10372,12 +10372,12 @@ const phraseJson =
         "pt": "Idioma e ativar ou desativar o reconhecimento de voz"
     },
     {
-        "en": "The Stockfish engine runs on this device. It can give piece odds when needed.",
-        "es": "El motor Stockfish funciona en este dispositivo. Puede dar ventaja de piezas cuando haga falta.",
-        "fr": "Le moteur Stockfish fonctionne sur cet appareil. Il peut rendre des pièces si nécessaire.",
-        "de": "Die Stockfish-Engine läuft auf diesem Gerät. Bei Bedarf kann sie Figuren vorgeben.",
-        "it": "Il motore Stockfish funziona su questo dispositivo. Può concedere pezzi di vantaggio quando serve.",
-        "pt": "O motor Stockfish funciona neste dispositivo. Pode dar vantagem de peças quando necessário."
+        "en": "The Stockfish and Maia engines run on this device. Both can give piece odds when needed.",
+        "es": "Los motores Stockfish y Maia funcionan en este dispositivo. Ambos pueden dar ventaja de piezas cuando haga falta.",
+        "fr": "Les moteurs Stockfish et Maia fonctionnent sur cet appareil. Les deux peuvent rendre des pièces si nécessaire.",
+        "de": "Die Engines Stockfish und Maia laufen auf diesem Gerät. Beide können bei Bedarf Figuren vorgeben.",
+        "it": "I motori Stockfish e Maia funzionano su questo dispositivo. Entrambi possono concedere pezzi di vantaggio quando serve.",
+        "pt": "Os motores Stockfish e Maia funcionam neste dispositivo. Ambos podem dar vantagem de peças quando necessário."
     },
     {
         "en": "Repertoire Manager",
