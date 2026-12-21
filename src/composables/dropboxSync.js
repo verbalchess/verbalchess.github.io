@@ -73,22 +73,49 @@ export function lastSyncTime() {
   return parseInt(storage.getItem(LAST_SYNC_KEY)) || 0
 }
 
+// In the store apps made with Capacitor (ChessVis), Dropbox can't come back to the app: the
+// app's address (capacitor://localhost, https://localhost) isn't one Dropbox knows, and the
+// approval opens in the phone's browser. There Dropbox shows a code instead, which the
+// person pastes into the app (Henry, Dec 21). The Verbal Chess apps show the website
+// itself, so the usual way works in them.
+export function dropboxUsesCode() {
+  try { return !!window.Capacitor?.isNativePlatform?.() } catch (e) { return false }
+}
+
 // Sends this tab to Dropbox to approve; it comes back with ?code=...&state=...
+// (dropboxUsesCode: Dropbox opens in the browser and shows a code for finishDropboxCodeConnect)
 export async function startDropboxConnect() {
   const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)))
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))
+  const byCode = dropboxUsesCode()
   const state = "dbx" + base64url(crypto.getRandomValues(new Uint8Array(16)))
-  storage.setItem(PENDING_KEY, JSON.stringify({ verifier, state, when : Date.now() }))
+  storage.setItem(PENDING_KEY, JSON.stringify({ verifier, state, when : Date.now(), byCode }))
   const query = new URLSearchParams({
     client_id : APP_KEY,
     response_type : "code",
     code_challenge : base64url(new Uint8Array(digest)),
     code_challenge_method : "S256",
     token_access_type : "offline",
-    redirect_uri : redirectUri(),
-    state : state,
   })
+  if (!byCode) {
+    query.set("redirect_uri", redirectUri())
+    query.set("state", state)
+  }
   window.location.assign("https://www.dropbox.com/oauth2/authorize?" + query.toString())
+}
+
+// The code Dropbox showed (dropboxUsesCode). Resolves as finishDropboxConnect.
+export async function finishDropboxCodeConnect(code) {
+  const pending = readJson(PENDING_KEY, null)
+  code = String(code || "").trim()
+  if (!code)
+    return { error : "Paste the code Dropbox showed you." }
+  if (!pending || !pending.byCode || Date.now() - pending.when > PENDING_MAX_AGE_MS)
+    return { error : "This connection didn't start here, or took too long. Please try again." }
+  const result = await connectWithCode(code, pending.verifier, false)
+  if (!result.error)
+    storage.removeItem(PENDING_KEY)       // (after an error, a code typed wrong can be pasted again)
+  return result
 }
 
 // True when this page load is the return from Dropbox (App.vue copies ?code and
@@ -121,15 +148,20 @@ export async function finishDropboxConnect() {
   if (!code || !pending || pending.state != state || Date.now() - pending.when > PENDING_MAX_AGE_MS)
     return { error : "This connection didn't start here, or took too long. Please try again." }
 
+  return connectWithCode(code, pending.verifier, true)
+}
+
+// Trades the approval's code for the connection; withRedirect: as the approval was asked
+async function connectWithCode(code, verifier, withRedirect) {
   let json
   try {
+    const fields = { code, grant_type : "authorization_code", code_verifier : verifier, client_id : APP_KEY }
+    if (withRedirect)
+      fields.redirect_uri = redirectUri()
     const response = await fetch("https://api.dropboxapi.com/oauth2/token", {
       method : "POST",
       headers : { "Content-Type" : "application/x-www-form-urlencoded" },
-      body : new URLSearchParams({
-        code, grant_type : "authorization_code", code_verifier : pending.verifier,
-        client_id : APP_KEY, redirect_uri : redirectUri(),
-      }),
+      body : new URLSearchParams(fields),
     })
     json = await response.json()
   } catch (e) {
