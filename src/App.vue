@@ -2104,11 +2104,17 @@ import { storage } from '@/composables/profileStorage.js'
       connectionStore.setDeviceType("web")
   }
 
+  let lastLandscape = window.innerWidth > window.innerHeight
   const onOrientationChange = () => {
+    lastLandscape = window.innerWidth > window.innerHeight
     const deviceType = connectionStore.getDeviceType
     //console.log("**** on orientation change",deviceType)
-    if (!canChangeSize)
+    if (!canChangeSize) {
       processWindowSizeChange()
+      // once more when the turn has settled: iOS updates the safe areas (the notch's
+      // side after a turn) a moment after the event, and the first pass can miss it
+      setTimeout(() => windowSizeChange(), 800)
+    }
 
     //console.log("**** height changed in app ",window.innerHeight,window.innerWidth)
     //windowSizeStore.updateStoredWindowSize(window.innerWidth,window.innerHeight)
@@ -2131,6 +2137,10 @@ import { storage } from '@/composables/profileStorage.js'
    
      if (canChangeSize)
       processWindowSizeChange()
+    // a phone or tablet: a resize is either the keyboard (ignored, as before) or a turn,
+    // which some web views (the ChessVis app's) report without an orientationchange
+    else if ((window.innerWidth > window.innerHeight) != lastLandscape)
+      onOrientationChange()
     //windowSizeStore.updateStoredWindowSize(window.innerWidth,window.innerHeight)
   }
 
@@ -2218,6 +2228,11 @@ import { storage } from '@/composables/profileStorage.js'
     //console.log("before onresize add")
     window.addEventListener('resize', onResizeChange)
     window.addEventListener('orientationchange', onOrientationChange)
+    // measure again once the page has settled: in an app's web view (the ChessVis app)
+    // the safe areas (the status bar's height) can still be 0 at the first measure,
+    // which put the title under the status bar until the next screen
+    setTimeout(() => windowSizeChange(), 400)
+    setTimeout(() => windowSizeChange(), 1500)
     visualViewport.addEventListener('resize', onVisualViewportChange)
 
     //console.log("after add event")

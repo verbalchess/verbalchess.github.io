@@ -89,17 +89,6 @@
         </ion-label>
         </ion-item>
 
-        <ion-item v-show="showIOSTile">
-          <ion-label @click="onClick('install')">
-            {{ translateEnglishWords("Install App") }}
-          </ion-label>
-        </ion-item>
-
-        <ion-item v-show="isInstallable && !showIOSTile">
-          <ion-label @click="onClick('install')">
-            {{ translateEnglishWords("Install App") }}
-          </ion-label>
-        </ion-item>
 
         <ion-item v-if="isUrlFromAndroid">
           <ion-label @click="onClick('android')">
@@ -225,8 +214,8 @@ const audioCanBeHeard = ref(connectionStore.audioCanBeHeard)
 const enableSpeechButton = ref(translatePhrase("For this device, you must click this button to allow program to speak"))
 
 const wordlistMainMenu = connectionStore.getUseServer ?
-  "command scroll up down sign log in register my account explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done install" :
-  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done install"   // standalone: no accounts
+  "command scroll up down sign log in register my account explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done" :
+  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done"   // standalone: no accounts
 const wordlistTrigger = ref(0)
 
 const disableAudioCanBeHeard = ref(false)
@@ -612,8 +601,7 @@ const mainTiles = computed(() => {
     tiles.push({ label : whatsNewString.value, sub : unseenTitle.value || lastNewsDate.value,
                  subBold : !!unseenTitle.value, go : "/whatsnew" })
   // (Show Landing Page: in Preferences, voice off)
-  if (showIOSTile.value || isInstallable.value)
-    tiles.push({ label : translateEnglishWords("Install App"), go : "install" })
+  // (Install App: in Preferences, Henry Dec 21)
   if (isUrlFromAndroid.value)
     tiles.push({ label : translatePhrase("Return To Android Version"), go : "android" })
   if (isUrlFromIOS.value)
@@ -755,10 +743,6 @@ function mainMenuProcessWord(returnArray) {
   var url = ""
 
   switch (returnArray[0]) {
-    case "install" :
-      if (isInstallable.value)
-        onClick("install")
-      break
     case "scroll" :
       scrollElement("mainmenu",returnArray[1])
       break
@@ -880,9 +864,6 @@ function parseCommands(words,currentWordIndex) {
       }
       if (currentWord == "show" || currentWord == "landing") {
           return ["landing",""]
-      }
-      if (currentWord == "install") {
-          return ["install",""]
       }
       if (currentWord == "done") {
           return ["done",""]
