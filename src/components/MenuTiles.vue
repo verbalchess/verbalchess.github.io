@@ -25,9 +25,9 @@
   // split: a label's part after " - " or ": " goes on the line under (menus; not options)
   // remember: a name for the menu; the tile picked last is scrolled into view
   //   when the menu opens again (coming back to it, or on the next run)
-  // fit: every tile on screen, no scrolling (the main menu, Henry Dec 21): 2 across
-  //   when the space is upright, in 2 rows when it's sideways (8 tiles: 2x4 or 4x2),
-  //   the tiles as tall as the space allows
+  // fit: every tile on screen, no scrolling (the main menu and the menus under it, Henry
+  //   Dec 21): as many across as gives the best-shaped tiles (8 tiles: 2x4 upright, 4x2
+  //   sideways), the tiles as tall as the space allows
   // Emits pick(index).
   import { computed, ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
@@ -50,12 +50,14 @@ import { storage } from '@/composables/profileStorage.js'
   onMounted(() => {
     if (!props.fit || !grid.value?.parentElement || typeof ResizeObserver == "undefined")
       return
-    const area = grid.value.parentElement
+    // the tiles' own box when the menu sizes it (its style gives a height), else the area they're in
+    const own = !!grid.value.style.height
+    const area = own ? grid.value : grid.value.parentElement
     // the area's inside, less its padding and anything else in it (a message line)
     const measure = () => {
       const cs = getComputedStyle(area)
-      const others = [...area.children].filter((c) => c != grid.value)
-                                       .reduce((sum, c) => sum + c.getBoundingClientRect().height, 0)
+      const others = own ? 0 : [...area.children].filter((c) => c != grid.value)
+                                                 .reduce((sum, c) => sum + c.getBoundingClientRect().height, 0)
       space.value = { width : area.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
                       height : area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - others }
     }
@@ -66,18 +68,33 @@ import { storage } from '@/composables/profileStorage.js'
   onBeforeUnmount(() => observer?.disconnect())
 
   const PADDING = 10, GAP = 12
+  // a tile's size with this many across: as tall as the rows allow but never taller than
+  // wide, and (for the choice) never wider than 1.6 times its height
+  function tileSize(columns) {
+    const rows = Math.ceil(props.items.length / columns)
+    const width = (space.value.width - 2 * PADDING - GAP * (columns - 1)) / columns
+    const height = Math.min((space.value.height - 2 * PADDING - GAP * (rows - 1)) / rows, width)
+    return { width, height }
+  }
+  // how many across: the one that gives the biggest tiles (8 tiles: 2x4 upright, 4x2 sideways)
   const fitColumns = computed(() => {
-    const n = props.items.length
-    if (n <= 2)
-      return Math.max(1, n)
-    return space.value.width > space.value.height ? Math.ceil(n / 2) : 2
+    const n = Math.max(1, props.items.length)
+    let best = 1, bestArea = 0
+    for (let c = 1; c <= n; c++) {
+      const { width, height } = tileSize(c)
+      const area = height > 0 ? Math.min(width, height * 1.6) * height : 0
+      if (area > bestArea * 1.02) {
+        best = c
+        bestArea = area
+      }
+    }
+    return best
   })
-  // the tile height that fills the space exactly; 0 until measured (or not fit)
+  // the tile height that fills the space; 0 until measured (or not fit)
   const fitHeight = computed(() => {
     if (!props.fit || !space.value.height)
       return 0
-    const rows = Math.ceil(props.items.length / fitColumns.value)
-    return Math.max(60, Math.floor((space.value.height - 2 * PADDING - GAP * (rows - 1)) / rows))
+    return Math.max(60, Math.floor(tileSize(fitColumns.value).height))
   })
   const gridStyle = computed(() => ({
     'grid-template-columns' : 'repeat(' + (fitHeight.value ? fitColumns.value : columns.value) + ', 1fr)',

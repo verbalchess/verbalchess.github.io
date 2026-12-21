@@ -12,7 +12,7 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <ion-list id="openings-menu-list" :style="styleMiddle">
-          <MenuTiles remember="openings" v-if="tiles" :items="menuItems" @pick="go" />
+          <MenuTiles remember="openings" fit v-if="tiles" :items="menuItems" @pick="go" />
           <template v-if="!tiles">
           <ion-item v-for="(item, i) in menuItems" :key="i" button @click="go(i)">
             <ion-label>{{ item.label }}</ion-label>

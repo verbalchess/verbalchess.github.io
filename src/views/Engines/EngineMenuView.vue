@@ -14,7 +14,7 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <ion-list id="engine-menu-list" :style="styleMiddle">
-          <MenuTiles remember="engines" v-if="tiles" :items="menuItems" @pick="(i) => onClick(menuItems[i].index)" />
+          <MenuTiles remember="engines" fit v-if="tiles" :items="menuItems" @pick="(i) => onClick(menuItems[i].index)" />
           <template v-if="!tiles">
           <ion-item v-for="item in menuItems" v-bind:key="item.index" @click="onClick(item.index)">
             <div v-if="item.dim">
@@ -104,7 +104,7 @@
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
 
-  const standaloneMessage = translatePhrase("The Stockfish engine runs on this device. It can give piece odds when needed.")
+  const standaloneMessage = translatePhrase("The Stockfish and Maia engines run on this device. Stockfish can give piece odds when needed.")
   const textMessage = ref(!connectionStore.getUseServer ? standaloneMessage : "")
 
   const stringsOpenGame = [

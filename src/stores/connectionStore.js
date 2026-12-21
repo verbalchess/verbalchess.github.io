@@ -338,7 +338,7 @@ export const useConnectionStore = defineStore('connectionStore', {
       if (this.coordinateLocation == null)
         this.coordinateLocation = storage.getItem("coordinateLocation")
       if (this.coordinateLocation == null)
-        this.coordinateLocation = "in"
+        this.coordinateLocation = "out"      // outside the board unless chosen (Henry, Dec 21)
       return (this.coordinateLocation)
     },
     getIsMe() {
