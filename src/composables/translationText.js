@@ -13604,6 +13604,110 @@ const phraseJson =
         "de": "Passwort geändert.",
         "it": "Password cambiata.",
         "pt": "Palavra-passe alterada."
+    },
+    {
+        "en": "ChessVis has changed: your data is now kept on this device",
+        "es": "ChessVis ha cambiado: tus datos ahora se guardan en este dispositivo",
+        "fr": "ChessVis a changé : vos données sont désormais conservées sur cet appareil",
+        "de": "ChessVis hat sich geändert: Deine Daten werden jetzt auf diesem Gerät gespeichert",
+        "it": "ChessVis è cambiato: ora i tuoi dati sono conservati su questo dispositivo",
+        "pt": "O ChessVis mudou: os seus dados ficam agora guardados neste dispositivo"
+    },
+    {
+        "en": "ChessVis no longer keeps your puzzles, repertoires and games on its server. They now live on this device, in this app.",
+        "es": "ChessVis ya no guarda tus problemas, repertorios y partidas en su servidor. Ahora están en este dispositivo, en esta app.",
+        "fr": "ChessVis ne conserve plus vos problèmes, répertoires et parties sur son serveur. Ils sont désormais sur cet appareil, dans cette application.",
+        "de": "ChessVis speichert deine Aufgaben, Repertoires und Partien nicht mehr auf seinem Server. Sie sind jetzt auf diesem Gerät, in dieser App.",
+        "it": "ChessVis non conserva più i tuoi problemi, repertori e partite sul suo server. Ora sono su questo dispositivo, in questa app.",
+        "pt": "O ChessVis já não guarda os seus problemas, repertórios e partidas no servidor. Agora estão neste dispositivo, nesta app."
+    },
+    {
+        "en": "Bringing your ChessVis data over...",
+        "es": "Trayendo tus datos de ChessVis...",
+        "fr": "Récupération de vos données ChessVis...",
+        "de": "Deine ChessVis-Daten werden übernommen...",
+        "it": "Sto portando qui i tuoi dati di ChessVis...",
+        "pt": "A trazer os seus dados do ChessVis..."
+    },
+    {
+        "en": "We've brought your data over:",
+        "es": "Hemos traído tus datos:",
+        "fr": "Nous avons récupéré vos données :",
+        "de": "Wir haben deine Daten übernommen:",
+        "it": "Abbiamo portato qui i tuoi dati:",
+        "pt": "Trouxemos os seus dados:"
+    },
+    {
+        "en": "Repertoires: {1}",
+        "es": "Repertorios: {1}",
+        "fr": "Répertoires : {1}",
+        "de": "Repertoires: {1}",
+        "it": "Repertori: {1}",
+        "pt": "Repertórios: {1}"
+    },
+    {
+        "en": "Puzzles: {1}",
+        "es": "Problemas: {1}",
+        "fr": "Problèmes : {1}",
+        "de": "Aufgaben: {1}",
+        "it": "Problemi: {1}",
+        "pt": "Problemas: {1}"
+    },
+    {
+        "en": "Games: {1}",
+        "es": "Partidas: {1}",
+        "fr": "Parties : {1}",
+        "de": "Partien: {1}",
+        "it": "Partite: {1}",
+        "pt": "Partidas: {1}"
+    },
+    {
+        "en": "Visualization sessions: {1}",
+        "es": "Sesiones de visualización: {1}",
+        "fr": "Séances de visualisation : {1}",
+        "de": "Visualisierungs-Einheiten: {1}",
+        "it": "Sessioni di visualizzazione: {1}",
+        "pt": "Sessões de visualização: {1}"
+    },
+    {
+        "en": "There was nothing to bring over from ChessVis.",
+        "es": "No había nada que traer de ChessVis.",
+        "fr": "Il n'y avait rien à récupérer de ChessVis.",
+        "de": "Bei ChessVis gab es nichts zu übernehmen.",
+        "it": "Su ChessVis non c'era niente da portare qui.",
+        "pt": "Não havia nada para trazer do ChessVis."
+    },
+    {
+        "en": "Your ChessVis data has been brought over.",
+        "es": "Tus datos de ChessVis ya están aquí.",
+        "fr": "Vos données ChessVis ont été récupérées.",
+        "de": "Deine ChessVis-Daten wurden übernommen.",
+        "it": "I tuoi dati di ChessVis sono stati portati qui.",
+        "pt": "Os seus dados do ChessVis já estão aqui."
+    },
+    {
+        "en": "Your data couldn't be brought over just now. It will try again next time, or use Get my ChessVis data in Preferences.",
+        "es": "Ahora mismo no se pudieron traer tus datos. Se volverá a intentar la próxima vez, o usa Obtener mis datos de ChessVis en Preferencias.",
+        "fr": "Vos données n'ont pas pu être récupérées pour l'instant. Un nouvel essai aura lieu la prochaine fois, ou utilisez Récupérer mes données ChessVis dans Préférences.",
+        "de": "Deine Daten konnten gerade nicht übernommen werden. Beim nächsten Mal wird es erneut versucht, oder nutze Meine ChessVis-Daten holen in den Einstellungen.",
+        "it": "Non è stato possibile portare qui i tuoi dati adesso. Si riproverà la prossima volta, oppure usa Prendi i miei dati di ChessVis in Preferenze.",
+        "pt": "Não foi possível trazer os seus dados agora. Será tentado de novo na próxima vez, ou use Obter os meus dados do ChessVis em Preferências."
+    },
+    {
+        "en": "On your other devices: sign in once under {1} > {2} > {3}.",
+        "es": "En tus otros dispositivos: inicia sesión una vez en {1} > {2} > {3}.",
+        "fr": "Sur vos autres appareils : connectez-vous une fois dans {1} > {2} > {3}.",
+        "de": "Auf deinen anderen Geräten: einmal anmelden unter {1} > {2} > {3}.",
+        "it": "Sugli altri dispositivi: accedi una volta da {1} > {2} > {3}.",
+        "pt": "Nos seus outros dispositivos: inicie sessão uma vez em {1} > {2} > {3}."
+    },
+    {
+        "en": "Keep your devices in step, with a backup: connect your own Dropbox.",
+        "es": "Mantén tus dispositivos al día, con una copia de seguridad: conecta tu propio Dropbox.",
+        "fr": "Gardez vos appareils synchronisés, avec une sauvegarde : connectez votre propre Dropbox.",
+        "de": "Halte deine Geräte auf dem gleichen Stand, mit einer Sicherung: Verbinde dein eigenes Dropbox.",
+        "it": "Tieni i dispositivi allineati, con un backup: collega il tuo Dropbox.",
+        "pt": "Mantenha os seus dispositivos em dia, com uma cópia de segurança: ligue o seu próprio Dropbox."
     }
 ]
 

@@ -162,11 +162,32 @@ export function autoPullOldChessvis() {
   if (!autoPull)
     autoPull = pullChessvisData().then((result) => {
       if (!result.error)
-        try { storage.setItem(AUTO_KEY, "yes") } catch (e) {}
+        try {
+          storage.setItem(AUTO_KEY, "yes")
+          storage.setItem(AUTO_RESULT_KEY, JSON.stringify(result))     // for the notice (ChessvisMovedNotice)
+        } catch (e) {}
       autoPull = null                         // (after an error, the next start tries again)
+      for (const resolve of autoPullWaiters.splice(0))
+        resolve(result)
       return result
     })
   return autoPull
+}
+
+// The automatic pull's result, for the notice: at once if it has already worked (what
+// it brought, or {} from before results were kept), else when the pull App.vue starts
+// ends ({ error } if it didn't work), or { error : "slow" } after a while.
+const AUTO_RESULT_KEY = "chessvisAutoResult"
+const autoPullWaiters = []
+export function whenAutoPulled() {
+  try {
+    if (storage.getItem(AUTO_KEY) == "yes")
+      return Promise.resolve(JSON.parse(storage.getItem(AUTO_RESULT_KEY) || "{}"))
+  } catch (e) {}
+  return new Promise((resolve) => {
+    autoPullWaiters.push(resolve)
+    setTimeout(() => resolve({ error : "slow" }), 60000)
+  })
 }
 
 // ---- ChessVis's moves -> this app's, position by position
