@@ -457,6 +457,8 @@
     </EmailVerifiedView>
   </div>
   </ion-page>
+  <!-- the ChessVis build: an old ChessVis user is told their data now lives on the device -->
+  <ChessvisMovedNotice v-if="IS_CHESSVIS" />
   </ion-app>
 </template>
 
@@ -546,6 +548,7 @@
   import ChessVisLandingView from '@/views/ChessVisLandingView.vue';   // the ChessVis build's
   import { IS_CHESSVIS } from '@/composables/appFlavour.js'
   import { autoPullOldChessvis } from '@/composables/chessvisImport.js'
+  import ChessvisMovedNotice from '@/components/ChessvisMovedNotice.vue'
 
   import PasswordResetView from '@/views/Urlactions/PasswordResetView.vue';
 
