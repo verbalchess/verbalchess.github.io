@@ -13796,6 +13796,14 @@ const phraseJson =
         "de": "Dropbox wurde in deinem Browser geöffnet. Melde dich an und tippe auf Zulassen. Dropbox zeigt dann einen langen Code: Halte ihn gedrückt, wähle Alles auswählen und Kopieren, komm hierher zurück und füge ihn unten ein.",
         "it": "Dropbox si è aperto nel browser. Accedi e tocca Consenti. Dropbox mostra poi un codice lungo: tienilo premuto, scegli Seleziona tutto e Copia, torna qui e incollalo qui sotto.",
         "pt": "O Dropbox abriu no seu navegador. Inicie sessão e toque em Permitir. O Dropbox mostra então um código longo: toque sem soltar, escolha Selecionar tudo e Copiar, volte aqui e cole-o abaixo."
+    },
+    {
+        "en": "The puzzles could not be loaded. Check your connection and try again.",
+        "es": "No se pudieron cargar los problemas. Comprueba tu conexión e inténtalo de nuevo.",
+        "fr": "Les problèmes n'ont pas pu être chargés. Vérifiez votre connexion et réessayez.",
+        "de": "Die Aufgaben konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "it": "Non è stato possibile caricare i problemi. Controlla la connessione e riprova.",
+        "pt": "Não foi possível carregar os problemas. Verifique a sua ligação e tente novamente."
     }
 ]
 

@@ -1326,6 +1326,20 @@
       return
     }
     if (option.key == "category") {
+      // the categories come from the puzzle index; if it didn't load (no connection when the
+      // screen opened: Honeybadger, Dec 21), try again rather than open an empty list
+      if (!index) {
+        loadIndex().then((loaded) => { index = loaded; ready(); showState.value = SHOW_CATEGORIES })
+          .catch(() => {
+            // back on the puzzle screen, where the message shows (and is said, with voice on)
+            const problem = translatePhrase("The puzzles could not be loaded. Check your connection and try again.")
+            showState.value = SHOW_EXERCISE
+            feedback.value = problem
+            setToolbar()
+            say(problem)
+          })
+        return
+      }
       showState.value = SHOW_CATEGORIES
       return
     }
