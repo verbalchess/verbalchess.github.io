@@ -54,7 +54,7 @@
                           :flagBadMove="false" :canPromoteToAnyPiece="false" @board-move="boardMove" />
           </div>
 
-          <!-- portrait: one scrolling area under the board; landscape (as ChessVis): the line
+          <!-- portrait: the line, then the list over the chart (a wide screen: side by side); landscape (as ChessVis): the line
                under the board, the list a strip in the middle, the chart the rest -->
           <div id="explorer-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
            <div :style="styleInfo">
@@ -319,12 +319,16 @@ import { storage } from '@/composables/profileStorage.js'
         chartHeight.value = restHeight - 4
       }
       else {
-        styleTextArea.value = { position : "absolute", "overflow-y" : "auto", top : infoTop + "px", left : left + "px",
-                                width : width + "px", height : (middleHeight - infoTop) + "px" }
-        styleInfo.value = {}
-        styleList.value = {}
-        styleChart.value = {}
-        chartHeight.value = Math.max(220, Math.min(320, restHeight - 40))
+        // a phone (Henry, Dec 21): the line and status, then the space split between the list
+        // (scrolling) and the chart (or the builder's tree); with no chart, the list has it all
+        const areaHeight = middleHeight - infoTop
+        const half = Math.max(140, Math.floor((areaHeight - 44) / 2))
+        styleTextArea.value = { position : "absolute", top : infoTop + "px", left : left + "px", width : width + "px",
+                                height : areaHeight + "px", display : "flex", "flex-direction" : "column", overflow : "hidden" }
+        styleInfo.value = { flex : "0 0 auto" }
+        styleList.value = { flex : "1 1 0", "min-height" : "0", "overflow-y" : "auto" }
+        styleChart.value = { flex : "0 0 " + half + "px", height : half + "px", "margin-top" : "4px" }
+        chartHeight.value = half - 4
       }
     }
     else {
@@ -1239,7 +1243,7 @@ import { storage } from '@/composables/profileStorage.js'
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
     else if (has("scroll")) {
-      // landscape: the list beside the chart scrolls; portrait: the whole area under the board
+      // the list scrolls (beside or over the chart); else the whole area under the board
       const list = document.getElementById("explorer-list")
       scrollElement(list && list.scrollHeight > list.clientHeight ? "explorer-list" : "explorer-text", has("up") ? "up" : "down")
     }
