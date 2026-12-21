@@ -9,7 +9,7 @@
           </ion-label>
         </ion-item>
         <ion-item>
-          <div v-html="message"></div>
+          <div v-html="brand(message)"></div>
         </ion-item>
       </div>
       <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
@@ -35,6 +35,7 @@
 
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import { startLichessLogin, finishLichessLogin, isReturnFromLichess } from '@/composables/lichessLogin.js'
+  import { brand } from '@/composables/appFlavour.js'      // "Verbal Chess" -> "ChessVis" in the ChessVis build
   import { pendingLichessInvite, lichessInviteDestination, clearLichessInvite } from '@/composables/lichessInvite.js'
   import { useGetData, getWebSiteURL } from '../../composables/getData.js'
   import SingleOption from '@/components/SingleOption.vue'
