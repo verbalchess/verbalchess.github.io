@@ -269,6 +269,14 @@
       >
     </MyGamesView>
   </div>
+  <div v-if="showState == SHOW_DATA_MOVED" :key="showTrigger">
+    <DataMovedView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </DataMovedView>
+  </div>
   <div v-if="showState == SHOW_STAY_IN_TOUCH" :key="showTrigger">
     <StayInTouchView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
@@ -523,6 +531,7 @@
   import VoicesMenuView from '@/views/Account/VoicesMenuView.vue';
   import DataMenuView from '@/views/Account/DataMenuView.vue';
   import StayInTouchView from '@/views/Account/StayInTouchView.vue';
+  import DataMovedView from '@/views/DataMovedView.vue';
   import ProfilesView from '@/views/Account/ProfilesView.vue';
   import RepertoireCheckView from '@/views/Openings/RepertoireCheckView.vue';
   import ReviewGamesView from '@/views/Openings/ReviewGamesView.vue';
@@ -547,7 +556,7 @@
   import NewLandingPageView from '@/views/NewLandingPageView.vue';
   import ChessVisLandingView from '@/views/ChessVisLandingView.vue';   // the ChessVis build's
   import { IS_CHESSVIS } from '@/composables/appFlavour.js'
-  import { autoPullOldChessvis } from '@/composables/chessvisImport.js'
+  import { autoPullOldChessvis, movedNoticeDue } from '@/composables/chessvisImport.js'
   import ChessvisMovedNotice from '@/components/ChessvisMovedNotice.vue'
 
   import PasswordResetView from '@/views/Urlactions/PasswordResetView.vue';
@@ -668,6 +677,7 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_PUZZLE_HISTORY = 82
   const SHOW_DATA_MENU = 83
   const SHOW_STAY_IN_TOUCH = 100      // Preferences > Stay in Touch (V4)
+  const SHOW_DATA_MOVED = 101         // Verbal Chess: the data has moved (old users, until OK)
   const SHOW_REVIEW_GAMES = 101       // My Games: one game explained, its turning points
   const SHOW_LEARN_MENU = 102         // Learn & My Games: My Games, Exercises, Study With Your Coach
   const SHOW_EXERCISES = 103          // Learn & My Games > Exercises: Their Threats, Your Checks, ...
@@ -1843,6 +1853,13 @@ import { storage } from '@/composables/profileStorage.js'
         // ASR is up, was there an action on the URL?  (This is used first time through)
         console.log("*** ASR is done ****")
         mainScreenMessage.value = ""
+        // Verbal Chess, someone who used the old apps or Classic: their data has moved (until OK;
+        // ChessVis shows its own notice over any screen). Not on the way back from a sign-in.
+        if (!IS_CHESSVIS && movedNoticeDue() && ![LICHESS_RETURN_ACTION, DROPBOX_RETURN_ACTION,
+                "lichess_connected", "dropbox_connected"].includes(urlAction)) {
+          whereNext("/datamoved")
+          return
+        }
         if (urlAction == null) {
           // voice off: back to the screen it was left on (the main menu when its tour is due)
           const resume = voiceIsOn() || mainMenuTourDue() ? "/" : screenToResume()
@@ -1943,6 +1960,9 @@ import { storage } from '@/composables/profileStorage.js'
         break
       case "/stayintouch" :
         showState.value = SHOW_STAY_IN_TOUCH
+        break
+      case "/datamoved" :
+        showState.value = SHOW_DATA_MOVED
         break
       case "/profiles" :
         showState.value = SHOW_PROFILES
@@ -2192,7 +2212,7 @@ import { storage } from '@/composables/profileStorage.js'
     // then sync with Dropbox, if this device is connected
     startUserData().then(() => {
       startAutoSync()
-      autoPullOldChessvis()           // the ChessVis build: an old ChessVis user's data, once
+      autoPullOldChessvis()           // an old user's data (ChessVis, the Verbal apps, verbalchess.fun), once
     })
 
     // the day's usage ping

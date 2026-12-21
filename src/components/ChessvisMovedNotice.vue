@@ -35,21 +35,16 @@
   import { ref, computed } from 'vue'
   import { translatePhrase, translateEnglishWords } from '@/composables/translation.js'
   import { IS_CHESSVIS } from '@/composables/appFlavour.js'
-  import { oldChessvisUser, whenAutoPulled } from '@/composables/chessvisImport.js'
-  import { storage } from '@/composables/profileStorage.js'
+  import { movedNoticeDue, movedNoticeSeen, whenAutoPulled } from '@/composables/chessvisImport.js'
   import { useConnectionStore } from '@/stores/connectionStore'
 
   const T = translatePhrase
-  const SEEN_KEY = "chessvisMovedNotice"        // "ok" once OK (or Set Up Dropbox) is tapped
 
   const connectionStore = useConnectionStore()
   const capital = (w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w
 
   function wanted() {
-    if (!IS_CHESSVIS)
-      return false
-    try { if (storage.getItem(SEEN_KEY) == "ok") return false } catch (e) { return false }
-    return !!oldChessvisUser()
+    return IS_CHESSVIS && movedNoticeDue()
   }
 
   const shown = ref(wanted())
@@ -81,7 +76,7 @@
     .replace("{3}", T("Get my ChessVis data"))
 
   function seen() {
-    try { storage.setItem(SEEN_KEY, "ok") } catch (e) {}
+    movedNoticeSeen()
     shown.value = false
   }
 
