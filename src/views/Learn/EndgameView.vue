@@ -33,7 +33,7 @@
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :flagBadMove="true" :canPromoteToAnyPiece="false"
-                          :setSquareColor="squareMarks" :arrows="arrows" @board-move="boardMove" />
+                          :setSquareColor="squareMarks" :arrows="arrows" @board-move="(i) => boardMove(i)" />
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="eg-heading">{{ heading }}</div>
@@ -135,6 +135,7 @@
 
   // quiet (App.vue QUIET_SCREENS): the moves, the task and the verdicts
   const sayAloud = (text) => emit('string-to-speak', true, text, true)
+  const sayAsOpponent = (text) => emit('string-to-speak', false, text, true)   // the opponent's voice
 
   // ---- the list
   const settings = ref(loadEndgameSettings())
@@ -337,10 +338,11 @@
     progressText.value = judging ? translatePhrase("Checked moves") + ": " + turn + " / " + total : ""
   }
 
-  // a move: on the board, or said
-  function boardMove(i) {
+  // a move: on the board, or said (said: repeated back in the player's voice, so the player
+  // can play without looking at the screen; a tapped move is seen, so not repeated)
+  function boardMove(i, said = false) {
     if (phase.value == EXPLORE && i != null && availableMoves.value[i]) {
-      explorePlay(uciOf(availableMoves.value[i].chessJS))
+      explorePlay(uciOf(availableMoves.value[i].chessJS), said)
       return
     }
     if (phase.value != PLAYING || i == null || i < 0 || i >= availableMoves.value.length) return
@@ -350,7 +352,8 @@
       slipped(chosen)
       return
     }
-    playMove(chosen)                  // (not spoken: only the task and how it finished are)
+    playMove(chosen)
+    if (said) sayAloud(spoken(chosen) + ".")
     if (judging) {
       turn++
       // the later checks follow the best line, so a keeping move off it ends them, managed
@@ -358,9 +361,10 @@
       if (turn >= record.keep.length || !onLine) {
         judging = false
         count(true)
-        feedback.value = "✓ " + translatePhrase("You kept it all the way. Play it out, or Next.")
+        const kept = record.task == "win" ? translatePhrase("All your moves kept the win.") : translatePhrase("All your moves kept the draw.")
+        feedback.value = "✓ " + kept + " " + translatePhrase("Play it out, or Next.")
         feedbackClass.value = "eg-good"
-        sayAloud(translatePhrase("You kept it all the way."))
+        sayAloud(kept)
       }
       else {
         feedback.value = "✓ " + chosen.san
@@ -432,8 +436,9 @@
       return
     }
     playMove(move)
-    const said = colourName(move.color) + ": " + spoken(move) + "."
-    lastSaid = said                   // not spoken; "repeat" says it
+    const said = spoken(move) + "."
+    lastSaid = said
+    sayAsOpponent(said)
     if (gameOver()) return
     phase.value = PLAYING
     availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
@@ -532,9 +537,10 @@
     setArrows(resultArrows)
     setToolbar()
   }
-  function explorePlay(uci) {
+  function explorePlay(uci, said = false) {
     const made = explore.playUci(uci)
     if (made) lastSaid = spoken(made) + "."
+    if (made && said) sayAloud(lastSaid)
   }
   watch(() => explore.fen.value, (fen) => {
     if (phase.value != EXPLORE || !fen) return
@@ -570,7 +576,7 @@
     }
     if (phase.value != PLAYING && phase.value != EXPLORE) return
     const result = parseGameWordsSaid(words.join(" "), true, false, availableMoves, "no")
-    if (result[0] == "play") boardMove(result[1])
+    if (result[0] == "play") boardMove(result[1], true)
     else if (result[0] == "describe" && chess)
       sayAloud(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, chess.fen()))
     else if (result[0] == "ambiguous") { feedback.value = result[1] }

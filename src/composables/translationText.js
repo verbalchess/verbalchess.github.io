@@ -14102,22 +14102,6 @@ const phraseJson =
         "pt": "Estes finais ainda não estão neste dispositivo. Ligue-se à internet para os transferir."
     },
     {
-        "en": "You kept it all the way.",
-        "es": "Lo mantuviste hasta el final.",
-        "fr": "Vous l'avez gardé jusqu'au bout.",
-        "de": "Du hast es bis zum Ende gehalten.",
-        "it": "L'hai mantenuto fino in fondo.",
-        "pt": "Manteve-o até ao fim."
-    },
-    {
-        "en": "You kept it all the way. Play it out, or Next.",
-        "es": "Lo mantuviste hasta el final. Juégalo hasta el final, o Siguiente.",
-        "fr": "Vous l'avez gardé jusqu'au bout. Jouez-la jusqu'au bout, ou Suivant.",
-        "de": "Du hast es bis zum Ende gehalten. Spiel es aus, oder Weiter.",
-        "it": "L'hai mantenuto fino in fondo. Giocala fino alla fine, o Avanti.",
-        "pt": "Manteve-o até ao fim. Jogue-o até ao fim, ou Seguinte."
-    },
-    {
         "en": "from your puzzle rating",
         "es": "según tu rating de problemas",
         "fr": "d'après votre classement aux problèmes",
@@ -14164,6 +14148,30 @@ const phraseJson =
         "de": "am Zug: gewinnen.",
         "it": "muove e vince.",
         "pt": "jogam e ganham."
+    },
+    {
+        "en": "All your moves kept the win.",
+        "es": "Todas tus jugadas mantuvieron la victoria.",
+        "fr": "Tous vos coups ont gardé la victoire.",
+        "de": "Alle deine Züge haben den Gewinn gehalten.",
+        "it": "Tutte le tue mosse hanno mantenuto la vittoria.",
+        "pt": "Todos os seus lances mantiveram a vitória."
+    },
+    {
+        "en": "All your moves kept the draw.",
+        "es": "Todas tus jugadas mantuvieron las tablas.",
+        "fr": "Tous vos coups ont gardé la nulle.",
+        "de": "Alle deine Züge haben das Remis gehalten.",
+        "it": "Tutte le tue mosse hanno mantenuto la patta.",
+        "pt": "Todos os seus lances mantiveram o empate."
+    },
+    {
+        "en": "Play it out, or Next.",
+        "es": "Juégalo hasta el final, o Siguiente.",
+        "fr": "Jouez-la jusqu'au bout, ou Suivant.",
+        "de": "Spiel es aus, oder Weiter.",
+        "it": "Giocala fino alla fine, o Avanti.",
+        "pt": "Jogue-o até ao fim, ou Seguinte."
     }
 ]
 
