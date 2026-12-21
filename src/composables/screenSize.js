@@ -39,7 +39,9 @@ function calculateIOSHeights() {
   //console.log("**** SafeArea ",safeAreaString)
   //alert("**** SAFE STRING " + safeAreaString)
 
-  const heights = { top : topIndent, bottom : 65, left : leftIndent}
+  // bottomInset: the home bar's strip (~34px) when the page runs full screen (the
+  // ChessVis app, a Home Screen web app); 0 in a Safari tab
+  const heights = { top : topIndent, bottom : 65, left : leftIndent, bottomInset : pixels[0] }
   return (heights)
 }
 
@@ -73,6 +75,7 @@ export const availableWidthHeight = () => {
   var topMenuHeight = 56
   var leftIndent = 0
   var topIndent = 0
+  var bottomIndent = 0
 
   if (deviceType == "ios") {
     const heights = calculateIOSHeights()
@@ -80,6 +83,7 @@ export const availableWidthHeight = () => {
     // topMenuHeight = heights.top
     leftIndent = heights.left
     topIndent = heights.top
+    bottomIndent = heights.bottomInset
     //console.log("topbar topmenu leftindent",bottomToolbarHeight,topMenuHeight,leftIndent)
     //console.log("window height width",window.innerHeight,window.innerWidth)
 
@@ -120,10 +124,11 @@ export const availableWidthHeight = () => {
   const useBottomToolbarHeight = bottomToolbarHeight
 
   return { width : window.innerWidth - LEFT_RIGHT_MARGIN * 2 - leftIndent, 
-    height : window.innerHeight - topIndent - useBottomToolbarHeight,
+    height : window.innerHeight - topIndent - useBottomToolbarHeight - bottomIndent,
     leftRightIndent : LEFT_RIGHT_MARGIN,
     leftIndent : leftIndent,
-    topIndent : topIndent }
+    topIndent : topIndent,
+    bottomIndent : bottomIndent }
 }
 
 export const isScreenPortraitOrientation = (availableSpace) => {
@@ -239,7 +244,7 @@ export const buildStyleTopline = (availableSpace) => {
 export const buildStyleMiddle = (availableSpace) => {
   const topline = 56 + availableSpace.topIndent
   const toolbar = 50
-  const height =  window.innerHeight  - topline - toolbar -1
+  const height =  window.innerHeight  - topline - toolbar - (availableSpace.bottomIndent || 0) -1
   const styleMiddle = {
     position : "absolute",
     "overflow-y" : "scroll",
@@ -253,7 +258,7 @@ export const buildStyleMiddle = (availableSpace) => {
 
 export const buildStyleMiddleNoToolbar = (availableSpace) => {
   const topline = 56 + availableSpace.topIndent
-  const height =  window.innerHeight  - topline -1
+  const height =  window.innerHeight  - topline - (availableSpace.bottomIndent || 0) -1
   const styleMiddle = {
     position : "absolute",
     "overflow-y" : "scroll",
@@ -282,7 +287,7 @@ export const buildStyleFullScreen = () => {
 export const middleRect = (availableSpace) => {
   const topline = 56 + availableSpace.topIndent
   const toolbar = 50
-  const height =  window.innerHeight  - topline - toolbar -1
+  const height =  window.innerHeight  - topline - toolbar - (availableSpace.bottomIndent || 0) -1
   const rect = { top : topline , left : 0, width : availableSpace.width, 
                 height : height }
   return (rect)

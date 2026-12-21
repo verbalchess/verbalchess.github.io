@@ -70,6 +70,12 @@
           </ion-label>
         </ion-item>
 
+        <ion-item v-if="installOffered">
+          <ion-label @click="onClick('install','')">
+            {{ translateEnglishWords("Install App") }}
+          </ion-label>
+        </ion-item>
+
         <ion-item v-if="useServer">
           <ion-label @click="onClick('list','contact')">
             {{ translateEnglishWords("Contact") }}
@@ -112,6 +118,10 @@
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
   import { translateEnglishWords , translatePhrase } from '@/composables/translation.js';
   import { IS_CHESSVIS } from '@/composables/appFlavour.js'
+  import { inNativeApp } from '@/composables/nativeBridge.js'
+  import { usePwaStore } from '@/stores/pwaStore'
+  import { storeToRefs } from 'pinia'
+  import { getPlatforms } from '@ionic/vue'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
 
@@ -149,6 +159,18 @@
   // with 2+ profiles: "Preferences: Sarah"
   const accountMenuString = !useServer ? translateEnglishWords("Preferences") + (profileLabel() ? ": " + profileLabel() : "")
                                        : translatePhrase("Account Menu")
+  // Install App (moved from the main menu, Henry Dec 21): in a browser only, never in
+  // the store apps (the Verbal Chess apps' web view, the ChessVis app's Capacitor)
+  const pwaStore = usePwaStore()
+  const { isInstallable } = storeToRefs(pwaStore)
+  const inStoreApp = inNativeApp() || getPlatforms().includes("capacitor") ||
+                     !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())
+  const isIos = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase())
+  const isInstalled = window.matchMedia('(display-mode: standalone)').matches
+  // iPhone: Safari has no install button, so it explains how (Share, Add to Home Screen)
+  const iosInstallNote = isIos && !isInstalled
+  const installOffered = computed(() => !inStoreApp && (iosInstallNote || isInstallable.value))
+
   const accountTiles = computed(() => {
     const list = []
     if (useServer && dummyRef.value != 0) {
@@ -172,6 +194,8 @@
     // V4: the Lichess team, the newsletter and email (Classic keeps its Contact page)
     if (!useServer)
       list.push({ label : translatePhrase("Stay in Touch"), type : "route", go : "/stayintouch" })
+    if (installOffered.value)
+      list.push({ label : translateEnglishWords("Install App"), type : "install", go : "" })
     if (useServer)
       list.push({ label : translateEnglishWords("Contact"), type : "list", go : "contact" })
     list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
@@ -182,7 +206,7 @@
   })
   const wordlistMenu = useServer ?
         "command log sign in register off contact terms board language your data sync connections explain ignore done delete mute listen scroll down up" :
-        "command stay terms board language your data sync connections player profiles explain ignore done mute listen scroll down up";
+        "command stay terms board language your data sync connections player profiles install explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
@@ -229,6 +253,14 @@
 
   function onClick(clickType,option) {
     //console.log("################### Click ",clickType,option)
+
+    if (clickType == 'install') {
+      if (iosInstallNote)
+        explainTourInitialize("install_ios",null)
+      else
+        pwaStore.installApp()
+      return
+    }
 
     if (clickType == 'route') {
       emit("where-next",option)
@@ -370,6 +402,10 @@ function processWords(text) {
           if (!useServer)
             emit("where-next","/stayintouch")
           break
+        case "install" :
+          if (installOffered.value)
+            onClick("install","")
+          break
         case "done" :
           emit("where-next","/")
           //router.replace({ path: "/"})
@@ -418,6 +454,8 @@ function parseMenuCommands(words,currentWordIndex) {
         return ["profiles",""]
       if (currentWord == "stay")
         return ["stay",""]
+      if (currentWord == "install")
+        return ["install",""]
       if (currentWord == "contact")
         return ["contact",""]
      if (currentWord == "delete")
