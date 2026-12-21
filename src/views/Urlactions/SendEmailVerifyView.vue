@@ -2,7 +2,6 @@
   <div id="form-container" :class="{ 'text-light' : !isDark,'text-dark' : isDark}">
    <div class="form-wrap" :class="{ 'text-light' : !isDark,'text-dark' : isDark}">
     <h3>{{ message1 }}</h3>
-    <h4><em>{{ message2 }}</em></h4>
     <div v-if="showEmail">
       <h4>For: {{ email }}</h4>
        <button @click="doSendVerifyEmail()" class="btn">Send Verification Email</button>
@@ -30,7 +29,6 @@ const emailStorage = connectionStore.getEmailAddress
 const email = ref( (emailStorage == null) ? "" : emailStorage)
 
 const message1 = ref("Please verify your email address.")
-const message2 = ref("You'll get a free 2 week subscription!")
 const showEmail= ref(true)
 
 function doSendVerifyEmail () {

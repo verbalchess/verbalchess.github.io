@@ -318,14 +318,6 @@
     </RegisterView>
   </div>
 
-  <div v-if="showState == SHOW_CANCEL" :key="showTrigger">
-    <CancelSubscriptionView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-      >
-    </CancelSubscriptionView>
-  </div>
 
   <div v-if="showState == SHOW_DELETE_ACCOUNT" :key="showTrigger">
     <DeleteAccountView 
@@ -428,14 +420,6 @@
     >
     </LichessConnectView>
   </div>
-  <div v-if="showState == SHOW_SUBSCRIBE" :key="showTrigger">
-    <SubscribeBlurbView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-    >
-    </SubscribeBlurbView>
-  </div>
   <div v-if="showState == SHOW_LANDING_PAGE" :key="showTrigger">
     <DisplayLandingPageView
      @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
@@ -472,30 +456,6 @@
     >
     </EmailVerifiedView>
   </div>
-  <div v-if="showState == SHOW_STRIPE_CANCEL" :key="showTrigger">
-    <StripeCancelView
-     @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-    >
-    </StripeCancelView>
-  </div>
-  <div v-if="showState == SHOW_STRIPE_ACCOUNT" :key="showTrigger">
-    <StripeAccountView
-     @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-    >
-    </StripeAccountView>
-  </div>
-  <div v-if="showState == SHOW_STRIPE_SUCCESS" :key="showTrigger">
-    <StripeSuccessView
-     @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-    >
-    </StripeSuccessView>
-  </div>
   </ion-page>
   </ion-app>
 </template>
@@ -504,6 +464,8 @@
 
 <script setup>
   import { speakWithDeviceVoice, DEVICE_VENDOR } from '@/composables/deviceVoices.js'
+  import { NATIVE_ACTIONS, inNativeApp, nativeListens, nativeListen, nativeStopListening,
+           nativeResumeListening, onNativeHeard, nativeReload } from '@/composables/nativeBridge.js'
   import { espeakWavUrl, preloadEspeak } from '@/composables/espeakVoice.js'
   import { isReturnFromLichess, LICHESS_RETURN_ACTION } from '@/composables/lichessLogin.js'
   import { LICHESS_INVITE_ACTION, isLichessUsername, setLichessInvite, lichessInviteDestination } from '@/composables/lichessInvite.js'
@@ -578,7 +540,6 @@
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
-  import SubscribeBlurbView from '@/views/SubscribeBlurbView.vue';
   import StartASRView from '@/views/StartASRView.vue';
   import DisplayLandingPageView from '@/views/DisplayLandingPageView.vue';
   import NewLandingPageView from '@/views/NewLandingPageView.vue';
@@ -597,15 +558,11 @@
 
   import BoardPreferencesView from '@/views/Account/BoardPreferencesView.vue';
   import EmailVerifiedView from '@/views/Urlactions/EmailVerifiedView.vue';
-  import StripeCancelView from '@/views/Urlactions/StripeCancelView.vue';
-  import StripeSuccessView from '@/views/Urlactions/StripeSuccessView.vue';
   import RecognizerDemoView from '@/views/Account/RecognizerDemoView.vue';
 
   import { verifyMp3NameLanguage } from '@/composables/mp3Support.js'
   import { openMicrophone, setAudioSessionType } from '@/composables/micAudioRoute.js'
-  import CancelSubscriptionView from '@/views/Account/CancelSubscriptionView.vue';
   import DeleteAccountView from '@/views/Account/DeleteAccountView.vue';
-  import StripeAccountView from '@/views/Urlactions/StripeAccountView.vue';
   import EmailVerifyView from '@/views/Account/EmailVerifyView.vue';
 import { storage } from '@/composables/profileStorage.js'
 
@@ -628,8 +585,15 @@ import { storage } from '@/composables/profileStorage.js'
                             ? "en" : language2char
     languageInUse = systemLanguage
   }
+  // the Verbal Chess apps listen in English only (nativeBridge.js): English for this
+  // visit, without saving it, so the language chosen elsewhere (and synced) is kept
+  if (inNativeApp()) {
+    languageInUse = "en"
+    connectionStore.languageInUse = "en"
+  }
+  else
+    connectionStore.setLanguageInUse(languageInUse)
   console.log("******* language in use",languageInUse)
-  connectionStore.setLanguageInUse(languageInUse)
   setTranslationLanguage(languageInUse)
 
   // check the voice and language for MP3
@@ -674,20 +638,15 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_VOICES_MENU = 16
   const SHOW_SELECT_LANGUAGE = 17
   const SHOW_RECOGNIZER_DEMO = 18
-  const SHOW_CANCEL = 19
   const SHOW_DELETE_ACCOUNT = 20
   const SHOW_EMAIL_VERIFY = 21
 
-  const SHOW_SUBSCRIBE = 30
   const SHOW_LANDING_PAGE = 31
   const SHOW_NEW_LANDING_PAGE = 32
   const SHOW_NEW_LANDING_PAGE_FROM_MAIN = 33
 
   const SHOW_PASSWORD_RESET = 40
-  const SHOW_STRIPE_CANCEL = 41
-  const SHOW_STRIPE_SUCCESS = 42
   const SHOW_EMAIL_VERIFIED = 43
-  const SHOW_STRIPE_ACCOUNT = 44
 
   const SHOW_LICHESS_MENU = 50
   const SHOW_LICHESS_CHALLENGE = 51
@@ -746,8 +705,6 @@ import { storage } from '@/composables/profileStorage.js'
 
   var urlAction = null
   // testing
-  //urlAction = "stripe_cancel"
-  //urlAction = "stripe_success"
   //urlAction = "passwordreset"
   //urlAction = "emailverified"
   // storage.setItem("url_v","NzY2NTcyNjk2Njc5MjAyMA--OGZjMWI0NGMwNzFkMjE0ZDZkMmQ5M2Q1YWQ3MzQ1MWIxZTMxZTg4ZQ--")
@@ -830,6 +787,9 @@ import { storage } from '@/composables/profileStorage.js'
   const currentWordlist = ref("")
   var voskModel = null
   var isInitialized = false  // ← add this flag
+  // In the Android app (nativeBridge.js), its own recognizer listens (English): no model
+  // to download, no microphone here. Set when the app starts.
+  var nativeListening = false
 
   console.log("show state here",showState.value)
 
@@ -926,7 +886,7 @@ import { storage } from '@/composables/profileStorage.js'
 
   function attemptAudioResume() {
     console.log("***************************** in attempt audio resume")
-    audioContext.resume().then(() => {
+    audioContext?.resume().then(() => {
       console.log("********************************** attempt to resume",audioContext.state)
     });
   }
@@ -1367,7 +1327,7 @@ import { storage } from '@/composables/profileStorage.js'
   // Select Voices sample), so on iPhone and iPad the microphone is always
   // released for it and reopened afterwards.
   function speakDeviceVoice(text, lang, name, forOpponent) {
-    if (IS_APPLE_MOBILE) {
+    if (IS_APPLE_MOBILE && !inNativeApp()) {      // (in the iOS app, the app speaks and handles the microphone)
       startSpeechOnApple()
       speakWithDeviceVoice(text, lang, name, forOpponent, speechFinished)
     }
@@ -1654,7 +1614,9 @@ import { storage } from '@/composables/profileStorage.js'
     console.log("***************************  new word list",wordList)
     const translatedWordlist = translateEnglishWords(wordList,true)
     console.log("***************************  translated new word list",translatedWordlist)
-    if (recognizer != null)
+    if (nativeListening)
+      nativeListen(translatedWordlist)          // the Android app's recognizer (nativeBridge.js)
+    else if (recognizer != null)
       recognizer.setGrammar(JSON.stringify([translatedWordlist,'[unk]']),recognizerSampleRate())
     console.log("***************************  set Grammar")
   }
@@ -1832,7 +1794,7 @@ import { storage } from '@/composables/profileStorage.js'
   //   console.log("got window error", message)
   // });
 
-  // the account and subscription screens need the server
+  // the account screens need the server
   // the main menu shows the tour the first time (MainMenuView checkForForceTour), so it
   // opens first then. (Not after a new version any more: the "what's new" tour is off,
   // and the version it would have recorded is never saved, so the app would always open
@@ -1841,7 +1803,7 @@ import { storage } from '@/composables/profileStorage.js'
     return connectionStore.getSeenTour != "y"
   }
 
-  const SERVER_ONLY_SCREENS = [ "/login", "/logoff", "/register", "/cancel", "/delete_account", "/subscribe" ]
+  const SERVER_ONLY_SCREENS = [ "/login", "/logoff", "/register", "/delete_account" ]
   // Puzzles, Visualization, Openings and Learn With Coach are only in Standalone
   // (the server version links to it)
   const STANDALONE_ONLY_SCREENS = [ "/puzzlemenu", "/puzzlehistory", "/puzzles/puzzles", "/puzzles/timed",
@@ -1853,7 +1815,7 @@ import { storage } from '@/composables/profileStorage.js'
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
     if (!connectionStore.getUseServer && SERVER_ONLY_SCREENS.includes(destination))
-      destination = "/"         // standalone has no accounts or subscriptions: the main menu
+      destination = "/"         // standalone has no accounts: the main menu
     if (connectionStore.getUseServer && STANDALONE_ONLY_SCREENS.includes(destination))
       destination = "/"
     rememberScreen(destination)
@@ -1889,16 +1851,6 @@ import { storage } from '@/composables/profileStorage.js'
           break
         }
         switch (urlAction) {
-          case "stripe_cancel" :
-            showState.value = SHOW_STRIPE_CANCEL
-            break
-          case "stripe_success" :
-            showState.value = SHOW_STRIPE_SUCCESS
-            break
-          case "stripe_account" :
-            showState.value = SHOW_STRIPE_ACCOUNT
-            break
-
           // back from the Lichess sign-in page (see composables/lichessLogin.js)
           case "lichess_connected" :
             showState.value = SHOW_LICHESS_CONNECT
@@ -2058,9 +2010,6 @@ import { storage } from '@/composables/profileStorage.js'
       case "/selectvoices" :
         showState.value = SHOW_SELECT_VOICES
         break
-      case "/cancel" :
-        showState.value = SHOW_CANCEL
-        break
       case "/delete_account" :
         showState.value = SHOW_DELETE_ACCOUNT
         break
@@ -2075,7 +2024,9 @@ import { storage } from '@/composables/profileStorage.js'
         // if from Android then need to have it request the load again 
         const url_a = storage.getItem("url_a")
         const isAndroid = url_a != null && url_a == "android" && typeof(Android) != "undefined"
-        if (isAndroid)
+        if (inNativeApp())
+            nativeReload()
+        else if (isAndroid)
             Android.AndroidMessage("RELOAD","")
         else
           location.reload();
@@ -2102,9 +2053,6 @@ import { storage } from '@/composables/profileStorage.js'
         showState.value = SHOW_LICHESS_PLAY
         break
 
-      case "/subscribe" :
-        showState.value = SHOW_SUBSCRIBE
-        break
       case "/landingpage" :
         //console.log("show landing page")
         showState.value = SHOW_NEW_LANDING_PAGE_FROM_MAIN
@@ -2242,6 +2190,13 @@ import { storage } from '@/composables/profileStorage.js'
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') usagePing() })
 
     document.addEventListener('visibilitychange', async () => {
+      if (nativeListening) {                     // the Android app's recognizer
+        if (document.visibilityState === 'hidden')
+          nativeStopListening()
+        else
+          nativeResumeListening()
+        return
+      }
       if (!isInitialized) 
         return  // ← skip if first init hasn't completed yet
 
@@ -2318,7 +2273,7 @@ import { storage } from '@/composables/profileStorage.js'
 
     // if from chessvis, android or ios, the cookie and dummy are passed
     if (urlAction == "landing" || urlAction == "play" || 
-            urlAction == "android" || urlAction == "ios") {
+            urlAction == "android" || urlAction == "ios" || NATIVE_ACTIONS.includes(urlAction)) {
       const url_c = storage.getItem("url_c")
       const url_d = storage.getItem("url_d")
       if (url_c != null && url_d != null) {
@@ -2326,11 +2281,14 @@ import { storage } from '@/composables/profileStorage.js'
         const d = decodeURIComponent(url_d)
         connectionStore.setUserCookieDummy(c,d)            
       }
-      if (urlAction == "play" || urlAction == "android" || urlAction == "ios")
+      if (urlAction == "play" || urlAction == "android" || urlAction == "ios" || NATIVE_ACTIONS.includes(urlAction))
         startOnLandingPage = "no"
     }
     // an invite link goes straight to the challenge, not the landing page
     if (urlAction == LICHESS_INVITE_ACTION)
+      startOnLandingPage = "no"
+    // in the Android app, never the landing page, also after a reload (no ?a= then)
+    if (inNativeApp())
       startOnLandingPage = "no"
     
     // once a user plays a game, the "startOn..." flag is set to "no"
@@ -2349,6 +2307,17 @@ import { storage } from '@/composables/profileStorage.js'
       let afterLanding = null
       try { afterLanding = sessionStorage.getItem("afterLanding"); sessionStorage.removeItem("afterLanding") } catch (e) {}
       whereNext(afterLanding == "/datamenu" ? afterLanding : "/main_or_urlaction")
+    }
+    else if (nativeListens(languageInUse)) {
+      // the Android app listens (nativeBridge.js): straight in, as with touch only; the
+      // screens' word lists go to the app (newWordList), and what it hears comes back here
+      nativeListening = true
+      onNativeHeard((text) => handleResult({ result : { text } }))
+      connectionStore.setRunRequestFromLandingPage("no")
+      connectionStore.setAudioCanBeHeard(false)      // until the main menu's welcome is heard
+      if (currentWordlist.value)
+        nativeListen(translateEnglishWords(currentWordlist.value, true))
+      whereNext("/main_or_urlaction")
     }
     else {
       connectionStore.setRunRequestFromLandingPage("no")

@@ -4,7 +4,7 @@
 // A screen that can start on its own comes back as itself. A screen that needs
 // what the screen before it set up (a game being played, a Lichess challenge,
 // the game picked for analysis) comes back as the screen it was opened from.
-// Sign-in, subscription and landing pages come back as the main menu.
+// Sign-in and landing pages come back as the main menu.
 // This device only: it isn't synced.
 
 import { storage } from '@/composables/profileStorage.js'

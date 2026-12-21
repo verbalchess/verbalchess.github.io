@@ -86,7 +86,6 @@
   const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
 
   const isDark = ref(connectionStore.getDarkmode != "light")
-  var isSubscriber = connectionStore.getIsSubscriber
   // on this device: Continue Previous Game only when a game is open here (its own id; the
   // separately kept playComputerGameId can be out of step after a data load, Henry Dec 20)
   var openGameId = connectionStore.getUseServer ? connectionStore.getPlayComputerGameId
@@ -100,17 +99,13 @@
   const wordlistExplain = "command done"
   const wordlistTrigger = ref(0)
 
-  const wordlistMenu = "command scroll up down done explain subscribe ignore play computer blindfold friend game history continue previous mute listen";
+  const wordlistMenu = "command scroll up down done explain ignore play computer blindfold friend game history continue previous mute listen";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
 
-  const subscriberMessage = translatePhrase("Thanks for being a Subscriber! -- You have access to Komodo, Stockfish Maia Engines at all skill levels. Plus All Blindfold Stepping Stones. And the new, 'Play Friend'")
-  const freeMessage = translatePhrase("Your free account gives access to the Komodo Engine at its easiest setting only. For blindfold chess, you'll have two 'stepping stone' levels. See the 'Subscribe' screen for all the subscriber benefits")
-
   const standaloneMessage = translatePhrase("The Stockfish engine runs on this device. It can give piece odds when needed.")
-  const textMessage = ref(!connectionStore.getUseServer ? standaloneMessage :
-                          (isSubscriber == 1) ? subscriberMessage : freeMessage)
+  const textMessage = ref(!connectionStore.getUseServer ? standaloneMessage : "")
 
   const stringsOpenGame = [
           translateEnglishWords("Continue Previous Game"),
@@ -134,14 +129,10 @@
   const showState = ref(SHOW_MENU)
 
   const TOOLBAR_EXPLAIN = 0
-  const TOOLBAR_SUBSCRIBE = 1
 
-  // standalone has no subscriptions: no Subscribe button
   const toolbarElements = [
     { index : TOOLBAR_EXPLAIN, label : translateEnglishWords("Explain") ,disabled : false},
   ]
-  if (connectionStore.getUseServer)
-    toolbarElements.push({ index : TOOLBAR_SUBSCRIBE, label : translateEnglishWords("Subscribe") ,disabled : (isSubscriber == 1)})
 
   const toolbarTrigger = ref(0)
 
@@ -174,13 +165,11 @@
   function buildMenu() {
     menuItems.value = []
 
-    console.log("issubscriber",isSubscriber)
     console.log("keywords",menuUseKeyWords)
     const useStrings = (openGameId > 0) ? stringsOpenGame : stringsNoOpenGame
     for (var i=0; i < useStrings.length; i++)
       menuItems.value.push( { index : i, 
-                              label : useStrings[i],
-                              dim : menuUseKeyWords[i] == "friend" && isSubscriber == 0
+                              label : useStrings[i]
                               })
     console.log("menu items",menuItems.value)
   }
@@ -239,9 +228,6 @@
       case TOOLBAR_EXPLAIN :
         processWords("command explain")
         break
-      case TOOLBAR_SUBSCRIBE :
-        processWords("command subscribe")
-        break
     }
   }
 
@@ -274,10 +260,6 @@
         emit("mic-is-muted",microphoneIsMuted.value)
         connectionStore.setMicrophoneIsMuted(false)
         break
-      case "subscribe" :
-        if (isSubscriber == 0)
-          emit("where-next","/subscribe")
-        break
       case "explain" :
         explainTourInitialize(null)
         break;
@@ -297,9 +279,8 @@
         emit("where-next","/verbalplay")
         break
       case "friend" :
-        // two players on this device: nothing from the server, so standalone has it too
-        if (isSubscriber == 1 || !connectionStore.getUseServer)
-          emit("where-next","/friendplay")
+        // two players on this device: nothing from the server
+        emit("where-next","/friendplay")
         break
       case "history" :
         emit("where-next","/gamehistory")
@@ -347,9 +328,6 @@
         }
         if (currentWord == "friend") {
             return ["friend",""]
-        }
-        if (currentWord == "subscribe") {
-            return ["subscribe",""]
         }
         if (currentWord == "game" || currentWord == "history" ) {
             return ["history",""]

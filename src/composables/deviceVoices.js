@@ -12,15 +12,19 @@
 
 import { voiceAddMicrophoneSupport } from '@/composables/voicesSupport.js'
 import { guessVoiceGender } from '@/composables/deviceVoiceGenders.js'
+import { inNativeApp, nativeVoiceList, nativeSpeak } from '@/composables/nativeBridge.js'
 
 export const DEVICE_VENDOR = "device"
 
+// In the Android app (nativeBridge.js) the device's voices are the app's own.
 export function deviceVoicesAvailable() {
-  return typeof window !== "undefined" && "speechSynthesis" in window
+  return typeof window !== "undefined" && (inNativeApp() || "speechSynthesis" in window)
 }
 
 // The list fills in a moment after the page loads in some browsers.
 function loadVoices() {
+  if (inNativeApp())
+    return nativeVoiceList()
   return new Promise((resolve) => {
     if (!deviceVoicesAvailable()) {
       resolve([])
@@ -148,6 +152,12 @@ export async function speakWithDeviceVoice(text, lang, name, forOpponent, onFini
   let voice = candidates.find((v) => v.name == name)
   if (voice == null)
     voice = defaultVoice(candidates, forOpponent)
+
+  // the Android app speaks it, and stops listening while it does
+  if (inNativeApp()) {
+    nativeSpeak(text, voice?.lang || lang, voice?.name || "", () => reportSpeech(true), finish)
+    return
+  }
 
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = lang

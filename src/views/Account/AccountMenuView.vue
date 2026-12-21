@@ -58,12 +58,6 @@
         </ion-item>
 
         <ion-item v-if="useServer">
-          <ion-label @click="onClick('route','/cancel')">
-            {{ translateEnglishWords("Cancel Subscription") }}
-          </ion-label>
-        </ion-item>
-
-        <ion-item v-if="useServer">
           <ion-label @click="onClick('route','/delete_account')">
             {{ translateEnglishWords("Delete Account") }}
           </ion-label>
@@ -73,12 +67,6 @@
         <ion-item v-if="!useServer">
           <ion-label @click="onClick('route','/stayintouch')">
             {{ translatePhrase("Stay in Touch") }}
-          </ion-label>
-        </ion-item>
-
-        <ion-item v-if="SHOW_SUPPORT">
-          <ion-label @click="onClick('support','')">
-            {{ translatePhrase("Support Verbal Chess") }}
           </ion-label>
         </ion-item>
 
@@ -150,13 +138,9 @@
   
   const wordlistTrigger = ref(0)
 
-  // standalone mode has no accounts or subscriptions: those items and words are left out
+  // standalone mode has no accounts: those items and words are left out
   const useServer = connectionStore.getUseServer
 
-  // Support Verbal Chess: the Buy Me a Coffee page (one-time, or $3 / $5 a month), V4 only
-  const SUPPORT_URL = "https://buymeacoffee.com/hfeldman"
-  // off until after the first of the year (Henry): back on with  !useServer
-  const SHOW_SUPPORT = false
 
   // the same choices as tiles (voice off), with shorter names
   const tiles = connectionStore.getUseVoice == "no"
@@ -183,18 +167,11 @@
     if (!useServer)
       list.push({ label : translatePhrase("Player Profiles"), sub : profileLabel(), type : "route", go : "/profiles" })
     if (useServer) {
-      // here rather than on the main menu (voice off), which keeps to 8 tiles
-      list.push(connectionStore.getIsSubscriber == 1 ?
-                { label : translateEnglishWords("Subscriber"), sub : connectionStore.getSubscriberExpireDisplayString, type : "route", go : "/subscribe" } :
-                { label : translateEnglishWords("Subscribe"), type : "route", go : "/subscribe" })
-      list.push({ label : translateEnglishWords("Cancel Subscription"), type : "route", go : "/cancel" })
       list.push({ label : translateEnglishWords("Delete Account"), type : "route", go : "/delete_account" })
     }
     // V4: the Lichess team, the newsletter and email (Classic keeps its Contact page)
     if (!useServer)
       list.push({ label : translatePhrase("Stay in Touch"), type : "route", go : "/stayintouch" })
-    if (SHOW_SUPPORT)
-      list.push({ label : translatePhrase("Support Verbal Chess"), type : "support", go : "" })
     if (useServer)
       list.push({ label : translateEnglishWords("Contact"), type : "list", go : "contact" })
     list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
@@ -204,8 +181,8 @@
     return list
   })
   const wordlistMenu = useServer ?
-        "command log sign in register off contact terms board language your data sync connections explain ignore done cancel delete mute listen scroll down up" :
-        "command stay terms board language your data sync connections player profiles " + (SHOW_SUPPORT ? "support " : "") + "explain ignore done mute listen scroll down up";
+        "command log sign in register off contact terms board language your data sync connections explain ignore done delete mute listen scroll down up" :
+        "command stay terms board language your data sync connections player profiles explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
@@ -252,11 +229,6 @@
 
   function onClick(clickType,option) {
     //console.log("################### Click ",clickType,option)
-
-    if (clickType == 'support') {
-      window.open(SUPPORT_URL, "_blank", "noopener")
-      return
-    }
 
     if (clickType == 'route') {
       emit("where-next",option)
@@ -368,8 +340,6 @@ function processWords(text) {
         case "terms" :
           explainTourInitialize(termsPage,null)
           break
-        case "cancel" :
-          emit("where-next","/cancel")
           break
         case "delete" :
           emit("where-next","/delete_account")
@@ -395,10 +365,6 @@ function processWords(text) {
         case "profiles" :
           if (!useServer)
             emit("where-next","/profiles")
-          break
-        case "support" :
-          if (SHOW_SUPPORT)
-            onClick("support","")
           break
         case "stay" :
           if (!useServer)
@@ -450,14 +416,10 @@ function parseMenuCommands(words,currentWordIndex) {
       // "Player Profiles": either word
       if (currentWord == "player" || currentWord == "profiles")
         return ["profiles",""]
-      if (currentWord == "support")
-        return ["support",""]
       if (currentWord == "stay")
         return ["stay",""]
       if (currentWord == "contact")
         return ["contact",""]
-      if (currentWord == "cancel")
-        return ["cancel",""]
      if (currentWord == "delete")
         return ["delete",""]
       if (currentWord == "terms")
