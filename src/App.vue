@@ -244,6 +244,15 @@
       >
     </LearnMenuView>
   </div>
+  <div v-if="showState == SHOW_ENDGAMES" :key="showTrigger">
+    <EndgameView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  @string-to-speak="stringToSpeak"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </EndgameView>
+  </div>
   <div v-if="showState == SHOW_EXERCISES" :key="showTrigger">
     <ExercisesView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
@@ -547,6 +556,7 @@
   import LearnWithCoachView from '@/views/Learn/LearnWithCoachView.vue';
   import LearnMenuView from '@/views/Learn/LearnMenuView.vue';
   import ExercisesView from '@/views/Learn/ExercisesView.vue';
+  import EndgameView from '@/views/Learn/EndgameView.vue';
   import { currentId } from '@/composables/repertoireData.js';
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
@@ -681,6 +691,7 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_REVIEW_GAMES = 101       // My Games: one game explained, its turning points
   const SHOW_LEARN_MENU = 102         // Learn & My Games: My Games, Exercises, Study With Your Coach
   const SHOW_EXERCISES = 103          // Learn & My Games > Exercises: Their Threats, Your Checks, ...
+  const SHOW_ENDGAMES = 105          // Learn & My Games > Endgame Trainer
   const SHOW_EXPLORER = 84
   const SHOW_OPENINGS_MENU = 85
   const SHOW_REPERTOIRES = 86
@@ -1191,7 +1202,7 @@ import { storage } from '@/composables/profileStorage.js'
         SHOW_PUZZLES, SHOW_PUZZLE_MENU, SHOW_PUZZLE_HISTORY,
         SHOW_EXPLORER, SHOW_OPENINGS_MENU, SHOW_REPERTOIRES, SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL,
         SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_REPERTOIRE_IMPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS,
-        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_GAME_REVIEW, SHOW_LEARN_MENU, SHOW_EXERCISES]
+        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_GAME_REVIEW, SHOW_LEARN_MENU, SHOW_EXERCISES, SHOW_ENDGAMES]
 
   function stringToSpeak(usePlayerVoice,whatToSay,asked) {
     console.log("********** STRING",usePlayerVoice,whatToSay,asked ? "(spoken on a quiet screen)" : "",audioContext?.state)
@@ -1823,7 +1834,7 @@ import { storage } from '@/composables/profileStorage.js'
         "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
         "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
         "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
-        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/exercises" ]
+        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/exercises", "/endgames" ]
 
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
@@ -2014,6 +2025,9 @@ import { storage } from '@/composables/profileStorage.js'
         break
       case "/exercises" :
         showState.value = SHOW_EXERCISES
+        break
+      case "/endgames" :
+        showState.value = SHOW_ENDGAMES
         break
       case "/selectlanguage" :
         showState.value = SHOW_SELECT_LANGUAGE

@@ -4730,6 +4730,62 @@ const rawJson = [
         "de": "freie",
         "it": "liberi",
         "pt": "livres"
+    },
+    {
+        "en": "endgame",
+        "es": "final",
+        "fr": "finale",
+        "de": "endspiel",
+        "it": "finale",
+        "pt": "final"
+    },
+    {
+        "en": "endgames",
+        "es": "finales",
+        "fr": "finales",
+        "de": "endspiele",
+        "it": "finali",
+        "pt": "finais"
+    },
+    {
+        "en": "trainer",
+        "es": "entrenador",
+        "fr": "entraîneur",
+        "de": "trainer",
+        "it": "allenatore",
+        "pt": "treinador"
+    },
+    {
+        "en": "minor",
+        "es": "menores",
+        "fr": "mineures",
+        "de": "leichtfiguren",
+        "it": "minori",
+        "pt": "menores"
+    },
+    {
+        "en": "mixed",
+        "es": "mixtos",
+        "fr": "mixtes",
+        "de": "gemischt",
+        "it": "misti",
+        "pt": "mistos"
+    },
+    {
+        "en": "complex",
+        "es": "complejos",
+        "fr": "complexes",
+        "de": "komplex",
+        "it": "complessi",
+        "pt": "complexos"
+    },
+    {
+        "en": "any",
+        "es": "cualquiera",
+        "fr": "quelconque",
+        "de": "beliebig",
+        "it": "qualsiasi",
+        "pt": "qualquer"
     }
 ]
 
@@ -13804,6 +13860,310 @@ const phraseJson =
         "de": "Die Aufgaben konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
         "it": "Non è stato possibile caricare i problemi. Controlla la connessione e riprova.",
         "pt": "Não foi possível carregar os problemas. Verifique a sua ligação e tente novamente."
+    },
+    {
+        "en": "A draw.",
+        "es": "Tablas.",
+        "fr": "Nulle.",
+        "de": "Remis.",
+        "it": "Patta.",
+        "pt": "Empate."
+    },
+    {
+        "en": "Any Ending",
+        "es": "Cualquier final",
+        "fr": "N'importe quelle finale",
+        "de": "Beliebiges Endspiel",
+        "it": "Qualsiasi finale",
+        "pt": "Qualquer final"
+    },
+    {
+        "en": "Bishop and Knight Endings",
+        "es": "Finales de alfil y caballo",
+        "fr": "Finales de fou et cavalier",
+        "de": "Läufer- und Springerendspiele",
+        "it": "Finali di alfiere e cavallo",
+        "pt": "Finais de bispo e cavalo"
+    },
+    {
+        "en": "Checked moves",
+        "es": "Jugadas comprobadas",
+        "fr": "Coups vérifiés",
+        "de": "Geprüfte Züge",
+        "it": "Mosse verificate",
+        "pt": "Lances verificados"
+    },
+    {
+        "en": "Checkmate: you lost.",
+        "es": "Jaque mate: has perdido.",
+        "fr": "Échec et mat : vous avez perdu.",
+        "de": "Schachmatt: Du hast verloren.",
+        "it": "Scacco matto: hai perso.",
+        "pt": "Xeque-mate: perdeu."
+    },
+    {
+        "en": "Checkmate: you won.",
+        "es": "Jaque mate: has ganado.",
+        "fr": "Échec et mat : vous avez gagné.",
+        "de": "Schachmatt: Du hast gewonnen.",
+        "it": "Scacco matto: hai vinto.",
+        "pt": "Xeque-mate: ganhou."
+    },
+    {
+        "en": "Complex Endings",
+        "es": "Finales complejos",
+        "fr": "Finales complexes",
+        "de": "Komplexe Endspiele",
+        "it": "Finali complessi",
+        "pt": "Finais complexos"
+    },
+    {
+        "en": "Endgame Trainer",
+        "es": "Entrenador de finales",
+        "fr": "Entraîneur de finales",
+        "de": "Endspieltrainer",
+        "it": "Allenatore di finali",
+        "pt": "Treinador de finais"
+    },
+    {
+        "en": "In the real game, the player didn't win it.",
+        "es": "En la partida real, el jugador no lo ganó.",
+        "fr": "Dans la vraie partie, le joueur ne l'a pas gagnée.",
+        "de": "In der echten Partie hat der Spieler sie nicht gewonnen.",
+        "it": "Nella partita vera, il giocatore non l'ha vinta.",
+        "pt": "Na partida real, o jogador não a ganhou."
+    },
+    {
+        "en": "In the real game, the player held it.",
+        "es": "En la partida real, el jugador aguantó.",
+        "fr": "Dans la vraie partie, le joueur a tenu.",
+        "de": "In der echten Partie hat der Spieler gehalten.",
+        "it": "Nella partita vera, il giocatore ha tenuto.",
+        "pt": "Na partida real, o jogador aguentou."
+    },
+    {
+        "en": "In the real game, the player lost it.",
+        "es": "En la partida real, el jugador perdió.",
+        "fr": "Dans la vraie partie, le joueur a perdu.",
+        "de": "In der echten Partie hat der Spieler verloren.",
+        "it": "Nella partita vera, il giocatore ha perso.",
+        "pt": "Na partida real, o jogador perdeu."
+    },
+    {
+        "en": "In the real game, the player won it.",
+        "es": "En la partida real, el jugador la ganó.",
+        "fr": "Dans la vraie partie, le joueur l'a gagnée.",
+        "de": "In der echten Partie hat der Spieler sie gewonnen.",
+        "it": "Nella partita vera, il giocatore l'ha vinta.",
+        "pt": "Na partida real, o jogador ganhou-a."
+    },
+    {
+        "en": "Judged by Stockfish.",
+        "es": "Juzgado por Stockfish.",
+        "fr": "Jugé par Stockfish.",
+        "de": "Bewertet von Stockfish.",
+        "it": "Giudicato da Stockfish.",
+        "pt": "Avaliado pelo Stockfish."
+    },
+    {
+        "en": "Judged by the tablebase: exact.",
+        "es": "Juzgado por la base de finales: exacto.",
+        "fr": "Jugé par les tables de finales : exact.",
+        "de": "Bewertet von der Endspieldatenbank: exakt.",
+        "it": "Giudicato dalle tablebase: esatto.",
+        "pt": "Avaliado pelas tablebases: exato."
+    },
+    {
+        "en": "Level",
+        "es": "Nivel",
+        "fr": "Niveau",
+        "de": "Stufe",
+        "it": "Livello",
+        "pt": "Nível"
+    },
+    {
+        "en": "Mixed Endings",
+        "es": "Finales mixtos",
+        "fr": "Finales mixtes",
+        "de": "Gemischte Endspiele",
+        "it": "Finali misti",
+        "pt": "Finais mistos"
+    },
+    {
+        "en": "Moves that kept it",
+        "es": "Jugadas que lo mantenían",
+        "fr": "Coups qui le gardaient",
+        "de": "Züge, die es gehalten hätten",
+        "it": "Mosse che lo mantenevano",
+        "pt": "Lances que o mantinham"
+    },
+    {
+        "en": "No positions are left at this level.",
+        "es": "No quedan posiciones en este nivel.",
+        "fr": "Il ne reste plus de positions à ce niveau.",
+        "de": "Auf dieser Stufe sind keine Stellungen mehr übrig.",
+        "it": "Non restano posizioni a questo livello.",
+        "pt": "Não restam posições neste nível."
+    },
+    {
+        "en": "Not counted (again).",
+        "es": "No cuenta (otra vez).",
+        "fr": "Non compté (à nouveau).",
+        "de": "Nicht gezählt (noch einmal).",
+        "it": "Non contato (di nuovo).",
+        "pt": "Não contado (de novo)."
+    },
+    {
+        "en": "Not tried yet",
+        "es": "Sin probar",
+        "fr": "Pas encore essayé",
+        "de": "Noch nicht versucht",
+        "it": "Non ancora provato",
+        "pt": "Ainda não tentado"
+    },
+    {
+        "en": "Pawn Endings",
+        "es": "Finales de peones",
+        "fr": "Finales de pions",
+        "de": "Bauernendspiele",
+        "it": "Finali di pedoni",
+        "pt": "Finais de peões"
+    },
+    {
+        "en": "Play On",
+        "es": "Seguir jugando",
+        "fr": "Continuer",
+        "de": "Weiterspielen",
+        "it": "Continua",
+        "pt": "Continuar"
+    },
+    {
+        "en": "Players at this level",
+        "es": "Jugadores de este nivel",
+        "fr": "Joueurs de ce niveau",
+        "de": "Spieler dieser Stufe",
+        "it": "Giocatori di questo livello",
+        "pt": "Jogadores deste nível"
+    },
+    {
+        "en": "Players at this level manage",
+        "es": "Los jugadores de este nivel logran",
+        "fr": "Les joueurs de ce niveau réussissent",
+        "de": "Spieler dieser Stufe schaffen",
+        "it": "I giocatori di questo livello riescono nel",
+        "pt": "Os jogadores deste nível conseguem"
+    },
+    {
+        "en": "Queen Endings",
+        "es": "Finales de dama",
+        "fr": "Finales de dame",
+        "de": "Damenendspiele",
+        "it": "Finali di donna",
+        "pt": "Finais de dama"
+    },
+    {
+        "en": "Rook Endings",
+        "es": "Finales de torre",
+        "fr": "Finales de tour",
+        "de": "Turmendspiele",
+        "it": "Finali di torre",
+        "pt": "Finais de torre"
+    },
+    {
+        "en": "Stalemate: a draw.",
+        "es": "Ahogado: tablas.",
+        "fr": "Pat : nulle.",
+        "de": "Patt: remis.",
+        "it": "Stallo: patta.",
+        "pt": "Afogamento: empate."
+    },
+    {
+        "en": "The endgames could not be loaded.",
+        "es": "No se pudieron cargar los finales.",
+        "fr": "Les finales n'ont pas pu être chargées.",
+        "de": "Die Endspiele konnten nicht geladen werden.",
+        "it": "Non è stato possibile caricare i finali.",
+        "pt": "Não foi possível carregar os finais."
+    },
+    {
+        "en": "The opponent couldn't move. Check your connection, then Again.",
+        "es": "El rival no pudo mover. Comprueba tu conexión y pulsa Otra vez.",
+        "fr": "L'adversaire n'a pas pu jouer. Vérifiez votre connexion, puis À nouveau.",
+        "de": "Der Gegner konnte nicht ziehen. Prüfe deine Verbindung, dann Nochmal.",
+        "it": "L'avversario non è riuscito a muovere. Controlla la connessione, poi Di nuovo.",
+        "pt": "O adversário não conseguiu jogar. Verifique a ligação e depois De novo."
+    },
+    {
+        "en": "These endgames aren't on this device yet. Connect to the internet to download them.",
+        "es": "Estos finales aún no están en este dispositivo. Conéctate a internet para descargarlos.",
+        "fr": "Ces finales ne sont pas encore sur cet appareil. Connectez-vous à Internet pour les télécharger.",
+        "de": "Diese Endspiele sind noch nicht auf diesem Gerät. Verbinde dich mit dem Internet, um sie herunterzuladen.",
+        "it": "Questi finali non sono ancora su questo dispositivo. Connettiti a internet per scaricarli.",
+        "pt": "Estes finais ainda não estão neste dispositivo. Ligue-se à internet para os transferir."
+    },
+    {
+        "en": "You kept it all the way.",
+        "es": "Lo mantuviste hasta el final.",
+        "fr": "Vous l'avez gardé jusqu'au bout.",
+        "de": "Du hast es bis zum Ende gehalten.",
+        "it": "L'hai mantenuto fino in fondo.",
+        "pt": "Manteve-o até ao fim."
+    },
+    {
+        "en": "You kept it all the way. Play it out, or Next.",
+        "es": "Lo mantuviste hasta el final. Juégalo hasta el final, o Siguiente.",
+        "fr": "Vous l'avez gardé jusqu'au bout. Jouez-la jusqu'au bout, ou Suivant.",
+        "de": "Du hast es bis zum Ende gehalten. Spiel es aus, oder Weiter.",
+        "it": "L'hai mantenuto fino in fondo. Giocala fino alla fine, o Avanti.",
+        "pt": "Manteve-o até ao fim. Jogue-o até ao fim, ou Seguinte."
+    },
+    {
+        "en": "from your puzzle rating",
+        "es": "según tu rating de problemas",
+        "fr": "d'après votre classement aux problèmes",
+        "de": "nach deiner Aufgabenwertung",
+        "it": "dal tuo punteggio nei problemi",
+        "pt": "pela sua classificação nos problemas"
+    },
+    {
+        "en": "lets the win slip.",
+        "es": "deja escapar la victoria.",
+        "fr": "laisse échapper la victoire.",
+        "de": "verspielt den Gewinn.",
+        "it": "si lascia sfuggire la vittoria.",
+        "pt": "deixa escapar a vitória."
+    },
+    {
+        "en": "loses the draw.",
+        "es": "pierde las tablas.",
+        "fr": "perd la nulle.",
+        "de": "verspielt das Remis.",
+        "it": "perde la patta.",
+        "pt": "perde o empate."
+    },
+    {
+        "en": "of these endings.",
+        "es": "de estos finales.",
+        "fr": "de ces finales.",
+        "de": "dieser Endspiele.",
+        "it": "di questi finali.",
+        "pt": "destes finais."
+    },
+    {
+        "en": "to play and hold the draw.",
+        "es": "juegan y aguantan las tablas.",
+        "fr": "jouent et tiennent la nulle.",
+        "de": "am Zug: Remis halten.",
+        "it": "muove e tiene la patta.",
+        "pt": "jogam e seguram o empate."
+    },
+    {
+        "en": "to play and win.",
+        "es": "juegan y ganan.",
+        "fr": "jouent et gagnent.",
+        "de": "am Zug: gewinnen.",
+        "it": "muove e vince.",
+        "pt": "jogam e ganham."
     }
 ]
 

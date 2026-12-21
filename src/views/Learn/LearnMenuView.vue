@@ -70,8 +70,11 @@
                   words : ["study", "coach", "lesson"], where : "/learnwithcoach" }
   // checks, captures and threats, from real games (ExercisesView.vue)
   const exercises = { label : translateEnglishWords("Exercises"), words : ["exercises", "exercise"], where : "/exercises" }
-  const menuItems = exercisesVisible() ? [myGames, exercises, coach] : [myGames, coach]     // (hidden until ready)
-  const WORDS = "command done explain mute listen scroll up down games my exercises exercise study coach lesson"
+  // real endgames from real games, at the player's level (EndgameView.vue)
+  const endgames = { label : translatePhrase("Endgame Trainer"), words : ["endgame", "endgames", "trainer"], where : "/endgames" }
+  // (Exercises and the Endgame Trainer: hidden until ready, the same switch: ?exercises=on)
+  const menuItems = exercisesVisible() ? [myGames, exercises, endgames, coach] : [myGames, coach]
+  const WORDS = "command done explain mute listen scroll up down games my exercises exercise endgame endgames trainer study coach lesson"
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1
