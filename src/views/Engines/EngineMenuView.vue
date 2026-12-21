@@ -104,7 +104,7 @@
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
 
-  const standaloneMessage = translatePhrase("The Stockfish and Maia engines run on this device. Stockfish can give piece odds when needed.")
+  const standaloneMessage = translatePhrase("The Stockfish and Maia engines run on this device. Both can give piece odds when needed.")
   const textMessage = ref(!connectionStore.getUseServer ? standaloneMessage : "")
 
   const stringsOpenGame = [
