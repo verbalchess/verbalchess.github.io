@@ -1,3 +1,4 @@
+import './polyfills.js'          // before anything else: .at() and Object.hasOwn for older browsers
 import { createApp } from 'vue'
 import App from './App.vue'
 
