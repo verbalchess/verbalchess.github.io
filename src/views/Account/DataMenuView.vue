@@ -60,6 +60,13 @@
             <p>{{ connectDetail }}</p>
             <template v-if="!connected">
               <ion-button expand="block" @click="open('connect')">{{ connectLabel }}</ion-button>
+              <!-- the store apps: Dropbox shows a code in the browser, pasted here -->
+              <template v-if="awaitingCode">
+                <p>{{ codeSteps }}</p>
+                <ion-input v-model="dropboxCode" :placeholder="codePlaceholder" fill="outline" autocapitalize="off"
+                           autocorrect="off" :aria-label="codePlaceholder" @keyup.enter="connectWithCode" />
+                <ion-button expand="block" :disabled="busy || !dropboxCode.trim()" @click="connectWithCode">{{ codeConnectLabel }}</ion-button>
+              </template>
             </template>
             <template v-else>
               <p><b>{{ syncStatus }}</b></p>
@@ -122,6 +129,14 @@
             <ion-label class="ion-text-wrap">
               {{ connectLabel }}
               <div class="indent">{{ connectDetail }}</div>
+            </ion-label>
+          </ion-item>
+          <ion-item v-if="!connected && awaitingCode">
+            <ion-label class="ion-text-wrap">
+              {{ codeSteps }}
+              <ion-input v-model="dropboxCode" :placeholder="codePlaceholder" fill="outline" autocapitalize="off"
+                         autocorrect="off" :aria-label="codePlaceholder" @keyup.enter="connectWithCode" />
+              <ion-button expand="block" :disabled="busy || !dropboxCode.trim()" @click="connectWithCode">{{ codeConnectLabel }}</ion-button>
             </ion-label>
           </ion-item>
           <ion-item v-if="connected" button @click="open('sync')">
@@ -202,6 +217,7 @@
            pullChessvisData } from '@/composables/chessvisImport.js'
   import { savedGames } from '@/composables/localGame.js'
   import { isDropboxConnected, dropboxAccountName, lastSyncTime, startDropboxConnect, finishDropboxConnect,
+           dropboxUsesCode, finishDropboxCodeConnect,
            isReturnFromDropbox, disconnectDropbox, syncNow, linkedDevices } from '@/composables/dropboxSync.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
@@ -367,6 +383,30 @@
   const syncStatus = ref("")
   const syncing = ref(false)
 
+  // the store apps (dropboxUsesCode): after Sync with Dropbox, the code Dropbox shows
+  const awaitingCode = ref(false)
+  const dropboxCode = ref("")
+  const codeSteps = translatePhrase("Dropbox has opened in your browser. Sign in, tap Allow, then copy the code it shows and paste it here.")
+  const codePlaceholder = translatePhrase("Code from Dropbox")
+  const codeConnectLabel = translatePhrase("Connect")
+  async function connectWithCode() {
+    if (busy.value || !dropboxCode.value.trim())
+      return
+    busy.value = true
+    message.value = translatePhrase("Connecting to Dropbox") + "..."
+    const result = await finishDropboxCodeConnect(dropboxCode.value)
+    busy.value = false
+    if (result.error) {
+      message.value = translatePhrase(result.error)
+      return
+    }
+    awaitingCode.value = false
+    dropboxCode.value = ""
+    connected.value = true
+    showSyncStatus()
+    await runSync(true)
+  }
+
   doStartupCheck(true, () => {})
   showSummary()
   showSyncStatus()
@@ -456,6 +496,10 @@
     else if (key == "connect") {
       message.value = translatePhrase("Opening Dropbox") + "..."
       startDropboxConnect()
+      if (dropboxUsesCode()) {
+        awaitingCode.value = true
+        message.value = ""
+      }
     }
     else if (key == "sync")
       runSync()

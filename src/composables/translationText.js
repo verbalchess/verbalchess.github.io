@@ -13764,6 +13764,38 @@ const phraseJson =
         "de": "Sag „{1}“, wenn du das gelesen hast, oder „{2}“, um Dropbox einzurichten.",
         "it": "Di' \"{1}\" quando hai letto, oppure \"{2}\" per configurare Dropbox.",
         "pt": "Diga \"{1}\" quando tiver lido isto, ou \"{2}\" para configurar o Dropbox."
+    },
+    {
+        "en": "Connect",
+        "es": "Conectar",
+        "fr": "Connecter",
+        "de": "Verbinden",
+        "it": "Connetti",
+        "pt": "Ligar"
+    },
+    {
+        "en": "Code from Dropbox",
+        "es": "Código de Dropbox",
+        "fr": "Code de Dropbox",
+        "de": "Code von Dropbox",
+        "it": "Codice di Dropbox",
+        "pt": "Código do Dropbox"
+    },
+    {
+        "en": "Paste the code Dropbox showed you.",
+        "es": "Pega el código que te mostró Dropbox.",
+        "fr": "Collez le code que Dropbox vous a montré.",
+        "de": "Füge den Code ein, den Dropbox dir angezeigt hat.",
+        "it": "Incolla il codice che ti ha mostrato Dropbox.",
+        "pt": "Cole o código que o Dropbox lhe mostrou."
+    },
+    {
+        "en": "Dropbox has opened in your browser. Sign in, tap Allow, then copy the code it shows and paste it here.",
+        "es": "Dropbox se ha abierto en tu navegador. Inicia sesión, toca Permitir, copia el código que aparece y pégalo aquí.",
+        "fr": "Dropbox s'est ouvert dans votre navigateur. Connectez-vous, touchez Autoriser, puis copiez le code affiché et collez-le ici.",
+        "de": "Dropbox wurde in deinem Browser geöffnet. Melde dich an, tippe auf Zulassen, kopiere dann den angezeigten Code und füge ihn hier ein.",
+        "it": "Dropbox si è aperto nel browser. Accedi, tocca Consenti, poi copia il codice che appare e incollalo qui.",
+        "pt": "O Dropbox abriu no seu navegador. Inicie sessão, toque em Permitir, copie o código apresentado e cole-o aqui."
     }
 ]
 
