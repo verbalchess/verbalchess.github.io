@@ -10,7 +10,12 @@
       </div>
       <div v-show="showState == SHOW_LANGUAGES" :class="{ 'text-dark' : isDark,'text-light' : !isDark }">
         <TopLine :style="styleTopline" :title="selectLanageTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
-        <ion-list id="select-language" :style="styleLanguagesAvailable">
+        <!-- the Verbal Chess apps (nativeBridge.js) listen in English only -->
+        <div v-if="inApp" id="select-language" :style="styleLanguagesAvailable" class="app-note">
+          <p>In the Verbal Chess app, speech recognition is in English only, so the app is in English.</p>
+          <p>For Spanish, French, German, Italian or Portuguese, open <b>verbalchess.github.io</b> in your browser.</p>
+        </div>
+        <ion-list v-else id="select-language" :style="styleLanguagesAvailable">
           
           <ion-item>
             <ion-label color="danger">
@@ -70,6 +75,7 @@
   import { parseWordsSaid , buildWordListFromChoiceList, parseNumberWords } from '@/composables/wordlistSupport.js'
 import { translateEnglishWords , translatePhrase } from '@/composables/translation';
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
+import { inNativeApp } from '@/composables/nativeBridge.js'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
 
@@ -111,6 +117,7 @@ import { IS_CHESSVIS } from '@/composables/appFlavour.js'
     { index : TOOLBAR_UPDATE_LANGUAGE, label : translateEnglishWords("Update Language") ,disabled : true},
   ])
 
+  const inApp = inNativeApp()
   const selectLanageTitle = ref(translateEnglishWords("Select Language"))
   const originalLanguage = connectionStore.getLanguageInUse
 
@@ -242,6 +249,8 @@ import { IS_CHESSVIS } from '@/composables/appFlavour.js'
   }
 
   function onClick(index) {
+    if (inApp)
+      return                       // English only in the apps
 
     for (var i=0; i < languageItems.value.length; i++)
       languageItems.value[i].selected = false
@@ -404,4 +413,10 @@ ion-label {
     padding : 0px;
  }
 
+
+.app-note {
+  padding: 16px;
+  font-size: 1.1em;
+  line-height: 1.5;
+}
 </style>

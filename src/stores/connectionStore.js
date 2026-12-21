@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { logSet } from "@/composables/userData.js";
 import { storage } from '@/composables/profileStorage.js'
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
+import { inNativeApp } from '@/composables/nativeBridge.js'
 
 // The voices are kept apart for each mode: standalone can use the device's
 // own voices, which the server has no mp3 files for. Server mode keeps the
@@ -380,7 +381,8 @@ export const useConnectionStore = defineStore('connectionStore', {
       // Only the cloud voices are offered now (SYSTEM_VOICES_OFFERED): a line without a
       // recording is said by eSpeak (App.vue). The choice is kept, for if they come back.
       // Not one of our sites (CLOUD_VOICES_HOST): the system voices, whatever was kept.
-      this.speechSource = !CLOUD_VOICES_HOST ? "system" : SYSTEM_VOICES_OFFERED ? source : "cloud"
+      // In the Android app (nativeBridge.js): the app's own voices, which it speaks itself.
+      this.speechSource = (!CLOUD_VOICES_HOST || inNativeApp()) ? "system" : SYSTEM_VOICES_OFFERED ? source : "cloud"
       return this.speechSource
     },
     getSystemPlayerName() {
