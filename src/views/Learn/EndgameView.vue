@@ -203,6 +203,8 @@
   var counted = false                  // this position's result is in the player's results
   var practice = false                 // Again: the same position, not counted
   var lastSaid = ""
+  var solvedToTell = false             // solved, and said after the opponent's reply
+  var solvedTimer = null               // the green square goes
   var toldNext = false                 // what comes after solving one has been said, this visit
   const LOADING = 0, PLAYING = 1, THINKING = 2, RESULT = 3, EXPLORE = 4
   const phase = ref(LOADING)
@@ -293,6 +295,8 @@
     explore.stop()
     moveCheck++
     replies++
+    clearTimeout(solvedTimer)
+    solvedToTell = false
     phase.value = LOADING
     practice = !!again
     counted = false
@@ -410,22 +414,35 @@
       if (turn >= record.keep.length || !onLine) {
         judging = false
         count(true)
-        // solved; what comes next is said with the first one of the visit
-        const solved = translatePhrase("Solved!") + " " + (record.task == "win" ? translatePhrase("You kept the win.") : translatePhrase("You held the draw."))
-        const next = translatePhrase("Play it out, or Next.")
-        feedback.value = "✓ " + solved + " " + next
-        feedbackClass.value = "eg-good"
-        sayAloud(solved + (toldNext ? "" : " " + next))
-        toldNext = true
+        // solved: the square goes green now, and "Solved!" comes after the opponent's reply
+        solvedToTell = true
+        markSolved(chosen.to)
       }
-      else {
-        feedback.value = "✓ " + chosen.san
-        feedbackClass.value = "eg-good"
-      }
+      feedback.value = "✓ " + chosen.san
+      feedbackClass.value = "eg-good"
       setProgress()
     }
     if (gameOver()) return
     opponentMove()
+  }
+  const SOLVED_MS = 2000
+  function markSolved(square) {
+    clearTimeout(solvedTimer)
+    setMarks([{ square, color : "green" }])
+    // (only this square: the player may have picked up the next piece)
+    solvedTimer = setTimeout(() => { squareMarks.value = [{ square, color : "ignore" }] }, SOLVED_MS)
+  }
+  // after the opponent's reply. The player moves to play on, or takes the next one; that's
+  // said with the first one of the visit
+  function tellSolved() {
+    if (!solvedToTell) return
+    solvedToTell = false
+    const solved = translatePhrase("Solved!") + " " + (record.task == "win" ? translatePhrase("You kept the win.") : translatePhrase("You held the draw."))
+    const next = translatePhrase("Play it out, or Next.")
+    feedback.value = "✓ " + solved + " " + next
+    feedbackClass.value = "eg-good"
+    sayAloud(solved + (toldNext ? "" : " " + next))
+    toldNext = true
   }
   // animate: a spoken move and the opponent's. A move made on the board is already there:
   // animating it would send the piece back and move it again
@@ -497,8 +514,11 @@
     if (thisReply != replies || record != thisRecord || phase.value != THINKING) return
     const move = uci ? moveFrom(chess.fen(), uci) : null
     if (!move) {
-      feedback.value = translatePhrase("The opponent couldn't move. Check your connection, then Again.")
-      feedbackClass.value = "eg-bad"
+      const solved = solvedToTell          // (solved all the same)
+      tellSolved()
+      const noReply = translatePhrase("The opponent couldn't move. Check your connection, then Again.")
+      feedback.value = solved ? feedback.value + " " + noReply : noReply
+      feedbackClass.value = solved ? "eg-good" : "eg-bad"
       toResult()
       return
     }
@@ -507,6 +527,7 @@
     lastSaid = said
     sayAsOpponent(said)
     if (gameOver()) return
+    tellSolved()
     phase.value = PLAYING
     availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
     setToolbar()
@@ -516,6 +537,7 @@
   function gameOver() {
     if (!chess.isGameOver()) return false
     over = true
+    solvedToTell = false                 // (the end says it all)
     let text
     let managed
     if (chess.isCheckmate()) {
