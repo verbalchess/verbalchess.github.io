@@ -35,6 +35,7 @@ import { addImportedGame } from '@/composables/localGame.js'
 import { importRun } from '@/composables/visualizationProgress.js'
 import { storage } from '@/composables/profileStorage.js'
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
+import { inNativeApp } from '@/composables/nativeBridge.js'
 
 const SERVER = "https://www.chessvis.com/"
 const COOKIE_KEY = "chessvisCookie"          // this device only (not synced)
@@ -130,15 +131,40 @@ const ADOPTED_KEY = "chessvisAdopted"         // "yes" once the old sign-in has 
 const AUTO_KEY = "chessvisAutoPulled"         // "yes" once the automatic pull has worked
 
 // { email, guest } when the old ChessVis's sign-in is (now) this import's, else null
+//
+// Verbal Chess (Henry, Dec 21) the same, where the old sign-in can be: the new Android and
+// iPhone apps, which hand over the old apps' sign-in (?c=&d=), and verbalchess.fun, which
+// gets the free version in January (Classic's sign-in is in that browser). Not at
+// verbalchess.github.io: no old sign-in can be there, only a guest one the server handed
+// this version. Never in Classic (the server build), whose sign-in is its own.
+function oldSignInPossible() {
+  if (IS_CHESSVIS)
+    return true
+  if (import.meta.env.VITE_STANDALONE != "yes")
+    return false
+  return inNativeApp() || /(^|\.)verbalchess\.fun$/.test(location.hostname)
+}
+
+// the old sign-in: as kept ("cookie", "dummy"), or as the app handed it over this time
+function oldSignIn() {
+  let cookie = localStorage.getItem("cookie") || "", dummy = localStorage.getItem("dummy")
+  if (!cookie && inNativeApp()) {
+    try {
+      cookie = decodeURIComponent(localStorage.getItem("url_c") || "")
+      dummy = decodeURIComponent(localStorage.getItem("url_d") || "1")
+    } catch (e) { cookie = "" }
+  }
+  return { cookie, guest : dummy != "0" }
+}
+
 export function oldChessvisUser() {
-  if (!IS_CHESSVIS)
+  if (!oldSignInPossible())
     return null
   try {
     if (storage.getItem(ADOPTED_KEY) != "yes") {
       storage.setItem(ADOPTED_KEY, "yes")
-      const cookie = localStorage.getItem("cookie") || ""
+      const { cookie, guest } = oldSignIn()
       if (cookie && !storage.getItem(COOKIE_KEY)) {
-        const guest = localStorage.getItem("dummy") != "0"
         storage.setItem(COOKIE_KEY, cookie)
         storage.setItem(EMAIL_KEY, guest ? "" : (localStorage.getItem("email") || ""))
         storage.setItem("chessvisGuest", guest ? "yes" : "no")
@@ -153,7 +179,7 @@ export function oldChessvisUser() {
 }
 
 // The automatic first pull: a promise of pullChessvisData's result, or null when there's
-// nothing to do (not the ChessVis build, no old sign-in, or already done). One at a time.
+// nothing to do (no old sign-in, or already done). One at a time.
 let autoPull = null
 export function autoPullOldChessvis() {
   if (!oldChessvisUser())
@@ -188,6 +214,17 @@ export function whenAutoPulled() {
     autoPullWaiters.push(resolve)
     setTimeout(() => resolve({ error : "slow" }), 60000)
   })
+}
+
+// ---- the notice that the data has moved (ChessvisMovedNotice in ChessVis, DataMovedView in
+// Verbal Chess): until it's been seen, at each start, for someone with an old sign-in
+const SEEN_KEY = "chessvisMovedNotice"        // "ok" once OK (or Set Up Dropbox) is tapped
+export function movedNoticeDue() {
+  try { if (storage.getItem(SEEN_KEY) == "ok") return false } catch (e) { return false }
+  return !!oldChessvisUser()
+}
+export function movedNoticeSeen() {
+  try { storage.setItem(SEEN_KEY, "ok") } catch (e) {}
 }
 
 // ---- ChessVis's moves -> this app's, position by position

@@ -13708,6 +13708,62 @@ const phraseJson =
         "de": "Halte deine Geräte auf dem gleichen Stand, mit einer Sicherung: Verbinde dein eigenes Dropbox.",
         "it": "Tieni i dispositivi allineati, con un backup: collega il tuo Dropbox.",
         "pt": "Mantenha os seus dispositivos em dia, com uma cópia de segurança: ligue o seu próprio Dropbox."
+    },
+    {
+        "en": "Your data has moved",
+        "es": "Tus datos se han trasladado",
+        "fr": "Vos données ont déménagé",
+        "de": "Deine Daten sind umgezogen",
+        "it": "I tuoi dati si sono spostati",
+        "pt": "Os seus dados mudaram de lugar"
+    },
+    {
+        "en": "Verbal Chess has changed: your data is now kept on this device",
+        "es": "Verbal Chess ha cambiado: tus datos ahora se guardan en este dispositivo",
+        "fr": "Verbal Chess a changé : vos données sont maintenant conservées sur cet appareil",
+        "de": "Verbal Chess hat sich geändert: Deine Daten werden jetzt auf diesem Gerät gespeichert",
+        "it": "Verbal Chess è cambiato: ora i tuoi dati sono conservati su questo dispositivo",
+        "pt": "O Verbal Chess mudou: os seus dados estão agora guardados neste dispositivo"
+    },
+    {
+        "en": "Verbal Chess no longer keeps your puzzles, repertoires and games on its server. They now live on this device, in this app.",
+        "es": "Verbal Chess ya no guarda tus problemas, repertorios y partidas en su servidor. Ahora están en este dispositivo, en esta app.",
+        "fr": "Verbal Chess ne conserve plus vos problèmes, répertoires et parties sur son serveur. Ils se trouvent désormais sur cet appareil, dans cette application.",
+        "de": "Verbal Chess speichert deine Aufgaben, Repertoires und Partien nicht mehr auf seinem Server. Sie sind jetzt auf diesem Gerät, in dieser App.",
+        "it": "Verbal Chess non conserva più i tuoi problemi, repertori e partite sul suo server. Ora si trovano su questo dispositivo, in questa app.",
+        "pt": "O Verbal Chess já não guarda os seus problemas, repertórios e partidas no servidor. Estão agora neste dispositivo, nesta aplicação."
+    },
+    {
+        "en": "Bringing your data over...",
+        "es": "Trayendo tus datos...",
+        "fr": "Récupération de vos données...",
+        "de": "Deine Daten werden übernommen...",
+        "it": "Sto portando qui i tuoi dati...",
+        "pt": "A trazer os seus dados..."
+    },
+    {
+        "en": "There was no data to bring over.",
+        "es": "No había datos que traer.",
+        "fr": "Il n'y avait aucune donnée à récupérer.",
+        "de": "Es gab keine Daten zu übernehmen.",
+        "it": "Non c'erano dati da portare qui.",
+        "pt": "Não havia dados para trazer."
+    },
+    {
+        "en": "Your data has been brought over.",
+        "es": "Tus datos se han traído.",
+        "fr": "Vos données ont été récupérées.",
+        "de": "Deine Daten wurden übernommen.",
+        "it": "I tuoi dati sono stati portati qui.",
+        "pt": "Os seus dados foram trazidos."
+    },
+    {
+        "en": "Say \"{1}\" when you've read this, or \"{2}\" to set up Dropbox.",
+        "es": "Di \"{1}\" cuando lo hayas leído, o \"{2}\" para configurar Dropbox.",
+        "fr": "Dites « {1} » une fois que vous avez lu ceci, ou « {2} » pour configurer Dropbox.",
+        "de": "Sag „{1}“, wenn du das gelesen hast, oder „{2}“, um Dropbox einzurichten.",
+        "it": "Di' \"{1}\" quando hai letto, oppure \"{2}\" per configurare Dropbox.",
+        "pt": "Diga \"{1}\" quando tiver lido isto, ou \"{2}\" para configurar o Dropbox."
     }
 ]
 
