@@ -350,8 +350,7 @@
       slipped(chosen)
       return
     }
-    playMove(chosen)
-    sayAloud(spoken(chosen) + ".")
+    playMove(chosen)                  // (not spoken: only the task and how it finished are)
     if (judging) {
       turn++
       // the later checks follow the best line, so a keeping move off it ends them, managed
@@ -393,7 +392,7 @@
     feedback.value = "✗ " + chosen.san + " " + verdict + " " + translatePhrase("Moves that kept it") + ": " +
                      keeping.map((m) => m.san).join(", ") + "."
     feedbackClass.value = "eg-bad"
-    sayAloud(spoken(chosen) + ": " + verdict)
+    sayAloud(spoken(chosen) + " " + verdict)
     toResult()
   }
   // Show: the moves that keep it here, counted as not managed
@@ -434,8 +433,7 @@
     }
     playMove(move)
     const said = colourName(move.color) + ": " + spoken(move) + "."
-    lastSaid = said
-    sayAloud(said)
+    lastSaid = said                   // not spoken; "repeat" says it
     if (gameOver()) return
     phase.value = PLAYING
     availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
@@ -536,7 +534,7 @@
   }
   function explorePlay(uci) {
     const made = explore.playUci(uci)
-    if (made) sayAloud(spoken(made) + ".")
+    if (made) lastSaid = spoken(made) + "."
   }
   watch(() => explore.fen.value, (fen) => {
     if (phase.value != EXPLORE || !fen) return
