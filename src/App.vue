@@ -677,7 +677,7 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_PUZZLE_HISTORY = 82
   const SHOW_DATA_MENU = 83
   const SHOW_STAY_IN_TOUCH = 100      // Preferences > Stay in Touch (V4)
-  const SHOW_DATA_MOVED = 101         // Verbal Chess: the data has moved (old users, until OK)
+  const SHOW_DATA_MOVED = 104         // Verbal Chess: the data has moved (old users, until OK)
   const SHOW_REVIEW_GAMES = 101       // My Games: one game explained, its turning points
   const SHOW_LEARN_MENU = 102         // Learn & My Games: My Games, Exercises, Study With Your Coach
   const SHOW_EXERCISES = 103          // Learn & My Games > Exercises: Their Threats, Your Checks, ...
