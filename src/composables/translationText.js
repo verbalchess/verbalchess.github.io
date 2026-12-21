@@ -13623,6 +13623,142 @@ const phraseJson =
         "de": "Stimmen wählen",
         "it": "Scegli le voci",
         "pt": "Escolher vozes"
+    },
+    {
+        "en": "Forgot password?",
+        "es": "¿Olvidaste la contraseña?",
+        "fr": "Mot de passe oublié ?",
+        "de": "Passwort vergessen?",
+        "it": "Password dimenticata?",
+        "pt": "Esqueceu-se da palavra-passe?"
+    },
+    {
+        "en": "Enter your ChessVis email, and a 6-digit code will be sent to it.",
+        "es": "Escribe tu correo de ChessVis y te enviaremos un código de 6 cifras.",
+        "fr": "Saisissez votre e-mail ChessVis : un code à 6 chiffres vous sera envoyé.",
+        "de": "Gib deine ChessVis-E-Mail ein, dann wird ein 6-stelliger Code daran geschickt.",
+        "it": "Inserisci l'email di ChessVis: ti verrà inviato un codice di 6 cifre.",
+        "pt": "Introduza o seu e-mail do ChessVis e será enviado um código de 6 dígitos."
+    },
+    {
+        "en": "Send code",
+        "es": "Enviar código",
+        "fr": "Envoyer le code",
+        "de": "Code senden",
+        "it": "Invia codice",
+        "pt": "Enviar código"
+    },
+    {
+        "en": "A code is on its way to {1}. It works for 10 minutes.",
+        "es": "Se ha enviado un código a {1}. Sirve durante 10 minutos.",
+        "fr": "Un code a été envoyé à {1}. Il est valable 10 minutes.",
+        "de": "Ein Code ist unterwegs an {1}. Er gilt 10 Minuten.",
+        "it": "Un codice è in arrivo a {1}. Vale per 10 minuti.",
+        "pt": "Foi enviado um código para {1}. É válido durante 10 minutos."
+    },
+    {
+        "en": "6-digit code",
+        "es": "Código de 6 cifras",
+        "fr": "Code à 6 chiffres",
+        "de": "6-stelliger Code",
+        "it": "Codice di 6 cifre",
+        "pt": "Código de 6 dígitos"
+    },
+    {
+        "en": "Check code",
+        "es": "Comprobar código",
+        "fr": "Vérifier le code",
+        "de": "Code prüfen",
+        "it": "Verifica codice",
+        "pt": "Verificar código"
+    },
+    {
+        "en": "Send a new code",
+        "es": "Enviar otro código",
+        "fr": "Envoyer un nouveau code",
+        "de": "Neuen Code senden",
+        "it": "Invia un nuovo codice",
+        "pt": "Enviar um novo código"
+    },
+    {
+        "en": "New password",
+        "es": "Nueva contraseña",
+        "fr": "Nouveau mot de passe",
+        "de": "Neues Passwort",
+        "it": "Nuova password",
+        "pt": "Nova palavra-passe"
+    },
+    {
+        "en": "New password again",
+        "es": "Repite la nueva contraseña",
+        "fr": "Confirmez le nouveau mot de passe",
+        "de": "Neues Passwort wiederholen",
+        "it": "Ripeti la nuova password",
+        "pt": "Repita a nova palavra-passe"
+    },
+    {
+        "en": "Set password",
+        "es": "Guardar contraseña",
+        "fr": "Enregistrer le mot de passe",
+        "de": "Passwort speichern",
+        "it": "Salva password",
+        "pt": "Guardar palavra-passe"
+    },
+    {
+        "en": "Cancel",
+        "es": "Cancelar",
+        "fr": "Annuler",
+        "de": "Abbrechen",
+        "it": "Annulla",
+        "pt": "Cancelar"
+    },
+    {
+        "en": "Please enter your email.",
+        "es": "Escribe tu correo.",
+        "fr": "Saisissez votre e-mail.",
+        "de": "Bitte gib deine E-Mail ein.",
+        "it": "Inserisci la tua email.",
+        "pt": "Introduza o seu e-mail."
+    },
+    {
+        "en": "That code isn't right.",
+        "es": "Ese código no es correcto.",
+        "fr": "Ce code n'est pas le bon.",
+        "de": "Der Code stimmt nicht.",
+        "it": "Il codice non è corretto.",
+        "pt": "Esse código não está correto."
+    },
+    {
+        "en": "That code has expired. Send a new one.",
+        "es": "Ese código ha caducado. Pide uno nuevo.",
+        "fr": "Ce code a expiré. Demandez-en un nouveau.",
+        "de": "Der Code ist abgelaufen. Fordere einen neuen an.",
+        "it": "Il codice è scaduto. Richiedine uno nuovo.",
+        "pt": "Esse código expirou. Peça um novo."
+    },
+    {
+        "en": "Please enter a new password.",
+        "es": "Escribe una nueva contraseña.",
+        "fr": "Saisissez un nouveau mot de passe.",
+        "de": "Bitte gib ein neues Passwort ein.",
+        "it": "Inserisci una nuova password.",
+        "pt": "Introduza uma nova palavra-passe."
+    },
+    {
+        "en": "The passwords don't match.",
+        "es": "Las contraseñas no coinciden.",
+        "fr": "Les mots de passe ne correspondent pas.",
+        "de": "Die Passwörter stimmen nicht überein.",
+        "it": "Le password non coincidono.",
+        "pt": "As palavras-passe não coincidem."
+    },
+    {
+        "en": "Password changed.",
+        "es": "Contraseña cambiada.",
+        "fr": "Mot de passe modifié.",
+        "de": "Passwort geändert.",
+        "it": "Password cambiata.",
+        "pt": "Palavra-passe alterada."
     }
 ]
 

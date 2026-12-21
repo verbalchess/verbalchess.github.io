@@ -75,6 +75,8 @@
               <ion-button expand="block" :disabled="busy" @click="getChessvisData">{{ chessvisLabel }}</ion-button>
               <ion-button expand="block" fill="outline" @click="signOutChessvis">{{ signOutLabel }}</ion-button>
             </template>
+            <ChessvisPasswordReset v-else-if="resettingPassword" :start-email="chessvisEmailText"
+                                   @reset="afterPasswordReset" @cancel="resettingPassword = false" />
             <template v-else>
               <p>{{ signInFirst }}</p>
               <ion-item>
@@ -86,6 +88,7 @@
                            :label="passwordLabel" label-placement="stacked" @keyup.enter="signInChessvis" />
               </ion-item>
               <ion-button expand="block" :disabled="busy" @click="signInChessvis">{{ signInAndGet }}</ion-button>
+              <ion-button expand="block" fill="clear" :disabled="busy" @click="forgotPassword">{{ forgotLabel }}</ion-button>
             </template>
           </template>
           <p class="data-message" role="status" aria-live="polite" v-if="message">{{ message }}</p>
@@ -144,7 +147,11 @@
               {{ signOutLabel }}
             </ion-button>
           </ion-item>
-          <template v-if="signingIn">
+          <ion-item v-if="signingIn && resettingPassword" lines="none">
+            <ChessvisPasswordReset class="full-width" :start-email="chessvisEmailText"
+                                   @reset="afterPasswordReset" @cancel="resettingPassword = false" />
+          </ion-item>
+          <template v-else-if="signingIn">
             <ion-item>
               <ion-input ref="emailInput" v-model="chessvisEmailText" type="email" autocomplete="username"
                          :label="emailLabel" label-placement="stacked" />
@@ -153,6 +160,9 @@
               <ion-input v-model="chessvisPassword" type="password" autocomplete="current-password"
                          :label="passwordLabel" label-placement="stacked" @keyup.enter="signInChessvis" />
               <ion-button slot="end" :disabled="busy" @click="signInChessvis">{{ signInLabel }}</ion-button>
+            </ion-item>
+            <ion-item lines="none">
+              <ion-button fill="clear" :disabled="busy" @click="forgotPassword">{{ forgotLabel }}</ion-button>
             </ion-item>
           </template>
           <ion-item class="text-message">
@@ -177,6 +187,7 @@
   import { computed } from "@vue/reactivity"
   import { ref, watch, nextTick } from 'vue'
   import ToolBar from '@/components/ToolBar.vue'
+  import ChessvisPasswordReset from '@/components/ChessvisPasswordReset.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
   import MenuTiles from '@/components/MenuTiles.vue'
@@ -231,6 +242,7 @@
   const signedInAs = translatePhrase("Signed in as")
   const signOutLabel = translatePhrase("Sign out")
   const emailLabel = translatePhrase("ChessVis email")
+  const forgotLabel = translatePhrase("Forgot password?")
   const passwordLabel = translatePhrase("Password")
   const signInLabel = translatePhrase("Sign in")
 
@@ -349,6 +361,7 @@
   const signingIn = ref(false)
   const chessvisEmailText = ref("")
   const chessvisPassword = ref("")
+  const resettingPassword = ref(false)     // the forgotten-password steps (ChessvisPasswordReset)
   const emailInput = ref(null)
   const busy = ref(false)
   const syncStatus = ref("")
@@ -483,6 +496,19 @@
     chessvisSignedIn.value = true
     chessvisAccount.value = chessvisEmail()
     await getChessvisData()
+  }
+
+  function forgotPassword() {
+    message.value = ""
+    resettingPassword.value = true
+  }
+
+  // the new password is set: sign in with it, and get the data as a sign-in does
+  async function afterPasswordReset(account) {
+    resettingPassword.value = false
+    chessvisEmailText.value = account.email
+    chessvisPassword.value = account.password
+    await signInChessvis()
   }
 
   function signOutChessvis() {
@@ -699,5 +725,8 @@
   padding: 8px 10px;
   font-weight: 600;
   border-left: 4px solid var(--ion-color-primary);
+}
+.full-width {
+  width: 100%;
 }
 </style>
