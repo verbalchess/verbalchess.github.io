@@ -66,8 +66,8 @@
   //
   // A lesson asks for a move and tells why it's right, in a sentence. Every other move was
   // judged beforehand (scripts/build_lessons.py), so no engine is needed here:
-  //   good    as quick: it counts, and then his move is played
-  //   slow    it keeps the result: once more, please; the second time his move is shown
+  //   good    as quick: it counts, and then the player makes his move too ("Let's follow...")
+  //   slow    it keeps the result: once more, please; the second time it counts, as above
   //   spoils  the reply that punishes it is played, then it's taken back
   // Hint says the idea first, then shows the move. Then the same position without help
   // (playOn.js, Stockfish at full strength), and another like it: made up for the mates,
@@ -249,14 +249,16 @@
       if (area) area.scrollTo({ top : area.scrollHeight, behavior : "smooth" })
     })
   }
-  // (paler: all before the last answer)
-  const isOld = (x) => x.n < nowAt.value - 1 || (x.n == nowAt.value - 1 && x.kind == "le-ask")
+  // (paler: all before the last answer, and every question but the last)
+  const isOld = (x) => x.n < nowAt.value - 1 || (x.kind == "le-ask" && x != record.value.findLast((y) => y.kind == "le-ask"))
   function explain(text) {
     told.value = text
     add("le-told", text)
   }
-  function question(text) {
+  let askAloud = ""                    // (the question as the voice says it)
+  function question(text, aloud = text) {
     ask.value = text
+    askAloud = aloud
     add("le-ask", text)
   }
 
@@ -304,8 +306,10 @@
   }
   const step = () => lesson.steps[n]
   const choices = ref([])              // the two answers of a question without a move
+  let following = false                // another good move was played: now his, by the player
   function askStep() {
     slowTries = hintsGiven = 0
+    following = false
     hintText.value = ""
     saidBefore[n] = record.value.length
     question(step().ask)
@@ -356,10 +360,15 @@
     hintText.value = ""
     const others = (s.others || {})[chosen.san]
     if (uci == s.uci) {
-      right(chosen, said, "")
+      right(chosen, said)
       return
     }
     told.value = ""
+    if (following) {
+      if (!await pause(300)) return
+      follow(true)
+      return
+    }
     const verdict = s.judged[uci] || ["slow"]
     if (verdict[0] == "good" || (verdict[0] == "slow" && slowTries > 0)) {
       const his = moveFrom(chess.fen(), s.uci)
@@ -367,10 +376,9 @@
                    " Capablanca played "
       show(true, text + his.san + ".", chosen)
       tell(spoken(chosen) + ". " + text + spoken(his) + ".")
-      if (!await pause(2200)) return
-      po.showFen(chess.fen())
-      if (!await pause(400)) return
-      right(his, true, "", true)
+      if (!await pause(1800)) return
+      following = true
+      follow()
       return
     }
     if (verdict[0] == "slow") {
@@ -401,6 +409,16 @@
     setMarks([])
     allowMoves()
   }
+  // the piece goes back, and the player makes his move (Henry, Dec 22)
+  function follow(again = false) {
+    const his = moveFrom(chess.fen(), step().uci)
+    const text = "Let's follow Capablanca's move"
+    po.showFen(chess.fen())
+    question(text + ".", text + ": " + spoken(his) + ".")
+    tell(again ? askAloud : ask.value)                   // (the first time, the move was just said)
+    po.flashArrows([arrow(his, "blue")])
+    allowMoves()
+  }
   // good: true, false, or null for neither; with the move it's about
   function show(good, text, move = null) {
     feedback.value = (good ? "✓ " : good === false ? "✗ " : "") + text
@@ -408,15 +426,15 @@
     add("le-feedback " + feedbackClass.value, (good ? "✓ " : good === false ? "✗ " : "") + (move ? move.san + ". " : "") + text)
   }
   // his move: on the board, why it's right, the reply, and the next question
-  async function right(m, animate, before, keep = false) {
+  async function right(m, animate) {
     const s = step()
     if (animate) showMove(uciOf(m))
     else { chess.move(m); po.showFen(chess.fen()) }
     po.markSquare(m.to, "green")
-    if (!keep) show(true, m.san)
+    show(true, m.san)
     explain(s.say)
     ask.value = ""
-    tell((keep ? "" : spoken(m) + ". ") + s.say)
+    tell(spoken(m) + ". " + s.say)
     if (s.replyUci) {
       if (!await pause(1300)) return
       showMove(s.replyUci, true)
@@ -460,7 +478,7 @@
     if (mode.value == ALONE) { po.hint(); return }
     if (busy || mode.value != GUIDED || !step().hint) return
     let aloud = hintText.value = step().hint
-    if (hintsGiven++ > 0) {
+    if (following || hintsGiven++ > 0) {
       const m = moveFrom(chess.fen(), step().uci)
       po.flashArrows([arrow(m, "blue")])
       hintText.value = m.san
@@ -584,7 +602,7 @@
   // Say: what's on the screen, out loud: the explanation, or what was wrong, then the question
   function sayScreen() {
     const wrong = feedbackClass.value == "le-good" ? "" : feedback.value.replace("✗ ", "")
-    tell([told.value, wrong, ask.value].filter(Boolean).join(" "))
+    tell([told.value, wrong, ask.value && askAloud].filter(Boolean).join(" "))
   }
 
   // ---- what was said
