@@ -114,8 +114,10 @@ function writeAll(all) {
   try { storage.setItem(KEY, JSON.stringify(all)) } catch (error) {}
 }
 // { family : "any", band : null } (band null: from the player's puzzle rating)
+// engine and skill: who the opponent is and how strong (Maia's rating). For now it's always
+// Maia at the level's rating; a choice on the trainer's list is to come (Henry, Dec 22)
 export function loadEndgameSettings() {
-  return { family : "any", band : null, ...(readAll().settings || {}) }
+  return { family : "any", band : null, engine : "maia", skill : null, ...(readAll().settings || {}) }
 }
 export function saveEndgameSettings(settings) {
   const all = readAll()
