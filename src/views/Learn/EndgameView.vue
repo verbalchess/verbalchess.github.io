@@ -211,8 +211,8 @@
     listRows.value = [...CHOICES.map((f) => ({ name : familyName(f),
                                                tried : f == "any" ? FAMILIES.reduce((sum, g) => sum + tried(g), 0) : tried(f) })),
                       { name : historyTitle, tried : 0 }]
-    settingsLine.value = [translatePhrase("Level") + ": " + bandName(band.value), ENGINE_NAMES[settings.value.engine],
-                          translatePhrase("Skill") + " " + settings.value.skill].join(" · ")
+    settingsLine.value = translatePhrase("Level") + ": " + bandName(band.value) + " · " + translatePhrase("Opponent is") + ": " +
+                         ENGINE_NAMES[settings.value.engine] + " " + translatePhrase("at Skill") + " " + settings.value.skill
   }
   function pickRow(i) {
     if (i < CHOICES.length) openFamily(i)
@@ -579,6 +579,8 @@
   }
   // the record's first position on the board
   function layPosition() {
+    // (a pawn always becomes a queen here, so the lists don't offer anything else)
+    record = { ...record, keep : record.keep.map((moves) => moves.filter((u) => !u[4] || u[4] == "q")) }
     chess = new Chess(record.fen)
     history = [record.fen]
     checkedFens = [record.fen]
@@ -630,11 +632,12 @@
   const CHECK_MS = 600, KEEPS = 0.5, LISTED = 5
   const SCOUT_DEPTH = 10, CLEAR = 0.2  // deep enough; and over 80% or under 20% is clear
   var scout = null
+  const playable = () => chess.moves({ verbose : true }).filter((m) => !m.promotion || m.promotion == "q").length
   function startScout() {
     stopScout()
     if (judging && record.judge == "tb") return    // (its lists are complete)
     // (with the scores shown, they need the engine too: a shorter look)
-    scout = scoresShown.value ? scoutMoves(chess.fen(), chess.moves().length, 1000) : scoutMoves(chess.fen(), chess.moves().length)
+    scout = scoresShown.value ? scoutMoves(chess.fen(), playable(), 1000) : scoutMoves(chess.fen(), playable())
   }
   function stopScout() {
     if (scout) scout.stop()
@@ -649,7 +652,7 @@
     if (!scout || scout.fen != chess.fen()) return []
     const list = Object.keys(scout.moves).map((uci) => ({ uci, ...scout.moves[uci] })).filter((m) => m.depth >= SCOUT_DEPTH)
                        .sort((a, b) => (scoreOf(b) - scoreOf(a)) || (b.depth - a.depth) || (a.rank - b.rank))
-    return list.length >= Math.min(needed, chess.moves().length) ? list : []
+    return list.length >= Math.min(needed, playable()) ? list : []
   }
   const listIsFull = () => record.judge != "tb" && (keepHere() || []).length == LISTED && chess.moves().length > LISTED
   async function checkMove(chosen, said) {
@@ -941,7 +944,14 @@
     if (thisReply != replies || record != thisRecord || phase.value != THINKING) return
     await warned
     if (thisReply != replies || record != thisRecord || phase.value != THINKING) return
-    const move = uci ? moveFrom(chess.fen(), uci) : null
+    let move = uci ? moveFrom(chess.fen(), uci) : null
+    // the opponent takes a queen too, unless that's stalemate (or the knight has a point)
+    if (move && (move.promotion == "r" || move.promotion == "b")) {
+      const queen = moveFrom(chess.fen(), uci.slice(0, 4) + "q")
+      const after = new Chess(chess.fen())
+      after.move(queen)
+      if (!after.isStalemate()) move = queen
+    }
     if (!move) {
       const solved = solvedToTell          // (solved all the same)
       tellSolved()
