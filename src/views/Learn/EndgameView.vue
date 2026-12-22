@@ -13,11 +13,12 @@
       <div v-show="showState == SHOW_LIST">
         <TopLine :style="styleTopline" :title="listTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="listTopline"/>
         <ion-list id="endgame-list" :style="styleMiddle">
-          <ion-item v-for="(name, i) in listRows" :key="i" button @click="pickRow(i)">
-            <ion-label class="eg-row"><div class="eg-name">{{ name }}</div></ion-label>
-          </ion-item>
           <ion-item lines="none">
             <ion-label class="eg-settings">{{ settingsLine }}</ion-label>
+          </ion-item>
+          <!-- the kind, and how many have been tried at this level -->
+          <ion-item v-for="(row, i) in listRows" :key="i" button @click="pickRow(i)">
+            <ion-label class="eg-row"><div class="eg-name">{{ row.name }} <span v-if="row.tried" class="eg-tried">({{ row.tried }})</span></div></ion-label>
           </ion-item>
         </ion-list>
         <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="listToolbarTrigger" @toolbar-click="listToolbarClick" />
@@ -40,6 +41,7 @@
         <ion-list id="endgame-history" :style="styleMiddle">
           <ion-item v-if="!historyRows.length" lines="none"><ion-label>{{ noHistory }}</ion-label></ion-item>
           <ion-item v-for="(row, i) in historyRows" :key="row.id" button @click="openGame(i)">
+            <BoardDiagram class="eg-diagram" :fen="row.fen" :side="row.side" />
             <ion-label class="eg-row">
               <div class="eg-name">{{ i + 1 }}. <span :class="row.resultClass">{{ row.mark }}</span> {{ row.name }}</div>
               <div class="eg-results">{{ row.about }}</div>
@@ -117,7 +119,7 @@
   //     later moves stay in the list until another is played. Each game is kept
   //     (attemptsData.js endgameAttempts), for a history to come
   //   - the list goes from the easiest kind to the hardest (by how often real players managed
-  //     them, and how likely Maia is to find the moves), then Any Ending and Endgame History:
+  //     them, and how likely Maia is to find the moves), each with how many were tried at the level, then Any Ending and Endgame History:
   //     the games played, to look through and play on from
   //   - one colour for the session (from the list to Done), picked at random: positions for
   //     the other side are mirrored
@@ -133,6 +135,7 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import BoardDiagram from '@/components/BoardDiagram.vue'
   import MultiOptions from '@/components/MultiOptions.vue'
   import SingleOption from '@/components/SingleOption.vue'
   import { useConnectionStore } from '@/stores/connectionStore'
@@ -150,8 +153,8 @@
   import { analyseChances, analyseBestMoves, playPosition, scoutMoves, warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { getMaiaMove, maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
   import { keepOpenEndgame, closeOpenEndgame, loadAttempts } from '@/composables/attemptsData.js'
-  import { BANDS, loadEndgameIndex, nextEndgame, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
-           startingBand, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
+  import { FAMILIES, BANDS, loadEndgameIndex, nextEndgame, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
+           startingBand, loadEndgameResults, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -203,7 +206,11 @@
   function percent(x) { return Math.round(100 * x) + "%" }
   const ENGINE_NAMES = { stockfish : "Stockfish", maia : "Maia" }
   function buildList() {
-    listRows.value = [...CHOICES.map(familyName), historyTitle]
+    const results = loadEndgameResults()
+    const tried = (f) => (results[f + "." + band.value] || { tried : 0 }).tried
+    listRows.value = [...CHOICES.map((f) => ({ name : familyName(f),
+                                               tried : f == "any" ? FAMILIES.reduce((sum, g) => sum + tried(g), 0) : tried(f) })),
+                      { name : historyTitle, tried : 0 }]
     settingsLine.value = [translatePhrase("Level") + ": " + bandName(band.value), ENGINE_NAMES[settings.value.engine],
                           translatePhrase("Skill") + " " + settings.value.skill].join(" · ")
   }
@@ -314,7 +321,7 @@
   function buildHistory() {
     games = loadAttempts("endgameAttempts")
     historyRows.value = games.map((g) => ({
-      id : g.id, name : familyName(g.family) + " · " + bandName(g.band),
+      id : g.id, fen : g.fen, side : g.color, name : familyName(g.family) + " · " + bandName(g.band),
       mark : g.managed ? "✓" : g.managed == null ? "–" : "✗",
       resultClass : g.managed ? "eg-good" : g.managed == null ? "" : "eg-bad",
       about : [translatePhrase(TASKS[g.color][g.task]), resultOf(g),
@@ -1269,6 +1276,8 @@
 <style scoped>
 .eg-row { white-space: normal; }
 .eg-name { font-size: 18px; font-weight: 600; }
+.eg-tried { font-weight: 400; opacity: 0.75; }
+.eg-diagram { margin: 8px 14px 8px 0; }
 .eg-results { font-size: 15px; opacity: 0.85; margin-top: 2px; }
 .eg-moves { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 2px 10px; margin: 10px 4px; text-align: left; }
 .eg-round { display: inline-flex; align-items: baseline; gap: 2px; }
@@ -1276,7 +1285,7 @@
 .eg-move { background: none; color: inherit; font: inherit; border: none; border-radius: 5px; padding: 5px 6px; cursor: pointer; }
 .eg-move-now { background: var(--ion-color-primary); color: var(--ion-color-primary-contrast); }
 .eg-move-later { opacity: 0.45; }
-.eg-settings { font-size: 15px; opacity: 0.85; white-space: normal; }
+.eg-settings { font-style: italic; font-size: 15px; opacity: 0.85; white-space: normal; }
 .eg-heading { font-weight: 600; font-size: 17px; margin: 6px 0 2px; opacity: 0.9; }
 .eg-task { font-size: 20px; font-weight: 700; margin: 6px 0; }
 .eg-progress { font-size: 15px; opacity: 0.85; }
