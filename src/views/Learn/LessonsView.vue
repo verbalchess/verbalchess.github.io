@@ -330,9 +330,9 @@
     if (verdict[0] == "good" || (verdict[0] == "slow" && slowTries > 0)) {
       const his = moveFrom(chess.fen(), s.uci)
       const text = (lesson.task == "play" ? "That can be played too." : verdict[0] == "good" ? "That works too." : lesson.task == "win" ? "That still wins." : "That still holds.") +
-                   " Capablanca played " + spoken(his) + "."
-      show(true, text)
-      tell(spoken(chosen) + ". " + text)
+                   " Capablanca played "
+      show(true, text + his.san + ".")
+      tell(spoken(chosen) + ". " + text + spoken(his) + ".")
       if (!await pause(2200)) return
       po.showFen(chess.fen())
       if (!await pause(400)) return
@@ -423,13 +423,14 @@
   function hint() {
     if (mode.value == ALONE) { po.hint(); return }
     if (busy || mode.value != GUIDED || !step().hint) return
-    hintText.value = step().hint
+    let aloud = hintText.value = step().hint
     if (hintsGiven++ > 0) {
       const m = moveFrom(chess.fen(), step().uci)
       po.flashArrows([arrow(m, "blue")])
-      hintText.value = spoken(m) + "."
+      hintText.value = m.san
+      aloud = spoken(m) + "."
     }
-    tell(hintText.value)
+    tell(aloud)
   }
 
   // ---- without help: the lesson's position, or another like it
@@ -692,10 +693,15 @@
 .le-count { font-weight: 400; opacity: 0.75; }
 .le-choices { display: flex; justify-content: center; gap: 14px; margin: 16px 8px; }
 .le-heading { font-weight: 600; font-size: 17px; margin: 6px 0; opacity: 0.9; }
-.le-told { font-size: 18px; line-height: 1.45; margin: 10px 8px; }
-.le-feedback { font-size: 17px; line-height: 1.4; font-weight: 600; margin: 8px; }
-.le-ask { font-size: 20px; line-height: 1.4; font-weight: 700; margin: 14px 8px; }
-.le-hint { font-size: 17px; font-style: italic; margin: 8px; }
+/* a shaded box for each kind of text: the explanation, how the move was, the question, a hint */
+.le-told, .le-feedback, .le-ask, .le-hint { margin: 10px 6px; padding: 11px 14px; border-radius: 10px; border-left: 4px solid transparent;
+                                            text-align: left; line-height: 1.45; }
+.le-told { font-size: 18px; background: rgba(128, 128, 128, 0.14); border-left-color: rgba(128, 128, 128, 0.5); }
+.le-feedback { font-size: 17px; font-weight: 600; background: rgba(128, 128, 128, 0.14); }
+.le-ask { font-size: 19px; font-weight: 600; background: rgba(var(--ion-color-primary-rgb), 0.16); border-left-color: var(--ion-color-primary); }
+.le-hint { font-size: 17px; background: rgba(240, 180, 30, 0.18); border-left-color: #e0a512; }
 .le-good { color: #2fb14f; }
+.le-feedback.le-good { background: rgba(47, 177, 79, 0.14); border-left-color: #2fb14f; }
+.le-feedback.le-bad { background: rgba(224, 82, 82, 0.14); border-left-color: #e05252; }
 .le-bad { color: #e05252; }
 </style>
