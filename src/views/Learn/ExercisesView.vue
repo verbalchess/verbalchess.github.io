@@ -9,21 +9,39 @@
                     @toolbar-click="explainTourToolbarClick" />
       </div>
 
-      <!-- the list: each exercise with its ratings, numbered ("command two") -->
+      <!-- the exercises, each with its ratings, and the history -->
       <div v-show="showState == SHOW_LIST">
         <TopLine :style="styleTopline" :title="listTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="listTopline"/>
         <ion-list id="exercise-list" :style="styleMiddle">
-          <ion-item v-for="(row, i) in listRows" :key="i" button @click="openExercise(i)">
-            <ion-label class="ex-row">
-              <div class="ex-name">{{ i + 1 }}. {{ row.name }}</div>
-              <div class="ex-ratings">{{ row.ratings }}</div>
-            </ion-label>
-          </ion-item>
           <ion-item lines="none">
             <ion-label class="ex-settings">{{ settingsLine }}</ion-label>
           </ion-item>
+          <ion-item v-for="(row, i) in listRows" :key="i" button @click="pickRow(i)">
+            <ion-label class="ex-row">
+              <div class="ex-name">{{ row.name }}</div>
+              <div v-if="row.ratings" class="ex-ratings">{{ row.ratings }}</div>
+            </ion-label>
+          </ion-item>
         </ion-list>
-        <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="listToolbarTrigger" @toolbar-click="listToolbarClick" />
+        <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="0" @toolbar-click="listToolbarClick" />
+      </div>
+
+      <!-- Options: play as, mode, nothing to find, engine, skill -->
+      <div v-if="showState == SHOW_MULTI_OPTIONS">
+        <MultiOptions :displayArray="options.options.value" :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
+                      @item-selected="options.openOption" @toolbar-click="options.optionsButton" />
+      </div>
+      <div v-if="showState == SHOW_SINGLE_OPTION">
+        <SingleOption :displayArray="options.values.value" :descriptionHeading="options.heading.value" :initialSelected="options.selected.value"
+                      :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
+                      @item-selected="options.pickValue" @toolbar-click="options.optionButton" />
+      </div>
+
+      <!-- Exercise History: the positions answered, the newest first -->
+      <div v-show="showState == SHOW_HISTORY">
+        <TopLine :style="styleTopline" :title="historyTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="historyTopline"/>
+        <AttemptList id="exercise-history" :style="styleMiddle" :rows="historyRows" :empty="noHistory" @open="openAttempt" />
+        <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
       </div>
 
       <!-- one exercise -->
@@ -33,30 +51,22 @@
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :flagBadMove="true" :canPromoteToAnyPiece="false"
-                          :setSquareColor="squareMarks" :arrows="arrows" @board-move="boardMove" :pieceSet="pieceSet"
+                          :setSquareColor="squareMarks" :arrows="arrows" @board-move="(i) => boardMove(i)" :pieceSet="pieceSet"
                           :reportFromTo="tapping" :resetFromTo="resetFromTo" @board-from-to-tap="squareTap" />
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="ex-heading" aria-live="polite">{{ heading }}</div>
-            <div v-if="playsAs" class="ex-plays">{{ playsAs }}</div>
+            <!-- the colour played, then how the player stands on the board -->
+            <div v-if="taskText" class="ex-task" aria-live="polite">{{ taskText }}</div>
             <div v-if="question" class="ex-question">{{ question }}</div>
             <div v-if="pieceLines.length" class="ex-pieces">
               <div v-for="(line, i) in pieceLines" :key="i">{{ line }}</div>
             </div>
             <div class="ex-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
             <div v-if="detail" class="ex-detail">{{ detail }}</div>
-            <!-- Explore, after an answer: any moves, with Stockfish's best four -->
-            <div v-if="explore.exploring.value" class="explore-panel">
-              <div class="explore-heading">{{ exploreHeading }}</div>
-              <div class="explore-line">{{ explore.lineText.value || exploreHint }}</div>
-              <div v-if="explore.over.value" class="explore-over" role="status">{{ explore.over.value }}</div>
-              <div v-else-if="explore.thinking.value" class="explore-thinking" role="status">{{ thinkingText }}</div>
-              <button type="button" v-for="l in explore.lines.value" :key="l.uci" class="explore-move" @click="explorePlay(l.uci)">
-                <span class="explore-san">{{ l.san }}</span>
-                <span class="explore-score" :class="{ 'explore-plus' : l.white > 0, 'explore-minus' : l.white < 0 }">{{ l.text }}</span>
-              </button>
-              <div class="explore-note">{{ exploreNote }}</div>
-            </div>
+            <!-- after the answer: the moves played on, to go back or forward to -->
+            <MoveList :rows="moveRows" :now="cursor" @go="goToMove" />
+            <ScoresPanel v-if="scoresShown" :lines="scores" :thinking="scoresThinking" />
           </div>
         </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
@@ -78,22 +88,30 @@
   // Separate exercises, each with its own rating, so the questions don't switch from
   // one kind to another (Henry, Dec 19). About a quarter of the positions have nothing
   // to find where an exercise has such positions (Options: 0 to 75%). Right or wrong,
-  // the rating changes once per position, and the answer waits on the board for Next
-  // (Again: the same position, not rated). Board or blindfold, rated separately.
-  // One colour per session (Play as White or Black, on the list): a board from the
+  // the rating changes once per position, and the answer waits on the board for Next.
+  // Board or blindfold, rated separately. One colour per session (Options: play as): a board from the
   // other side's game is mirrored, so it's the same position from that side.
-  // Quiet, as the review screens: only the moves are spoken.
-  // After an answer, Explore plays on from the position, with Stockfish's best four
-  // and their scores (as Game Review): Back takes a move back, Exercise returns.
+  // Quiet: the moves are spoken, and a short verdict.
+
+  // Henry, Dec 22: made to look and work like the Endgame Trainer. While answering: None and
+  // That's All, Hint and Show Scores (either one counts as wrong, and the question goes on).
+  // After the answer the player just moves to play on against the engine (playOn.js), with the
+  // Endgame Trainer's buttons: Next, Back, Hint, Show/Hide Scores, Explain. Playing on is never
+  // rated. Each answer is kept (attemptsData.js exerciseAttempts) for Exercise History.
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
-  import { ref, computed, watch, onMounted, nextTick } from 'vue'
+  import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
   import { Chess } from 'chess.js'
 
   import CMChessboard from '@/components/CMChessboard.vue'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import AttemptList from '@/components/AttemptList.vue'
+  import MoveList from '@/components/MoveList.vue'
+  import ScoresPanel from '@/components/ScoresPanel.vue'
+  import MultiOptions from '@/components/MultiOptions.vue'
+  import SingleOption from '@/components/SingleOption.vue'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
@@ -101,12 +119,17 @@
   import { buildStyleToolbar, buildStyleTopline, availableWidthHeight, buildStyleMiddle,
            calculateChessBoardRect, isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
   import { buildWordList, parseGameWordsSaid, processDescribe, fileFromWord, rankFromWord } from '@/composables/parsePlay.js'
-  import { buildAvailableMoves, buildVerbalSan, buildPieceLocationStrings } from '@/composables/blindfoldSupport.js'
+  import { buildAvailableMoves, buildPieceLocationStrings } from '@/composables/blindfoldSupport.js'
   import { fenToPosition, positionWords, squareWords } from '@/composables/boardRebuild.js'
-  import { numberFromWords } from '@/composables/numberWords.js'
-  import { useExplore } from '@/composables/exploreLines.js'
-  import { EXERCISE_LIST, NONE_SHARES, asColour, loadExerciseIndex, nextExercise, loadExerciseSettings, saveExerciseSettings,
-           loadExerciseRating, saveExerciseRating, playerRating, rateAnswer, loadSeen, addSeen } from '@/composables/exerciseData.js'
+  import { numberFromWords, wordsForNumber, NUMBER_WORD_LIST } from '@/composables/numberWords.js'
+  import { useOptionScreens } from '@/composables/optionScreens.js'
+  import { usePlayOn, moveFrom, arrow, uciOf } from '@/composables/playOn.js'
+  import { warmUpStockfish } from '@/composables/stockfishEngine.js'
+  import { maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
+  import { keepOpen, closeOpen, loadAttempts } from '@/composables/attemptsData.js'
+  import { EXERCISE_LIST, MODES, NONE_SHARES, asColour, queensOnly, loadExerciseIndex, nextExercise, loadExerciseSettings,
+           saveExerciseSettings, loadExerciseRating, saveExerciseRating, playerRating, rateAnswer, loadSeen,
+           addSeen } from '@/composables/exerciseData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -122,76 +145,163 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const SHOW_LIST = 0, SHOW_EXERCISE = 1, SHOW_EXPLAINTOUR = 2
+  const SHOW_LIST = 0, SHOW_EXERCISE = 1, SHOW_EXPLAINTOUR = 2, SHOW_HISTORY = 3, SHOW_MULTI_OPTIONS = 4, SHOW_SINGLE_OPTION = 5
   const showState = ref(SHOW_LIST)
   const NAMES = { free : "Free Pieces", threats : "Their Threats", checks : "Your Checks", captures : "Your Captures",
                   attacked : "Attacked Pieces" }
   const name = (exercise) => translatePhrase(NAMES[exercise])
   const listTitle = translateEnglishWords("Exercises")
+  const historyTitle = translatePhrase("Exercise History")
   // how each exercise is answered
   const KIND = { free : "free", threats : "threat", checks : "moves", captures : "moves", attacked : "squares" }
   const kind = () => KIND[exercise]
 
   // ---- voice
-  const LIST_WORDS = "command done explain mute listen scroll up down board blindfold none white black one two three four five " +
-                     "free pieces threats threat checks captures attacked"
+  // (a word of each name says it: no numbers)
+  const LIST_WORDS = "command done explain mute listen scroll up down options board blindfold none white black " +
+                     "free pieces threats threat checks captures attacked exercise history"
+  const HISTORY_WORDS = "command done explain mute listen scroll up down exercise " + NUMBER_WORD_LIST + " forty fifty sixty seventy eighty ninety"
   const EXERCISE_WORDS = buildWordList("computer", languageInUse) +
-        " command done explain mute listen none all show next again repeat read explore exercise back"
+        " command done explain mute listen none all hint show hide scores next repeat read back"
   emit("word-list", LIST_WORDS)
 
-  // quiet (App.vue QUIET_SCREENS), except the moves played and what the player asks for
+  // quiet (App.vue QUIET_SCREENS): the moves, a short verdict, and what the player asks for
   const sayAloud = (text) => emit('string-to-speak', true, text, true)
+  const sayAsOpponent = (text) => emit('string-to-speak', false, text, true)   // the opponent's voice
 
-  // ---- settings and the list
+  // ---- the list
   const settings = ref(loadExerciseSettings())
   const listRows = ref([])
+  const colourName = (c) => translateEnglishWords(c == "w" ? "White" : "Black")
+  const modeName = (mode) => translateEnglishWords(mode == "blindfold" ? "Blindfold" : "Board")
+  const ENGINE_NAMES = { stockfish : "Stockfish", maia : "Maia" }
   const ratingText = (r) => r ? Math.round(r.r).toLocaleString() : translateEnglishWords("new")
   function buildList() {
-    listRows.value = EXERCISE_LIST.map((ex) => ({
+    listRows.value = [...EXERCISE_LIST.map((ex) => ({
       name : name(ex),
       ratings : ratingText(loadExerciseRating(ex, "board")) + " (" + translateEnglishWords("board") + ") · " +
-                ratingText(loadExerciseRating(ex, "blindfold")) + " (" + translateEnglishWords("blindfold") + ")" }))
+                ratingText(loadExerciseRating(ex, "blindfold")) + " (" + translateEnglishWords("blindfold") + ")" })),
+      { name : historyTitle }]
   }
-  const modeName = (mode) => translateEnglishWords(mode == "blindfold" ? "Blindfold" : "Board")
-  const settingsLine = computed(() => translatePhrase("Play as") + ": " + colourName(settings.value.colour) + " · " +
-                                      translatePhrase("Mode") + ": " + modeName(settings.value.mode) + " · " +
-                                      translatePhrase("Nothing to find") + ": " + settings.value.noneShare + "%")
-  const listToolbar = ref([])
-  const listToolbarTrigger = ref(0)
-  const L_MODE = 0, L_NONE = 1, L_EXPLAIN = 2, L_COLOUR = 3
-  function setListToolbar() {
-    listToolbar.value = [
-      { index : L_COLOUR, label : colourName(settings.value.colour == "w" ? "b" : "w"), disabled : false },
-      { index : L_MODE, label : modeName(settings.value.mode == "board" ? "blindfold" : "board"), disabled : false },
-      { index : L_NONE, label : translateEnglishWords("None") + " " + settings.value.noneShare + "%", disabled : false },
-      { index : L_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false }]
-    listToolbarTrigger.value++
+  const settingsLine = computed(() => [
+    translatePhrase("Play as") + ": " + colourName(settings.value.colour),
+    translatePhrase("Mode") + ": " + modeName(settings.value.mode),
+    translatePhrase("Nothing to find") + ": " + settings.value.noneShare + "%",
+    translatePhrase("Opponent is") + ": " + ENGINE_NAMES[settings.value.engine] + " " + translatePhrase("at Skill") + " " + settings.value.skill
+  ].join(" · "))
+  function pickRow(i) {
+    if (i < EXERCISE_LIST.length) openExercise(i)
+    else showHistory()
   }
-  function setMode(mode) {
-    settings.value = { ...settings.value, mode }
-    saveExerciseSettings(settings.value)
-    setListToolbar()
-  }
-  function setColour(colour) {
-    settings.value = { ...settings.value, colour }
-    saveExerciseSettings(settings.value)
-    setListToolbar()
-  }
-  function nextNoneShare() {
-    const i = NONE_SHARES.indexOf(settings.value.noneShare)
-    settings.value = { ...settings.value, noneShare : NONE_SHARES[(i + 1) % NONE_SHARES.length] }
-    saveExerciseSettings(settings.value)
-    setListToolbar()
-  }
+  const L_OPTIONS = 0, L_EXPLAIN = 1
+  const listToolbar = [{ index : L_OPTIONS, label : translateEnglishWords("Options"), disabled : false },
+                       { index : L_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false }]
   function listToolbarClick(i) {
-    if (i == L_COLOUR) setColour(settings.value.colour == "w" ? "b" : "w")
-    else if (i == L_MODE) setMode(settings.value.mode == "board" ? "blindfold" : "board")
-    else if (i == L_NONE) nextNoneShare()
+    if (i == L_OPTIONS) options.open()
     else if (i == L_EXPLAIN) explainTourInitialize()
   }
   function listTopline(what) {
     if (what == "done") emit("where-next", "/learnmenu")
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
+  function changeSettings(changes) {
+    settings.value = { ...settings.value, ...changes }
+    saveExerciseSettings(settings.value)
+  }
+  function showList() {
+    showState.value = SHOW_LIST
+    buildList()
+    emit("word-list", LIST_WORDS)
+  }
+
+  // ---- Options
+  const optionsWordsSpoken = ref("")
+  const optionsWordsSpokenTrigger = ref(0)
+  const STRONGEST = 20
+  const O_NONE = 2
+  function optionChoices() {
+    const now = settings.value
+    const skills = Array.from({ length : STRONGEST + 1 }, (_, i) => i)
+    const skillName = (n) => translatePhrase("Skill") + " " + n + " (" +
+      (now.engine == "maia" ? maiaRating(n) : n == STRONGEST ? translatePhrase("Maximum") : 1350 + 80 * n) + ")"
+    const said = (n) => n ? wordsForNumber(n) : "zero"
+    return [
+      { heading : translatePhrase("Play as"), headingWords : "play as", key : "colour", values : ["w", "b"], current : now.colour,
+        display : [colourName("w"), colourName("b")], displayWords : ["white", "black"], currentString : colourName(now.colour) },
+      { heading : translatePhrase("Mode"), headingWords : "mode", key : "mode", values : MODES, current : now.mode,
+        display : MODES.map(modeName), displayWords : MODES, currentString : modeName(now.mode) },
+      { heading : translatePhrase("Nothing to find"), headingWords : "nothing to find", key : "noneShare", values : NONE_SHARES,
+        current : now.noneShare, display : NONE_SHARES.map((n) => n + "%"), displayWords : NONE_SHARES.map(said),
+        currentString : now.noneShare + "%" },
+      { heading : translateEnglishWords("Engine"), headingWords : "engine", key : "engine", values : ["stockfish", "maia"], current : now.engine,
+        display : ["1 : Stockfish", "2 : Maia"], displayWords : ["one", "two maia"], currentString : ENGINE_NAMES[now.engine] },
+      { heading : translatePhrase("Skill"), headingWords : "skill", key : "skill", values : skills, current : now.skill,
+        display : skills.map(skillName), displayWords : skills.map((n) => "skill " + said(n)), currentString : skillName(now.skill) },
+    ]
+  }
+  const options = useOptionScreens({
+    choices : optionChoices,
+    pick : (key, value) => changeSettings({ [key] : value }),
+    show : (which) => {
+      if (which) showState.value = which == "options" ? SHOW_MULTI_OPTIONS : SHOW_SINGLE_OPTION
+      else { showList(); nextTick(updateWidthHeights) }
+    },
+    setWords : (words) => emit("word-list", words),
+    setMuted : (muted) => setMuted(muted),
+    explain : () => explainTourInitialize()
+  })
+
+  // ---- Exercise History
+  const historyRows = ref([])
+  const historyToolbar = [{ index : 0, label : translateEnglishWords("Explain"), disabled : false }]
+  const noHistory = translatePhrase("No exercises answered yet.")
+  var attempts = []                    // attemptsData.js exerciseAttempts, the newest first
+  var reviewing = -1                   // the one on the board, or -1
+  const whenText = (at) => new Date(at).toLocaleString(languageInUse, { month : "short", day : "numeric", hour : "numeric", minute : "2-digit" })
+  function resultOf(a) {
+    if (a.right) return translatePhrase("Solved")
+    const why = a.help == "hint" ? translateEnglishWords("Hint") : a.help == "scores" ? translateEnglishWords("Scores")
+              : a.gave == "none" ? translateEnglishWords("None") : a.gave || (a.found != null ? a.found + " / " + a.count : "")
+    return translatePhrase("Not solved") + (why ? " (" + why + ")" : "")
+  }
+  const askedFen = (a) => { const c = new Chess(a.fen); c.move(setupMove(a)); return c.fen() }
+  function buildHistory() {
+    attempts = loadAttempts("exerciseAttempts").filter((a) => NAMES[a.exercise])
+    historyRows.value = attempts.map((a) => ({
+      id : a.id, fen : askedFen(a), side : a.color, right : a.right, name : name(a.exercise) + " · " + modeName(a.mode),
+      about : [resultOf(a), translatePhrase("Board Rating") + " " + a.rating,
+               ...(a.moves.length ? [translateEnglishWords("Moves") + ": " + Math.ceil(a.moves.length / 2)] : []), whenText(a.at)].join(" · ") }))
+  }
+  function showHistory() {
+    buildHistory()
+    showState.value = SHOW_HISTORY
+    emit("word-list", HISTORY_WORDS)
+  }
+  function historyTopline(what) {
+    if (what == "done") showList()
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
+  // one answered before, with its answer shown and the moves played from it in the list. The
+  // player can step through them or play on; none of that is counted or kept
+  function openAttempt(i) {
+    const a = attempts[i]
+    if (!a) return
+    clearBoard()
+    reviewing = i
+    exercise = a.exercise
+    record = { ...a, id : a.position }
+    exerciseTitle.value = historyTitle
+    if (showState.value != SHOW_EXERCISE) enterExercise()
+    chess = new Chess(askedFen(a))
+    setSide()
+    heading.value = name(exercise) + " · " + modeName(a.mode)
+    detail.value = resultOf(a) + " · " + whenText(a.at)
+    po.begin(chess.fen(), playerColour, a.moves)
+    po.showFen(chess.fen())
+    feedback.value = answerText()
+    setArrows(answerArrows())
+    if (kind() == "squares") setMarks(answerSquares().map((square) => ({ square, color : "green" })))
+    po.playersTurn()
   }
 
   // ---- one exercise
@@ -200,48 +310,45 @@
   var player = null                    // the rating for this exercise and mode
   var seen = new Set()
   var record = null
-  var chess = null                     // the position after the opponent's move
+  var chess = null                     // the position asked about: after the opponent's move
   var playerColour = "w"
-  var practice = false                 // Again: the same position, not rated
   var lastMoveText = ""                // the opponent's move, as said
-  const LOADING = 0, ANSWER = 1, RESULT = 2, EXPLORE = 3
-  const phase = ref(LOADING)
-  const boardFen = ref("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
+  var attempt = null                   // what's kept of it (attemptsData.js)
+  var starts = 0                       // a new number for each position: one still loading is dropped
+  const asking = ref(false)            // the question isn't answered yet
   const orientation = ref("white")
   const boardSize = ref(100)
-  const availableMoves = ref([])
-  const animateFen = ref(null)
-  const squareMarks = ref([])
-  const arrows = ref([])
   const pieceSet = ref("regular")
   const pieceLines = ref([])
   const heading = ref("")
   const question = ref("")
   const playsAs = ref("")
-  const feedback = ref("")
-  const feedbackClass = ref("")
   const detail = ref("")
-  const tapping = ref(false)           // the board reports taps (Attacked, Hanging)
+  const tapping = ref(false)           // the board reports taps (Attacked)
   const resetFromTo = ref(0)
   var found = []                       // Checks, Captures: the moves found
   var mistakes = []                    // ... and the moves played that aren't
-  var marked = []                      // Attacked, Hanging: the squares marked
+  var marked = []                      // Attacked: the squares marked
 
-  var redrawSpaces = ""
-  function showFen(fen) {
-    redrawSpaces = (redrawSpaces.length > 32) ? "" : redrawSpaces + " "
-    boardFen.value = fen + redrawSpaces
+  // the board, and playing on after the answer
+  const po = usePlayOn({ opponent : () => settings.value, sayAloud, sayAsOpponent, fileWords,
+                         classes : { good : "ex-good", bad : "ex-bad" }, changed : () => playChanged() })
+  const { boardFen, animateFen, availableMoves, squareMarks, arrows, setMarks, setArrows, feedback, feedbackClass, spoken,
+          cursor, rows : moveRows, scoresShown, scores, scoresThinking } = po
+  const stepping = (step) => (ply) => { if (reviewing < 0) detail.value = ""; step(ply) }
+  const goBack = stepping(po.goBack), goToMove = stepping(po.goToMove)
+  const taskText = computed(() => (!asking.value && po.standingText.value) || playsAs.value)
+  // the buttons, what's kept, and "Solved!" after the opponent's reply (as in the Endgame Trainer)
+  var solvedToTell = false
+  function playChanged() {
+    setToolbar()
+    keepAttempt()
+    if (solvedToTell && po.phase.value != po.THINKING) {
+      if (po.phase.value == po.PLAYING) sayAloud(translatePhrase("Solved!"))      // (a mate says it all)
+      solvedToTell = false
+    }
   }
-  function setMarks(list) {
-    squareMarks.value = []
-    nextTick(() => { squareMarks.value = list })
-  }
-  function setArrows(list) {
-    arrows.value = []
-    nextTick(() => setTimeout(() => { arrows.value = list }, 50))
-  }
-  const colourName = (c) => translateEnglishWords(c == "w" ? "White" : "Black")
-  const spoken = (move) => buildVerbalSan(move, fileWords)
+
   const blind = () => settings.value.mode == "blindfold"
   function blindPieces(on) {
     pieceSet.value = (blind() && on) ? "two_disks" : "regular"
@@ -258,119 +365,162 @@
                       checks : "Play every check you have.", captures : "Play every capture you have.",
                       attacked : "Tap your pieces that are attacked." }
 
-  // the toolbar
+  // the toolbar: while answering, None and That's All; then the Endgame Trainer's
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
-  const T_NONE = 0, T_ALL = 1, T_SHOW = 2, T_NEXT = 3, T_AGAIN = 4, T_EXPLAIN = 5, T_EXPLORE = 6, T_BACK = 7, T_EXERCISE = 8
-  const LABELS = ["None", "That's All", "Show", "Next", "Again", "Explain", "Explore", "Back", "Exercise"]
+  const T_NONE = 0, T_ALL = 1, T_NEXT = 2, T_BACK = 3, T_HINT = 4, T_SCORES = 5, T_EXPLAIN = 6
+  // (the scores only say something about the exercises answered with a good move)
+  const oneMove = () => kind() == "free" || kind() == "threat"
   function setToolbar() {
-    const answering = { free : [T_NONE, T_SHOW, T_EXPLAIN], threat : [T_NONE, T_SHOW, T_EXPLAIN],
-                        moves : [T_ALL, T_SHOW, T_EXPLAIN], squares : [T_ALL, T_NONE, T_SHOW, T_EXPLAIN] }
-    const list = phase.value == ANSWER ? answering[kind()] : phase.value == RESULT ? [T_NEXT, T_AGAIN, T_EXPLORE, T_EXPLAIN]
-               : phase.value == EXPLORE ? [T_BACK, T_EXERCISE, T_EXPLAIN] : [T_EXPLAIN]
-    toolbarElements.value = list.map((i) => ({ index : i, label : i == T_ALL ? translatePhrase(LABELS[i]) : translateEnglishWords(LABELS[i]),
-                                               disabled : i == T_BACK && !explore.canTakeBack() }))
+    const playing = po.phase.value == po.PLAYING
+    const button = {
+      [T_NONE] : { label : translateEnglishWords("None") },
+      [T_ALL] : { label : translatePhrase("That's All") },
+      [T_NEXT] : { label : translateEnglishWords("Next"), disabled : reviewing >= 0 && reviewing >= attempts.length - 1 },
+      [T_BACK] : { label : translateEnglishWords("Back"), disabled : !po.canGoBack() },
+      [T_HINT] : { label : translateEnglishWords("Hint"), disabled : !asking.value && !playing },
+      [T_SCORES] : { label : translatePhrase(scoresShown.value ? "Hide Scores" : "Show Scores"), disabled : !playing && !scoresShown.value },
+      [T_EXPLAIN] : { label : translateEnglishWords("Explain") }
+    }
+    const answers = { free : [T_NONE], threat : [T_NONE], moves : [T_ALL], squares : [T_ALL, T_NONE] }
+    const list = asking.value ? [...answers[kind()], T_HINT, ...(oneMove() ? [T_SCORES] : []), T_EXPLAIN]
+                              : [T_NEXT, T_BACK, T_HINT, T_SCORES, T_EXPLAIN]
+    toolbarElements.value = list.map((i) => ({ index : i, disabled : false, ...button[i] }))
     toolbarTrigger.value++
   }
   function toolbarClick(i) {
     switch (i) {
       case T_NONE : noneAnswer(); break
       case T_ALL : thatsAll(); break
-      case T_SHOW : showAnswer(); break
-      case T_NEXT : startPosition(); break
-      case T_AGAIN : startPosition(record); break
+      case T_NEXT : next(); break
+      case T_BACK : goBack(); break
+      case T_HINT : hint(); break
+      case T_SCORES : showScores(!scoresShown.value); break
       case T_EXPLAIN : explainTourInitialize(); break
-      case T_EXPLORE : startExplore(); break
-      case T_BACK : exploreTakeBack(); break
-      case T_EXERCISE : endExplore(); break
     }
   }
 
   async function openExercise(i) {
     exercise = EXERCISE_LIST[i]
     if (!exercise) return
+    clearBoard()
     exerciseTitle.value = name(exercise)
+    enterExercise()
+    const thisStart = starts
     player = await playerRating(exercise, settings.value.mode)
+    if (thisStart != starts) return
     seen = loadSeen(exercise)
-    showState.value = SHOW_EXERCISE
-    emit("word-list", EXERCISE_WORDS)
-    nextTick(updateWidthHeights)
     startPosition()
   }
+  function enterExercise() {
+    showState.value = SHOW_EXERCISE
+    emit("word-list", EXERCISE_WORDS)
+    warmUpStockfish()
+    if (settings.value.engine == "maia") warmUpMaia()     // (its first download is about 35 MB)
+    nextTick(updateWidthHeights)
+  }
+  function next() {
+    if (asking.value) return
+    if (reviewing >= 0) openAttempt(reviewing + 1)
+    else startPosition()
+  }
 
-  // the next position, or (again) this one
-  async function startPosition(again = null) {
-    explore.stop()
-    phase.value = LOADING
-    practice = !!again
+  // everything about the position before goes
+  function clearBoard() {
+    leaveAttempt()
+    starts++
+    reviewing = -1
+    record = null
+    chess = null
+    asking.value = false
+    flashing = false
+    solvedToTell = false
     lastChange = null
-    feedback.value = translatePhrase("Loading") + "..."
+    po.stop()
+    feedback.value = ""
     feedbackClass.value = ""
     detail.value = ""
     question.value = ""
     playsAs.value = ""
+    heading.value = ""
+    pieceLines.value = []
+    pieceSet.value = "regular"
     availableMoves.value = []
     tapping.value = false
     found = []; mistakes = []; marked = []
     setArrows([])
     setMarks([])
     setToolbar()
-    let next = again
-    if (!next) {
-      try {
-        next = await nextExercise(exercise, Math.round(player.r), settings.value.noneShare, seen)
-      }
-      catch (error) {
-        feedback.value = navigator.onLine ? translatePhrase("The exercises could not be loaded.")
-                                          : translatePhrase("These exercises aren't on this device yet. Connect to the internet to download them.")
-        return
-      }
+  }
+  function setSide() {
+    playerColour = chess.turn()
+    orientation.value = playerColour == "w" ? "white" : "black"
+    playsAs.value = translatePhrase("You play") + " " + colourName(playerColour)
+  }
+  async function startPosition() {
+    clearBoard()
+    const thisStart = starts
+    feedback.value = translatePhrase("Loading") + "..."
+    let picked = null
+    try {
+      picked = await nextExercise(exercise, Math.round(player.r), settings.value.noneShare, seen)
     }
-    if (!next) {
+    catch (error) {
+      if (thisStart != starts) return
+      feedback.value = navigator.onLine ? translatePhrase("The exercises could not be loaded.")
+                                        : translatePhrase("These exercises aren't on this device yet. Connect to the internet to download them.")
+      return
+    }
+    if (thisStart != starts) return
+    if (!picked) {
       feedback.value = translatePhrase("No positions are left for this exercise.")
       return
     }
-    record = asColour(next, settings.value.colour)       // (one colour per session: mirrored if need be)
+    record = queensOnly(asColour(picked, settings.value.colour))       // (one colour per session: mirrored if need be)
+    if (kind() == "moves" && !record.count) {      // (only a promotion to another piece did it)
+      seen.add(record.id)
+      startPosition()
+      return
+    }
+    attempt = { right : null, gave : "", found : null, help : null }
     chess = new Chess(record.fen)
-    playerColour = chess.turn() == "w" ? "b" : "w"
-    orientation.value = playerColour == "w" ? "white" : "black"
+    const move = chess.move(setupMove(record))
+    setSide()
     setHeading()
-    playsAs.value = translatePhrase("You play") + " " + colourName(playerColour)
     feedback.value = ""
-    showFen(record.fen)
-    blindPieces(false)
-    const thisRecord = record
+    po.showFen(record.fen)
     setTimeout(() => {
-      if (record != thisRecord) return
-      const before = chess.fen()
-      const move = chess.move({ from : record.setup.slice(0, 2), to : record.setup.slice(2, 4), promotion : record.setup[4] || undefined })
-      animateFen.value = [before, chess.fen()]
+      if (thisStart != starts) return
+      animateFen.value = [move.before, move.after]
       lastMoveText = colourName(move.color) + ": " + spoken(move) + "."
       setTimeout(() => {
-        if (record != thisRecord) return
-        showFen(chess.fen())
-        phase.value = ANSWER
-        question.value = exercise == "free" ? "" : translatePhrase(QUESTIONS[exercise])     // (Free Pieces: the name says it)
-        if (kind() == "squares") {
-          tapping.value = true
-          resetFromTo.value++
-        }
-        else
-          availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
-        blindPieces(true)
-        setToolbar()
-        sayAloud(lastMoveText)
+        if (thisStart != starts) return
+        ask()
+        sayAsOpponent(lastMoveText)
       }, 500)
     }, 700)
   }
+  function ask() {
+    asking.value = true
+    question.value = exercise == "free" ? "" : translatePhrase(QUESTIONS[exercise])     // (Free Pieces: the name says it)
+    po.begin(chess.fen(), playerColour)
+    po.showFen(chess.fen())
+    blindPieces(true)
+    if (oneMove())
+      po.playersTurn()                   // (Stockfish looks at the moves: the answer is played on from)
+    else if (kind() == "squares") {
+      tapping.value = true
+      resetFromTo.value++
+    }
+    else
+      availableMoves.value = movesHere()
+    setToolbar()
+  }
+  const setupMove = (r) => ({ from : r.setup.slice(0, 2), to : r.setup.slice(2, 4), promotion : r.setup[4] || undefined })
+  const movesHere = () => buildAvailableMoves(chess.moves({ verbose : true }), false)
 
   const isNone = () => /_none($|_)/.test(record.bucket)      // threat_none, count_attacked_none, free_none_defended
-  const moveFrom = (fen, uci) => {
-    try { return new Chess(fen).move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined }) }
-    catch (error) { return null }
-  }
   const moveBySan = (san) => { try { return new Chess(chess.fen()).move(san) } catch (error) { return null } }
-  const arrow = (m, colour) => m.from + "-" + m.to + "-" + colour
 
   // ---- Free Pieces
   // (no piece names in the sentences: their articles change with the piece in the other languages)
@@ -398,15 +548,15 @@
     if (best && (!played || best.san != played.san)) list.push(arrow(best, "blue"))
     return list
   }
-  function freeMove(chosen, uci) {
+  function freeMove(chosen, uci, said) {
     if (!isNone() && record.accept.includes(uci))
-      finish(true, translatePhrase("Yes:") + " " + chosen.san + " " + translatePhrase("wins material."), freeArrows(chosen))
+      finish(true, translatePhrase("Yes:") + " " + chosen.san + " " + translatePhrase("wins material."), [], chosen, said)
     else if (isNone())
       finish(false, chosen.san + ". " + (chosen.captured ? translatePhrase("Not free:") + " " + decoyText()
-                                                          : translatePhrase("Nothing was free: the answer was None.")), freeArrows(chosen))
+                                                          : translatePhrase("Nothing was free: the answer was None.")), freeArrows(chosen), chosen)
     else
       finish(false, chosen.san + " " + (chosen.captured ? translatePhrase("doesn't win anything.") : translatePhrase("takes nothing.")) + " " +
-                    translatePhrase("Something was free.") + " " + takeText(), freeArrows(chosen))
+                    translatePhrase("Something was free.") + " " + takeText(), freeArrows(chosen), chosen)
   }
 
   // ---- Their Threats
@@ -440,7 +590,8 @@
   }
 
   function noneAnswer() {
-    if (phase.value != ANSWER) return
+    if (!asking.value) return
+    attempt.gave = "none"
     if (kind() == "free") {
       if (isNone()) finish(true, translatePhrase("Yes:") + " " + decoyText())
       else finish(false, translatePhrase("Something was free.") + " " + takeText(), freeArrows(null))
@@ -455,24 +606,21 @@
     }
   }
 
-  function boardMove(i) {
-    if (phase.value == EXPLORE && i != null && availableMoves.value[i]) {
-      const chosen = availableMoves.value[i].chessJS
-      explorePlay(chosen.from + chosen.to + (chosen.promotion || ""))
-      return
-    }
-    if (phase.value != ANSWER || i == null || i < 0 || i >= availableMoves.value.length) return
+  // a move: on the board, or said
+  function boardMove(i, said = false) {
+    if (i == null || i < 0 || i >= availableMoves.value.length) return
     const chosen = availableMoves.value[i].chessJS
-    sayAloud(spoken(chosen) + ".")
-    if (kind() == "moves") { findMove(chosen); return }
-    const uci = chosen.from + chosen.to + (chosen.promotion || "")
-    if (kind() == "free") { freeMove(chosen, uci); return }
-    if (isNone())
-      finish(false, chosen.san + ". " + translatePhrase("Their move threatens nothing: the answer was None."), threatArrows(chosen))
+    if (!asking.value) { if (reviewing < 0) detail.value = ""; po.play(chosen, { said }); return }
+    if (kind() == "moves") { sayAloud(spoken(chosen) + "."); findMove(chosen); return }
+    const uci = uciOf(chosen)
+    attempt.gave = chosen.san
+    if (kind() == "free") freeMove(chosen, uci, said)
+    else if (isNone())
+      finish(false, chosen.san + ". " + translatePhrase("Their move threatens nothing: the answer was None."), threatArrows(chosen), chosen)
     else if (record.accept.includes(uci))
-      finish(true, translatePhrase("Yes:") + " " + threatText() + " " + chosen.san + " " + translatePhrase("meets it."), threatArrows(chosen))
+      finish(true, translatePhrase("Yes:") + " " + threatText() + " " + chosen.san + " " + translatePhrase("meets it."), [], chosen, said)
     else
-      finish(false, chosen.san + " " + translatePhrase("doesn't meet it.") + " " + threatText() + " " + meetsText(), threatArrows(chosen))
+      finish(false, chosen.san + " " + translatePhrase("doesn't meet it.") + " " + threatText() + " " + meetsText(), threatArrows(chosen), chosen)
   }
 
   // ---- Your Checks, Your Captures: play every one
@@ -494,26 +642,29 @@
     if (!right && !mistakes.includes(san)) mistakes.push(san)
     const after = new Chess(chess.fen())
     after.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
-    showFen(after.fen())                  // (a dragged piece is there already; a spoken one is shown)
+    po.showFen(after.fen())                  // (a dragged piece is there already; a spoken one is shown)
     setMarks([{ square : chosen.to, color : right ? "green" : "red" }])
     feedback.value = right ? san + " ✓ · " + translatePhrase("Found") + ": " + found.length
                            : san + " " + translatePhrase(NOT_ONE[exercise])
     feedbackClass.value = right ? "ex-good" : "ex-bad"
     flashing = true
     availableMoves.value = []
-    const thisRecord = record
+    const thisStart = starts
     setTimeout(() => {
+      if (thisStart != starts || !flashing) return
       flashing = false
-      if (record != thisRecord || phase.value != ANSWER) return
-      showFen(chess.fen())
+      if (!asking.value) return
+      po.showFen(chess.fen())
       setMarks([])
       if (found.length == record.count) {
+        attempt.found = found.length
+        if (mistakes.length) attempt.gave = mistakes.join(", ")
         finish(mistakes.length == 0, (mistakes.length ? translatePhrase("All found, with a mistake:") + " " + mistakes.join(", ") + ". "
                                                       : translatePhrase("All found:") + " ") + countText(),
                found.map(moveBySan).filter(Boolean).map((m) => arrow(m, "green")))
         return
       }
-      availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
+      availableMoves.value = movesHere()
     }, FLASH_MS)
   }
 
@@ -521,7 +672,7 @@
   // a tap on the board (the board reports "from", then "to": either one is a tap)
   function squareTap(fromN, toN, fromUci, toUci) {
     resetFromTo.value++                   // every tap starts again
-    if (phase.value != ANSWER || kind() != "squares") return
+    if (!asking.value || kind() != "squares") return
     toggleSquare(toUci || fromUci)
   }
   function toggleSquare(square) {
@@ -542,11 +693,12 @@
 
   // That's All: the moves found, or the pieces marked, are the answer
   function thatsAll() {
-    if (phase.value != ANSWER) return
+    if (!asking.value) return
     if (kind() == "moves") {
       if (flashing) return
       const missed = record.answer.filter((s) => !found.includes(s))
       if (!missed.length) return              // (finding the last one ends it)
+      attempt.found = found.length
       finish(false, translatePhrase("Missed") + ": " + missed.join(", ") + ". " + countText(),
              [...found.map(moveBySan).filter(Boolean).map((m) => arrow(m, "green")),
               ...missed.map(moveBySan).filter(Boolean).map((m) => arrow(m, "blue"))])
@@ -559,6 +711,8 @@
     setMarks([...answer.filter((s) => marked.includes(s)).map((square) => ({ square, color : "green" })),
               ...missed.map((square) => ({ square, color : "red" })),
               ...extra.map((square) => ({ square, color : "yellow" }))])
+    attempt.found = answer.length - missed.length
+    if (!missed.length) attempt.gave = extra.map(pieceName).join(", ")
     if (!missed.length && !extra.length)
       finish(true, translatePhrase("Yes:") + " " + (record.count ? countText() : translatePhrase("none of your pieces.")), null)
     else
@@ -567,27 +721,80 @@
                     (record.count ? countText() : translatePhrase("None of your pieces.")), null)
   }
 
-  // ---- Show: the answer, counted as wrong
-  function showAnswer() {
-    if (phase.value != ANSWER || flashing) return
+  // ---- the answer, without saying whether it was right (Exercise History)
+  function answerText() {
     if (kind() == "free")
-      finish(false, isNone() ? translatePhrase("Nothing was free: the answer was None.") + " " + (record.bucket == "free_none_safe" ? "" : decoyText(true)) : takeText(), freeArrows(null))
-    else if (kind() == "threat")
-      finish(false, isNone() ? translatePhrase("Their move threatens nothing: the answer was None.") : threatText() + " " + meetsText(), threatArrows(null))
-    else if (kind() == "moves") {
-      setArrows(record.answer.map(moveBySan).filter(Boolean).map((m) => arrow(m, found.includes(m.san) ? "green" : "blue")))
-      finish(false, countText(), null)
-    }
-    else {
-      setMarks(answerSquares().map((square) => ({ square, color : "red" })))
-      finish(false, record.count ? countText() : translatePhrase("None of your pieces."), null)
-    }
+      return isNone() ? translatePhrase("Nothing was free: the answer was None.") + " " + (record.bucket == "free_none_safe" ? "" : decoyText(true)) : takeText()
+    if (kind() == "threat")
+      return isNone() ? translatePhrase("Their move threatens nothing: the answer was None.") : threatText() + " " + meetsText()
+    return record.count ? countText() : translatePhrase("None of your pieces.")
+  }
+  function answerArrows() {
+    if (kind() == "free") return freeArrows(null)
+    if (kind() == "threat") return threatArrows(null)
+    return kind() == "moves" ? record.answer.map(moveBySan).filter(Boolean).map((m) => arrow(m, "green")) : []
   }
 
-  // ---- the result: the rating changes once per position (not on Again)
+  // ---- Hint and Show Scores. While answering, either one counts as wrong; the question goes on
+  function giveAway(help) {
+    if (!asking.value || attempt.right != null) return ""
+    attempt.help = help
+    attempt.right = false
+    rate(false)
+    setHeading()
+    keepAttempt()
+    return translatePhrase(help == "hint" ? "Hint used: not solved." : "Scores shown: not solved.") + " "
+  }
+  function hint() {
+    if (!asking.value) { po.hint(); return }
+    if (flashing) return
+    const used = giveAway("hint")
+    if (isNone()) {
+      feedback.value = used + translatePhrase("Nothing to find here.")
+      feedbackClass.value = ""
+      sayAloud(feedback.value)
+    }
+    else if (oneMove())                  // the moves that answer it
+      po.showHint(record.accept.map((u) => moveFrom(chess.fen(), u)).filter(Boolean), used)
+    else if (kind() == "moves") {        // one not found yet
+      const m = record.answer.filter((san) => !found.includes(san)).map(moveBySan).find(Boolean)
+      if (!m) return
+      po.flashArrows([arrow(m, "blue")])
+      feedback.value = used + translatePhrase("One to find") + ": " + m.san + "."
+      feedbackClass.value = ""
+      sayAloud(used + translatePhrase("One to find") + ": " + spoken(m) + ".")
+    }
+    else {
+      const square = answerSquares().find((s) => !marked.includes(s))
+      feedback.value = used + (square ? translatePhrase("One to find") + ": " + pieceName(square) + "." : translatePhrase("You have them all."))
+      feedbackClass.value = ""
+      sayAloud(used + (square ? translatePhrase("One to find") + ": " + squareWords(square, fileWords) + "." : translatePhrase("You have them all.")))
+      if (!square) return
+      const mine = ++hints
+      setMarks([...markedFrames(), { square, color : "yellow" }])
+      setTimeout(() => { if (asking.value && mine == hints) setMarks(markedFrames()) }, HINT_MS)
+    }
+  }
+  const HINT_MS = 1000
+  var hints = 0
+  const markedFrames = () => marked.map((s) => ({ square : s, color : "blue_frame" }))
+  function showScores(show) {
+    if (show == scoresShown.value || (show && (po.phase.value != po.PLAYING || (asking.value && !oneMove())))) return
+    if (show && asking.value) {
+      const used = giveAway("scores")
+      if (used) {
+        feedback.value = used.trim()
+        feedbackClass.value = ""
+        sayAloud(feedback.value)
+      }
+    }
+    po.showScores(show)
+  }
+
+  // ---- the result: the rating changes once per position
   var lastChange = null
   function rate(right) {
-    if (practice || lastChange != null) return
+    if (lastChange != null) return
     const before = Math.round(player.r)
     player = rateAnswer(player, record.rating, right)
     saveExerciseRating(exercise, settings.value.mode, player)
@@ -595,74 +802,59 @@
     seen.add(record.id)
     addSeen(exercise, record.id)
   }
-  function ratingChangeText() {
-    return practice ? translatePhrase("Not rated (again).") : ""
-  }
   // "Board Rating 800 - You 711", and after an answer "... - You 694 (-17)" (Henry, Dec 19)
   function setHeading() {
-    const change = (lastChange != null && !practice) ? " (" + (lastChange >= 0 ? "+" : "") + lastChange + ")" : ""
+    const change = lastChange != null ? " (" + (lastChange >= 0 ? "+" : "") + lastChange + ")" : ""
     heading.value = translatePhrase("Board Rating") + " " + record.rating + " - " + translatePhrase("You") + " " +
                     Math.round(player.r) + change
   }
-  function finish(right, text, arrowList = null) {
+  // chosen: the move that answered it. A right one stands, with its square green, and the
+  // engine replies; after a wrong one the piece goes back and it's the player's move again.
+  // Either way the player can move to play on, or take the next one
+  var toldNext = false                 // that has been said, this visit
+  function finish(right, text, arrowList = null, chosen = null, said = false) {
+    if (attempt.right == null) attempt.right = right       // (after a hint it stays wrong)
     rate(right)
     setHeading()
-    phase.value = RESULT
-    availableMoves.value = []
+    asking.value = false
+    question.value = ""
     tapping.value = false
     blindPieces(false)
-    if (arrowList) setArrows(arrowList)
     feedback.value = (right ? "✓ " : "✗ ") + text
     feedbackClass.value = right ? "ex-good" : "ex-bad"
-    detail.value = ratingChangeText()
-    setToolbar()
+    detail.value = translatePhrase("Play it out, or Next.")
+    const next = toldNext ? "" : " " + detail.value
+    toldNext = true
+    if (right && chosen) {
+      solvedToTell = attempt.right
+      po.play(chosen, { said, keepText : true, watch : false })
+      po.markSquare(chosen.to, "green")
+      return
+    }
+    po.showFen(chess.fen())
+    if (arrowList) setArrows(arrowList)
+    // (right after a hint: "not solved" has been said)
+    const verdict = attempt.right ? translatePhrase("Solved!") : right ? "" : translatePhrase("Not solved") + "."
+    const words = [chosen ? spoken(chosen) + "." : "", verdict].filter(Boolean).join(" ") + next
+    if (words) sayAloud(words.trim())
+    po.playersTurn()
   }
-
-  // ---- Explore, after an answer (never rated)
-  const explore = useExplore()
-  const exploreHeading = translateEnglishWords("Explore")
-  const exploreHint = translatePhrase("Make a move on the board, or tap one of Stockfish's.")
-  const thinkingText = translatePhrase("Stockfish is thinking") + "..."
-  const exploreNote = translatePhrase("Scores are for White: + White is better, - Black is better.")
-  var resultArrows = [], resultMarks = []
-  function startExplore() {
-    if (phase.value != RESULT || !chess) return
-    resultArrows = arrows.value
-    resultMarks = squareMarks.value
-    setArrows([])
-    setMarks([])
-    phase.value = EXPLORE
-    explore.start(chess.fen())
-    setToolbar()
+  // kept on the device as it goes, once it's answered
+  function keepAttempt() {
+    if (!record || !attempt || attempt.right == null) return
+    const { id, fen, setup, rating, bucket, answer, accept, threat, threatSan, count } = record
+    keepOpen("exerciseAttempts", { position : id, exercise, mode : settings.value.mode, color : playerColour, fen, setup, rating, bucket,
+                                   answer, accept, threat, threatSan, count, ...attempt, you : Math.round(player.r),
+                                   moves : po.moves.value.map((m) => m.san), engine : settings.value.engine, skill : settings.value.skill })
   }
-  function endExplore() {
-    if (phase.value != EXPLORE) return
-    explore.stop()
-    phase.value = RESULT
-    availableMoves.value = []
-    showFen(chess.fen())
-    setArrows(resultArrows)
-    setMarks(resultMarks)
-    setToolbar()
+  function leaveAttempt() {
+    closeOpen("exerciseAttempts")
+    attempt = null
   }
-  function explorePlay(uci) {
-    const made = explore.playUci(uci)
-    if (made) sayAloud(spoken(made) + ".")
-  }
-  function exploreTakeBack() {
-    explore.takeBack()
-  }
-  // the board follows the explored position
-  watch(() => explore.fen.value, (fen) => {
-    if (phase.value != EXPLORE || !fen) return
-    showFen(fen)
-    availableMoves.value = buildAvailableMoves(explore.moves(), false)
-    setToolbar()
-  })
 
   function readBoard() {
-    if (!chess) return
-    sayAloud(positionWords(fenToPosition(chess.fen()), fileWords) + " " + colourName(chess.turn()) + " " + translatePhrase("to move") + ".")
+    if (!po.fen()) return
+    sayAloud(positionWords(fenToPosition(po.fen()), fileWords) + " " + colourName(po.fen().split(" ")[1]) + " " + translatePhrase("to move") + ".")
   }
 
   // a square said ("e five", "command e five"): the first file and rank in the words
@@ -681,61 +873,66 @@
     const has = (w) => said.includes(w)
     if (at >= 0) {
       if (has("explain")) { explainTourInitialize(); return }
-      if (has("done")) { backToList(); return }
+      if (has("done")) { leaveExercise(); return }
       if (has("mute")) { setMuted(true); return }
       if (has("listen")) { setMuted(false); return }
+      if (has("scores") || has("hide")) { showScores(has("hide") ? false : has("show") ? true : !scoresShown.value); return }
+      if (has("hint") || has("show")) { hint(); return }
       if (has("none")) { noneAnswer(); return }
       if (has("all")) { thatsAll(); return }
-      if (has("show")) { showAnswer(); return }
-      if (has("next")) { if (phase.value == RESULT) startPosition(); return }
-      if (has("again")) { if (phase.value == RESULT && record) startPosition(record); return }
+      if (has("next")) { if (toolbarElements.value.some((e) => e.index == T_NEXT && !e.disabled)) next(); return }
       if (has("repeat")) { sayAloud([lastMoveText, question.value, feedback.value].filter(Boolean).join(" ")); return }
       if (has("read")) { readBoard(); return }
-      if (has("explore")) { startExplore(); return }
-      if (has("exercise")) { endExplore(); return }
-      if (has("back")) { if (phase.value == EXPLORE) exploreTakeBack(); return }
+      if (has("back")) { if (!asking.value) goBack(); return }
     }
-    if (phase.value == EXPLORE) {
-      const result = parseGameWordsSaid(words.join(" "), true, false, availableMoves, "no")
-      if (result[0] == "play") boardMove(result[1])
-      return
-    }
-    if (phase.value != ANSWER) return
-    // Attacked, Hanging: a square marks or unmarks that piece
-    if (kind() == "squares") {
+    // Attacked: a square marks or unmarks that piece
+    if (asking.value && kind() == "squares") {
       const square = squareFromWords(said)
       if (square) toggleSquare(square)
       return
     }
+    if (!availableMoves.value.length) return
     const result = parseGameWordsSaid(words.join(" "), true, false, availableMoves, "no")
-    if (result[0] == "play") boardMove(result[1])
+    if (result[0] == "play") boardMove(result[1], true)
     else if (result[0] == "describe")
-      sayAloud(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, chess.fen()))
+      sayAloud(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, po.fen()))
     else if (result[0] == "ambiguous") { feedback.value = result[1] }
   }
 
+  const SAID_EXERCISE = { free : "free", threats : "threats", threat : "threats", checks : "checks", captures : "captures", attacked : "attacked" }
   function listWords(words) {
     const at = words.indexOf("command")
     if (at < 0) return
     const said = words.slice(at + 1)
     const has = (w) => said.includes(w)
-    const n = numberFromWords(said)
+    const exerciseSaid = said.map((w) => SAID_EXERCISE[w]).find(Boolean)
     if (has("scroll")) scrollElement("exercise-list", has("up") ? "up" : "down")
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/learnmenu")
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
-    else if (has("blindfold")) setMode("blindfold")
-    else if (has("board")) setMode("board")
-    else if (has("white")) setColour("w")
-    else if (has("black")) setColour("b")
-    else if (has("none")) nextNoneShare()
-    else if (has("free")) openExercise(EXERCISE_LIST.indexOf("free"))
-    else if (has("threats") || has("threat")) openExercise(EXERCISE_LIST.indexOf("threats"))
-    else if (has("checks")) openExercise(EXERCISE_LIST.indexOf("checks"))
-    else if (has("captures")) openExercise(EXERCISE_LIST.indexOf("captures"))
-    else if (has("attacked")) openExercise(EXERCISE_LIST.indexOf("attacked"))
-    else if (n >= 1 && n <= EXERCISE_LIST.length) openExercise(n - 1)
+    else if (has("options")) options.open()
+    else if (has("history") || has("exercise")) showHistory()
+    else if (has("blindfold")) changeSettings({ mode : "blindfold" })
+    else if (has("board")) changeSettings({ mode : "board" })
+    else if (has("white")) changeSettings({ colour : "w" })
+    else if (has("black")) changeSettings({ colour : "b" })
+    else if (has("none")) options.openOption(O_NONE)
+    else if (exerciseSaid) openExercise(EXERCISE_LIST.indexOf(exerciseSaid))
+  }
+  // "command exercise five", or just the number
+  function historyWords(words) {
+    const at = words.indexOf("command")
+    if (at < 0) return
+    const said = words.slice(at + 1)
+    const has = (w) => said.includes(w)
+    const n = numberFromWords(said)
+    if (has("scroll")) scrollElement("exercise-history", has("up") ? "up" : "down")
+    else if (has("explain")) explainTourInitialize()
+    else if (has("done")) showList()
+    else if (has("mute")) setMuted(true)
+    else if (has("listen")) setMuted(false)
+    else if (n >= 1 && n <= attempts.length) openAttempt(n - 1)
   }
 
   watch(() => props.wordsSaidTrigger, () => {
@@ -745,21 +942,25 @@
       explainTourWordsSpokenTrigger.value++
       return
     }
+    if (showState.value == SHOW_MULTI_OPTIONS || showState.value == SHOW_SINGLE_OPTION) {
+      optionsWordsSpoken.value = text
+      optionsWordsSpokenTrigger.value++
+      return
+    }
     const words = text.toLowerCase().split(" ").filter((w) => w != "")
     if (showState.value == SHOW_LIST) listWords(words)
+    else if (showState.value == SHOW_HISTORY) historyWords(words)
     else exerciseWords(words)
   })
 
-  function backToList() {
-    explore.stop()
-    record = null
-    tapping.value = false
-    showState.value = SHOW_LIST
-    buildList()
-    emit("word-list", LIST_WORDS)
+  function leaveExercise() {
+    const from = reviewing
+    clearBoard()
+    if (from >= 0) showHistory()
+    else showList()
   }
   function exerciseTopline(what) {
-    if (what == "done") backToList()
+    if (what == "done") leaveExercise()
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
   function setMuted(muted) {
@@ -767,6 +968,10 @@
     emit("mic-is-muted", muted)
     connectionStore.setMicrophoneIsMuted(muted)
   }
+
+  // one the app was closed on
+  closeOpen("exerciseAttempts")
+  onBeforeUnmount(clearBoard)
 
   // ---- explanation page
   const explainTourWordsSpoken = ref("")
@@ -776,15 +981,18 @@
   function explainTourInitialize() {
     explainReturnTo = showState.value
     showState.value = SHOW_EXPLAINTOUR
-    explainTourScreen.value = "exercises"
+    explainTourScreen.value = explainReturnTo == SHOW_MULTI_OPTIONS ? "options_multiple" :
+                              explainReturnTo == SHOW_SINGLE_OPTION ? "options_single" : "exercises"
     emit("word-list", connectionStore.getExplainTourWords)
   }
   function explainTourToolbarClick(what) {
     if (what == "mute") setMuted(true)
     else if (what == "listen") setMuted(false)
     else if (what == "done") {
+      if (explainReturnTo == SHOW_MULTI_OPTIONS) { options.open(); return }
+      if (explainReturnTo == SHOW_SINGLE_OPTION) { options.reopen(); return }
       showState.value = explainReturnTo
-      emit("word-list", explainReturnTo == SHOW_LIST ? LIST_WORDS : EXERCISE_WORDS)
+      emit("word-list", explainReturnTo == SHOW_LIST ? LIST_WORDS : explainReturnTo == SHOW_HISTORY ? HISTORY_WORDS : EXERCISE_WORDS)
       nextTick(updateWidthHeights)
     }
   }
@@ -819,9 +1027,8 @@
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
 
   buildList()
-  setListToolbar()
   onMounted(() => nextTick(() => {
-    showFen(boardFen.value)
+    po.showFen(boardFen.value)
     loadExerciseIndex().catch(() => {})      // ready for the first position
   }))
   doStartupCheck(false, () => updateWidthHeights())
@@ -831,25 +1038,13 @@
 .ex-row { white-space: normal; }
 .ex-name { font-size: 18px; font-weight: 600; }
 .ex-ratings { font-size: 15px; opacity: 0.85; margin-top: 2px; }
-.ex-settings { font-size: 15px; opacity: 0.85; white-space: normal; }
-.ex-heading { font-weight: 600; font-size: 18px; margin: 6px 0 2px; }
+.ex-settings { font-style: italic; font-size: 15px; opacity: 0.85; white-space: normal; }
+.ex-heading { font-weight: 600; font-size: 17px; margin: 6px 0 2px; opacity: 0.9; }
+.ex-task { font-size: 20px; font-weight: 700; margin: 6px 0; }
 .ex-question { font-size: 19px; font-weight: 700; margin: 6px 0; }
-.ex-plays { font-size: 20px; font-weight: 700; margin: 6px 0; }
 .ex-pieces { font-size: 17px; margin: 8px 0; word-spacing: 2px; line-height: 1.5; }
 .ex-feedback { margin-top: 8px; font-size: 17px; line-height: 1.4; font-weight: 600; }
 .ex-detail { margin-top: 6px; font-size: 15px; opacity: 0.9; }
 .ex-good { color: #2fb14f; }
-.explore-panel { padding: 8px 2px; text-align: left; }
-.explore-heading { font-weight: 700; margin-bottom: 4px; }
-.explore-line { margin-bottom: 8px; min-height: 1.2em; }
-.explore-thinking, .explore-over { font-style: italic; margin: 6px 0; }
-.explore-over { font-weight: 700; font-style: normal; }
-.explore-move { display: flex; width: 100%; justify-content: space-between; padding: 8px 10px; margin: 4px 0; border: none;
-                border-radius: 6px; cursor: pointer; color: inherit; font-size: 1em; background: rgba(var(--ion-color-primary-rgb), 0.12); }
-.explore-san { font-weight: 600; }
-.explore-score { font-variant-numeric: tabular-nums; }
-.explore-plus { color: var(--ion-color-success); }
-.explore-minus { color: var(--ion-color-danger); }
-.explore-note { font-size: 0.8em; opacity: 0.7; margin-top: 8px; }
 .ex-bad { color: #e05252; }
 </style>

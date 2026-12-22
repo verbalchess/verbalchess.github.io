@@ -20,6 +20,14 @@
 //                       was left), end : "mate" | "draw" | null, engine, skill, and from the
 //                       position's record keep, line, elo, opp and success, to play it again }
 
+// An exercise attempt (Exercises), kept once it's answered: { id, at, position (the record's
+//                       id), exercise, mode, color, fen and setup (as they were on the board,
+//                       mirrored or not), rating, bucket, answer, accept, threat, threatSan,
+//                       count, right, gave (the move played, "none", or ""), found (how many, in
+//                       the exercises that ask for all), help : "hint" | "scores" | null,
+//                       you (the player's new rating), moves (SANs played from there, the
+//                       answer included when it was played on from), engine, skill }
+
 import { logAdd } from '@/composables/userData.js'
 import { storage } from '@/composables/profileStorage.js'
 
@@ -27,6 +35,7 @@ const LISTS = {
   drillAttempts : { key : "drillAttempts", max : 3000 },
   practiceAttempts : { key : "practiceAttempts", max : 1000 },
   endgameAttempts : { key : "endgameAttempts", max : 500 },
+  exerciseAttempts : { key : "exerciseAttempts", max : 500 },
 }
 
 export function loadAttempts(collection) {
@@ -69,15 +78,17 @@ export function recordPracticeAttempt(fields) {
   return record("practiceAttempts", fields)
 }
 
-// The endgame being played is kept on the device as it goes, and recorded once, when it's
-// left. One the app was closed on is recorded the next time the trainer opens.
-const OPEN_ENDGAME = "endgameOpen"
-export function keepOpenEndgame(fields) {
-  try { storage.setItem(OPEN_ENDGAME, JSON.stringify({ at : Date.now(), ...fields })) } catch (e) {}
+// The endgame or exercise being played is kept on the device as it goes, and recorded once,
+// when it's left. One the app was closed on is recorded the next time its screen opens.
+const OPEN = { endgameAttempts : "endgameOpen", exerciseAttempts : "exerciseOpen" }
+export function keepOpen(collection, fields) {
+  try { storage.setItem(OPEN[collection], JSON.stringify({ at : Date.now(), ...fields })) } catch (e) {}
 }
-export function closeOpenEndgame() {
+export function closeOpen(collection) {
   let open = null
-  try { open = JSON.parse(storage.getItem(OPEN_ENDGAME)) } catch (e) {}
-  try { storage.removeItem(OPEN_ENDGAME) } catch (e) {}
-  return open ? record("endgameAttempts", open) : null
+  try { open = JSON.parse(storage.getItem(OPEN[collection])) } catch (e) {}
+  try { storage.removeItem(OPEN[collection]) } catch (e) {}
+  return open ? record(collection, open) : null
 }
+export const keepOpenEndgame = (fields) => keepOpen("endgameAttempts", fields)
+export const closeOpenEndgame = () => closeOpen("endgameAttempts")

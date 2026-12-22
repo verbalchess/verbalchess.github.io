@@ -88,6 +88,7 @@ onSet("chessvis.through.", (part, time) => storeThrough(part, time, false))
 onAdd("drillAttempts", (id, entry) => mergeAttempt("drillAttempts", entry))
 onAdd("practiceAttempts", (id, entry) => mergeAttempt("practiceAttempts", entry))
 onAdd("endgameAttempts", (id, entry) => mergeAttempt("endgameAttempts", entry))
+onAdd("exerciseAttempts", (id, entry) => mergeAttempt("exerciseAttempts", entry))
 
 // "drill.<id>.<line>": when a repertoire's line is next due in the daily drill
 onSet("drill.", (rest, value) => {
@@ -148,7 +149,7 @@ onSeed(async () => {
       logSet("drill." + r.id + "." + line, entry)
   }
 
-  for (const collection of ["drillAttempts", "practiceAttempts", "endgameAttempts"])
+  for (const collection of ["drillAttempts", "practiceAttempts", "endgameAttempts", "exerciseAttempts"])
     for (const entry of loadAttempts(collection).slice().reverse())
       logAdd(collection, entry.id, entry)
 

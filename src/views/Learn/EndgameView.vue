@@ -26,28 +26,19 @@
 
       <!-- Options: engine, skill, level -->
       <div v-if="showState == SHOW_MULTI_OPTIONS">
-        <MultiOptions :displayArray="multipleOptionsArray" :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
-                      @item-selected="multiOptionsClick" @toolbar-click="multiOptionsToolbarClick" />
+        <MultiOptions :displayArray="options.options.value" :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
+                      @item-selected="options.openOption" @toolbar-click="options.optionsButton" />
       </div>
       <div v-if="showState == SHOW_SINGLE_OPTION">
-        <SingleOption :displayArray="singleOptionArray" :descriptionHeading="singleOptionHeading" :initialSelected="singleOptionSelected"
+        <SingleOption :displayArray="options.values.value" :descriptionHeading="options.heading.value" :initialSelected="options.selected.value"
                       :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
-                      @item-selected="singleOptionClick" @toolbar-click="singleOptionToolbarClick" />
+                      @item-selected="options.pickValue" @toolbar-click="options.optionButton" />
       </div>
 
       <!-- Endgame History: the games played, the newest first -->
       <div v-show="showState == SHOW_HISTORY">
         <TopLine :style="styleTopline" :title="historyTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="historyTopline"/>
-        <ion-list id="endgame-history" :style="styleMiddle">
-          <ion-item v-if="!historyRows.length" lines="none"><ion-label>{{ noHistory }}</ion-label></ion-item>
-          <ion-item v-for="(row, i) in historyRows" :key="row.id" button @click="openGame(i)">
-            <BoardDiagram class="eg-diagram" :fen="row.fen" :side="row.side" />
-            <ion-label class="eg-row">
-              <div class="eg-name">{{ i + 1 }}. <span :class="row.resultClass">{{ row.mark }}</span> {{ row.name }}</div>
-              <div class="eg-results">{{ row.about }}</div>
-            </ion-label>
-          </ion-item>
-        </ion-list>
+        <AttemptList id="endgame-history" :style="styleMiddle" :rows="historyRows" :empty="noHistory" @open="openGame" />
         <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
       </div>
 
@@ -67,24 +58,10 @@
             <div class="eg-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
             <div v-for="(line, i) in detailLines" :key="i" class="eg-detail">{{ line }}</div>
             <!-- the moves, to go back or forward to: always to the player's turn -->
-            <div v-if="moveRows.length" class="eg-moves" role="list">
-              <span v-for="(row, i) in moveRows" :key="i" class="eg-round" role="listitem">
-                <span class="eg-number">{{ row.number }}</span>
-                <button type="button" v-for="m in row.moves" :key="m.ply" class="eg-move" :aria-label="m.spoken"
-                        :aria-current="m.ply == cursor ? 'step' : undefined"
-                        :class="{ 'eg-move-now' : m.ply == cursor, 'eg-move-later' : m.ply > cursor }" @click="goToMove(m.ply)">{{ m.san }}</button>
-              </span>
-            </div>
+            <MoveList :rows="moveRows" :now="cursor" @go="goToMove" />
             <!-- Show Scores: Stockfish's best four for the position on the board -->
-            <div v-if="scoresShown" class="scores-panel">
-              <div v-if="explore.thinking.value" class="scores-thinking" role="status">{{ thinkingText }}</div>
-              <div v-for="l in explore.lines.value" :key="l.uci" class="scores-move">
-                <span class="scores-san">{{ l.known ? "✓ " : "" }}{{ l.san }}</span>
-                <span class="scores-score" :class="{ 'scores-plus' : l.white > 0, 'scores-minus' : l.white < 0 }">{{ l.text }}</span>
-              </div>
-              <div v-if="explore.marked.value" class="scores-note">{{ knownNote }}</div>
-              <div class="scores-note">{{ scoresNote }}</div>
-            </div>
+            <ScoresPanel v-if="scoresShown" :lines="explore.lines.value" :thinking="explore.thinking.value"
+                         :note="explore.marked.value ? knownNote : ''" />
           </div>
         </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
@@ -135,7 +112,9 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
-  import BoardDiagram from '@/components/BoardDiagram.vue'
+  import AttemptList from '@/components/AttemptList.vue'
+  import MoveList from '@/components/MoveList.vue'
+  import ScoresPanel from '@/components/ScoresPanel.vue'
   import MultiOptions from '@/components/MultiOptions.vue'
   import SingleOption from '@/components/SingleOption.vue'
   import { useConnectionStore } from '@/stores/connectionStore'
@@ -148,7 +127,7 @@
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
   import { numberFromWords, wordsForNumber, NUMBER_WORD_LIST } from '@/composables/numberWords.js'
-  import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
+  import { useOptionScreens } from '@/composables/optionScreens.js'
   import { useExplore } from '@/composables/exploreLines.js'
   import { analyseChances, analyseBestMoves, playPosition, scoutMoves, warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { getMaiaMove, maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
@@ -247,13 +226,8 @@
   }
 
   // ---- Options, the Verbal Chess way: the options, then a list for the one chosen
-  const multipleOptionsArray = ref([])
-  const singleOptionArray = ref([])
-  const singleOptionHeading = ref("")
-  const singleOptionSelected = ref("")
   const optionsWordsSpoken = ref("")
   const optionsWordsSpokenTrigger = ref(0)
-  var singleOptionFor = 0
   const STRONGEST = 20
   function optionChoices() {
     const skills = Array.from({ length : STRONGEST + 1 }, (_, i) => i)
@@ -262,48 +236,27 @@
     const skillName = (n) => translatePhrase("Skill") + " " + n + " (" +
       (maia ? maiaRating(n) : n == STRONGEST ? translatePhrase("Maximum") : 1350 + 80 * n) + ")"
     return [
-      { heading : translateEnglishWords("Engine"), headingWords : "engine", key : "engine", values : ["stockfish", "maia"],
+      { heading : translateEnglishWords("Engine"), headingWords : "engine", key : "engine", values : ["stockfish", "maia"], current : settings.value.engine,
         display : ["1 : Stockfish", "2 : Maia"], displayWords : ["one", "two maia"], currentString : ENGINE_NAMES[settings.value.engine] },
-      { heading : translatePhrase("Skill"), headingWords : "skill", key : "skill", values : skills,
+      { heading : translatePhrase("Skill"), headingWords : "skill", key : "skill", values : skills, current : settings.value.skill,
         display : skills.map(skillName), displayWords : skills.map((n) => "skill " + (n ? wordsForNumber(n) : "zero")),
         currentString : skillName(settings.value.skill) },
-      { heading : translatePhrase("Level"), headingWords : "level", key : "band", values : BANDS,
+      { heading : translatePhrase("Level"), headingWords : "level", key : "band", values : BANDS, current : band.value,
         display : BANDS.map(bandName), displayWords : BANDS, currentString : bandName(band.value) },
-    ].map((option, index) => ({ ...option, index }))
+    ]
   }
-  function showOptions() {
-    multipleOptionsArray.value = optionChoices()
-    emit("word-list", buildWordListFromChoiceList(multipleOptionsArray.value.map((o) => o.headingWords)))
-    showState.value = SHOW_MULTI_OPTIONS
-  }
-  function multiOptionsClick(i) {
-    singleOptionFor = i
-    const option = optionChoices()[i]
-    singleOptionHeading.value = option.heading
-    singleOptionArray.value = option.values.map((value, n) => ({ index : n, name : option.display[n], words : option.displayWords[n],
-                                                                 id : value, radio : "" + value }))
-    singleOptionSelected.value = "" + (option.key == "band" ? band.value : settings.value[option.key])
-    emit("word-list", buildWordListFromChoiceList(option.displayWords))
-    showState.value = SHOW_SINGLE_OPTION
-  }
-  function singleOptionClick(n) {
-    const option = optionChoices()[singleOptionFor]
-    singleOptionSelected.value = "" + option.values[n]
-    if (option.key == "band") setBand(option.values[n])
-    else changeSettings({ [option.key] : option.values[n] })
-  }
-  function optionsToolbarClick(selected) {
-    if (selected == "mute" || selected == "listen") setMuted(selected == "mute")
-    else if (selected == "explain") explainTourInitialize()
-  }
-  function multiOptionsToolbarClick(selected) {
-    if (selected == "done") { showList(); nextTick(updateWidthHeights) }
-    else optionsToolbarClick(selected)
-  }
-  function singleOptionToolbarClick(selected) {
-    if (selected == "done") showOptions()
-    else optionsToolbarClick(selected)
-  }
+  const options = useOptionScreens({
+    choices : optionChoices,
+    pick : (key, value) => key == "band" ? setBand(value) : changeSettings({ [key] : value }),
+    show : (which) => {
+      if (which) showState.value = which == "options" ? SHOW_MULTI_OPTIONS : SHOW_SINGLE_OPTION
+      else { showList(); nextTick(updateWidthHeights) }
+    },
+    setWords : (words) => emit("word-list", words),
+    setMuted : (muted) => setMuted(muted),
+    explain : () => explainTourInitialize()
+  })
+  const showOptions = () => options.open()
 
   // ---- Endgame History
   const historyRows = ref([])
@@ -322,8 +275,7 @@
     games = loadAttempts("endgameAttempts")
     historyRows.value = games.map((g) => ({
       id : g.id, fen : g.fen, side : g.color, name : familyName(g.family) + " · " + bandName(g.band),
-      mark : g.managed ? "✓" : g.managed == null ? "–" : "✗",
-      resultClass : g.managed ? "eg-good" : g.managed == null ? "" : "eg-bad",
+      right : g.managed,
       about : [translatePhrase(TASKS[g.color][g.task]), resultOf(g),
                translateEnglishWords("Moves") + ": " + Math.ceil(g.moves.length / 2), whenText(g.at)].join(" · ") }))
   }
@@ -1090,7 +1042,6 @@
   // the one on the device, or the tablebase: a deep win can look level to it
   const knownNote = ref("")
   const thinkingText = translatePhrase("Stockfish is thinking") + "..."
-  const scoresNote = translatePhrase("Scores are for White: + White is better, - Black is better.")
   function updateScores() {
     if (!scoresShown.value || phase.value != PLAYING) return
     knownNote.value = "✓ " + (record.task == "win" ? translatePhrase("Keeps the win (checked ahead of time, in more depth).") : translatePhrase("Keeps the draw (checked ahead of time, in more depth)."))
@@ -1160,7 +1111,7 @@
     else if (has("listen")) setMuted(false)
     else if (bandSaid) setBand(bandSaid)
     else if (has("options")) showOptions()
-    else if (has("level")) multiOptionsClick(2)
+    else if (has("level")) options.openOption(2)
     else if (has("endgame") || has("history")) showHistory()
     else if (familySaid) openFamily(CHOICES.indexOf(familySaid))
   }
@@ -1235,7 +1186,7 @@
     else if (what == "listen") setMuted(false)
     else if (what == "done") {
       if (explainReturnTo == SHOW_MULTI_OPTIONS) { showOptions(); return }
-      if (explainReturnTo == SHOW_SINGLE_OPTION) { multiOptionsClick(singleOptionFor); return }
+      if (explainReturnTo == SHOW_SINGLE_OPTION) { options.reopen(); return }
       showState.value = explainReturnTo
       emit("word-list", explainReturnTo == SHOW_LIST ? LIST_WORDS : explainReturnTo == SHOW_HISTORY ? HISTORY_WORDS : GAME_WORDS)
       nextTick(updateWidthHeights)
@@ -1287,14 +1238,6 @@
 .eg-row { white-space: normal; }
 .eg-name { font-size: 18px; font-weight: 600; }
 .eg-tried { font-weight: 400; opacity: 0.75; }
-.eg-diagram { margin: 8px 14px 8px 0; }
-.eg-results { font-size: 15px; opacity: 0.85; margin-top: 2px; }
-.eg-moves { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 2px 10px; margin: 10px 4px; text-align: left; }
-.eg-round { display: inline-flex; align-items: baseline; gap: 2px; }
-.eg-number { opacity: 0.65; }
-.eg-move { background: none; color: inherit; font: inherit; border: none; border-radius: 5px; padding: 5px 6px; cursor: pointer; }
-.eg-move-now { background: var(--ion-color-primary); color: var(--ion-color-primary-contrast); }
-.eg-move-later { opacity: 0.45; }
 .eg-settings { font-style: italic; font-size: 15px; opacity: 0.85; white-space: normal; }
 .eg-heading { font-weight: 600; font-size: 17px; margin: 6px 0 2px; opacity: 0.9; }
 .eg-task { font-size: 20px; font-weight: 700; margin: 6px 0; }
@@ -1303,16 +1246,4 @@
 .eg-detail { margin-top: 6px; font-size: 15px; opacity: 0.9; }
 .eg-good { color: #2fb14f; }
 .eg-bad { color: #e05252; }
-.scores-panel { padding: 8px 2px; text-align: left; }
-.scores-heading { font-weight: 700; margin-bottom: 4px; }
-.scores-line { margin-bottom: 8px; min-height: 1.2em; }
-.scores-thinking, .explore-over { font-style: italic; margin: 6px 0; }
-.scores-over { font-weight: 700; font-style: normal; }
-.scores-move { display: flex; width: 100%; box-sizing: border-box; justify-content: space-between; padding: 8px 10px; margin: 4px 0; border: none;
-                border-radius: 6px; cursor: pointer; color: inherit; font-size: 1em; background: rgba(var(--ion-color-primary-rgb), 0.12); }
-.scores-san { font-weight: 600; }
-.scores-score { font-variant-numeric: tabular-nums; }
-.scores-plus { color: var(--ion-color-success); }
-.scores-minus { color: var(--ion-color-danger); }
-.scores-note { font-size: 0.8em; opacity: 0.7; margin-top: 8px; }
 </style>
