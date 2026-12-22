@@ -100,9 +100,13 @@ export function warmUpStockfish() {
 // one after another, so a quick second request waits for the first.
 let queue = Promise.resolve()
 export function analysePosition(fen, milliseconds = 600) {
+  return playPosition(fen, 20, milliseconds)
+}
+// The same at a skill level, 0 to 20 (an opponent that shares the engine with analysis).
+export function playPosition(fen, skillLevel, milliseconds = 600) {
   const next = queue.then(async () => {
     await startEngine()
-    return search(fen, 20, milliseconds)
+    return search(fen, skillLevel, milliseconds)
   })
   queue = next.catch(() => {})
   return next
