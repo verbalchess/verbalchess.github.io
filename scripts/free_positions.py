@@ -30,6 +30,10 @@ capture that wins material by a straight exchange and keeps it if the taker is s
 (Henry, Dec 20: taking the loose queen with the bishop, +0.13, is right beside the
 knight's +0.37, even though taking it only restores the balance) (a capture that falls into a trap, like a bishop taking
 a pawn and being shut in, is wrong). Without --stockfish only the punishing move counts.
+And taking has to pay: with --stockfish a board is left out unless the best right capture is
+--min-gain better than the best move that wins no material (Henry, Dec 22: Black leaves two
+knights to be taken, but the attack is worth them, and a quiet move is just as good). Those
+aren't Nones either: taking there isn't wrong, only not clearly winning.
 A defended or safe decoy where some capture wins material by exchange is left out, so None
 is right there. A poisoned decoy always has such a capture (that's the bait): --stockfish
 checks every capture that looks like it wins and keeps the board only if none still leaves
@@ -132,32 +136,43 @@ def from_safe(r):
 # ---------------------------------------------------------------- Stockfish checks the other captures
 
 engine = None
-def start_engine(path, depth, win_cp, close_cp=100):
+MATE, UNCLEAR = 100000, 200
+def start_engine(path, depth, win_cp, close_cp=100, min_gain=100, deep=20):
     global engine, settings
     engine = chess.engine.SimpleEngine.popen_uci(path)
-    settings = (depth, win_cp, close_cp)
+    settings = (depth, win_cp, close_cp, min_gain, deep)
+
+def scores_of(board, moves, multipv, depth=None):
+    """{ move : centipawns for the side to move } for the best of these moves."""
+    if not moves:
+        return {}
+    infos = engine.analyse(board, chess.engine.Limit(depth=depth or settings[0]), multipv=multipv, root_moves=moves)
+    return {info["pv"][0] : info["score"].pov(board.turn).score(mate_score=100000) for info in infos}
 
 def check_others(r):
-    """Keep the other captures only if the taker is still win_cp ahead after them."""
+    """Keep the other captures only if the taker is still win_cp ahead after them, or close to
+    the punishing one. None (left out) when taking isn't min_gain better than not taking."""
     candidates = r.pop("candidates", [])
-    fen = r.pop("fenAfter")
-    if candidates and engine is not None:
-        depth, win_cp, close_cp = settings
-        board = chess.Board(fen)
-        first = chess.Move.from_uci(r["accept"][0])
-        moves = [chess.Move.from_uci(u) for u in candidates] + [first]
-        try:
-            infos = engine.analyse(board, chess.engine.Limit(depth=depth), multipv=len(moves), root_moves=moves)
-            scores = {info["pv"][0] : info["score"].pov(board.turn).score(mate_score=100000) for info in infos}
-            best = scores.get(first)
-            for move, score in scores.items():
-                if move == first or score is None:
-                    continue
-                if score >= win_cp or (best is not None and score >= best - close_cp):
-                    r["accept"].append(move.uci())
-        except chess.engine.EngineError:
-            pass
-        r["target"] = sorted({u[2:4] for u in r["accept"]})
+    board = chess.Board(r.pop("fenAfter"))
+    _, win_cp, close_cp, min_gain, deep = settings
+    first = chess.Move.from_uci(r["accept"][0])
+    takes = list(dict.fromkeys([first] + [chess.Move.from_uci(u) for u in candidates]))
+    try:
+        scores = scores_of(board, takes, len(takes))
+        if first not in scores:
+            return None
+        right = [first] + [m for m, score in scores.items() if m != first and (score >= win_cp or score >= scores[first] - close_cp)]
+        rest = [m for m in board.legal_moves if m not in takes]
+        gain = lambda depth=None: (max(scores_of(board, right, 1, depth).values()) - max(scores_of(board, rest, 1, depth).values())
+                                   if rest else MATE)
+        # an attack that makes up for the piece is only seen deeper down: unless it's clear, a deeper look decides
+        first_look = gain()
+        if first_look < min_gain - UNCLEAR or (first_look < min_gain + UNCLEAR and gain(deep) < min_gain):
+            return None
+    except chess.engine.EngineError:
+        return None
+    r["accept"] = [m.uci() for m in right]
+    r["target"] = sorted({u[2:4] for u in r["accept"]})
     return r
 
 def check_decoy(r):
@@ -166,7 +181,7 @@ def check_decoy(r):
     fen = r.pop("fenAfter")
     r.pop("bait", None)
     if candidates:
-        depth, win_cp, close_cp = settings
+        depth, win_cp = settings[:2]
         board = chess.Board(fen)
         moves = [chess.Move.from_uci(u) for u in candidates]
         try:
@@ -258,6 +273,10 @@ def main():
     ap.add_argument("--win-cp", type=int, default=80, help="how far ahead the taker must still be (centipawns; 80: about a pawn)")
     ap.add_argument("--close-cp", type=int, default=100,
                     help="or how close to the punishing capture's score another capture may be (centipawns)")
+    ap.add_argument("--min-gain", type=int, default=100,
+                    help="how much better taking must be than the best move that wins no material (centipawns); "
+                         "a board where it isn't is left out")
+    ap.add_argument("--deep", type=int, default=20, help="the depth of the second look, when the gain isn't clear")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--seed", type=int, default=1)
     a = ap.parse_args()
@@ -303,13 +322,14 @@ def main():
     # the kept harvest boards: Stockfish checks their other captures
     to_check = [r for pool in kept.values() for r in pool if "candidates" in r]
     if to_check and a.stockfish:
-        print(f"  Stockfish checks the other captures on {sum(1 for r in to_check if r['candidates'] and not r['bucket'].startswith('free_none')):,} boards,"
+        print(f"  Stockfish checks that taking pays on {sum(1 for r in to_check if not r['bucket'].startswith('free_none')):,} boards,"
               f" and the poisoned decoys' {sum(1 for r in to_check if r['bucket'].startswith('free_none')):,}", file=sys.stderr, flush=True)
-        with Pool(a.workers, initializer=start_engine, initargs=(a.stockfish, a.depth, a.win_cp, a.close_cp)) as workers:
+        with Pool(a.workers, initializer=start_engine, initargs=(a.stockfish, a.depth, a.win_cp, a.close_cp, a.min_gain, a.deep)) as workers:
             checked = workers.map(check, to_check, chunksize=50)
         by_id = {id(r) : c for r, c in zip(to_check, checked)}
     else:
         by_id = {id(r) : drop_check_fields(r) for r in to_check}
+    checked_in = { b : len(pool) for b, pool in kept.items() }
     for b in kept:
         kept[b] = [by_id[id(r)] if id(r) in by_id else r for r in kept[b]]
         kept[b] = [r for r in kept[b] if r is not None]
@@ -319,6 +339,8 @@ def main():
         if not pool:
             print(f"{b:20}       0 kept of {seen_bucket[b]:9,}")
             continue
+        if checked_in[b] > len(pool):
+            print(f"{b:20} {checked_in[b] - len(pool):7} left out by the check")
         with open(os.path.join(a.out, b + ".jsonl"), "w") as f:
             for r in pool:
                 f.write(json.dumps(r) + "\n")

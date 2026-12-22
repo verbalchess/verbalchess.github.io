@@ -14308,6 +14308,46 @@ const phraseJson =
         "de": "mit Spielstärke",
         "it": "con livello",
         "pt": "com nível"
+    },
+    {
+        "en": "Exercise History",
+        "es": "Historial de ejercicios",
+        "fr": "Historique des exercices",
+        "de": "Übungsverlauf",
+        "it": "Cronologia degli esercizi",
+        "pt": "Histórico de exercícios"
+    },
+    {
+        "en": "No exercises answered yet.",
+        "es": "Todavía no has respondido ningún ejercicio.",
+        "fr": "Aucun exercice fait pour l'instant.",
+        "de": "Noch keine Übungen beantwortet.",
+        "it": "Nessun esercizio svolto finora.",
+        "pt": "Ainda não respondeu a nenhum exercício."
+    },
+    {
+        "en": "Nothing to find here.",
+        "es": "Aquí no hay nada que encontrar.",
+        "fr": "Il n'y a rien à trouver ici.",
+        "de": "Hier gibt es nichts zu finden.",
+        "it": "Qui non c'è niente da trovare.",
+        "pt": "Aqui não há nada para encontrar."
+    },
+    {
+        "en": "One to find",
+        "es": "Uno por encontrar",
+        "fr": "Un à trouver",
+        "de": "Eins zu finden",
+        "it": "Uno da trovare",
+        "pt": "Um por encontrar"
+    },
+    {
+        "en": "You have them all.",
+        "es": "Los tienes todos.",
+        "fr": "Vous les avez tous.",
+        "de": "Du hast alle.",
+        "it": "Li hai tutti.",
+        "pt": "Já tem todos."
     }
 ]
 

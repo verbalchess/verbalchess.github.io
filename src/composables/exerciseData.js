@@ -164,13 +164,25 @@ export function mirrorRecord(record) {
 }
 // the colour that answers: the side to move after the setup move
 export const answeringColour = (record) => record.fen.split(" ")[1] == "w" ? "b" : "w"
+// Pawns always become queens here (Henry, Dec 22), so an answer that takes another piece
+// couldn't be played: those are left out
+export function queensOnly(record) {
+  const out = { ...record }
+  if (record.answer) {
+    out.answer = record.answer.filter((san) => !/=[RBN]/.test(san))
+    out.count = record.count - (record.answer.length - out.answer.length)
+  }
+  if (record.accept) out.accept = record.accept.filter((uci) => !uci[4] || uci[4] == "q")
+  return out
+}
 export function asColour(record, colour) {
   return answeringColour(record) == colour ? record : mirrorRecord(record)
 }
 
 // ---- settings, ratings and the positions seen, per profile
 const KEY = "exercises"
-const DEFAULTS = { mode : "board", noneShare : 25, colour : "w" }
+// (engine, skill: the opponent when the player plays on after an answer, as in the Endgame Trainer)
+const DEFAULTS = { mode : "board", noneShare : 25, colour : "w", engine : "stockfish", skill : 20 }
 function readAll() {
   try { return JSON.parse(storage.getItem(KEY)) || {} } catch (error) { return {} }
 }
