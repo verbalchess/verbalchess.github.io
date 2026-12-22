@@ -242,7 +242,16 @@
     squareMarks.value = []
     nextTick(() => { squareMarks.value = list })
   }
+  // a hint's arrows go after a second (Henry, Dec 21); the others stay
+  const HINT_ARROWS_MS = 1000
+  var hintArrowsTimer = null
+  function flashArrows(list) {
+    setArrows(list)
+    hintArrowsTimer = setTimeout(() => setArrows([]), HINT_ARROWS_MS + 50)
+  }
   function setArrows(list) {
+    clearTimeout(hintArrowsTimer)
+    hintArrowsTimer = null
     arrows.value = []
     nextTick(() => setTimeout(() => { arrows.value = list }, 50))
   }
@@ -603,7 +612,7 @@
     }
     const list = good.map((u) => moveFrom(fen, u)).filter(Boolean)
     if (!list.length) { feedback.value = hintUsed; return }
-    setArrows(list.map((m) => arrow(m, "blue")))
+    flashArrows(list.map((m) => arrow(m, "blue")))
     const goodMoves = translatePhrase("Good moves") + ": "
     feedback.value = hintUsed + goodMoves + list.map((m) => m.san).join(", ") + (more ? ", ..." : ".")
     feedbackClass.value = ""
@@ -741,7 +750,7 @@
     moveCheck++
     stopScout()
     exploreFrom = phase.value
-    resultArrows = arrows.value
+    resultArrows = hintArrowsTimer ? [] : arrows.value
     setArrows([])
     phase.value = EXPLORE
     explore.start(chess.fen())
