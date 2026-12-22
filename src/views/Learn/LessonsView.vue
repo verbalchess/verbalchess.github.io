@@ -704,4 +704,11 @@
 .le-feedback.le-good { background: rgba(47, 177, 79, 0.14); border-left-color: #2fb14f; }
 .le-feedback.le-bad { background: rgba(224, 82, 82, 0.14); border-left-color: #e05252; }
 .le-bad { color: #e05252; }
+/* on black the same shading nearly disappears, so it is solid and stronger */
+.text-dark .le-told { background: #34373d; border-left-color: #9aa0aa; }
+.text-dark .le-feedback { background: #34373d; }
+.text-dark .le-ask { background: #1d3f7d; border-left-color: #6ea0ff; }
+.text-dark .le-hint { background: #5c4408; border-left-color: #f0b41e; }
+.text-dark .le-feedback.le-good { color: #a5f0b6; background: #17502a; border-left-color: #3fcf66; }
+.text-dark .le-feedback.le-bad { color: #ffc4c4; background: #6a2020; border-left-color: #ff6b6b; }
 </style>
