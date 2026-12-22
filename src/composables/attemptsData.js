@@ -12,12 +12,20 @@
 //                       end : "move12" | "mate" | "draw", score : { type, value
 //                       (from White) } or null, scoreText }
 
+// An endgame attempt (the Endgame Trainer): { id, at, position (the record's id), fen (as it
+//                       was on the board, mirrored or not), task : "win" | "hold", family, band,
+//                       judge, color, managed : true | false | null (left undecided),
+//                       help : "hint" | "scores" | null, slip : the move that let the result go,
+//                       or null, checked (SANs up to the decision), moves (SANs of the game as it
+//                       was left), end : "mate" | "draw" | null, engine, skill }
+
 import { logAdd } from '@/composables/userData.js'
 import { storage } from '@/composables/profileStorage.js'
 
 const LISTS = {
   drillAttempts : { key : "drillAttempts", max : 3000 },
   practiceAttempts : { key : "practiceAttempts", max : 1000 },
+  endgameAttempts : { key : "endgameAttempts", max : 1000 },
 }
 
 export function loadAttempts(collection) {
@@ -58,4 +66,17 @@ export function recordDrillAttempt(fields) {
 
 export function recordPracticeAttempt(fields) {
   return record("practiceAttempts", fields)
+}
+
+// The endgame being played is kept on the device as it goes, and recorded once, when it's
+// left. One the app was closed on is recorded the next time the trainer opens.
+const OPEN_ENDGAME = "endgameOpen"
+export function keepOpenEndgame(fields) {
+  try { storage.setItem(OPEN_ENDGAME, JSON.stringify({ at : Date.now(), ...fields })) } catch (e) {}
+}
+export function closeOpenEndgame() {
+  let open = null
+  try { open = JSON.parse(storage.getItem(OPEN_ENDGAME)) } catch (e) {}
+  try { storage.removeItem(OPEN_ENDGAME) } catch (e) {}
+  return open ? record("endgameAttempts", open) : null
 }

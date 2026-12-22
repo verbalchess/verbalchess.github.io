@@ -14110,22 +14110,6 @@ const phraseJson =
         "pt": "destes finais."
     },
     {
-        "en": "to play and hold the draw.",
-        "es": "juegan y aguantan las tablas.",
-        "fr": "jouent et tiennent la nulle.",
-        "de": "am Zug: Remis halten.",
-        "it": "muove e tiene la patta.",
-        "pt": "jogam e seguram o empate."
-    },
-    {
-        "en": "to play and win.",
-        "es": "juegan y ganan.",
-        "fr": "jouent et gagnent.",
-        "de": "am Zug: gewinnen.",
-        "it": "muove e vince.",
-        "pt": "jogam e ganham."
-    },
-    {
         "en": "You kept the win.",
         "es": "Mantuviste la victoria.",
         "fr": "Vous avez gardé la victoire.",
@@ -14228,6 +14212,86 @@ const phraseJson =
         "de": "Bewertung gezeigt: nicht gelöst.",
         "it": "Valutazione mostrata: non risolto.",
         "pt": "Avaliação mostrada: não resolvido."
+    },
+    {
+        "en": "White to win",
+        "es": "Las blancas ganan",
+        "fr": "Les blancs gagnent",
+        "de": "Weiß gewinnt",
+        "it": "Il bianco vince",
+        "pt": "As brancas ganham"
+    },
+    {
+        "en": "White to draw",
+        "es": "Las blancas hacen tablas",
+        "fr": "Les blancs annulent",
+        "de": "Weiß hält remis",
+        "it": "Il bianco patta",
+        "pt": "As brancas empatam"
+    },
+    {
+        "en": "White is winning",
+        "es": "Las blancas van ganando",
+        "fr": "Les blancs sont gagnants",
+        "de": "Weiß steht auf Gewinn",
+        "it": "Il bianco è vincente",
+        "pt": "As brancas estão a ganhar"
+    },
+    {
+        "en": "White is even",
+        "es": "Las blancas están igualadas",
+        "fr": "Les blancs sont à égalité",
+        "de": "Weiß steht ausgeglichen",
+        "it": "Il bianco è in parità",
+        "pt": "As brancas estão em igualdade"
+    },
+    {
+        "en": "White is losing",
+        "es": "Las blancas van perdiendo",
+        "fr": "Les blancs sont perdants",
+        "de": "Weiß steht auf Verlust",
+        "it": "Il bianco è perdente",
+        "pt": "As brancas estão a perder"
+    },
+    {
+        "en": "Black to win",
+        "es": "Las negras ganan",
+        "fr": "Les noirs gagnent",
+        "de": "Schwarz gewinnt",
+        "it": "Il nero vince",
+        "pt": "As pretas ganham"
+    },
+    {
+        "en": "Black to draw",
+        "es": "Las negras hacen tablas",
+        "fr": "Les noirs annulent",
+        "de": "Schwarz hält remis",
+        "it": "Il nero patta",
+        "pt": "As pretas empatam"
+    },
+    {
+        "en": "Black is winning",
+        "es": "Las negras van ganando",
+        "fr": "Les noirs sont gagnants",
+        "de": "Schwarz steht auf Gewinn",
+        "it": "Il nero è vincente",
+        "pt": "As pretas estão a ganhar"
+    },
+    {
+        "en": "Black is even",
+        "es": "Las negras están igualadas",
+        "fr": "Les noirs sont à égalité",
+        "de": "Schwarz steht ausgeglichen",
+        "it": "Il nero è in parità",
+        "pt": "As pretas estão em igualdade"
+    },
+    {
+        "en": "Black is losing",
+        "es": "Las negras van perdiendo",
+        "fr": "Les noirs sont perdants",
+        "de": "Schwarz steht auf Verlust",
+        "it": "Il nero è perdente",
+        "pt": "As pretas estão a perder"
     }
 ]
 

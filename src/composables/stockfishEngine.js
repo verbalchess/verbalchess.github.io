@@ -259,10 +259,11 @@ export function analyseChances(fen, milliseconds = 600, isWanted = null) {
 // Trainer: a move can then be judged the moment it's played). Returns at once, with
 //   moves   { uci : { win, draw, loss, depth, rank } }, filled in as the engine goes deeper
 //           (the chances 0 to 1 for the side to move)
+//   done    it has finished
 //   stop()  ends it: the engine is free again right away
 // Queued as above.
 export function scoutMoves(fen, count, milliseconds = 3000) {
-  const scout = { fen, moves : {}, stopped : false, running : false,
+  const scout = { fen, moves : {}, stopped : false, running : false, done : false,
                   stop() { this.stopped = true; if (this.running) worker.postMessage("stop") } }
   const next = queue.then(async () => {
     if (scout.stopped)
@@ -279,6 +280,7 @@ export function scoutMoves(fen, count, milliseconds = 3000) {
         if (line.startsWith("bestmove")) {
           lineListener = null
           scout.running = false
+          scout.done = true
           worker.postMessage("setoption name UCI_ShowWDL value false")
           worker.postMessage("setoption name MultiPV value 1")
           resolve()

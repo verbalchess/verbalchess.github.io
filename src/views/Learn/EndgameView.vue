@@ -41,6 +41,15 @@
             <div v-if="progressText" class="eg-progress">{{ progressText }}</div>
             <div class="eg-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
             <div v-for="(line, i) in detailLines" :key="i" class="eg-detail">{{ line }}</div>
+            <!-- the moves, to go back or forward to: always to the player's turn -->
+            <div v-if="moveRows.length" class="eg-moves" role="list">
+              <span v-for="(row, i) in moveRows" :key="i" class="eg-round" role="listitem">
+                <span class="eg-number">{{ row.number }}</span>
+                <button type="button" v-for="m in row.moves" :key="m.ply" class="eg-move" :aria-label="m.spoken"
+                        :aria-current="m.ply == cursor ? 'step' : undefined"
+                        :class="{ 'eg-move-now' : m.ply == cursor, 'eg-move-later' : m.ply > cursor }" @click="goToMove(m.ply)">{{ m.san }}</button>
+              </span>
+            </div>
             <!-- Show Scores: Stockfish's best four for the position on the board -->
             <div v-if="scoresShown" class="scores-panel">
               <div v-if="explore.thinking.value" class="scores-thinking" role="status">{{ thinkingText }}</div>
@@ -79,6 +88,11 @@
   //   - the buttons: Next, Back, Hint, Show/Hide Scores, Explain. Back takes back the
   //     player's last move with its reply, as far as the start (so no Again button). Scores
   //     are Stockfish's for the board; shown on a judged move, that counts as Hint does
+  //   - the first line says the task ("White to win"); once the position is decided, how the
+  //     player stands on the board ("White is winning", "even", "losing")
+  //   - the moves are listed. Back, or a tap on a move, goes to the player's turn there; the
+  //     later moves stay in the list until another is played. Each game is kept
+  //     (attemptsData.js endgameAttempts), for a history to come
   //   - one colour for the session (from the list to Done), picked at random: positions for
   //     the other side are mirrored
   //   - at the end: what the real player did in that game, and how often players at that
@@ -86,7 +100,7 @@
   // Quiet, as Exercises: the moves are spoken, and the task and the verdicts, briefly.
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
-  import { ref, watch, onMounted, nextTick } from 'vue'
+  import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
   import { Chess } from 'chess.js'
 
   import CMChessboard from '@/components/CMChessboard.vue'
@@ -106,6 +120,7 @@
   import { useExplore } from '@/composables/exploreLines.js'
   import { analyseChances, analyseBestMoves, playPosition, scoutMoves, warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { getMaiaMove, warmUpMaia } from '@/composables/maiaEngine.js'
+  import { keepOpenEndgame, closeOpenEndgame } from '@/composables/attemptsData.js'
   import { FAMILIES, BANDS, loadEndgameIndex, nextEndgame, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
            startingBand, loadEndgameResults, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
 
@@ -206,6 +221,9 @@
   var seen = new Set()
   var record = null
   var chess = null
+  const gameMoves = ref([])            // { san, uci, spoken }: the game, the moves gone back over included
+  const cursor = ref(0)                // how many of them are on the board
+  var attempt = null                   // what's kept of it (attemptsData.js)
   var history = []                     // the positions so far, for Maia (it plays more like a person when it sees them)
   var playerColour = "w"
   var sessionColour = "w"              // the player's colour in every position until Done
@@ -310,9 +328,41 @@
   }
 
   var starts = 0
-  const TASKS = { win : "to play and win.", hold : "to play and hold the draw." }
+  // the first line: the task, then how the player stands
+  const TASKS = { w : { win : "White to win", hold : "White to draw" }, b : { win : "Black to win", hold : "Black to draw" } }
+  const STANDINGS = { w : ["White is losing", "White is even", "White is winning"], b : ["Black is losing", "Black is even", "Black is winning"] }
+  var standing = 1                     // lost, drawn, won (standingOf)
+  var standingTimer = null
+  function setTask() {
+    taskText.value = translatePhrase(judging ? TASKS[playerColour][record.task] : STANDINGS[playerColour][standing])
+  }
+  // At a checked position, and right after a move known to keep the result, the task's result
+  // stands (it was searched in more depth). Elsewhere it's what the scout finds, and until
+  // then what it was
+  function followStanding() {
+    clearInterval(standingTimer)
+    if (judging) { setTask(); return }
+    const taskStanding = record.task == "win" ? 2 : 1
+    const before = checkedFens.indexOf(history[cursor.value - 2])
+    const known = keepHere() || (before >= 0 && record.keep[before].includes(gameMoves.value[cursor.value - 2].uci))
+    if (known) standing = taskStanding
+    setTask()
+    if (keepHere() || !scout) return
+    const mine = scout
+    standingTimer = setInterval(() => {
+      if (scout != mine || phase.value != PLAYING) { clearInterval(standingTimer); return }
+      const best = scoutedMoves(1)[0]
+      if (best) {
+        standing = known ? Math.max(taskStanding, standingOf(best)) : standingOf(best)
+        setTask()
+      }
+      if (mine.done) clearInterval(standingTimer)
+    }, 150)
+  }
+
   // the next position
   async function startPosition() {
+    leavePosition()
     explore.stop()
     scoresShown.value = false            // (shown, they'd give the new one away)
     chess = null
@@ -320,7 +370,10 @@
     replies++
     stopScout()
     clearTimeout(markTimer)
+    clearInterval(standingTimer)
     solvedToTell = false
+    gameMoves.value = []
+    cursor.value = 0
     phase.value = LOADING
     counted = false
     over = false
@@ -364,13 +417,15 @@
     playerColour = chess.turn()
     orientation.value = playerColour == "w" ? "white" : "black"
     heading.value = familyName(record.family) + " · " + bandName(record.band)
-    taskText.value = colourName(playerColour) + " " + translatePhrase(TASKS[record.task])
+    standing = record.task == "win" ? 2 : 1
+    attempt = { managed : null, help : null, slip : null, checked : null, end : null }
+    setTask()
     feedback.value = ""
     setProgress()
     showFen(record.fen)
     playersTurn()
-    lastSaid = taskText.value
-    sayAloud(taskText.value)
+    lastSaid = taskText.value + "."
+    sayAloud(lastSaid)
   }
   // the moves known to keep the result in the position on the board, or null if it isn't one
   // of the checked ones (Back can return to any of them)
@@ -502,24 +557,24 @@
   const CRASH = 0.2
   const standingOf = (c) => c.win >= 0.5 ? 2 : c.loss >= 0.5 ? 0 : 1        // won, drawn, lost
   const scoreOf = (c) => c.win + c.draw / 2
-  // resolves to what to say about the move, or "" if it's fine (or can't be told)
+  // resolves to { standing, text } when the move spoils it, or null if it's fine (or can't be told)
   async function watchMove(chosen) {
     const fen = chess.fen()
     // at the checked position its own list knows best: it was searched in more depth
     const checked = keepHere()
-    if (checked && checked.includes(uciOf(chosen))) { stopScout(); return "" }
+    if (checked && checked.includes(uciOf(chosen))) { stopScout(); return null }
     const best = checked ? (record.task == "win" ? { win : 1, draw : 0, loss : 0 } : { win : 0, draw : 1, loss : 0 })
                          : scoutedMoves(1)[0]
     const looked = scouted(uciOf(chosen))
     stopScout()
     const after = new Chess(fen)
     after.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
-    if (after.isGameOver()) return ""    // (the end says it)
-    const verdict = (was, now) => (standingOf(now) >= standingOf(was) || scoreOf(was) - scoreOf(now) < CRASH) ? ""
-      : standingOf(now) == 1 ? translatePhrase("Now a draw.") : translatePhrase("Now losing.")
+    if (after.isGameOver()) return null    // (the end says it)
+    const verdict = (was, now) => (standingOf(now) >= standingOf(was) || scoreOf(was) - scoreOf(now) < CRASH) ? null
+      : { standing : standingOf(now), text : standingOf(now) == 1 ? translatePhrase("Now a draw.") : translatePhrase("Now losing.") }
     // seen already, and clear: at once
     if (best && looked) {
-      if (scoreOf(best) - scoreOf(looked) < CRASH / 2) return ""
+      if (scoreOf(best) - scoreOf(looked) < CRASH / 2) return null
       const chance = standingOf(best) == 2 ? looked.win : 1 - looked.loss
       if (chance <= CLEAR || chance >= 1 - CLEAR) return verdict(best, looked)
     }
@@ -528,9 +583,9 @@
       const wanted = () => record == thisRecord
       const theirs = await analyseChances(after.fen(), CHECK_MS, wanted)
       const was = best || await analyseChances(fen, CHECK_MS, wanted)
-      return was && theirs ? verdict(was, { win : theirs.loss, draw : theirs.draw, loss : theirs.win }) : ""
+      return was && theirs ? verdict(was, { win : theirs.loss, draw : theirs.draw, loss : theirs.win }) : null
     }
-    catch (error) { return "" }
+    catch (error) { return null }
   }
   // the square goes green (solved) or red (a move that crashes the score) for two seconds
   const MARK_MS = 2000
@@ -557,6 +612,9 @@
   function playMove(chosen, animate) {
     const before = chess.fen()
     lastMove = chosen
+    gameMoves.value = [...gameMoves.value.slice(0, cursor.value), { san : chosen.san, uci : uciOf(chosen), spoken : spoken(chosen) }]
+    cursor.value++
+    attempt.end = null
     chess.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
     history.push(chess.fen())
     if (animate) {
@@ -566,6 +624,33 @@
     else
       showFen(chess.fen())               // (castling's rook, a promoted piece)
     availableMoves.value = []
+    keepGame()
+  }
+
+  // the list, two moves a round, numbered as in the game it comes from
+  const moveRows = computed(() => {
+    if (!gameMoves.value.length || !record) return []
+    const parts = record.fen.split(" ")
+    let number = parseInt(parts[5]) || 1
+    const rows = []
+    gameMoves.value.forEach((m, i) => {
+      const white = (parts[1] == "w") == (i % 2 == 0)
+      if (white || i == 0) rows.push({ number : number + (white ? "." : "..."), moves : [] })
+      rows[rows.length - 1].moves.push({ ...m, ply : i + 1 })
+      if (!white) number++
+    })
+    return rows
+  })
+  // kept on the device as it goes, once the player has done something
+  function keepGame() {
+    if (!record || !attempt || (!gameMoves.value.length && attempt.managed == null)) return
+    keepOpenEndgame({ position : record.id, fen : record.fen, task : record.task, family : record.family, band : record.band,
+                      judge : record.judge, color : playerColour, ...attempt, moves : gameMoves.value.map((m) => m.san),
+                      engine : settings.value.engine, skill : settings.value.skill })
+  }
+  function leavePosition() {
+    closeOpenEndgame()
+    attempt = null
   }
 
   // the keeping moves, ending in "..." when there may be more than the five listed
@@ -575,6 +660,7 @@
   // with the move played (yellow) and the moves that kept it (blue)
   function slipped(chosen) {
     judging = false
+    attempt.slip = chosen.san
     count(false)
     const keeping = (keepHere() || []).map((u) => moveFrom(chess.fen(), u)).filter(Boolean)
     showFen(chess.fen())
@@ -593,16 +679,18 @@
   // move the position counts as not managed; the player plays on either way
   const HINTS = 6, HINTS_SAID = 3
   // help on a judged move: the position counts as not managed. True if it was one
-  function giveAway() {
+  function giveAway(help) {
     if (!judging) return false
     judging = false
+    attempt.help = help
     count(false)
     setProgress()
+    followStanding()
     return true
   }
   async function hint() {
     if (phase.value != PLAYING) return
-    hintUsed = giveAway() ? translatePhrase("Hint used: not solved.") + " " : ""
+    hintUsed = giveAway("hint") ? translatePhrase("Hint used: not solved.") + " " : ""
     const thisHint = ++moveCheck
     const fen = chess.fen()
     let good, more
@@ -654,10 +742,12 @@
     const played = lastMove
     const warned = Promise.resolve(watched).then((crashed) => {
       if (!crashed || thisReply != replies || record != thisRecord || phase.value != THINKING) return
-      feedback.value = "✗ " + played.san + ": " + crashed
+      standing = crashed.standing
+      setTask()
+      feedback.value = "✗ " + played.san + ": " + crashed.text
       feedbackClass.value = "eg-bad"
       markSquare(played.to, "red")
-      sayAloud(crashed)                  // (the move itself has just been said)
+      sayAloud(crashed.text)                  // (the move itself has just been said)
     })
     let uci = ""
     // while the moves are checked, the opponent plays the best line's reply: the keeping
@@ -702,26 +792,37 @@
     setToolbar()
     startScout()
     updateScores()
+    followStanding()
   }
 
   // Back: the player's last move and the reply to it, as many times as the player likes. On
   // the judged moves the check goes back with it: the move was right, so nothing is lost
-  const canGoBack = () => phase.value != LOADING && !!chess && chess.history().length > 0
+  const canGoBack = () => phase.value != LOADING && !!chess && cursor.value > 0
   function goBack() {
     if (!canGoBack()) return
-    replies++                            // (a reply on its way, or a move being checked, is dropped)
+    // (a move still being checked isn't on the board yet: only the check is dropped)
     const checking = phase.value == THINKING && chess.turn() == playerColour
+    goTo(checking ? cursor.value : Math.max(0, cursor.value - (chess.turn() == playerColour ? 2 : 1)))
+  }
+  // a tap in the list: the player's turn after that move and its reply
+  function goToMove(ply) {
+    if (phase.value == LOADING || !chess) return
+    goTo(ply % 2 == 1 && ply < gameMoves.value.length ? ply + 1 : ply)
+  }
+  function goTo(ply) {
+    replies++                            // (a reply on its way, or a move being checked, is dropped)
     moveCheck++
     stopScout()
     explore.stop()
     clearTimeout(markTimer)
-    if (!checking) {
-      do {
-        chess.undo()
-        history.pop()
-      } while (chess.turn() != playerColour && chess.history().length > 0)
-      if (judging) turn--
+    chess = new Chess(record.fen)
+    history = [record.fen]
+    for (const m of gameMoves.value.slice(0, ply)) {
+      lastMove = chess.move({ from : m.uci.slice(0, 2), to : m.uci.slice(2, 4), promotion : m.uci[4] })
+      history.push(chess.fen())
     }
+    cursor.value = ply
+    if (judging) turn = Math.floor(ply / 2)
     over = false
     feedback.value = ""
     feedbackClass.value = ""
@@ -730,7 +831,9 @@
     setMarks([])
     setProgress()
     showFen(chess.fen())
-    playersTurn()
+    if (gameOver()) return
+    if (chess.turn() == playerColour) playersTurn()
+    else opponentMove()                  // (the reply never came: it was gone back from, or offline)
   }
 
   // the game's end: mate, stalemate or a draw by the rules
@@ -738,6 +841,9 @@
     if (!chess.isGameOver()) return false
     over = true
     solvedToTell = false                 // (the end says it all)
+    clearInterval(standingTimer)
+    taskText.value = ""
+    attempt.end = chess.isCheckmate() ? "mate" : "draw"
     let text
     let managed
     if (chess.isCheckmate()) {
@@ -756,6 +862,7 @@
     feedback.value = (managed ? "✓ " : "✗ ") + text
     feedbackClass.value = managed ? "eg-good" : "eg-bad"
     sayAloud(text)
+    keepGame()
     toResult()
     return true
   }
@@ -763,6 +870,9 @@
   function count(managed) {
     if (counted) return
     counted = true
+    attempt.managed = managed
+    attempt.checked = gameMoves.value.slice(0, cursor.value).map((m) => m.san)
+    keepGame()
     addEndgameResult(record.family, record.band, managed)
     seen.add(record.id)
     addEndgameSeen(record.id)
@@ -808,7 +918,7 @@
     if (show == scoresShown.value || (show && phase.value != PLAYING)) return
     scoresShown.value = show
     if (show) {
-      if (giveAway()) {
+      if (giveAway("scores")) {
         feedback.value = translatePhrase("Scores shown: not solved.")
         feedbackClass.value = ""
         sayAloud(feedback.value)
@@ -889,6 +999,8 @@
     stopScout()
     starts++
     replies++
+    leavePosition()
+    clearInterval(standingTimer)
     record = null
     chess = null
     phase.value = LOADING
@@ -905,6 +1017,10 @@
     emit("mic-is-muted", muted)
     connectionStore.setMicrophoneIsMuted(muted)
   }
+
+  // a game the app was closed on
+  closeOpenEndgame()
+  onBeforeUnmount(leavePosition)
 
   // ---- explanation page
   const explainTourWordsSpoken = ref("")
@@ -975,6 +1091,12 @@
 .eg-row { white-space: normal; }
 .eg-name { font-size: 18px; font-weight: 600; }
 .eg-results { font-size: 15px; opacity: 0.85; margin-top: 2px; }
+.eg-moves { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 2px 10px; margin: 10px 4px; text-align: left; }
+.eg-round { display: inline-flex; align-items: baseline; gap: 2px; }
+.eg-number { opacity: 0.65; }
+.eg-move { background: none; color: inherit; font: inherit; border: none; border-radius: 5px; padding: 5px 6px; cursor: pointer; }
+.eg-move-now { background: var(--ion-color-primary); color: var(--ion-color-primary-contrast); }
+.eg-move-later { opacity: 0.45; }
 .eg-settings { font-size: 15px; opacity: 0.85; white-space: normal; }
 .eg-heading { font-weight: 600; font-size: 17px; margin: 6px 0 2px; opacity: 0.9; }
 .eg-task { font-size: 20px; font-weight: 700; margin: 6px 0; }
