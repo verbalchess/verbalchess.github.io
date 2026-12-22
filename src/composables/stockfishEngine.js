@@ -175,6 +175,48 @@ export function analyseLines(fen, count = 3, milliseconds = 800, isWanted = null
   return next
 }
 
+// As analyseLines, but it goes on thinking and tells what it has found as it goes deeper
+// (the Endgame Trainer's Explore): onLines(lines, depth) after each depth. stop() ends it and
+// frees the engine right away. Queued as above.
+export function followLines(fen, count, milliseconds, onLines) {
+  const follow = { stopped : false, running : false,
+                   stop() { this.stopped = true; if (this.running) worker.postMessage("stop") } }
+  const next = queue.then(async () => {
+    if (follow.stopped)
+      return
+    await startEngine()
+    if (follow.stopped)
+      return
+    return new Promise((resolve) => {
+      let lines = [], depth = 0
+      const tell = () => { if (!follow.stopped && lines.length) onLines(lines.filter((l) => l), depth) }
+      lineListener = (line) => {
+        const m = line.startsWith("info") && !/ (lower|upper)bound/.test(line) &&
+                  line.match(/ depth (\d+) .* multipv (\d+) .*score (cp|mate) (-?\d+) .* pv (\S+)/)
+        if (m) {
+          if (Number(m[2]) == 1) { tell(); lines = []; depth = Number(m[1]) }    // a new depth: the last one is whole
+          lines[Number(m[2]) - 1] = { move : m[5], score : { type : m[3], value : Number(m[4]) } }
+        }
+        if (line.startsWith("bestmove")) {
+          lineListener = null
+          follow.running = false
+          worker.postMessage("setoption name MultiPV value 1")
+          if (lines.filter((l) => l).length >= count || depth <= 1) tell()
+          resolve()
+        }
+      }
+      follow.running = true
+      worker.postMessage("ucinewgame")
+      worker.postMessage("setoption name Skill Level value 20")
+      worker.postMessage("setoption name MultiPV value " + count)
+      worker.postMessage("position fen " + fen)
+      worker.postMessage("go movetime " + milliseconds)
+    })
+  })
+  queue = next.catch(() => {})
+  return follow
+}
+
 // The chances in the position, at full strength: resolves to { win, draw, loss }, each 0
 // to 1, for the side to move, or null if the engine gave none (the Endgame Trainer: does a
 // move that isn't in the position's list keep the result?). Queued with analysePosition.

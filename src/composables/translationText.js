@@ -14180,6 +14180,38 @@ const phraseJson =
         "de": "Tipp benutzt: nicht gelöst.",
         "it": "Suggerimento usato: non risolto.",
         "pt": "Dica usada: não resolvido."
+    },
+    {
+        "en": "Keeps the win (checked ahead of time, in more depth).",
+        "es": "Mantiene la victoria (comprobado de antemano, con más profundidad).",
+        "fr": "Garde la victoire (vérifié à l'avance, plus en profondeur).",
+        "de": "Hält den Gewinn (vorab und tiefer geprüft).",
+        "it": "Mantiene la vittoria (verificato in anticipo, più a fondo).",
+        "pt": "Mantém a vitória (verificado com antecedência, com mais profundidade)."
+    },
+    {
+        "en": "Keeps the draw (checked ahead of time, in more depth).",
+        "es": "Mantiene las tablas (comprobado de antemano, con más profundidad).",
+        "fr": "Garde la nulle (vérifié à l'avance, plus en profondeur).",
+        "de": "Hält das Remis (vorab und tiefer geprüft).",
+        "it": "Mantiene la patta (verificato in anticipo, più a fondo).",
+        "pt": "Mantém o empate (verificado com antecedência, com mais profundidade)."
+    },
+    {
+        "en": "Now a draw.",
+        "es": "Ahora son tablas.",
+        "fr": "Maintenant, c'est nul.",
+        "de": "Jetzt ist es remis.",
+        "it": "Ora è patta.",
+        "pt": "Agora é empate."
+    },
+    {
+        "en": "Now losing.",
+        "es": "Ahora se pierde.",
+        "fr": "Maintenant, c'est perdant.",
+        "de": "Jetzt auf Verlust.",
+        "it": "Ora si perde.",
+        "pt": "Agora está a perder."
     }
 ]
 

@@ -6,12 +6,16 @@
 
 import { ref } from 'vue'
 import { Chess } from 'chess.js'
-import { stopSearch, analyseLines, rememberedLines } from '@/composables/stockfishEngine.js'
+import { stopSearch, analyseLines, rememberedLines, followLines } from '@/composables/stockfishEngine.js'
 import { translatePhrase } from '@/composables/translation'
 
 const LINES = 4, MS = 800
+const KEEP_THINKING_MS = 30000, SHOW_DEPTH = 8, SHOW_EVERY = 400
 
-export function useExplore() {
+// keepThinking: go on for up to 30 seconds and update the scores (the Endgame Trainer, where
+// a quick look can miss a deep win). start's known: { fen, moves (UCI) }, moves checked ahead
+// of time by a longer search or the tablebase; at that position they're marked and come first.
+export function useExplore({ keepThinking = false } = {}) {
   const exploring = ref(false)
   const lines = ref([])                 // { uci, san, white (score for White), text }
   const thinking = ref(false)
@@ -21,8 +25,13 @@ export function useExplore() {
   let chess = null
   let fromFen = ""
   let token = 0
+  let known = null
+  const marked = ref(false)             // some of the lines are known moves
+  let follow = null
+  const deepest = new Map()             // the last lines found for a position, and how deep
 
-  function start(startFen) {
+  function start(startFen, knownMoves = null) {
+    known = knownMoves
     fromFen = startFen
     chess = new Chess(startFen)
     exploring.value = true
@@ -30,6 +39,8 @@ export function useExplore() {
   }
   function stop() {
     token++
+    if (follow) follow.stop()
+    follow = null
     stopSearch()
     exploring.value = false
     thinking.value = false
@@ -72,7 +83,10 @@ export function useExplore() {
     lineText.value = numbered()
     lines.value = []
     over.value = ""
+    marked.value = false
     const mine = ++token
+    if (follow) follow.stop()
+    follow = null
     if (chess.isGameOver()) {
       thinking.value = false
       over.value = chess.isCheckmate() ? translatePhrase("Checkmate") :
@@ -80,7 +94,23 @@ export function useExplore() {
       return
     }
     const fenNow = chess.fen()
-    const whiteToMove = chess.turn() == "w"
+    if (keepThinking) {
+      thinking.value = true
+      let shown = 0
+      const before = deepest.get(fenNow)
+      if (before) show(before.found, fenNow)
+      follow = followLines(fenNow, LINES, KEEP_THINKING_MS, (found, depth) => {
+        if (mine != token) return
+        const had = deepest.get(fenNow)
+        if (had && had.depth > depth) return
+        deepest.set(fenNow, { found, depth })
+        // (not every depth: the first ones fly by. With few moves they can all be quick)
+        if (depth < SHOW_DEPTH || (shown && Date.now() - shown < SHOW_EVERY)) return
+        shown = Date.now()
+        show(found, fenNow)
+      })
+      return
+    }
     // a search for the position just left goes on, so it's remembered too
     let found = rememberedLines(fenNow, LINES, MS)
     if (!found) {
@@ -88,8 +118,13 @@ export function useExplore() {
       try { found = await analyseLines(fenNow, LINES, MS) } catch (e) { found = [] }
       if (mine != token) return         // the position changed while it thought
     }
+    show(found, fenNow)
+  }
+
+  function show(found, fenNow) {
+    const whiteToMove = fenNow.split(" ")[1] == "w"
     thinking.value = false
-    lines.value = found.map((l) => {
+    const list = found.map((l) => {
       const test = new Chess(fenNow)
       let san = l.move
       try { san = test.move({ from : l.move.slice(0, 2), to : l.move.slice(2, 4), promotion : l.move[4] }).san } catch (e) {}
@@ -101,7 +136,19 @@ export function useExplore() {
       const white = sign * l.score.value / 100
       return { uci : l.move, san, white, text : (white > 0 ? "+" : "") + white.toFixed(2) }
     })
+    lines.value = known && known.fen == fenNow ? withKnown(list, fenNow) : list
+    marked.value = lines.value.some((l) => l.known)
   }
 
-  return { exploring, lines, thinking, over, lineText, fen, start, stop, play, playUci, takeBack, moves, canTakeBack }
+  // the known moves first; the ones Stockfish hasn't in its four are added, if they're few
+  function withKnown(list, fenNow) {
+    const isKnown = (l) => known.moves.includes(l.uci)
+    const missing = known.moves.length > LINES ? [] : known.moves.filter((u) => !list.some((l) => l.uci == u)).map((u) => {
+      try { return { uci : u, san : new Chess(fenNow).move({ from : u.slice(0, 2), to : u.slice(2, 4), promotion : u[4] }).san, white : 0, text : "" } }
+      catch (e) { return null }
+    }).filter(Boolean)
+    return [...list.filter(isKnown), ...missing].map((l) => ({ ...l, known : true })).concat(list.filter((l) => !isKnown(l)))
+  }
+
+  return { marked, exploring, lines, thinking, over, lineText, fen, start, stop, play, playUci, takeBack, moves, canTakeBack }
 }
