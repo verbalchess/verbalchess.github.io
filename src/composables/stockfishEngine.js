@@ -209,6 +209,48 @@ export function analyseChances(fen, milliseconds = 600, isWanted = null) {
   return next
 }
 
+// Looks at every move of the position in the background, while the player thinks (the Endgame
+// Trainer: a move can then be judged the moment it's played). Returns at once, with
+//   moves   { uci : { win, draw, loss, depth, rank } }, filled in as the engine goes deeper
+//           (the chances 0 to 1 for the side to move)
+//   stop()  ends it: the engine is free again right away
+// Queued as above.
+export function scoutMoves(fen, count, milliseconds = 3000) {
+  const scout = { fen, moves : {}, stopped : false, running : false,
+                  stop() { this.stopped = true; if (this.running) worker.postMessage("stop") } }
+  const next = queue.then(async () => {
+    if (scout.stopped)
+      return
+    await startEngine()
+    if (scout.stopped)
+      return
+    return new Promise((resolve) => {
+      lineListener = (line) => {
+        const m = line.startsWith("info") && !/ (lower|upper)bound/.test(line) &&
+                  line.match(/ depth (\d+) .* multipv (\d+) .* wdl (\d+) (\d+) (\d+) .* pv (\S+)/)
+        if (m && !scout.stopped)
+          scout.moves[m[6]] = { win : m[3] / 1000, draw : m[4] / 1000, loss : m[5] / 1000, depth : Number(m[1]), rank : Number(m[2]) }
+        if (line.startsWith("bestmove")) {
+          lineListener = null
+          scout.running = false
+          worker.postMessage("setoption name UCI_ShowWDL value false")
+          worker.postMessage("setoption name MultiPV value 1")
+          resolve()
+        }
+      }
+      scout.running = true
+      worker.postMessage("ucinewgame")
+      worker.postMessage("setoption name Skill Level value 20")
+      worker.postMessage("setoption name MultiPV value " + count)
+      worker.postMessage("setoption name UCI_ShowWDL value true")
+      worker.postMessage("position fen " + fen)
+      worker.postMessage("go movetime " + milliseconds)
+    })
+  })
+  queue = next.catch(() => {})
+  return scout
+}
+
 // The best moves in the position, at full strength, best first: [{ uci, win, draw, loss }],
 // the chances 0 to 1 for the side to move (the Endgame Trainer's Hint). Queued as above.
 export function analyseBestMoves(fen, count = 6, milliseconds = 1000, isWanted = null) {

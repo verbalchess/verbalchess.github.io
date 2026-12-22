@@ -100,7 +100,7 @@
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
   import { numberFromWords } from '@/composables/numberWords.js'
   import { useExplore } from '@/composables/exploreLines.js'
-  import { analyseChances, analyseBestMoves, warmUpStockfish } from '@/composables/stockfishEngine.js'
+  import { analyseChances, analyseBestMoves, scoutMoves, warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { getMaiaMove, warmUpMaia } from '@/composables/maiaEngine.js'
   import { FAMILIES, BANDS, maiaRatingOfBand, loadEndgameIndex, nextEndgame, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
            startingBand, loadEndgameResults, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
@@ -304,6 +304,7 @@
     explore.stop()
     moveCheck++
     replies++
+    stopScout()
     clearTimeout(markTimer)
     solvedToTell = false
     phase.value = LOADING
@@ -347,9 +348,7 @@
     feedback.value = ""
     setProgress()
     showFen(record.fen)
-    phase.value = PLAYING
-    availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
-    setToolbar()
+    playersTurn()
     lastSaid = taskText.value
     sayAloud(taskText.value)
   }
@@ -379,13 +378,44 @@
   // the result slip. Stockfish's aren't: the harvest looked at its five best moves only, and
   // left out moves a little under its mark. So Stockfish looks at the position after the
   // move, and only a move that more likely than not gives the result away is a slip.
+  // It has usually looked already, while the player was thinking (the scout): then the verdict
+  // comes at once (Henry, Dec 21). It takes the 0.6 seconds only when that isn't clear yet.
   const CHECK_MS = 600, KEEPS = 0.5, LISTED = 5
+  const SCOUT_DEPTH = 10, CLEAR = 0.2  // deep enough; and over 80% or under 20% is clear
+  var scout = null
+  function startScout() {
+    stopScout()
+    if (judging && record.judge == "tb") return    // (its lists are complete)
+    scout = scoutMoves(chess.fen(), chess.moves().length)
+  }
+  function stopScout() {
+    if (scout) scout.stop()
+    scout = null
+  }
+  const scouted = (uci) => {
+    const found = scout && scout.fen == chess.fen() ? scout.moves[uci] : null
+    return found && found.depth >= SCOUT_DEPTH ? found : null
+  }
+  // the scout's moves, best first; [] when it hasn't looked deep enough yet at enough of them
+  function scoutedMoves(needed) {
+    if (!scout || scout.fen != chess.fen()) return []
+    const list = Object.keys(scout.moves).map((uci) => ({ uci, ...scout.moves[uci] })).filter((m) => m.depth >= SCOUT_DEPTH)
+                       .sort((a, b) => (scoreOf(b) - scoreOf(a)) || (b.depth - a.depth) || (a.rank - b.rank))
+    return list.length >= Math.min(needed, chess.moves().length) ? list : []
+  }
   const listIsFull = () => record.judge != "tb" && (record.keep[turn] || []).length == LISTED && chess.moves().length > LISTED
   async function checkMove(chosen, said) {
     if (record.judge == "tb") {
       slipped(chosen)
       return
     }
+    const looked = scouted(uciOf(chosen))
+    if (looked) {
+      const chance = record.task == "win" ? looked.win : 1 - looked.loss
+      if (chance >= 1 - CLEAR) { acceptMove(chosen, said); return }
+      if (chance <= CLEAR) { slipped(chosen); return }
+    }
+    stopScout()
     const thisRecord = record
     const thisCheck = ++moveCheck
     const after = new Chess(chess.fen())
@@ -417,6 +447,7 @@
     moveCheck++                          // (a hint still being worked out is for the position before)
     setArrows([])
     const watched = judging ? null : watchMove(chosen)
+    stopScout()
     playMove(chosen, said)
     lastSaid = spoken(chosen) + "."
     sayAloud(lastSaid)
@@ -448,26 +479,29 @@
   const CRASH = 0.2
   const standingOf = (c) => c.win >= 0.5 ? 2 : c.loss >= 0.5 ? 0 : 1        // won, drawn, lost
   const scoreOf = (c) => c.win + c.draw / 2
-  const taskChances = () => record.task == "win" ? { win : 1, draw : 0, loss : 0 } : { win : 0, draw : 1, loss : 0 }
-  var chancesBefore = null             // (a promise of) the player's chances, the player to move
-  function lookBefore() {
-    const thisRecord = record
-    chancesBefore = analyseChances(chess.fen(), CHECK_MS, () => record == thisRecord).catch(() => null)
-  }
   // resolves to what to say about the move, or "" if it's fine (or can't be told)
   async function watchMove(chosen) {
-    const thisRecord = record
-    const before = chancesBefore
-    const after = new Chess(chess.fen())
+    const fen = chess.fen()
+    const best = scoutedMoves(1)[0]
+    const looked = scouted(uciOf(chosen))
+    stopScout()
+    const after = new Chess(fen)
     after.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
     if (after.isGameOver()) return ""    // (the end says it)
+    const verdict = (was, now) => (standingOf(now) >= standingOf(was) || scoreOf(was) - scoreOf(now) < CRASH) ? ""
+      : standingOf(was) == 2 ? translatePhrase("lets the win slip.") : translatePhrase("loses the draw.")
+    // seen already, and clear: at once
+    if (best && looked) {
+      if (scoreOf(best) - scoreOf(looked) < CRASH / 2) return ""
+      const chance = standingOf(best) == 2 ? looked.win : 1 - looked.loss
+      if (chance <= CLEAR || chance >= 1 - CLEAR) return verdict(best, looked)
+    }
+    const thisRecord = record
     try {
-      const theirs = await analyseChances(after.fen(), CHECK_MS, () => record == thisRecord)
-      const was = await before
-      if (!was || !theirs) return ""
-      const now = { win : theirs.loss, draw : theirs.draw, loss : theirs.win }
-      if (standingOf(now) >= standingOf(was) || scoreOf(was) - scoreOf(now) < CRASH) return ""
-      return standingOf(was) == 2 ? translatePhrase("lets the win slip.") : translatePhrase("loses the draw.")
+      const wanted = () => record == thisRecord
+      const theirs = await analyseChances(after.fen(), CHECK_MS, wanted)
+      const was = best || await analyseChances(fen, CHECK_MS, wanted)
+      return was && theirs ? verdict(was, { win : theirs.loss, draw : theirs.draw, loss : theirs.win }) : ""
     }
     catch (error) { return "" }
   }
@@ -524,7 +558,6 @@
     feedbackClass.value = "eg-bad"
     sayAloud(spoken(chosen) + " " + verdict + (toldNext ? "" : " " + translatePhrase("Play it out, or Next.")))
     toldNext = true
-    chancesBefore = Promise.resolve(taskChances())
     setProgress()
     showDetails()
     playersTurn()
@@ -537,7 +570,6 @@
     if (judging) {
       judging = false
       count(false)
-      chancesBefore = Promise.resolve(taskChances())
       hintUsed = translatePhrase("Hint used: not solved.") + " "
       setProgress()
       setToolbar()
@@ -555,15 +587,18 @@
       more = list.length > HINTS || listIsFull()
     }
     else {
-      feedback.value = hintUsed + thinkingText
-      feedbackClass.value = ""
-      let moves = []
-      try { moves = await analyseBestMoves(fen, HINTS, 1000, () => moveCheck == thisHint) } catch (error) { moves = [] }
+      let moves = scoutedMoves(HINTS)
+      if (!moves.length) {
+        stopScout()
+        feedback.value = hintUsed + thinkingText
+        feedbackClass.value = ""
+      }
+      if (!moves.length) try { moves = await analyseBestMoves(fen, HINTS, 1000, () => moveCheck == thisHint) } catch (error) { moves = [] }
       if (moveCheck != thisHint || phase.value != PLAYING) return
       // as good as the best one: the same result, and near its score. When lost, only the best
       const best = moves[0]
       good = moves.filter((m, i) => i == 0 || (standingOf(best) > 0 && standingOf(m) == standingOf(best) &&
-                                               scoreOf(best) - scoreOf(m) < CRASH)).map((m) => m.uci)
+                                               scoreOf(best) - scoreOf(m) < CRASH)).slice(0, HINTS).map((m) => m.uci)
       more = good.length == HINTS && chess.moves().length > HINTS
     }
     const list = good.map((u) => moveFrom(fen, u)).filter(Boolean)
@@ -585,6 +620,15 @@
     const thisRecord = record
     const started = Date.now()
     const thisReply = ++replies             // (Again during the wait: the same record, a new game)
+    // a move that crashes the score is pointed out as soon as it's known, before the reply
+    const played = lastMove
+    const warned = Promise.resolve(watched).then((crashed) => {
+      if (!crashed || thisReply != replies || record != thisRecord || phase.value != THINKING) return
+      feedback.value = "✗ " + played.san + " " + crashed
+      feedbackClass.value = "eg-bad"
+      markSquare(played.to, "red")
+      sayAloud(crashed)                  // (the move itself has just been said)
+    })
     let uci = ""
     // while the moves are checked, the opponent plays the best line's reply: the keeping
     // moves of the next check are for that position
@@ -599,15 +643,8 @@
     // the player's move is seen to finish first
     await new Promise((resolve) => setTimeout(resolve, Math.max(0, REPLY_MS - (Date.now() - started))))
     if (thisReply != replies || record != thisRecord || phase.value != THINKING) return
-    const crashed = watched ? await watched : ""
+    await warned
     if (thisReply != replies || record != thisRecord || phase.value != THINKING) return
-    if (crashed) {
-      const last = lastMove
-      feedback.value = "✗ " + last.san + " " + crashed
-      feedbackClass.value = "eg-bad"
-      markSquare(last.to, "red")
-      sayAloud(spoken(last) + " " + crashed)
-    }
     const move = uci ? moveFrom(chess.fen(), uci) : null
     if (!move) {
       const solved = solvedToTell          // (solved all the same)
@@ -625,13 +662,13 @@
     if (gameOver()) return
     tellSolved()
     if (judging) judgedFen = chess.fen()
-    else lookBefore()
     playersTurn()
   }
   function playersTurn() {
     phase.value = PLAYING
     availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
     setToolbar()
+    startScout()
   }
 
   // the game's end: mate, stalemate or a draw by the rules
@@ -702,6 +739,7 @@
   function startExplore() {
     if (!chess || !(phase.value == RESULT || (phase.value == PLAYING && !judging))) return
     moveCheck++
+    stopScout()
     exploreFrom = phase.value
     resultArrows = arrows.value
     setArrows([])
@@ -799,6 +837,7 @@
 
   function backToList() {
     explore.stop()
+    stopScout()
     record = null
     phase.value = LOADING
     showState.value = SHOW_LIST
