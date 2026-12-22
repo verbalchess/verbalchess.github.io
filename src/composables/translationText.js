@@ -14292,6 +14292,22 @@ const phraseJson =
         "de": "Noch keine Endspiele gespielt.",
         "it": "Nessun finale giocato finora.",
         "pt": "Ainda não jogou nenhum final."
+    },
+    {
+        "en": "Opponent is",
+        "es": "El rival es",
+        "fr": "L'adversaire est",
+        "de": "Gegner ist",
+        "it": "L'avversario è",
+        "pt": "O adversário é"
+    },
+    {
+        "en": "at Skill",
+        "es": "con nivel",
+        "fr": "au niveau",
+        "de": "mit Spielstärke",
+        "it": "con livello",
+        "pt": "com nível"
     }
 ]
 
