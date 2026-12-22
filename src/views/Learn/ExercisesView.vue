@@ -434,6 +434,7 @@
     chess = null
     asking.value = false
     flashing = false
+    checking = false
     solvedToTell = false
     lastChange = null
     po.stop()
@@ -590,7 +591,7 @@
   }
 
   function noneAnswer() {
-    if (!asking.value) return
+    if (!asking.value || checking) return
     attempt.gave = "none"
     if (kind() == "free") {
       if (isNone()) finish(true, translatePhrase("Yes:") + " " + decoyText())
@@ -606,12 +607,53 @@
     }
   }
 
+  // Another move can be as good as the listed ones: the Free Pieces lists can hold one capture
+  // where two win the piece, and the threats' stop at Stockfish's five best. So Stockfish has a
+  // look at a move that isn't listed (Henry, Dec 22), with the rules of the scripts that made
+  // the lists (free_positions.py, forcing_positions.py): a capture within a pawn of the listed
+  // one, or one that wins material and leaves the player ahead; a move that meets the threat
+  // about as well as the best one
+  const VALUE = { p : 1, n : 3, b : 3, r : 5, q : 9, k : 100 }
+  // what capturing on the square wins, trading off there with the least valuable piece first
+  function exchange(fen, square) {
+    const takes = new Chess(fen).moves({ verbose : true }).filter((m) => m.to == square && m.captured && (!m.promotion || m.promotion == "q"))
+                                .sort((a, b) => VALUE[a.piece] - VALUE[b.piece])[0]
+    return takes ? Math.max(0, VALUE[takes.captured] - exchange(takes.after, square)) : 0
+  }
+  const winsMaterial = (m) => !!m.captured && VALUE[m.captured] - exchange(m.after, m.to) > 0
+  const CLOSE_FREE = 100, AHEAD_FREE = 80, CLOSE_THREAT = 80
+  const mayBeGood = (m) => !isNone() && (kind() == "threat" || !!m.captured)
+  const compared = (how, m) => how(uciOf(m), record.accept[0], kind() == "free" ? CLOSE_FREE : CLOSE_THREAT,
+                                   kind() == "free" && winsMaterial(m) ? AHEAD_FREE : Infinity)
+  // the listed moves, and any other that Stockfish has already seen to be as good
+  function goodMoves() {
+    const others = movesHere().map((m) => m.chessJS).filter((m) => !record.accept.includes(uciOf(m)) && mayBeGood(m) && compared(po.compareNow, m))
+    return [...record.accept.map((u) => moveFrom(chess.fen(), u)).filter(Boolean), ...others]
+  }
+  var checking = false                 // a move is being looked at
+  async function checkMove(chosen, said) {
+    const thisStart = starts
+    checking = true
+    availableMoves.value = []
+    const slow = setTimeout(() => { feedback.value = chosen.san + ": " + translatePhrase("Stockfish is thinking") + "..."; feedbackClass.value = "" }, 100)
+    const good = await compared(po.compare, chosen)
+    clearTimeout(slow)
+    if (thisStart != starts) return
+    checking = false
+    if (good) record.accept = [...record.accept, uciOf(chosen)]
+    answerMove(chosen, said)
+  }
+
   // a move: on the board, or said
   function boardMove(i, said = false) {
     if (i == null || i < 0 || i >= availableMoves.value.length) return
     const chosen = availableMoves.value[i].chessJS
     if (!asking.value) { if (reviewing < 0) detail.value = ""; po.play(chosen, { said }); return }
     if (kind() == "moves") { sayAloud(spoken(chosen) + "."); findMove(chosen); return }
+    if (mayBeGood(chosen) && !record.accept.includes(uciOf(chosen))) checkMove(chosen, said)
+    else answerMove(chosen, said)
+  }
+  function answerMove(chosen, said) {
     const uci = uciOf(chosen)
     attempt.gave = chosen.san
     if (kind() == "free") freeMove(chosen, uci, said)
@@ -747,7 +789,7 @@
   }
   function hint() {
     if (!asking.value) { po.hint(); return }
-    if (flashing) return
+    if (flashing || checking) return
     const used = giveAway("hint")
     if (isNone()) {
       feedback.value = used + translatePhrase("Nothing to find here.")
@@ -755,7 +797,7 @@
       sayAloud(feedback.value)
     }
     else if (oneMove())                  // the moves that answer it
-      po.showHint(record.accept.map((u) => moveFrom(chess.fen(), u)).filter(Boolean), used)
+      po.showHint(goodMoves(), used)
     else if (kind() == "moves") {        // one not found yet
       const m = record.answer.filter((san) => !found.includes(san)).map(moveBySan).find(Boolean)
       if (!m) return
@@ -780,6 +822,7 @@
   const markedFrames = () => marked.map((s) => ({ square : s, color : "blue_frame" }))
   function showScores(show) {
     if (show == scoresShown.value || (show && (po.phase.value != po.PLAYING || (asking.value && !oneMove())))) return
+    if (checking) return
     if (show && asking.value) {
       const used = giveAway("scores")
       if (used) {

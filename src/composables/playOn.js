@@ -13,7 +13,7 @@ import { ref, computed, nextTick } from 'vue'
 import { Chess } from 'chess.js'
 import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
 import { translatePhrase } from '@/composables/translation'
-import { analyseChances, analyseBestMoves, playPosition, scoutMoves } from '@/composables/stockfishEngine.js'
+import { analyseChances, analyseBestMoves, analysePosition, centipawns, playPosition, scoutMoves } from '@/composables/stockfishEngine.js'
 import { getMaiaMove, maiaRating } from '@/composables/maiaEngine.js'
 import { useExplore } from '@/composables/exploreLines.js'
 
@@ -283,6 +283,31 @@ export function usePlayOn({ opponent, sayAloud, sayAsOpponent, fileWords, classe
                        .sort((a, b) => (scoreOf(b) - scoreOf(a)) || (b.depth - a.depth) || (a.rank - b.rank))
     return list.length >= Math.min(needed, chess.moves().length) ? list : []
   }
+  // Is this move about as good as the other one (closeCp centipawns), or good enough by itself
+  // (enoughCp)? At once when both have been looked at, otherwise after a short look at the
+  // positions after them. null: it can't be told
+  function compareNow(uci, otherUci, closeCp, enoughCp = Infinity) {
+    const mine = scouted(uci), other = scouted(otherUci)
+    return mine && other ? mine.cp >= other.cp - closeCp || mine.cp >= enoughCp : null
+  }
+  async function compare(uci, otherUci, closeCp, enoughCp = Infinity) {
+    const now = compareNow(uci, otherUci, closeCp, enoughCp)
+    if (now != null) return now
+    stopScout()
+    explore.stop()
+    const fen = chess.fen()
+    const scoreAfter = async (u) => {
+      const after = new Chess(fen)
+      after.move(moveFrom(fen, u))
+      if (after.isGameOver()) return after.isCheckmate() ? 100000 : 0
+      return -centipawns((await analysePosition(after.fen(), CHECK_MS)).score)
+    }
+    try {
+      const mine = await scoreAfter(uci)
+      return mine >= enoughCp || mine >= await scoreAfter(otherUci) - closeCp
+    }
+    catch (error) { return null }
+  }
   // resolves to { standing, text } when the move spoils the result, or null
   async function watchMove(chosen) {
     const fen = chess.fen(), mine = game
@@ -372,6 +397,6 @@ export function usePlayOn({ opponent, sayAloud, sayAsOpponent, fileWords, classe
 
   return { boardFen, animateFen, availableMoves, squareMarks, arrows, showFen, setMarks, setArrows, flashArrows, markSquare,
            feedback, feedbackClass, spoken, IDLE, PLAYING, THINKING, OVER, phase, moves, cursor, rows, standingText,
-           begin, stop, playersTurn, play, canGoBack, goBack, goToMove, hint, showHint, scoresShown, showScores,
+           begin, stop, playersTurn, play, canGoBack, goBack, goToMove, hint, showHint, compare, compareNow, scoresShown, showScores,
            scores : explore.lines, scoresThinking : explore.thinking, fen : () => chess ? chess.fen() : "" }
 }
