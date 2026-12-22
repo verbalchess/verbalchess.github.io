@@ -264,12 +264,13 @@
     squareMarks.value = []
     nextTick(() => { squareMarks.value = list })
   }
-  // a hint's arrows go after a second (Henry, Dec 21); the others stay
-  const HINT_ARROWS_MS = 1000
+  // a hint's arrows go after a second, or two when there are three or more to take in
+  // (Henry, Dec 21 and 22); the others stay
+  const HINT_ARROWS_MS = 1000, MANY_ARROWS = 3
   var hintArrowsTimer = null
   function flashArrows(list) {
     setArrows(list)
-    hintArrowsTimer = setTimeout(() => setArrows([]), HINT_ARROWS_MS + 50)
+    hintArrowsTimer = setTimeout(() => setArrows([]), HINT_ARROWS_MS * (list.length >= MANY_ARROWS ? 2 : 1) + 50)
   }
   function setArrows(list) {
     clearTimeout(hintArrowsTimer)
