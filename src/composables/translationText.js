@@ -14006,36 +14006,12 @@ const phraseJson =
         "pt": "Não restam posições neste nível."
     },
     {
-        "en": "Not tried yet",
-        "es": "Sin probar",
-        "fr": "Pas encore essayé",
-        "de": "Noch nicht versucht",
-        "it": "Non ancora provato",
-        "pt": "Ainda não tentado"
-    },
-    {
         "en": "Pawn Endings",
         "es": "Finales de peones",
         "fr": "Finales de pions",
         "de": "Bauernendspiele",
         "it": "Finali di pedoni",
         "pt": "Finais de peões"
-    },
-    {
-        "en": "Players at this level",
-        "es": "Jugadores de este nivel",
-        "fr": "Joueurs de ce niveau",
-        "de": "Spieler dieser Stufe",
-        "it": "Giocatori di questo livello",
-        "pt": "Jogadores deste nível"
-    },
-    {
-        "en": "Players at this level manage",
-        "es": "Los jugadores de este nivel logran",
-        "fr": "Les joueurs de ce niveau réussissent",
-        "de": "Spieler dieser Stufe schaffen",
-        "it": "I giocatori di questo livello riescono nel",
-        "pt": "Os jogadores deste nível conseguem"
     },
     {
         "en": "Queen Endings",
@@ -14076,14 +14052,6 @@ const phraseJson =
         "de": "Diese Endspiele sind noch nicht auf diesem Gerät. Verbinde dich mit dem Internet, um sie herunterzuladen.",
         "it": "Questi finali non sono ancora su questo dispositivo. Connettiti a internet per scaricarli.",
         "pt": "Estes finais ainda não estão neste dispositivo. Ligue-se à internet para os transferir."
-    },
-    {
-        "en": "from your puzzle rating",
-        "es": "según tu rating de problemas",
-        "fr": "d'après votre classement aux problèmes",
-        "de": "nach deiner Aufgabenwertung",
-        "it": "dal tuo punteggio nei problemi",
-        "pt": "pela sua classificação nos problemas"
     },
     {
         "en": "lets the win slip.",
@@ -14292,6 +14260,38 @@ const phraseJson =
         "de": "Schwarz steht auf Verlust",
         "it": "Il nero è perdente",
         "pt": "As pretas estão a perder"
+    },
+    {
+        "en": "Players manage",
+        "es": "Los jugadores logran",
+        "fr": "Les joueurs réussissent",
+        "de": "Spieler schaffen",
+        "it": "I giocatori riescono nel",
+        "pt": "Os jogadores conseguem"
+    },
+    {
+        "en": "Endgame History",
+        "es": "Historial de finales",
+        "fr": "Historique des finales",
+        "de": "Endspielverlauf",
+        "it": "Cronologia dei finali",
+        "pt": "Histórico de finais"
+    },
+    {
+        "en": "Not finished",
+        "es": "Sin terminar",
+        "fr": "Pas terminé",
+        "de": "Nicht beendet",
+        "it": "Non finito",
+        "pt": "Não terminado"
+    },
+    {
+        "en": "No endgames played yet.",
+        "es": "Todavía no has jugado ningún final.",
+        "fr": "Aucune finale jouée pour l'instant.",
+        "de": "Noch keine Endspiele gespielt.",
+        "it": "Nessun finale giocato finora.",
+        "pt": "Ainda não jogou nenhum final."
     }
 ]
 
