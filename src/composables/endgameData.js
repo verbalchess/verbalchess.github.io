@@ -59,6 +59,39 @@ function loadChunk(index, path) {
   return chunkCache[path]
 }
 
+// ---- by the exact material (Choose the Pieces): "KRP-KR", the stronger side first, whichever
+// side the player has. build_endgames.py packs the ones with enough positions (index.combos)
+const PIECE_VALUE = { Q : 9, R : 5, B : 3, N : 3 }
+export function materialOf(fen) {
+  const board = fen.split(" ")[0]
+  const side = (letters) => [...letters].map((l) => l.toUpperCase().repeat((board.match(new RegExp(l, "g")) || []).length)).join("")
+  const value = (s) => [...s].reduce((sum, l) => sum + (PIECE_VALUE[l] || 0), 0)
+  const pawns = (s) => s.split("P").length
+  return [side("KQRBNP"), side("kqrbnp")].sort((a, b) => value(b) - value(a) || pawns(b) - pawns(a) || (a < b ? -1 : a > b ? 1 : 0)).join("-")
+}
+// the choices, by kind (families: in the menu's order), then the fewest men, then the fewest pawns
+export async function endgameCombos(families) {
+  const combos = (await loadEndgameIndex()).combos || {}
+  const men = (key) => key.length - 1
+  const pawns = (key) => key.split("P").length
+  return Object.keys(combos).map((key) => ({ key, family : combos[key].family }))
+    .sort((a, b) => families.indexOf(a.family) - families.indexOf(b.family) || men(a.key) - men(b.key) ||
+                    pawns(a.key) - pawns(b.key) || (a.key < b.key ? -1 : 1))
+}
+// a position of this material: at the level, or when none are left there, the nearest one
+export async function nextOfCombo(key, band, seen) {
+  const index = await loadEndgameIndex()
+  const combo = (index.combos || {})[key]
+  if (!combo) return null
+  const away = (b) => Math.abs(BANDS.indexOf(b) - BANDS.indexOf(band))
+  for (const b of BANDS.filter((x) => combo.bands[x]).sort((x, y) => away(x) - away(y))) {
+    const fresh = (await loadChunk(index, "combos/" + key + "/" + b + ".json")).filter((r) => !seen.has(r.id))
+    if (fresh.length)
+      return { ...fresh[Math.floor(Math.random() * fresh.length)], family : combo.family, band : b }
+  }
+  return null
+}
+
 const cursors = {}               // family/band -> { loaded, pool }
 async function pickFromBand(index, family, band, seen) {
   const chunks = ((((index.families[family] || {}).bands || {})[band]) || {}).chunks || 0

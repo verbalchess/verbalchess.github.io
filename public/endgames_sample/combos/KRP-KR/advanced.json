@@ -1,0 +1,1 @@
+{"records":[{"id":"JhaHbkXG-107","fen":"8/3R4/6K1/4r3/4k2P/8/8/8 b - - 0 54","task":"hold","keep":[["e5e6"]],"line":["e5e6","g6h7","e6f6","h7h8","f6f8","h8h7","f8c8","h7g7","c8c6","g7h8","c6c8","h8h7"],"exactness":[1,9,15],"judge":"tb","signature":"KR-KRP","men":5,"elo":947,"opp":895,"success":true,"find":0.31,"dtz":0,"plies":0,"end":"","only":1,"narrow":1}]}

@@ -1,0 +1,1 @@
+{"records":[{"id":"6zwZfKos-107","fen":"8/8/8/8/1p1kn1KP/8/P7/8 b - - 0 54","task":"win","keep":[["d4e5"]],"line":["d4e5","g4h5","e4c3","h5h6","e5f6","h6h7","f6f7","h7h8","f7f8","h4h5","f8f7","h5h6"],"exactness":[1,12,10],"judge":"tb","signature":"KNP-KPP","men":6,"elo":1587,"opp":1580,"success":true,"find":0.168,"dtz":4,"plies":0,"end":"","only":1,"narrow":1}]}

@@ -14348,6 +14348,62 @@ const phraseJson =
         "de": "Du hast alle.",
         "it": "Li hai tutti.",
         "pt": "Já tem todos."
+    },
+    {
+        "en": "Choose the Pieces",
+        "es": "Elige las piezas",
+        "fr": "Choisir les pièces",
+        "de": "Figuren wählen",
+        "it": "Scegli i pezzi",
+        "pt": "Escolher as peças"
+    },
+    {
+        "en": "Queens",
+        "es": "Damas",
+        "fr": "Dames",
+        "de": "Damen",
+        "it": "Donne",
+        "pt": "Damas"
+    },
+    {
+        "en": "Rooks",
+        "es": "Torres",
+        "fr": "Tours",
+        "de": "Türme",
+        "it": "Torri",
+        "pt": "Torres"
+    },
+    {
+        "en": "Bishops",
+        "es": "Alfiles",
+        "fr": "Fous",
+        "de": "Läufer",
+        "it": "Alfieri",
+        "pt": "Bispos"
+    },
+    {
+        "en": "Knights",
+        "es": "Caballos",
+        "fr": "Cavaliers",
+        "de": "Springer",
+        "it": "Cavalli",
+        "pt": "Cavalos"
+    },
+    {
+        "en": "Pawns",
+        "es": "Peones",
+        "fr": "Pions",
+        "de": "Bauern",
+        "it": "Pedoni",
+        "pt": "Peões"
+    },
+    {
+        "en": "No positions are left for these pieces.",
+        "es": "No quedan posiciones con estas piezas.",
+        "fr": "Il ne reste plus de positions avec ces pièces.",
+        "de": "Für diese Figuren sind keine Stellungen mehr übrig.",
+        "it": "Non ci sono più posizioni con questi pezzi.",
+        "pt": "Não restam posições com estas peças."
     }
 ]
 

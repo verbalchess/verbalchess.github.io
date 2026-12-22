@@ -1,0 +1,1 @@
+{"records":[{"id":"ofEVt2dz-65","fen":"5k2/6p1/2N3P1/1p5p/1P2P1n1/8/6P1/6K1 b - - 0 33","task":"hold","keep":[["g4f6","f8e8","h5h4"],["f6e4"],["e4c3","e4d6"]],"line":["g4f6","g1f2","f6e4","f2e3","e4c3","e3d4","c3a2","d4d5","f8e8","d5d6","a2c3","d6e6"],"exactness":[3,1,2],"judge":"sf","signature":"KNPPP-KNPPPP","men":11,"elo":1529,"opp":1540,"success":true,"find":0.445}]}

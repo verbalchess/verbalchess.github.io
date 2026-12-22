@@ -1,0 +1,1 @@
+{"records":[{"id":"iNMJiKZA-112","fen":"8/5p2/4k1p1/4N1P1/4K3/8/8/8 w - - 1 57","task":"win","keep":[["e5f7","e5g4"]],"line":["e5g4","e6e7","g4h6","f7f5","e4e5","e7f8","e5f6","f8e8","h6f7","e8f8","f7h8","f8g8"],"exactness":[2,10,7],"judge":"tb","signature":"KNP-KPP","men":6,"elo":2252,"opp":2244,"success":true,"find":0.253,"dtz":1,"plies":0,"end":"","only":0,"narrow":1}]}

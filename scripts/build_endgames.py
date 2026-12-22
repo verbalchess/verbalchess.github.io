@@ -11,6 +11,15 @@ app reads one small chunk at a time.
                                        bands : { band : { total, chunks, success } } } } }
   <family>/<band>/<n>.json           { "records" : [ ... ] }
 
+and the same positions by the exact material, for "Choose the Pieces" (Henry, Dec 22), when
+there are --min-combo of them or more (at most --max-combos kinds, those with the most: they're
+chosen by number, and the numbers can be said up to ninety-nine):
+
+  index.json                         combos : { "KRP-KR" : { family, total, bands : { band : total } } }
+  combos/KRP-KR/<band>.json          { "records" : [ ... ] }
+
+The stronger side comes first, whichever side the player has.
+
 success in the index is the share of positions the real players managed (won a "win", didn't
 lose a "hold"): the app can say "players at your level manage N% of these".
 
@@ -46,6 +55,12 @@ FAMILIES = ["pawn", "rook", "minor", "queen", "mixed", "complex"]
 BANDS = ["novice", "beginner", "intermediate", "advanced", "expert", "master"]
 FILE = re.compile(r"^(%s)_(%s)\.jsonl$" % ("|".join(FAMILIES), "|".join(BANDS)))
 GAME = re.compile(r"lichess\.org/(\w{8})")
+
+VALUE = { "Q" : 9, "R" : 5, "B" : 3, "N" : 3 }
+def combo(signature):
+    """The material without saying who is to move: the stronger side first (endgameData.js materialOf)."""
+    sides = signature.split("-")
+    return "-".join(sorted(sides, key=lambda s: (-sum(VALUE.get(c, 0) for c in s), -s.count("P"), s)))
 
 def pack(r):
     game = GAME.search(r.get("source", ""))
@@ -94,6 +109,8 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--chunk", type=int, default=250, help="positions per file (default 250)")
     p.add_argument("--per-band", type=int, default=0, help="at most this many per family and band (default all)")
+    p.add_argument("--min-combo", type=int, default=60, help="positions an exact material needs to be offered (default 60)")
+    p.add_argument("--max-combos", type=int, default=99)
     p.add_argument("--seed", type=int, default=1)
     a = p.parse_args()
 
@@ -106,7 +123,7 @@ def main():
 
     rng = random.Random(a.seed)
     index = { "v" : 1, "built" : datetime.date.today().isoformat(), "chunk" : a.chunk, "total" : 0, "families" : {} }
-    seen = set()
+    seen, combos = set(), {}
     for path in files:
         family, band = FILE.match(os.path.basename(path)).groups()
         records = []
@@ -120,6 +137,8 @@ def main():
             records = records[:a.per_band]
         if not records:
             continue
+        for r in records:
+            combos.setdefault(combo(r["signature"]), { "family" : family, "bands" : {} })["bands"].setdefault(band, []).append(r)
         folder = os.path.join(a.out, family, band)
         os.makedirs(folder)
         chunks = 0
@@ -140,6 +159,17 @@ def main():
                                 "bands" : { b : index["families"][f]["bands"][b] for b in BANDS
                                             if b in index["families"][f]["bands"] } }
                           for f in FAMILIES if f in index["families"] }
+    total = lambda c: sum(len(rs) for rs in c["bands"].values())
+    offered = sorted(((k, c) for k, c in combos.items() if total(c) >= a.min_combo), key=lambda kc: (-total(kc[1]), kc[0]))[:a.max_combos]
+    index["combos"] = {}
+    for key, c in offered:
+        os.makedirs(os.path.join(a.out, "combos", key))
+        index["combos"][key] = { "family" : c["family"], "total" : total(c), "bands" : { b : len(c["bands"][b]) for b in BANDS if b in c["bands"] } }
+        for band, rs in c["bands"].items():
+            with open(os.path.join(a.out, "combos", key, band + ".json"), "w", encoding="utf-8") as f:
+                json.dump({ "records" : rs }, f, separators=(",", ":"))
+    print("%d kinds of material to choose, from %d positions (%s) to %d" % (len(offered), total(offered[-1][1]), offered[-1][0], total(offered[0][1]))
+          if offered else "no material has --min-combo positions")
     with open(os.path.join(a.out, "index.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, separators=(",", ":"))
     size = sum(os.path.getsize(os.path.join(d, n)) for d, _, ns in os.walk(a.out) for n in ns)

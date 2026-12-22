@@ -1,0 +1,1 @@
+{"records":[{"id":"BDbRxiUw-73","fen":"6k1/7p/6p1/1r3p2/4p3/2p3PP/P1P2P2/2K2R2 b - - 0 37","task":"win","keep":[["b5b2","b5a5"],["b2a2","g8f7"],["a2b2","a2a3"]],"line":["b5b2","a2a3","b2a2","c1b1","a2b2","b1c1","g8f7","f2f3","f7e6","f3e4","f5e4","f1f8"],"exactness":[2,2,2],"judge":"sf","signature":"KRPPPPP-KRPPPPP","men":14,"elo":1489,"opp":1489,"success":true,"find":0.669}]}
