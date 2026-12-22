@@ -1,0 +1,1 @@
+{"records":[{"id":"jPNO8mRs-106","fen":"8/8/7p/7k/5p2/5P1P/6K1/8 w - - 0 54","task":"hold","keep":[["g2h1","g2g1"]],"line":["g2h1","h5g6","h1g2","g6h7","g2h2","h7h8","h2g2","h8g8","g2f2","g8h8","f2g2","h8g8"],"exactness":[2,2,5],"judge":"tb","signature":"KPP-KPP","men":6,"elo":1784,"opp":1785,"success":true,"find":0.031,"dtz":0,"plies":0,"end":"","only":0,"narrow":2}]}

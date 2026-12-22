@@ -1,0 +1,1 @@
+{"records":[{"id":"BtRDdBiY-99","fen":"8/8/8/6P1/8/3k1K1P/4r3/8 b - - 1 50","task":"win","keep":[["e2e1"]],"line":["e2e1","f3f4","d3d4","f4f5","d4d5","h3h4","d5d6","f5f6","e1f1","f6g7","d6e7","h4h5"],"exactness":[1,2,1],"judge":"tb","signature":"KR-KPP","men":5,"elo":1134,"opp":1163,"success":false,"find":0.047,"dtz":15,"plies":0,"end":"","only":5,"narrow":7}]}

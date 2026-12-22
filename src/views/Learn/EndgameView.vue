@@ -24,6 +24,20 @@
         <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="listToolbarTrigger" @toolbar-click="listToolbarClick" />
       </div>
 
+      <!-- Choose the Pieces: the exact material, by number, under the kind of ending -->
+      <div v-show="showState == SHOW_COMBOS">
+        <TopLine :style="styleTopline" :title="combosTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="historyTopline"/>
+        <ion-list id="endgame-combos" :style="styleMiddle">
+          <template v-for="(row, i) in comboRows" :key="row.key">
+            <ion-item-divider v-if="row.kind"><ion-label>{{ row.kind }}</ion-label></ion-item-divider>
+            <ion-item button @click="openCombo(i)">
+              <ion-label class="eg-row"><div class="eg-name">{{ i + 1 }}. {{ row.name }} <span v-if="row.tried" class="eg-tried">({{ row.tried }})</span></div></ion-label>
+            </ion-item>
+          </template>
+        </ion-list>
+        <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
+      </div>
+
       <!-- Options: engine, skill, level -->
       <div v-if="showState == SHOW_MULTI_OPTIONS">
         <MultiOptions :displayArray="options.options.value" :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
@@ -104,7 +118,7 @@
   //     level managed these endings (the outcomes idea: what's decided at your level)
   // Quiet, as Exercises: the moves are spoken, and the task and the verdicts, briefly.
 
-  import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
+  import { IonPage, IonContent, IonList, IonItem, IonLabel, IonItemDivider } from '@ionic/vue'
   import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
   import { Chess } from 'chess.js'
 
@@ -132,7 +146,7 @@
   import { analyseChances, analyseBestMoves, playPosition, scoutMoves, warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { getMaiaMove, maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
   import { keepOpenEndgame, closeOpenEndgame, loadAttempts } from '@/composables/attemptsData.js'
-  import { FAMILIES, BANDS, loadEndgameIndex, nextEndgame, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
+  import { FAMILIES, BANDS, loadEndgameIndex, nextEndgame, endgameCombos, nextOfCombo, materialOf, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
            startingBand, loadEndgameResults, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -149,7 +163,7 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const SHOW_LIST = 0, SHOW_GAME = 1, SHOW_EXPLAINTOUR = 2, SHOW_HISTORY = 3, SHOW_MULTI_OPTIONS = 4, SHOW_SINGLE_OPTION = 5
+  const SHOW_LIST = 0, SHOW_GAME = 1, SHOW_EXPLAINTOUR = 2, SHOW_HISTORY = 3, SHOW_MULTI_OPTIONS = 4, SHOW_SINGLE_OPTION = 5, SHOW_COMBOS = 6
   const showState = ref(SHOW_LIST)
 
   // from the easiest to the hardest, so the player works down the list; the history is last
@@ -162,12 +176,14 @@
   const bandName = (b) => translateEnglishWords(BAND_NAMES[b])
   const listTitle = translatePhrase("Endgame Trainer")
   const historyTitle = translatePhrase("Endgame History")
+  const combosTitle = translatePhrase("Choose the Pieces")
 
   // ---- voice
   // (the first word of each name says it: no numbers)
   const LIST_WORDS = "command done explain mute listen scroll up down options level any pawn pawns rook rooks bishop knight " +
-                     "queen queens mixed complex endgame history novice beginner intermediate advanced expert master"
+                     "queen queens mixed complex choose pieces endgame history novice beginner intermediate advanced expert master"
   const HISTORY_WORDS = "command done explain mute listen scroll up down game " + NUMBER_WORD_LIST + " forty fifty sixty seventy eighty ninety"
+  const COMBO_WORDS = "command done explain mute listen scroll up down " + NUMBER_WORD_LIST + " forty fifty sixty seventy eighty ninety"
   const GAME_WORDS = buildWordList("computer", languageInUse) +
         " command done explain mute listen hint show hide scores next repeat read back"
   emit("word-list", LIST_WORDS)
@@ -180,6 +196,7 @@
   const settings = ref(loadEndgameSettings())
   const band = ref("intermediate")           // (the level in play: the chosen one, or the puzzle rating's)
   const listRows = ref([])
+  const combos = ref([])                     // Choose the Pieces: [{ key : "KRP-KR", family }], when the files have them
   const settingsLine = ref("")
   var index = null
   function percent(x) { return Math.round(100 * x) + "%" }
@@ -189,12 +206,14 @@
     const tried = (f) => (results[f + "." + band.value] || { tried : 0 }).tried
     listRows.value = [...CHOICES.map((f) => ({ name : familyName(f),
                                                tried : f == "any" ? FAMILIES.reduce((sum, g) => sum + tried(g), 0) : tried(f) })),
+                      ...(combos.value.length ? [{ name : combosTitle, tried : 0 }] : []),
                       { name : historyTitle, tried : 0 }]
     settingsLine.value = translatePhrase("Level") + ": " + bandName(band.value) + " · " + translatePhrase("Opponent is") + ": " +
                          ENGINE_NAMES[settings.value.engine] + " " + translatePhrase("at Skill") + " " + settings.value.skill
   }
   function pickRow(i) {
     if (i < CHOICES.length) openFamily(i)
+    else if (combos.value.length && i == CHOICES.length) showCombos()
     else showHistory()
   }
   const listToolbar = ref([])
@@ -258,6 +277,34 @@
   })
   const showOptions = () => options.open()
 
+  // ---- Choose the Pieces (Henry, Dec 22): "Rook, Pawn vs 2 Bishops". The kings go without
+  // saying, except a king alone
+  const comboRows = ref([])
+  const PIECES = [["Q", "Queen", "Queens"], ["R", "Rook", "Rooks"], ["B", "Bishop", "Bishops"], ["N", "Knight", "Knights"], ["P", "Pawn", "Pawns"]]
+  function comboName(key) {
+    const side = (letters) => PIECES.map(([letter, one, many]) => {
+      const n = letters.split(letter).length - 1
+      return n == 0 ? "" : n == 1 ? translateEnglishWords(one) : n + " " + translatePhrase(many)
+    }).filter(Boolean).join(", ") || translateEnglishWords("King")
+    return key.split("-").map(side).join(" " + translatePhrase("vs") + " ")
+  }
+  function showCombos() {
+    const tried = {}
+    for (const g of loadAttempts("endgameAttempts")) {
+      const key = materialOf(g.fen)
+      tried[key] = (tried[key] || 0) + 1
+    }
+    comboRows.value = combos.value.map((c, i) => ({ key : c.key, name : comboName(c.key), tried : tried[c.key] || 0,
+      kind : i == 0 || combos.value[i - 1].family != c.family ? familyName(c.family) : "" }))
+    showState.value = SHOW_COMBOS
+    emit("word-list", COMBO_WORDS)
+  }
+  function openCombo(i) {
+    if (!combos.value[i]) return
+    combo = combos.value[i].key
+    openPositions(combosTitle)
+  }
+
   // ---- Endgame History
   const historyRows = ref([])
   const historyToolbar = [{ index : 0, label : translateEnglishWords("Explain"), disabled : false }]
@@ -280,6 +327,7 @@
                translateEnglishWords("Moves") + ": " + Math.ceil(g.moves.length / 2), whenText(g.at)].join(" · ") }))
   }
   function showHistory() {
+    combo = ""
     buildHistory()
     showState.value = SHOW_HISTORY
     emit("word-list", HISTORY_WORDS)
@@ -320,6 +368,7 @@
   }
 
   // ---- one position
+  var combo = ""                       // the material chosen ("KRP-KR"), or "" for a kind of ending
   var family = "any"                   // the list's choice
   const gameTitle = ref("")
   var seen = new Set()
@@ -419,7 +468,11 @@
   function openFamily(i) {
     family = CHOICES[i]
     if (!family) return
-    gameTitle.value = familyName(family)
+    combo = ""
+    openPositions(familyName(family))
+  }
+  function openPositions(title) {
+    gameTitle.value = title
     sessionColour = Math.random() < 0.5 ? "w" : "b"
     seen = loadEndgameSeen()
     saveEndgameSettings(settings.value)    // (with the opponent, so it's there to see)
@@ -510,7 +563,7 @@
     let next = null
     const thisStart = starts
     try {
-      next = await nextEndgame(family, band.value, seen)
+      next = await (combo ? nextOfCombo(combo, band.value, seen) : nextEndgame(family, band.value, seen))
     }
     catch (error) {
       if (thisStart != starts) return
@@ -520,7 +573,7 @@
     }
     if (thisStart != starts) return      // (Next again, or Done, while it loaded)
     if (!next) {
-      feedback.value = translatePhrase("No positions are left at this level.")
+      feedback.value = translatePhrase(combo ? "No positions are left for these pieces." : "No positions are left at this level.")
       return
     }
     record = endgameAsColour(next, sessionColour)
@@ -544,7 +597,7 @@
     }
     playerColour = chess.turn()
     orientation.value = playerColour == "w" ? "white" : "black"
-    heading.value = familyName(record.family) + " · " + bandName(record.band)
+    heading.value = (combo ? comboName(combo) : familyName(record.family)) + " · " + bandName(record.band)
     standing = record.task == "win" ? 2 : 1
     setTask()
     feedback.value = ""
@@ -1112,8 +1165,22 @@
     else if (bandSaid) setBand(bandSaid)
     else if (has("options")) showOptions()
     else if (has("level")) options.openOption(2)
+    else if (has("choose") || has("pieces")) { if (combos.value.length) showCombos() }
     else if (has("endgame") || has("history")) showHistory()
     else if (familySaid) openFamily(CHOICES.indexOf(familySaid))
+  }
+  function comboWords(words) {
+    const at = words.indexOf("command")
+    if (at < 0) return
+    const said = words.slice(at + 1)
+    const has = (w) => said.includes(w)
+    const n = numberFromWords(said)
+    if (has("scroll")) scrollElement("endgame-combos", has("up") ? "up" : "down")
+    else if (has("explain")) explainTourInitialize()
+    else if (has("done")) showList()
+    else if (has("mute")) setMuted(true)
+    else if (has("listen")) setMuted(false)
+    else if (n >= 1) openCombo(n - 1)
   }
   // "command game five", or just the number
   function historyWords(words) {
@@ -1144,6 +1211,7 @@
     }
     const words = text.toLowerCase().split(" ").filter((w) => w != "")
     if (showState.value == SHOW_LIST) listWords(words)
+    else if (showState.value == SHOW_COMBOS) comboWords(words)
     else if (showState.value == SHOW_HISTORY) historyWords(words)
     else gameWords(words)
   })
@@ -1153,6 +1221,7 @@
     clearBoard()
     record = null
     if (from >= 0) showHistory()
+    else if (combo) showCombos()
     else showList()
   }
   function gameTopline(what) {
@@ -1188,7 +1257,7 @@
       if (explainReturnTo == SHOW_MULTI_OPTIONS) { showOptions(); return }
       if (explainReturnTo == SHOW_SINGLE_OPTION) { options.reopen(); return }
       showState.value = explainReturnTo
-      emit("word-list", explainReturnTo == SHOW_LIST ? LIST_WORDS : explainReturnTo == SHOW_HISTORY ? HISTORY_WORDS : GAME_WORDS)
+      emit("word-list", explainReturnTo == SHOW_LIST ? LIST_WORDS : explainReturnTo == SHOW_COMBOS ? COMBO_WORDS : explainReturnTo == SHOW_HISTORY ? HISTORY_WORDS : GAME_WORDS)
       nextTick(updateWidthHeights)
     }
   }
@@ -1229,7 +1298,11 @@
     band.value = await startingBand()
     buildList()
     setListToolbar()
-    try { index = await loadEndgameIndex() } catch (error) {}     // (how often real players manage them)
+    try {
+      index = await loadEndgameIndex()     // (how often real players manage them)
+      combos.value = await endgameCombos(CHOICES)
+      buildList()
+    } catch (error) {}
   }))
   doStartupCheck(false, () => updateWidthHeights())
 </script>

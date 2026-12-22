@@ -1,0 +1,1 @@
+{"records":[{"id":"YLIKufvk-78","fen":"8/5pp1/5p1p/8/k4P2/7P/5KP1/8 w - - 0 40","task":"hold","keep":[["f2e3"],["e3d4"],["g2g4","d4c4","h3h4","g2g3"]],"line":["f2e3","a4b5","e3d4","b5c6","g2g4","c6d6","h3h4","g7g6","h4h5","d6e6","d4e4","g6h5"],"exactness":[1,1,4],"judge":"sf","signature":"KPPP-KPPPP","men":9,"elo":1149,"opp":1085,"success":false,"find":0.086}]}

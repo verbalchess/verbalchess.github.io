@@ -1,0 +1,1 @@
+{"records":[{"id":"CAoNvK8B-108","fen":"8/8/6p1/8/P4k1p/2N5/8/5K2 w - - 0 55","task":"win","keep":[["a4a5"]],"line":["a4a5","f4g5","c3d5","g5h6","d5e7","h6h7","e7g8","h7h8","g8e7","h8h7","e7g8","h7h8"],"exactness":[1,14,14],"judge":"tb","signature":"KNP-KPP","men":6,"elo":1876,"opp":1876,"success":true,"find":0.508,"dtz":1,"plies":0,"end":"","only":1,"narrow":1}]}

@@ -1,0 +1,1 @@
+{"records":[{"id":"vYssOnaf-47","fen":"2k5/1p1r3p/5p2/p7/3p4/8/1PP2PPP/4R1K1 b - - 0 24","task":"win","keep":[["d7c7"],["d4d3"],["c7e7"]],"line":["d7c7","e1c1","d4d3","c2c3","c7e7","g1f1","e7e2","b2b3","e2c2","c1a1","d3d2","a1d1"],"exactness":[1,1,1],"judge":"sf","signature":"KRPPPPP-KRPPPPP","men":14,"elo":1909,"opp":1829,"success":true,"find":0.007}]}

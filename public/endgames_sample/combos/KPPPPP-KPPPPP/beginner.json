@@ -1,0 +1,1 @@
+{"records":[{"id":"0C0yoepB-83","fen":"8/p7/1p3kp1/1P3p1p/P4P1P/3K2P1/8/8 b - - 0 42","task":"hold","keep":[["f6f7","f6e7","f6e6"],["f7e6","f7e8"],["e6e7","e6d6"]],"line":["f6f7","d3d4","f7e6","d4c4","e6e7","c4d5","e7d7","d5e5","d7e7","e5d5","e7d7","d5e5"],"exactness":[3,2,2],"judge":"sf","signature":"KPPPPP-KPPPPP","men":12,"elo":1839,"opp":1827,"success":true,"find":0.646}]}

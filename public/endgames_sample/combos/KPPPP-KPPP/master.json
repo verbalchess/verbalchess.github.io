@@ -1,0 +1,1 @@
+{"records":[{"id":"ulFtQZwM-94","fen":"8/8/4kp2/2p1p1p1/P5P1/5K2/5P2/8 w - - 0 48","task":"win","keep":[["f3e4"],["e4d3"],["d3e4","d3e3"]],"line":["f3e4","e6d6","e4d3","e5e4","d3e4","d6e6","e4d3","e6d5","d3c3","c5c4","a4a5","d5c5"],"exactness":[1,1,2],"judge":"sf","signature":"KPPP-KPPPP","men":9,"elo":2006,"opp":2032,"success":false,"find":0.069}]}

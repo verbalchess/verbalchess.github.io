@@ -1,0 +1,1 @@
+{"records":[{"id":"MSx8GBbq-133","fen":"8/5P2/4K3/8/2k5/8/8/q7 b - - 1 67","task":"win","keep":[["a1g7","a1a3"]],"line":["a1g7","e6e7","c4d5","e7e8","d5e6","f7f8n","e6d6","f8h7","g7e7"],"exactness":[2,3,5],"judge":"tb","signature":"KQ-KP","men":4,"elo":2060,"opp":2001,"success":false,"find":0.125,"dtz":7,"plies":0,"end":"","only":0,"narrow":1}]}
