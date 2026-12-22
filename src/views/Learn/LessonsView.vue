@@ -33,16 +33,21 @@
                           :animateOnePly="animateFen" :flagBadMove="true" :canPromoteToAnyPiece="false"
                           :setSquareColor="squareMarks" :arrows="arrows" @board-move="(i) => boardMove(i)" />
           </div>
-          <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+          <div id="lesson-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="le-heading">{{ heading }}</div>
-            <div v-if="told" class="le-told" aria-live="polite">{{ told }}</div>
-            <div v-if="feedback" class="le-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
-            <div v-if="ask" class="le-ask" aria-live="polite">{{ ask }}</div>
+            <!-- the lesson: everything that was said stays, the newest at the bottom -->
+            <div v-if="mode != ALONE" role="log">
+              <div v-for="(x, i) in record" :key="i" :class="[x.kind, { 'le-old' : isOld(x) }]">{{ x.text }}</div>
+            </div>
+            <template v-else>
+              <div v-if="told" class="le-told" aria-live="polite">{{ told }}</div>
+              <div v-if="feedback" class="le-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
+              <div v-if="hintText" class="le-hint">{{ hintText }}</div>
+            </template>
             <!-- a question without a move: the answer is one of two -->
             <div v-if="choices.length" class="le-choices">
               <ion-button v-for="(c, i) in choices" :key="c" size="large" @click="choose(i)">{{ c }}</ion-button>
             </div>
-            <div v-if="hintText" class="le-hint">{{ hintText }}</div>
             <MoveList v-if="mode == ALONE" :rows="moveRows" :now="cursor" @go="po.goToMove" />
             <ScoresPanel v-if="scoresShown" :lines="scores" :thinking="scoresThinking" />
           </div>
@@ -229,12 +234,40 @@
     setMarks([])
     availableMoves.value = []
   }
+  // Everything said in the lesson stays on the screen (Henry, Dec 22: "all messages are
+  // worthwhile"). told, feedback and ask hold what's current, for Say.
+  const record = ref([])                 // { kind : the box, text, n : the question it belongs to }
+  const nowAt = ref(0)                 // (n, for the screen)
+  let saidBefore = []                  // how many there were when each question was asked, for Back
+  function add(kind, text) {
+    const last = record.value[record.value.length - 1]
+    if (!text || (last && last.kind == kind && last.text == text)) return
+    record.value.push({ kind, text, n })
+    nowAt.value = n
+    nextTick(() => {
+      const area = document.getElementById("lesson-text")
+      if (area) area.scrollTo({ top : area.scrollHeight, behavior : "smooth" })
+    })
+  }
+  // (paler: all before the last answer)
+  const isOld = (x) => x.n < nowAt.value - 1 || (x.n == nowAt.value - 1 && x.kind == "le-ask")
+  function explain(text) {
+    told.value = text
+    add("le-told", text)
+  }
+  function question(text) {
+    ask.value = text
+    add("le-ask", text)
+  }
+
   async function openLesson(i) {
     if (!book.lessons[i]) return
     clearLesson()
     at = i
     lesson = book.lessons[i]
     n = 0
+    record.value = []
+    saidBefore = []
     mode.value = GUIDED
     title.value = book.title
     heading.value = (lesson.example ? "Example " + lesson.example + ": " : "") + lesson.name
@@ -247,7 +280,7 @@
     }
     chess = new Chess(lesson.fen)
     po.showFen(lesson.fen)
-    told.value = lesson.intro
+    explain(lesson.intro)
     tell(lesson.intro)
     setToolbar()
     if (lesson.firstUci) {
@@ -274,7 +307,8 @@
   function askStep() {
     slowTries = hintsGiven = 0
     hintText.value = ""
-    ask.value = step().ask
+    saidBefore[n] = record.value.length
+    question(step().ask)
     tell(ask.value)
     if (step().choices) { choices.value = step().choices; busy = false }
     else allowMoves()
@@ -291,7 +325,7 @@
     choices.value = []
     ask.value = ""
     show(i == s.right, s.choices[s.right] + ".")
-    told.value = s.say
+    explain(s.say)
     tell((i == s.right ? "Yes. " : "No. ") + s.say)
     if (!await pause(2600)) return
     n++
@@ -331,7 +365,7 @@
       const his = moveFrom(chess.fen(), s.uci)
       const text = (lesson.task == "play" ? "That can be played too." : verdict[0] == "good" ? "That works too." : lesson.task == "win" ? "That still wins." : "That still holds.") +
                    " Capablanca played "
-      show(true, text + his.san + ".")
+      show(true, text + his.san + ".", chosen)
       tell(spoken(chosen) + ". " + text + spoken(his) + ".")
       if (!await pause(2200)) return
       po.showFen(chess.fen())
@@ -343,7 +377,7 @@
       slowTries++
       const text = others || (lesson.task == "play" ? "There is a better move. Try again." : lesson.task == "win" ? "That still wins, but there is a better one. Try again."
                                                    : "That still holds, but there is a better one. Try again.")
-      show(null, text + (others ? " Try again." : ""))
+      show(null, text + (others ? " Try again." : ""), chosen)
       tell(spoken(chosen) + ". " + feedback.value)
       if (!await pause(1200)) return
       po.showFen(chess.fen())
@@ -356,7 +390,7 @@
     if (said) showMove(uci)
     else { chess.move(chosen); po.showFen(chess.fen()) }
     po.markSquare(chosen.to, "red")
-    show(false, text)
+    show(false, text, chosen)
     tell(spoken(chosen) + ".")
     if (!await pause(900)) return
     if (verdict[1]) showMove(verdict[1], true)
@@ -367,10 +401,11 @@
     setMarks([])
     allowMoves()
   }
-  // good: true, false, or null for neither
-  function show(good, text) {
+  // good: true, false, or null for neither; with the move it's about
+  function show(good, text, move = null) {
     feedback.value = (good ? "✓ " : good === false ? "✗ " : "") + text
     feedbackClass.value = good ? "le-good" : good === false ? "le-bad" : ""
+    add("le-feedback " + feedbackClass.value, (good ? "✓ " : good === false ? "✗ " : "") + (move ? move.san + ". " : "") + text)
   }
   // his move: on the board, why it's right, the reply, and the next question
   async function right(m, animate, before, keep = false) {
@@ -379,7 +414,7 @@
     else { chess.move(m); po.showFen(chess.fen()) }
     po.markSquare(m.to, "green")
     if (!keep) show(true, m.san)
-    told.value = s.say
+    explain(s.say)
     ask.value = ""
     tell((keep ? "" : spoken(m) + ". ") + s.say)
     if (s.replyUci) {
@@ -399,7 +434,7 @@
     mode.value = FINISHED
     busy = false
     markDone(lesson.id)
-    ask.value = lesson.end
+    question(lesson.end)
     tell(lesson.end)
     setToolbar()
   }
@@ -416,6 +451,7 @@
     play(lesson.firstUci)
     lesson.steps.slice(0, to).forEach((s) => { play(s.uci); play(s.replyUci) })
     n = to
+    record.value = record.value.slice(0, saidBefore[to])
     po.showFen(chess.fen())
     askStep()
   }
@@ -430,6 +466,7 @@
       hintText.value = m.san
       aloud = spoken(m) + "."
     }
+    add("le-hint", hintText.value)
     tell(aloud)
   }
 
@@ -582,7 +619,10 @@
     if (!availableMoves.value.length) return
     const result = parseGameWordsSaid(words.join(" "), true, false, availableMoves, "no")
     if (result[0] == "play") boardMove(result[1], true)
-    else if (result[0] == "ambiguous") feedback.value = result[1]
+    else if (result[0] == "ambiguous") {
+      if (mode.value == ALONE) feedback.value = result[1]
+      else show(null, result[1])
+    }
   }
   function listWords(words) {
     const c = words.indexOf("command")
@@ -704,6 +744,7 @@
 .le-feedback.le-good { background: rgba(47, 177, 79, 0.14); border-left-color: #2fb14f; }
 .le-feedback.le-bad { background: rgba(224, 82, 82, 0.14); border-left-color: #e05252; }
 .le-bad { color: #e05252; }
+.le-old { opacity: 0.6; }
 /* on black the same shading nearly disappears, so it is solid and stronger */
 .text-dark .le-told { background: #34373d; border-left-color: #9aa0aa; }
 .text-dark .le-feedback { background: #34373d; }
