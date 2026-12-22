@@ -5,6 +5,8 @@
 // only with UCI text messages. One engine is started on first use and kept
 // for the rest of the session.
 
+import { Chess } from 'chess.js'
+
 const ENGINE_URL = "/stockfish/stockfish-19-lite-single.js"
 const MOVE_TIME_MS = 1000          // thinking time per move: prompt, and plenty at these levels
 const EVAL_TIME_MS = 300           // a quick full-strength look, for the score after the engine's move
@@ -179,6 +181,15 @@ export function analyseLines(fen, count = 3, milliseconds = 800, isWanted = null
   return next
 }
 
+// The Endgame Trainer's searches (the three below) leave out promotions to anything but a
+// queen: the player always promotes to a queen there, and a rook often scores the same and
+// came first. For the end of a "go" command; "" when the position has none.
+function queensOnly(fen) {
+  const moves = new Chess(fen).moves({ verbose : true })
+  const allowed = moves.filter((m) => !m.promotion || m.promotion == "q")
+  return allowed.length == moves.length ? "" : " searchmoves " + allowed.map((m) => m.from + m.to + (m.promotion || "")).join(" ")
+}
+
 // As analyseLines, but it goes on thinking and tells what it has found as it goes deeper
 // (the Endgame Trainer's Explore): onLines(lines, depth) after each depth. stop() ends it and
 // frees the engine right away. Queued as above.
@@ -214,7 +225,7 @@ export function followLines(fen, count, milliseconds, onLines) {
       worker.postMessage("setoption name Skill Level value 20")
       worker.postMessage("setoption name MultiPV value " + count)
       worker.postMessage("position fen " + fen)
-      worker.postMessage("go movetime " + milliseconds)
+      worker.postMessage("go movetime " + milliseconds + queensOnly(fen))
     })
   })
   queue = next.catch(() => {})
@@ -292,7 +303,7 @@ export function scoutMoves(fen, count, milliseconds = 3000) {
       worker.postMessage("setoption name MultiPV value " + count)
       worker.postMessage("setoption name UCI_ShowWDL value true")
       worker.postMessage("position fen " + fen)
-      worker.postMessage("go movetime " + milliseconds)
+      worker.postMessage("go movetime " + milliseconds + queensOnly(fen))
     })
   })
   queue = next.catch(() => {})
@@ -327,7 +338,7 @@ export function analyseBestMoves(fen, count = 6, milliseconds = 1000, isWanted =
       worker.postMessage("setoption name MultiPV value " + count)
       worker.postMessage("setoption name UCI_ShowWDL value true")
       worker.postMessage("position fen " + fen)
-      worker.postMessage("go movetime " + milliseconds)
+      worker.postMessage("go movetime " + milliseconds + queensOnly(fen))
     })
   })
   queue = next.catch(() => {})
