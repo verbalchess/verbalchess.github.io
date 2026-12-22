@@ -112,7 +112,7 @@
   const showState = ref(SHOW_LIST)
   const LIST_WORDS = "command done explain mute listen scroll up down chapter section example " + NUMBER_WORD_LIST + " forty"
   const LESSON_WORDS = buildWordList("computer", languageInUse) +
-        " command done explain mute listen hint why back next again repeat read show hide scores own play on new position real games " +
+        " command done explain mute listen hint say back next again repeat read show hide scores own play on new position real games " +
         "bishops knights rooks attacker defender"
   emit("word-list", LIST_WORDS)
   // (a quiet screen, App.vue: what's said here is asked for)
@@ -203,7 +203,7 @@
   let n = 0                            // the step
   let chess = null
   let busy = false                     // moves being shown: the player waits
-  let slowTries = 0, hintsGiven = 0, lastWhy = ""
+  let slowTries = 0, hintsGiven = 0
   let run = 0                          // a new number whenever what's still to come is dropped
   let fromLesson = false               // Alone: the lesson's own position (to compare with the book)
   const combosHere = ref([])           // the material the Endgame Trainer has positions of
@@ -235,7 +235,6 @@
     at = i
     lesson = book.lessons[i]
     n = 0
-    lastWhy = lesson.intro
     mode.value = GUIDED
     title.value = book.title
     heading.value = (lesson.example ? "Example " + lesson.example + ": " : "") + lesson.name
@@ -292,7 +291,7 @@
     choices.value = []
     ask.value = ""
     show(i == s.right, s.choices[s.right] + ".")
-    told.value = lastWhy = s.say
+    told.value = s.say
     tell((i == s.right ? "Yes. " : "No. ") + s.say)
     if (!await pause(2600)) return
     n++
@@ -381,7 +380,6 @@
     po.markSquare(m.to, "green")
     if (!keep) show(true, m.san)
     told.value = s.say
-    lastWhy = s.say
     ask.value = ""
     tell((keep ? "" : spoken(m) + ". ") + s.say)
     if (s.replyUci) {
@@ -509,9 +507,10 @@
   }
 
   // ---- the buttons
+  const voiceOn = connectionStore.getUseVoice != "no"
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
-  const T_NEXT = 0, T_BACK = 1, T_HINT = 2, T_WHY = 3, T_SCORES = 4, T_OWN = 5, T_NEW = 6, T_REAL = 7, T_EXPLAIN = 8
+  const T_NEXT = 0, T_BACK = 1, T_HINT = 2, T_SAY = 3, T_SCORES = 4, T_OWN = 5, T_NEW = 6, T_REAL = 7, T_EXPLAIN = 8
   function setToolbar() {
     if (!lesson) return
     const playing = po.phase.value == po.PLAYING
@@ -519,7 +518,7 @@
       [T_NEXT] : ["Next", at >= book.lessons.length - 1],
       [T_BACK] : ["Back", mode.value == ALONE ? !po.canGoBack() : n == 0],
       [T_HINT] : ["Hint", mode.value == ALONE ? !playing : !lesson.steps[0].hint],
-      [T_WHY] : ["Why?", false],
+      [T_SAY] : ["Say", !voiceOn],
       [T_SCORES] : [scoresShown.value ? "Hide Scores" : "Show Scores", !playing && !scoresShown.value],
       [T_OWN] : [mode.value == ALONE || lesson.task == "quiz" ? "Again" : lesson.task == "play" ? "Play On" : "On Your Own", false],
       [T_NEW] : ["New Position", false],
@@ -527,7 +526,7 @@
       [T_EXPLAIN] : ["Explain", false]
     }
     const more = lesson.practice ? [T_NEW] : hasRealGames() ? [T_REAL] : []
-    const list = mode.value == GUIDED ? [T_BACK, T_HINT, T_WHY, T_EXPLAIN]
+    const list = mode.value == GUIDED ? [T_BACK, T_HINT, T_SAY, T_EXPLAIN]
                : mode.value == FINISHED ? [T_NEXT, T_OWN, ...more, T_EXPLAIN]
                : [...(lesson.practice ? [T_NEW] : [T_OWN]), T_BACK, T_HINT, T_SCORES, T_NEXT]
     toolbarElements.value = list.map((i) => ({ index : i, label : buttons[i][0], disabled : buttons[i][1] }))
@@ -537,16 +536,17 @@
     if (i == T_NEXT) openLesson(at + 1)
     else if (i == T_BACK) back()
     else if (i == T_HINT) hint()
-    else if (i == T_WHY) why()
+    else if (i == T_SAY) sayScreen()
     else if (i == T_SCORES) po.showScores(!scoresShown.value)
     else if (i == T_OWN) onYourOwn()
     else if (i == T_NEW) alone(anotherPosition(), false)
     else if (i == T_REAL) realGames()
     else if (i == T_EXPLAIN) explainTourInitialize()
   }
-  function why() {
-    told.value = lastWhy
-    tell(lastWhy)
+  // Say: what's on the screen, out loud: the explanation, or what was wrong, then the question
+  function sayScreen() {
+    const wrong = feedbackClass.value == "le-good" ? "" : feedback.value.replace("✗ ", "")
+    tell([told.value, wrong, ask.value].filter(Boolean).join(" "))
   }
 
   // ---- what was said
@@ -559,9 +559,8 @@
       if (has("done")) { showList(); return }
       if (has("mute")) { setMuted(true); return }
       if (has("listen")) { setMuted(false); return }
-      if (has("why")) { why(); return }
       if (has("hint")) { hint(); return }
-      if (has("repeat")) { tell(ask.value || told.value); return }
+      if (has("say") || has("repeat")) { sayScreen(); return }
       if (has("read")) {
         const fen = mode.value == ALONE ? po.fen() : chess.fen()
         tell(positionWords(fenToPosition(fen), fileWords))
