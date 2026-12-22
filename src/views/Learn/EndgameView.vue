@@ -9,21 +9,44 @@
                     @toolbar-click="explainTourToolbarClick" />
       </div>
 
-      <!-- the list: Any, then each kind of ending, with the player's results and the real players' -->
+      <!-- the kinds of ending, the easiest first, and the history -->
       <div v-show="showState == SHOW_LIST">
         <TopLine :style="styleTopline" :title="listTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="listTopline"/>
         <ion-list id="endgame-list" :style="styleMiddle">
-          <ion-item v-for="(row, i) in listRows" :key="i" button @click="openFamily(i)">
-            <ion-label class="eg-row">
-              <div class="eg-name">{{ i + 1 }}. {{ row.name }}</div>
-              <div class="eg-results">{{ row.results }}</div>
-            </ion-label>
+          <ion-item v-for="(name, i) in listRows" :key="i" button @click="pickRow(i)">
+            <ion-label class="eg-row"><div class="eg-name">{{ name }}</div></ion-label>
           </ion-item>
           <ion-item lines="none">
-            <ion-label class="eg-settings">{{ levelLine }}</ion-label>
+            <ion-label class="eg-settings">{{ settingsLine }}</ion-label>
           </ion-item>
         </ion-list>
         <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="listToolbarTrigger" @toolbar-click="listToolbarClick" />
+      </div>
+
+      <!-- Options: engine, skill, level -->
+      <div v-if="showState == SHOW_MULTI_OPTIONS">
+        <MultiOptions :displayArray="multipleOptionsArray" :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
+                      @item-selected="multiOptionsClick" @toolbar-click="multiOptionsToolbarClick" />
+      </div>
+      <div v-if="showState == SHOW_SINGLE_OPTION">
+        <SingleOption :displayArray="singleOptionArray" :descriptionHeading="singleOptionHeading" :initialSelected="singleOptionSelected"
+                      :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
+                      @item-selected="singleOptionClick" @toolbar-click="singleOptionToolbarClick" />
+      </div>
+
+      <!-- Endgame History: the games played, the newest first -->
+      <div v-show="showState == SHOW_HISTORY">
+        <TopLine :style="styleTopline" :title="historyTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="historyTopline"/>
+        <ion-list id="endgame-history" :style="styleMiddle">
+          <ion-item v-if="!historyRows.length" lines="none"><ion-label>{{ noHistory }}</ion-label></ion-item>
+          <ion-item v-for="(row, i) in historyRows" :key="row.id" button @click="openGame(i)">
+            <ion-label class="eg-row">
+              <div class="eg-name">{{ i + 1 }}. <span :class="row.resultClass">{{ row.mark }}</span> {{ row.name }}</div>
+              <div class="eg-results">{{ row.about }}</div>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+        <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
       </div>
 
       <!-- one position -->
@@ -93,6 +116,9 @@
   //   - the moves are listed. Back, or a tap on a move, goes to the player's turn there; the
   //     later moves stay in the list until another is played. Each game is kept
   //     (attemptsData.js endgameAttempts), for a history to come
+  //   - the list goes from the easiest kind to the hardest (by how often real players managed
+  //     them, and how likely Maia is to find the moves), then Any Ending and Endgame History:
+  //     the games played, to look through and play on from
   //   - one colour for the session (from the list to Done), picked at random: positions for
   //     the other side are mirrored
   //   - at the end: what the real player did in that game, and how often players at that
@@ -107,6 +133,8 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import MultiOptions from '@/components/MultiOptions.vue'
+  import SingleOption from '@/components/SingleOption.vue'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
@@ -116,13 +144,14 @@
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
-  import { numberFromWords } from '@/composables/numberWords.js'
+  import { numberFromWords, wordsForNumber, NUMBER_WORD_LIST } from '@/composables/numberWords.js'
+  import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import { useExplore } from '@/composables/exploreLines.js'
   import { analyseChances, analyseBestMoves, playPosition, scoutMoves, warmUpStockfish } from '@/composables/stockfishEngine.js'
-  import { getMaiaMove, warmUpMaia } from '@/composables/maiaEngine.js'
-  import { keepOpenEndgame, closeOpenEndgame } from '@/composables/attemptsData.js'
-  import { FAMILIES, BANDS, loadEndgameIndex, nextEndgame, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
-           startingBand, loadEndgameResults, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
+  import { getMaiaMove, maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
+  import { keepOpenEndgame, closeOpenEndgame, loadAttempts } from '@/composables/attemptsData.js'
+  import { BANDS, loadEndgameIndex, nextEndgame, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
+           startingBand, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -138,23 +167,25 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const SHOW_LIST = 0, SHOW_GAME = 1, SHOW_EXPLAINTOUR = 2
+  const SHOW_LIST = 0, SHOW_GAME = 1, SHOW_EXPLAINTOUR = 2, SHOW_HISTORY = 3, SHOW_MULTI_OPTIONS = 4, SHOW_SINGLE_OPTION = 5
   const showState = ref(SHOW_LIST)
 
-  const CHOICES = ["any", ...FAMILIES]
+  // from the easiest to the hardest, so the player works down the list; the history is last
+  const CHOICES = ["queen", "pawn", "rook", "minor", "mixed", "complex", "any"]
   const FAMILY_NAMES = { any : "Any Ending", pawn : "Pawn Endings", rook : "Rook Endings", minor : "Bishop and Knight Endings",
                          queen : "Queen Endings", mixed : "Mixed Endings", complex : "Complex Endings" }
   const BAND_NAMES = { novice : "Novice", beginner : "Beginner", intermediate : "Intermediate", advanced : "Advanced",
                        expert : "Expert", master : "Master" }
-  const BAND_RANGES = { novice : "-1199", beginner : "1200-1399", intermediate : "1400-1599", advanced : "1600-1799",
-                        expert : "1800-1999", master : "2000+" }
   const familyName = (f) => translatePhrase(FAMILY_NAMES[f])
   const bandName = (b) => translateEnglishWords(BAND_NAMES[b])
   const listTitle = translatePhrase("Endgame Trainer")
+  const historyTitle = translatePhrase("Endgame History")
 
   // ---- voice
-  const LIST_WORDS = "command done explain mute listen scroll up down level any pawn pawns rook rooks bishop knight minor " +
-                     "queen queens mixed complex novice beginner intermediate advanced expert master one two three four five six seven"
+  // (the first word of each name says it: no numbers)
+  const LIST_WORDS = "command done explain mute listen scroll up down options level any pawn pawns rook rooks bishop knight " +
+                     "queen queens mixed complex endgame history novice beginner intermediate advanced expert master"
+  const HISTORY_WORDS = "command done explain mute listen scroll up down game " + NUMBER_WORD_LIST + " forty fifty sixty seventy eighty ninety"
   const GAME_WORDS = buildWordList("computer", languageInUse) +
         " command done explain mute listen hint show hide scores next repeat read back"
   emit("word-list", LIST_WORDS)
@@ -167,49 +198,163 @@
   const settings = ref(loadEndgameSettings())
   const band = ref("intermediate")           // (the level in play: the chosen one, or the puzzle rating's)
   const listRows = ref([])
-  const levelLine = ref("")
+  const settingsLine = ref("")
   var index = null
   function percent(x) { return Math.round(100 * x) + "%" }
+  const ENGINE_NAMES = { stockfish : "Stockfish", maia : "Maia" }
   function buildList() {
-    const results = loadEndgameResults()
-    listRows.value = CHOICES.map((f) => {
-      const families = f == "any" ? FAMILIES : [f]
-      let tried = 0, managed = 0
-      for (const g of families) {
-        const r = results[g + "." + band.value]
-        if (r) { tried += r.tried; managed += r.managed }
-      }
-      const yours = tried ? translatePhrase("You") + ": " + managed + "/" + tried : translatePhrase("Not tried yet")
-      const entry = index && f != "any" ? (((index.families[f] || {}).bands || {})[band.value]) : null
-      const theirs = entry ? " · " + translatePhrase("Players at this level") + ": " + percent(entry.success) : ""
-      return { name : familyName(f), results : yours + theirs }
-    })
-    levelLine.value = translatePhrase("Level") + ": " + bandName(band.value) + " (" + BAND_RANGES[band.value] + ")" +
-                      (settings.value.band ? "" : " · " + translatePhrase("from your puzzle rating"))
+    listRows.value = [...CHOICES.map(familyName), historyTitle]
+    settingsLine.value = [translatePhrase("Level") + ": " + bandName(band.value), ENGINE_NAMES[settings.value.engine],
+                          translatePhrase("Skill") + " " + settings.value.skill].join(" · ")
+  }
+  function pickRow(i) {
+    if (i < CHOICES.length) openFamily(i)
+    else showHistory()
   }
   const listToolbar = ref([])
   const listToolbarTrigger = ref(0)
-  const L_LEVEL = 0, L_EXPLAIN = 1
+  const L_OPTIONS = 0, L_EXPLAIN = 1
   function setListToolbar() {
     listToolbar.value = [
-      { index : L_LEVEL, label : translateEnglishWords("Level") + ": " + bandName(band.value), disabled : false },
+      { index : L_OPTIONS, label : translateEnglishWords("Options"), disabled : false },
       { index : L_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false }]
     listToolbarTrigger.value++
   }
-  function setBand(b) {
-    band.value = b
-    settings.value = { ...settings.value, band : b }
+  function changeSettings(changes) {
+    settings.value = { ...settings.value, ...changes }
     saveEndgameSettings(settings.value)
     buildList()
-    setListToolbar()
   }
-  function nextBand() {
-    setBand(BANDS[(BANDS.indexOf(band.value) + 1) % BANDS.length])
+  function setBand(b) {
+    band.value = b
+    changeSettings({ band : b })
   }
   function listToolbarClick(i) {
-    if (i == L_LEVEL) nextBand()
+    if (i == L_OPTIONS) showOptions()
     else if (i == L_EXPLAIN) explainTourInitialize()
   }
+  function showList() {
+    showState.value = SHOW_LIST
+    buildList()
+    emit("word-list", LIST_WORDS)
+  }
+
+  // ---- Options, the Verbal Chess way: the options, then a list for the one chosen
+  const multipleOptionsArray = ref([])
+  const singleOptionArray = ref([])
+  const singleOptionHeading = ref("")
+  const singleOptionSelected = ref("")
+  const optionsWordsSpoken = ref("")
+  const optionsWordsSpokenTrigger = ref(0)
+  var singleOptionFor = 0
+  const STRONGEST = 20
+  function optionChoices() {
+    const skills = Array.from({ length : STRONGEST + 1 }, (_, i) => i)
+    const maia = settings.value.engine == "maia"
+    // (Stockfish's ratings as in Play the Engine)
+    const skillName = (n) => translatePhrase("Skill") + " " + n + " (" +
+      (maia ? maiaRating(n) : n == STRONGEST ? translatePhrase("Maximum") : 1350 + 80 * n) + ")"
+    return [
+      { heading : translateEnglishWords("Engine"), headingWords : "engine", key : "engine", values : ["stockfish", "maia"],
+        display : ["1 : Stockfish", "2 : Maia"], displayWords : ["one", "two maia"], currentString : ENGINE_NAMES[settings.value.engine] },
+      { heading : translatePhrase("Skill"), headingWords : "skill", key : "skill", values : skills,
+        display : skills.map(skillName), displayWords : skills.map((n) => "skill " + (n ? wordsForNumber(n) : "zero")),
+        currentString : skillName(settings.value.skill) },
+      { heading : translatePhrase("Level"), headingWords : "level", key : "band", values : BANDS,
+        display : BANDS.map(bandName), displayWords : BANDS, currentString : bandName(band.value) },
+    ].map((option, index) => ({ ...option, index }))
+  }
+  function showOptions() {
+    multipleOptionsArray.value = optionChoices()
+    emit("word-list", buildWordListFromChoiceList(multipleOptionsArray.value.map((o) => o.headingWords)))
+    showState.value = SHOW_MULTI_OPTIONS
+  }
+  function multiOptionsClick(i) {
+    singleOptionFor = i
+    const option = optionChoices()[i]
+    singleOptionHeading.value = option.heading
+    singleOptionArray.value = option.values.map((value, n) => ({ index : n, name : option.display[n], words : option.displayWords[n],
+                                                                 id : value, radio : "" + value }))
+    singleOptionSelected.value = "" + (option.key == "band" ? band.value : settings.value[option.key])
+    emit("word-list", buildWordListFromChoiceList(option.displayWords))
+    showState.value = SHOW_SINGLE_OPTION
+  }
+  function singleOptionClick(n) {
+    const option = optionChoices()[singleOptionFor]
+    singleOptionSelected.value = "" + option.values[n]
+    if (option.key == "band") setBand(option.values[n])
+    else changeSettings({ [option.key] : option.values[n] })
+  }
+  function optionsToolbarClick(selected) {
+    if (selected == "mute" || selected == "listen") setMuted(selected == "mute")
+    else if (selected == "explain") explainTourInitialize()
+  }
+  function multiOptionsToolbarClick(selected) {
+    if (selected == "done") { showList(); nextTick(updateWidthHeights) }
+    else optionsToolbarClick(selected)
+  }
+  function singleOptionToolbarClick(selected) {
+    if (selected == "done") showOptions()
+    else optionsToolbarClick(selected)
+  }
+
+  // ---- Endgame History
+  const historyRows = ref([])
+  const historyToolbar = [{ index : 0, label : translateEnglishWords("Explain"), disabled : false }]
+  const noHistory = translatePhrase("No endgames played yet.")
+  var games = []                       // attemptsData.js endgameAttempts, the newest first
+  var reviewing = -1                   // the one on the board, or -1
+  const whenText = (at) => new Date(at).toLocaleString(languageInUse, { month : "short", day : "numeric", hour : "numeric", minute : "2-digit" })
+  function resultOf(g) {
+    if (g.managed) return translatePhrase("Solved")
+    if (g.managed == null) return translatePhrase("Not finished")
+    const why = g.slip || (g.help == "hint" ? translateEnglishWords("Hint") : g.help == "scores" ? translateEnglishWords("Scores") : "")
+    return translatePhrase("Not solved") + (why ? " (" + why + ")" : "")
+  }
+  function buildHistory() {
+    games = loadAttempts("endgameAttempts")
+    historyRows.value = games.map((g) => ({
+      id : g.id, name : familyName(g.family) + " · " + bandName(g.band),
+      mark : g.managed ? "✓" : g.managed == null ? "–" : "✗",
+      resultClass : g.managed ? "eg-good" : g.managed == null ? "" : "eg-bad",
+      about : [translatePhrase(TASKS[g.color][g.task]), resultOf(g),
+               translateEnglishWords("Moves") + ": " + Math.ceil(g.moves.length / 2), whenText(g.at)].join(" · ") }))
+  }
+  function showHistory() {
+    buildHistory()
+    showState.value = SHOW_HISTORY
+    emit("word-list", HISTORY_WORDS)
+  }
+  function historyTopline(what) {
+    if (what == "done") showList()
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
+  // a game played before, at its first position with its moves in the list. The player can
+  // step through it, or play on from anywhere; none of that is counted or kept
+  function openGame(i) {
+    const g = games[i]
+    if (!g) return
+    clearBoard()
+    reviewing = i
+    judging = false
+    counted = true
+    attempt = { review : true }
+    record = { ...g, id : g.position, keep : g.keep || [], line : g.line || [] }
+    gameTitle.value = historyTitle
+    if (showState.value != SHOW_GAME) enterGame()
+    layPosition()
+    const replay = new Chess(record.fen)
+    const list = []
+    for (const san of g.moves) {
+      let m = null
+      try { m = replay.move(san) } catch (error) { break }
+      list.push({ san : m.san, uci : uciOf(m), spoken : spoken(m) })
+    }
+    gameMoves.value = list
+    if (record.success != null) showDetails()
+    lastSaid = taskText.value + "."
+  }
+
   function listTopline(what) {
     if (what == "done") emit("where-next", "/learnmenu")
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
@@ -294,7 +439,7 @@
   function setToolbar() {
     const playing = phase.value == PLAYING
     toolbarElements.value = [
-      { index : T_NEXT, label : translateEnglishWords("Next"), disabled : false },
+      { index : T_NEXT, label : translateEnglishWords("Next"), disabled : reviewing >= 0 && reviewing >= games.length - 1 },
       { index : T_BACK, label : translateEnglishWords("Back"), disabled : !canGoBack() },
       { index : T_HINT, label : translateEnglishWords("Hint"), disabled : !playing },
       { index : T_SCORES, label : scoresShown.value ? translatePhrase("Hide Scores") : translatePhrase("Show Scores"),
@@ -305,7 +450,7 @@
   function toolbarClick(i) {
     switch (i) {
       case T_BACK : goBack(); break
-      case T_NEXT : startPosition(); break
+      case T_NEXT : nextPosition(); break
       case T_HINT : hint(); break
       case T_SCORES : showScores(!scoresShown.value); break
       case T_EXPLAIN : explainTourInitialize(); break
@@ -316,16 +461,24 @@
     family = CHOICES[i]
     if (!family) return
     gameTitle.value = familyName(family)
-    saveEndgameSettings(settings.value)    // (with the opponent, so it's there to see and change)
     sessionColour = Math.random() < 0.5 ? "w" : "b"
     seen = loadEndgameSeen()
+    saveEndgameSettings(settings.value)    // (with the opponent, so it's there to see)
+    enterGame()
+    startPosition()
+  }
+  function enterGame() {
     showState.value = SHOW_GAME
     emit("word-list", GAME_WORDS)
     warmUpStockfish()                  // (it checks the moves that aren't in a position's list)
     if (settings.value.engine == "maia")
       warmUpMaia()                     // (its first download is about 35 MB: started now, not at the first reply)
     nextTick(updateWidthHeights)
-    startPosition()
+  }
+  // Next: another position, or the next game of the history
+  function nextPosition() {
+    if (reviewing >= 0) openGame(reviewing + 1)
+    else startPosition()
   }
 
   var starts = 0
@@ -361,9 +514,11 @@
     }, 150)
   }
 
-  // the next position
-  async function startPosition() {
+  // everything about the position before goes
+  function clearBoard() {
     leavePosition()
+    starts++                             // (one still loading is dropped)
+    reviewing = -1
     explore.stop()
     scoresShown.value = false            // (shown, they'd give the new one away)
     chess = null
@@ -380,7 +535,7 @@
     over = false
     turn = 0
     judging = true
-    feedback.value = translatePhrase("Loading") + "..."
+    feedback.value = ""
     feedbackClass.value = ""
     detailLines.value = []
     taskText.value = ""
@@ -389,8 +544,12 @@
     setArrows([])
     setMarks([])
     setToolbar()
+  }
+  async function startPosition() {
+    clearBoard()
+    feedback.value = translatePhrase("Loading") + "..."
     let next = null
-    const thisStart = ++starts
+    const thisStart = starts
     try {
       next = await nextEndgame(family, band.value, seen)
     }
@@ -406,6 +565,13 @@
       return
     }
     record = endgameAsColour(next, sessionColour)
+    attempt = { managed : null, help : null, slip : null, checked : null, end : null }
+    layPosition()
+    lastSaid = taskText.value + "."
+    sayAloud(lastSaid)
+  }
+  // the record's first position on the board
+  function layPosition() {
     chess = new Chess(record.fen)
     history = [record.fen]
     checkedFens = [record.fen]
@@ -419,14 +585,11 @@
     orientation.value = playerColour == "w" ? "white" : "black"
     heading.value = familyName(record.family) + " · " + bandName(record.band)
     standing = record.task == "win" ? 2 : 1
-    attempt = { managed : null, help : null, slip : null, checked : null, end : null }
     setTask()
     feedback.value = ""
     setProgress()
     showFen(record.fen)
     playersTurn()
-    lastSaid = taskText.value + "."
-    sayAloud(lastSaid)
   }
   // the moves known to keep the result in the position on the board, or null if it isn't one
   // of the checked ones (Back can return to any of them)
@@ -434,7 +597,8 @@
   const keepHere = () => record.keep[checkedTurn()] || null
   function setProgress() {
     const total = record.keep.length
-    progressText.value = judging ? translatePhrase("Checked moves") + ": " + turn + " / " + total : ""
+    progressText.value = judging ? translatePhrase("Checked moves") + ": " + turn + " / " + total
+                       : reviewing >= 0 ? resultOf(games[reviewing]) + " · " + whenText(games[reviewing].at) : ""
   }
 
   // a move: on the board, or said. Either way it's announced in the player's voice (Henry,
@@ -644,9 +808,10 @@
   })
   // kept on the device as it goes, once the player has done something
   function keepGame() {
-    if (!record || !attempt || (!gameMoves.value.length && attempt.managed == null)) return
+    if (!record || !attempt || attempt.review || (!gameMoves.value.length && attempt.managed == null)) return
     keepOpenEndgame({ position : record.id, fen : record.fen, task : record.task, family : record.family, band : record.band,
-                      judge : record.judge, color : playerColour, ...attempt, moves : gameMoves.value.map((m) => m.san),
+                      judge : record.judge, color : playerColour, keep : record.keep, line : record.line,
+                      elo : record.elo, opp : record.opp, success : record.success, ...attempt, moves : gameMoves.value.map((m) => m.san),
                       engine : settings.value.engine, skill : settings.value.skill })
   }
   function leavePosition() {
@@ -757,7 +922,7 @@
     if (reply && moveFrom(chess.fen(), reply)) uci = reply
     else try {
       if (settings.value.engine == "maia")
-        uci = await getMaiaMove(chess.fen(), settings.value.skill, history.slice(0, -1))
+        uci = await getMaiaMove(chess.fen(), maiaRating(settings.value.skill), history.slice(0, -1))
       else
         uci = (await playPosition(chess.fen(), settings.value.skill, REPLY_MS)).move
     }
@@ -895,7 +1060,7 @@
     const lines = [real + " (" + record.elo + " - " + record.opp + ", lichess.org/" + record.id.split("-")[0] + ")"]
     const entry = index ? (((index.families[record.family] || {}).bands || {})[record.band]) : null
     if (entry)
-      lines.push(translatePhrase("Players at this level manage") + " " + percent(entry.success) + " " +
+      lines.push(translatePhrase("Players manage") + " " + percent(entry.success) + " " +
                  translatePhrase("of these endings."))
     lines.push(record.judge == "tb" ? translatePhrase("Judged by the tablebase: exact.") : translatePhrase("Judged by Stockfish."))
     detailLines.value = lines
@@ -949,7 +1114,7 @@
       if (has("listen")) { setMuted(false); return }
       if (has("scores") || has("hide")) { showScores(has("hide") ? false : has("show") ? true : !scoresShown.value); return }
       if (has("hint") || has("show")) { hint(); return }
-      if (has("next")) { if (phase.value != LOADING) startPosition(); return }
+      if (has("next")) { if (phase.value != LOADING && !toolbarElements.value.find((e) => e.index == T_NEXT).disabled) nextPosition(); return }
       if (has("repeat")) { sayAloud([lastSaid, taskText.value, feedback.value].filter(Boolean).join(" ")); return }
       if (has("read")) { readBoard(); return }
       if (has("back")) { goBack(); return }
@@ -969,7 +1134,6 @@
     if (at < 0) return
     const said = words.slice(at + 1)
     const has = (w) => said.includes(w)
-    const n = numberFromWords(said)
     const familySaid = said.map((w) => SAID_FAMILY[w]).find(Boolean)
     const bandSaid = BANDS.find(has)
     if (has("scroll")) scrollElement("endgame-list", has("up") ? "up" : "down")
@@ -978,9 +1142,24 @@
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
     else if (bandSaid) setBand(bandSaid)
-    else if (has("level")) nextBand()
+    else if (has("options")) showOptions()
+    else if (has("level")) multiOptionsClick(2)
+    else if (has("endgame") || has("history")) showHistory()
     else if (familySaid) openFamily(CHOICES.indexOf(familySaid))
-    else if (n >= 1 && n <= CHOICES.length) openFamily(n - 1)
+  }
+  // "command game five", or just the number
+  function historyWords(words) {
+    const at = words.indexOf("command")
+    if (at < 0) return
+    const said = words.slice(at + 1)
+    const has = (w) => said.includes(w)
+    const n = numberFromWords(said)
+    if (has("scroll")) scrollElement("endgame-history", has("up") ? "up" : "down")
+    else if (has("explain")) explainTourInitialize()
+    else if (has("done")) showList()
+    else if (has("mute")) setMuted(true)
+    else if (has("listen")) setMuted(false)
+    else if (n >= 1 && n <= games.length) openGame(n - 1)
   }
 
   watch(() => props.wordsSaidTrigger, () => {
@@ -990,24 +1169,23 @@
       explainTourWordsSpokenTrigger.value++
       return
     }
+    if (showState.value == SHOW_MULTI_OPTIONS || showState.value == SHOW_SINGLE_OPTION) {
+      optionsWordsSpoken.value = text
+      optionsWordsSpokenTrigger.value++
+      return
+    }
     const words = text.toLowerCase().split(" ").filter((w) => w != "")
     if (showState.value == SHOW_LIST) listWords(words)
+    else if (showState.value == SHOW_HISTORY) historyWords(words)
     else gameWords(words)
   })
 
   function backToList() {
-    explore.stop()
-    stopScout()
-    starts++
-    replies++
-    leavePosition()
-    clearInterval(standingTimer)
+    const from = reviewing
+    clearBoard()
     record = null
-    chess = null
-    phase.value = LOADING
-    showState.value = SHOW_LIST
-    buildList()
-    emit("word-list", LIST_WORDS)
+    if (from >= 0) showHistory()
+    else showList()
   }
   function gameTopline(what) {
     if (what == "done") backToList()
@@ -1031,15 +1209,18 @@
   function explainTourInitialize() {
     explainReturnTo = showState.value
     showState.value = SHOW_EXPLAINTOUR
-    explainTourScreen.value = "endgames"
+    explainTourScreen.value = explainReturnTo == SHOW_MULTI_OPTIONS ? "options_multiple" :
+                              explainReturnTo == SHOW_SINGLE_OPTION ? "options_single" : "endgames"
     emit("word-list", connectionStore.getExplainTourWords)
   }
   function explainTourToolbarClick(what) {
     if (what == "mute") setMuted(true)
     else if (what == "listen") setMuted(false)
     else if (what == "done") {
+      if (explainReturnTo == SHOW_MULTI_OPTIONS) { showOptions(); return }
+      if (explainReturnTo == SHOW_SINGLE_OPTION) { multiOptionsClick(singleOptionFor); return }
       showState.value = explainReturnTo
-      emit("word-list", explainReturnTo == SHOW_LIST ? LIST_WORDS : GAME_WORDS)
+      emit("word-list", explainReturnTo == SHOW_LIST ? LIST_WORDS : explainReturnTo == SHOW_HISTORY ? HISTORY_WORDS : GAME_WORDS)
       nextTick(updateWidthHeights)
     }
   }
@@ -1080,10 +1261,7 @@
     band.value = await startingBand()
     buildList()
     setListToolbar()
-    try {
-      index = await loadEndgameIndex()       // (the real players' results on the list)
-      buildList()
-    } catch (error) {}
+    try { index = await loadEndgameIndex() } catch (error) {}     // (how often real players manage them)
   }))
   doStartupCheck(false, () => updateWidthHeights())
 </script>

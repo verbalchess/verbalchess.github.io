@@ -17,7 +17,8 @@
 //                       judge, color, managed : true | false | null (left undecided),
 //                       help : "hint" | "scores" | null, slip : the move that let the result go,
 //                       or null, checked (SANs up to the decision), moves (SANs of the game as it
-//                       was left), end : "mate" | "draw" | null, engine, skill }
+//                       was left), end : "mate" | "draw" | null, engine, skill, and from the
+//                       position's record keep, line, elo, opp and success, to play it again }
 
 import { logAdd } from '@/composables/userData.js'
 import { storage } from '@/composables/profileStorage.js'
@@ -25,7 +26,7 @@ import { storage } from '@/composables/profileStorage.js'
 const LISTS = {
   drillAttempts : { key : "drillAttempts", max : 3000 },
   practiceAttempts : { key : "practiceAttempts", max : 1000 },
-  endgameAttempts : { key : "endgameAttempts", max : 1000 },
+  endgameAttempts : { key : "endgameAttempts", max : 500 },
 }
 
 export function loadAttempts(collection) {
