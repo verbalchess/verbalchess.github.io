@@ -10,7 +10,13 @@ engine. Each step gets
   uci, replyUci     the moves
   judged            { uci : ["good"] | ["slow"] | ["spoils", the reply that shows why, why] }
                     good: as quick as the book's move; slow: it keeps the result;
-                    why: "takes", "stalemate", "draw" or "loses"
+                    why: "takes", "stalemate", "draw" (endings), "loses", "slips" (no longer
+                    won, but not lost) or "worse"
+A lesson's task is "win", "hold" (a draw), "play" (openings: a move within half a pawn of the
+book's is good, one that gives up a pawn and a half spoils it) or "quiz" (choices, no moves).
+A step's accept: the only other moves that count as good there ("which first move opens a
+line for the queen and a bishop?"); the rest are slow.
+A lesson whose position and moves haven't changed keeps what was found the last time.
 
   python3 scripts/build_lessons.py src/lessons/chess_fundamentals.source.json --stockfish stockfish
 """
@@ -43,9 +49,24 @@ def main():
     a = ap.parse_args()
     book = json.load(open(a.source, encoding="utf-8"))
     WIN, bad = 300, 0
+    out = a.source.replace(".source.json", ".json")
+    before = { l["id"] : l for l in json.load(open(out, encoding="utf-8"))["lessons"] } if os.path.exists(out) else {}
+    same = lambda l: (l["fen"], l["task"], l.get("first"), [(s.get("move"), s.get("reply")) for s in l["steps"]])
+    listed = [i for c in book["chapters"] for s in c["sections"] for i in s["lessons"]]
+    assert listed == [l["id"] for l in book["lessons"]], "the chapters and the lessons don't agree"
+    def save(what):
+        json.dump(what, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     with Pool(a.workers, start, (a.stockfish,)) as pool:
         for lesson in book["lessons"]:
             b = chess.Board(lesson["fen"])
+            assert b.is_valid(), lesson["id"]
+            if lesson["task"] == "quiz":
+                continue
+            old = before.get(lesson["id"])
+            if old and same(old) == same(lesson):
+                if "firstUci" in old: lesson["firstUci"] = old["firstUci"]
+                for s, o in zip(lesson["steps"], old["steps"]): s.update({ k : o[k] for k in ("uci", "replyUci", "judged") if k in o })
+                continue
             if "first" in lesson:
                 m = b.parse_san(lesson["first"]); lesson["firstUci"] = m.uci(); b.push(m)
             count = {}
@@ -57,8 +78,16 @@ def main():
                 for san in step.get("others", {}): b.parse_san(san)
                 moves = [x for x in b.legal_moves if not x.promotion or x.promotion == chess.QUEEN]
                 found = dict(zip([x.uci() for x in moves], pool.map(look, [(b.fen(), x.uci(), a.seconds) for x in moves], chunksize=1)))
+                # a combination can need more time than a quick look: the book's move when it looks
+                # doubtful, and any other that's neither clearly good nor clearly bad
+                if lesson["task"] == "win":
+                    doubtful = [u for u, (s, _) in found.items() if (s < WIN if u == m.uci() else 50 < s < WIN)]
+                    if doubtful:
+                        found.update(zip(doubtful, pool.map(look, [(b.fen(), u, 20 if u == m.uci() else 5) for u in doubtful], chunksize=1)))
                 his = found[m.uci()][0]
-                keeps = (lambda s: s >= WIN) if lesson["task"] == "win" else (lambda s: s > -WIN)
+                task = lesson["task"]
+                win = min(WIN, his) if "winCp" in lesson else WIN          # (a trap: nothing is won until he falls into it)
+                keeps = (lambda s: s >= win) if task == "win" else (lambda s: s > -WIN) if task == "hold" else (lambda s: s > his - 150)
                 if not keeps(his):
                     print("  !!", lesson["id"], n, step["move"], "doesn't keep the result:", his); bad += 1
                 step["judged"] = {}
@@ -66,10 +95,11 @@ def main():
                     score, answer = found[x.uci()]
                     if x == m: continue
                     if keeps(score):
-                        verdict = ["good" if lesson["task"] == "hold" or score >= his and score > 50000 else "slow"]
+                        verdict = ["good" if task == "hold" or (score >= his if his > 50000 else score >= his - 50) else "slow"]
                     else:
                         after = b.copy(); after.push(x)
-                        why = "stalemate" if after.is_stalemate() else "loses" if lesson["task"] == "hold" else \
+                        why = "stalemate" if after.is_stalemate() else "worse" if task == "play" else "loses" if task == "hold" or score <= -200 else \
+                              "slips" if chess.popcount(b.occupied) > 7 else \
                               "takes" if answer and after.is_capture(chess.Move.from_uci(answer)) else "draw"
                         verdict = ["spoils", answer, why]
                     step["judged"][x.uci()] = verdict
@@ -81,8 +111,14 @@ def main():
                     step["replyUci"] = r.uci(); b.push(r)
             print("%-10s %2d steps, ends %s; other moves: %s" % (lesson["id"], len(lesson["steps"]),
                   "in mate" if b.is_checkmate() else "in stalemate" if b.is_stalemate() else b.fen(), count), flush=True)
-    out = a.source.replace(".source.json", ".json")
-    json.dump(book, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            save({ **book, "lessons" : [l for l in book["lessons"] if "judged" in l["steps"][-1]] })     # (so far)
+    for lesson in book["lessons"]:
+        b = chess.Board(lesson["fen"])
+        for step in lesson["steps"][:1]:
+            if "accept" in step:
+                good = [b.parse_san(san).uci() for san in step["accept"]]
+                step["judged"] = { u : ["slow"] if v[0] == "good" and u not in good else v for u, v in step["judged"].items() }
+    save(book)
     print("written:", out, os.path.getsize(out), "bytes;", bad, "problems")
     sys.exit(1 if bad else 0)
 
