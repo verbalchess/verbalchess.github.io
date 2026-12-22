@@ -14006,14 +14006,6 @@ const phraseJson =
         "pt": "Não restam posições neste nível."
     },
     {
-        "en": "Not counted (again).",
-        "es": "No cuenta (otra vez).",
-        "fr": "Non compté (à nouveau).",
-        "de": "Nicht gezählt (noch einmal).",
-        "it": "Non contato (di nuovo).",
-        "pt": "Não contado (de novo)."
-    },
-    {
         "en": "Not tried yet",
         "es": "Sin probar",
         "fr": "Pas encore essayé",
@@ -14078,14 +14070,6 @@ const phraseJson =
         "pt": "Não foi possível carregar os finais."
     },
     {
-        "en": "The opponent couldn't move. Check your connection, then Again.",
-        "es": "El rival no pudo mover. Comprueba tu conexión y pulsa Otra vez.",
-        "fr": "L'adversaire n'a pas pu jouer. Vérifiez votre connexion, puis À nouveau.",
-        "de": "Der Gegner konnte nicht ziehen. Prüfe deine Verbindung, dann Nochmal.",
-        "it": "L'avversario non è riuscito a muovere. Controlla la connessione, poi Di nuovo.",
-        "pt": "O adversário não conseguiu jogar. Verifique a ligação e depois De novo."
-    },
-    {
         "en": "These endgames aren't on this device yet. Connect to the internet to download them.",
         "es": "Estos finales aún no están en este dispositivo. Conéctate a internet para descargarlos.",
         "fr": "Ces finales ne sont pas encore sur cet appareil. Connectez-vous à Internet pour les télécharger.",
@@ -14126,22 +14110,6 @@ const phraseJson =
         "pt": "destes finais."
     },
     {
-        "en": "to play and hold the draw.",
-        "es": "juegan y aguantan las tablas.",
-        "fr": "jouent et tiennent la nulle.",
-        "de": "am Zug: Remis halten.",
-        "it": "muove e tiene la patta.",
-        "pt": "jogam e seguram o empate."
-    },
-    {
-        "en": "to play and win.",
-        "es": "juegan y ganan.",
-        "fr": "jouent et gagnent.",
-        "de": "am Zug: gewinnen.",
-        "it": "muove e vince.",
-        "pt": "jogam e ganham."
-    },
-    {
         "en": "You kept the win.",
         "es": "Mantuviste la victoria.",
         "fr": "Vous avez gardé la victoire.",
@@ -14180,6 +14148,150 @@ const phraseJson =
         "de": "Tipp benutzt: nicht gelöst.",
         "it": "Suggerimento usato: non risolto.",
         "pt": "Dica usada: não resolvido."
+    },
+    {
+        "en": "Keeps the win (checked ahead of time, in more depth).",
+        "es": "Mantiene la victoria (comprobado de antemano, con más profundidad).",
+        "fr": "Garde la victoire (vérifié à l'avance, plus en profondeur).",
+        "de": "Hält den Gewinn (vorab und tiefer geprüft).",
+        "it": "Mantiene la vittoria (verificato in anticipo, più a fondo).",
+        "pt": "Mantém a vitória (verificado com antecedência, com mais profundidade)."
+    },
+    {
+        "en": "Keeps the draw (checked ahead of time, in more depth).",
+        "es": "Mantiene las tablas (comprobado de antemano, con más profundidad).",
+        "fr": "Garde la nulle (vérifié à l'avance, plus en profondeur).",
+        "de": "Hält das Remis (vorab und tiefer geprüft).",
+        "it": "Mantiene la patta (verificato in anticipo, più a fondo).",
+        "pt": "Mantém o empate (verificado com antecedência, com mais profundidade)."
+    },
+    {
+        "en": "Now a draw.",
+        "es": "Ahora son tablas.",
+        "fr": "Maintenant, c'est nul.",
+        "de": "Jetzt ist es remis.",
+        "it": "Ora è patta.",
+        "pt": "Agora é empate."
+    },
+    {
+        "en": "Now losing.",
+        "es": "Ahora se pierde.",
+        "fr": "Maintenant, c'est perdant.",
+        "de": "Jetzt auf Verlust.",
+        "it": "Ora si perde.",
+        "pt": "Agora está a perder."
+    },
+    {
+        "en": "The opponent couldn't move. Check your connection, then go Back and try again.",
+        "es": "El rival no pudo mover. Comprueba tu conexión, vuelve atrás e inténtalo de nuevo.",
+        "fr": "L'adversaire n'a pas pu jouer. Vérifiez votre connexion, puis revenez en arrière et réessayez.",
+        "de": "Der Gegner konnte nicht ziehen. Prüfe deine Verbindung, geh zurück und versuche es noch einmal.",
+        "it": "L'avversario non ha potuto muovere. Controlla la connessione, poi torna indietro e riprova.",
+        "pt": "O adversário não conseguiu jogar. Verifique a ligação, volte atrás e tente de novo."
+    },
+    {
+        "en": "Show Scores",
+        "es": "Ver evaluación",
+        "fr": "Voir l'évaluation",
+        "de": "Bewertung zeigen",
+        "it": "Mostra valutazione",
+        "pt": "Ver avaliação"
+    },
+    {
+        "en": "Hide Scores",
+        "es": "Ocultar evaluación",
+        "fr": "Masquer l'évaluation",
+        "de": "Bewertung ausblenden",
+        "it": "Nascondi valutazione",
+        "pt": "Ocultar avaliação"
+    },
+    {
+        "en": "Scores shown: not solved.",
+        "es": "Evaluación mostrada: no resuelto.",
+        "fr": "Évaluation affichée : non résolu.",
+        "de": "Bewertung gezeigt: nicht gelöst.",
+        "it": "Valutazione mostrata: non risolto.",
+        "pt": "Avaliação mostrada: não resolvido."
+    },
+    {
+        "en": "White to win",
+        "es": "Las blancas ganan",
+        "fr": "Les blancs gagnent",
+        "de": "Weiß gewinnt",
+        "it": "Il bianco vince",
+        "pt": "As brancas ganham"
+    },
+    {
+        "en": "White to draw",
+        "es": "Las blancas hacen tablas",
+        "fr": "Les blancs annulent",
+        "de": "Weiß hält remis",
+        "it": "Il bianco patta",
+        "pt": "As brancas empatam"
+    },
+    {
+        "en": "White is winning",
+        "es": "Las blancas van ganando",
+        "fr": "Les blancs sont gagnants",
+        "de": "Weiß steht auf Gewinn",
+        "it": "Il bianco è vincente",
+        "pt": "As brancas estão a ganhar"
+    },
+    {
+        "en": "White is even",
+        "es": "Las blancas están igualadas",
+        "fr": "Les blancs sont à égalité",
+        "de": "Weiß steht ausgeglichen",
+        "it": "Il bianco è in parità",
+        "pt": "As brancas estão em igualdade"
+    },
+    {
+        "en": "White is losing",
+        "es": "Las blancas van perdiendo",
+        "fr": "Les blancs sont perdants",
+        "de": "Weiß steht auf Verlust",
+        "it": "Il bianco è perdente",
+        "pt": "As brancas estão a perder"
+    },
+    {
+        "en": "Black to win",
+        "es": "Las negras ganan",
+        "fr": "Les noirs gagnent",
+        "de": "Schwarz gewinnt",
+        "it": "Il nero vince",
+        "pt": "As pretas ganham"
+    },
+    {
+        "en": "Black to draw",
+        "es": "Las negras hacen tablas",
+        "fr": "Les noirs annulent",
+        "de": "Schwarz hält remis",
+        "it": "Il nero patta",
+        "pt": "As pretas empatam"
+    },
+    {
+        "en": "Black is winning",
+        "es": "Las negras van ganando",
+        "fr": "Les noirs sont gagnants",
+        "de": "Schwarz steht auf Gewinn",
+        "it": "Il nero è vincente",
+        "pt": "As pretas estão a ganhar"
+    },
+    {
+        "en": "Black is even",
+        "es": "Las negras están igualadas",
+        "fr": "Les noirs sont à égalité",
+        "de": "Schwarz steht ausgeglichen",
+        "it": "Il nero è in parità",
+        "pt": "As pretas estão em igualdade"
+    },
+    {
+        "en": "Black is losing",
+        "es": "Las negras van perdiendo",
+        "fr": "Les noirs sont perdants",
+        "de": "Schwarz steht auf Verlust",
+        "it": "Il nero è perdente",
+        "pt": "As pretas estão a perder"
     }
 ]
 

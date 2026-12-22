@@ -100,9 +100,13 @@ export function warmUpStockfish() {
 // one after another, so a quick second request waits for the first.
 let queue = Promise.resolve()
 export function analysePosition(fen, milliseconds = 600) {
+  return playPosition(fen, 20, milliseconds)
+}
+// The same at a skill level, 0 to 20 (an opponent that shares the engine with analysis).
+export function playPosition(fen, skillLevel, milliseconds = 600) {
   const next = queue.then(async () => {
     await startEngine()
-    return search(fen, 20, milliseconds)
+    return search(fen, skillLevel, milliseconds)
   })
   queue = next.catch(() => {})
   return next
@@ -175,6 +179,48 @@ export function analyseLines(fen, count = 3, milliseconds = 800, isWanted = null
   return next
 }
 
+// As analyseLines, but it goes on thinking and tells what it has found as it goes deeper
+// (the Endgame Trainer's Explore): onLines(lines, depth) after each depth. stop() ends it and
+// frees the engine right away. Queued as above.
+export function followLines(fen, count, milliseconds, onLines) {
+  const follow = { stopped : false, running : false,
+                   stop() { this.stopped = true; if (this.running) worker.postMessage("stop") } }
+  const next = queue.then(async () => {
+    if (follow.stopped)
+      return
+    await startEngine()
+    if (follow.stopped)
+      return
+    return new Promise((resolve) => {
+      let lines = [], depth = 0
+      const tell = () => { if (!follow.stopped && lines.length) onLines(lines.filter((l) => l), depth) }
+      lineListener = (line) => {
+        const m = line.startsWith("info") && !/ (lower|upper)bound/.test(line) &&
+                  line.match(/ depth (\d+) .* multipv (\d+) .*score (cp|mate) (-?\d+) .* pv (\S+)/)
+        if (m) {
+          if (Number(m[2]) == 1) { tell(); lines = []; depth = Number(m[1]) }    // a new depth: the last one is whole
+          lines[Number(m[2]) - 1] = { move : m[5], score : { type : m[3], value : Number(m[4]) } }
+        }
+        if (line.startsWith("bestmove")) {
+          lineListener = null
+          follow.running = false
+          worker.postMessage("setoption name MultiPV value 1")
+          if (lines.filter((l) => l).length >= count || depth <= 1) tell()
+          resolve()
+        }
+      }
+      follow.running = true
+      worker.postMessage("ucinewgame")
+      worker.postMessage("setoption name Skill Level value 20")
+      worker.postMessage("setoption name MultiPV value " + count)
+      worker.postMessage("position fen " + fen)
+      worker.postMessage("go movetime " + milliseconds)
+    })
+  })
+  queue = next.catch(() => {})
+  return follow
+}
+
 // The chances in the position, at full strength: resolves to { win, draw, loss }, each 0
 // to 1, for the side to move, or null if the engine gave none (the Endgame Trainer: does a
 // move that isn't in the position's list keep the result?). Queued with analysePosition.
@@ -207,6 +253,50 @@ export function analyseChances(fen, milliseconds = 600, isWanted = null) {
   })
   queue = next.catch(() => {})
   return next
+}
+
+// Looks at every move of the position in the background, while the player thinks (the Endgame
+// Trainer: a move can then be judged the moment it's played). Returns at once, with
+//   moves   { uci : { win, draw, loss, depth, rank } }, filled in as the engine goes deeper
+//           (the chances 0 to 1 for the side to move)
+//   done    it has finished
+//   stop()  ends it: the engine is free again right away
+// Queued as above.
+export function scoutMoves(fen, count, milliseconds = 3000) {
+  const scout = { fen, moves : {}, stopped : false, running : false, done : false,
+                  stop() { this.stopped = true; if (this.running) worker.postMessage("stop") } }
+  const next = queue.then(async () => {
+    if (scout.stopped)
+      return
+    await startEngine()
+    if (scout.stopped)
+      return
+    return new Promise((resolve) => {
+      lineListener = (line) => {
+        const m = line.startsWith("info") && !/ (lower|upper)bound/.test(line) &&
+                  line.match(/ depth (\d+) .* multipv (\d+) .* wdl (\d+) (\d+) (\d+) .* pv (\S+)/)
+        if (m && !scout.stopped)
+          scout.moves[m[6]] = { win : m[3] / 1000, draw : m[4] / 1000, loss : m[5] / 1000, depth : Number(m[1]), rank : Number(m[2]) }
+        if (line.startsWith("bestmove")) {
+          lineListener = null
+          scout.running = false
+          scout.done = true
+          worker.postMessage("setoption name UCI_ShowWDL value false")
+          worker.postMessage("setoption name MultiPV value 1")
+          resolve()
+        }
+      }
+      scout.running = true
+      worker.postMessage("ucinewgame")
+      worker.postMessage("setoption name Skill Level value 20")
+      worker.postMessage("setoption name MultiPV value " + count)
+      worker.postMessage("setoption name UCI_ShowWDL value true")
+      worker.postMessage("position fen " + fen)
+      worker.postMessage("go movetime " + milliseconds)
+    })
+  })
+  queue = next.catch(() => {})
+  return scout
 }
 
 // The best moves in the position, at full strength, best first: [{ uci, win, draw, loss }],
