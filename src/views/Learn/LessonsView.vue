@@ -117,7 +117,7 @@
   const showState = ref(SHOW_LIST)
   const LIST_WORDS = "command done explain mute listen scroll up down chapter section example " + NUMBER_WORD_LIST + " forty"
   const LESSON_WORDS = buildWordList("computer", languageInUse) +
-        " command done explain mute listen hint say back next again repeat read show hide scores own play on new position real games " +
+        " command done explain mute listen hint say back again repeat read show hide scores try yourself similar own play on new position real games " +
         "bishops knights rooks attacker defender"
   emit("word-list", LIST_WORDS)
   // (a quiet screen, App.vue: what's said here is asked for)
@@ -566,31 +566,29 @@
   const voiceOn = connectionStore.getUseVoice != "no"
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
-  const T_NEXT = 0, T_BACK = 1, T_HINT = 2, T_SAY = 3, T_SCORES = 4, T_OWN = 5, T_NEW = 6, T_REAL = 7, T_EXPLAIN = 8
+  const T_BACK = 1, T_HINT = 2, T_SAY = 3, T_SCORES = 4, T_OWN = 5, T_NEW = 6, T_REAL = 7, T_EXPLAIN = 8
   function setToolbar() {
     if (!lesson) return
     const playing = po.phase.value == po.PLAYING
     const buttons = {
-      [T_NEXT] : ["Next", at >= book.lessons.length - 1],
       [T_BACK] : ["Back", mode.value == ALONE ? !po.canGoBack() : n == 0],
       [T_HINT] : ["Hint", mode.value == ALONE ? !playing : !lesson.steps[0].hint],
       [T_SAY] : ["Say", !voiceOn],
       [T_SCORES] : [scoresShown.value ? "Hide Scores" : "Show Scores", !playing && !scoresShown.value],
-      [T_OWN] : [mode.value == ALONE || lesson.task == "quiz" ? "Again" : lesson.task == "play" ? "Play On" : "On Your Own", false],
-      [T_NEW] : ["New Position", false],
+      [T_OWN] : [mode.value == ALONE || lesson.task == "quiz" ? "Again" : lesson.task == "play" ? "Play On" : "Try It Yourself", false],
+      [T_NEW] : ["Try Similar", false],
       [T_REAL] : ["Real Games", false],
       [T_EXPLAIN] : ["Explain", false]
     }
     const more = lesson.practice ? [T_NEW] : hasRealGames() ? [T_REAL] : []
     const list = mode.value == GUIDED ? [T_BACK, T_HINT, T_SAY, T_EXPLAIN]
-               : mode.value == FINISHED ? [T_NEXT, T_OWN, ...more, T_EXPLAIN]
-               : [...(lesson.practice ? [T_NEW] : [T_OWN]), T_BACK, T_HINT, T_SCORES, T_NEXT]
+               : mode.value == FINISHED ? [T_OWN, ...more, T_EXPLAIN]
+               : [...(lesson.practice ? [T_NEW] : [T_OWN]), T_BACK, T_HINT, T_SCORES]
     toolbarElements.value = list.map((i) => ({ index : i, label : buttons[i][0], disabled : buttons[i][1] }))
     toolbarTrigger.value++
   }
   function toolbarClick(i) {
-    if (i == T_NEXT) openLesson(at + 1)
-    else if (i == T_BACK) back()
+    if (i == T_BACK) back()
     else if (i == T_HINT) hint()
     else if (i == T_SAY) sayScreen()
     else if (i == T_SCORES) po.showScores(!scoresShown.value)
@@ -623,10 +621,9 @@
         return
       }
       if (has("scores") && mode.value == ALONE) { po.showScores(!has("hide")); return }
-      if (has("own") || has("again") || has("play")) { if (mode.value != GUIDED) onYourOwn(); return }
-      if (has("new") || has("position")) { if (mode.value != GUIDED && lesson.practice) alone(anotherPosition(), false); return }
+      if (has("similar") || has("new") || has("position")) { if (mode.value != GUIDED && lesson.practice) alone(anotherPosition(), false); return }
+      if (has("try") || has("own") || has("again") || has("play")) { if (mode.value != GUIDED) onYourOwn(); return }
       if (has("real") || has("games")) { if (mode.value != GUIDED) realGames(); return }
-      if (has("next")) { if (mode.value != GUIDED && at < book.lessons.length - 1) openLesson(at + 1); return }
       if (has("back")) { back(); return }
     }
     if (choices.value.length) {
