@@ -69,6 +69,8 @@ export function materialOf(fen) {
   const pawns = (s) => s.split("P").length
   return [side("KQRBNP"), side("kqrbnp")].sort((a, b) => value(b) - value(a) || pawns(b) - pawns(a) || (a < b ? -1 : a > b ? 1 : 0)).join("-")
 }
+// a lesson (LessonsView.vue) asks the Endgame Trainer to open with this material
+export const askedCombo = { key : "" }
 // the choices, by kind (families: in the menu's order), then the fewest men, then the fewest pawns
 export async function endgameCombos(families) {
   const combos = (await loadEndgameIndex()).combos || {}
