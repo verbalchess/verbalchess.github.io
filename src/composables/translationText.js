@@ -14150,20 +14150,20 @@ const phraseJson =
         "pt": "jogam e ganham."
     },
     {
-        "en": "All your moves kept the win.",
-        "es": "Todas tus jugadas mantuvieron la victoria.",
-        "fr": "Tous vos coups ont gardé la victoire.",
-        "de": "Alle deine Züge haben den Gewinn gehalten.",
-        "it": "Tutte le tue mosse hanno mantenuto la vittoria.",
-        "pt": "Todos os seus lances mantiveram a vitória."
+        "en": "You kept the win.",
+        "es": "Mantuviste la victoria.",
+        "fr": "Vous avez gardé la victoire.",
+        "de": "Du hast den Gewinn gehalten.",
+        "it": "Hai mantenuto la vittoria.",
+        "pt": "Manteve a vitória."
     },
     {
-        "en": "All your moves kept the draw.",
-        "es": "Todas tus jugadas mantuvieron las tablas.",
-        "fr": "Tous vos coups ont gardé la nulle.",
-        "de": "Alle deine Züge haben das Remis gehalten.",
-        "it": "Tutte le tue mosse hanno mantenuto la patta.",
-        "pt": "Todos os seus lances mantiveram o empate."
+        "en": "You held the draw.",
+        "es": "Mantuviste las tablas.",
+        "fr": "Vous avez gardé la nulle.",
+        "de": "Du hast das Remis gehalten.",
+        "it": "Hai mantenuto la patta.",
+        "pt": "Manteve o empate."
     },
     {
         "en": "Play it out, or Next.",

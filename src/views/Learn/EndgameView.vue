@@ -203,6 +203,9 @@
   var counted = false                  // this position's result is in the player's results
   var practice = false                 // Again: the same position, not counted
   var lastSaid = ""
+  var solvedToTell = false             // solved, and said after the opponent's reply
+  var solvedTimer = null               // the green square goes
+  var toldNext = false                 // what comes after solving one has been said, this visit
   const LOADING = 0, PLAYING = 1, THINKING = 2, RESULT = 3, EXPLORE = 4
   const phase = ref(LOADING)
   var moveCheck = 0                    // the latest check of a move by Stockfish; an older one is dropped
@@ -291,6 +294,9 @@
   async function startPosition(again = null) {
     explore.stop()
     moveCheck++
+    replies++
+    clearTimeout(solvedTimer)
+    solvedToTell = false
     phase.value = LOADING
     practice = !!again
     counted = false
@@ -342,11 +348,11 @@
     progressText.value = judging ? translatePhrase("Checked moves") + ": " + turn + " / " + total : ""
   }
 
-  // a move: on the board, or said (said: repeated back in the player's voice, so the player
-  // can play without looking at the screen; a tapped move is seen, so not repeated)
+  // a move: on the board, or said. Either way it's announced in the player's voice (Henry,
+  // Dec 21), so the game can be followed without looking at the screen
   function boardMove(i, said = false) {
     if (phase.value == EXPLORE && i != null && availableMoves.value[i]) {
-      explorePlay(uciOf(availableMoves.value[i].chessJS), said)
+      explorePlay(uciOf(availableMoves.value[i].chessJS))
       return
     }
     if (phase.value != PLAYING || i == null || i < 0 || i >= availableMoves.value.length) return
@@ -398,8 +404,9 @@
   }
   function acceptMove(chosen, said) {
     const uci = uciOf(chosen)
-    playMove(chosen)
-    if (said) sayAloud(spoken(chosen) + ".")
+    playMove(chosen, said)
+    lastSaid = spoken(chosen) + "."
+    sayAloud(lastSaid)
     if (judging) {
       turn++
       // the later checks follow the best line, so a keeping move off it ends them, managed
@@ -407,26 +414,48 @@
       if (turn >= record.keep.length || !onLine) {
         judging = false
         count(true)
-        const kept = record.task == "win" ? translatePhrase("All your moves kept the win.") : translatePhrase("All your moves kept the draw.")
-        feedback.value = "✓ " + kept + " " + translatePhrase("Play it out, or Next.")
-        feedbackClass.value = "eg-good"
-        sayAloud(kept)
+        // solved: the square goes green now, and "Solved!" comes after the opponent's reply
+        solvedToTell = true
+        markSolved(chosen.to)
       }
-      else {
-        feedback.value = "✓ " + chosen.san
-        feedbackClass.value = "eg-good"
-      }
+      feedback.value = "✓ " + chosen.san
+      feedbackClass.value = "eg-good"
       setProgress()
     }
     if (gameOver()) return
     opponentMove()
   }
-  function playMove(chosen) {
+  const SOLVED_MS = 2000
+  function markSolved(square) {
+    clearTimeout(solvedTimer)
+    setMarks([{ square, color : "green" }])
+    // (only this square: the player may have picked up the next piece)
+    solvedTimer = setTimeout(() => { squareMarks.value = [{ square, color : "ignore" }] }, SOLVED_MS)
+  }
+  // after the opponent's reply. The player moves to play on, or takes the next one; that's
+  // said with the first one of the visit
+  function tellSolved() {
+    if (!solvedToTell) return
+    solvedToTell = false
+    const solved = translatePhrase("Solved!") + " " + (record.task == "win" ? translatePhrase("You kept the win.") : translatePhrase("You held the draw."))
+    const next = translatePhrase("Play it out, or Next.")
+    feedback.value = "✓ " + solved + " " + next
+    feedbackClass.value = "eg-good"
+    sayAloud(solved + (toldNext ? "" : " " + next))
+    toldNext = true
+  }
+  // animate: a spoken move and the opponent's. A move made on the board is already there:
+  // animating it would send the piece back and move it again
+  function playMove(chosen, animate) {
     const before = chess.fen()
     chess.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
     history.push(chess.fen())
-    animateFen.value = [before, chess.fen()]
-    setTimeout(() => showFen(chess.fen()), 250)
+    if (animate) {
+      animateFen.value = [before, chess.fen()]
+      setTimeout(() => showFen(chess.fen()), 250)
+    }
+    else
+      showFen(chess.fen())               // (castling's rook, a promoted piece)
     availableMoves.value = []
   }
 
@@ -461,10 +490,14 @@
   }
 
   // Maia's reply, at the level's rating
+  const REPLY_MS = 800
+  var replies = 0
   async function opponentMove() {
     phase.value = THINKING
     setToolbar()
     const thisRecord = record
+    const started = Date.now()
+    const thisReply = ++replies             // (Again during the wait: the same record, a new game)
     let uci = ""
     // while the moves are checked, the opponent plays the best line's reply: the keeping
     // moves of the next check are for that position
@@ -476,19 +509,25 @@
     catch (error) {
       uci = ""
     }
-    if (record != thisRecord || phase.value != THINKING) return
+    // the player's move is seen to finish first
+    await new Promise((resolve) => setTimeout(resolve, Math.max(0, REPLY_MS - (Date.now() - started))))
+    if (thisReply != replies || record != thisRecord || phase.value != THINKING) return
     const move = uci ? moveFrom(chess.fen(), uci) : null
     if (!move) {
-      feedback.value = translatePhrase("The opponent couldn't move. Check your connection, then Again.")
-      feedbackClass.value = "eg-bad"
+      const solved = solvedToTell          // (solved all the same)
+      tellSolved()
+      const noReply = translatePhrase("The opponent couldn't move. Check your connection, then Again.")
+      feedback.value = solved ? feedback.value + " " + noReply : noReply
+      feedbackClass.value = solved ? "eg-good" : "eg-bad"
       toResult()
       return
     }
-    playMove(move)
+    playMove(move, true)
     const said = spoken(move) + "."
     lastSaid = said
     sayAsOpponent(said)
     if (gameOver()) return
+    tellSolved()
     phase.value = PLAYING
     availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
     setToolbar()
@@ -498,6 +537,7 @@
   function gameOver() {
     if (!chess.isGameOver()) return false
     over = true
+    solvedToTell = false                 // (the end says it all)
     let text
     let managed
     if (chess.isCheckmate()) {
@@ -586,10 +626,11 @@
     setArrows(resultArrows)
     setToolbar()
   }
-  function explorePlay(uci, said = false) {
+  function explorePlay(uci) {
     const made = explore.playUci(uci)
-    if (made) lastSaid = spoken(made) + "."
-    if (made && said) sayAloud(lastSaid)
+    if (!made) return
+    lastSaid = spoken(made) + "."
+    sayAloud(lastSaid)
   }
   watch(() => explore.fen.value, (fen) => {
     if (phase.value != EXPLORE || !fen) return
