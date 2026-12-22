@@ -25,6 +25,8 @@ A record keeps only what the trainer needs:
   signature    the material, e.g. "KRPP-KPPP"; men: the number of men on the board
   elo, opp     the player's and the opponent's ratings in the game
   success      whether the player in the game managed it
+  find         how likely players are to find all the checked moves, 0 to 1 (rate_endgames.mjs,
+               which also sorts the positions into levels by it)
   tablebase positions also: dtz, plies (walk_plies: the length of the best line, to walk_end),
                end ("mate", "promotion", ...), only and narrow (turns with one move, two or fewer)
 
@@ -61,6 +63,8 @@ def pack(r):
         "opp" : r.get("opponent_elo", 0),
         "success" : bool(r.get("success", False)),
     }
+    if "find" in r:
+        out["find"] = r["find"]
     if "dtz" in r:
         out.update({ "dtz" : r["dtz"], "plies" : r.get("walk_plies", 0), "end" : r.get("walk_end", ""),
                      "only" : r.get("only", 0), "narrow" : r.get("narrow", 0) })
