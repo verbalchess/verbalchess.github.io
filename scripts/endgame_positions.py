@@ -39,6 +39,9 @@ Usage on hp (8 cores):
   python3 endgame_positions.py --json-games ../public/move_games/*.json --out sample \\
       --stockfish "node ../public/stockfish/stockfish-19-lite-single.js" --max-games 3000
 
+  python3 endgame_positions.py --rejudge ~/endgames --out ~/endgames2 --syzygy ... --workers 15
+      judges an earlier run's positions again (complete lists, lines that make progress)
+
 Needs: pip3 install chess zstandard   and Stockfish.
 Output in --out: <family>_<band>.jsonl (one position a line), dropped.jsonl, summary.json.
 It stops when every family/band bucket has --per-bucket positions, at --target positions in
@@ -262,6 +265,19 @@ def keeps_sf(pov_wdl, task):
     total = (w.wins + w.draws + w.losses) or 1
     return w.wins / total >= WIN if task == "win" else w.losses / total < LOSS
 
+def dtz_after(board, move):
+    """How many plies from here to the next pawn move or capture, when move is played. A pawn
+    move or capture is itself that: 1. (After it the count starts again for the next one, so
+    the count after the move can't be compared with the others': that made the line of a won
+    pawn ending shuffle the king and never push.)"""
+    if board.is_zeroing(move):
+        return 1
+    board.push(move)
+    try:
+        return abs(TB.probe_dtz(board)) + 1
+    finally:
+        board.pop()
+
 def tb_best(board, task_for_mover, keepers=None):
     """The player's (or the defender's) best move by the tablebases: the shortest win, the
     longest resistance. Uses DTZ when the tables are there, else the first keeper."""
@@ -269,16 +285,16 @@ def tb_best(board, task_for_mover, keepers=None):
     def score(move):
         board.push(move)
         try:
-            wdl = TB.probe_wdl(board)
-            try:
-                dtz = TB.probe_dtz(board)
-            except (KeyError, chess.syzygy.MissingTableError):
-                dtz = 0
+            wdl, mate = TB.probe_wdl(board), board.is_checkmate()
         finally:
             board.pop()
+        try:
+            dtz = 0 if mate else dtz_after(board, move)
+        except (KeyError, chess.syzygy.MissingTableError):
+            dtz = 0
         # lower is better for the side that moved: the opponent's wdl, then (when the mover
         # wins) the quickest zeroing, (when it loses) the slowest
-        return (wdl, -abs(dtz) if wdl > 0 else abs(dtz))   # losing: slowest; winning: quickest
+        return (wdl, -dtz if wdl > 0 else dtz)             # losing: slowest; winning: quickest
     return min(moves, key=score)
 
 def all_moves(board):
@@ -355,13 +371,10 @@ def on_track(board, keepers, slack=2):
     """How many of the winning moves are within slack moves of the quickest, by DTZ."""
     dtz = {}
     for move in keepers:
-        board.push(move)
         try:
-            dtz[move] = abs(TB.probe_dtz(board))
+            dtz[move] = dtz_after(board, move)
         except (KeyError, chess.syzygy.MissingTableError):
             return len(keepers)                   # no DTZ table: can't tell
-        finally:
-            board.pop()
     best = min(dtz.values())
     return sum(1 for d in dtz.values() if d <= best + slack)
 
@@ -515,6 +528,32 @@ def make_job(board, ply, following, we, be, source, result, seen, counts, a, sta
     return (fens, {"claim" : claim, "white_elo" : we, "black_elo" : be,
                    "source" : source, "ply" : ply, "result" : result})
 
+def rejudge_jobs(folder, seen, passed):
+    """--rejudge: the positions of an earlier run, judged again. Only the ones that need it:
+    tablebase wins (their line could wander), and Stockfish's with a list of five (there may
+    be more). The others go to passed(name, record) as they are."""
+    for path in sorted(glob.glob(os.path.join(folder, "*.jsonl"))):
+        name = os.path.basename(path)[:-6]
+        if name == "dropped":
+            continue
+        with open(path) as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                key = epd_key(r["fen"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                if not (r["task"] == "win" if r["judge"] == "tb" else any(len(k) == MULTIPV for k in r["keep"])):
+                    passed(name, r)
+                    continue
+                white = r["fen"].split()[1] == "w"
+                yield ([r["fen"]], {"claim" : name, "source" : r["source"], "ply" : r["ply"], "result" : r["result"],
+                                    "white_elo" : r["elo"] if white else r["opponent_elo"],
+                                    "black_elo" : r["opponent_elo"] if white else r["elo"]})
+
 def all_full(counts, a, bands):
     if not a.per_bucket:
         return False
@@ -524,6 +563,7 @@ def main():
     ap = argparse.ArgumentParser(description="Endgame Trainer positions from real games")
     ap.add_argument("pgn", nargs="*", help=".pgn or .pgn.zst files (Lichess database)")
     ap.add_argument("--json-games", nargs="*", default=[], help="the app's move_games/*.json, for testing")
+    ap.add_argument("--rejudge", default="", help="judge an earlier run's --out again, into a new --out")
     ap.add_argument("--out", required=True)
     ap.add_argument("--stockfish", default="stockfish", help='command, e.g. "stockfish" or "node sf.js"')
     ap.add_argument("--syzygy", default="", help="folder(s) of Syzygy tables, colon separated")
@@ -555,10 +595,18 @@ def main():
             files[name] = open(os.path.join(a.out, name + ".jsonl"), "a")
         return files[name]
 
+    def passed(name, r):
+        out_file(name).write(json.dumps(r) + "\n")
+        stats["kept as they were"] = stats.get("kept as they were", 0) + 1
+
     print(f"{done_before} positions already in {a.out}; starting", flush=True)
     import queue
     results = queue.Queue()
-    feed = jobs(games, seen, counts, a, stats)
+    if a.rejudge:
+        a.per_bucket = a.target = 0
+        feed = rejudge_jobs(os.path.expanduser(a.rejudge), seen, passed)
+    else:
+        feed = jobs(games, seen, counts, a, stats)
     pending, finished = 0, False
     with Pool(a.workers, initializer=start_worker,
               initargs=(a.stockfish, a.syzygy, a.nodes, a.win, a.loss, a.hash)) as pool:
@@ -580,7 +628,8 @@ def main():
             if "error" in r:
                 print("worker error:", r["error"], file=sys.stderr, flush=True)
                 continue
-            counts[r.pop("claim")] -= 1                                   # unclaim
+            claim = r.pop("claim")
+            counts[claim] = counts.get(claim, 0) - 1                            # unclaim
             if "skip" in r:
                 stats["skipped"][r["skip"]] = stats["skipped"].get(r["skip"], 0) + 1
                 continue

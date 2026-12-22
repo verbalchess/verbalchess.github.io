@@ -11,7 +11,7 @@
 import { storage } from '@/composables/profileStorage.js'
 import { logSet } from '@/composables/userData.js'
 import { loadRating } from '@/composables/puzzleData.js'
-import { startingRating } from '@/composables/exerciseData.js'
+import { startingRating, mirrorFen, flipRank } from '@/composables/exerciseData.js'
 
 // where the files are: the published ones; while developing, or if they can't be reached,
 // the small sample in public/endgames_sample. VITE_ENDGAMES_URL overrides both.
@@ -86,6 +86,14 @@ export async function nextEndgame(family, band, seen) {
     if (found) return found
   }
   return null
+}
+
+// One colour per session, as Exercises (Henry, Dec 21): a position for the other side is
+// mirrored, top to bottom with the colours swapped, so every position serves both colours.
+export function endgameAsColour(record, colour) {
+  if (record.fen.split(" ")[1] == colour) return record
+  return { ...record, fen : mirrorFen(record.fen), line : (record.line || []).map(flipRank),
+           keep : record.keep.map((moves) => moves.map(flipRank)), mirrored : !record.mirrored }
 }
 
 // how often the real players at a level managed a family's positions (0 - 1), from the index

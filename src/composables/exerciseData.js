@@ -143,7 +143,7 @@ export async function nextExercise(exercise, rating, noneShare, seen) {
 // ---- one colour per session (Henry, Dec 19): a board from the other side's game is
 // mirrored, top to bottom with the colours swapped: the same position and the same
 // answer from the other side, so every board serves both colours.
-const flipRank = (text) => text.replace(/[1-8]/g, (d) => String(9 - Number(d)))
+export const flipRank = (text) => text.replace(/[1-8]/g, (d) => String(9 - Number(d)))
 const swapCase = (c) => c == c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()
 export function mirrorFen(fen) {
   const [placement, turn, castling, ep, half, full] = fen.split(" ")

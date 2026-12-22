@@ -14030,14 +14030,6 @@ const phraseJson =
         "pt": "Finais de peões"
     },
     {
-        "en": "Play On",
-        "es": "Seguir jugando",
-        "fr": "Continuer",
-        "de": "Weiterspielen",
-        "it": "Continua",
-        "pt": "Continuar"
-    },
-    {
         "en": "Players at this level",
         "es": "Jugadores de este nivel",
         "fr": "Joueurs de ce niveau",
@@ -14172,6 +14164,22 @@ const phraseJson =
         "de": "Spiel es aus, oder Weiter.",
         "it": "Giocala fino alla fine, o Avanti.",
         "pt": "Jogue-o até ao fim, ou Seguinte."
+    },
+    {
+        "en": "Good moves",
+        "es": "Buenas jugadas",
+        "fr": "Bons coups",
+        "de": "Gute Züge",
+        "it": "Buone mosse",
+        "pt": "Bons lances"
+    },
+    {
+        "en": "Hint used: not solved.",
+        "es": "Pista usada: no resuelto.",
+        "fr": "Indice utilisé : non résolu.",
+        "de": "Tipp benutzt: nicht gelöst.",
+        "it": "Suggerimento usato: non risolto.",
+        "pt": "Dica usada: não resolvido."
     }
 ]
 
