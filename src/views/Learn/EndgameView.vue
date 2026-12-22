@@ -48,9 +48,10 @@
               <div v-if="explore.over.value" class="explore-over" role="status">{{ explore.over.value }}</div>
               <div v-else-if="explore.thinking.value" class="explore-thinking" role="status">{{ thinkingText }}</div>
               <button type="button" v-for="l in explore.lines.value" :key="l.uci" class="explore-move" @click="explorePlay(l.uci)">
-                <span class="explore-san">{{ l.san }}</span>
+                <span class="explore-san">{{ l.known ? "✓ " : "" }}{{ l.san }}</span>
                 <span class="explore-score" :class="{ 'explore-plus' : l.white > 0, 'explore-minus' : l.white < 0 }">{{ l.text }}</span>
               </button>
+              <div v-if="explore.marked.value" class="explore-note">{{ knownNote }}</div>
               <div class="explore-note">{{ exploreNote }}</div>
             </div>
           </div>
@@ -491,14 +492,18 @@
   // resolves to what to say about the move, or "" if it's fine (or can't be told)
   async function watchMove(chosen) {
     const fen = chess.fen()
-    const best = scoutedMoves(1)[0]
+    // at the checked position its own list knows best: it was searched in more depth
+    const checked = fen == judgedFen
+    if (checked && (record.keep[turn] || []).includes(uciOf(chosen))) { stopScout(); return "" }
+    const best = checked ? (record.task == "win" ? { win : 1, draw : 0, loss : 0 } : { win : 0, draw : 1, loss : 0 })
+                         : scoutedMoves(1)[0]
     const looked = scouted(uciOf(chosen))
     stopScout()
     const after = new Chess(fen)
     after.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
     if (after.isGameOver()) return ""    // (the end says it)
     const verdict = (was, now) => (standingOf(now) >= standingOf(was) || scoreOf(was) - scoreOf(now) < CRASH) ? ""
-      : standingOf(was) == 2 ? translatePhrase("lets the win slip.") : translatePhrase("loses the draw.")
+      : standingOf(now) == 1 ? translatePhrase("Now a draw.") : translatePhrase("Now losing.")
     // seen already, and clear: at once
     if (best && looked) {
       if (scoreOf(best) - scoreOf(looked) < CRASH / 2) return ""
@@ -633,7 +638,7 @@
     const played = lastMove
     const warned = Promise.resolve(watched).then((crashed) => {
       if (!crashed || thisReply != replies || record != thisRecord || phase.value != THINKING) return
-      feedback.value = "✗ " + played.san + " " + crashed
+      feedback.value = "✗ " + played.san + ": " + crashed
       feedbackClass.value = "eg-bad"
       markSquare(played.to, "red")
       sayAloud(crashed)                  // (the move itself has just been said)
@@ -738,7 +743,10 @@
   }
 
   // ---- Explore, once the position is decided (never counted)
-  const explore = useExplore()
+  const explore = useExplore({ keepThinking : true })
+  // the moves that keep the result here were checked ahead of time, by a longer search than
+  // the one on the device, or the tablebase: a deep win can look level to Explore
+  const knownNote = ref("")
   const exploreHeading = translateEnglishWords("Explore")
   const exploreHint = translatePhrase("Make a move on the board, or tap one of Stockfish's.")
   const thinkingText = translatePhrase("Stockfish is thinking") + "..."
@@ -753,7 +761,8 @@
     resultArrows = hintArrowsTimer ? [] : arrows.value
     setArrows([])
     phase.value = EXPLORE
-    explore.start(chess.fen())
+    knownNote.value = "✓ " + (record.task == "win" ? translatePhrase("Keeps the win (checked ahead of time, in more depth).") : translatePhrase("Keeps the draw (checked ahead of time, in more depth)."))
+    explore.start(chess.fen(), chess.fen() == judgedFen ? { fen : judgedFen, moves : record.keep[turn] || [] } : null)
     setToolbar()
   }
   function endExplore() {
