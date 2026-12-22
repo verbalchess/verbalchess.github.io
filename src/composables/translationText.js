@@ -14006,14 +14006,6 @@ const phraseJson =
         "pt": "Não restam posições neste nível."
     },
     {
-        "en": "Not counted (again).",
-        "es": "No cuenta (otra vez).",
-        "fr": "Non compté (à nouveau).",
-        "de": "Nicht gezählt (noch einmal).",
-        "it": "Non contato (di nuovo).",
-        "pt": "Não contado (de novo)."
-    },
-    {
         "en": "Not tried yet",
         "es": "Sin probar",
         "fr": "Pas encore essayé",
@@ -14076,14 +14068,6 @@ const phraseJson =
         "de": "Die Endspiele konnten nicht geladen werden.",
         "it": "Non è stato possibile caricare i finali.",
         "pt": "Não foi possível carregar os finais."
-    },
-    {
-        "en": "The opponent couldn't move. Check your connection, then Again.",
-        "es": "El rival no pudo mover. Comprueba tu conexión y pulsa Otra vez.",
-        "fr": "L'adversaire n'a pas pu jouer. Vérifiez votre connexion, puis À nouveau.",
-        "de": "Der Gegner konnte nicht ziehen. Prüfe deine Verbindung, dann Nochmal.",
-        "it": "L'avversario non è riuscito a muovere. Controlla la connessione, poi Di nuovo.",
-        "pt": "O adversário não conseguiu jogar. Verifique a ligação e depois De novo."
     },
     {
         "en": "These endgames aren't on this device yet. Connect to the internet to download them.",
@@ -14212,6 +14196,38 @@ const phraseJson =
         "de": "Jetzt auf Verlust.",
         "it": "Ora si perde.",
         "pt": "Agora está a perder."
+    },
+    {
+        "en": "The opponent couldn't move. Check your connection, then go Back and try again.",
+        "es": "El rival no pudo mover. Comprueba tu conexión, vuelve atrás e inténtalo de nuevo.",
+        "fr": "L'adversaire n'a pas pu jouer. Vérifiez votre connexion, puis revenez en arrière et réessayez.",
+        "de": "Der Gegner konnte nicht ziehen. Prüfe deine Verbindung, geh zurück und versuche es noch einmal.",
+        "it": "L'avversario non ha potuto muovere. Controlla la connessione, poi torna indietro e riprova.",
+        "pt": "O adversário não conseguiu jogar. Verifique a ligação, volte atrás e tente de novo."
+    },
+    {
+        "en": "Show Scores",
+        "es": "Ver evaluación",
+        "fr": "Voir l'évaluation",
+        "de": "Bewertung zeigen",
+        "it": "Mostra valutazione",
+        "pt": "Ver avaliação"
+    },
+    {
+        "en": "Hide Scores",
+        "es": "Ocultar evaluación",
+        "fr": "Masquer l'évaluation",
+        "de": "Bewertung ausblenden",
+        "it": "Nascondi valutazione",
+        "pt": "Ocultar avaliação"
+    },
+    {
+        "en": "Scores shown: not solved.",
+        "es": "Evaluación mostrada: no resuelto.",
+        "fr": "Évaluation affichée : non résolu.",
+        "de": "Bewertung gezeigt: nicht gelöst.",
+        "it": "Valutazione mostrata: non risolto.",
+        "pt": "Avaliação mostrada: não resolvido."
     }
 ]
 

@@ -44,6 +44,7 @@ export function useExplore({ keepThinking = false } = {}) {
     stopSearch()
     exploring.value = false
     thinking.value = false
+    marked.value = false
     lines.value = []
   }
   // a move ({ from, to, promotion }); the move made, or null if it isn't legal
