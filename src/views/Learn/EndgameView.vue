@@ -38,7 +38,7 @@
         <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
       </div>
 
-      <!-- Options: engine, skill, level -->
+      <!-- Options: level, engine, skill -->
       <div v-if="showState == SHOW_MULTI_OPTIONS">
         <MultiOptions :displayArray="options.options.value" :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
                       @item-selected="options.openOption" @toolbar-click="options.optionsButton" />
@@ -255,13 +255,13 @@
     const skillName = (n) => translatePhrase("Skill") + " " + n + " (" +
       (maia ? maiaRating(n) : n == STRONGEST ? translatePhrase("Maximum") : 1350 + 80 * n) + ")"
     return [
+      { heading : translatePhrase("Level"), headingWords : "level", key : "band", values : BANDS, current : band.value,
+        display : BANDS.map(bandName), displayWords : BANDS, currentString : bandName(band.value) },
       { heading : translateEnglishWords("Engine"), headingWords : "engine", key : "engine", values : ["stockfish", "maia"], current : settings.value.engine,
         display : ["1 : Stockfish", "2 : Maia"], displayWords : ["one", "two maia"], currentString : ENGINE_NAMES[settings.value.engine] },
       { heading : translatePhrase("Skill"), headingWords : "skill", key : "skill", values : skills, current : settings.value.skill,
         display : skills.map(skillName), displayWords : skills.map((n) => "skill " + (n ? wordsForNumber(n) : "zero")),
         currentString : skillName(settings.value.skill) },
-      { heading : translatePhrase("Level"), headingWords : "level", key : "band", values : BANDS, current : band.value,
-        display : BANDS.map(bandName), displayWords : BANDS, currentString : bandName(band.value) },
     ]
   }
   const options = useOptionScreens({
@@ -1164,7 +1164,7 @@
     else if (has("listen")) setMuted(false)
     else if (bandSaid) setBand(bandSaid)
     else if (has("options")) showOptions()
-    else if (has("level")) options.openOption(2)
+    else if (has("level")) options.openOption(0)
     else if (has("choose") || has("pieces")) { if (combos.value.length) showCombos() }
     else if (has("endgame") || has("history")) showHistory()
     else if (familySaid) openFamily(CHOICES.indexOf(familySaid))
