@@ -114,10 +114,14 @@ function writeAll(all) {
   try { storage.setItem(KEY, JSON.stringify(all)) } catch (error) {}
 }
 // { family : "any", band : null } (band null: from the player's puzzle rating)
-// engine and skill: who the opponent is and how strong (Maia's rating). For now it's always
-// Maia at the level's rating; a choice on the trainer's list is to come (Henry, Dec 22)
+// engine and skill: who the opponent is and how strong. "stockfish", 0 to 20 (full strength),
+// or "maia", the rating it plays at. Stockfish at full strength for now, as a trial; a choice
+// on the trainer's list is to come (Henry, Dec 22). opponent is the default they were saved
+// under: when that changes, everybody gets the new one, until there is a choice
+const OPPONENT = { opponent : 2, engine : "stockfish", skill : 20 }
 export function loadEndgameSettings() {
-  return { family : "any", band : null, engine : "maia", skill : null, ...(readAll().settings || {}) }
+  const saved = readAll().settings || {}
+  return { family : "any", band : null, ...saved, ...(saved.opponent == OPPONENT.opponent ? {} : OPPONENT) }
 }
 export function saveEndgameSettings(settings) {
   const all = readAll()

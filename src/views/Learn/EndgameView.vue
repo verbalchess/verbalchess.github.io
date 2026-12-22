@@ -64,7 +64,8 @@
   // Lichess games" (Dec 17): real endgames from rapid and classical games, at the player's
   // level (from their puzzle rating, or chosen), each with a task: win it, or hold the draw.
   // Henry, Dec 21:
-  //   - the opponent is Maia at that level: it defends the way a player of that level does
+  //   - the opponent is Stockfish at full strength, as a trial (Dec 22; it was Maia at the
+  //     level's rating, which now and then plays a move nobody expects)
   //   - the player's first moves (three, or as many as the position has) are judged: any move
   //     that keeps the result counts, not only the engine's. A move that lets it slip ends
   //     the judging (not managed) and shows the moves that kept it
@@ -73,9 +74,9 @@
   //     is pointed out, and the game goes on
   //   - Hint, on any move: up to six good moves, as arrows. On a judged move the position
   //     counts as not managed
-  //   - the player only ever plays their own side; Maia always answers (Henry, Dec 22: no
+  //   - the player only ever plays their own side; the engine always answers (Henry, Dec 22: no
   //     Explore, where the player moved both sides)
-  //   - the buttons: Back, Next, Hint, Show/Hide Scores, Explain. Back takes back the
+  //   - the buttons: Next, Back, Hint, Show/Hide Scores, Explain. Back takes back the
   //     player's last move with its reply, as far as the start (so no Again button). Scores
   //     are Stockfish's for the board; shown on a judged move, that counts as Hint does
   //   - one colour for the session (from the list to Done), picked at random: positions for
@@ -103,9 +104,9 @@
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
   import { numberFromWords } from '@/composables/numberWords.js'
   import { useExplore } from '@/composables/exploreLines.js'
-  import { analyseChances, analyseBestMoves, scoutMoves, warmUpStockfish } from '@/composables/stockfishEngine.js'
+  import { analyseChances, analyseBestMoves, playPosition, scoutMoves, warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { getMaiaMove, warmUpMaia } from '@/composables/maiaEngine.js'
-  import { FAMILIES, BANDS, maiaRatingOfBand, loadEndgameIndex, nextEndgame, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
+  import { FAMILIES, BANDS, loadEndgameIndex, nextEndgame, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
            startingBand, loadEndgameResults, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -182,17 +183,10 @@
   }
   function setBand(b) {
     band.value = b
-    settings.value = { ...settings.value, band : b, engine : "maia", skill : maiaRatingOfBand(b) }
+    settings.value = { ...settings.value, band : b }
     saveEndgameSettings(settings.value)
     buildList()
     setListToolbar()
-  }
-  // the opponent, kept with the settings: its skill follows the level until it can be chosen
-  function setOpponent() {
-    const skill = maiaRatingOfBand(band.value)
-    if (settings.value.skill == skill) return
-    settings.value = { ...settings.value, engine : "maia", skill }
-    saveEndgameSettings(settings.value)
   }
   function nextBand() {
     setBand(BANDS[(BANDS.indexOf(band.value) + 1) % BANDS.length])
@@ -281,8 +275,8 @@
   function setToolbar() {
     const playing = phase.value == PLAYING
     toolbarElements.value = [
-      { index : T_BACK, label : translateEnglishWords("Back"), disabled : !canGoBack() },
       { index : T_NEXT, label : translateEnglishWords("Next"), disabled : false },
+      { index : T_BACK, label : translateEnglishWords("Back"), disabled : !canGoBack() },
       { index : T_HINT, label : translateEnglishWords("Hint"), disabled : !playing },
       { index : T_SCORES, label : scoresShown.value ? translatePhrase("Hide Scores") : translatePhrase("Show Scores"),
         disabled : !playing && !scoresShown.value },
@@ -303,13 +297,14 @@
     family = CHOICES[i]
     if (!family) return
     gameTitle.value = familyName(family)
-    setOpponent()
+    saveEndgameSettings(settings.value)    // (with the opponent, so it's there to see and change)
     sessionColour = Math.random() < 0.5 ? "w" : "b"
     seen = loadEndgameSeen()
     showState.value = SHOW_GAME
     emit("word-list", GAME_WORDS)
     warmUpStockfish()                  // (it checks the moves that aren't in a position's list)
-    warmUpMaia()                       // (its first download is about 35 MB: started now, not at the first reply)
+    if (settings.value.engine == "maia")
+      warmUpMaia()                     // (its first download is about 35 MB: started now, not at the first reply)
     nextTick(updateWidthHeights)
     startPosition()
   }
@@ -646,7 +641,7 @@
   }
   var hintUsed = ""
 
-  // Maia's reply, at the level's rating
+  // the opponent's reply: Stockfish or Maia (settings: engine and skill)
   const REPLY_MS = 800
   var replies = 0                      // (also raised to drop a reply still being thought about)
   async function opponentMove(watched = null) {
@@ -670,7 +665,10 @@
     const reply = judging ? (record.line || [])[2 * turn - 1] : ""
     if (reply && moveFrom(chess.fen(), reply)) uci = reply
     else try {
-      uci = await getMaiaMove(chess.fen(), settings.value.skill, history.slice(0, -1))
+      if (settings.value.engine == "maia")
+        uci = await getMaiaMove(chess.fen(), settings.value.skill, history.slice(0, -1))
+      else
+        uci = (await playPosition(chess.fen(), settings.value.skill, REPLY_MS)).move
     }
     catch (error) {
       uci = ""
