@@ -14270,6 +14270,22 @@ const phraseJson =
         "pt": "Os jogadores conseguem"
     },
     {
+        "en": "Endgame rating",
+        "es": "Puntuación de finales",
+        "fr": "Classement de finales",
+        "de": "Endspielwertung",
+        "it": "Punteggio nei finali",
+        "pt": "Pontuação de finais"
+    },
+    {
+        "en": "Engine for Opponent",
+        "es": "Motor del rival",
+        "fr": "Moteur de l'adversaire",
+        "de": "Engine des Gegners",
+        "it": "Motore dell'avversario",
+        "pt": "Motor do adversário"
+    },
+    {
         "en": "Endgame History",
         "es": "Historial de finales",
         "fr": "Historique des finales",

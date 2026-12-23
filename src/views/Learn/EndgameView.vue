@@ -258,9 +258,9 @@
     buildList()
   }
 
-  // ---- your rating: the slider, or said: a number ("command one thousand two hundred",
+  // ---- the endgame rating (named so it isn't taken for a playing rating: Henry, Dec 23): the slider, or said: a number ("command one thousand two hundred",
   // "command rating fourteen fifty") or a level's name, which goes to its middle
-  const ratingTitle = translatePhrase("Your rating")
+  const ratingTitle = translatePhrase("Endgame rating")
   const ratingText = (r) => Math.round(r) + " (" + bandName(bandOfRating(r)) + ")"
   const sliderNote = translatePhrase("Move the slider, or say the rating: command seventeen twenty four.")
   const voiceOn = connectionStore.getUseVoice != "no"
@@ -328,7 +328,7 @@
     return [
       { heading : ratingTitle, headingWords : "rating level", key : "rating", values : [], display : [], displayWords : [],
         currentString : player ? ratingText(player.r) : "" },
-      { heading : translateEnglishWords("Engine"), headingWords : "engine", key : "engine", values : ["stockfish", "maia"], current : settings.value.engine,
+      { heading : translatePhrase("Engine for Opponent"), headingWords : "engine opponent", key : "engine", values : ["stockfish", "maia"], current : settings.value.engine,
         display : ["1 : Stockfish", "2 : Maia"], displayWords : ["one", "two maia"], currentString : ENGINE_NAMES[settings.value.engine] },
       { heading : translatePhrase("Skill"), headingWords : "skill", key : "skill", values : skills, current : settings.value.skill,
         display : skills.map(skillName), displayWords : skills.map((n) => "skill " + (n ? wordsForNumber(n) : "zero")),
