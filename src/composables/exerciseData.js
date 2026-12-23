@@ -41,19 +41,6 @@ export const EXERCISE_BUCKETS = {
 }
 export const EXERCISE_LIST = ["free", "threats", "captures", "checks", "works", "attacked"]     // in the list's order
 
-// Hidden until the exercises are ready (Henry, Dec 20): Learn & My Games shows them only
-// on a device where they've been switched on, by opening the app once with
-// ?exercises=on (?exercises=off hides them again), and always on a development server.
-const VISIBLE_KEY = "exercisesVisible"
-export function exercisesVisible() {
-  if (import.meta.env.DEV) return true
-  try { return localStorage.getItem(VISIBLE_KEY) == "yes" } catch (e) { return false }
-}
-export function exercisesSwitchFromUrl() {
-  const asked = new URLSearchParams(location.search).get("exercises")
-  if (asked != "on" && asked != "off") return
-  try { localStorage.setItem(VISIBLE_KEY, asked == "on" ? "yes" : "no") } catch (e) {}
-}
 export const NONE_SHARES = [0, 25, 50, 75]
 export const NEAR = 150                                      // a position within this of the player's rating
 
