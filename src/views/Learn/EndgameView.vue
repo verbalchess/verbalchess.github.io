@@ -42,18 +42,8 @@
       <!-- Your rating: a slider, as in Puzzles, with the level's name; or said -->
       <div v-if="showState == SHOW_SLIDER" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
         <TopLine :style="styleTopline" :title="ratingTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="sliderTopline"/>
-        <div :style="styleMiddle" class="eg-slider">
-          <div aria-live="polite">
-            <div class="eg-slider-value">{{ sliderValue }}</div>
-            <div class="eg-slider-level">{{ bandName(bandOfRating(sliderValue)) }}</div>
-          </div>
-          <ion-range :min="LOWEST_ENDGAME" :max="HIGHEST_ENDGAME" :step="1" :value="sliderValue" :pin="true" :aria-label="ratingTitle"
-                     @ionInput="(e) => sliderValue = e.detail.value" @ionChange="(e) => setRating(e.detail.value)">
-            <div slot="start">{{ LOWEST_ENDGAME }}</div>
-            <div slot="end">{{ HIGHEST_ENDGAME }}</div>
-          </ion-range>
-          <p v-if="voiceOn" class="eg-slider-note">{{ sliderNote }}</p>
-        </div>
+        <RatingSlider :style="styleMiddle" class="eg-slider" :title="ratingTitle" :lowest="LOWEST_ENDGAME" :highest="HIGHEST_ENDGAME"
+                      :value="sliderValue" :level="(r) => bandName(bandOfRating(r))" :note="voiceOn ? sliderNote : ''" @change="setRating" />
         <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
       </div>
 
@@ -140,7 +130,7 @@
   //     level managed these endings (the outcomes idea: what's decided at your level)
   // Quiet, as Exercises: the moves are spoken, and the task and the verdicts, briefly.
 
-  import { IonPage, IonContent, IonList, IonItem, IonLabel, IonItemDivider, IonRange } from '@ionic/vue'
+  import { IonPage, IonContent, IonList, IonItem, IonLabel, IonItemDivider } from '@ionic/vue'
   import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
   import { Chess } from 'chess.js'
 
@@ -150,6 +140,7 @@
   import ExplainTour from '@/components/ExplainTour.vue'
   import AttemptList from '@/components/AttemptList.vue'
   import MoveList from '@/components/MoveList.vue'
+  import RatingSlider from '@/components/RatingSlider.vue'
   import ScoresPanel from '@/components/ScoresPanel.vue'
   import MultiOptions from '@/components/MultiOptions.vue'
   import SingleOption from '@/components/SingleOption.vue'
@@ -1397,10 +1388,6 @@
 .eg-name { font-size: 18px; font-weight: 600; }
 .eg-tried { font-weight: 400; opacity: 0.75; }
 .eg-settings { font-style: italic; font-size: 15px; opacity: 0.85; white-space: normal; }
-.eg-slider { padding: 24px 20px; text-align: center; }
-.eg-slider-value { font-size: 44px; font-weight: 700; margin: 12px 0 0; }
-.eg-slider-level { font-size: 26px; font-weight: 600; margin: 4px 0 20px; }
-.eg-slider-note { margin-top: 24px; font-size: 16px; opacity: 0.85; }
 .eg-heading { font-weight: 600; font-size: 17px; margin: 6px 0 2px; opacity: 0.9; }
 .eg-task { font-size: 20px; font-weight: 700; margin: 6px 0; }
 .eg-progress { font-size: 15px; opacity: 0.85; }

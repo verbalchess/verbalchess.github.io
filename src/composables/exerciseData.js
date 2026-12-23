@@ -38,7 +38,6 @@ export const EXERCISE_BUCKETS = {
   attacked : { some : ["count_attacked"], none : ["count_attacked_none"] },
 }
 export const EXERCISE_LIST = ["free", "threats", "captures", "checks", "attacked"]     // in the list's order
-export const MODES = ["board", "blindfold"]
 
 // Hidden until the exercises are ready (Henry, Dec 20): Learn & My Games shows them only
 // on a device where they've been switched on, by opening the app once with
@@ -182,7 +181,7 @@ export function asColour(record, colour) {
 // ---- settings, ratings and the positions seen, per profile
 const KEY = "exercises"
 // (engine, skill: the opponent when the player plays on after an answer, as in the Endgame Trainer)
-const DEFAULTS = { mode : "board", noneShare : 25, colour : "w", engine : "stockfish", skill : 20 }
+const DEFAULTS = { noneShare : 25, engine : "stockfish", skill : 20 }
 function readAll() {
   try { return JSON.parse(storage.getItem(KEY)) || {} } catch (error) { return {} }
 }
@@ -190,7 +189,8 @@ function writeAll(all) {
   try { storage.setItem(KEY, JSON.stringify(all)) } catch (error) {}
 }
 export function loadExerciseSettings() {
-  return { ...DEFAULTS, ...(readAll().settings || {}) }
+  const { mode, colour, ...saved } = readAll().settings || {}     // (blindfold and the colour were options: until Dec 23)
+  return { ...DEFAULTS, ...saved }
 }
 // (log = false: it came from another device, dataRules.js)
 export function saveExerciseSettings(settings, log = true) {
@@ -199,13 +199,30 @@ export function saveExerciseSettings(settings, log = true) {
   writeAll(all)
   if (log) logSet("exercise.settings", settings)
 }
-const ratingKey = (exercise, mode) => exercise + "." + mode
-export function loadExerciseRating(exercise, mode) {
-  return (readAll().ratings || {})[ratingKey(exercise, mode)] || null
+// (".board": there was a blindfold rating beside it)
+const ratingKey = (exercise) => exercise + ".board"
+export const LOWEST_EXERCISE = 400, HIGHEST_EXERCISE = 2400
+export function loadExerciseRating(exercise) {
+  return (readAll().ratings || {})[ratingKey(exercise)] || null
 }
-export function saveExerciseRating(exercise, mode, rating) {
-  storeExerciseRating(ratingKey(exercise, mode), rating)
-  logSet("exercise.rating." + ratingKey(exercise, mode), rating)
+export function saveExerciseRating(exercise, rating) {
+  storeExerciseRating(ratingKey(exercise), rating)
+  logSet("exercise.rating." + ratingKey(exercise), rating)
+}
+// how far an exercise's slider goes: to the top of its last 100 points with more than one file
+// of positions to find (Attacked Pieces has none above 800; Henry, Dec 23)
+export async function highestRating(exercise) {
+  const index = await loadExerciseIndex()
+  const bands = EXERCISE_BUCKETS[exercise].some.flatMap((b) => Object.entries((index.buckets[b] || { bands : {} }).bands))
+  const top = (list) => Math.max(...list.map(([band]) => Number(band) + 100))
+  const plenty = bands.filter(([, files]) => files > 1)
+  return bands.length ? Math.min(HIGHEST_EXERCISE, top(plenty.length ? plenty : bands)) : HIGHEST_EXERCISE
+}
+// the player sets it (the slider, or said)
+export function setExerciseRating(exercise, r, highest = HIGHEST_EXERCISE) {
+  const rating = NEW_RATING(Math.max(LOWEST_EXERCISE, Math.min(highest, Math.round(r))))
+  saveExerciseRating(exercise, rating)
+  return rating
 }
 // (key: "checks.board"; from another device, the newest rating wins, as in Puzzles)
 export function storeExerciseRating(key, rating) {
@@ -233,8 +250,8 @@ export async function startingRating() {
 // the simple end and climbs (Glicko moves fast at first). Henry, Dec 20.
 const BOARD_RATED = ["checks", "captures", "attacked"]
 const BOARD_RATED_START = 500
-export async function playerRating(exercise, mode) {
-  return loadExerciseRating(exercise, mode) ||
+export async function playerRating(exercise) {
+  return loadExerciseRating(exercise) ||
          NEW_RATING(BOARD_RATED.includes(exercise) ? BOARD_RATED_START : await startingRating())
 }
 export function rateAnswer(player, positionRating, right) {
