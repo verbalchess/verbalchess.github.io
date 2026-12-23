@@ -9,6 +9,7 @@
 //
 // The design: "Learn screens: checks, captures and threats" (Dec 2026).
 
+import { Chess } from 'chess.js'
 import { storage } from '@/composables/profileStorage.js'
 import { logSet } from '@/composables/userData.js'
 import { ratePuzzle, NEW_RATING } from '@/composables/puzzleData.js'
@@ -86,6 +87,35 @@ function loadChunk(index, path) {
   return chunkCache[path]
 }
 
+// "threat_other" is any position where passing would cost the player something. In a third of
+// them their "threat" only defends (what the player loses by passing is a chance of his own):
+// not a threat, and left out (Henry, Dec 23). A threat gives check, takes, promotes, or newly
+// attacks something it could win. The squares it attacks:
+const WORTH = { p : 1, n : 3, b : 3, r : 5, q : 9, k : 100 }
+export function threatTargets(record) {
+  const after = new Chess(record.fen)
+  const move = (uci) => ({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
+  after.move(move(record.setup))
+  const parts = after.fen().split(" ")             // (as if the player passed)
+  parts[1] = parts[1] == "w" ? "b" : "w"
+  parts[3] = "-"
+  const before = new Chess(parts.join(" "))
+  after.load(before.fen())
+  const m = after.move(move(record.threat)), them = m.color, us = them == "w" ? "b" : "w"
+  const targets = []
+  for (const row of after.board())
+    for (const p of row) {
+      if (!p || p.color != us || p.type == "k") continue
+      const now = after.attackers(p.square, them), was = before.attackers(p.square, them)
+      const added = now.filter((q) => !was.includes(q))
+      if (!added.length) continue
+      const least = Math.min(...added.map((q) => WORTH[after.get(q).type])), guards = after.attackers(p.square, us).length
+      if (least < WORTH[p.type] || now.length > guards) targets.push({ square : p.square, type : p.type })
+    }
+  return { targets, real : targets.length > 0 || !!m.captured || !!m.promotion || /[+#]/.test(m.san) }
+}
+const realThreat = (record) => { try { return threatTargets(record).real } catch (error) { return false } }
+
 const cursors = {}               // bucket/band -> { loaded, pool }
 async function pickFromBand(index, bucket, band, seen) {
   const chunks = ((index.buckets[bucket] || {}).bands || {})[band] || 0
@@ -99,7 +129,7 @@ async function pickFromBand(index, bucket, band, seen) {
       return null
     const records = await loadChunk(index, key + "/" + (state.loaded + 1) + ".json")
     state.loaded++
-    state.pool.push(...records)
+    state.pool.push(...(bucket == "threat_other" ? records.filter(realThreat) : records))
   }
 }
 

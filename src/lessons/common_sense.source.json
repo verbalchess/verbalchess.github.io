@@ -530,9 +530,111 @@
        "at": 25
       }
      ]
+    },
+    {
+     "move": "gxf6",
+     "ask": "He pushed his pawn two squares, to make room. What does that allow?",
+     "hint": "Take it in passing.",
+     "say": "His king has to go back, and his cover is gone.",
+     "reply": "Kf7"
+    },
+    {
+     "move": "Nf4",
+     "ask": "Bring the knight into it.",
+     "hint": "Next to his king.",
+     "say": "And your rook would like to go to h7.",
+     "reply": "Rh8"
+    },
+    {
+     "move": "Qg4",
+     "ask": "He guards h7. Who hasn't joined in yet?",
+     "hint": "The queen, looking at his king's side.",
+     "say": "You leave the rook, and he can take it with check. But he has no time for a rook.",
+     "reply": "Rxh1+"
+    },
+    {
+     "move": "Kd2",
+     "ask": "Get out of the check.",
+     "hint": "Up, so that your other rook looks along the first rank.",
+     "say": "Now your last rook attacks his.",
+     "reply": "gxf6",
+     "lines": [
+      {
+       "ask": "What if his rook comes back to defend?",
+       "moves": [
+        {
+         "move": "Rh7"
+        },
+        {
+         "move": "Qxe6+",
+         "ask": "Go on.",
+         "hint": "The queen takes something."
+        },
+        {
+         "move": "Kf8"
+        },
+        {
+         "move": "Ng6#",
+         "say": "Checkmate.",
+         "ask": "Finish it.",
+         "hint": "The knight."
+        }
+       ],
+       "end": "What shall he do, says Lasker. Nothing helps.",
+       "at": 33
+      }
+     ]
+    },
+    {
+     "move": "Qg6+",
+     "ask": "Go in.",
+     "hint": "The queen.",
+     "say": "He can only run.",
+     "reply": "Ke7"
+    },
+    {
+     "move": "Qxe6+",
+     "ask": "Take something.",
+     "hint": "The queen, with check.",
+     "say": "First you drove him to the most dangerous square.",
+     "lead": [
+      "Qg7+",
+      "Ke8",
+      "Qg8+",
+      "Ke7"
+     ],
+     "leadSay": "You chase him from square to square.",
+     "reply": "Kf8"
+    },
+    {
+     "move": "Rxh1",
+     "ask": "Now his rook.",
+     "hint": "Take it with yours.",
+     "say": "And now your rook has the open file.",
+     "reply": "Kg7"
+    },
+    {
+     "move": "Rh7+",
+     "ask": "The finishing stroke. It's mate in three.",
+     "hint": "Give up the rook.",
+     "say": "He has to take it.",
+     "reply": "Kxh7"
+    },
+    {
+     "move": "Qf7+",
+     "ask": "Chase him into the corner.",
+     "hint": "The queen.",
+     "say": "He has only one square.",
+     "reply": "Kh8"
+    },
+    {
+     "move": "Ng6#",
+     "ask": "Finish it.",
+     "hint": "The knight.",
+     "say": "Checkmate."
     }
    ],
-   "end": "His king is in the open, and your pieces are all around it. Here this old copy of the book is missing its next pages, so finish the game yourself with Play On. You can take his last pawn in passing."
+   "end": "His pieces on the queen's side never joined in: they might as well have been off the board. So Lasker gives four rules for the opening. One: move only the king's pawn and the queen's pawn. Two: don't move a piece twice. Three: knights before bishops. Four: don't pin his king's knight before he has castled. Six moves, and your army is ready."
   },
   {
    "id": "cs5",
