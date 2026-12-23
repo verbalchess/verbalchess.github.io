@@ -459,6 +459,7 @@
     setMarks([])
     allowMoves()
   }
+  const HIS_ARROW = 2                  // his move stays up twice as long as a hint: two seconds (Henry, Dec 23)
   // the piece goes back, and the player makes his move (Henry, Dec 22)
   function follow(again = false) {
     const his = moveFrom(chess.fen(), step().uci)
@@ -466,7 +467,7 @@
     po.showFen(chess.fen())
     question(text + ".", text + ": " + spoken(his) + ".")
     tell(again ? askAloud : ask.value)                   // (the first time, the move was just said)
-    po.flashArrows([arrow(his, "blue")])
+    po.flashArrows([arrow(his, "blue")], HIS_ARROW)
     allowMoves()
   }
   // good: true, false, or null for neither; with the move it's about
@@ -536,7 +537,7 @@
     let aloud = hintText.value = step().hint
     if (following || hintsGiven++ > 0) {
       const m = moveFrom(chess.fen(), step().uci)
-      po.flashArrows([arrow(m, "blue")])
+      po.flashArrows([arrow(m, "blue")], HIS_ARROW)
       hintText.value = m.san
       aloud = spoken(m) + "."
     }

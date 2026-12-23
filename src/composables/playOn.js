@@ -63,9 +63,9 @@ export function usePlayOn({ opponent, sayAloud, sayAsOpponent, fileWords, classe
     setTimeout(() => { if (mine == arrowsWanted) arrows.value = list }, 50)
   }
   // a hint's: they go after a second, or two when there are three or more to take in
-  function flashArrows(list) {
+  function flashArrows(list, times = 1) {        // (times: a lesson keeps his move up longer)
     setArrows(list)
-    hintTimer = setTimeout(() => setArrows([]), HINT_ARROWS_MS * (list.length >= MANY_ARROWS ? 2 : 1) + 50)
+    hintTimer = setTimeout(() => setArrows([]), HINT_ARROWS_MS * times * (list.length >= MANY_ARROWS ? 2 : 1) + 50)
   }
   function markSquare(square, color) {
     setMarks([{ square, color }])
