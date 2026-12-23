@@ -76,7 +76,7 @@
   const fundamentals = { label : "Chess Fundamentals by Capablanca", words : ["fundamentals", "chess"], where : "/fundamentals" }
   const english = connectionStore.getLanguageInUse == "en"
   // (Exercises and the Endgame Trainer: hidden until ready, the same switch: ?exercises=on)
-  const menuItems = exercisesVisible() ? [myGames, exercises, endgames, ...(english ? [fundamentals] : []), coach] : [myGames, coach]
+  const menuItems = exercisesVisible() ? [myGames, ...(english ? [fundamentals] : []), exercises, endgames, coach] : [myGames, coach]
   const WORDS = "command done explain mute listen scroll up down games my exercises exercise endgame endgames trainer chess fundamentals study coach lesson"
   emit("word-list", WORDS)
 
