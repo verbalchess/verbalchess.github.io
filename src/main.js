@@ -111,8 +111,13 @@ else {
   console.log("**** this is DEVELOPMENT")
 }
 
-router.isReady().then(() => {
-  app.mount('#app');
-});
+// ?a=privacy and ?a=tos: the privacy policy and the terms, plain pages of their own (public/)
+const plainPage = new URLSearchParams(location.search).get('a')
+if (plainPage == 'privacy' || plainPage == 'tos')
+  location.replace('/' + plainPage + '.html')
+else
+  router.isReady().then(() => {
+    app.mount('#app');
+  });
 
 // createApp(App).use(createPinia()).use(router).mount('#app')
