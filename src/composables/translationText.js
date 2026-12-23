@@ -12142,12 +12142,52 @@ const phraseJson =
         "pt": "As ameaças deles"
     },
     {
-        "en": "Find their threat, and play a move that stops it.",
-        "es": "Encuentra su amenaza y haz una jugada que la pare.",
-        "fr": "Trouvez leur menace et jouez un coup qui la pare.",
-        "de": "Finde ihre Drohung und spiele einen Zug, der sie pariert.",
-        "it": "Trova la loro minaccia e gioca una mossa che la pari.",
-        "pt": "Encontre a ameaça deles e jogue um lance que a impeça."
+        "en": "First, what do they threaten? Make the move for White.",
+        "es": "Primero, ¿qué amenazan? Haz la jugada de las blancas.",
+        "fr": "D'abord, que menacent-ils ? Jouez le coup des Blancs.",
+        "de": "Zuerst: Was drohen sie? Mach den Zug für Weiß.",
+        "it": "Prima di tutto, che cosa minacciano? Fai la mossa del Bianco.",
+        "pt": "Primeiro, o que ameaçam? Faça o lance das brancas."
+    },
+    {
+        "en": "First, what do they threaten? Make the move for Black.",
+        "es": "Primero, ¿qué amenazan? Haz la jugada de las negras.",
+        "fr": "D'abord, que menacent-ils ? Jouez le coup des Noirs.",
+        "de": "Zuerst: Was drohen sie? Mach den Zug für Schwarz.",
+        "it": "Prima di tutto, che cosa minacciano? Fai la mossa del Nero.",
+        "pt": "Primeiro, o que ameaçam? Faça o lance das pretas."
+    },
+    {
+        "en": "Now play a move that stops it.",
+        "es": "Ahora haz una jugada que la pare.",
+        "fr": "Maintenant, jouez un coup qui la pare.",
+        "de": "Jetzt spiele einen Zug, der sie pariert.",
+        "it": "Ora gioca una mossa che la pari.",
+        "pt": "Agora jogue um lance que a impeça."
+    },
+    {
+        "en": "Play a move that stops their threat.",
+        "es": "Haz una jugada que pare su amenaza.",
+        "fr": "Jouez un coup qui pare leur menace.",
+        "de": "Spiele einen Zug, der ihre Drohung pariert.",
+        "it": "Gioca una mossa che pari la loro minaccia.",
+        "pt": "Jogue um lance que impeça a ameaça deles."
+    },
+    {
+        "en": "yes, that's a threat.",
+        "es": "sí, eso es una amenaza.",
+        "fr": "oui, c'est une menace.",
+        "de": "ja, das ist eine Drohung.",
+        "it": "sì, è una minaccia.",
+        "pt": "sim, isso é uma ameaça."
+    },
+    {
+        "en": "isn't the threat.",
+        "es": "no es la amenaza.",
+        "fr": "n'est pas la menace.",
+        "de": "ist nicht die Drohung.",
+        "it": "non è la minaccia.",
+        "pt": "não é a ameaça."
     },
     {
         "en": "They threaten",

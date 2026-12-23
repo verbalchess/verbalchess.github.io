@@ -140,7 +140,7 @@
   import { numberFromWords, wordsForNumber, NUMBER_WORD_LIST, ratingFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
   import { useOptionScreens } from '@/composables/optionScreens.js'
   import { usePlayOn, moveFrom, arrow, uciOf } from '@/composables/playOn.js'
-  import { warmUpStockfish, analyseBestMoves } from '@/composables/stockfishEngine.js'
+  import { warmUpStockfish, analyseBestMoves, analysePosition, centipawns } from '@/composables/stockfishEngine.js'
   import { maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
   import { keepOpen, closeOpen, loadAttempts } from '@/composables/attemptsData.js'
   import { threatTargets, EXERCISE_LIST, NONE_SHARES, LOWEST_EXERCISE, HIGHEST_EXERCISE, setExerciseRating, highestRating, asColour, queensOnly, loadExerciseIndex, nextExercise, loadExerciseSettings,
@@ -366,7 +366,7 @@
     }
   }
 
-  const QUESTIONS = { free : "Did their move leave anything to take?", threats : "Find their threat, and play a move that stops it.",
+  const QUESTIONS = { free : "Did their move leave anything to take?", threats : "Play a move that stops their threat.",
                       checks : "Play every check you have.", captures : "Play every capture you have.",
                       works : "Play the check that works, or None Work.",
                       attacked : "Tap your pieces that are attacked." }
@@ -377,6 +377,7 @@
   const T_NONE = 0, T_ALL = 1, T_NEXT = 2, T_BACK = 3, T_HINT = 4, T_SCORES = 5, T_EXPLAIN = 6
   // (the scores only say something about the exercises answered with a good move)
   const oneMove = () => kind() == "free" || kind() == "threat" || kind() == "works"
+  const passed_ = () => !!chess && !chess.isCheck()
   function setToolbar() {
     const playing = po.phase.value == po.PLAYING
     const button = {
@@ -389,7 +390,8 @@
       [T_EXPLAIN] : { label : translateEnglishWords("Explain") }
     }
     const answers = { free : [T_NONE], threat : [T_NONE], works : [T_NONE], moves : [T_ALL], squares : [T_ALL, T_NONE] }
-    const list = asking.value ? [...answers[kind()], T_HINT, ...(oneMove() ? [T_SCORES] : []), T_EXPLAIN]
+    if (kind() == "threat" && !showing && passed_()) answers.threat = []
+    const list = asking.value ? [...answers[kind()], T_HINT, ...(oneMove() && !showing ? [T_SCORES] : []), T_EXPLAIN]
                               : [T_NEXT, T_BACK, T_HINT, T_SCORES, T_EXPLAIN]
     toolbarElements.value = list.map((i) => ({ index : i, disabled : false, ...button[i] }))
     toolbarTrigger.value++
@@ -444,7 +446,7 @@
     asking.value = false
     flashing = false
     checking = false
-    threatShown = false
+    showing = given = false
     tries = 0
     firstGave = ""
     solvedToTell = false
@@ -518,7 +520,8 @@
     question.value = exercise == "free" ? "" : translatePhrase(QUESTIONS[exercise])     // (Free Pieces: the name says it)
     po.begin(chess.fen(), playerColour)
     po.showFen(chess.fen())
-    if (oneMove())
+    if (kind() == "threat" && passed()) askThreat()
+    else if (oneMove())
       po.playersTurn()                   // (Stockfish looks at the moves: the answer is played on from)
     else if (kind() == "squares") {
       tapping.value = true
@@ -587,11 +590,11 @@
     if (!chosen) {
       checking = false
       sayAloud(text)
-      availableMoves.value = movesHere()
+      availableMoves.value = movesNow()
       return
     }
     const wait = async (ms) => { await new Promise((resolve) => setTimeout(resolve, ms)); return thisStart == starts }
-    const after = new Chess(chess.fen())
+    const after = hereNow()
     after.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
     po.showFen(after.fen())
     setMarks([{ square : chosen.to, color : "red" }])
@@ -618,7 +621,8 @@
     feedback.value = "✗ " + text + again
     sayAloud(again.trim())
     checking = false
-    po.playersTurn()
+    if (showing) availableMoves.value = movesNow()
+    else po.playersTurn()
   }
   // their best move after a wrong one: the threat itself when it's still about as good
   async function theirReply(after) {
@@ -646,7 +650,85 @@
                     translatePhrase("Something was free.") + " " + takeText(), freeArrows(chosen), chosen)
   }
 
-  // ---- Their Threats
+  // ---- Their Threats: two steps (Henry, Dec 23). First the player makes the move they threaten,
+  // on the board, for them; then a move of his own that stops it
+  var showing = false                  // the first step
+  var given = false                    // it was shown to him
+  // the position as if the player had passed: null when he can't, being in check
+  function passed() {
+    if (chess.isCheck()) return null
+    const parts = chess.fen().split(" ")
+    parts[1] = parts[1] == "w" ? "b" : "w"
+    parts[3] = "-"
+    try { return new Chess(parts.join(" ")) } catch (error) { return null }
+  }
+  // the moves to choose from now, and the position they're played in
+  const hereNow = () => showing ? passed() : new Chess(chess.fen())
+  const movesNow = () => showing ? buildAvailableMoves(passed().moves({ verbose : true }), false) : movesHere()
+  function askThreat() {
+    showing = true
+    question.value = translatePhrase(playerColour == "w" ? "First, what do they threaten? Make the move for Black." : "First, what do they threaten? Make the move for White.")
+    availableMoves.value = movesNow()
+  }
+  function askStop() {
+    showing = false
+    tries = 0
+    question.value = translatePhrase("Now play a move that stops it.")
+    po.showFen(chess.fen())
+    setMarks([])
+    po.playersTurn()
+    setToolbar()
+  }
+  // the move they'd make: the threat, or one about as good for them
+  async function threatPlayed(chosen) {
+    const thisStart = starts, uci = uciOf(chosen), here = passed()
+    checking = true
+    availableMoves.value = []
+    setArrows([])
+    feedback.value = ""
+    const wait = async (ms) => { await new Promise((resolve) => setTimeout(resolve, ms)); return thisStart == starts }
+    po.showFen(chosen.after)
+    let right = !isNone() && (uci == record.threat || /#$/.test(chosen.san))
+    if (!right && !isNone()) {
+      const scoreAfter = async (u) => {
+        const c = new Chess(here.fen())
+        c.move(moveFrom(here.fen(), u))
+        if (c.isGameOver()) return c.isCheckmate() ? 100000 : 0
+        return -centipawns((await analysePosition(c.fen(), 500)).score)
+      }
+      const slow = setTimeout(() => { feedback.value = chosen.san + ": " + translatePhrase("Stockfish is thinking") + "..."; feedbackClass.value = "" }, 100)
+      try { const theirs = await scoreAfter(record.threat); right = await scoreAfter(uci) >= theirs - CLOSE_THREAT } catch (error) {}
+      clearTimeout(slow)
+      if (thisStart != starts) return
+    }
+    checking = false
+    if (right) {
+      checking = true
+      setMarks([{ square : chosen.to, color : "green" }])
+      feedbackClass.value = "sb-good"
+      feedback.value = "✓ " + (uci == record.threat ? threatText(true) : chosen.san + ": " + translatePhrase("yes, that's a threat."))
+      sayAloud(feedback.value.slice(2))
+      if (!await wait(1900)) return
+      checking = false
+      askStop()
+      return
+    }
+    attempt.gave = chosen.san
+    if (!lastTry()) { tryAgain(chosen, chosen.san + " " + translatePhrase("isn't the threat.")); return }     // (no more: it would give the second step away, or that there is none)
+    if (isNone()) { finish(false, chosen.san + ". " + translatePhrase("Their move threatens nothing."), []); return }
+    // shown, and on to the second step
+    wrongOnce(chosen.san)
+    given = true
+    checking = true
+    po.showFen(here.fen())
+    setArrows([arrow(threatMove(), "red")])
+    feedbackClass.value = "sb-bad"
+    feedback.value = "✗ " + chosen.san + " " + translatePhrase("isn't the threat.") + " " + threatText(true)
+    sayAloud(feedback.value.slice(2))
+    if (!await wait(2600)) return
+    checking = false
+    askStop()
+  }
   // the threat: their move if the player passed
   function threatMove() {
     const parts = chess.fen().split(" ")
@@ -735,7 +817,7 @@
   }
 
   function noneAnswer() {
-    if (!asking.value || checking) return
+    if (!asking.value || checking || (kind() == "threat" && !showing && passed_())) return
     attempt.gave = "none"
     const there = { free : "Something is free. Find it.", threat : "There is a threat. Find it.", works : "One of the checks works. Find it." }[kind()]
     if (there && !isNone() && !lastTry()) { tryAgain(null, translatePhrase(there)); return }
@@ -800,6 +882,7 @@
     const chosen = availableMoves.value[i].chessJS
     if (asking.value && kind() == "works" && !/[+#]/.test(chosen.san)) { notACheck(chosen); return }
     if (!asking.value) { if (reviewing < 0) detail.value = ""; po.play(chosen, { said }); return }
+    if (showing) { if (!checking) threatPlayed(chosen); return }
     if (kind() == "moves") { sayAloud(spoken(chosen) + "."); findMove(chosen); return }
     if (mayBeGood(chosen) && !record.accept.includes(uciOf(chosen))) checkMove(chosen, said)
     else answerMove(chosen, said)
@@ -954,8 +1037,7 @@
       feedbackClass.value = ""
       sayAloud(feedback.value)
     }
-    else if (kind() == "threat" && !threatShown && threatMove()) {     // first the threat, then what stops it (Henry, Dec 23)
-      threatShown = true
+    else if (kind() == "threat" && showing && threatMove()) {     // first the threat, then what stops it (Henry, Dec 23)
       po.flashArrows([arrow(threatMove(), "red")], 2)
       feedback.value = used + threatText(true)
       feedbackClass.value = "sb-hint"
@@ -983,7 +1065,6 @@
     }
   }
   const HINT_MS = 1000
-  var threatShown = false
   var hints = 0
   const markedFrames = () => marked.map((s) => ({ square : s, color : "blue_frame" }))
   function showScores(show) {
@@ -1076,6 +1157,7 @@
     rate(right)
     setHeading()
     asking.value = false
+    showing = false
     question.value = ""
     tapping.value = false
     feedback.value = ""
@@ -1083,7 +1165,7 @@
     // (right after a hint is still not solved, and says so)
     const help = attempt.help == "hint" ? translateEnglishWords("Hint") : attempt.help == "scores" ? translateEnglishWords("Scores") : ""
     if (firstGave) attempt.gave = firstGave
-    const late = right && !attempt.right && !attempt.help      // (found, but after a wrong answer: green, and not counted as solved)
+    const late = right && !attempt.right && !attempt.help && !given      // (found, but after a wrong answer: green, and not counted as solved)
     verdict.value = { right : attempt.right || late, text,
                       word : late ? translatePhrase("Found on the second try") : attempt.right ? translatePhrase("Solved!") : translatePhrase("Not solved") + (help ? " (" + help + ")" : "") }
     detail.value = translatePhrase("Play it out, or Next.")
