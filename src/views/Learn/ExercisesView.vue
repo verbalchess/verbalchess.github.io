@@ -366,7 +366,7 @@
     }
   }
 
-  const QUESTIONS = { free : "Did their move leave anything to take?", threats : "What does their move threaten?",
+  const QUESTIONS = { free : "Did their move leave anything to take?", threats : "Find their threat, and play a move that stops it.",
                       checks : "Play every check you have.", captures : "Play every capture you have.",
                       works : "Play the check that works, or None Work.",
                       attacked : "Tap your pieces that are attacked." }
@@ -444,6 +444,7 @@
     asking.value = false
     flashing = false
     checking = false
+    threatShown = false
     solvedToTell = false
     lastChange = null
     po.stop()
@@ -578,13 +579,13 @@
   }
   const THREAT_KINDS = { threat_mate_in_one : "mate in one", threat_mate : "a mating attack", threat_capture : "to win material",
                          threat_fork : "a fork", threat_double : "two of your pieces at once" }
-  function threatText() {
+  function threatText(now = false) {
     const k = THREAT_KINDS[record.bucket]
-    return translatePhrase("They threatened") + " " + (k ? translatePhrase(k) + " (" + record.threatSan + ")" : record.threatSan) + "."
+    return translatePhrase(now ? "They threaten" : "They threatened") + " " + (k ? translatePhrase(k) + " (" + record.threatSan + ")" : record.threatSan) + "."
   }
   function meetsText() {
     const best = moveFrom(chess.fen(), record.accept[0])
-    return best ? best.san + " " + translatePhrase("meets it.") : ""
+    return best ? best.san + " " + translatePhrase("stops it.") : ""
   }
   function threatArrows(played) {
     const list = []
@@ -721,9 +722,9 @@
     else if (isNone())
       finish(false, chosen.san + ". " + translatePhrase("Their move threatens nothing."), threatArrows(chosen), chosen)
     else if (record.accept.includes(uci))
-      finish(true, translatePhrase("Yes:") + " " + threatText() + " " + chosen.san + " " + translatePhrase("meets it."), [], chosen, said)
+      finish(true, translatePhrase("Yes:") + " " + threatText() + " " + chosen.san + " " + translatePhrase("stops it."), [], chosen, said)
     else
-      finish(false, chosen.san + " " + translatePhrase("doesn't meet it.") + " " + threatText() + " " + meetsText(), threatArrows(chosen), chosen)
+      finish(false, chosen.san + " " + translatePhrase("doesn't stop it.") + " " + threatText() + " " + meetsText(), threatArrows(chosen), chosen)
   }
 
   // ---- Your Checks, Your Captures: play every one
@@ -860,6 +861,13 @@
       feedbackClass.value = ""
       sayAloud(feedback.value)
     }
+    else if (kind() == "threat" && !threatShown && threatMove()) {     // first the threat, then what stops it (Henry, Dec 23)
+      threatShown = true
+      po.flashArrows([arrow(threatMove(), "red")], 2)
+      feedback.value = used + threatText(true)
+      feedbackClass.value = "sb-hint"
+      sayAloud(feedback.value)
+    }
     else if (oneMove())                  // the moves that answer it
       po.showHint(goodMoves(), used)
     else if (kind() == "moves") {        // one not found yet
@@ -882,6 +890,7 @@
     }
   }
   const HINT_MS = 1000
+  var threatShown = false
   var hints = 0
   const markedFrames = () => marked.map((s) => ({ square : s, color : "blue_frame" }))
   function showScores(show) {
