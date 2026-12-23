@@ -94,7 +94,7 @@
            calculateChessBoardRect, isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
   import { buildWordList, parseGameWordsSaid } from '@/composables/parsePlay.js'
   import { buildAvailableMoves } from '@/composables/blindfoldSupport.js'
-  import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
+  import { fenToPosition, positionWords, sentenceWords } from '@/composables/boardRebuild.js'
   import { numberFromWords, NUMBER_WORD_LIST } from '@/composables/numberWords.js'
   import { usePlayOn, moveFrom, arrow, uciOf } from '@/composables/playOn.js'
   import { warmUpStockfish } from '@/composables/stockfishEngine.js'
@@ -124,7 +124,7 @@
         "bishops knights rooks attacker defender"
   emit("word-list", LIST_WORDS)
   // (a quiet screen, App.vue: what's said here is asked for)
-  const tell = (text) => { if (text) emit('string-to-speak', true, text, true) }
+  const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
   const sayAsOpponent = (text) => emit('string-to-speak', false, text, true)
 
   // ---- the lessons done, per profile
