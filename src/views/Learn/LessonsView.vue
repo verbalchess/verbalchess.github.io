@@ -39,16 +39,16 @@
             <!-- the lesson: everything that was said stays, the newest at the bottom -->
             <!-- a side line (What if...?): shaded, with its own moves; the lesson waits underneath -->
             <div v-if="aside" role="log" class="le-aside">
-              <div class="le-aside-title">{{ aside.line.ask }}<span v-if="aside.line.ours" class="le-ours">Not in the book: worked out with Stockfish.</span></div>
+              <div class="le-aside-title"><small>Side line</small> {{ aside.line.ask }}<span v-if="aside.line.ours" class="le-ours">Not in the book: worked out with Stockfish.</span></div>
               <template v-for="(x, i) in aside.said" :key="i">
-                <ion-button v-if="x.line" class="le-whatif" fill="outline" @click="openLine(x)">{{ x.text }}{{ x.seen ? " ✓" : "" }}</ion-button>
-                <div v-else :class="x.kind">{{ x.text }}</div>
+                <ion-button v-if="x.line" class="le-whatif" fill="outline" @click="openLine(x)"><span><small>Side line</small> {{ x.text }}{{ x.seen ? " ✓" : "" }}</span></ion-button>
+                <div v-else :class="x.kind"><div v-if="x.kind == 'le-ask' && aside.find && i == lastAsk(aside.said)" class="le-tomove">{{ yourMove }}</div>{{ x.text }}</div>
               </template>
             </div>
             <div v-else-if="mode != ALONE" role="log">
               <template v-for="(x, i) in record" :key="i">
-                <ion-button v-if="x.line" class="le-whatif" fill="outline" @click="openLine(x)">{{ x.text }}{{ x.seen ? " ✓" : "" }}</ion-button>
-                <div v-else :class="[x.kind, { 'le-old' : isOld(x) }]">{{ x.text }}</div>
+                <ion-button v-if="x.line" class="le-whatif" fill="outline" @click="openLine(x)"><span><small>Side line</small> {{ x.text }}{{ x.seen ? " ✓" : "" }}</span></ion-button>
+                <div v-else :class="[x.kind, { 'le-old' : isOld(x) }]"><div v-if="x.kind == 'le-ask' && mode == GUIDED && !choices.length && i == lastAsk(record)" class="le-tomove">{{ yourMove }}</div>{{ x.text }}</div>
               </template>
             </div>
             <template v-else>
@@ -279,6 +279,8 @@
   }
   // (paler: all before the last answer, and every question but the last)
   const isOld = (x) => x.n < nowAt.value - 1 || (x.kind == "le-ask" && x != record.value.findLast((y) => y.kind == "le-ask"))
+  const lastAsk = (list) => list.findLastIndex((x) => x.kind == "le-ask")
+  const yourMove = ref("")             // whose move it is, over the question
   function explain(text) {
     told.value = text
     add("le-told", text)
@@ -303,6 +305,7 @@
     title.value = book.title
     heading.value = (lesson.example ? "Example " + lesson.example + ": " : "") + lesson.name
     orientation.value = lesson.side == "w" ? "white" : "black"
+    yourMove.value = "Your move: " + (lesson.side == "w" ? "White" : "Black")
     if (showState.value != SHOW_LESSON) {
       showState.value = SHOW_LESSON
       emit("word-list", LESSON_WORDS)
@@ -385,8 +388,8 @@
       po.showFen(step().fen)
     }
     saidBefore[n] = record.value.length
+    offer(step().lines, true)          // (above the question, which stays last: Henry, Dec 23)
     question(step().ask)
-    offer(step().lines, true)
     tell(ask.value)
     if (step().choices) { choices.value = step().choices; busy = false }
     else { allowMoves(); if (aside.value) return }
@@ -1048,13 +1051,17 @@
 .le-feedback.le-bad { background: rgba(224, 82, 82, 0.14); border-left-color: #e05252; }
 .le-bad { color: #e05252; }
 .le-old { opacity: 0.6; }
-.le-whatif { display: block; width: fit-content; margin: 4px 10px 10px 22px; text-transform: none; font-size: 16px; white-space: normal; }
+.le-whatif { display: block; width: fit-content; margin: 4px 10px 10px 22px; text-transform: none; font-size: 15px; white-space: normal; letter-spacing: 0;
+             --color: #7a45b8; --border-color: #9a6fd0; --border-style: dashed; --border-radius: 10px; --padding-top: 8px; --padding-bottom: 8px; min-height: 40px; }
+.le-whatif small, .le-aside-title small { display: inline-block; margin-right: 6px; padding: 2px 7px; border-radius: 6px; background: #7a45b8; color: #fff; font-size: 12px; font-weight: 600; }
+.le-tomove { font-size: 14px; font-weight: 600; opacity: 0.85; margin-bottom: 3px; }
 .le-aside { margin: 6px 4px; padding: 6px 4px 10px; border-radius: 12px; border: 2px dashed #9a6fd0; background: rgba(140, 90, 200, 0.12); }
 .le-aside-title { font-size: 18px; font-weight: 700; margin: 6px 12px; }
 .le-ours { display: block; font-size: 14px; font-weight: 400; font-style: italic; opacity: 0.8; }
 .le-aside .le-moves { font-size: 18px; font-weight: 600; opacity: 1; }
 .le-moves { margin: 10px 20px; font-size: 16px; line-height: 1.45; text-align: left; opacity: 0.8; }
 /* on black the same shading nearly disappears, so it is solid and stronger */
+.text-dark .le-whatif { --color: #d3b8f5; --border-color: #b08be0; }
 .text-dark .le-aside { background: #2a1f3d; border-color: #b08be0; }
 .text-dark .le-told { background: #34373d; border-left-color: #9aa0aa; }
 .text-dark .le-feedback { background: #34373d; }
