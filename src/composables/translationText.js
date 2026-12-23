@@ -14270,6 +14270,14 @@ const phraseJson =
         "pt": "Os jogadores conseguem"
     },
     {
+        "en": "Exercise rating",
+        "es": "Puntuación del ejercicio",
+        "fr": "Classement de l'exercice",
+        "de": "Übungswertung",
+        "it": "Punteggio dell'esercizio",
+        "pt": "Pontuação do exercício"
+    },
+    {
         "en": "Endgame rating",
         "es": "Puntuación de finales",
         "fr": "Classement de finales",

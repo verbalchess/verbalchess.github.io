@@ -21,7 +21,7 @@
 //                       position's record keep, line, elo, opp and success, to play it again }
 
 // An exercise attempt (Exercises), kept once it's answered: { id, at, position (the record's
-//                       id), exercise, mode, color, fen and setup (as they were on the board,
+//                       id), exercise, color, fen and setup (as they were on the board,
 //                       mirrored or not), rating, bucket, answer, accept, threat, threatSan,
 //                       count, right, gave (the move played, "none", or ""), found (how many, in
 //                       the exercises that ask for all), help : "hint" | "scores" | null,

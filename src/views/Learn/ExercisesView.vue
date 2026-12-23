@@ -9,7 +9,7 @@
                     @toolbar-click="explainTourToolbarClick" />
       </div>
 
-      <!-- the exercises, each with its ratings, and the history -->
+      <!-- the exercises, each with its rating, and the history -->
       <div v-show="showState == SHOW_LIST">
         <TopLine :style="styleTopline" :title="listTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="listTopline"/>
         <ion-list id="exercise-list" :style="styleMiddle">
@@ -18,15 +18,22 @@
           </ion-item>
           <ion-item v-for="(row, i) in listRows" :key="i" button @click="pickRow(i)">
             <ion-label class="ex-row">
-              <div class="ex-name">{{ row.name }}</div>
-              <div v-if="row.ratings" class="ex-ratings">{{ row.ratings }}</div>
+              <div class="ex-name">{{ row.name }}<span v-if="row.rating" class="ex-rated"> · {{ row.rating }}</span></div>
             </ion-label>
           </ion-item>
         </ion-list>
         <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="0" @toolbar-click="listToolbarClick" />
       </div>
 
-      <!-- Options: play as, mode, nothing to find, engine, skill -->
+      <!-- this exercise's rating, by a slider or said -->
+      <div v-if="showState == SHOW_SLIDER" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+        <TopLine :style="styleTopline" :title="exerciseTitle + ': ' + ratingTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="sliderTopline"/>
+        <RatingSlider :style="styleMiddle" class="ex-slider" :title="ratingTitle" :lowest="LOWEST_EXERCISE" :highest="HIGHEST_EXERCISE"
+                      :value="sliderValue" :note="voiceOn ? sliderNote : ''" @change="setRating" />
+        <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
+      </div>
+
+      <!-- Options: nothing to find, engine, skill -->
       <div v-if="showState == SHOW_MULTI_OPTIONS">
         <MultiOptions :displayArray="options.options.value" :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
                       @item-selected="options.openOption" @toolbar-click="options.optionsButton" />
@@ -52,17 +59,16 @@
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :flagBadMove="availableMoves.length > 0" :canPromoteToAnyPiece="false"
                           :earlyPick="asking ? kind() == 'moves' : po.phase.value == po.THINKING"
-                          :setSquareColor="squareMarks" :arrows="arrows" @board-move="(i) => boardMove(i)" :pieceSet="pieceSet"
+                          :setSquareColor="squareMarks" :arrows="arrows" @board-move="(i) => boardMove(i)"
                           :reportFromTo="tapping" :resetFromTo="resetFromTo" @board-from-to-tap="squareTap" />
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="ex-heading" aria-live="polite">{{ heading }}</div>
+            <!-- the player's rating in this exercise: a tap sets it -->
+            <button v-if="ratingLine" type="button" class="ex-rating" @click="showSlider(false)">{{ ratingLine }} ›</button>
             <!-- the colour played, then how the player stands on the board -->
             <div v-if="taskText" class="ex-task" aria-live="polite">{{ taskText }}</div>
             <div v-if="question" class="ex-question">{{ question }}</div>
-            <div v-if="pieceLines.length" class="ex-pieces">
-              <div v-for="(line, i) in pieceLines" :key="i">{{ line }}</div>
-            </div>
             <div class="ex-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
             <div v-if="detail" class="ex-detail">{{ detail }}</div>
             <!-- after the answer: the moves played on, to go back or forward to -->
@@ -90,8 +96,10 @@
   // one kind to another (Henry, Dec 19). About a quarter of the positions have nothing
   // to find where an exercise has such positions (Options: 0 to 75%). Right or wrong,
   // the rating changes once per position, and the answer waits on the board for Next.
-  // Board or blindfold, rated separately. One colour per session (Options: play as): a board from the
-  // other side's game is mirrored, so it's the same position from that side.
+  // One colour per session (from the list to Done), picked at random as in the Endgame Trainer:
+  // a board from the other side's game is mirrored, so it's the same position from that side.
+  // The player can set an exercise's rating (a tap on it, or "command rating"). Henry, Dec 23;
+  // blindfold is left out for now.
   // Quiet: the moves are spoken, and a short verdict.
 
   // Henry, Dec 22: made to look and work like the Endgame Trainer. While answering: None and
@@ -110,6 +118,7 @@
   import ExplainTour from '@/components/ExplainTour.vue'
   import AttemptList from '@/components/AttemptList.vue'
   import MoveList from '@/components/MoveList.vue'
+  import RatingSlider from '@/components/RatingSlider.vue'
   import ScoresPanel from '@/components/ScoresPanel.vue'
   import MultiOptions from '@/components/MultiOptions.vue'
   import SingleOption from '@/components/SingleOption.vue'
@@ -120,15 +129,15 @@
   import { buildStyleToolbar, buildStyleTopline, availableWidthHeight, buildStyleMiddle,
            calculateChessBoardRect, isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
   import { buildWordList, parseGameWordsSaid, processDescribe, fileFromWord, rankFromWord } from '@/composables/parsePlay.js'
-  import { buildAvailableMoves, buildPieceLocationStrings } from '@/composables/blindfoldSupport.js'
+  import { buildAvailableMoves } from '@/composables/blindfoldSupport.js'
   import { fenToPosition, positionWords, squareWords } from '@/composables/boardRebuild.js'
-  import { numberFromWords, wordsForNumber, NUMBER_WORD_LIST } from '@/composables/numberWords.js'
+  import { numberFromWords, wordsForNumber, NUMBER_WORD_LIST, ratingFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
   import { useOptionScreens } from '@/composables/optionScreens.js'
   import { usePlayOn, moveFrom, arrow, uciOf } from '@/composables/playOn.js'
   import { warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
   import { keepOpen, closeOpen, loadAttempts } from '@/composables/attemptsData.js'
-  import { EXERCISE_LIST, MODES, NONE_SHARES, asColour, queensOnly, loadExerciseIndex, nextExercise, loadExerciseSettings,
+  import { EXERCISE_LIST, NONE_SHARES, LOWEST_EXERCISE, HIGHEST_EXERCISE, setExerciseRating, asColour, queensOnly, loadExerciseIndex, nextExercise, loadExerciseSettings,
            saveExerciseSettings, loadExerciseRating, saveExerciseRating, playerRating, rateAnswer, loadSeen,
            addSeen } from '@/composables/exerciseData.js'
 
@@ -146,7 +155,7 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const SHOW_LIST = 0, SHOW_EXERCISE = 1, SHOW_EXPLAINTOUR = 2, SHOW_HISTORY = 3, SHOW_MULTI_OPTIONS = 4, SHOW_SINGLE_OPTION = 5
+  const SHOW_LIST = 0, SHOW_EXERCISE = 1, SHOW_EXPLAINTOUR = 2, SHOW_HISTORY = 3, SHOW_MULTI_OPTIONS = 4, SHOW_SINGLE_OPTION = 5, SHOW_SLIDER = 6
   const showState = ref(SHOW_LIST)
   const NAMES = { free : "Free Pieces", threats : "Their Threats", checks : "Your Checks", captures : "Your Captures",
                   attacked : "Attacked Pieces" }
@@ -159,11 +168,12 @@
 
   // ---- voice
   // (a word of each name says it: no numbers)
-  const LIST_WORDS = "command done explain mute listen scroll up down options board blindfold none white black " +
+  const LIST_WORDS = "command done explain mute listen scroll up down options none " +
                      "free pieces threats threat checks captures attacked exercise history"
   const HISTORY_WORDS = "command done explain mute listen scroll up down exercise " + NUMBER_WORD_LIST + " forty fifty sixty seventy eighty ninety"
   const EXERCISE_WORDS = buildWordList("computer", languageInUse) +
-        " command done explain mute listen none all hint show hide scores next repeat read back"
+        " command done explain mute listen none all hint show hide scores next repeat read back rating"
+  const SLIDER_WORDS = "command done explain mute listen rating " + RATING_WORD_LIST
   emit("word-list", LIST_WORDS)
 
   // quiet (App.vue QUIET_SCREENS): the moves, a short verdict, and what the player asks for
@@ -174,19 +184,13 @@
   const settings = ref(loadExerciseSettings())
   const listRows = ref([])
   const colourName = (c) => translateEnglishWords(c == "w" ? "White" : "Black")
-  const modeName = (mode) => translateEnglishWords(mode == "blindfold" ? "Blindfold" : "Board")
   const ENGINE_NAMES = { stockfish : "Stockfish", maia : "Maia" }
-  const ratingText = (r) => r ? Math.round(r.r).toLocaleString() : translateEnglishWords("new")
   function buildList() {
     listRows.value = [...EXERCISE_LIST.map((ex) => ({
-      name : name(ex),
-      ratings : ratingText(loadExerciseRating(ex, "board")) + " (" + translateEnglishWords("board") + ") · " +
-                ratingText(loadExerciseRating(ex, "blindfold")) + " (" + translateEnglishWords("blindfold") + ")" })),
+      name : name(ex), rating : Math.round((loadExerciseRating(ex) || { r : 0 }).r) })),     // (none until it's been played)
       { name : historyTitle }]
   }
   const settingsLine = computed(() => [
-    translatePhrase("Play as") + ": " + colourName(settings.value.colour),
-    translatePhrase("Mode") + ": " + modeName(settings.value.mode),
     translatePhrase("Nothing to find") + ": " + settings.value.noneShare + "%",
     translatePhrase("Opponent is") + ": " + ENGINE_NAMES[settings.value.engine] + " " + translatePhrase("at Skill") + " " + settings.value.skill
   ].join(" · "))
@@ -219,7 +223,7 @@
   const optionsWordsSpoken = ref("")
   const optionsWordsSpokenTrigger = ref(0)
   const STRONGEST = 20
-  const O_NONE = 2
+  const O_NONE = 0
   function optionChoices() {
     const now = settings.value
     const skills = Array.from({ length : STRONGEST + 1 }, (_, i) => i)
@@ -227,14 +231,10 @@
       (now.engine == "maia" ? maiaRating(n) : n == STRONGEST ? translatePhrase("Maximum") : 1350 + 80 * n) + ")"
     const said = (n) => n ? wordsForNumber(n) : "zero"
     return [
-      { heading : translatePhrase("Play as"), headingWords : "play as", key : "colour", values : ["w", "b"], current : now.colour,
-        display : [colourName("w"), colourName("b")], displayWords : ["white", "black"], currentString : colourName(now.colour) },
-      { heading : translatePhrase("Mode"), headingWords : "mode", key : "mode", values : MODES, current : now.mode,
-        display : MODES.map(modeName), displayWords : MODES, currentString : modeName(now.mode) },
       { heading : translatePhrase("Nothing to find"), headingWords : "nothing to find", key : "noneShare", values : NONE_SHARES,
         current : now.noneShare, display : NONE_SHARES.map((n) => n + "%"), displayWords : NONE_SHARES.map(said),
         currentString : now.noneShare + "%" },
-      { heading : translateEnglishWords("Engine"), headingWords : "engine", key : "engine", values : ["stockfish", "maia"], current : now.engine,
+      { heading : translatePhrase("Engine for Opponent"), headingWords : "engine opponent", key : "engine", values : ["stockfish", "maia"], current : now.engine,
         display : ["1 : Stockfish", "2 : Maia"], displayWords : ["one", "two maia"], currentString : ENGINE_NAMES[now.engine] },
       { heading : translatePhrase("Skill"), headingWords : "skill", key : "skill", values : skills, current : now.skill,
         display : skills.map(skillName), displayWords : skills.map((n) => "skill " + said(n)), currentString : skillName(now.skill) },
@@ -269,8 +269,8 @@
   function buildHistory() {
     attempts = loadAttempts("exerciseAttempts").filter((a) => NAMES[a.exercise])
     historyRows.value = attempts.map((a) => ({
-      id : a.id, fen : askedFen(a), side : a.color, right : a.right, name : name(a.exercise) + " · " + modeName(a.mode),
-      about : [resultOf(a), translatePhrase("Board Rating") + " " + a.rating,
+      id : a.id, fen : askedFen(a), side : a.color, right : a.right, name : name(a.exercise) + " · " + a.rating,
+      about : [resultOf(a),
                ...(a.moves.length ? [translateEnglishWords("Moves") + ": " + Math.ceil(a.moves.length / 2)] : []), whenText(a.at)].join(" · ") }))
   }
   function showHistory() {
@@ -295,7 +295,7 @@
     if (showState.value != SHOW_EXERCISE) enterExercise()
     chess = new Chess(askedFen(a))
     setSide()
-    heading.value = name(exercise) + " · " + modeName(a.mode)
+    heading.value = name(exercise) + " · " + a.rating
     detail.value = resultOf(a) + " · " + whenText(a.at)
     po.begin(chess.fen(), playerColour, a.moves)
     po.showFen(chess.fen())
@@ -308,7 +308,8 @@
   // ---- one exercise
   var exercise = "threats"
   const exerciseTitle = ref("")
-  var player = null                    // the rating for this exercise and mode
+  var player = null                    // the rating for this exercise
+  var sessionColour = "w"              // the colour played, from the list to Done
   var seen = new Set()
   var record = null
   var chess = null                     // the position asked about: after the opponent's move
@@ -319,8 +320,7 @@
   const asking = ref(false)            // the question isn't answered yet
   const orientation = ref("white")
   const boardSize = ref(100)
-  const pieceSet = ref("regular")
-  const pieceLines = ref([])
+  const ratingLine = ref("")
   const heading = ref("")
   const question = ref("")
   const playsAs = ref("")
@@ -348,18 +348,6 @@
       if (po.phase.value == po.PLAYING) sayAloud(translatePhrase("Solved!"))      // (a mate says it all)
       solvedToTell = false
     }
-  }
-
-  const blind = () => settings.value.mode == "blindfold"
-  function blindPieces(on) {
-    pieceSet.value = (blind() && on) ? "two_disks" : "regular"
-    if (blind() && on && chess) {
-      const lists = buildPieceLocationStrings(chess.board(), playerColour == "w")
-      const line = (text) => text.replace(/^White : /, colourName("w") + ": ").replace(/^Black : /, colourName("b") + ": ")
-      pieceLines.value = [line(lists.your), line(lists.opponent)]
-    }
-    else
-      pieceLines.value = []
   }
 
   const QUESTIONS = { free : "Did their move leave anything to take?", threats : "What does their move threaten?",
@@ -406,9 +394,10 @@
     if (!exercise) return
     clearBoard()
     exerciseTitle.value = name(exercise)
+    sessionColour = Math.random() < 0.5 ? "w" : "b"
     enterExercise()
     const thisStart = starts
-    player = await playerRating(exercise, settings.value.mode)
+    player = await playerRating(exercise)
     if (thisStart != starts) return
     seen = loadSeen(exercise)
     startPosition()
@@ -445,8 +434,7 @@
     question.value = ""
     playsAs.value = ""
     heading.value = ""
-    pieceLines.value = []
-    pieceSet.value = "regular"
+    ratingLine.value = ""
     availableMoves.value = []
     tapping.value = false
     found = []; mistakes = []; marked = []
@@ -478,7 +466,7 @@
       feedback.value = translatePhrase("No positions are left for this exercise.")
       return
     }
-    record = queensOnly(asColour(picked, settings.value.colour))       // (one colour per session: mirrored if need be)
+    record = queensOnly(asColour(picked, sessionColour))       // (one colour per session: mirrored if need be)
     if (kind() == "moves" && !record.count) {      // (only a promotion to another piece did it)
       seen.add(record.id)
       startPosition()
@@ -507,7 +495,6 @@
     question.value = exercise == "free" ? "" : translatePhrase(QUESTIONS[exercise])     // (Free Pieces: the name says it)
     po.begin(chess.fen(), playerColour)
     po.showFen(chess.fen())
-    blindPieces(true)
     if (oneMove())
       po.playersTurn()                   // (Stockfish looks at the moves: the answer is played on from)
     else if (kind() == "squares") {
@@ -841,16 +828,65 @@
     if (lastChange != null) return
     const before = Math.round(player.r)
     player = rateAnswer(player, record.rating, right)
-    saveExerciseRating(exercise, settings.value.mode, player)
+    saveExerciseRating(exercise, player)
     lastChange = Math.round(player.r) - before
     seen.add(record.id)
     addSeen(exercise, record.id)
   }
-  // "Board Rating 800 - You 711", and after an answer "... - You 694 (-17)" (Henry, Dec 19)
+  // "Your Checks · 800" (the position's), and "Exercise rating: 711" (the player's), after an
+  // answer "... 694 (-17)": as in the Endgame Trainer (Henry, Dec 23)
   function setHeading() {
     const change = lastChange != null ? " (" + (lastChange >= 0 ? "+" : "") + lastChange + ")" : ""
-    heading.value = translatePhrase("Board Rating") + " " + record.rating + " - " + translatePhrase("You") + " " +
-                    Math.round(player.r) + change
+    heading.value = name(exercise) + " · " + record.rating
+    ratingLine.value = ratingTitle + ": " + Math.round(player.r) + change
+  }
+
+  // ---- this exercise's rating, set by the player. No level names: for some exercises it says
+  // how busy the board is, not how strong the player
+  const ratingTitle = translatePhrase("Exercise rating")
+  const sliderNote = translatePhrase("Move the slider, or say the rating: command seventeen twenty four.")
+  const voiceOn = connectionStore.getUseVoice != "no"
+  const sliderValue = ref(1500)
+  var ratingWasSet = false
+  function showSlider(said) {
+    if (!player || !ratingLine.value) return
+    ratingWasSet = false
+    sliderValue.value = Math.max(LOWEST_EXERCISE, Math.min(HIGHEST_EXERCISE, Math.round(player.r)))
+    showState.value = SHOW_SLIDER
+    emit("word-list", SLIDER_WORDS)
+    if (said) sayAloud(ratingTitle + ": " + Math.round(player.r) + ". " + sliderNote)
+  }
+  function setRating(r) {
+    if (r == Math.round(player.r)) return
+    player = setExerciseRating(exercise, r)
+    sliderValue.value = player.r
+    ratingWasSet = true
+  }
+  // Done: back to the position, or, if it isn't answered yet, on to one at the new rating
+  function sliderDone() {
+    showState.value = SHOW_EXERCISE
+    emit("word-list", EXERCISE_WORDS)
+    nextTick(updateWidthHeights)
+    if (!ratingWasSet) return
+    if (asking.value || lastChange == null) startPosition()
+    else ratingLine.value = ratingTitle + ": " + Math.round(player.r)
+  }
+  function sliderTopline(what) {
+    if (what == "done") sliderDone()
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
+  function sliderWords(words) {
+    const has = (w) => words.includes(w)
+    if (has("done")) sliderDone()
+    else if (has("mute")) setMuted(true)
+    else if (has("listen")) setMuted(false)
+    else if (has("explain")) explainTourInitialize()
+    else if (has("command")) {
+      const r = ratingFromWords(words)
+      if (r) setRating(r)
+      sayAloud(r ? ratingTitle + ": " + Math.round(player.r) + "."
+                 : translatePhrase("Say the rating again, for example: command rating seventeen twenty four."))
+    }
   }
   // chosen: the move that answered it. A right one stands, with its square green, and the
   // engine replies; after a wrong one the piece goes back and it's the player's move again.
@@ -863,7 +899,6 @@
     asking.value = false
     question.value = ""
     tapping.value = false
-    blindPieces(false)
     feedback.value = (right ? "✓ " : "✗ ") + text
     feedbackClass.value = right ? "ex-good" : "ex-bad"
     detail.value = translatePhrase("Play it out, or Next.")
@@ -887,7 +922,7 @@
   function keepAttempt() {
     if (!record || !attempt || attempt.right == null) return
     const { id, fen, setup, rating, bucket, answer, accept, threat, threatSan, count } = record
-    keepOpen("exerciseAttempts", { position : id, exercise, mode : settings.value.mode, color : playerColour, fen, setup, rating, bucket,
+    keepOpen("exerciseAttempts", { position : id, exercise, color : playerColour, fen, setup, rating, bucket,
                                    answer, accept, threat, threatSan, count, ...attempt, you : Math.round(player.r),
                                    moves : po.moves.value.map((m) => m.san), engine : settings.value.engine, skill : settings.value.skill })
   }
@@ -928,6 +963,7 @@
       if (has("repeat")) { sayAloud([lastMoveText, question.value, feedback.value].filter(Boolean).join(" ")); return }
       if (has("read")) { readBoard(); return }
       if (has("back")) { if (!asking.value) goBack(); return }
+      if (has("rating")) { showSlider(true); return }
     }
     // Attacked: a square marks or unmarks that piece
     if (asking.value && kind() == "squares") {
@@ -957,10 +993,6 @@
     else if (has("listen")) setMuted(false)
     else if (has("options")) options.open()
     else if (has("history") || has("exercise")) showHistory()
-    else if (has("blindfold")) changeSettings({ mode : "blindfold" })
-    else if (has("board")) changeSettings({ mode : "board" })
-    else if (has("white")) changeSettings({ colour : "w" })
-    else if (has("black")) changeSettings({ colour : "b" })
     else if (has("none")) options.openOption(O_NONE)
     else if (exerciseSaid) openExercise(EXERCISE_LIST.indexOf(exerciseSaid))
   }
@@ -994,6 +1026,7 @@
     const words = text.toLowerCase().split(" ").filter((w) => w != "")
     if (showState.value == SHOW_LIST) listWords(words)
     else if (showState.value == SHOW_HISTORY) historyWords(words)
+    else if (showState.value == SHOW_SLIDER) sliderWords(words)
     else exerciseWords(words)
   })
 
@@ -1036,7 +1069,8 @@
       if (explainReturnTo == SHOW_MULTI_OPTIONS) { options.open(); return }
       if (explainReturnTo == SHOW_SINGLE_OPTION) { options.reopen(); return }
       showState.value = explainReturnTo
-      emit("word-list", explainReturnTo == SHOW_LIST ? LIST_WORDS : explainReturnTo == SHOW_HISTORY ? HISTORY_WORDS : EXERCISE_WORDS)
+      emit("word-list", explainReturnTo == SHOW_LIST ? LIST_WORDS : explainReturnTo == SHOW_HISTORY ? HISTORY_WORDS :
+                        explainReturnTo == SHOW_SLIDER ? SLIDER_WORDS : EXERCISE_WORDS)
       nextTick(updateWidthHeights)
     }
   }
@@ -1081,12 +1115,12 @@
 <style scoped>
 .ex-row { white-space: normal; }
 .ex-name { font-size: 18px; font-weight: 600; }
-.ex-ratings { font-size: 15px; opacity: 0.85; margin-top: 2px; }
+.ex-rated { font-weight: 400; }
 .ex-settings { font-style: italic; font-size: 15px; opacity: 0.85; white-space: normal; }
 .ex-heading { font-weight: 600; font-size: 17px; margin: 6px 0 2px; opacity: 0.9; }
 .ex-task { font-size: 20px; font-weight: 700; margin: 6px 0; }
 .ex-question { font-size: 19px; font-weight: 700; margin: 6px 0; }
-.ex-pieces { font-size: 17px; margin: 8px 0; word-spacing: 2px; line-height: 1.5; }
+.ex-rating { background: none; border: none; color: inherit; font: inherit; font-size: 16px; opacity: 0.9; padding: 6px 12px; cursor: pointer; }
 .ex-feedback { margin-top: 8px; font-size: 17px; line-height: 1.4; font-weight: 600; }
 .ex-detail { margin-top: 6px; font-size: 15px; opacity: 0.9; }
 .ex-good { color: #2fb14f; }
