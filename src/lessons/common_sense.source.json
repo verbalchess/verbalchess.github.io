@@ -1,7 +1,7 @@
 {
  "id": "common_sense",
  "title": "Common Sense in Chess",
- "by": "by Emanuel Lasker: a trial, five games",
+ "by": "by Emanuel Lasker, 1895: 48 lessons",
  "unit": "lecture",
  "who": "Lasker",
  "lessons": [
@@ -637,6 +637,1566 @@
    "end": "His pieces on the queen's side never joined in: they might as well have been off the board. So Lasker gives four rules for the opening. One: move only the king's pawn and the queen's pawn. Two: don't move a piece twice. Three: knights before bishops. Four: don't pin his king's knight before he has castled. Six moves, and your army is ready."
   },
   {
+   "id": "cs6",
+   "name": "The Pawn That Cost Too Much",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "The Ruy Lopez. You are White. You castle and leave a pawn unguarded. Lasker says that Black may take it, but must know what he's doing. This Black doesn't.",
+   "steps": [
+    {
+     "move": "Re1",
+     "ask": "Attack the knight. Which move suggests itself first?",
+     "hint": "The rook, on the open file.",
+     "say": "Not the very best, says Lasker, but the most natural one.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bb5",
+      "Nf6",
+      "O-O",
+      "Nxe4"
+     ],
+     "leadSay": "You castle, and Black takes the pawn.",
+     "reply": "Nd6"
+    },
+    {
+     "move": "Nc3",
+     "ask": "He attacks your bishop. Do you save it?",
+     "hint": "Bring out a piece.",
+     "say": "You gain time instead.",
+     "reply": "Nxb5"
+    },
+    {
+     "move": "Nxe5",
+     "ask": "Cunning play. Uncover the rook.",
+     "hint": "The knight on f3.",
+     "say": "Two of your knights can be taken, and both captures are wrong.",
+     "reply": "Nxe5",
+     "lines": [
+      {
+       "ask": "What if he takes the other knight?",
+       "moves": [
+        {
+         "move": "Nxc3"
+        },
+        {
+         "move": "Nxc6+",
+         "say": "It's check from the rook, and the queen is attacked.",
+         "ask": "Check him, and win something.",
+         "hint": "The knight on e5, uncovering the rook."
+        },
+        {
+         "move": "Be7"
+        },
+        {
+         "move": "Nxe7",
+         "say": "If he takes your queen, watch the king.",
+         "ask": "Go on, even if he takes your queen.",
+         "hint": "The same knight."
+        },
+        {
+         "move": "Nxd1"
+        },
+        {
+         "move": "Ng6+",
+         "say": "Check from the rook.",
+         "ask": "Uncover the rook again.",
+         "hint": "The knight."
+        },
+        {
+         "move": "Qe7"
+        },
+        {
+         "move": "Nxe7",
+         "say": "You remain a piece ahead.",
+         "ask": "And now?",
+         "hint": "Take the queen."
+        }
+       ],
+       "end": "Both captures lose.",
+       "at": 13
+      },
+      {
+       "ask": "What should Black have done?",
+       "moves": [
+        {
+         "move": "Be7",
+         "say": "It closes the dangerous file, and brings out a piece. Two great advantages, says Lasker."
+        },
+        {
+         "move": "Nd5"
+        },
+        {
+         "move": "O-O"
+        },
+        {
+         "move": "Nxc6"
+        },
+        {
+         "move": "dxc6"
+        },
+        {
+         "move": "Nxe7+"
+        },
+        {
+         "move": "Kh8"
+        },
+        {
+         "move": "Nxc8"
+        },
+        {
+         "move": "Qxc8",
+         "say": "Your attack has spent itself. Lasker even prefers Black now. A computer calls it about even."
+        }
+       ],
+       "end": "So Re1 wasn't the best move. The next lesson shows a better one.",
+       "at": 13
+      }
+     ]
+    },
+    {
+     "move": "Rxe5+",
+     "ask": "Take back.",
+     "hint": "The rook.",
+     "say": "With check.",
+     "reply": "Be7"
+    },
+    {
+     "move": "Nd5",
+     "ask": "Attack the bishop again.",
+     "hint": "The knight.",
+     "say": "He must castle to save it, and your pieces are pointing at his king.",
+     "reply": "O-O"
+    },
+    {
+     "move": "Nxe7+",
+     "ask": "Take it.",
+     "hint": "The knight.",
+     "say": "Now watch how this attack goes. It comes up often.",
+     "reply": "Kh8"
+    },
+    {
+     "move": "Qh5",
+     "ask": "Threaten mate.",
+     "hint": "The queen.",
+     "say": "You threaten to take on h7, and then the rook gives mate on h5.",
+     "reply": "g6"
+    },
+    {
+     "move": "Qh6",
+     "ask": "Stay close.",
+     "hint": "The queen, one step.",
+     "say": "His king has no air.",
+     "reply": "d6"
+    },
+    {
+     "move": "Rh5",
+     "ask": "It's mate in two. Which is the move?",
+     "hint": "Give up the rook, in front of the queen.",
+     "say": "It threatens mate on h7. He has to take it, and that opens f6.",
+     "reply": "gxh5"
+    },
+    {
+     "move": "Qf6#",
+     "ask": "Finish it.",
+     "hint": "The queen.",
+     "say": "Checkmate."
+    }
+   ],
+   "end": "He took a pawn, and then a knight, while his king stood in the middle. Lasker says take such a pawn, but give it back when your pieces need the time."
+  },
+  {
+   "id": "cs7",
+   "name": "How to Take the Pawn",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "the book",
+   "intro": "The same Ruy Lopez, but now you are Black and you do it well. You take the pawn, and then you use the time he spends on winning it back.",
+   "steps": [
+    {
+     "move": "Nf6",
+     "ask": "He attacks your knight. Which developing move does Lasker like best?",
+     "hint": "The other knight.",
+     "say": "The threat to your pawn on e5 is only apparent: you'd win it back easily.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bb5"
+     ],
+     "reply": "O-O"
+    },
+    {
+     "move": "Nxe4",
+     "ask": "He leaves a pawn unguarded. Do you take it?",
+     "hint": "Take it.",
+     "say": "If you haven't broken any rules, says Lasker, take such a pawn. But don't try to keep it at the cost of your development.",
+     "reply": "d4"
+    },
+    {
+     "move": "Be7",
+     "ask": "He opens the middle. What now?",
+     "hint": "Close the file in front of your king.",
+     "say": "A piece comes out, and your king is safe on the open file.",
+     "reply": "Qe2",
+     "lines": [
+      {
+       "ask": "Why not take a second pawn?",
+       "moves": [
+        {
+         "move": "exd4"
+        },
+        {
+         "move": "Re1"
+        },
+        {
+         "move": "f5"
+        },
+        {
+         "move": "Nxd4",
+         "say": "He threatens to push pawn f3, and wins the knight."
+        }
+       ],
+       "end": "White should win. One pawn is enough.",
+       "at": 9,
+       "first": true
+      }
+     ]
+    },
+    {
+     "move": "Nd6",
+     "ask": "Your knight is attacked. Where to?",
+     "hint": "Back, attacking his bishop.",
+     "say": "It gains a move.",
+     "reply": "Bxc6"
+    },
+    {
+     "move": "bxc6",
+     "ask": "Take back. With which pawn?",
+     "hint": "Not the one that opens the queen's file.",
+     "say": "The other way opens the queen's file for his rook.",
+     "reply": "dxe5",
+     "lines": [
+      {
+       "ask": "What's wrong with taking with the d pawn?",
+       "moves": [
+        {
+         "move": "dxc6"
+        },
+        {
+         "move": "dxe5"
+        },
+        {
+         "move": "Nf5"
+        },
+        {
+         "move": "Rd1"
+        },
+        {
+         "move": "Bd7"
+        },
+        {
+         "move": "e6"
+        },
+        {
+         "move": "fxe6"
+        },
+        {
+         "move": "Ne5",
+         "say": "He attacks the bishop, and threatens a queen check on h5."
+        }
+       ],
+       "end": "Your bishop and your queen would be badly placed.",
+       "at": 13,
+       "first": true
+      }
+     ]
+    },
+    {
+     "move": "Nb7",
+     "ask": "Out of the way.",
+     "hint": "It looks strange, on the edge.",
+     "say": "White has the field to himself, but there is nothing to attack. Lasker likes the side that keeps its pieces a little back.",
+     "reply": "Nd4"
+    },
+    {
+     "move": "O-O",
+     "ask": "Get your king safe.",
+     "hint": "Castle.",
+     "say": "Good.",
+     "reply": "Rd1"
+    },
+    {
+     "move": "Qe8",
+     "ask": "He has put a rook in front of your queen. Step aside.",
+     "hint": "One square.",
+     "say": "Now you want to push your d pawn.",
+     "reply": "Re1"
+    },
+    {
+     "move": "Bc5",
+     "ask": "Your bishop does nothing on e7. Give it work.",
+     "hint": "To a square where it attacks something.",
+     "say": "On this line it has a purpose. That was Black's aim all along.",
+     "reply": "Nb3"
+    },
+    {
+     "move": "Bb6",
+     "ask": "He attacks it. Keep it on the line.",
+     "hint": "One step back.",
+     "say": "Good.",
+     "reply": "Nc3"
+    },
+    {
+     "move": "d5",
+     "ask": "And now the move you've been waiting for.",
+     "hint": "The d pawn.",
+     "say": "Everything is ready to come out."
+    }
+   ],
+   "end": "If Black doesn't have the better game, at least all danger is past, says Lasker. This defence is good."
+  },
+  {
+   "id": "cs8",
+   "name": "Pawns That Only Watch",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "The Ruy Lopez again, but Black begins with pawn a6. Lasker thinks it breaks the rules: it brings out no piece. You are White, and you'll use what it weakens.",
+   "steps": [
+    {
+     "move": "Ba4",
+     "ask": "Take the knight, or keep the bishop?",
+     "hint": "Keep it.",
+     "say": "As a rule, don't give a bishop for a knight so early.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bb5",
+      "a6"
+     ],
+     "reply": "Nf6"
+    },
+    {
+     "move": "O-O",
+     "ask": "Get your king safe before you do anything else.",
+     "hint": "Castle.",
+     "say": "You offer the pawn again.",
+     "reply": "Nxe4"
+    },
+    {
+     "move": "d4",
+     "ask": "Open the game.",
+     "hint": "The queen's pawn.",
+     "say": "A dashing form of attack.",
+     "reply": "b5"
+    },
+    {
+     "move": "Bb3",
+     "ask": "He attacks the bishop.",
+     "hint": "Back.",
+     "say": "His queen's side pawns have moved, and that will matter.",
+     "reply": "d5"
+    },
+    {
+     "move": "dxe5",
+     "ask": "Win your pawn back.",
+     "hint": "Take.",
+     "say": "Good.",
+     "reply": "Be6"
+    },
+    {
+     "move": "c3",
+     "ask": "One exception to the rule about development. Make a home for your bishop.",
+     "hint": "A pawn, so the bishop can go to c2.",
+     "say": "This bishop will be the backbone of your attack on his king. You keep it safe from his knights.",
+     "reply": "Bc5"
+    },
+    {
+     "move": "Nbd2",
+     "ask": "Attack his knight.",
+     "hint": "The other knight.",
+     "say": "Bring it out where it does something.",
+     "reply": "O-O"
+    },
+    {
+     "move": "Bc2",
+     "ask": "Attack it again.",
+     "hint": "The home you made.",
+     "say": "Whether he moves the knight, takes, or guards it, you'll have a splendid game.",
+     "reply": "Nxd2"
+    },
+    {
+     "move": "Qxd2",
+     "ask": "Take back. Which way adds most to the power of your pieces?",
+     "hint": "Your strongest piece.",
+     "say": "Now you threaten knight g5.",
+     "reply": "Ne7"
+    },
+    {
+     "move": "b4",
+     "ask": "Drive the bishop off first.",
+     "hint": "A pawn.",
+     "say": "It takes away c5.",
+     "reply": "Bb6"
+    },
+    {
+     "move": "Ng5",
+     "ask": "Now go for his king.",
+     "hint": "The knight.",
+     "say": "Three pieces look at h7.",
+     "reply": "Bf5",
+     "lines": [
+      {
+       "ask": "What if he drives the knight away?",
+       "moves": [
+        {
+         "move": "h6"
+        },
+        {
+         "move": "Nh7",
+         "ask": "Where does it go?",
+         "hint": "Forward."
+        },
+        {
+         "move": "Re8"
+        },
+        {
+         "move": "Nf6+",
+         "ask": "And now?",
+         "hint": "Give it up."
+        },
+        {
+         "move": "gxf6"
+        },
+        {
+         "move": "Qxh6",
+         "ask": "Go in.",
+         "hint": "The queen."
+        },
+        {
+         "move": "f5"
+        },
+        {
+         "move": "Bg5",
+         "say": "Black has no defence.",
+         "ask": "One more piece.",
+         "hint": "The other bishop."
+        }
+       ],
+       "end": "The pawn on h6 only gave you a target.",
+       "at": 27
+      },
+      {
+       "ask": "What if his knight goes to g6?",
+       "moves": [
+        {
+         "move": "Ng6"
+        },
+        {
+         "move": "Bxg6",
+         "ask": "What now?",
+         "hint": "Take it."
+        },
+        {
+         "move": "hxg6"
+        },
+        {
+         "move": "Qf4",
+         "say": "She's going to h4.",
+         "ask": "Bring the queen round.",
+         "hint": "On her way to h4."
+        },
+        {
+         "move": "Re8"
+        },
+        {
+         "move": "Qh4"
+        },
+        {
+         "move": "f6"
+        },
+        {
+         "move": "Qh7+",
+         "ask": "Go in.",
+         "hint": "The queen."
+        },
+        {
+         "move": "Kf8"
+        },
+        {
+         "move": "Qh8+",
+         "ask": "Go on.",
+         "hint": "One step."
+        },
+        {
+         "move": "Bg8"
+        },
+        {
+         "move": "exf6"
+        },
+        {
+         "move": "gxf6"
+        },
+        {
+         "move": "Nh7+",
+         "ask": "And now?",
+         "hint": "The knight."
+        },
+        {
+         "move": "Kf7"
+        },
+        {
+         "move": "Bh6",
+         "say": "White wins.",
+         "ask": "The last piece.",
+         "hint": "The bishop."
+        }
+       ],
+       "end": "Black's queen's side never came to help.",
+       "at": 27
+      }
+     ]
+    },
+    {
+     "move": "Bxf5",
+     "ask": "He offers to exchange bishops.",
+     "hint": "Take.",
+     "say": "Good.",
+     "reply": "Nxf5"
+    },
+    {
+     "move": "Qd3",
+     "ask": "Attack the knight, and look at h7.",
+     "hint": "The queen.",
+     "say": "He must weaken himself to guard both.",
+     "reply": "g6"
+    },
+    {
+     "move": "Qh3",
+     "ask": "Your queen is attacked. Go where you threaten mate.",
+     "hint": "The h file.",
+     "say": "You threaten mate on h7.",
+     "reply": "h6"
+    },
+    {
+     "move": "g4",
+     "ask": "He attacks your knight. Which move is strongest?",
+     "hint": "A pawn.",
+     "say": "You let him take yours.",
+     "reply": "hxg5"
+    },
+    {
+     "move": "gxf5",
+     "ask": "Take his.",
+     "hint": "The pawn.",
+     "say": "The g file is opening.",
+     "reply": "Qe7"
+    },
+    {
+     "move": "Re1",
+     "ask": "Who's missing?",
+     "hint": "The rook.",
+     "say": "You threaten to push your f pawn, and then the queen goes to h6.",
+     "reply": "f6"
+    },
+    {
+     "move": "fxg6",
+     "ask": "Open it up.",
+     "hint": "Take with the f pawn.",
+     "say": "Now the pawns sweep everything before them.",
+     "reply": "fxe5"
+    },
+    {
+     "move": "Rxe5",
+     "ask": "Go on, whatever it costs.",
+     "hint": "The rook takes.",
+     "say": "Regardless of expense, says Lasker.",
+     "reply": "Bxf2+"
+    },
+    {
+     "move": "Kh1",
+     "ask": "He gives check. Which square?",
+     "hint": "The corner.",
+     "say": "If you take the bishop, he gets some play. Here he has nothing.",
+     "reply": "Qg7"
+    },
+    {
+     "move": "Qe6+",
+     "ask": "Check him.",
+     "hint": "The queen.",
+     "say": "He must go to the corner.",
+     "reply": "Kh8"
+    },
+    {
+     "move": "Rxg5",
+     "ask": "Bring the rook over.",
+     "hint": "Take the pawn.",
+     "say": "Winning easily."
+    }
+   ],
+   "end": "Your king's side pawns won the game. His queen's side pawns stood by like lazy spectators."
+  },
+  {
+   "id": "cs9",
+   "name": "The Slow Way",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "The same position, but Black guards his knight calmly. No mate this time. You are White, and you'll show that his pawns on the queen's side need guarding all game long.",
+   "steps": [
+    {
+     "move": "Nb3",
+     "ask": "He guards the knight with his bishop. Attack the other one.",
+     "hint": "The knight.",
+     "say": "It also makes room for the bishop on c1.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bb5",
+      "a6",
+      "Ba4",
+      "Nf6",
+      "O-O",
+      "Nxe4",
+      "d4",
+      "b5",
+      "Bb3",
+      "d5",
+      "dxe5",
+      "Be6",
+      "c3",
+      "Bc5",
+      "Nbd2",
+      "O-O",
+      "Bc2",
+      "Bf5"
+     ],
+     "leadSay": "The moves of the last lesson, up to the attack on the knight.",
+     "reply": "Bb6"
+    },
+    {
+     "move": "a4",
+     "ask": "Now, what's weak in his position?",
+     "hint": "Attack his pawns on the queen's side.",
+     "say": "The unfortunate pawns serve as a mark for attack again. You threaten to take, exchange the rook, and win the d pawn.",
+     "reply": "Rb8"
+    },
+    {
+     "move": "Nfd4",
+     "ask": "Exchange the piece that guards his centre.",
+     "hint": "The knight on f3.",
+     "say": "One of his good pieces goes.",
+     "reply": "Nxd4"
+    },
+    {
+     "move": "Nxd4",
+     "ask": "Take back.",
+     "hint": "The other knight.",
+     "say": "Good.",
+     "reply": "Bxd4"
+    },
+    {
+     "move": "cxd4",
+     "ask": "And again. With which piece?",
+     "hint": "Not with a piece.",
+     "say": "You have two beautiful bishops, and his c pawn can't come to c5 any more.",
+     "reply": "Bg6"
+    },
+    {
+     "move": "axb5",
+     "ask": "Open the file for your rook.",
+     "hint": "Take.",
+     "say": "Good.",
+     "reply": "axb5"
+    },
+    {
+     "move": "Ra7",
+     "ask": "The a file is yours. How far can the rook go?",
+     "hint": "The rook.",
+     "say": "It stands on the seventh rank, and looks at c7.",
+     "reply": "c6"
+    },
+    {
+     "move": "f3",
+     "ask": "Drive the knight away.",
+     "hint": "A pawn.",
+     "say": "It has to go to a worse square.",
+     "reply": "Ng5"
+    },
+    {
+     "move": "Ra6",
+     "ask": "Attack the weak pawn.",
+     "hint": "The rook, one step back.",
+     "say": "He has to guard it.",
+     "reply": "Rc8"
+    },
+    {
+     "move": "Be3",
+     "ask": "Bring out the bishop.",
+     "hint": "The dark one.",
+     "say": "Good.",
+     "reply": "Ne6"
+    },
+    {
+     "move": "f4",
+     "ask": "Now begin on the king's side.",
+     "hint": "A pawn.",
+     "say": "It threatens to go on to f5.",
+     "reply": "Bxc2"
+    },
+    {
+     "move": "Qxc2",
+     "ask": "Take back, and bring a piece closer.",
+     "hint": "The queen.",
+     "say": "Your queen looks at his king's side now.",
+     "reply": "Qd7"
+    },
+    {
+     "move": "f5",
+     "ask": "Which pawn takes away the most squares from him?",
+     "hint": "The f pawn.",
+     "say": "Your pawns work, his only need protection.",
+     "reply": "Nd8"
+    },
+    {
+     "move": "Qf2",
+     "ask": "You want your strongest piece on the other side.",
+     "hint": "The queen.",
+     "say": "She's on her way to h4.",
+     "reply": "Kh8"
+    },
+    {
+     "move": "Qh4",
+     "ask": "Bring the queen to the side where his king is.",
+     "hint": "The queen.",
+     "say": "She's near h6 and h7.",
+     "reply": "Qb7"
+    },
+    {
+     "move": "f6",
+     "ask": "Open his king's side.",
+     "hint": "The f pawn.",
+     "say": "It can't be taken comfortably.",
+     "reply": "g6"
+    },
+    {
+     "move": "Qh6",
+     "ask": "Move in.",
+     "hint": "The queen.",
+     "say": "You threaten mate on g7.",
+     "reply": "Ne6"
+    },
+    {
+     "move": "Ra3",
+     "ask": "His queen attacks your rook. Where can it help?",
+     "hint": "Back, along the file.",
+     "say": "From there it can go to h3.",
+     "reply": "Rg8"
+    },
+    {
+     "move": "Bd2",
+     "ask": "Bring the bishop to a better line.",
+     "hint": "It's going to b4.",
+     "say": "From b4 it takes f8 away from the knight.",
+     "reply": "Nf8"
+    },
+    {
+     "move": "Bb4",
+     "ask": "The knight on f8 is his last defender. Attack it.",
+     "hint": "The bishop.",
+     "say": "Black is quite helpless."
+    }
+   ],
+   "end": "You didn't need a combination. A better position becomes overpowering, says Lasker, whichever turn he gives the game."
+  },
+  {
+   "id": "cs11",
+   "name": "Steinitz Walks Into It",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "Lasker",
+   "intro": "From Lasker's match with Steinitz. The champion liked a cramped defence with pawn d6. Lasker shows why he never brought his bishop out by way of g7. You are Lasker.",
+   "steps": [
+    {
+     "move": "Bc4",
+     "ask": "You could be happy with this. But what's a more active square for the bishop?",
+     "hint": "It looks at f7.",
+     "say": "Now you threaten knight g5.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bb5",
+      "d6",
+      "d4",
+      "Bd7",
+      "Nc3",
+      "Nge7"
+     ],
+     "reply": "exd4"
+    },
+    {
+     "move": "Nxd4",
+     "ask": "Take back.",
+     "hint": "The knight.",
+     "say": "Now it seems that Black can bring his bishop to g7.",
+     "reply": "g6"
+    },
+    {
+     "move": "Bg5",
+     "ask": "He wants the long diagonal. Take possession of it first.",
+     "hint": "The other bishop.",
+     "say": "It looks at f6.",
+     "reply": "Bg7"
+    },
+    {
+     "move": "Nd5",
+     "ask": "He attacks your knight. What about yours?",
+     "hint": "Attack too.",
+     "say": "Attack and counter-attack.",
+     "reply": "Bxd4"
+    },
+    {
+     "move": "Qxd4",
+     "ask": "He expects you to take on e7. There's something better.",
+     "hint": "The queen!",
+     "say": "He can take her. Look at f6 first.",
+     "reply": "O-O",
+     "lines": [
+      {
+       "ask": "What if he takes the queen?",
+       "moves": [
+        {
+         "move": "Nxd4"
+        },
+        {
+         "move": "Nf6+",
+         "ask": "Check him.",
+         "hint": "The knight."
+        },
+        {
+         "move": "Kf8"
+        },
+        {
+         "move": "Bh6#",
+         "say": "Checkmate.",
+         "ask": "Finish it.",
+         "hint": "The bishop."
+        }
+       ],
+       "end": "So he has to castle.",
+       "at": 19
+      }
+     ]
+    },
+    {
+     "move": "Nf6+",
+     "ask": "She's still there to be taken. What now?",
+     "hint": "The knight.",
+     "say": "The queen can wait.",
+     "reply": "Kh8"
+    },
+    {
+     "move": "Ng4+",
+     "ask": "Uncover the queen.",
+     "hint": "The same knight.",
+     "say": "A check from the queen. Now he has to take her.",
+     "reply": "Nxd4"
+    },
+    {
+     "move": "Bf6+",
+     "ask": "The queens are gone. How do you chase his king?",
+     "hint": "The bishop.",
+     "say": "He has one square.",
+     "reply": "Kg8"
+    },
+    {
+     "move": "Nh6#",
+     "ask": "Finish it.",
+     "hint": "The knight.",
+     "say": "Checkmate."
+    }
+   ],
+   "end": "Steinitz saw it, and never played it. A bishop on g7 is a fine piece, but only if his other pieces have time to help."
+  },
+  {
+   "id": "cs12",
+   "name": "Nobody Was Looking at d7",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "The Evans Gambit. You are White. You give a pawn, and then two more, and in return all your lines are open. Lasker calls this the compromised defence.",
+   "steps": [
+    {
+     "move": "Qb3",
+     "ask": "The weakest point in his camp is f7. Look at it.",
+     "hint": "The queen.",
+     "say": "Bishop and queen on one line.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Bc5",
+      "b4",
+      "Bxb4",
+      "c3",
+      "Ba5",
+      "d4",
+      "exd4",
+      "O-O",
+      "dxc3"
+     ],
+     "leadSay": "He takes everything he can.",
+     "reply": "Qf6"
+    },
+    {
+     "move": "e5",
+     "ask": "Shut him in.",
+     "hint": "A pawn.",
+     "say": "If he takes it, all your lines open.",
+     "reply": "Qg6"
+    },
+    {
+     "move": "Nxc3",
+     "ask": "Take a pawn back, and bring out a piece.",
+     "hint": "The knight.",
+     "say": "Good.",
+     "reply": "Nge7"
+    },
+    {
+     "move": "Ba3",
+     "ask": "Give the other bishop a long line.",
+     "hint": "The edge.",
+     "say": "It looks at e7 and f8.",
+     "reply": "O-O",
+     "lines": [
+      {
+       "ask": "What's Black's best answer?",
+       "moves": [
+        {
+         "move": "Bxc3"
+        },
+        {
+         "move": "Qxc3"
+        },
+        {
+         "move": "b6"
+        },
+        {
+         "move": "Bd3"
+        },
+        {
+         "move": "Qh6"
+        },
+        {
+         "move": "Rfd1"
+        },
+        {
+         "move": "Bb7",
+         "say": "It's hard to see how White makes good two pawns, says Lasker."
+        }
+       ],
+       "end": "So the gambit isn't sound. But castling here is a mistake.",
+       "at": 21
+      }
+     ]
+    },
+    {
+     "move": "Rad1",
+     "ask": "Bring up the last pieces.",
+     "hint": "A rook, to the middle.",
+     "say": "It stands behind your attack on d7.",
+     "reply": "Re8"
+    },
+    {
+     "move": "Ne4",
+     "ask": "Now the knight. He can take it.",
+     "hint": "To the middle.",
+     "say": "It's going to d6 or g5.",
+     "reply": "Qxe4"
+    },
+    {
+     "move": "Bxf7+",
+     "ask": "His queen has gone for the knight. Strike, with check!",
+     "hint": "The bishop.",
+     "say": "He can't take it: the queen is waiting.",
+     "reply": "Kh8"
+    },
+    {
+     "move": "Bg8",
+     "ask": "A strange square. But what does it uncover?",
+     "hint": "One step further.",
+     "say": "The bishop makes way for the queen, who is on her way to f7.",
+     "reply": "d5",
+     "lines": [
+      {
+       "ask": "Was there something simpler?",
+       "moves": [
+        {
+         "move": "Bxe8",
+         "say": "Just take the rook! A computer prefers it by far."
+        },
+        {
+         "move": "Nxe5"
+        },
+        {
+         "move": "Bxe7",
+         "say": "You're well ahead."
+        }
+       ],
+       "end": "The move in the book is prettier, but after it Black still had good ways to defend.",
+       "at": 28,
+       "ours": true
+      }
+     ]
+    },
+    {
+     "move": "exd6",
+     "ask": "He pushed two squares.",
+     "hint": "Take it in passing.",
+     "say": "Your rook joins in.",
+     "reply": "Nxg8"
+    },
+    {
+     "move": "Ng5",
+     "ask": "Attack his queen.",
+     "hint": "The knight.",
+     "say": "It looks at f7 too.",
+     "reply": "Qf5"
+    },
+    {
+     "move": "Qf7",
+     "ask": "Offer your queen.",
+     "hint": "Right next to his.",
+     "say": "She can't be left there.",
+     "reply": "Qxf7"
+    },
+    {
+     "move": "Nxf7#",
+     "ask": "Finish it.",
+     "hint": "The knight.",
+     "say": "Checkmate: his own pieces shut him in."
+    }
+   ],
+   "end": "He had three pawns more, and his king had not one free square."
+  },
+  {
+   "id": "cs13",
+   "name": "The Evergreen Game",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "Anderssen",
+   "intro": "Another famous game by Anderssen, also an Evans Gambit. You are White. Lasker calls one of its moves among the most subtle and profound on record.",
+   "steps": [
+    {
+     "move": "Qb3",
+     "ask": "Look at f7.",
+     "hint": "The queen.",
+     "say": "She and the bishop work together.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Bc5",
+      "b4",
+      "Bxb4",
+      "c3",
+      "Ba5",
+      "d4",
+      "exd4",
+      "O-O",
+      "d3"
+     ],
+     "leadSay": "Pawn d3 is an old defence. Nobody plays it any more.",
+     "reply": "Qf6"
+    },
+    {
+     "move": "e5",
+     "ask": "Chase her.",
+     "hint": "A pawn.",
+     "say": "She must step aside.",
+     "reply": "Qg6"
+    },
+    {
+     "move": "Re1",
+     "ask": "Bring a rook to the middle.",
+     "hint": "Behind the pawn.",
+     "say": "It stands opposite his king.",
+     "reply": "Nge7"
+    },
+    {
+     "move": "Ba3",
+     "ask": "He has pawns, you have time. Bring out the other bishop.",
+     "hint": "The long line.",
+     "say": "It looks at e7.",
+     "reply": "b5"
+    },
+    {
+     "move": "Qxb5",
+     "ask": "He offers a pawn to get his pieces out.",
+     "hint": "Take it.",
+     "say": "Good.",
+     "reply": "Rb8"
+    },
+    {
+     "move": "Qa4",
+     "ask": "She's attacked.",
+     "hint": "One step.",
+     "say": "She still attacks something.",
+     "reply": "Bb6"
+    },
+    {
+     "move": "Nbd2",
+     "ask": "One piece is still at home.",
+     "hint": "The knight.",
+     "say": "It's going to e4.",
+     "reply": "Bb7"
+    },
+    {
+     "move": "Ne4",
+     "ask": "Bring the last knight towards his king.",
+     "hint": "The knight.",
+     "say": "It looks at d6 and f6.",
+     "reply": "Qf5"
+    },
+    {
+     "move": "Bxd3",
+     "ask": "Take the last of his pawns there.",
+     "hint": "The bishop.",
+     "say": "You threaten to uncover it on his queen.",
+     "reply": "Qh5"
+    },
+    {
+     "move": "Nf6+",
+     "ask": "Now, a sacrifice that opens the file.",
+     "hint": "The knight.",
+     "say": "If he takes, your rook sees his king.",
+     "reply": "gxf6"
+    },
+    {
+     "move": "exf6",
+     "ask": "Take back.",
+     "hint": "The pawn.",
+     "say": "The knight on e7 is pinned.",
+     "reply": "Rg8"
+    },
+    {
+     "move": "Rad1",
+     "ask": "He attacks g2 and your knight. Now the famous quiet move.",
+     "hint": "The other rook, to the middle.",
+     "say": "One of the most subtle and profound moves on record, says Lasker.",
+     "reply": "Qxf3"
+    },
+    {
+     "move": "Rxe7+",
+     "ask": "Now everything is ready. Begin.",
+     "hint": "The rook.",
+     "say": "He has to choose how to lose.",
+     "reply": "Nxe7",
+     "lines": [
+      {
+       "ask": "What if the king runs?",
+       "moves": [
+        {
+         "move": "Kd8"
+        },
+        {
+         "move": "Rxd7+",
+         "ask": "Follow him.",
+         "hint": "The same rook."
+        },
+        {
+         "move": "Kc8"
+        },
+        {
+         "move": "Rd8+",
+         "say": "He can take it with king, rook or knight.",
+         "ask": "Go on.",
+         "hint": "The rook."
+        },
+        {
+         "move": "Nxd8"
+        },
+        {
+         "move": "Qd7+",
+         "ask": "And now?",
+         "hint": "The queen."
+        },
+        {
+         "move": "Kxd7"
+        },
+        {
+         "move": "Bf5+",
+         "ask": "A double check.",
+         "hint": "The bishop, uncovering the other rook."
+        },
+        {
+         "move": "Ke8"
+        },
+        {
+         "move": "Bd7#",
+         "say": "Checkmate.",
+         "ask": "Finish it.",
+         "hint": "The bishop."
+        }
+       ],
+       "end": "Either way it's mate.",
+       "at": 39
+      }
+     ]
+    },
+    {
+     "move": "Qxd7+",
+     "ask": "Grand! What is it?",
+     "hint": "Give up the queen.",
+     "say": "The king has to come out.",
+     "reply": "Kxd7"
+    },
+    {
+     "move": "Bf5+",
+     "ask": "A double check.",
+     "hint": "The bishop.",
+     "say": "He can't take, he can only run.",
+     "reply": "Kc6"
+    },
+    {
+     "move": "Bd7#",
+     "ask": "Finish it.",
+     "hint": "The same bishop.",
+     "say": "Checkmate.",
+     "lines": [
+      {
+       "ask": "What if the king goes back instead?",
+       "moves": [
+        {
+         "move": "Ke8"
+        },
+        {
+         "move": "Bd7+",
+         "ask": "Follow him.",
+         "hint": "The same bishop."
+        },
+        {
+         "move": "Kf8"
+        },
+        {
+         "move": "Bxe7#",
+         "say": "Checkmate.",
+         "ask": "Finish it.",
+         "hint": "The other bishop."
+        }
+       ],
+       "end": "He has two squares, and it's mate on both.",
+       "at": 43,
+       "ours": true
+      }
+     ]
+    }
+   ],
+   "end": "Black threatened mate himself. He was one move short, because every one of your checks had to be answered."
+  },
+  {
+   "id": "cs15",
+   "name": "Give the Pawn Back",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "the book",
+   "intro": "The Evans Gambit from the other side. You are Black. You take the pawn, and then you follow Lasker's advice: turn your extra pawn into a good position.",
+   "steps": [
+    {
+     "move": "Bxb4",
+     "ask": "He offers a pawn. You could step back to b6 with a good game. But take it.",
+     "hint": "The bishop.",
+     "say": "Now you must know what to do with it.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Bc5",
+      "b4"
+     ],
+     "reply": "c3",
+     "lines": [
+      {
+       "ask": "What happens if you don't take it?",
+       "moves": [
+        {
+         "move": "Bb6"
+        },
+        {
+         "move": "a4"
+        },
+        {
+         "move": "a6"
+        },
+        {
+         "move": "c3"
+        },
+        {
+         "move": "Nf6"
+        },
+        {
+         "move": "d3"
+        },
+        {
+         "move": "d6"
+        },
+        {
+         "move": "O-O"
+        },
+        {
+         "move": "Ne7",
+         "say": "Pawns c6 and d5 come next."
+        }
+       ],
+       "end": "A small but distinct advantage for Black, says Lasker: his last move didn't bring out a piece.",
+       "at": 7,
+       "first": true
+      }
+     ]
+    },
+    {
+     "move": "Ba5",
+     "ask": "Your bishop is attacked. Where does it go?",
+     "hint": "Where it still holds up his d pawn.",
+     "say": "Lasker's choice.",
+     "reply": "O-O"
+    },
+    {
+     "move": "d6",
+     "ask": "He castles. Under attack, which pawn should you move?",
+     "hint": "The queen's pawn.",
+     "say": "It lets your pieces out, and guards e5.",
+     "reply": "d4"
+    },
+    {
+     "move": "Bb6",
+     "ask": "He offers more pawns. What does Lasker advise?",
+     "hint": "Step back at once.",
+     "say": "You give back the pawn, and keep a sound position.",
+     "reply": "dxe5",
+     "lines": [
+      {
+       "ask": "What if you take on d4?",
+       "moves": [
+        {
+         "move": "exd4"
+        },
+        {
+         "move": "cxd4"
+        },
+        {
+         "move": "Bb6",
+         "say": "The five white pawns on the king's side press on your pieces, and the attack lasts for a long time."
+        }
+       ],
+       "end": "Lasker likes White's chances in that position better. So he goes back at once.",
+       "at": 13,
+       "first": true
+      }
+     ]
+    },
+    {
+     "move": "dxe5",
+     "ask": "Take back.",
+     "hint": "The pawn.",
+     "say": "Now he can exchange queens or go on attacking.",
+     "reply": "Qxd8+"
+    },
+    {
+     "move": "Nxd8",
+     "ask": "Take back. With the king?",
+     "hint": "With the knight.",
+     "say": "It guards f7.",
+     "reply": "Nxe5",
+     "lines": [
+      {
+       "ask": "What if he keeps the queens on?",
+       "moves": [
+        {
+         "move": "Qb3"
+        },
+        {
+         "move": "Qf6"
+        },
+        {
+         "move": "Bd5"
+        },
+        {
+         "move": "Nge7"
+        },
+        {
+         "move": "Bg5"
+        },
+        {
+         "move": "Qg6"
+        },
+        {
+         "move": "Bxe7"
+        },
+        {
+         "move": "Kxe7"
+        },
+        {
+         "move": "Bxc6"
+        },
+        {
+         "move": "Qxc6"
+        },
+        {
+         "move": "Nxe5"
+        },
+        {
+         "move": "Qe6"
+        },
+        {
+         "move": "Qa3+"
+        },
+        {
+         "move": "c5"
+        }
+       ],
+       "end": "You have two bishops and a solid position, says Lasker.",
+       "at": 16
+      }
+     ]
+    },
+    {
+     "move": "Nf6",
+     "ask": "The pawn is gone. Bring out your pieces.",
+     "hint": "The other knight.",
+     "say": "It attacks e4 at once."
+    }
+   ],
+   "end": "The pawns are even, and yours are solid. His a and c pawns need constant care. That was worth a pawn."
+  },
+  {
+   "id": "cs16",
+   "name": "Common Sense Against Trickery",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "the book",
+   "intro": "The King's Bishop's Gambit. You are Black. This is the opening of the Immortal Game, but Lasker says it should lose. Here is how.",
+   "steps": [
+    {
+     "move": "Qh4+",
+     "ask": "He brought out the bishop before the knight. Disturb him.",
+     "hint": "The queen.",
+     "say": "He can't castle any more.",
+     "lead": [
+      "e4",
+      "e5",
+      "f4",
+      "exf4",
+      "Bc4"
+     ],
+     "reply": "Kf1"
+    },
+    {
+     "move": "d5",
+     "ask": "Your queen will be attacked soon. Use the time.",
+     "hint": "Give a pawn back.",
+     "say": "The best policy is the most aggressive one. It opens your lines.",
+     "reply": "Bxd5"
+    },
+    {
+     "move": "g5",
+     "ask": "Both your bishops have open lines. What about the pawn on f4?",
+     "hint": "Guard it with another pawn.",
+     "say": "Your knights need only one move each, so you can spare the time.",
+     "reply": "Nf3"
+    },
+    {
+     "move": "Qh5",
+     "ask": "She's attacked.",
+     "hint": "One step.",
+     "say": "She pins his h pawn and his knight.",
+     "reply": "h4"
+    },
+    {
+     "move": "Bg7",
+     "ask": "An excellent reply. What needs guarding?",
+     "hint": "A piece comes out, and looks at the rook in the corner.",
+     "say": "It guards the rook, and looks at d4 and e5 too. Remember the careless h6 of the first lecture?",
+     "reply": "d4"
+    },
+    {
+     "move": "h6",
+     "ask": "Now guard g5.",
+     "hint": "The pawn.",
+     "say": "Now it's in time.",
+     "reply": "Kg1"
+    },
+    {
+     "move": "Qg6",
+     "ask": "His king steps aside, so your queen isn't safe there.",
+     "hint": "One step.",
+     "say": "She looks at e4.",
+     "reply": "Nc3"
+    },
+    {
+     "move": "Ne7",
+     "ask": "Bring out a knight, and attack his bishop.",
+     "hint": "The knight on g8.",
+     "say": "Everything goes well for White too, but his rooks can't get out.",
+     "reply": "Qd3"
+    },
+    {
+     "move": "c6",
+     "ask": "Drive the bishop back.",
+     "hint": "A pawn.",
+     "say": "Good.",
+     "reply": "Bb3"
+    },
+    {
+     "move": "Bg4",
+     "ask": "Where does your last bishop go?",
+     "hint": "A square where no small piece can attack it.",
+     "say": "A splendid position, and h5 is there as a safe retreat.",
+     "reply": "Bd2"
+    },
+    {
+     "move": "Nd7",
+     "ask": "And the last knight.",
+     "hint": "Out of the way of the rook.",
+     "say": "Good.",
+     "reply": "Kf2"
+    },
+    {
+     "move": "O-O-O",
+     "ask": "Finish your development.",
+     "hint": "Castle.",
+     "say": "Now his weaknesses show. His king and his d pawn stand in front of all your pieces."
+    }
+   ],
+   "end": "Try what he may, the day is gone, says Lasker. You broke no rules, and he broke several. Common sense triumphs over trickery."
+  },
+  {
    "id": "cs5",
    "name": "The Immortal Game",
    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -874,6 +2434,4015 @@
     }
    ],
    "end": "You gave a bishop, both rooks and the queen, and mated with three small pieces. It worked because Black's pieces were still at home."
+  },
+  {
+   "id": "cs17",
+   "name": "The Pawns March",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "The French Defence. You are White. When your pawn goes to e5, Steinitz said, back it up with pawn f4 as soon as you can.",
+   "steps": [
+    {
+     "move": "e5",
+     "ask": "Most players pin the knight here. Lasker likes something more audacious.",
+     "hint": "A pawn.",
+     "say": "The knight has to go.",
+     "lead": [
+      "e4",
+      "e6",
+      "d4",
+      "d5",
+      "Nc3",
+      "Nf6"
+     ],
+     "reply": "Nfd7"
+    },
+    {
+     "move": "f4",
+     "ask": "Back it up.",
+     "hint": "The f pawn.",
+     "say": "That's Steinitz's rule.",
+     "reply": "c5"
+    },
+    {
+     "move": "dxc5",
+     "ask": "He attacks d4. Hold it with pawn c3?",
+     "hint": "Exchange.",
+     "say": "In former years White kept a pawn on d4, and it became a weakness. Exchange it.",
+     "reply": "Bxc5"
+    },
+    {
+     "move": "Qg4",
+     "ask": "His bishop has left the king's side. Use that.",
+     "hint": "The queen.",
+     "say": "She attacks g7.",
+     "reply": "O-O"
+    },
+    {
+     "move": "Bd3",
+     "ask": "Aim at his king.",
+     "hint": "The bishop.",
+     "say": "It looks at h7.",
+     "reply": "Nc6"
+    },
+    {
+     "move": "Nf3",
+     "ask": "One more piece.",
+     "hint": "The knight.",
+     "say": "Now you threaten to give the bishop on h7, as you did in the first lecture.",
+     "reply": "f5"
+    },
+    {
+     "move": "Qh3",
+     "ask": "She's attacked.",
+     "hint": "Keep looking at h7.",
+     "say": "Good.",
+     "reply": "Nb4"
+    },
+    {
+     "move": "g4",
+     "ask": "You have only one aim. What is it?",
+     "hint": "Play on his king's side, with a pawn.",
+     "say": "His bishop on c8 is still at home. Don't lose time with pawn a3.",
+     "reply": "Nxd3+",
+     "lines": [
+      {
+       "ask": "What if he brings out his queen?",
+       "moves": [
+        {
+         "move": "Qb6"
+        },
+        {
+         "move": "gxf5"
+        },
+        {
+         "move": "Nxd3+"
+        },
+        {
+         "move": "cxd3"
+        },
+        {
+         "move": "Rxf5"
+        },
+        {
+         "move": "Nxd5",
+         "say": "Your knight attacks his queen."
+        }
+       ],
+       "end": "Lasker thought that White should win now. A computer likes Black better, so be careful with this one.",
+       "at": 21
+      }
+     ]
+    },
+    {
+     "move": "cxd3",
+     "ask": "Take back.",
+     "hint": "The pawn.",
+     "say": "It guards e4 and c4.",
+     "reply": "Nb6"
+    },
+    {
+     "move": "d4",
+     "ask": "Drive the bishop.",
+     "hint": "The d pawn.",
+     "say": "Good.",
+     "reply": "Bb4"
+    },
+    {
+     "move": "Rg1",
+     "ask": "The file is about to open.",
+     "hint": "The rook.",
+     "say": "It stands opposite his king.",
+     "reply": "Qc7"
+    },
+    {
+     "move": "Bd2",
+     "ask": "Bring out the last piece.",
+     "hint": "The bishop.",
+     "say": "Good.",
+     "reply": "Nc4"
+    },
+    {
+     "move": "a3",
+     "ask": "Ask his bishop a question.",
+     "hint": "A pawn.",
+     "say": "Now you have the time.",
+     "reply": "Nxd2"
+    },
+    {
+     "move": "Kxd2",
+     "ask": "Take back.",
+     "hint": "The king.",
+     "say": "He's quite safe there."
+    }
+   ],
+   "end": "You have the open lines, and his bishop on c8 is still asleep. White's game is altogether better, says Lasker."
+  },
+  {
+   "id": "cs18",
+   "name": "A Greedy Pawn",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "Blackburne",
+   "intro": "Schwarz against Blackburne, Berlin 1881. You are Black. A quiet French, until White sees a pawn he can win.",
+   "steps": [
+    {
+     "move": "Bg4",
+     "ask": "He pins your knight. What do you do?",
+     "hint": "The same to him.",
+     "say": "Now the two sides stand alike.",
+     "lead": [
+      "e4",
+      "e6",
+      "d4",
+      "d5",
+      "exd5",
+      "exd5",
+      "Nf3",
+      "Bd6",
+      "Bd3",
+      "Nf6",
+      "O-O",
+      "O-O",
+      "Bg5"
+     ],
+     "reply": "Nc3"
+    },
+    {
+     "move": "Nc6",
+     "ask": "Bring out the other knight.",
+     "hint": "To its best square.",
+     "say": "You leave the d pawn with little guard. Let him see it.",
+     "reply": "Bxf6"
+    },
+    {
+     "move": "Qxf6",
+     "ask": "He exchanges a bishop for a pinned knight: always a great mistake, says Lasker. Take back.",
+     "hint": "The queen.",
+     "say": "Your queen comes out by herself.",
+     "reply": "Nxd5"
+    },
+    {
+     "move": "Qh6",
+     "ask": "He took the pawn, and attacks your queen. Where does she go?",
+     "hint": "Look at h2 as well.",
+     "say": "She attacks h2, and she is safe there.",
+     "reply": "h3"
+    },
+    {
+     "move": "Nxd4",
+     "ask": "He guards h2. Now?",
+     "hint": "Take something in the middle.",
+     "say": "His knights are both in the air, and his king is exposed. Blackburne won easily."
+    }
+   ],
+   "end": "White won a pawn and opened his king's side for it."
+  },
+  {
+   "id": "cs19",
+   "name": "The Sound French",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "the book",
+   "intro": "The French Defence once more, as Lasker advises Black to play it. You are Black.",
+   "steps": [
+    {
+     "move": "dxe4",
+     "ask": "He guards his pawn with the knight. What does Lasker advise?",
+     "hint": "Exchange.",
+     "say": "It avoids the attack you saw in the last lessons.",
+     "lead": [
+      "e4",
+      "e6",
+      "d4",
+      "d5",
+      "Nc3"
+     ],
+     "reply": "Nxe4"
+    },
+    {
+     "move": "Nf6",
+     "ask": "Attack his knight.",
+     "hint": "The knight.",
+     "say": "A piece comes out and gains time.",
+     "reply": "Bd3"
+    },
+    {
+     "move": "c5",
+     "ask": "His d pawn is alone. Attack it.",
+     "hint": "The c pawn.",
+     "say": "In close games, says Lasker, bring this pawn to c5 as early as you can.",
+     "reply": "dxc5"
+    },
+    {
+     "move": "Bxc5",
+     "ask": "Take back.",
+     "hint": "The bishop.",
+     "say": "Good.",
+     "reply": "Nxc5"
+    },
+    {
+     "move": "Qa5+",
+     "ask": "Win the piece back.",
+     "hint": "A check.",
+     "say": "It attacks the king and the knight.",
+     "reply": "c3"
+    },
+    {
+     "move": "Qxc5",
+     "ask": "Now take it.",
+     "hint": "The queen.",
+     "say": "Good.",
+     "reply": "Be3"
+    },
+    {
+     "move": "Qc7",
+     "ask": "She's attacked. A safe square?",
+     "hint": "On the open file.",
+     "say": "Good.",
+     "reply": "Nf3"
+    },
+    {
+     "move": "Nc6",
+     "ask": "One piece still has a good square. Bring it out.",
+     "hint": "The other knight.",
+     "say": "All your pieces will have easy moves now.",
+     "reply": "O-O"
+    },
+    {
+     "move": "b6",
+     "ask": "Castle at once? His two bishops look at your king's side.",
+     "hint": "Bring out the bishop first.",
+     "say": "It would be dangerous to castle in front of two bishops. First bishop b7 and a rook to d8. Your king can wait."
+    }
+   ],
+   "end": "Black has a sound game. Wait with your king, says Lasker, until White has spent some of the force that he has gathered."
+  },
+  {
+   "id": "cs20",
+   "name": "Both Bishops",
+   "fen": "r4rk1/1b2bppp/ppq1pn2/2ppB3/5P2/1P1BP1N1/P1PPQ1PP/R4RK1 w - - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "Lasker",
+   "intro": "Lasker against Bauer, Amsterdam 1889. You are Lasker. When you're clearly stronger where his king stands, attack quickly, and let every move do much.",
+   "steps": [
+    {
+     "move": "Nh5",
+     "ask": "Your bishops look at his king. One piece is in their way... on his side. Exchange it.",
+     "hint": "The knight.",
+     "say": "It attacks the knight that guards h7.",
+     "reply": "Nxh5"
+    },
+    {
+     "move": "Bxh7+",
+     "ask": "Now the first bishop.",
+     "hint": "The usual one.",
+     "say": "He has to take, or he's a pawn down with an open king.",
+     "reply": "Kxh7"
+    },
+    {
+     "move": "Qxh5+",
+     "ask": "Go on.",
+     "hint": "The queen takes back.",
+     "say": "With check.",
+     "reply": "Kg8"
+    },
+    {
+     "move": "Bxg7",
+     "ask": "You gave one bishop. How do you open his king up completely?",
+     "hint": "The other bishop too!",
+     "say": "You give both bishops for two pawns and his king's whole cover.",
+     "reply": "Kxg7",
+     "lines": [
+      {
+       "ask": "What if he doesn't take it?",
+       "moves": [
+        {
+         "move": "f6"
+        },
+        {
+         "move": "Rf3",
+         "say": "It's going to the g file, and he can't hold everything.",
+         "ask": "Bring the last piece.",
+         "hint": "The rook."
+        }
+       ],
+       "end": "He has no time to bring anything back.",
+       "at": 7,
+       "ours": true
+      }
+     ]
+    },
+    {
+     "move": "Qg4+",
+     "ask": "Follow him.",
+     "hint": "The queen.",
+     "say": "If he goes to f6, she mates on g5.",
+     "reply": "Kh7"
+    },
+    {
+     "move": "Rf3",
+     "ask": "Bring the last piece.",
+     "hint": "The rook, one step up.",
+     "say": "It threatens mate on h3.",
+     "reply": "e5"
+    },
+    {
+     "move": "Rh3+",
+     "ask": "The rook follows the queen. Give check with it.",
+     "hint": "The rook.",
+     "say": "He has to give his queen for it.",
+     "reply": "Qh6"
+    },
+    {
+     "move": "Rxh6+",
+     "ask": "Take her.",
+     "hint": "The rook.",
+     "say": "Two bishops for the queen isn't enough: look at the next move.",
+     "reply": "Kxh6"
+    },
+    {
+     "move": "Qd7",
+     "ask": "He has a rook and two bishops for his queen. Which move wins one of them?",
+     "hint": "A square that attacks two things.",
+     "say": "Both bishops are attacked. That was the point of it all.",
+     "reply": "Bf6"
+    },
+    {
+     "move": "Qxb7",
+     "ask": "Take one.",
+     "hint": "The one he can't guard.",
+     "say": "Now you're simply ahead.",
+     "reply": "Kg7"
+    },
+    {
+     "move": "Rf1",
+     "ask": "Bring in the other rook.",
+     "hint": "The open file, behind your pawn.",
+     "say": "It guards f4.",
+     "reply": "Rab8"
+    }
+   ],
+   "end": "This game made the double bishop sacrifice famous. The rest was easy for Lasker: queen against rook and bishop."
+  },
+  {
+   "id": "cs21",
+   "name": "Lines, Lines, Lines",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "Morphy",
+   "intro": "Schulten against Morphy, New York 1857, a King's Gambit. You are Morphy. White's king stands in the middle. Keep it there, and open every line you can.",
+   "steps": [
+    {
+     "move": "d5",
+     "ask": "Open your lines, as in the fifth lecture.",
+     "hint": "A pawn in the middle.",
+     "say": "It lets your bishop out.",
+     "lead": [
+      "e4",
+      "e5",
+      "f4",
+      "exf4",
+      "Bc4"
+     ],
+     "reply": "exd5"
+    },
+    {
+     "move": "f3",
+     "ask": "His king wants to castle. Can you stop that, even for a pawn?",
+     "hint": "Your most advanced pawn.",
+     "say": "You give a pawn, and tear open the ground where his king would live.",
+     "lead": [
+      "Bd6",
+      "Nc3",
+      "Nf6",
+      "d4",
+      "O-O",
+      "Nge2"
+     ],
+     "reply": "gxf3"
+    },
+    {
+     "move": "Nh5",
+     "ask": "Now use the hole you made.",
+     "hint": "The knight goes to the edge.",
+     "say": "It looks at f4 and g3.",
+     "reply": "h4"
+    },
+    {
+     "move": "Re8",
+     "ask": "His king is on the open file.",
+     "hint": "The rook.",
+     "say": "He should have brought out a piece, says Lasker. He moved a pawn.",
+     "reply": "Ne4"
+    },
+    {
+     "move": "Bg3+",
+     "ask": "A strong knight on e4 shuts your file. Disturb his king.",
+     "hint": "A check.",
+     "say": "He has to walk.",
+     "reply": "Kd2"
+    },
+    {
+     "move": "b5",
+     "ask": "He walked to the other side. Open that side too.",
+     "hint": "A pawn, on the wing.",
+     "say": "Quickly, says Lasker, before he's settled.",
+     "lead": [
+      "Bd6",
+      "Kc3"
+     ],
+     "reply": "Bxb5"
+    },
+    {
+     "move": "c6",
+     "ask": "He took it. Attack the bishop, and threaten a check on a5.",
+     "hint": "Another pawn.",
+     "say": "That forces his good knight to leave e4.",
+     "reply": "Nxd6"
+    },
+    {
+     "move": "Qxd6",
+     "ask": "Take back.",
+     "hint": "The queen.",
+     "say": "Now your rook sees down the file.",
+     "reply": "Ba4"
+    },
+    {
+     "move": "Ba6",
+     "ask": "Another piece, on an open line.",
+     "hint": "The bishop.",
+     "say": "It looks at e2.",
+     "reply": "Re1"
+    },
+    {
+     "move": "Nd7",
+     "ask": "And the last knight.",
+     "hint": "Towards b6.",
+     "say": "Good.",
+     "reply": "b3"
+    },
+    {
+     "move": "Nb6",
+     "ask": "It attacks his bishop.",
+     "hint": "The knight.",
+     "say": "Now there are two threats.",
+     "reply": "Bxc6"
+    },
+    {
+     "move": "Rac8",
+     "ask": "He took another pawn. Is that a problem?",
+     "hint": "Your last rook.",
+     "say": "No: every one of your pieces has an open line now.",
+     "reply": "Kd2"
+    },
+    {
+     "move": "Rxc6",
+     "ask": "Begin. Which piece can be given up?",
+     "hint": "Take the bishop.",
+     "say": "It opens the last line.",
+     "reply": "dxc6"
+    },
+    {
+     "move": "Bxe2",
+     "ask": "Now the bishop.",
+     "hint": "Take on e2.",
+     "say": "Exchange the piece that guards d4.",
+     "reply": "Rxe2"
+    },
+    {
+     "move": "Qxd4+",
+     "ask": "Go in.",
+     "hint": "The queen, with check.",
+     "say": "His king is alone.",
+     "reply": "Ke1"
+    },
+    {
+     "move": "Qg1+",
+     "ask": "His king can only run. Which check brings him out?",
+     "hint": "The first rank.",
+     "say": "He has to walk.",
+     "reply": "Kd2"
+    },
+    {
+     "move": "Rd8+",
+     "ask": "One more piece.",
+     "hint": "The rook, with check.",
+     "say": "All your pieces give check now.",
+     "reply": "Kc3"
+    },
+    {
+     "move": "Qc5+",
+     "ask": "Keep him walking.",
+     "hint": "The queen.",
+     "say": "He's nearly out of squares.",
+     "reply": "Kb2"
+    },
+    {
+     "move": "Na4+",
+     "ask": "The last blow.",
+     "hint": "The knight.",
+     "say": "He resigned. If he takes it, the queen mates on b4. If he goes to b1, the knight on c3 wins the queen."
+    }
+   ],
+   "end": "White was ahead in pawns from move 8 to the end. Morphy was ahead in pieces that could move."
+  },
+  {
+   "id": "cs22",
+   "name": "The Queen Stands in the Way",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "Morphy",
+   "intro": "Paulsen against Morphy, New York 1857: perhaps his most famous game. You are Morphy.",
+   "steps": [
+    {
+     "move": "Re8",
+     "ask": "He took a pawn. How do you get it back?",
+     "hint": "Use the open file.",
+     "say": "You threaten to take twice on e5.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Nc3",
+      "Nf6",
+      "Bb5",
+      "Bc5",
+      "O-O",
+      "O-O",
+      "Nxe5"
+     ],
+     "reply": "Nxc6"
+    },
+    {
+     "move": "dxc6",
+     "ask": "He exchanged, and only helped you. Take back.",
+     "hint": "So that a bishop gets a line.",
+     "say": "Your bishop on c8 is free.",
+     "reply": "Bc4"
+    },
+    {
+     "move": "b5",
+     "ask": "Gain some time.",
+     "hint": "A pawn attacks the bishop.",
+     "say": "Your pawns get weaker, but you're so far ahead that he'll never have time for them.",
+     "reply": "Be2"
+    },
+    {
+     "move": "Nxe4",
+     "ask": "He attacks a pawn. Can you take something?",
+     "hint": "Take the pawn.",
+     "say": "You have it back.",
+     "reply": "Nxe4"
+    },
+    {
+     "move": "Rxe4",
+     "ask": "Take back.",
+     "hint": "The rook.",
+     "say": "It stands well there, and it's safe.",
+     "reply": "Bf3"
+    },
+    {
+     "move": "Re6",
+     "ask": "He attacks it.",
+     "hint": "Back, but on the file.",
+     "say": "From e6 it can swing to the king's side.",
+     "reply": "c3"
+    },
+    {
+     "move": "Qd3",
+     "ask": "He wants to play pawn d4. Stop him with an unusual piece.",
+     "hint": "The queen!",
+     "say": "It's rare that a queen can be used to block a pawn. Nothing can attack her there, and his bishop and his rook stay at home.",
+     "reply": "b4"
+    },
+    {
+     "move": "Bb6",
+     "ask": "He attacks the bishop.",
+     "hint": "Back, on the same line.",
+     "say": "It still looks at f2.",
+     "reply": "a4"
+    },
+    {
+     "move": "bxa4",
+     "ask": "He attacks your b pawn. What do you do with it?",
+     "hint": "Take.",
+     "say": "Your queen in his camp is worth more than tidy pawns.",
+     "reply": "Qxa4"
+    },
+    {
+     "move": "Bd7",
+     "ask": "Bring out the last piece.",
+     "hint": "The bishop.",
+     "say": "Now your rooks are connected.",
+     "reply": "Ra2"
+    },
+    {
+     "move": "Rae8",
+     "ask": "Double on the file.",
+     "hint": "The other rook.",
+     "say": "The strongest move, says Lasker. It threatens to take his rook with the queen, and mate.",
+     "reply": "Qa6"
+    },
+    {
+     "move": "Qxf3",
+     "ask": "He came to a6 to drive her away. Look at the square g2.",
+     "hint": "The queen takes!",
+     "say": "An effective, surprising and beautiful coup, says Lasker.",
+     "reply": "gxf3"
+    },
+    {
+     "move": "Rg6+",
+     "ask": "Now what did it open?",
+     "hint": "The rook.",
+     "say": "The file against his king.",
+     "reply": "Kh1"
+    },
+    {
+     "move": "Bh3",
+     "ask": "Bring the bishop.",
+     "hint": "Next to his king.",
+     "say": "You threaten bishop g2, and then a check with mate.",
+     "reply": "Rd1"
+    },
+    {
+     "move": "Bg2+",
+     "ask": "Now use the threat: check him.",
+     "hint": "Check him.",
+     "say": "He can only go back and forth.",
+     "reply": "Kg1"
+    },
+    {
+     "move": "Bxf3+",
+     "ask": "Take something with every check.",
+     "hint": "The f pawn.",
+     "say": "A check from the rook.",
+     "reply": "Kf1"
+    },
+    {
+     "move": "Bg2+",
+     "ask": "Morphy checked again here. Was there something quicker?",
+     "hint": "The bishop goes back to g2.",
+     "say": "He might have decided it at once with rook g2, says Lasker.",
+     "reply": "Kg1",
+     "lines": [
+      {
+       "ask": "How does rook g2 win?",
+       "moves": [
+        {
+         "move": "Rg2",
+         "ask": "Try it.",
+         "hint": "The rook."
+        },
+        {
+         "move": "Qd3"
+        },
+        {
+         "move": "Rxf2+",
+         "ask": "Go on.",
+         "hint": "The rook takes, with check."
+        },
+        {
+         "move": "Kg1"
+        },
+        {
+         "move": "Rg2+",
+         "ask": "And back.",
+         "hint": "The same rook."
+        },
+        {
+         "move": "Kh1"
+        },
+        {
+         "move": "Rg1#",
+         "say": "Checkmate.",
+         "ask": "Finish it.",
+         "hint": "One step."
+        }
+       ],
+       "end": "Even Morphy didn't always see the quickest way.",
+       "at": 43
+      }
+     ]
+    },
+    {
+     "move": "Bh3+",
+     "ask": "Uncover the rook.",
+     "hint": "Back to h3.",
+     "say": "Again a check.",
+     "reply": "Kh1"
+    },
+    {
+     "move": "Bxf2",
+     "ask": "Now take one more.",
+     "hint": "The other bishop.",
+     "say": "You threaten mate on g1... and on g2.",
+     "reply": "Qf1"
+    },
+    {
+     "move": "Bxf1",
+     "ask": "He gives up his queen.",
+     "hint": "Take her.",
+     "say": "It was his only way.",
+     "reply": "Rxf1"
+    },
+    {
+     "move": "Re2",
+     "ask": "Keep his d pawn at home once more.",
+     "hint": "A rook to the seventh rank.",
+     "say": "The old plan, with a rook.",
+     "reply": "Ra1"
+    },
+    {
+     "move": "Rh6",
+     "ask": "And the other rook?",
+     "hint": "Towards the h file.",
+     "say": "It threatens to take on h2.",
+     "reply": "d4"
+    },
+    {
+     "move": "Be3",
+     "ask": "At last he moved the d pawn. Too late.",
+     "hint": "The bishop.",
+     "say": "He resigned. If he takes, the rook takes on h2, and it's mate on g2."
+    }
+   ],
+   "end": "His queen's side pieces, a rook and a bishop, never moved into the game. One queen on d3 kept them there."
+  },
+  {
+   "id": "cs23",
+   "name": "A Chain of Pawns",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "Steinitz",
+   "intro": "Anderssen against Steinitz. You are Steinitz. No sacrifice this time: a slow attack with pawns, where the plan is everything.",
+   "steps": [
+    {
+     "move": "bxc6",
+     "ask": "He gave a bishop for a knight without being asked. Take back.",
+     "hint": "The pawn.",
+     "say": "Your rook gets an open file. A doubled pawn this early is no weakness, says Lasker.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bb5",
+      "Nf6",
+      "d3",
+      "d6",
+      "Bxc6+"
+     ],
+     "reply": "h3"
+    },
+    {
+     "move": "g6",
+     "ask": "He wasted a move with pawn h3. Prepare a place for your bishop.",
+     "hint": "A pawn.",
+     "say": "You're already better, so you can afford it. That little h pawn will cost him the game.",
+     "reply": "Nc3"
+    },
+    {
+     "move": "c5",
+     "ask": "His d pawn wants to go to d4. Stop it.",
+     "hint": "A pawn.",
+     "say": "You want to fight on the king's side, so you close the middle first.",
+     "lead": [
+      "Bg7",
+      "O-O",
+      "O-O",
+      "Bg5",
+      "h6",
+      "Be3"
+     ],
+     "reply": "Rb1"
+    },
+    {
+     "move": "Ne8",
+     "ask": "Get ready to push the f pawn.",
+     "hint": "The knight steps aside.",
+     "say": "Your pawns are your attack here.",
+     "reply": "b4"
+    },
+    {
+     "move": "f5",
+     "ask": "Everything is ready. Break open the middle.",
+     "hint": "The f pawn.",
+     "say": "If he takes, your bishop and your rook have open lines.",
+     "lead": [
+      "cxb4",
+      "Rxb4",
+      "c5",
+      "Ra4",
+      "Bd7",
+      "Ra3"
+     ],
+     "reply": "Qb1"
+    },
+    {
+     "move": "f4",
+     "ask": "Close it, and gain space.",
+     "hint": "The f pawn goes on.",
+     "say": "His bishop has to go back.",
+     "lead": [
+      "Kh8",
+      "Qb7",
+      "a5",
+      "Rb1",
+      "a4",
+      "Qd5",
+      "Qc8",
+      "Rb6",
+      "Ra7",
+      "Kh2"
+     ],
+     "reply": "Bd2"
+    },
+    {
+     "move": "g5",
+     "ask": "Take another square from him with a pawn.",
+     "hint": "The next pawn.",
+     "say": "No strong square is left for him behind your pawns or in front of them.",
+     "reply": "Qc4"
+    },
+    {
+     "move": "Nf6",
+     "ask": "Bring back the knight.",
+     "hint": "It has a long way to go.",
+     "say": "It's heading for g5.",
+     "lead": [
+      "Qd8",
+      "Rb1"
+     ],
+     "reply": "Kg1"
+    },
+    {
+     "move": "Nh7",
+     "ask": "Make room for the h pawn.",
+     "hint": "The knight, backwards.",
+     "say": "See how carefully all this is prepared.",
+     "reply": "Kf1"
+    },
+    {
+     "move": "h5",
+     "ask": "Prepare to open the file next to his king.",
+     "hint": "The h pawn.",
+     "say": "It supports the next step.",
+     "reply": "Ng1"
+    },
+    {
+     "move": "g4",
+     "ask": "Open the file.",
+     "hint": "The g pawn.",
+     "say": "Only now, when everything is ready.",
+     "reply": "hxg4"
+    },
+    {
+     "move": "Qh4",
+     "ask": "Use the open file.",
+     "hint": "The queen.",
+     "say": "His king has no moves left.",
+     "lead": [
+      "hxg4",
+      "f3"
+     ],
+     "reply": "Nd1"
+    },
+    {
+     "move": "Ng5",
+     "ask": "And the knight?",
+     "hint": "The square you prepared.",
+     "say": "It stands there with all your pawns around it.",
+     "reply": "Be1"
+    },
+    {
+     "move": "Qh2",
+     "ask": "Go in.",
+     "hint": "The queen.",
+     "say": "This is the ideal picture of such an attack, says Lasker. He has no room to move anything, and you have all the time in the world.",
+     "reply": "d4"
+    },
+    {
+     "move": "gxf3",
+     "ask": "He tries something in the middle. Open the lines.",
+     "hint": "The g pawn takes.",
+     "say": "Good.",
+     "reply": "gxf3"
+    },
+    {
+     "move": "Nh3",
+     "ask": "Attack the rook that holds his position together.",
+     "hint": "The knight.",
+     "say": "It attacks the piece that guards f3 and h2.",
+     "reply": "Bf2"
+    },
+    {
+     "move": "Nxg1",
+     "ask": "Take it.",
+     "hint": "The knight.",
+     "say": "If he takes back, bishop h3 wins.",
+     "reply": "dxc5"
+    },
+    {
+     "move": "Qh3+",
+     "ask": "His king is alone on the h file. Check him.",
+     "hint": "A check.",
+     "say": "If he takes the knight, your other bishop comes to f6, and he's helpless.",
+     "reply": "Ke1"
+    },
+    {
+     "move": "Nxf3+",
+     "ask": "Take something with check.",
+     "hint": "The knight.",
+     "say": "Good.",
+     "reply": "Rxf3"
+    },
+    {
+     "move": "Qxf3",
+     "ask": "Take back.",
+     "hint": "The queen.",
+     "say": "Black won easily a few moves later."
+    }
+   ],
+   "end": "The rule: try to create strong points as near his camp as you can, and make him push the pawns where you attack. He did it himself, on move 6."
+  },
+  {
+   "id": "cs24",
+   "name": "The Passed Pawn",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "Zukertort",
+   "intro": "Steinitz against Zukertort. You are Zukertort. A game with a small attack, then an exchange lost and a better game in return.",
+   "steps": [
+    {
+     "move": "Nf6",
+     "ask": "Which developing move answers everything?",
+     "hint": "The knight.",
+     "say": "It should be the strongest by the rules, says Lasker.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "d4",
+      "exd4",
+      "Nxd4"
+     ],
+     "reply": "Nc3"
+    },
+    {
+     "move": "d5",
+     "ask": "Take a share of the middle.",
+     "hint": "The queen's pawn.",
+     "say": "Your pieces get lines.",
+     "lead": [
+      "Bb4",
+      "Nxc6",
+      "bxc6",
+      "Bd3"
+     ],
+     "reply": "exd5"
+    },
+    {
+     "move": "Ng4",
+     "ask": "His pieces have left the king's side. Go there.",
+     "hint": "The knight jumps forward.",
+     "say": "You threaten to bring the queen to h4.",
+     "lead": [
+      "cxd5",
+      "O-O",
+      "O-O",
+      "Bg5",
+      "c6",
+      "Ne2",
+      "Bd6",
+      "Ng3",
+      "h6",
+      "Bd2"
+     ],
+     "reply": "Be2",
+     "lines": [
+      {
+       "ask": "What if he plays pawn h3?",
+       "moves": [
+        {
+         "move": "h3"
+        },
+        {
+         "move": "Nxf2",
+         "ask": "He attacks the knight. So?",
+         "hint": "Give it."
+        },
+        {
+         "move": "Kxf2"
+        },
+        {
+         "move": "Qh4",
+         "ask": "And now?",
+         "hint": "The queen."
+        },
+        {
+         "move": "Qf3"
+        },
+        {
+         "move": "f5",
+         "say": "Black wins, says Lasker.",
+         "ask": "Bring in the rook's file.",
+         "hint": "A pawn."
+        }
+       ],
+       "end": "Never drive away a piece that wants to go forward.",
+       "at": 26
+      }
+     ]
+    },
+    {
+     "move": "Qh4",
+     "ask": "Bring the queen where she threatens mate.",
+     "hint": "The queen.",
+     "say": "You threaten mate on h2.",
+     "reply": "Bxg4"
+    },
+    {
+     "move": "Bxg4",
+     "ask": "Take back.",
+     "hint": "The bishop.",
+     "say": "You have two bishops.",
+     "reply": "Qc1"
+    },
+    {
+     "move": "f5",
+     "ask": "Bring in the rook.",
+     "hint": "The f pawn.",
+     "say": "Your lines open.",
+     "lead": [
+      "Be2",
+      "Re1",
+      "Ba6",
+      "Bc3"
+     ],
+     "reply": "Re6"
+    },
+    {
+     "move": "d4",
+     "ask": "He threatens to double his rooks, or to come to d4 with the queen. Stop it with a finer idea.",
+     "hint": "The d pawn.",
+     "say": "Of course he can't take it, says Lasker: he'd lose a piece.",
+     "lead": [
+      "Rad8",
+      "Qd2"
+     ],
+     "reply": "Ba5"
+    },
+    {
+     "move": "Rd7",
+     "ask": "Guard everything.",
+     "hint": "The rook.",
+     "say": "If he takes your bishop, you get the open file in the end.",
+     "reply": "Rxd6"
+    },
+    {
+     "move": "Rd5",
+     "ask": "Hold the pawn.",
+     "hint": "The rook.",
+     "say": "You let him win a rook for a bishop.",
+     "lead": [
+      "Rxd6",
+      "Bb4",
+      "Qf6",
+      "Rd1"
+     ],
+     "reply": "Bxf8"
+    },
+    {
+     "move": "Qxf8",
+     "ask": "Take back.",
+     "hint": "The queen.",
+     "say": "Your pawns and your bishop are worth it.",
+     "reply": "Nh5"
+    },
+    {
+     "move": "Re5",
+     "ask": "Who gets the open file?",
+     "hint": "You do.",
+     "say": "A great advantage, says Lasker. White shouldn't have allowed it.",
+     "lead": [
+      "Qe8",
+      "Nf4"
+     ],
+     "reply": "h4"
+    },
+    {
+     "move": "c5",
+     "ask": "Support the passed pawn.",
+     "hint": "The c pawn.",
+     "say": "Two pawns side by side.",
+     "reply": "h5"
+    },
+    {
+     "move": "d3",
+     "ask": "His last pawn move was the mistake. Now?",
+     "hint": "The passed pawn goes on.",
+     "say": "If he takes it, he loses a piece: bishop takes, queen takes, and your rook gives check on e1.",
+     "lead": [
+      "Re4",
+      "c3",
+      "Qb8",
+      "g3",
+      "Qe5",
+      "Ng6",
+      "Qd6",
+      "Nf4"
+     ],
+     "reply": "b3"
+    },
+    {
+     "move": "c4",
+     "ask": "Guard it.",
+     "hint": "The other pawn.",
+     "say": "It's a wall he can't get past.",
+     "reply": "Rb1"
+    },
+    {
+     "move": "Qb6",
+     "ask": "Look for another road to his king.",
+     "hint": "The queen, to the other side.",
+     "say": "First rate, says Lasker. She looks at f2.",
+     "lead": [
+      "Kh7",
+      "Kh2"
+     ],
+     "reply": "Kg1"
+    },
+    {
+     "move": "Bb7",
+     "ask": "Your bishop has nothing to do on a6. Give it a long line.",
+     "hint": "The long diagonal.",
+     "say": "It looks at g2 and h1.",
+     "reply": "Rb2"
+    },
+    {
+     "move": "Qc6",
+     "ask": "Put the queen behind the bishop.",
+     "hint": "The queen.",
+     "say": "Two pieces on one line.",
+     "reply": "f3"
+    },
+    {
+     "move": "Qc5+",
+     "ask": "Change lines.",
+     "hint": "A check.",
+     "say": "The rook gets into it.",
+     "reply": "Qf2"
+    },
+    {
+     "move": "Re1+",
+     "ask": "Now the rook.",
+     "hint": "The first rank.",
+     "say": "He can't keep the queens on.",
+     "reply": "Kh2"
+    },
+    {
+     "move": "Qxf2+",
+     "ask": "Exchange.",
+     "hint": "The queen.",
+     "say": "Endings with this pawn are won.",
+     "reply": "Rxf2"
+    },
+    {
+     "move": "Bxf3",
+     "ask": "Decisive.",
+     "hint": "The bishop takes a pawn.",
+     "say": "If he takes back, your d pawn becomes a queen.",
+     "reply": "g4"
+    },
+    {
+     "move": "Be2",
+     "ask": "Your d pawn wants to run, and his rook guards d2. Shut the rook out.",
+     "hint": "In front of his rook.",
+     "say": "The pawn can't be stopped any more."
+    }
+   ],
+   "end": "Steinitz moved a pawn he didn't need to move, on move 30. It gave your d pawn its road."
+  },
+  {
+   "id": "cs25",
+   "name": "Everything Has a Purpose",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "Tarrasch",
+   "intro": "Dr. Noa against Dr. Tarrasch. You are Tarrasch. From move 15 to the end, says Lasker, Black's play is simply classical: look how he finds weak squares, not weak pieces.",
+   "steps": [
+    {
+     "move": "Nxe4",
+     "ask": "You know this position. Do you take the pawn?",
+     "hint": "Take it, as in the second lecture.",
+     "say": "And give it back in time.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bb5",
+      "Nf6",
+      "O-O"
+     ],
+     "reply": "Re1"
+    },
+    {
+     "move": "Be7",
+     "ask": "Get your king off the open file.",
+     "hint": "A bishop.",
+     "say": "Good development.",
+     "lead": [
+      "Nd6",
+      "Ba4"
+     ],
+     "reply": "Nxe5"
+    },
+    {
+     "move": "O-O",
+     "ask": "Castle.",
+     "hint": "The king.",
+     "say": "Your pieces are out, and your pawns have no weakness.",
+     "lead": [
+      "Nxe5",
+      "Rxe5"
+     ],
+     "reply": "d4"
+    },
+    {
+     "move": "Nc4",
+     "ask": "He attacks your knight... or rather, his bishop shut it out. Go forward.",
+     "hint": "The knight.",
+     "say": "It attacks b2.",
+     "reply": "Re1"
+    },
+    {
+     "move": "Bf5",
+     "ask": "He had no time for pawn c3. Which squares did he weaken?",
+     "hint": "Look at d3 and c2.",
+     "say": "The bishop bears down on them at once.",
+     "lead": [
+      "d5",
+      "c3"
+     ],
+     "reply": "Nd2"
+    },
+    {
+     "move": "Bd6",
+     "ask": "Another bishop.",
+     "hint": "It looks at h2.",
+     "say": "Good.",
+     "lead": [
+      "Nxd2",
+      "Bxd2"
+     ],
+     "reply": "Qh5"
+    },
+    {
+     "move": "c6",
+     "ask": "His queen went to the edge. Close the line of his bishop.",
+     "hint": "A small pawn move.",
+     "say": "Now begins the classical part.",
+     "lead": [
+      "Bg6",
+      "Qh3"
+     ],
+     "reply": "Re2"
+    },
+    {
+     "move": "Qb6",
+     "ask": "Attack b2, which he can't guard comfortably.",
+     "hint": "The queen.",
+     "say": "It keeps his rook busy.",
+     "reply": "Bb3"
+    },
+    {
+     "move": "a5",
+     "ask": "Bring a rook into it without moving it.",
+     "hint": "The a pawn!",
+     "say": "It helps the rook, drives the bishop, and keeps b2 unsafe.",
+     "reply": "Be3"
+    },
+    {
+     "move": "a4",
+     "ask": "Chase the bishop again.",
+     "hint": "The a pawn.",
+     "say": "The bishop has to go home.",
+     "reply": "Bd1"
+    },
+    {
+     "move": "Rfe8",
+     "ask": "Take the open file.",
+     "hint": "A rook.",
+     "say": "Good.",
+     "reply": "Rc1"
+    },
+    {
+     "move": "f5",
+     "ask": "Grand, says Lasker. Make him weaken himself.",
+     "hint": "The f pawn.",
+     "say": "You threaten pawn f4. Either he pushes his g pawn and shuts his queen out, or his f pawn and gives you e4.",
+     "reply": "f4"
+    },
+    {
+     "move": "Re7",
+     "ask": "He gave you e4. Prepare to use it.",
+     "hint": "The rook.",
+     "say": "You double on the file.",
+     "reply": "Rcc2"
+    },
+    {
+     "move": "Rae8",
+     "ask": "Double your rooks.",
+     "hint": "The other rook.",
+     "say": "Two rooks, one file.",
+     "reply": "Bc1"
+    },
+    {
+     "move": "Qb5",
+     "ask": "Keep his queen out of d3.",
+     "hint": "Your queen.",
+     "say": "You look at the weak square too.",
+     "reply": "Qf3"
+    },
+    {
+     "move": "Qc4",
+     "ask": "Closer.",
+     "hint": "The queen.",
+     "say": "Good.",
+     "reply": "a3"
+    },
+    {
+     "move": "Re4",
+     "ask": "Now use e4.",
+     "hint": "A rook.",
+     "say": "A strong point near his camp, as the rule says.",
+     "reply": "g3"
+    },
+    {
+     "move": "c5",
+     "ask": "Which piece isn't working yet?",
+     "hint": "Give it a line with a pawn.",
+     "say": "The bishop on d6 gets into play.",
+     "reply": "Rxe4"
+    },
+    {
+     "move": "fxe4",
+     "ask": "Take back. With the f pawn?",
+     "hint": "So that you get a passed pawn.",
+     "say": "It shuts his bishop in.",
+     "reply": "Qe3"
+    },
+    {
+     "move": "Qd3",
+     "ask": "Exchange queens on your terms.",
+     "hint": "The queen goes to d3.",
+     "say": "If he takes, your pawn arrives there.",
+     "reply": "Qxd3"
+    },
+    {
+     "move": "exd3",
+     "ask": "Take back.",
+     "hint": "The pawn.",
+     "say": "It's two steps from becoming a queen.",
+     "reply": "Rf2"
+    },
+    {
+     "move": "Bf6",
+     "ask": "Attack his d pawn.",
+     "hint": "The bishop.",
+     "say": "He can't hold everything.",
+     "lead": [
+      "b5",
+      "Bd2",
+      "Be7",
+      "f5",
+      "Bf7",
+      "Rf1",
+      "cxd4",
+      "cxd4"
+     ],
+     "reply": "Bc3"
+    },
+    {
+     "move": "Re4",
+     "ask": "One more.",
+     "hint": "The rook.",
+     "say": "It attacks d4 again.",
+     "reply": "Bf3"
+    },
+    {
+     "move": "Bxd4+",
+     "ask": "Take it.",
+     "hint": "The bishop, with check.",
+     "say": "He chose the wrong king move next.",
+     "reply": "Kg2"
+    },
+    {
+     "move": "Bxc3",
+     "ask": "Now give something up.",
+     "hint": "The bishop takes.",
+     "say": "Energetic and decisive, but not very hard to foresee, says Lasker.",
+     "reply": "Bxe4"
+    },
+    {
+     "move": "dxe4",
+     "ask": "Take back.",
+     "hint": "The pawn.",
+     "say": "Two pawns, and your bishop, against his rook.",
+     "reply": "bxc3"
+    },
+    {
+     "move": "Bb3",
+     "ask": "Your pawns are close. Help them past his king.",
+     "hint": "The other bishop, next to them.",
+     "say": "He resigned. The pawns can't be stopped."
+    }
+   ],
+   "end": "No attack without a clear superiority, says Lasker's first rule. Tarrasch built it one weak square at a time."
+  },
+  {
+   "id": "cs26",
+   "name": "The Slowest Attack",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "Lasker",
+   "intro": "Lasker against Blackburne, from their match in 1892. You are Lasker. Black's king is safe. The fight is in the middle and on the queen's side.",
+   "steps": [
+    {
+     "move": "Bg5",
+     "ask": "He wants your bishop. Exchange it on your terms.",
+     "hint": "One step.",
+     "say": "He has to answer.",
+     "lead": [
+      "d4",
+      "d5",
+      "Nf3",
+      "Nf6",
+      "c4",
+      "e6",
+      "Nc3",
+      "Nbd7",
+      "Bf4",
+      "c6",
+      "e3",
+      "Nh5"
+     ],
+     "reply": "Be7"
+    },
+    {
+     "move": "Rfd1",
+     "ask": "Attacks on the king have little hope here. Where do the rooks go?",
+     "hint": "The middle.",
+     "say": "Look at where the lines will open.",
+     "lead": [
+      "Bxe7",
+      "Qxe7",
+      "Bd3",
+      "g6",
+      "Qe2",
+      "O-O",
+      "O-O",
+      "f5"
+     ],
+     "reply": "Ndf6"
+    },
+    {
+     "move": "Rac1",
+     "ask": "Now the other rook. Which file?",
+     "hint": "The c file.",
+     "say": "It stands opposite nothing yet, but wait.",
+     "reply": "Bd7"
+    },
+    {
+     "move": "Qc2",
+     "ask": "He stopped pawn e4. So your queen is free for the other side.",
+     "hint": "The queen.",
+     "say": "She looks at the queen's side.",
+     "lead": [
+      "Ne5",
+      "Be8"
+     ],
+     "reply": "Rd8"
+    },
+    {
+     "move": "a3",
+     "ask": "Prepare the pawns.",
+     "hint": "A small move.",
+     "say": "It supports b4.",
+     "reply": "Nd7"
+    },
+    {
+     "move": "b4",
+     "ask": "Everything is ready. Start.",
+     "hint": "The b pawn.",
+     "say": "The attack begins, with pawns.",
+     "lead": [
+      "Nf3",
+      "Ng7",
+      "Re1",
+      "Nf6"
+     ],
+     "reply": "Ne4"
+    },
+    {
+     "move": "Qxc3",
+     "ask": "Take back.",
+     "hint": "The queen.",
+     "say": "Your knights are gone but one, and it's better than his bishop.",
+     "lead": [
+      "Ne5",
+      "Nxc3"
+     ],
+     "reply": "Nh5"
+    },
+    {
+     "move": "a4",
+     "ask": "Bring the next pawn up beside it.",
+     "hint": "The a pawn.",
+     "say": "Two pawns side by side are strong.",
+     "reply": "Nf6"
+    },
+    {
+     "move": "b5",
+     "ask": "Drive his pawns and his pieces back.",
+     "hint": "The b pawn.",
+     "say": "You threaten pawn c5, and then a5 and a6, with a dangerous passed pawn.",
+     "reply": "Nd7"
+    },
+    {
+     "move": "Qxc4",
+     "ask": "He had to take. You?",
+     "hint": "The queen.",
+     "say": "Good.",
+     "lead": [
+      "Nf3",
+      "dxc4"
+     ],
+     "reply": "Nb6"
+    },
+    {
+     "move": "axb5",
+     "ask": "Take. What did you want all along?",
+     "hint": "His a pawn, left behind.",
+     "say": "It can never be guarded by another pawn now.",
+     "lead": [
+      "Qb3",
+      "cxb5"
+     ],
+     "reply": "Bf7"
+    },
+    {
+     "move": "Ne5",
+     "ask": "Bring the knight.",
+     "hint": "The middle.",
+     "say": "It can't be driven away.",
+     "reply": "Rc8"
+    },
+    {
+     "move": "Ra1",
+     "ask": "Go after the pawn.",
+     "hint": "The rook.",
+     "say": "It's on an open file, and it's yours.",
+     "reply": "Ra8"
+    },
+    {
+     "move": "Rea2",
+     "ask": "One more.",
+     "hint": "The other rook, behind.",
+     "say": "He can't guard it twice.",
+     "lead": [
+      "Re2",
+      "Rfc8"
+     ],
+     "reply": "Qc7"
+    },
+    {
+     "move": "Qxc3",
+     "ask": "He offers queens.",
+     "hint": "Exchange.",
+     "say": "The pawn won't run away.",
+     "lead": [
+      "g3",
+      "Qc3"
+     ],
+     "reply": "Rxc3"
+    },
+    {
+     "move": "Rxa7",
+     "ask": "Take it.",
+     "hint": "The rook.",
+     "say": "A pawn ahead.",
+     "reply": "Rxa7"
+    },
+    {
+     "move": "f3",
+     "ask": "Now turn it into something. Prepare the middle.",
+     "hint": "A pawn.",
+     "say": "It takes e4 from him and supports the next step.",
+     "lead": [
+      "Rxa7",
+      "Rc7",
+      "Kf1",
+      "Be8",
+      "Ke2",
+      "Kf8",
+      "Kd2",
+      "Ke7",
+      "Ra3",
+      "Kd6"
+     ],
+     "reply": "Rc8"
+    },
+    {
+     "move": "e4",
+     "ask": "Open a road for your king with a pawn.",
+     "hint": "The e pawn.",
+     "say": "Your king gets a way in.",
+     "reply": "Rc7"
+    },
+    {
+     "move": "h5",
+     "ask": "The decisive manoeuvre, says Lasker. Give a pawn?",
+     "hint": "The h pawn.",
+     "say": "If he takes it, his two pawns on the h file are a splendid target.",
+     "lead": [
+      "Ra1",
+      "Rc8",
+      "h4",
+      "Rc7",
+      "Rb1",
+      "Rc8",
+      "Rb3",
+      "Ke7"
+     ],
+     "reply": "Kf6"
+    },
+    {
+     "move": "hxg6",
+     "ask": "Open it.",
+     "hint": "Take.",
+     "say": "Now you have a second front.",
+     "reply": "hxg6"
+    }
+   ],
+   "end": "White won easily from here. No blow, no trick: one weak pawn, and then a second."
+  },
+  {
+   "id": "cs27",
+   "name": "He Attacks Too Soon",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "the book",
+   "intro": "How do you defend? If your position is sound and he attacks anyway, says Lasker, don't be frightened: do as little as you can against it, bring out your pieces, and hit back. You are Black.",
+   "steps": [
+    {
+     "move": "Ng4",
+     "ask": "None of your pieces is badly placed, but he attacks one. Go back, or forward?",
+     "hint": "Forward.",
+     "say": "It attacks e5 and f2. His attack came too soon.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "d4",
+      "exd4",
+      "Nxd4",
+      "Nf6",
+      "Nxc6",
+      "bxc6",
+      "Bd3",
+      "d5",
+      "e5"
+     ],
+     "reply": "O-O"
+    },
+    {
+     "move": "Bc5",
+     "ask": "Bring out one more piece, and look at f2.",
+     "hint": "The bishop.",
+     "say": "Development with a purpose.",
+     "reply": "h3"
+    },
+    {
+     "move": "Nxe5",
+     "ask": "He drives your knight away. A clever stroke shows how unsound his play was.",
+     "hint": "It doesn't go back.",
+     "say": "It takes a pawn, and the queen comes next.",
+     "reply": "Re1"
+    },
+    {
+     "move": "Qf6",
+     "ask": "He pins the knight.",
+     "hint": "The queen guards it, and looks at f2.",
+     "say": "Two threats in one move.",
+     "reply": "Qe2"
+    },
+    {
+     "move": "O-O",
+     "ask": "He attacks it once more.",
+     "hint": "Castle!",
+     "say": "If he takes the knight, his king has to pay.",
+     "reply": "Qxe5"
+    },
+    {
+     "move": "Qxf2+",
+     "ask": "He took it.",
+     "hint": "Take on f2, with check.",
+     "say": "His queen is far away, and his rook hangs.",
+     "reply": "Kh1"
+    },
+    {
+     "move": "Bxh3",
+     "ask": "His king has three pawns left. Take one with a piece.",
+     "hint": "The other bishop.",
+     "say": "If he takes it, there's a draughty square on f3.",
+     "reply": "gxh3"
+    },
+    {
+     "move": "Qf3+",
+     "ask": "His pawn has left g2. Use the square that it guarded.",
+     "hint": "A check.",
+     "say": "He has one square.",
+     "reply": "Kh2"
+    },
+    {
+     "move": "Bd6",
+     "ask": "The last move.",
+     "hint": "The bishop, against his queen.",
+     "say": "It wins the queen, or mates. Black wins."
+    }
+   ],
+   "end": "He gave you no time to be afraid. You never made a move that only defended."
+  },
+  {
+   "id": "cs28",
+   "name": "A Pawn Against a Knight",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "the book",
+   "intro": "The Scotch Gambit. You are Black. White starts a wild attack, and Lasker shows that good development holds against it.",
+   "steps": [
+    {
+     "move": "d5",
+     "ask": "He attacks your knight. The right reply?",
+     "hint": "Attack something of his.",
+     "say": "To move the knight would be much worse, says Lasker.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "d4",
+      "exd4",
+      "Bc4",
+      "Bc5",
+      "O-O",
+      "Nf6",
+      "e5"
+     ],
+     "reply": "exf6",
+     "lines": [
+      {
+       "ask": "What if the knight goes to g4?",
+       "moves": [
+        {
+         "move": "Ng4"
+        },
+        {
+         "move": "Bxf7+"
+        },
+        {
+         "move": "Kxf7"
+        },
+        {
+         "move": "Ng5+",
+         "say": "He gets the knight back, with your king in the open."
+        }
+       ],
+       "end": "And knight e4 would be met by bishop d5. So strike back.",
+       "at": 11
+      }
+     ]
+    },
+    {
+     "move": "dxc4",
+     "ask": "He took the knight.",
+     "hint": "Take the bishop.",
+     "say": "Even, and your pawns are far advanced.",
+     "reply": "Re1+"
+    },
+    {
+     "move": "Be6",
+     "ask": "He gives check with the rook. Block it with a piece.",
+     "hint": "A piece that comes out.",
+     "say": "It comes out, and it guards your pawn on c4.",
+     "reply": "Ng5"
+    },
+    {
+     "move": "Qd5",
+     "ask": "He attacks it twice. With what do you answer?",
+     "hint": "The queen, but not to d7.",
+     "say": "On d7 she'd be too far away: he'd take on e6 and check on h5, and win your bishop.",
+     "reply": "Nc3"
+    },
+    {
+     "move": "Qf5",
+     "ask": "She's attacked.",
+     "hint": "Close to the king's side.",
+     "say": "She stays with her bishop.",
+     "reply": "g4"
+    },
+    {
+     "move": "Qg6",
+     "ask": "He drives her with a pawn.",
+     "hint": "One step back.",
+     "say": "His king's side is full of holes now. That's what his attack costs him.",
+     "reply": "Nce4"
+    },
+    {
+     "move": "Bb6",
+     "ask": "He attacks your bishop.",
+     "hint": "Out of the way, on the same line.",
+     "say": "It looks at g1 behind your pawn.",
+     "reply": "f4"
+    },
+    {
+     "move": "O-O-O",
+     "ask": "Now a magnificent move.",
+     "hint": "Castle on the queen's side.",
+     "say": "All your pieces are in the game.",
+     "reply": "f5"
+    },
+    {
+     "move": "Bxf5",
+     "ask": "He traps a bishop. So?",
+     "hint": "Take a pawn for it.",
+     "say": "He's paying with his own king's cover.",
+     "reply": "gxf5"
+    },
+    {
+     "move": "Qxf5",
+     "ask": "Take back.",
+     "hint": "The queen.",
+     "say": "He has a piece more. You have three pawns, all your pieces, and his king in the open."
+    }
+   ],
+   "end": "He got his piece back, says Lasker, but at what an expense! In the next lesson he tries something bolder."
+  },
+  {
+   "id": "cs29",
+   "name": "The Tide Turns",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "the book",
+   "intro": "The same game, but White gives a knight on f7 to keep his attack going. You are Black, and you have just as bold a reply.",
+   "steps": [
+    {
+     "move": "O-O",
+     "ask": "He attacks your rook. Take the knight, or something better?",
+     "hint": "Get your king out of the middle, and leave the knight.",
+     "say": "Now all his pieces are badly placed. The tide turns.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "d4",
+      "exd4",
+      "Bc4",
+      "Bc5",
+      "O-O",
+      "Nf6",
+      "e5",
+      "d5",
+      "exf6",
+      "dxc4",
+      "Re1+",
+      "Be6",
+      "Ng5",
+      "Qd5",
+      "Nc3",
+      "Qf5",
+      "g4",
+      "Qg6",
+      "Nce4",
+      "Bb6",
+      "Nxf7"
+     ],
+     "reply": "Nfg5"
+    },
+    {
+     "move": "Bd5",
+     "ask": "His knight attacks your bishop. Where does it stand best?",
+     "hint": "The bishop, to the long diagonal.",
+     "say": "It looks at his king.",
+     "reply": "fxg7"
+    },
+    {
+     "move": "Rfe8",
+     "ask": "His pawn attacks a rook.",
+     "hint": "Move it to the open file.",
+     "say": "His pawn on g7 even shelters your king.",
+     "reply": "Ng3"
+    },
+    {
+     "move": "h6",
+     "ask": "Ask his knight a question.",
+     "hint": "A pawn.",
+     "say": "It has to go to the edge.",
+     "reply": "Nh3"
+    },
+    {
+     "move": "Rxe1+",
+     "ask": "Exchange the piece that holds his position.",
+     "hint": "The rooks.",
+     "say": "Good.",
+     "reply": "Qxe1"
+    },
+    {
+     "move": "Re8",
+     "ask": "He took back with the queen. Attack her.",
+     "hint": "The other rook.",
+     "say": "It gains time on the queen.",
+     "reply": "Qd1"
+    },
+    {
+     "move": "Ne5",
+     "ask": "Your knight on c6 can come to the middle. Look at f3.",
+     "hint": "The middle.",
+     "say": "It looks at f3.",
+     "reply": "Nf4"
+    },
+    {
+     "move": "Qc6",
+     "ask": "He attacks your queen and your bishop. One move answers both.",
+     "hint": "Behind the bishop, on its long diagonal.",
+     "say": "Queen and bishop look straight at his king. A brilliant attack, says Lasker."
+    }
+   ],
+   "end": "He had the attack for twelve moves. The moment it stopped, his own king was the weak one."
+  },
+  {
+   "id": "cs30",
+   "name": "The Man From Liverpool",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "the book",
+   "intro": "Ponziani's opening. Everybody followed Staunton's advice here, until a player from Liverpool thought there must be something better, and won a match game with it. You are Black.",
+   "steps": [
+    {
+     "move": "d5",
+     "ask": "Pawn c3 took a square from his knight, and left a hole on d3. How do you use it?",
+     "hint": "The queen's pawn.",
+     "say": "An excellent answer: you want the d file open.",
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "c3"
+     ],
+     "reply": "Qa4"
+    },
+    {
+     "move": "dxe4",
+     "ask": "He pins your knight.",
+     "hint": "Take the pawn.",
+     "say": "Good.",
+     "reply": "Nxe5"
+    },
+    {
+     "move": "Qd5",
+     "ask": "He took too.",
+     "hint": "The queen, in the middle.",
+     "say": "She attacks his knight, and guards yours.",
+     "reply": "Bb5"
+    },
+    {
+     "move": "Ne7",
+     "ask": "He attacks your knight once more.",
+     "hint": "The other one helps.",
+     "say": "Good.",
+     "reply": "f4"
+    },
+    {
+     "move": "Bd7",
+     "ask": "Staunton said: take his f pawn in passing. What would a true chess player's instinct say?",
+     "hint": "Bring out a piece.",
+     "say": "A better reply to such a hurried attack.",
+     "reply": "Nxd7"
+    },
+    {
+     "move": "Kxd7",
+     "ask": "He exchanged.",
+     "hint": "Take back with the king!",
+     "say": "He's safe enough: White has nothing out.",
+     "reply": "O-O"
+    },
+    {
+     "move": "Nf5",
+     "ask": "Bring the knight closer.",
+     "hint": "Next to his king's side.",
+     "say": "You threaten a check on c5.",
+     "reply": "b4"
+    },
+    {
+     "move": "a5",
+     "ask": "He stops that with a pawn.",
+     "hint": "Attack it.",
+     "say": "Your rook helps without moving.",
+     "reply": "Kh1"
+    },
+    {
+     "move": "axb4",
+     "ask": "He steps out of the check. So?",
+     "hint": "Take the pawn.",
+     "say": "Your rook attacks his queen.",
+     "reply": "Bxc6+"
+    },
+    {
+     "move": "bxc6",
+     "ask": "A check.",
+     "hint": "Take back. Leave the rook.",
+     "say": "You let him have both rooks!",
+     "reply": "Qxa8"
+    },
+    {
+     "move": "Bc5",
+     "ask": "He took one.",
+     "hint": "The bishop.",
+     "say": "Now both of your rooks can be taken, and he's lost.",
+     "reply": "Qxh8"
+    },
+    {
+     "move": "Ng3+",
+     "ask": "He took the other. It's mate in two.",
+     "hint": "The knight.",
+     "say": "He has to take it, and that opens the h file.",
+     "reply": "hxg3"
+    },
+    {
+     "move": "Qh5#",
+     "ask": "Finish it.",
+     "hint": "The queen.",
+     "say": "Checkmate."
+    }
+   ],
+   "end": "White was two rooks ahead. All his pieces were at a8 and h8, or at home."
+  },
+  {
+   "id": "cs31",
+   "name": "The Long Siege",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "Burn",
+   "intro": "Blackburne against Burn. You are Burn. White attacks for twenty moves. You guard your weak points, one after the other, before he gets there.",
+   "steps": [
+    {
+     "move": "f5",
+     "ask": "He looks at h7. Stop him.",
+     "hint": "The f pawn.",
+     "say": "It shuts the line of his bishop.",
+     "lead": [
+      "e4",
+      "e6",
+      "d4",
+      "d5",
+      "Nc3",
+      "Nf6",
+      "e5",
+      "Nfd7",
+      "f4",
+      "c5",
+      "dxc5",
+      "Bxc5",
+      "Qg4",
+      "O-O",
+      "Bd3"
+     ],
+     "reply": "Qh3"
+    },
+    {
+     "move": "Re8",
+     "ask": "Prepare for a long siege. Which quiet move gives your knight a home on f8?",
+     "hint": "The rook.",
+     "say": "An excellent move. A knight on f8 guards h7, the weakest point.",
+     "lead": [
+      "Nc6",
+      "Nf3"
+     ],
+     "reply": "g4"
+    },
+    {
+     "move": "g6",
+     "ask": "He wants to open the g file.",
+     "hint": "Support f5.",
+     "say": "A pawn.",
+     "reply": "a3"
+    },
+    {
+     "move": "a5",
+     "ask": "Get your queen's side going.",
+     "hint": "The a pawn.",
+     "say": "The rook will come out this way.",
+     "lead": [
+      "b6",
+      "Bd2"
+     ],
+     "reply": "gxf5"
+    },
+    {
+     "move": "gxf5",
+     "ask": "Take back.",
+     "hint": "The g pawn.",
+     "say": "Now the file is open, but you're ready.",
+     "reply": "O-O-O"
+    },
+    {
+     "move": "Nf8",
+     "ask": "The knight on d7 has a home waiting. Take it there.",
+     "hint": "The home you prepared.",
+     "say": "It guards h7 and g6.",
+     "reply": "Rhg1+"
+    },
+    {
+     "move": "Bxg1",
+     "ask": "He gave a rook for a bishop and an attack.",
+     "hint": "Take it.",
+     "say": "A bold and promising sacrifice, says Lasker. It's very difficult to meet.",
+     "reply": "Rxg1+"
+    },
+    {
+     "move": "Ng6",
+     "ask": "Check. What goes between?",
+     "hint": "The knight you kept for it.",
+     "say": "It was always ready to block this file.",
+     "reply": "Ne2"
+    },
+    {
+     "move": "Ra7",
+     "ask": "How can the sleeping rook help?",
+     "hint": "One step up, and it looks along the rank.",
+     "say": "Another excellent move: it guards several weak points at once.",
+     "reply": "Ng3"
+    },
+    {
+     "move": "Ree7",
+     "ask": "Put the other rook beside it.",
+     "hint": "Next to it.",
+     "say": "Two rooks on one rank.",
+     "reply": "Nh5"
+    },
+    {
+     "move": "Kh8",
+     "ask": "Get out of the line of fire.",
+     "hint": "The king.",
+     "say": "Good.",
+     "reply": "Nf6"
+    },
+    {
+     "move": "Rg7",
+     "ask": "Use the rook to block.",
+     "hint": "The g file.",
+     "say": "It's what it came for.",
+     "reply": "Qh6"
+    },
+    {
+     "move": "Nf8",
+     "ask": "He wants to take on h7.",
+     "hint": "Back with the knight.",
+     "say": "You're practically out of danger, but be careful.",
+     "reply": "Ng5"
+    },
+    {
+     "move": "Rg6",
+     "ask": "He threatens to give his queen on g7, and mate with knight and rook. Stop it.",
+     "hint": "The rook, one step up.",
+     "say": "It attacks his queen.",
+     "reply": "Qh5"
+    },
+    {
+     "move": "Rag7",
+     "ask": "One more guard.",
+     "hint": "The other rook, behind.",
+     "say": "Everything is covered.",
+     "reply": "Rg3"
+    },
+    {
+     "move": "Qe7",
+     "ask": "Another guard for h7.",
+     "hint": "The queen.",
+     "say": "His attack slows down: his two bishops can't find a way in.",
+     "reply": "Be2"
+    },
+    {
+     "move": "Rxf6",
+     "ask": "Now stop defending.",
+     "hint": "Give a rook for the knight.",
+     "say": "Vigorous and decisive. You break his last attacking piece."
+    }
+   ],
+   "end": "You didn't change your pawns until you had to, and you put your guards where he couldn't get at them. Black won ten moves later."
+  },
+  {
+   "id": "cs32",
+   "name": "Lasker Under Fire",
+   "fen": "5N2/1k1r2pp/1ppp1p2/4nP2/1P2P3/2PqB1Q1/1P4PP/4K2R w K - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "Lasker",
+   "intro": "Lasker against Steinitz. You are Lasker. Steinitz has your king in the middle and all his pieces in play. You have a knight deep in his camp, and you must be extremely careful.",
+   "steps": [
+    {
+     "move": "Rf1",
+     "ask": "What did Lasker play here, a little hastily, he says?",
+     "hint": "The rook.",
+     "say": "He thought that taking your knight led to a draw by checks. It doesn't: your king gets away.",
+     "reply": "Qc2"
+    },
+    {
+     "move": "Bd2",
+     "ask": "She attacks b2, and there's a check on c1.",
+     "hint": "The bishop.",
+     "say": "It guards both.",
+     "reply": "Re7"
+    },
+    {
+     "move": "Ne6",
+     "ask": "Your knight is attacked.",
+     "hint": "Where it blocks the file.",
+     "say": "It looks at g7 and c5.",
+     "reply": "Qxe4+"
+    },
+    {
+     "move": "Qe3",
+     "ask": "The careful moment. How do you take the sting out of his attack?",
+     "hint": "Offer to exchange.",
+     "say": "He can't exchange without losing his attack. Lasker thought king d1 would only draw. A computer says that it was good too.",
+     "reply": "Qxg2"
+    },
+    {
+     "move": "b3",
+     "ask": "He took a pawn. Now a very important little move, the key to your defence.",
+     "hint": "A pawn on the queen's side.",
+     "say": "It keeps his queen and his knight out of c4.",
+     "reply": "Re8"
+    },
+    {
+     "move": "Qe2",
+     "ask": "Again: offer to exchange.",
+     "hint": "The queen.",
+     "say": "He has to go to the edge.",
+     "reply": "Qh3"
+    },
+    {
+     "move": "Kd1",
+     "ask": "Bring the king to safety.",
+     "hint": "One step.",
+     "say": "The first sign that his attack is running out.",
+     "reply": "Ra8"
+    },
+    {
+     "move": "Rf2",
+     "ask": "And the rook?",
+     "hint": "It guards along the second rank.",
+     "say": "His pieces are well placed, but they don't threaten anything.",
+     "reply": "Ra2"
+    },
+    {
+     "move": "b5",
+     "ask": "His attack has stopped. Break up his pawns.",
+     "hint": "A pawn.",
+     "say": "You break up his side.",
+     "reply": "c5"
+    },
+    {
+     "move": "Nxg7",
+     "ask": "Take something.",
+     "hint": "The knight.",
+     "say": "Your extra piece counts now.",
+     "reply": "d5"
+    },
+    {
+     "move": "Kc1",
+     "ask": "Threaten to drive his rook away.",
+     "hint": "The king.",
+     "say": "It brings things to a climax.",
+     "reply": "Qd3"
+    },
+    {
+     "move": "Qxd3",
+     "ask": "He wants to exchange. Good or bad?",
+     "hint": "Good.",
+     "say": "You have more pieces.",
+     "reply": "Nxd3+"
+    },
+    {
+     "move": "Kb1",
+     "ask": "Check.",
+     "hint": "Towards the rook.",
+     "say": "Good.",
+     "reply": "Rb2+"
+    },
+    {
+     "move": "Ka1",
+     "ask": "Check again. There's only one safe corner.",
+     "hint": "The corner.",
+     "say": "He has no more checks that matter.",
+     "reply": "Rxb3"
+    },
+    {
+     "move": "Rf3",
+     "ask": "Attack two things.",
+     "hint": "The rook, one step.",
+     "say": "White won the ending."
+    }
+   ],
+   "end": "The attack didn't fail by one brilliant move. It ran out, because each of your moves left him one threat less."
+  },
+  {
+   "id": "cs33",
+   "name": "The Only Move",
+   "fen": "2r3k1/1b1n3p/p3q1p1/1p2np2/8/1P3PP1/P2R1Q1P/1B1NN1K1 w - - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "Steinitz",
+   "intro": "From the same match. You are Steinitz, and it's your move. Black threatens to take on f3 with check, and then again, and win your queen's guard. Lasker asks: how is White to save his game?",
+   "steps": [
+    {
+     "move": "Kf1",
+     "ask": "Four moves look possible, and only one of them is good. Find it.",
+     "hint": "Don't move a piece. Step out of the check that he's threatening.",
+     "say": "After rook c2 he exchanges and comes to c6. After rook e2, rook c1. After king g2, he takes on f3. With the king on f1 there's no check when he takes, and Black has to be careful himself."
+    }
+   ],
+   "end": "The game ended in a draw. You'll sometimes have to look very deep for a good defence, says Lasker, but if you seek, you will find."
+  },
+  {
+   "id": "cs34",
+   "name": "Out of Moves",
+   "fen": "8/8/8/5p1k/5P2/6K1/7P/8 w - - 0 1",
+   "side": "w",
+   "task": "win",
+   "who": "the book",
+   "intro": "In the end game your king becomes a strong piece. Often the player who must move has to give something up: Lasker calls it the principle of exhaustion. You are White.",
+   "steps": [
+    {
+     "move": "Kh3",
+     "ask": "On this side there's no way through. But he must move too. Try it.",
+     "hint": "Next to your pawn.",
+     "say": "He can't stay.",
+     "reply": "Kh6"
+    },
+    {
+     "move": "Kg2",
+     "ask": "Go back a little.",
+     "hint": "Wait for him.",
+     "say": "You're waiting for the right moment to walk to the other side.",
+     "reply": "Kh5"
+    },
+    {
+     "move": "Kg3",
+     "ask": "Now face him.",
+     "hint": "The same square as at the start.",
+     "say": "But now it's his move. That's the first sign of the principle.",
+     "reply": "Kh6"
+    },
+    {
+     "move": "Kf2",
+     "ask": "Start walking.",
+     "hint": "Towards the middle.",
+     "say": "If he comes to g4, you must be able to reach e3.",
+     "reply": "Kh5"
+    },
+    {
+     "move": "Ke2",
+     "ask": "Careful: not e3 yet.",
+     "hint": "One more step along the second rank.",
+     "say": "On e3 now, he'd come to g4 and win a pawn.",
+     "reply": "Kh4"
+    },
+    {
+     "move": "Kd3",
+     "ask": "He went for your pawns. Go for his, through the middle.",
+     "hint": "Up.",
+     "say": "He comes for your pawns, you go for his.",
+     "reply": "Kg4"
+    },
+    {
+     "move": "Ke3",
+     "ask": "He attacks f4.",
+     "hint": "Now is the time for e3.",
+     "say": "And he has to go.",
+     "reply": "Kh3"
+    },
+    {
+     "move": "Kd4",
+     "ask": "Let him have the h pawn.",
+     "hint": "Forward.",
+     "say": "Your king is nearer to what matters.",
+     "reply": "Kxh2"
+    },
+    {
+     "move": "Ke5",
+     "ask": "He took it. Now attack his pawn.",
+     "hint": "Next to his pawn.",
+     "say": "It falls, and your f pawn goes through."
+    }
+   ],
+   "end": "You lost a pawn on purpose, because it was worth less than the right move at the right time."
+  },
+  {
+   "id": "cs35",
+   "name": "Lose a Move",
+   "fen": "8/2k5/p1P5/P1K5/8/8/8/8 w - - 0 1",
+   "side": "w",
+   "task": "win",
+   "who": "the book",
+   "intro": "You are White. Your king would like it to be Black's turn. How do you hand him the move?",
+   "steps": [
+    {
+     "move": "Kd5",
+     "ask": "Your pawn on c6 is his worry, and so is his pawn on a6. Begin.",
+     "hint": "Stay near.",
+     "say": "He has to stay close too.",
+     "reply": "Kc8"
+    },
+    {
+     "move": "Kc4",
+     "ask": "Now the trick. Take a step back.",
+     "hint": "A square from which you can go to d5 in two ways.",
+     "say": "He has only two squares, you have three.",
+     "reply": "Kd8"
+    },
+    {
+     "move": "Kd4",
+     "ask": "Wait once more.",
+     "hint": "Next to it.",
+     "say": "He can't keep up.",
+     "reply": "Kc8"
+    },
+    {
+     "move": "Kd5",
+     "ask": "Now go back in.",
+     "hint": "Where you came from.",
+     "say": "The same position, but he's on the wrong foot.",
+     "reply": "Kc7"
+    },
+    {
+     "move": "Kc5",
+     "ask": "And now it's his move.",
+     "hint": "The square from the start.",
+     "say": "You've lost a move, and won the game.",
+     "lines": [
+      {
+       "ask": "What if he goes to d8 instead?",
+       "moves": [
+        {
+         "move": "Kd8"
+        },
+        {
+         "move": "Kd6",
+         "ask": "Follow him.",
+         "hint": "The king."
+        },
+        {
+         "move": "Kc8"
+        },
+        {
+         "move": "c7",
+         "ask": "Now the pawn.",
+         "hint": "One step."
+        },
+        {
+         "move": "Kb7"
+        },
+        {
+         "move": "Kd7",
+         "say": "It becomes a queen.",
+         "ask": "And now?",
+         "hint": "Next to the pawn."
+        }
+       ],
+       "end": "Either way he has to give up something.",
+       "at": 7
+      }
+     ]
+    }
+   ],
+   "end": "He must leave the pawn on a6 or let yours through. This little triangle wins many endings."
+  },
+  {
+   "id": "cs36",
+   "name": "Squares That Belong Together",
+   "fen": "6k1/3p4/3p4/3P4/4P1p1/6P1/8/1K6 w - - 0 1",
+   "side": "b",
+   "task": "hold",
+   "who": "the book",
+   "intro": "An ending by Mr. Locock. You are Black, and White moves first. His king threatens two things: to go to f4 and take your pawn, and to push pawn e5 from d4. For every square of his, there's one that you must reach.",
+   "steps": [
+    {
+     "move": "Kh7",
+     "ask": "He's far away. But one square is right already.",
+     "hint": "When he's on e3 you must be able to go to g5. When he's on d4, to f6. When he's on d3, to g6. Count back from there.",
+     "say": "To c2 belongs h7.",
+     "lead": [
+      "Kc2"
+     ],
+     "reply": "Kd2"
+    },
+    {
+     "move": "Kh6",
+     "ask": "He's on d2, near e3. To d2 belongs a square next to g5. Which?",
+     "hint": "One step up.",
+     "say": "To d2 belongs h6.",
+     "reply": "Ke2"
+    },
+    {
+     "move": "Kh5",
+     "ask": "He's on e2, and he can go to e3. You must be able to go to g5.",
+     "hint": "Another step.",
+     "say": "To e2 belongs h5. If he goes to e3, you're on g5.",
+     "reply": "Kd2"
+    },
+    {
+     "move": "Kh6",
+     "ask": "He went back to d2. You had an answer to that.",
+     "hint": "You too.",
+     "say": "The same pair as before.",
+     "reply": "Kc2"
+    },
+    {
+     "move": "Kh7",
+     "ask": "He's on c2 again. And you?",
+     "hint": "Back.",
+     "say": "You know this one.",
+     "reply": "Kc3"
+    },
+    {
+     "move": "Kg7",
+     "ask": "He's on c3. From there he can go to d3 or c4. Come towards f6 and g6.",
+     "hint": "Next to it.",
+     "say": "To c3 belongs g7.",
+     "reply": "Kc4"
+    },
+    {
+     "move": "Kf7",
+     "ask": "He's on c4, and d4 is next. Be ready to go to f6.",
+     "hint": "One more.",
+     "say": "To c4 belongs f7.",
+     "reply": "Kd4"
+    },
+    {
+     "move": "Kf6",
+     "ask": "He wants to push his pawn.",
+     "hint": "Stop it.",
+     "say": "To d4 belongs f6.",
+     "reply": "Kd3"
+    },
+    {
+     "move": "Kg6",
+     "ask": "He's on d3: he can go to e3 or to d4. Keep both g5 and f6 in reach.",
+     "hint": "Back.",
+     "say": "To d3 belongs g6: from there you reach f6 and g5.",
+     "reply": "Ke3"
+    },
+    {
+     "move": "Kg5",
+     "ask": "He's on e3, and he wants f4. Stop him.",
+     "hint": "Just in time.",
+     "say": "He can't get to f4. It's a draw."
+    }
+   ],
+   "end": "If you had been to move at the start, you'd lose. It all depends on who has to move."
+  },
+  {
+   "id": "cs37",
+   "name": "Hold the Corner",
+   "fen": "8/8/8/4p1p1/8/5P2/8/3k2K1 w - - 0 1",
+   "side": "w",
+   "task": "hold",
+   "who": "the book",
+   "intro": "A question from Mr. McLaren, who sat in the audience. You are White, with one pawn against two. Black wants to reach e2, e3 or f4. You must always have the right answer ready.",
+   "steps": [
+    {
+     "move": "Kh1",
+     "ask": "If he stands on e2, you must be able to go to g2. If he's on e3, to g3. Where now?",
+     "hint": "Away from him, into the corner.",
+     "say": "He's not on e2 yet. Keep your distance.",
+     "reply": "Kd2"
+    },
+    {
+     "move": "Kh2",
+     "ask": "He's on d2. Come up one, but keep out of his way.",
+     "hint": "So do you, on the edge.",
+     "say": "From here you reach g2 and g3.",
+     "reply": "Kd3"
+    },
+    {
+     "move": "Kh3",
+     "ask": "He's on d3. Go up with him.",
+     "hint": "Up.",
+     "say": "You still reach g2 and g3, and g4 too.",
+     "reply": "Kd4"
+    },
+    {
+     "move": "Kg4",
+     "ask": "He's on d4. His pawn on g5 has no guard now.",
+     "hint": "Now you can come closer.",
+     "say": "You attack g5.",
+     "reply": "Ke3"
+    },
+    {
+     "move": "Kg3",
+     "ask": "He attacks your pawn.",
+     "hint": "Guard it, the right way.",
+     "say": "To e3 belongs g3.",
+     "reply": "Ke2"
+    },
+    {
+     "move": "Kg2",
+     "ask": "He goes behind it.",
+     "hint": "Follow.",
+     "say": "To e2 belongs g2.",
+     "reply": "Kd1"
+    },
+    {
+     "move": "Kh1",
+     "ask": "He's back where he was.",
+     "hint": "So are you.",
+     "say": "It goes on like this for ever: a draw."
+    }
+   ],
+   "end": "If it were Black's move at the start, you'd lose. If he pushes his g pawn, step to g2. If he pushes the other one too soon, take it, and you even win."
+  },
+  {
+   "id": "cs38",
+   "name": "All a Pawn Can Do",
+   "fen": "1k1r4/pP2q3/8/Q7/8/6bP/6P1/2R4K w - - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "A pawn on the seventh rank is a dangerous thing, even in the middle game. You are White, and you have a clever stroke.",
+   "steps": [
+    {
+     "move": "Rc8+",
+     "ask": "Your pawn on b7 looks at two squares. Use one.",
+     "hint": "The rook.",
+     "say": "The pawn guards it, so the king can't take.",
+     "reply": "Rxc8"
+    },
+    {
+     "move": "Qxa7+",
+     "ask": "Now a surprise.",
+     "hint": "The queen!",
+     "say": "If his king runs to c7, your pawn takes the rook. So he takes your queen.",
+     "reply": "Kxa7",
+     "lines": [
+      {
+       "ask": "And how does it end?",
+       "moves": [
+        {
+         "move": "bxc8=N+",
+         "say": "A knight, not a queen! It's check, and it attacks his queen."
+        },
+        {
+         "move": "Kb7"
+        },
+        {
+         "move": "Nxe7",
+         "say": "You remain a piece ahead, and he has no time to take on g2."
+        }
+       ],
+       "end": "A pawn can become any piece. Sometimes the small one is best.",
+       "at": 4
+      }
+     ]
+    }
+   ],
+   "end": "Look at the side line for the last move: the app always makes a queen when you push a pawn yourself, and this once a queen isn't enough."
+  },
+  {
+   "id": "cs39",
+   "name": "The Knight Shuts the Door",
+   "fen": "7k/5K2/4P3/8/7b/8/8/6N1 w - - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "One pawn, and his bishop watches it. You are White. The bishop holds the pawn from two lines. Your knight must take them away.",
+   "steps": [
+    {
+     "move": "Nf3",
+     "ask": "Drive the bishop from h4.",
+     "hint": "The knight.",
+     "say": "It goes to the other end of its line.",
+     "reply": "Bd8",
+     "lines": [
+      {
+       "ask": "Did Black have something better?",
+       "moves": [
+        {
+         "move": "Bg5",
+         "say": "Lasker didn't see this one! If your knight takes the bishop, Black has no move left, and he isn't in check: stalemate, a draw."
+        },
+        {
+         "move": "Nd4"
+        },
+        {
+         "move": "Kh7"
+        },
+        {
+         "move": "Nf5"
+        },
+        {
+         "move": "Bd8",
+         "say": "He holds on, and a computer calls it a draw."
+        }
+       ],
+       "end": "So the book's win needs a mistake from Black. But look at how the knight does it: that's the lesson.",
+       "at": 1,
+       "first": true
+      }
+     ]
+    },
+    {
+     "move": "Ne5",
+     "ask": "Your knight wants to get to f6. Which way?",
+     "hint": "The middle.",
+     "say": "It's heading for f6 by way of g4.",
+     "reply": "Kh7"
+    },
+    {
+     "move": "Ng4",
+     "ask": "One more step to f6.",
+     "hint": "Next to f6.",
+     "say": "Whatever he does, f6 is next.",
+     "reply": "Kh8"
+    },
+    {
+     "move": "Nf6",
+     "ask": "Shut the line.",
+     "hint": "Right in the bishop's way.",
+     "say": "If he takes, you take back or push. He has to move, and every move loses."
+    }
+   ],
+   "end": "The bishop could hold the pawn, but not the pawn and the knight. Your king on f7 did the rest."
+  },
+  {
+   "id": "cs40",
+   "name": "Bishop Against Bishop",
+   "fen": "2K1k3/1P6/8/8/8/8/7b/B7 w - - 0 1",
+   "side": "w",
+   "task": "win",
+   "who": "the book",
+   "intro": "Now both sides have a bishop. You are White. His bishop guards b8. Drive it from one line to another until it has none.",
+   "steps": [
+    {
+     "move": "Bd4",
+     "ask": "Where can your bishop get at b8?",
+     "hint": "By way of a7.",
+     "say": "It's on its way.",
+     "reply": "Bg3"
+    },
+    {
+     "move": "Ba7",
+     "ask": "Your bishop wants to stand on b8, in front of your pawn. Go there by way of the edge.",
+     "hint": "The edge.",
+     "say": "Next it goes in front of your own pawn.",
+     "reply": "Bf4"
+    },
+    {
+     "move": "Bb8",
+     "ask": "Now shut his line.",
+     "hint": "In front of the pawn.",
+     "say": "He has to look for another.",
+     "reply": "Be3"
+    },
+    {
+     "move": "Bc7",
+     "ask": "He guards a7 now. Attack from the other side.",
+     "hint": "Next to your king.",
+     "say": "It can go to b6.",
+     "reply": "Ba7"
+    },
+    {
+     "move": "Bb6",
+     "ask": "His bishop holds b8 from a7. How do you cut it off?",
+     "hint": "Next to his bishop, on its line.",
+     "say": "If he takes it, the pawn becomes a queen. If he moves, it does too."
+    }
+   ],
+   "end": "Lasker's remark: in both of these endings the winner's king stands exceedingly well."
+  },
+  {
+   "id": "cs41",
+   "name": "Down the Stairs",
+   "fen": "2K5/2P2R2/k7/8/8/8/2r2p2/8 w - - 0 1",
+   "side": "w",
+   "task": "win",
+   "who": "the book",
+   "intro": "Rook and pawn each. You are White. Your king has to hide from checks, and your rook has to drive his king down the board, step by step.",
+   "steps": [
+    {
+     "move": "Kb8",
+     "ask": "You threaten to make a queen if your king steps aside.",
+     "hint": "Towards the edge.",
+     "say": "He has to give check.",
+     "reply": "Rb2+"
+    },
+    {
+     "move": "Ka8",
+     "ask": "He gives check. Hide where he can't check again.",
+     "hint": "The corner.",
+     "say": "Now he must go back behind your pawn.",
+     "reply": "Rc2"
+    },
+    {
+     "move": "Rf6+",
+     "ask": "Now use the rook.",
+     "hint": "A check.",
+     "say": "His king goes one step down.",
+     "reply": "Ka5"
+    },
+    {
+     "move": "Kb8",
+     "ask": "He's one step lower. Threaten to make a queen again.",
+     "hint": "Threaten to queen.",
+     "say": "He checks.",
+     "reply": "Rb2+"
+    },
+    {
+     "move": "Ka7",
+     "ask": "Check. This time follow his king down.",
+     "hint": "This time downwards.",
+     "say": "You follow his king.",
+     "reply": "Rc2"
+    },
+    {
+     "move": "Rf5+",
+     "ask": "Drive his king down again.",
+     "hint": "The next check.",
+     "say": "One more step.",
+     "reply": "Ka4"
+    },
+    {
+     "move": "Kb7",
+     "ask": "Uncover the pawn: threaten to make a queen.",
+     "hint": "The king.",
+     "say": "You know the way now.",
+     "reply": "Rb2+"
+    },
+    {
+     "move": "Ka6",
+     "ask": "Check. Follow his king.",
+     "hint": "Down.",
+     "say": "You're two steps lower than when you started.",
+     "reply": "Rc2"
+    },
+    {
+     "move": "Rf4+",
+     "ask": "Drive him down with the rook.",
+     "hint": "The rook.",
+     "say": "Now he's on the third rank.",
+     "reply": "Ka3"
+    },
+    {
+     "move": "Kb6",
+     "ask": "Threaten to make a queen once more.",
+     "hint": "The king.",
+     "say": "He has to give check again.",
+     "reply": "Rb2+"
+    },
+    {
+     "move": "Ka5",
+     "ask": "Check. Follow him.",
+     "hint": "Down.",
+     "say": "One more rook check to come.",
+     "reply": "Rc2"
+    },
+    {
+     "move": "Rf3+",
+     "ask": "The last step.",
+     "hint": "The rook.",
+     "say": "He has to go to the second rank, next to his own rook and pawn.",
+     "reply": "Ka2"
+    },
+    {
+     "move": "Rxf2",
+     "ask": "What did all that win?",
+     "hint": "His pawn.",
+     "say": "His rook has to take your pawn or lose, and then it's queen against rook."
+    }
+   ],
+   "end": "The difference in the position of the kings decides it. Yours was in front of the game, his only ran."
+  },
+  {
+   "id": "cs42",
+   "name": "A Rook Is Better Than a Queen",
+   "fen": "5R2/8/8/P7/r7/7k/8/5K2 w - - 0 1",
+   "side": "w",
+   "task": "win",
+   "who": "the book",
+   "intro": "You have just made a rook, not a queen, from your f pawn: with a queen, Black would have given his rook for a stalemate. You are White. Now your a pawn needs help.",
+   "steps": [
+    {
+     "move": "Ra8",
+     "ask": "He attacks your pawn. Guard it.",
+     "hint": "The rook goes to the pawn's file.",
+     "say": "In front of the pawn it stands badly. Somebody will have to set it free.",
+     "reply": "Kg4"
+    },
+    {
+     "move": "Ke2",
+     "ask": "Who can do that?",
+     "hint": "The king.",
+     "say": "He starts his walk.",
+     "reply": "Kf5"
+    },
+    {
+     "move": "a6",
+     "ask": "His king comes closer. Is it time to push the pawn?",
+     "hint": "One step.",
+     "say": "He threatened to come close to your king. Now a7 is empty: remember that square.",
+     "reply": "Kf6"
+    },
+    {
+     "move": "Kd3",
+     "ask": "The decisive manoeuvre, says Lasker.",
+     "hint": "The king goes to the pawn.",
+     "say": "Black can't change anything. His king has to stay on g7 or h7, or your rook gives check and the pawn runs.",
+     "reply": "Kg7"
+    },
+    {
+     "move": "Kc3",
+     "ask": "Walk on towards your pawn.",
+     "hint": "Nearer.",
+     "say": "One step nearer.",
+     "reply": "Kh7"
+    },
+    {
+     "move": "Kb3",
+     "ask": "Attack the rook that ties you down.",
+     "hint": "Attack his rook.",
+     "say": "It has to leave the file or go back.",
+     "reply": "Ra5"
+    },
+    {
+     "move": "Kb4",
+     "ask": "Attack it again.",
+     "hint": "The same.",
+     "say": "It goes far away this time.",
+     "reply": "Ra1"
+    },
+    {
+     "move": "Kb5",
+     "ask": "Now guard your pawn with the king.",
+     "hint": "Up.",
+     "say": "Now he gives checks.",
+     "reply": "Rb1+"
+    },
+    {
+     "move": "Kc6",
+     "ask": "He gives check. Go forward, not back.",
+     "hint": "Forward.",
+     "say": "Come closer.",
+     "reply": "Rc1+"
+    },
+    {
+     "move": "Kb7",
+     "ask": "Check again. Walk towards your rook.",
+     "hint": "In front of the pawn's road.",
+     "say": "Nearly there.",
+     "reply": "Rb1+"
+    },
+    {
+     "move": "Ka7",
+     "ask": "One more check. Where can you hide?",
+     "hint": "The square you kept free.",
+     "say": "Without this place of refuge the game would never be won, says Lasker.",
+     "reply": "Kg7"
+    },
+    {
+     "move": "Rb8",
+     "ask": "Now the rook can come out.",
+     "hint": "Along the last rank.",
+     "say": "It guards the b file.",
+     "reply": "Ra1"
+    },
+    {
+     "move": "Rb6",
+     "ask": "He attacks your pawn from behind. Guard it with the rook, so that your king can get out.",
+     "hint": "Down the file.",
+     "say": "It makes room for your king.",
+     "reply": "Kf7"
+    },
+    {
+     "move": "Kb7",
+     "ask": "The last step.",
+     "hint": "Out, next to the pawn.",
+     "say": "The pawn goes through."
+    }
+   ],
+   "end": "Nine king moves to reach one square. That's how rook endings are won."
+  },
+  {
+   "id": "cs43",
+   "name": "The Right Moment",
+   "fen": "4k3/2p5/4PP2/8/3p4/5K2/8/8 w - - 0 1",
+   "side": "w",
+   "task": "win",
+   "who": "the book",
+   "intro": "You are White. Your pawns are further on than his, and your king is better. But he has a pawn that can run too, so you have to time it well.",
+   "steps": [
+    {
+     "move": "Kf4",
+     "ask": "His d pawn wants to run. Go straight to e4?",
+     "hint": "Not yet. One square beside it.",
+     "say": "You have to time it. The move must be his when you get there.",
+     "reply": "Kf8"
+    },
+    {
+     "move": "Ke4",
+     "ask": "His king went back. Now attack his pawn.",
+     "hint": "Next to his pawn.",
+     "say": "He has to guard it.",
+     "reply": "c5"
+    },
+    {
+     "move": "Kd3",
+     "ask": "He guards it.",
+     "hint": "In front of it.",
+     "say": "It's going nowhere.",
+     "reply": "Ke8"
+    },
+    {
+     "move": "e7",
+     "ask": "The right moment for an advance.",
+     "hint": "Which pawn?",
+     "say": "Now all his moves are forced.",
+     "reply": "Kd7"
+    },
+    {
+     "move": "Kc4",
+     "ask": "Go after his pawns.",
+     "hint": "Your king.",
+     "say": "He can't leave your pawns.",
+     "reply": "Ke8"
+    },
+    {
+     "move": "Kxc5",
+     "ask": "His d pawn can run now. Take the other one all the same?",
+     "hint": "The pawn.",
+     "say": "Let the other one run!",
+     "reply": "d3"
+    },
+    {
+     "move": "Kd6",
+     "ask": "It runs. And you?",
+     "hint": "Back towards your pawns.",
+     "say": "You're faster, in a way.",
+     "reply": "d2"
+    },
+    {
+     "move": "Ke6",
+     "ask": "One more.",
+     "hint": "Next to them.",
+     "say": "He'll make a queen, and it won't help.",
+     "reply": "d1=Q"
+    },
+    {
+     "move": "f7#",
+     "ask": "He has a queen. So?",
+     "hint": "A pawn.",
+     "say": "Checkmate, with a pawn."
+    }
+   ],
+   "end": "He made a queen, and you made a mating net."
+  },
+  {
+   "id": "cs44",
+   "name": "In Its Own King's Way",
+   "fen": "5b2/8/5k2/3K4/P5P1/8/8/8 w - - 0 1",
+   "side": "w",
+   "task": "win",
+   "who": "the book",
+   "intro": "Two pawns, far apart, against a bishop. You are White. The bishop must get to your a pawn in two moves. Don't let it.",
+   "steps": [
+    {
+     "move": "a5",
+     "ask": "Which pawn runs?",
+     "hint": "The one far away.",
+     "say": "The bishop has to hurry.",
+     "reply": "Bh6"
+    },
+    {
+     "move": "g5+",
+     "ask": "It's coming round the other way. Now block its road.",
+     "hint": "Give the other pawn, with check.",
+     "say": "If the king takes, the bishop is shut in. If the bishop takes, its own king stands in the way.",
+     "reply": "Bxg5"
+    },
+    {
+     "move": "Ke4",
+     "ask": "Where can the bishop still get out?",
+     "hint": "Take those squares away.",
+     "say": "It has only one road left.",
+     "reply": "Bh4"
+    },
+    {
+     "move": "Kf3",
+     "ask": "The bishop has one road left, over e1 and f2. Close it.",
+     "hint": "The king.",
+     "say": "Shut. The pawn becomes a queen."
+    }
+   ],
+   "end": "The bishop could have stopped the pawn from almost any square. You chose the ones it stood on."
+  },
+  {
+   "id": "cs45",
+   "name": "The King Walks In",
+   "fen": "4r1k1/pbp4p/1p1p1np1/1P1P1p2/2P2P2/P3P1P1/6K1/1B2RN2 b - - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "Morphy",
+   "intro": "Harrwitz against Morphy. You are Morphy, and it's your move. An end game is won by a file, then a square, then a king.",
+   "steps": [
+    {
+     "move": "a6",
+     "ask": "Get an open file for your rook.",
+     "hint": "A pawn on the edge.",
+     "say": "He can't avoid the exchange.",
+     "reply": "a4"
+    },
+    {
+     "move": "axb5",
+     "ask": "He pushed past. Open the file.",
+     "hint": "Take.",
+     "say": "Now somebody will own it. You.",
+     "reply": "axb5"
+    },
+    {
+     "move": "Ra8",
+     "ask": "Take the file.",
+     "hint": "The rook.",
+     "say": "The first advantage: an open file that nobody disputes.",
+     "reply": "Nd2"
+    },
+    {
+     "move": "Ra3",
+     "ask": "The file is yours. Go as deep as you can.",
+     "hint": "Deep in his camp.",
+     "say": "It looks at his pawns.",
+     "reply": "e4"
+    },
+    {
+     "move": "fxe4",
+     "ask": "He tries to free himself.",
+     "hint": "Take.",
+     "say": "Good.",
+     "reply": "Nxe4"
+    },
+    {
+     "move": "Nxe4",
+     "ask": "Exchange.",
+     "hint": "The knights.",
+     "say": "Fewer pieces, more room for your king.",
+     "reply": "Bxe4"
+    },
+    {
+     "move": "Rc3",
+     "ask": "Attack a weak pawn.",
+     "hint": "The rook.",
+     "say": "It's behind his pawns now.",
+     "reply": "Bf3"
+    },
+    {
+     "move": "Kf7",
+     "ask": "He threatens a check on the last rank. Bring out the king.",
+     "hint": "One step.",
+     "say": "It guards e8, and it's the first step of a long walk.",
+     "reply": "Re4"
+    },
+    {
+     "move": "Bc8",
+     "ask": "Your bishop does nothing on b7.",
+     "hint": "Another line.",
+     "say": "It's coming to f5.",
+     "reply": "Be2"
+    },
+    {
+     "move": "Bf5",
+     "ask": "Put the bishop where it attacks his rook.",
+     "hint": "The strong square.",
+     "say": "It attacks his rook.",
+     "reply": "Rd4"
+    },
+    {
+     "move": "h5",
+     "ask": "Make a home for your pieces.",
+     "hint": "A pawn.",
+     "say": "The square f5 becomes strong: he can't push pawn g4 any more.",
+     "reply": "Kf2"
+    },
+    {
+     "move": "Kf6",
+     "ask": "Now bring your king up.",
+     "hint": "Up.",
+     "say": "His can't come out: your rook keeps it back.",
+     "reply": "Rd2"
+    },
+    {
+     "move": "Bc2",
+     "ask": "His rook wants to go to the a file. Put the bishop in its way.",
+     "hint": "Next to the rook.",
+     "say": "The rook has to find another road.",
+     "reply": "Ke1"
+    },
+    {
+     "move": "Be4",
+     "ask": "And back to the middle.",
+     "hint": "The strongest square.",
+     "say": "It dominates.",
+     "reply": "Kf2"
+    },
+    {
+     "move": "Kf5",
+     "ask": "Your king again. Which square did you prepare?",
+     "hint": "The strong square.",
+     "say": "Yours goes forward, his can't.",
+     "reply": "Ra2"
+    },
+    {
+     "move": "h4",
+     "ask": "Force the way for your king.",
+     "hint": "A pawn.",
+     "say": "If he takes, f4 falls.",
+     "reply": "gxh4"
+    },
+    {
+     "move": "Kxf4",
+     "ask": "Take.",
+     "hint": "With the king.",
+     "say": "He becomes a dangerous attacker.",
+     "reply": "Ra7"
+    },
+    {
+     "move": "Rh3",
+     "ask": "He goes for your pawns. Go for his h pawn.",
+     "hint": "It goes for the h pawn.",
+     "say": "Your king guards everything.",
+     "reply": "Rxc7"
+    },
+    {
+     "move": "Rh2+",
+     "ask": "He took a pawn. You're after more: check him.",
+     "hint": "A check.",
+     "say": "He has to go back to the first rank.",
+     "reply": "Ke1"
+    },
+    {
+     "move": "Ke3",
+     "ask": "The last step.",
+     "hint": "Right in front of him.",
+     "say": "Crushing every resistance, says Lasker: he can't stop mate and save his pieces."
+    }
+   ],
+   "end": "Morphy is famous for his attacks. This one had a king, a rook and a bishop, and it was just as good."
+  },
+  {
+   "id": "cs46",
+   "name": "The King Goes Round",
+   "fen": "4k3/1p2b2p/r2pp1p1/1p6/r2BP3/1KPR1P2/1P4PP/7R w - - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "Lasker",
+   "intro": "Lasker against Steinitz. You are Lasker. Your king will walk right round the board, in the middle of the enemy's pieces.",
+   "steps": [
+    {
+     "move": "Rhd1",
+     "ask": "Which pawn of his is weak?",
+     "hint": "Double on it.",
+     "say": "The one on d6.",
+     "reply": "e5"
+    },
+    {
+     "move": "Be3",
+     "ask": "Your bishop is attacked.",
+     "hint": "Back, on a good line.",
+     "say": "It can go to c5 or g5.",
+     "reply": "Kd7"
+    },
+    {
+     "move": "Bc5",
+     "ask": "Use the pin.",
+     "hint": "The bishop.",
+     "say": "The d pawn can't take: your rooks look through it.",
+     "reply": "Ra1"
+    },
+    {
+     "move": "R1d2",
+     "ask": "Guard the rook and stay on the file.",
+     "hint": "One step up.",
+     "say": "Good.",
+     "reply": "Ke6"
+    },
+    {
+     "move": "Ba3",
+     "ask": "Keep the bishop on its line.",
+     "hint": "Behind your king.",
+     "say": "It still looks at d6.",
+     "reply": "g5"
+    },
+    {
+     "move": "Rd5",
+     "ask": "Take a strong square.",
+     "hint": "The rook.",
+     "say": "It attacks b5.",
+     "reply": "Rb6"
+    },
+    {
+     "move": "Kb4",
+     "ask": "Now the king enters the fight.",
+     "hint": "Up.",
+     "say": "It attacks b5 too.",
+     "reply": "g4"
+    },
+    {
+     "move": "Ka5",
+     "ask": "Go on? He's starting something on the other side.",
+     "hint": "Forward.",
+     "say": "It might have been wiser to take his pawn first, says Lasker.",
+     "reply": "Ra6+"
+    },
+    {
+     "move": "Kxb5",
+     "ask": "Check. And?",
+     "hint": "Take the pawn.",
+     "say": "Your king is in the middle of his pieces, and quite safe.",
+     "reply": "h5"
+    },
+    {
+     "move": "Rd1",
+     "ask": "Exchange the rook that bothers you.",
+     "hint": "The other rook goes back.",
+     "say": "Fewer checks.",
+     "reply": "Rxd1"
+    },
+    {
+     "move": "Rxd1",
+     "ask": "Take back.",
+     "hint": "The rook.",
+     "say": "Good.",
+     "reply": "gxf3"
+    },
+    {
+     "move": "gxf3",
+     "ask": "Take back.",
+     "hint": "The pawn.",
+     "say": "His pawns on that side are gone or weak.",
+     "reply": "Ra8"
+    },
+    {
+     "move": "Kb6",
+     "ask": "What's next for the king?",
+     "hint": "The next pawn.",
+     "say": "It can't be guarded.",
+     "reply": "Rg8"
+    },
+    {
+     "move": "Kxb7",
+     "ask": "Take it.",
+     "hint": "The king.",
+     "say": "You have two pawns side by side now.",
+     "reply": "Rg2"
+    },
+    {
+     "move": "h4",
+     "ask": "He attacks your pawns from behind.",
+     "hint": "Push the h pawn away.",
+     "say": "It keeps him busy.",
+     "reply": "Rh2"
+    },
+    {
+     "move": "Kc6",
+     "ask": "And the king?",
+     "hint": "To where the game is decided.",
+     "say": "This makes Black's position untenable.",
+     "reply": "Bxh4"
+    },
+    {
+     "move": "Rxd6+",
+     "ask": "The pawn you've looked at since the first move: take it.",
+     "hint": "The rook takes, with check.",
+     "say": "There it falls, after sixteen moves.",
+     "reply": "Kf7"
+    },
+    {
+     "move": "Kd5",
+     "ask": "Come closer to his king with yours.",
+     "hint": "The king.",
+     "say": "He's everywhere.",
+     "reply": "Bf6"
+    },
+    {
+     "move": "Rd7+",
+     "ask": "Drive his king off.",
+     "hint": "A check.",
+     "say": "Good.",
+     "reply": "Kg6"
+    },
+    {
+     "move": "Ke6",
+     "ask": "Stop his king.",
+     "hint": "Next to it.",
+     "say": "It can't come back.",
+     "reply": "h4"
+    },
+    {
+     "move": "Rd1",
+     "ask": "His h pawn runs.",
+     "hint": "The rook goes home.",
+     "say": "It guards the first rank.",
+     "reply": "h3"
+    },
+    {
+     "move": "Rg1+",
+     "ask": "Stop it.",
+     "hint": "A check.",
+     "say": "He has to give his rook for it, or lose the pawn.",
+     "reply": "Rg2"
+    },
+    {
+     "move": "Rxg2+",
+     "ask": "Exchange.",
+     "hint": "The rooks.",
+     "say": "Now it's your pawns against his bishop.",
+     "reply": "hxg2"
+    },
+    {
+     "move": "Bc5",
+     "ask": "Guard the queening square.",
+     "hint": "The bishop.",
+     "say": "It looks at g1. White won in a few more moves."
+    }
+   ],
+   "end": "Your king took two pawns, chased his king and came back to the middle. A king is a powerful weapon, says Lasker, when the queens are gone."
+  },
+  {
+   "id": "cs47",
+   "name": "Everybody Is Busy",
+   "fen": "3b3r/3P1kp1/3p2p1/1B1P1p2/5P2/6P1/7P/4R1K1 w - - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "Morphy",
+   "intro": "Another ending by Morphy. You are Morphy. Your pawn on d7 keeps all his pieces busy. Who still has time to walk?",
+   "steps": [
+    {
+     "move": "Re8",
+     "ask": "Tie him down.",
+     "hint": "The rook, deep in his camp.",
+     "say": "He can't take: your pawn takes back and becomes a queen.",
+     "reply": "Rf8"
+    },
+    {
+     "move": "Kf2",
+     "ask": "Now your king.",
+     "hint": "Out.",
+     "say": "He has a long walk ahead.",
+     "reply": "g5"
+    },
+    {
+     "move": "Ke3",
+     "ask": "He can only push pawns. Bring your king towards the middle.",
+     "hint": "Towards the middle.",
+     "say": "No piece of his can leave.",
+     "reply": "g4"
+    },
+    {
+     "move": "Kd3",
+     "ask": "Your king wants to go to c8, on the queen's side. Go on.",
+     "hint": "Towards the queen's side.",
+     "say": "He can only move pawns.",
+     "reply": "g5"
+    },
+    {
+     "move": "Bc6",
+     "ask": "Make a safe road for your king.",
+     "hint": "The bishop.",
+     "say": "It also guards d7 and d5.",
+     "reply": "gxf4"
+    },
+    {
+     "move": "gxf4",
+     "ask": "Take back.",
+     "hint": "The pawn.",
+     "say": "His last free pawn moves are gone. Now his rook has to go back and forth.",
+     "reply": "Rg8"
+    },
+    {
+     "move": "Kc4",
+     "ask": "Walk on: c8 is the goal.",
+     "hint": "The king.",
+     "say": "All his pieces have to stay where they are.",
+     "reply": "Rf8"
+    },
+    {
+     "move": "Kb5",
+     "ask": "Further. Nobody can stop you.",
+     "hint": "Up.",
+     "say": "His rook goes back and forth.",
+     "reply": "Rg8"
+    },
+    {
+     "move": "Ka6",
+     "ask": "Further, round your own bishop.",
+     "hint": "The edge.",
+     "say": "Next is b7.",
+     "reply": "Rf8"
+    },
+    {
+     "move": "Kb7",
+     "ask": "Next to c8.",
+     "hint": "Next to his bishop's square.",
+     "say": "You're nearly there.",
+     "reply": "Rg8"
+    },
+    {
+     "move": "Kc8",
+     "ask": "Attack the bishop that holds your pawn.",
+     "hint": "Next to his bishop.",
+     "say": "It has to leave.",
+     "reply": "Bb6"
+    },
+    {
+     "move": "Rxg8",
+     "ask": "The bishop has gone from d8. Clear the way for the pawn.",
+     "hint": "Exchange the rooks.",
+     "say": "Exchange first, and nothing can go wrong.",
+     "reply": "Kxg8"
+    },
+    {
+     "move": "d8=Q+",
+     "ask": "Now the pawn.",
+     "hint": "The pawn.",
+     "say": "He has to give his bishop for it.",
+     "reply": "Bxd8"
+    },
+    {
+     "move": "Kxd8",
+     "ask": "Take.",
+     "hint": "The king.",
+     "say": "He resigned: you have a bishop more."
+    }
+   ],
+   "end": "Rook, bishop and pawn held his whole army. Your king alone decided the day."
+  },
+  {
+   "id": "cs48",
+   "name": "A Good Knight",
+   "fen": "4b1k1/6pp/1pp5/8/2pP4/2N5/PP3PPP/6K1 w - - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "From a game played by post. You are White. Bishop or knight, which is better? It depends on the pawns. Here most of his stand on the bishop's own colour.",
+   "steps": [
+    {
+     "move": "Ne4",
+     "ask": "Which squares can his bishop never reach?",
+     "hint": "The knight goes towards one.",
+     "say": "The dark ones. From e4 it looks at c5 and d6.",
+     "reply": "b5"
+    },
+    {
+     "move": "a3",
+     "ask": "Fix his pawns.",
+     "hint": "A small pawn move.",
+     "say": "Now all the dark squares on that side are yours.",
+     "reply": "Bg6"
+    },
+    {
+     "move": "f3",
+     "ask": "Give the knight a firm place.",
+     "hint": "A pawn.",
+     "say": "Nobody can drive it away now.",
+     "reply": "Kf7"
+    },
+    {
+     "move": "Kf2",
+     "ask": "Bring the king out.",
+     "hint": "One step.",
+     "say": "In an ending it's a strong piece.",
+     "reply": "Ke6"
+    },
+    {
+     "move": "Ke3",
+     "ask": "Bring it to the middle.",
+     "hint": "Towards the middle.",
+     "say": "It guards d4.",
+     "reply": "h6"
+    },
+    {
+     "move": "g4",
+     "ask": "Your pawns on the other side are three against two. Begin.",
+     "hint": "A pawn.",
+     "say": "They come forward together.",
+     "reply": "Kd5"
+    },
+    {
+     "move": "Nc3+",
+     "ask": "Drive his king back.",
+     "hint": "A check.",
+     "say": "He can't stay on d5.",
+     "reply": "Kd6"
+    },
+    {
+     "move": "f4",
+     "ask": "Two of your pawns are ready to roll. Push the f pawn.",
+     "hint": "The f pawn.",
+     "say": "They walk side by side.",
+     "reply": "Be8"
+    },
+    {
+     "move": "f5",
+     "ask": "Shut his bishop out with the same pawn.",
+     "hint": "The same pawn.",
+     "say": "It takes squares from his bishop.",
+     "reply": "Bd7"
+    },
+    {
+     "move": "Ne4+",
+     "ask": "A check.",
+     "hint": "The knight.",
+     "say": "If he goes to d5, pawn f6 wins a piece or the game.",
+     "reply": "Ke7"
+    },
+    {
+     "move": "Kf4",
+     "ask": "Now the king.",
+     "hint": "Up.",
+     "say": "He's coming in.",
+     "reply": "Be8"
+    },
+    {
+     "move": "Ke5",
+     "ask": "Take the best square in the middle.",
+     "hint": "The middle.",
+     "say": "A king like that is worth a rook.",
+     "reply": "Bf7"
+    },
+    {
+     "move": "h4",
+     "ask": "Your king stands well. Now push on that side.",
+     "hint": "The h pawn.",
+     "say": "It gets ready for g5.",
+     "reply": "Bd5"
+    },
+    {
+     "move": "g5",
+     "ask": "Open a road with the g pawn.",
+     "hint": "The g pawn.",
+     "say": "He has to take.",
+     "reply": "hxg5"
+    },
+    {
+     "move": "hxg5",
+     "ask": "Take back.",
+     "hint": "The h pawn.",
+     "say": "Two pawns side by side again, further up.",
+     "reply": "Bg8"
+    },
+    {
+     "move": "g6",
+     "ask": "He can hardly move. Fix his last pawn.",
+     "hint": "The g pawn.",
+     "say": "He resigned. Pawn f6 comes next."
+    }
+   ],
+   "end": "His bishop saw only squares where nothing was happening."
+  },
+  {
+   "id": "cs49",
+   "name": "The Rook Behind Him",
+   "fen": "8/p1p3p1/1p1k1pn1/3p4/3P2P1/PP1KPP2/3N2r1/7R b - - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "the book",
+   "intro": "Another game by post. You are Black, and it's your move.",
+   "steps": [
+    {
+     "move": "c5",
+     "ask": "Only his d pawn keeps you out of e5. Ask it a question.",
+     "hint": "A pawn.",
+     "say": "Strong, and embarrassing. If he takes with check, you take back, and then your knight's check on e5 will be fatal.",
+     "reply": "Rh7"
+    },
+    {
+     "move": "cxd4",
+     "ask": "He can only wait.",
+     "hint": "Take.",
+     "say": "Now his d pawn is alone.",
+     "reply": "exd4"
+    },
+    {
+     "move": "Nf4+",
+     "ask": "Drive his king.",
+     "hint": "A check.",
+     "say": "He has to leave the pawn.",
+     "reply": "Kc3"
+    },
+    {
+     "move": "Ne6",
+     "ask": "Attack it.",
+     "hint": "The knight.",
+     "say": "And guard g7 at the same time.",
+     "reply": "Kd3"
+    },
+    {
+     "move": "a5",
+     "ask": "He guards it. Take squares from him.",
+     "hint": "The a pawn.",
+     "say": "He has no good moves.",
+     "reply": "Ke3"
+    },
+    {
+     "move": "Rg1",
+     "ask": "Now a splendid manoeuvre with the rook.",
+     "hint": "Behind him.",
+     "say": "It threatens to go to c1 and c3, and win the pawn.",
+     "reply": "Rh8"
+    },
+    {
+     "move": "Rc1",
+     "ask": "Your rook wants to get to c3. First the file.",
+     "hint": "The c file.",
+     "say": "He can't stop it.",
+     "reply": "Rb8"
+    },
+    {
+     "move": "Rc3+",
+     "ask": "Drive his king from the pawn on d4.",
+     "hint": "A check.",
+     "say": "The king has to leave the pawn.",
+     "reply": "Kf2"
+    },
+    {
+     "move": "Nxd4",
+     "ask": "Take it.",
+     "hint": "The knight.",
+     "say": "There it falls.",
+     "reply": "Rxb6+"
+    },
+    {
+     "move": "Ke5",
+     "ask": "Check.",
+     "hint": "Forward!",
+     "say": "Your king joins in.",
+     "reply": "Rb7"
+    },
+    {
+     "move": "Kf4",
+     "ask": "Walk in further. His pawns on that side are weak.",
+     "hint": "Next to his pawns.",
+     "say": "If he takes on g7, your rook comes to c2, and he's soon out of moves.",
+     "reply": "g5"
+    },
+    {
+     "move": "Re3",
+     "ask": "The last move.",
+     "hint": "The rook.",
+     "say": "He resigned."
+    }
+   ],
+   "end": "You never attacked anything he could guard with a free piece. He ran out of moves first."
+  },
+  {
+   "id": "cs50",
+   "name": "A Pawn Move Without a Purpose",
+   "fen": "3r3r/1ppnk3/p3np2/4p1pp/4P3/1PPNBPP1/1P2K2P/R2R4 w - - 0 1",
+   "side": "b",
+   "task": "play",
+   "who": "Tchigorin",
+   "intro": "Schlechter against Tchigorin, Hastings 1895. You are Tchigorin. White plays pawn b4 without a clear reason, and Lasker shows what it costs.",
+   "steps": [
+    {
+     "move": "Rdg8",
+     "ask": "Pawn b4 took a good square from his own knight. Start something on the other side.",
+     "hint": "A rook behind your pawns.",
+     "say": "You want to push them.",
+     "lead": [
+      "b4"
+     ],
+     "reply": "Rg1"
+    },
+    {
+     "move": "g4",
+     "ask": "He left the important d file. Go on.",
+     "hint": "The g pawn.",
+     "say": "It opens his king's side, or closes it as you like.",
+     "reply": "f4"
+    },
+    {
+     "move": "Nd8",
+     "ask": "Bring your knight round.",
+     "hint": "Back first.",
+     "say": "It's going to d6.",
+     "reply": "f5"
+    },
+    {
+     "move": "Nf7",
+     "ask": "Your knight wants to get to d6. Which way?",
+     "hint": "Next to your king.",
+     "say": "One jump more.",
+     "reply": "Nf2"
+    },
+    {
+     "move": "Nd6",
+     "ask": "Where it wanted to go.",
+     "hint": "It attacks his e pawn.",
+     "say": "Now that pawn needs a guard all the time.",
+     "reply": "Bc5"
+    },
+    {
+     "move": "Nb6",
+     "ask": "He pinned it. Bring the other knight.",
+     "hint": "Towards the middle.",
+     "say": "You don't exchange, says Lasker: that would help his pawns.",
+     "reply": "Nd1"
+    },
+    {
+     "move": "Nc8",
+     "ask": "Guard the knight.",
+     "hint": "The other one, behind.",
+     "say": "Now you're free of the pin.",
+     "reply": "Ne3"
+    },
+    {
+     "move": "Kf7",
+     "ask": "Step out of it.",
+     "hint": "The king.",
+     "say": "The e pawn can't be guarded any more.",
+     "reply": "Nd5"
+    },
+    {
+     "move": "c6",
+     "ask": "His knight stands too well on d5. Attack it.",
+     "hint": "Drive the knight away.",
+     "say": "It has only one square.",
+     "reply": "Nc7"
+    },
+    {
+     "move": "Nxe4",
+     "ask": "Take it.",
+     "hint": "The knight.",
+     "say": "There goes the pawn.",
+     "reply": "Rad1"
+    },
+    {
+     "move": "Nxc5",
+     "ask": "And exchange.",
+     "hint": "The bishop.",
+     "say": "Good.",
+     "reply": "bxc5"
+    },
+    {
+     "move": "Rd8",
+     "ask": "Fight for the open file.",
+     "hint": "The rook.",
+     "say": "Good.",
+     "reply": "Ne6"
+    },
+    {
+     "move": "Rxd1",
+     "ask": "Exchange.",
+     "hint": "The rook.",
+     "say": "Good.",
+     "reply": "Rxd1"
+    },
+    {
+     "move": "Ke7",
+     "ask": "Attack his knight.",
+     "hint": "The king.",
+     "say": "He helps you now by opening files, says Lasker.",
+     "reply": "h4"
+    },
+    {
+     "move": "gxh3",
+     "ask": "Take in passing.",
+     "hint": "The pawn.",
+     "say": "Your rook gets a file.",
+     "reply": "Rh1"
+    },
+    {
+     "move": "Kf7",
+     "ask": "Guard h5 against the rook.",
+     "hint": "The king gives your rook room.",
+     "say": "Good.",
+     "reply": "Rxh3"
+    },
+    {
+     "move": "Ne7",
+     "ask": "Bring the knight back.",
+     "hint": "It attacks f5.",
+     "say": "Good.",
+     "reply": "g4"
+    },
+    {
+     "move": "h4",
+     "ask": "He pushed. You?",
+     "hint": "Past him.",
+     "say": "He can't take without losing something.",
+     "reply": "c4"
+    },
+    {
+     "move": "Ng6",
+     "ask": "A pretty little move.",
+     "hint": "The knight can be taken.",
+     "say": "It threatens to go to f8 and win his knight.",
+     "reply": "fxg6+"
+    },
+    {
+     "move": "Kxe6",
+     "ask": "He took with check.",
+     "hint": "Take the other one.",
+     "say": "A knight for a knight.",
+     "reply": "g7"
+    },
+    {
+     "move": "Rg8",
+     "ask": "His pawn is one step from a queen.",
+     "hint": "The rook stops it.",
+     "say": "And wins it.",
+     "reply": "Rxh4"
+    },
+    {
+     "move": "Rxg7",
+     "ask": "Take it.",
+     "hint": "The rook.",
+     "say": "You have a pawn more, and Tchigorin won it like a master."
+    }
+   ],
+   "end": "A pawn move without a clearly defined purpose is to be blamed, says Lasker. A pawn is the only piece that can't go back."
   }
  ],
  "chapters": [
@@ -916,19 +6485,78 @@
    "no": 2,
    "label": "Lecture 2. ",
    "name": "The Ruy Lopez",
-   "sections": []
+   "sections": [
+    {
+     "no": 5,
+     "name": "The Pawn That Cost Too Much",
+     "lessons": [
+      "cs6"
+     ]
+    },
+    {
+     "no": 6,
+     "name": "How to Take the Pawn",
+     "lessons": [
+      "cs7"
+     ]
+    }
+   ]
   },
   {
    "no": 3,
    "label": "Lecture 3. ",
    "name": "The Ruy Lopez, With Pawn a6",
-   "sections": []
+   "sections": [
+    {
+     "no": 7,
+     "name": "Pawns That Only Watch",
+     "lessons": [
+      "cs8"
+     ]
+    },
+    {
+     "no": 8,
+     "name": "The Slow Way",
+     "lessons": [
+      "cs9"
+     ]
+    },
+    {
+     "no": 9,
+     "name": "Steinitz Walks Into It",
+     "lessons": [
+      "cs11"
+     ]
+    }
+   ]
   },
   {
    "no": 4,
    "label": "Lecture 4. ",
    "name": "The Evans Gambit",
-   "sections": []
+   "sections": [
+    {
+     "no": 10,
+     "name": "Nobody Was Looking at d7",
+     "lessons": [
+      "cs12"
+     ]
+    },
+    {
+     "no": 11,
+     "name": "The Evergreen Game",
+     "lessons": [
+      "cs13"
+     ]
+    },
+    {
+     "no": 12,
+     "name": "Give the Pawn Back",
+     "lessons": [
+      "cs15"
+     ]
+    }
+   ]
   },
   {
    "no": 5,
@@ -936,7 +6564,14 @@
    "name": "The King's Gambit",
    "sections": [
     {
-     "no": 5,
+     "no": 13,
+     "name": "Common Sense Against Trickery",
+     "lessons": [
+      "cs16"
+     ]
+    },
+    {
+     "no": 14,
      "name": "The Immortal Game",
      "lessons": [
       "cs5"
@@ -948,25 +6583,269 @@
    "no": 6,
    "label": "Lecture 6. ",
    "name": "The French Defence",
-   "sections": []
+   "sections": [
+    {
+     "no": 15,
+     "name": "The Pawns March",
+     "lessons": [
+      "cs17"
+     ]
+    },
+    {
+     "no": 16,
+     "name": "A Greedy Pawn",
+     "lessons": [
+      "cs18"
+     ]
+    },
+    {
+     "no": 17,
+     "name": "The Sound French",
+     "lessons": [
+      "cs19"
+     ]
+    }
+   ]
   },
   {
    "no": 7,
    "label": "Lectures 7 and 8. ",
    "name": "The Attack",
-   "sections": []
+   "sections": [
+    {
+     "no": 18,
+     "name": "Both Bishops",
+     "lessons": [
+      "cs20"
+     ]
+    },
+    {
+     "no": 19,
+     "name": "Lines, Lines, Lines",
+     "lessons": [
+      "cs21"
+     ]
+    },
+    {
+     "no": 20,
+     "name": "The Queen Stands in the Way",
+     "lessons": [
+      "cs22"
+     ]
+    },
+    {
+     "no": 21,
+     "name": "A Chain of Pawns",
+     "lessons": [
+      "cs23"
+     ]
+    },
+    {
+     "no": 22,
+     "name": "The Passed Pawn",
+     "lessons": [
+      "cs24"
+     ]
+    },
+    {
+     "no": 23,
+     "name": "Everything Has a Purpose",
+     "lessons": [
+      "cs25"
+     ]
+    },
+    {
+     "no": 24,
+     "name": "The Slowest Attack",
+     "lessons": [
+      "cs26"
+     ]
+    }
+   ],
+   "to": 8
   },
   {
    "no": 9,
    "label": "Lecture 9. ",
    "name": "The Defence",
-   "sections": []
+   "sections": [
+    {
+     "no": 25,
+     "name": "He Attacks Too Soon",
+     "lessons": [
+      "cs27"
+     ]
+    },
+    {
+     "no": 26,
+     "name": "A Pawn Against a Knight",
+     "lessons": [
+      "cs28"
+     ]
+    },
+    {
+     "no": 27,
+     "name": "The Tide Turns",
+     "lessons": [
+      "cs29"
+     ]
+    },
+    {
+     "no": 28,
+     "name": "The Man From Liverpool",
+     "lessons": [
+      "cs30"
+     ]
+    },
+    {
+     "no": 29,
+     "name": "The Long Siege",
+     "lessons": [
+      "cs31"
+     ]
+    },
+    {
+     "no": 30,
+     "name": "Lasker Under Fire",
+     "lessons": [
+      "cs32"
+     ]
+    },
+    {
+     "no": 31,
+     "name": "The Only Move",
+     "lessons": [
+      "cs33"
+     ]
+    }
+   ]
   },
   {
    "no": 10,
    "label": "Lectures 10 to 12. ",
    "name": "The End Game",
-   "sections": []
+   "sections": [
+    {
+     "no": 32,
+     "name": "Out of Moves",
+     "lessons": [
+      "cs34"
+     ]
+    },
+    {
+     "no": 33,
+     "name": "Lose a Move",
+     "lessons": [
+      "cs35"
+     ]
+    },
+    {
+     "no": 34,
+     "name": "Squares That Belong Together",
+     "lessons": [
+      "cs36"
+     ]
+    },
+    {
+     "no": 35,
+     "name": "Hold the Corner",
+     "lessons": [
+      "cs37"
+     ]
+    },
+    {
+     "no": 36,
+     "name": "All a Pawn Can Do",
+     "lessons": [
+      "cs38"
+     ]
+    },
+    {
+     "no": 37,
+     "name": "The Knight Shuts the Door",
+     "lessons": [
+      "cs39"
+     ]
+    },
+    {
+     "no": 38,
+     "name": "Bishop Against Bishop",
+     "lessons": [
+      "cs40"
+     ]
+    },
+    {
+     "no": 39,
+     "name": "Down the Stairs",
+     "lessons": [
+      "cs41"
+     ]
+    },
+    {
+     "no": 40,
+     "name": "A Rook Is Better Than a Queen",
+     "lessons": [
+      "cs42"
+     ]
+    },
+    {
+     "no": 41,
+     "name": "The Right Moment",
+     "lessons": [
+      "cs43"
+     ]
+    },
+    {
+     "no": 42,
+     "name": "In Its Own King's Way",
+     "lessons": [
+      "cs44"
+     ]
+    },
+    {
+     "no": 43,
+     "name": "The King Walks In",
+     "lessons": [
+      "cs45"
+     ]
+    },
+    {
+     "no": 44,
+     "name": "The King Goes Round",
+     "lessons": [
+      "cs46"
+     ]
+    },
+    {
+     "no": 45,
+     "name": "Everybody Is Busy",
+     "lessons": [
+      "cs47"
+     ]
+    },
+    {
+     "no": 46,
+     "name": "A Good Knight",
+     "lessons": [
+      "cs48"
+     ]
+    },
+    {
+     "no": 47,
+     "name": "The Rook Behind Him",
+     "lessons": [
+      "cs49"
+     ]
+    },
+    {
+     "no": 48,
+     "name": "A Pawn Move Without a Purpose",
+     "lessons": [
+      "cs50"
+     ]
+    }
+   ],
+   "to": 12
   }
  ]
 }

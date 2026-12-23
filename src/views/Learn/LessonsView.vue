@@ -149,6 +149,8 @@
         "bishops knights rooks attacker defender what if next game"
   emit("word-list", LIST_WORDS)
   // (a quiet screen, App.vue: what's said here is asked for)
+  // Only the moves are said (Henry, Dec 23: the whole text was far too much). The text is read
+  // when it's asked for by voice: "command say"
   const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
   const sayAsOpponent = (text) => emit('string-to-speak', false, text, true)
 
@@ -234,7 +236,7 @@
   let fromLesson = false               // Alone: the lesson's own position (to compare with the book)
   const combosHere = ref([])           // the material the Endgame Trainer has positions of
 
-  const po = usePlayOn({ opponent : () => ({ engine : "stockfish", skill : 20 }), sayAloud : tell, sayAsOpponent, fileWords,
+  const po = usePlayOn({ opponent : () => ({ engine : "stockfish", skill : 20 }), sayAloud : tell, sayText : () => {}, sayAsOpponent, fileWords,
                          classes : { good : "le-good", bad : "le-bad" }, changed : () => aloneChanged() })
   const { boardFen, animateFen, availableMoves, squareMarks, arrows, setMarks, setArrows, feedback, feedbackClass, spoken,
           cursor, rows : moveRows, scoresShown, scores, scoresThinking } = po
@@ -321,7 +323,6 @@
     chess = new Chess(lesson.fen)
     po.showFen(lesson.fen)
     explain(lesson.intro)
-    tell(lesson.intro)
     setToolbar()
     if (lesson.firstUci) {
       busy = true
@@ -375,10 +376,7 @@
     const lead = step().leadUci, few = lead.length <= LEAD_FEW
     busy = true
     ask.value = ""
-    if (step().leadSay) {
-      explain(step().leadSay)
-      tell(step().leadSay)
-    }
+    if (step().leadSay) explain(step().leadSay)
     if (n > 0) add("le-moves", movesText(lead))        // (the first ones are at the top, just above)
     if (!await pause(few ? 300 : 900)) return false
     for (const uci of lead) {
@@ -410,7 +408,6 @@
     saidBefore[n] = record.value.length
     offer(step().lines, true)          // (above the question, which stays last: Henry, Dec 23)
     question(step().ask)
-    tell(ask.value)
     if (step().choices) { choices.value = step().choices; busy = false }
     else { allowMoves(); if (aside.value) return }
     setToolbar()
@@ -448,7 +445,6 @@
     lineChess = new Chess(x.line.fen)
     lines.value = [...lines.value, a]
     po.showFen(x.line.fen)
-    tell(x.line.ask)
     setToolbar()
     toTop()
     playLine(1500)
@@ -472,12 +468,11 @@
     setToolbar()
     for (;;) {
       const x = a.line.moves[a.k]
-      if (!x) { if (!a.over) { a.over = true; lineSay("le-told", a.line.end); tell(a.line.end) } break }
+      if (!x) { if (!a.over) { a.over = true; lineSay("le-told", a.line.end) } break }
       if (x.ask) {
         if (!await pause(wait)) return
         a.find = true
         lineSay("le-ask", x.ask)
-        tell(x.ask)
         availableMoves.value = buildAvailableMoves(lineChess.moves({ verbose : true }), false)
         break
       }
@@ -512,8 +507,8 @@
     a.k++
     const theirs = m.color != lesson.side
     const words = spoken(m) + "."
-    if (theirs && !x.say) sayAsOpponent(words)
-    else tell(words + (x.say ? " " + x.say : ""))
+    if (theirs) sayAsOpponent(words)
+    else tell(words)
   }
   // the player's move in a line
   async function lineAnswer(chosen) {
@@ -523,7 +518,7 @@
     setArrows([])
     if (!right && !also) {
       lineSay("le-feedback le-bad", "✗ " + chosen.san + ". Not that one. Try again.")
-      tell(spoken(chosen) + ". Not that one. Try again.")
+      tell(spoken(chosen) + ".")
       if (!await pause(700)) return
       po.showFen(lineChess.fen())
       availableMoves.value = buildAvailableMoves(lineChess.moves({ verbose : true }), false)
@@ -532,7 +527,7 @@
     a.find = false
     if (also) {
       lineSay("le-feedback le-good", "✓ " + chosen.san + ". That works too. Here it goes on with " + x.move + ".")
-      tell(spoken(chosen) + ". That works too.")
+      tell(spoken(chosen) + ".")
       a.still = false
       setToolbar()
       if (!await pause(1300)) return
@@ -572,7 +567,7 @@
     const again = last.kind == "le-hint" || !x.hint
     if (again) po.flashArrows([arrow(moveFrom(lineChess.fen(), x.uci), "blue")], HIS_ARROW)
     lineSay("le-hint", again ? x.move : x.hint)
-    tell(again ? spoken(moveFrom(lineChess.fen(), x.uci)) + "." : x.hint)
+    if (again) tell(spoken(moveFrom(lineChess.fen(), x.uci)) + ".")
   }
   // back to the line around it, or to the game, where they were
   function closeLine() {
@@ -592,7 +587,6 @@
     else {
       po.showFen(chess.fen())
       if (mode.value == GUIDED && !choices.value.length) allowMoves()
-      tell(ask.value)
     }
     setToolbar()
     toBottom()
@@ -605,7 +599,6 @@
     ask.value = ""
     show(i == s.right, s.choices[s.right] + ".")
     explain(s.say)
-    tell((i == s.right ? "Yes. " : "No. ") + s.say)
     if (!await pause(2600)) return
     n++
     if (n < lesson.steps.length) { feedback.value = ""; askStep() }
@@ -642,7 +635,7 @@
     told.value = ""
     if (following) {
       if (!await pause(300)) return
-      follow(true)
+      follow()
       return
     }
     const verdict = s.judged[uci] || ["slow"]
@@ -651,7 +644,7 @@
       const text = (lesson.task == "play" ? "That can be played too." : verdict[0] == "good" ? "That works too." : lesson.task == "win" ? "That still wins." : "That still holds.") +
                    " " + whoPlayed() + " "
       show(true, text + his.san + ".", chosen)
-      tell(spoken(chosen) + ". " + text + spoken(his) + ".")
+      tell(spoken(chosen) + ".")
       if (!await pause(1800)) return
       following = true
       follow()
@@ -662,7 +655,7 @@
       const text = others || (lesson.task == "play" ? "There is a better move. Try again." : lesson.task == "win" ? "That still wins, but there is a better one. Try again."
                                                    : "That still holds, but there is a better one. Try again.")
       show(null, text + (others ? " Try again." : ""), chosen)
-      tell(spoken(chosen) + ". " + feedback.value)
+      tell(spoken(chosen) + ".")
       if (!await pause(1200)) return
       po.showFen(chess.fen())
       allowMoves()
@@ -678,7 +671,6 @@
     tell(spoken(chosen) + ".")
     if (!await pause(900)) return
     if (verdict[1]) showMove(verdict[1], true)
-    tell(text)
     if (!await pause(2200)) return
     while (chess.fen() != before) chess.undo()
     po.showFen(before)
@@ -687,12 +679,12 @@
   }
   const HIS_ARROW = 2                  // his move stays up twice as long as a hint: two seconds (Henry, Dec 23)
   // the piece goes back, and the player makes his move (Henry, Dec 22)
-  function follow(again = false) {
+  function follow() {
     const his = moveFrom(chess.fen(), step().uci)
     const text = "Let's follow " + who() + "'s move"
     po.showFen(chess.fen())
     question(text + ".", text + ": " + spoken(his) + ".")
-    tell(again ? askAloud : ask.value)                   // (the first time, the move was just said)
+    tell(spoken(his) + ".")
     po.flashArrows([arrow(his, "blue")], HIS_ARROW)
     allowMoves()
   }
@@ -712,7 +704,7 @@
     explain(s.say)
     offer(s.lines, false)
     ask.value = ""
-    tell(spoken(m) + ". " + s.say)
+    tell(spoken(m) + ".")
     if (s.replyUci) {
       hurried = replyShown = false
       replying.value = true
@@ -735,7 +727,6 @@
     busy = false
     markLessonDone(lesson.id)
     question(lesson.end)
-    tell(lesson.end)
     setToolbar()
     openWaiting()
   }
@@ -762,15 +753,14 @@
   function hint() {
     if (mode.value == ALONE) { po.hint(); return }
     if (busy || mode.value != GUIDED || !step().hint) return
-    let aloud = hintText.value = step().hint
+    hintText.value = step().hint
     if (following || hintsGiven++ > 0) {
       const m = moveFrom(chess.fen(), step().uci)
       po.flashArrows([arrow(m, "blue")], HIS_ARROW)
       hintText.value = m.san
-      aloud = spoken(m) + "."
+      tell(spoken(m) + ".")
     }
     add("le-hint", hintText.value)
-    tell(aloud)
   }
 
   // ---- without help: the lesson's position, or another like it
@@ -779,7 +769,6 @@
     mode.value = ALONE
     fromLesson = own
     told.value = lesson.task == "play" ? "Play it on, against the computer." : lesson.task == "win" ? "Win it on your own." : "Hold the draw on your own."
-    tell(told.value)
     po.begin(fen, lesson.side)
     po.showFen(fen)
     po.playersTurn()
@@ -844,14 +833,12 @@
     told.value = c.isCheckmate()
       ? (c.turn() == lesson.side ? "" : "In " + count + " moves." + (fromLesson && lesson.practice ? " " + who() + " took " + lesson.steps.length + "." : ""))
       : !drawn || lesson.task == "play" ? "" : lesson.task == "hold" ? "You held it." : "It got away. Try again."
-    if (told.value) tell(told.value)
   }
 
   // ---- the buttons
-  const voiceOn = connectionStore.getUseVoice != "no"
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
-  const T_BACK = 1, T_HINT = 2, T_SAY = 3, T_SCORES = 4, T_OWN = 5, T_NEW = 6, T_REAL = 7, T_EXPLAIN = 8, T_GAME = 9, T_NEXT = 10
+  const T_BACK = 1, T_HINT = 2, T_SCORES = 4, T_OWN = 5, T_NEW = 6, T_REAL = 7, T_EXPLAIN = 8, T_GAME = 9, T_NEXT = 10
   function setToolbar() {
     if (!lesson) return
     const playing = po.phase.value == po.PLAYING
@@ -866,7 +853,6 @@
     const buttons = {
       [T_BACK] : ["Back", mode.value == ALONE ? !po.canGoBack() : n == 0],
       [T_HINT] : ["Hint", mode.value == ALONE ? !playing : !lesson.steps[0].hint],
-      [T_SAY] : ["Say", !voiceOn],
       [T_SCORES] : [scoresShown.value ? "Hide Scores" : "Show Scores", !playing && !scoresShown.value],
       [T_OWN] : [mode.value == ALONE || lesson.task == "quiz" || (lesson.task == "play" && endsInMate) ? "Again" : lesson.task == "play" ? "Play On" : "Try It Yourself", false],
       [T_NEW] : ["Try Similar", false],
@@ -874,7 +860,7 @@
       [T_EXPLAIN] : ["Explain", false]
     }
     const more = lesson.practice ? [T_NEW] : hasRealGames() ? [T_REAL] : []
-    const list = mode.value == GUIDED ? [T_BACK, T_HINT, T_SAY, T_EXPLAIN]
+    const list = mode.value == GUIDED ? [T_BACK, T_HINT, T_EXPLAIN]
                : mode.value == FINISHED ? [T_OWN, ...more, T_EXPLAIN]
                : [...(lesson.practice ? [T_NEW] : [T_OWN]), T_BACK, T_HINT, T_SCORES]
     toolbarElements.value = list.map((i) => ({ index : i, label : buttons[i][0], disabled : buttons[i][1] }))
@@ -886,7 +872,6 @@
     else if (aside.value) { if (i == T_BACK) lineBack(); else if (i == T_HINT) lineHint() }
     else if (i == T_BACK) back()
     else if (i == T_HINT) hint()
-    else if (i == T_SAY) sayScreen()
     else if (i == T_SCORES) po.showScores(!scoresShown.value)
     else if (i == T_OWN) onYourOwn()
     else if (i == T_NEW) alone(anotherPosition(), false)
