@@ -13,7 +13,7 @@
 //                       (from White) } or null, scoreText }
 
 // An endgame attempt (the Endgame Trainer): { id, at, position (the record's id), fen (as it
-//                       was on the board, mirrored or not), task : "win" | "hold", family, band,
+//                       was on the board, mirrored or not), task : "win" | "hold", family, band, rating (the position's),
 //                       judge, color, managed : true | false | null (left undecided),
 //                       help : "hint" | "scores" | null, slip : the move that let the result go,
 //                       or null, checked (SANs up to the decision), moves (SANs of the game as it
@@ -21,7 +21,7 @@
 //                       position's record keep, line, elo, opp and success, to play it again }
 
 // An exercise attempt (Exercises), kept once it's answered: { id, at, position (the record's
-//                       id), exercise, mode, color, fen and setup (as they were on the board,
+//                       id), exercise, color, fen and setup (as they were on the board,
 //                       mirrored or not), rating, bucket, answer, accept, threat, threatSan,
 //                       count, right, gave (the move played, "none", or ""), found (how many, in
 //                       the exercises that ask for all), help : "hint" | "scores" | null,

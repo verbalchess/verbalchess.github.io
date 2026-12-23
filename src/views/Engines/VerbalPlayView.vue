@@ -984,7 +984,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
             }
             break;
           case "review" :
-            if (gameState != IN_GAME) {
+            if (gameState != IN_GAME && moveHistorySans.length > 0) {
               connectionStore.setReviewGameId(openGameId + ",/verbalplay")
               emit("where-next","/gamereview")
             }
@@ -1676,7 +1676,8 @@ function calculateLandscapeWidthHeights(availableSpace) {
     toolbarElements.value[TOOLBAR_TAKEBACK_OPTIONS].disabled = false
 
     toolbarElements.value[TOOLBAR_REPLAY_REVIEW].label = translateEnglishWords("Review")
-    toolbarElements.value[TOOLBAR_REPLAY_REVIEW].disabled = false
+    // (a game ended before its first move isn't kept: nothing to review)
+    toolbarElements.value[TOOLBAR_REPLAY_REVIEW].disabled = moveHistorySans.length == 0
 
     if (playType == "blindfold") {
       toolbarElements.value[TOOLBAR_BLINDFOLD_REVEAL].disabled = true

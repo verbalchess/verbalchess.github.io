@@ -54,7 +54,8 @@ try {
   }
 } catch (e) {}
 
-function nativeApp() {
+// "android" or "ios" in the Verbal Chess apps, null in a browser
+export function nativeApp() {
   let app = null
   try { app = sessionStorage.getItem(SESSION_KEY) } catch (e) {}
   if (app == NATIVE_ANDROID_ACTION && typeof window.Android != "undefined")

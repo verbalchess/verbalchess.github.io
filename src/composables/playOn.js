@@ -63,9 +63,9 @@ export function usePlayOn({ opponent, sayAloud, sayAsOpponent, fileWords, classe
     setTimeout(() => { if (mine == arrowsWanted) arrows.value = list }, 50)
   }
   // a hint's: they go after a second, or two when there are three or more to take in
-  function flashArrows(list) {
+  function flashArrows(list, times = 1) {        // (times: a lesson keeps his move up longer)
     setArrows(list)
-    hintTimer = setTimeout(() => setArrows([]), HINT_ARROWS_MS * (list.length >= MANY_ARROWS ? 2 : 1) + 50)
+    hintTimer = setTimeout(() => setArrows([]), HINT_ARROWS_MS * times * (list.length >= MANY_ARROWS ? 2 : 1) + 50)
   }
   function markSquare(square, color) {
     setMarks([{ square, color }])
@@ -375,7 +375,7 @@ export function usePlayOn({ opponent, sayAloud, sayAsOpponent, fileWords, classe
     flashArrows(good.slice(0, HINTS).map((m) => arrow(m, "blue")))
     const lead = about + translatePhrase("Good moves") + ": "
     feedback.value = lead + good.slice(0, HINTS).map((m) => m.san).join(", ") + (more || good.length > HINTS ? ", ..." : ".")
-    feedbackClass.value = ""
+    feedbackClass.value = classes.hint || ""
     sayAloud(lead + good.slice(0, HINTS_SAID).map(spoken).join(", ") + ".")
   }
   const explore = useExplore({ keepThinking : true })
@@ -398,5 +398,5 @@ export function usePlayOn({ opponent, sayAloud, sayAsOpponent, fileWords, classe
   return { boardFen, animateFen, availableMoves, squareMarks, arrows, showFen, setMarks, setArrows, flashArrows, markSquare,
            feedback, feedbackClass, spoken, IDLE, PLAYING, THINKING, OVER, phase, moves, cursor, rows, standingText,
            begin, stop, playersTurn, play, canGoBack, goBack, goToMove, hint, showHint, compare, compareNow, scoresShown, showScores,
-           scores : explore.lines, scoresThinking : explore.thinking, fen : () => chess ? chess.fen() : "" }
+           stopLooking : () => { stopScout(); explore.stop() }, scores : explore.lines, scoresThinking : explore.thinking, fen : () => chess ? chess.fen() : "" }
 }

@@ -3,14 +3,15 @@
 // <family>/<band>/<n>.json) and published with the puzzles, at
 // verbalchess.github.io/puzzles/endgames/ (the verbalchess/puzzles repo's workflow, from
 // its "endgames" release). The device downloads one chunk at a time of the family and
-// level being played, picks a position that hasn't been seen, and keeps, per family and
-// level, how many were tried and how many managed.
+// level being played, picks a position near the player's endgame rating that hasn't been seen,
+// and keeps the rating (it moves with each one, as in Puzzles: Henry, Dec 23) and, per family
+// and level, how many were tried and how many managed.
 //
 // The design: "Endgame Trainer: harvesting positions from Lichess games" (Dec 17, 2026).
 
 import { storage } from '@/composables/profileStorage.js'
-import { logSet } from '@/composables/userData.js'
-import { loadRating } from '@/composables/puzzleData.js'
+import { logSet, thisDevice } from '@/composables/userData.js'
+import { loadRating, ratePuzzle, NEW_RATING } from '@/composables/puzzleData.js'
 import { startingRating, mirrorFen, flipRank } from '@/composables/exerciseData.js'
 
 // where the files are: the published ones; while developing, or if they can't be reached,
@@ -25,9 +26,9 @@ export const FAMILIES = ["pawn", "rook", "minor", "queen", "mixed", "complex"]
 export const BANDS = ["novice", "beginner", "intermediate", "advanced", "expert", "master"]
 // the ratings of each level (endgame_positions.py's BANDS), and the rating Maia plays at
 const BAND_LOW = { novice : 0, beginner : 1200, intermediate : 1400, advanced : 1600, expert : 1800, master : 2000 }
-const BAND_PLAY = { novice : 1000, beginner : 1300, intermediate : 1500, advanced : 1700, expert : 1900, master : 2100 }
+// (the middle of each: where a level said by its name puts the rating)
+export const BAND_MIDDLE = { novice : 1000, beginner : 1300, intermediate : 1500, advanced : 1700, expert : 1900, master : 2100 }
 export const bandOfRating = (rating) => BANDS.slice().reverse().find((b) => rating >= BAND_LOW[b]) || "novice"
-export const maiaRatingOfBand = (band) => BAND_PLAY[band] || 1500
 
 let indexPromise = null
 export function loadEndgameIndex() {
@@ -69,6 +70,8 @@ export function materialOf(fen) {
   const pawns = (s) => s.split("P").length
   return [side("KQRBNP"), side("kqrbnp")].sort((a, b) => value(b) - value(a) || pawns(b) - pawns(a) || (a < b ? -1 : a > b ? 1 : 0)).join("-")
 }
+// a lesson (LessonsView.vue) asks the Endgame Trainer to open with this material
+export const askedCombo = { key : "" }
 // the choices, by kind (families: in the menu's order), then the fewest men, then the fewest pawns
 export async function endgameCombos(families) {
   const combos = (await loadEndgameIndex()).combos || {}
@@ -78,47 +81,72 @@ export async function endgameCombos(families) {
     .sort((a, b) => families.indexOf(a.family) - families.indexOf(b.family) || men(a.key) - men(b.key) ||
                     pawns(a.key) - pawns(b.key) || (a.key < b.key ? -1 : 1))
 }
-// a position of this material: at the level, or when none are left there, the nearest one
-export async function nextOfCombo(key, band, seen) {
+// ---- how hard a position is, as a rating. find (rate_endgames.mjs) is how likely players are to
+// find its checked moves; the levels' marks there (0.8, 0.6, ...) are the levels' ratings here,
+// so the level's name and the position always agree
+const FIND_RATING = [[1, 1000], [0.95, 1000], [0.8, 1200], [0.6, 1400], [0.4, 1600], [0.2, 1800], [0.08, 2000], [0, 2400]]
+export const LOWEST_ENDGAME = 800, HIGHEST_ENDGAME = 2400
+export function endgameRating(record) {
+  if (typeof record.find != "number") return BAND_MIDDLE[record.band] || 1500
+  const find = Math.max(0, Math.min(1, record.find))
+  const i = FIND_RATING.findIndex(([f]) => find >= f)
+  const [low, lowRating] = FIND_RATING[i], [high, highRating] = FIND_RATING[Math.max(0, i - 1)]
+  return Math.round(high == low ? lowRating : lowRating + (highRating - lowRating) * (find - low) / (high - low))
+}
+const bandHigh = (band) => { const next = BANDS[BANDS.indexOf(band) + 1]; return next ? BAND_LOW[next] : 9999 }
+
+// Near the rating: within 100 points of it, then further and further out. pools gives what
+// can be drawn from: [{ family, band, more }], more() loading another file of records (null
+// when there are none left)
+const NEAR_RATING = [100, 200, 400, 800, 9999]
+async function pickNear(pools, rating, seen) {
+  let problem = null
+  for (const away of NEAR_RATING) {
+    const reach = pools.filter((p) => BAND_LOW[p.band] <= rating + away && bandHigh(p.band) >= rating - away)
+    for (const pool of reach.sort(() => Math.random() - 0.5)) {
+      for (;;) {
+        const fresh = pool.records.filter((r) => !seen.has(r.id) && Math.abs(endgameRating({ ...r, band : pool.band }) - rating) <= away)
+        if (fresh.length) {
+          const found = { ...fresh[Math.floor(Math.random() * fresh.length)], family : pool.family, band : pool.band }
+          return { ...found, rating : endgameRating(found) }
+        }
+        try { if (!await pool.more()) break }
+        catch (error) { problem = error; break }      // (no connection: what's here already may do)
+      }
+    }
+  }
+  if (problem) throw problem
+  return null
+}
+const pools = {}                 // the files loaded so far, by where they are
+function poolOf(index, key, family, band, files) {
+  if (!pools[key]) {
+    const pool = { family, band, records : [], loaded : 0 }
+    pool.more = async () => {
+      if (pool.loaded >= files.length) return false
+      const at = pool.loaded
+      const records = await loadChunk(index, files[at])
+      if (pool.loaded == at) { pool.loaded++; pool.records.push(...records) }
+      return true
+    }
+    pools[key] = pool
+  }
+  return pools[key]
+}
+// a position of this material. null when none are left
+export async function nextOfCombo(key, rating, seen) {
   const index = await loadEndgameIndex()
   const combo = (index.combos || {})[key]
   if (!combo) return null
-  const away = (b) => Math.abs(BANDS.indexOf(b) - BANDS.indexOf(band))
-  for (const b of BANDS.filter((x) => combo.bands[x]).sort((x, y) => away(x) - away(y))) {
-    const fresh = (await loadChunk(index, "combos/" + key + "/" + b + ".json")).filter((r) => !seen.has(r.id))
-    if (fresh.length)
-      return { ...fresh[Math.floor(Math.random() * fresh.length)], family : combo.family, band : b }
-  }
-  return null
+  return pickNear(BANDS.filter((b) => combo.bands[b]).map((b) =>
+    poolOf(index, key + "/" + b, combo.family, b, ["combos/" + key + "/" + b + ".json"])), rating, seen)
 }
-
-const cursors = {}               // family/band -> { loaded, pool }
-async function pickFromBand(index, family, band, seen) {
-  const chunks = ((((index.families[family] || {}).bands || {})[band]) || {}).chunks || 0
-  const key = family + "/" + band
-  const state = cursors[key] || (cursors[key] = { loaded : 0, pool : [] })
-  for (;;) {
-    const fresh = state.pool.filter((r) => !seen.has(r.id))
-    if (fresh.length)
-      return { ...fresh[Math.floor(Math.random() * fresh.length)], family, band }
-    if (state.loaded >= chunks)
-      return null
-    const records = await loadChunk(index, key + "/" + state.loaded + ".json")
-    state.loaded++
-    state.pool.push(...records)
-  }
-}
-
-// the next position: of the family ("any": one picked at random each time) at the level.
-// null when none are left.
-export async function nextEndgame(family, band, seen) {
+// the next position of the family ("any": of them all). null when none are left
+export async function nextEndgame(family, rating, seen) {
   const index = await loadEndgameIndex()
-  const families = family == "any" ? FAMILIES.filter((f) => index.families[f]).sort(() => Math.random() - 0.5) : [family]
-  for (const f of families) {
-    const found = await pickFromBand(index, f, band, seen)
-    if (found) return found
-  }
-  return null
+  const families = (family == "any" ? FAMILIES : [family]).filter((f) => index.families[f])
+  return pickNear(families.flatMap((f) => BANDS.filter((b) => index.families[f].bands[b]).map((b) =>
+    poolOf(index, f + "/" + b, f, b, Array.from({ length : index.families[f].bands[b].chunks }, (_, n) => f + "/" + b + "/" + n + ".json")))), rating, seen)
 }
 
 // One colour per session, as Exercises (Henry, Dec 21): a position for the other side is
@@ -158,32 +186,83 @@ export function loadEndgameSettings() {
   if (settings.skill > 20) settings.skill = Math.max(0, Math.min(20, Math.round((settings.skill - 600) / 100)))
   return settings
 }
-export function saveEndgameSettings(settings) {
+// (log = false: it came from another device, dataRules.js)
+export function saveEndgameSettings(settings, log = true) {
   const all = readAll()
   all.settings = settings
   writeAll(all)
-  logSet("endgame.settings", settings)
+  if (log) logSet("endgame.settings", settings)
 }
-// the level to play: the one chosen, else the puzzle rating's, else My Games' rating, else 1200's
-export async function startingBand() {
-  const chosen = loadEndgameSettings().band
-  if (chosen) return chosen
-  const puzzles = loadRating("puzzles")
-  return bandOfRating(puzzles ? puzzles.r : await startingRating())
+export const savedEndgameSettings = () => readAll().settings || null
+// ---- the player's endgame rating, one for all the endings: { r, rd, vol } (puzzleData.js).
+// The first one: the middle of the level chosen before there were ratings, else the puzzle
+// rating, else My Games', else 1200. It's kept once it's set or a position has been answered
+const within = (r) => Math.max(LOWEST_ENDGAME, Math.min(HIGHEST_ENDGAME, Math.round(r)))
+export const savedEndgameRating = () => readAll().rating || null
+export async function endgamePlayer() {
+  const saved = savedEndgameRating()
+  if (saved) return saved
+  const chosen = BAND_MIDDLE[loadEndgameSettings().band], puzzles = loadRating("puzzles")
+  return NEW_RATING(within(chosen || (puzzles ? puzzles.r : await startingRating())))
+}
+// (log = false: it came from another device, dataRules.js)
+export function saveEndgameRating(rating, log = true) {
+  const all = readAll()
+  all.rating = rating
+  writeAll(all)
+  if (log) logSet("endgame.rating", rating)
+}
+export function setEndgameRating(r) {
+  const player = NEW_RATING(within(r))
+  saveEndgameRating(player)
+  return player
+}
+export function rateEndgame(player, positionRating, managed) {
+  const rated = ratePuzzle(player, positionRating, managed)
+  const now = { ...rated, r : within(rated.r) }
+  saveEndgameRating(now)
+  return now
 }
 
-// tried and managed, per family and level: { "rook.novice" : { tried, managed } }
+// tried and managed, per family and level: { "rook.novice" : { tried, managed } }. Each device
+// keeps its own count and the total is their sum, so playing on two devices loses nothing:
+//   tallies : { <device id> : { "rook.novice" : { tried, managed } } }
+// logged as "endgame.tally.<device id>.rook.novice" (dataRules.js). results: this device's
+// count from before that, moved into its tally by moveOldResults
+const plus = (a, b) => ({ tried : (a ? a.tried : 0) + b.tried, managed : (a ? a.managed : 0) + b.managed })
 export function loadEndgameResults() {
-  return readAll().results || {}
+  const all = readAll(), total = {}
+  for (const counts of [all.results || {}, ...Object.values(all.tallies || {})])
+    for (const [key, count] of Object.entries(counts)) total[key] = plus(total[key], count)
+  return total
 }
+const logTally = (key, count) => logSet("endgame.tally." + thisDevice().id + "." + key, count)
 export function addEndgameResult(family, band, managed) {
-  const all = readAll()
-  const key = family + "." + band
-  const was = (all.results || {})[key] || { tried : 0, managed : 0 }
-  const now = { tried : was.tried + 1, managed : was.managed + (managed ? 1 : 0) }
-  all.results = { ...(all.results || {}), [key] : now }
+  moveOldResults()
+  const all = readAll(), me = thisDevice().id, key = family + "." + band
+  const mine = { ...((all.tallies || {})[me] || {}) }
+  mine[key] = plus(mine[key], { tried : 1, managed : managed ? 1 : 0 })
+  all.tallies = { ...(all.tallies || {}), [me] : mine }
   writeAll(all)
-  logSet("endgame.result." + key, now)
+  logTally(key, mine[key])
+}
+export function moveOldResults() {
+  const all = readAll()
+  if (!all.results) return
+  const me = thisDevice().id, mine = { ...((all.tallies || {})[me] || {}) }
+  for (const [key, count] of Object.entries(all.results)) mine[key] = plus(mine[key], count)
+  all.tallies = { ...(all.tallies || {}), [me] : mine }
+  delete all.results
+  writeAll(all)
+  for (const key of Object.keys(mine)) logTally(key, mine[key])
+}
+// another device's count: rest is "<device id>.rook.novice"
+export function storeEndgameTally(rest, count) {
+  const at = rest.indexOf(".")
+  if (at < 1 || !count) return
+  const all = readAll(), device = rest.slice(0, at)
+  all.tallies = { ...(all.tallies || {}), [device] : { ...((all.tallies || {})[device] || {}), [rest.slice(at + 1)] : count } }
+  writeAll(all)
 }
 
 // the positions seen, so none comes twice (the newest SEEN_KEPT)
@@ -191,10 +270,11 @@ const SEEN_KEPT = 20000
 export function loadEndgameSeen() {
   return new Set(readAll().seen || [])
 }
-export function addEndgameSeen(id) {
-  const all = readAll()
-  const list = (all.seen || []).filter((x) => x != id)
-  list.push(id)
+export const addEndgameSeen = (id) => addEndgameSeenList([id])
+export function addEndgameSeenList(ids) {
+  const all = readAll(), added = new Set(ids)
+  const list = (all.seen || []).filter((x) => !added.has(x))
+  list.push(...added)
   all.seen = list.slice(-SEEN_KEPT)
   writeAll(all)
 }

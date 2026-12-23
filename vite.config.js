@@ -264,7 +264,8 @@ return {
         // must reach the server instead: the Lichess OAuth callback
         // (lichess_prod_callback.php) was answered with index.html, so the PHP
         // never ran, the token was never saved, and the app showed "connect" again.
-        navigateFallbackDenylist: [/\.php(\?|$)/],
+        // So must the privacy policy and the terms, which the stores link to: always the real page.
+        navigateFallbackDenylist: [/\.php(\?|$)/, /^\/(privacy|tos)\.html/],
         cleanupOutdatedCaches: true,
         // (no skipWaiting / clientsClaim: the new version waits for src/main.js)
         // The Vosk speech models (model.tar.gz for English, vosk-model-small-*.zip

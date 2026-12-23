@@ -13,12 +13,13 @@
       <div v-show="showState == SHOW_LIST">
         <TopLine :style="styleTopline" :title="listTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="listTopline"/>
         <ion-list id="endgame-list" :style="styleMiddle">
-          <ion-item lines="none">
-            <ion-label class="eg-settings">{{ settingsLine }}</ion-label>
+          <!-- the rating and its level (a tap: the slider), and the opponent -->
+          <ion-item id="endgame-rating" lines="none" button detail="true" @click="showSlider(false)">
+            <ion-label class="eg-settings"><b>{{ ratingLine }}</b><br>{{ settingsLine }}</ion-label>
           </ion-item>
-          <!-- the kind, and how many have been tried at this level -->
+          <!-- the kind, and how many have been tried -->
           <ion-item v-for="(row, i) in listRows" :key="i" button @click="pickRow(i)">
-            <ion-label class="eg-row"><div class="eg-name">{{ row.name }} <span v-if="row.tried" class="eg-tried">({{ row.tried }})</span></div></ion-label>
+            <ion-label class="eg-row"><div class="eg-name">{{ row.name }} <span v-if="row.tried" class="eg-tried">· {{ row.tried }} {{ triedWord }}</span></div></ion-label>
           </ion-item>
         </ion-list>
         <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="listToolbarTrigger" @toolbar-click="listToolbarClick" />
@@ -31,17 +32,25 @@
           <template v-for="(row, i) in comboRows" :key="row.key">
             <ion-item-divider v-if="row.kind"><ion-label>{{ row.kind }}</ion-label></ion-item-divider>
             <ion-item button @click="openCombo(i)">
-              <ion-label class="eg-row"><div class="eg-name">{{ i + 1 }}. {{ row.name }} <span v-if="row.tried" class="eg-tried">({{ row.tried }})</span></div></ion-label>
+              <ion-label class="eg-row"><div class="eg-name">{{ i + 1 }}. {{ row.name }} <span v-if="row.tried" class="eg-tried">· {{ row.tried }} {{ triedWord }}</span></div></ion-label>
             </ion-item>
           </template>
         </ion-list>
         <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
       </div>
 
-      <!-- Options: level, engine, skill -->
+      <!-- Your rating: a slider, as in Puzzles, with the level's name; or said -->
+      <div v-if="showState == SHOW_SLIDER" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+        <TopLine :style="styleTopline" :title="ratingTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="sliderTopline"/>
+        <RatingSlider :style="styleMiddle" class="eg-slider" :title="ratingTitle" :lowest="LOWEST_ENDGAME" :highest="HIGHEST_ENDGAME"
+                      :value="sliderValue" :level="(r) => bandName(bandOfRating(r))" :note="voiceOn ? sliderNote : ''" @change="setRating" />
+        <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
+      </div>
+
+      <!-- Options: rating, engine, skill -->
       <div v-if="showState == SHOW_MULTI_OPTIONS">
         <MultiOptions :displayArray="options.options.value" :wordsSpoken="optionsWordsSpoken" :wordsSpokenTrigger="optionsWordsSpokenTrigger"
-                      @item-selected="options.openOption" @toolbar-click="options.optionsButton" />
+                      @item-selected="openOption" @toolbar-click="options.optionsButton" />
       </div>
       <div v-if="showState == SHOW_SINGLE_OPTION">
         <SingleOption :displayArray="options.values.value" :descriptionHeading="options.heading.value" :initialSelected="options.selected.value"
@@ -68,10 +77,17 @@
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="eg-heading">{{ heading }}</div>
-            <div class="eg-task" aria-live="polite">{{ taskText }}</div>
             <div v-if="progressText" class="eg-progress">{{ progressText }}</div>
-            <div class="eg-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
-            <div v-for="(line, i) in detailLines" :key="i" class="eg-detail">{{ line }}</div>
+            <!-- solved or not, big; one line once the player plays on -->
+            <VerdictBox v-if="verdict" :verdict="verdict" :next="over ? '' : playOnText" :small="verdictSmall" />
+            <!-- the task, then how the player stands -->
+            <div v-if="taskText" class="sb-box" :class="{ 'sb-ask' : !verdict }" aria-live="polite">{{ taskText }}</div>
+            <div aria-live="polite">
+              <div v-if="feedback" class="sb-box sb-feedback" :class="feedbackClass">{{ feedback }}</div>
+            </div>
+            <div v-if="detailLines.length" class="sb-box sb-details">
+              <div v-for="(line, i) in detailLines" :key="i">{{ line }}</div>
+            </div>
             <!-- the moves, to go back or forward to: always to the player's turn -->
             <MoveList :rows="moveRows" :now="cursor" @go="goToMove" />
             <!-- Show Scores: Stockfish's best four for the position on the board -->
@@ -87,8 +103,10 @@
 
 <script setup>
   // Endgame Trainer (Learn & My Games), from "Endgame Trainer: harvesting positions from
-  // Lichess games" (Dec 17): real endgames from rapid and classical games, at the player's
-  // level (from their puzzle rating, or chosen), each with a task: win it, or hold the draw.
+  // Lichess games" (Dec 17): real endgames from rapid and classical games, near the player's
+  // endgame rating, each with a task: win it, or hold the draw. The rating moves with each one,
+  // and the player can set it, by a slider with the level's name or by saying the number or the
+  // level (Henry, Dec 23).
   // Henry, Dec 21:
   //   - the opponent is Stockfish at full strength, as a trial (Dec 22; it was Maia at the
   //     level's rating, which now and then plays a move nobody expects)
@@ -111,7 +129,7 @@
   //     later moves stay in the list until another is played. Each game is kept
   //     (attemptsData.js endgameAttempts), for a history to come
   //   - the list goes from the easiest kind to the hardest (by how often real players managed
-  //     them, and how likely Maia is to find the moves), each with how many were tried at the level, then Any Ending and Endgame History:
+  //     them, and how likely Maia is to find the moves), each with how many were tried, then Any Ending and Endgame History:
   //     the games played, to look through and play on from
   //   - one colour for the session (from the list to Done), picked at random: positions for
   //     the other side are mirrored
@@ -129,6 +147,8 @@
   import ExplainTour from '@/components/ExplainTour.vue'
   import AttemptList from '@/components/AttemptList.vue'
   import MoveList from '@/components/MoveList.vue'
+  import VerdictBox from '@/components/VerdictBox.vue'
+  import RatingSlider from '@/components/RatingSlider.vue'
   import ScoresPanel from '@/components/ScoresPanel.vue'
   import MultiOptions from '@/components/MultiOptions.vue'
   import SingleOption from '@/components/SingleOption.vue'
@@ -141,14 +161,14 @@
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
-  import { numberFromWords, wordsForNumber, NUMBER_WORD_LIST } from '@/composables/numberWords.js'
+  import { numberFromWords, wordsForNumber, NUMBER_WORD_LIST, ratingFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
   import { useOptionScreens } from '@/composables/optionScreens.js'
   import { useExplore } from '@/composables/exploreLines.js'
   import { analyseChances, analyseBestMoves, playPosition, scoutMoves, warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { getMaiaMove, maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
   import { keepOpenEndgame, closeOpenEndgame, loadAttempts } from '@/composables/attemptsData.js'
-  import { FAMILIES, BANDS, loadEndgameIndex, nextEndgame, endgameCombos, nextOfCombo, materialOf, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
-           startingBand, loadEndgameResults, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
+  import { FAMILIES, BANDS, loadEndgameIndex, nextEndgame, endgameCombos, nextOfCombo, askedCombo, materialOf, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
+           LOWEST_ENDGAME, HIGHEST_ENDGAME, BAND_MIDDLE, bandOfRating, endgamePlayer, savedEndgameRating, setEndgameRating, rateEndgame, loadEndgameResults, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -164,7 +184,7 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const SHOW_LIST = 0, SHOW_GAME = 1, SHOW_EXPLAINTOUR = 2, SHOW_HISTORY = 3, SHOW_MULTI_OPTIONS = 4, SHOW_SINGLE_OPTION = 5, SHOW_COMBOS = 6
+  const SHOW_LIST = 0, SHOW_GAME = 1, SHOW_EXPLAINTOUR = 2, SHOW_HISTORY = 3, SHOW_MULTI_OPTIONS = 4, SHOW_SINGLE_OPTION = 5, SHOW_COMBOS = 6, SHOW_SLIDER = 7
   const showState = ref(SHOW_LIST)
 
   // from the easiest to the hardest, so the player works down the list; the history is last
@@ -181,8 +201,9 @@
 
   // ---- voice
   // (the first word of each name says it: no numbers)
-  const LIST_WORDS = "command done explain mute listen scroll up down options level any pawn pawns rook rooks bishop knight " +
-                     "queen queens mixed complex choose pieces endgame history novice beginner intermediate advanced expert master"
+  const LIST_WORDS = "command done explain mute listen scroll up down options level rating any pawn pawns rook rooks bishop knight " +
+                     "queen queens mixed complex choose pieces endgame history novice beginner intermediate advanced expert master " + RATING_WORD_LIST
+  const SLIDER_WORDS = "command done explain mute listen rating novice beginner intermediate advanced expert master " + RATING_WORD_LIST
   const HISTORY_WORDS = "command done explain mute listen scroll up down game " + NUMBER_WORD_LIST + " forty fifty sixty seventy eighty ninety"
   const COMBO_WORDS = "command done explain mute listen scroll up down " + NUMBER_WORD_LIST + " forty fifty sixty seventy eighty ninety"
   const GAME_WORDS = buildWordList("computer", languageInUse) +
@@ -195,7 +216,10 @@
 
   // ---- the list
   const settings = ref(loadEndgameSettings())
-  const band = ref("intermediate")           // (the level in play: the chosen one, or the puzzle rating's)
+  var player = null                          // the endgame rating: { r, rd, vol }, once it's read
+  var change = null                          // what the position on the board did to it
+  const ratingLine = ref("")
+  const triedWord = translateEnglishWords("tried")
   const listRows = ref([])
   const combos = ref([])                     // Choose the Pieces: [{ key : "KRP-KR", family }], when the files have them
   const settingsLine = ref("")
@@ -203,13 +227,15 @@
   function percent(x) { return Math.round(100 * x) + "%" }
   const ENGINE_NAMES = { stockfish : "Stockfish", maia : "Maia" }
   function buildList() {
+    if (player) player = savedEndgameRating() || player      // (it may have come from another device)
     const results = loadEndgameResults()
-    const tried = (f) => (results[f + "." + band.value] || { tried : 0 }).tried
+    const tried = (f) => BANDS.reduce((sum, b) => sum + (results[f + "." + b] || { tried : 0 }).tried, 0)
     listRows.value = [...CHOICES.map((f) => ({ name : familyName(f),
                                                tried : f == "any" ? FAMILIES.reduce((sum, g) => sum + tried(g), 0) : tried(f) })),
                       ...(combos.value.length ? [{ name : combosTitle, tried : 0 }] : []),
                       { name : historyTitle, tried : 0 }]
-    settingsLine.value = translatePhrase("Level") + ": " + bandName(band.value) + " · " + translatePhrase("Opponent is") + ": " +
+    ratingLine.value = player ? ratingTitle + ": " + ratingText(player.r) : ""
+    settingsLine.value = translatePhrase("Opponent is") + ": " +
                          ENGINE_NAMES[settings.value.engine] + " " + translatePhrase("at Skill") + " " + settings.value.skill
   }
   function pickRow(i) {
@@ -231,9 +257,53 @@
     saveEndgameSettings(settings.value)
     buildList()
   }
-  function setBand(b) {
-    band.value = b
-    changeSettings({ band : b })
+
+  // ---- the endgame rating (named so it isn't taken for a playing rating: Henry, Dec 23): the slider, or said: a number ("command one thousand two hundred",
+  // "command rating fourteen fifty") or a level's name, which goes to its middle
+  const ratingTitle = translatePhrase("Endgame rating")
+  const ratingText = (r) => Math.round(r) + " (" + bandName(bandOfRating(r)) + ")"
+  const sliderNote = translatePhrase("Move the slider, or say the rating: command seventeen twenty four.")
+  const voiceOn = connectionStore.getUseVoice != "no"
+  const sliderValue = ref(1500)
+  let sliderFromOptions = false
+  function showSlider(fromOptions) {
+    if (!player) return
+    sliderFromOptions = fromOptions
+    sliderValue.value = Math.round(player.r)
+    showState.value = SHOW_SLIDER
+    emit("word-list", SLIDER_WORDS)
+  }
+  function setRating(r) {
+    if (!player || r == Math.round(player.r)) return      // (the slider let go where it was)
+    player = setEndgameRating(r)
+    sliderValue.value = player.r
+    buildList()
+  }
+  // true if a rating or a level was said
+  function ratingSaid(words) {
+    const level = BANDS.find((b) => words.includes(b))
+    const r = level ? BAND_MIDDLE[level] : ratingFromWords(words)
+    if (!r) return false
+    setRating(r)
+    sayAloud(ratingTitle + ": " + Math.round(player.r) + ", " + bandName(bandOfRating(player.r)) + ".")
+    return true
+  }
+  function sliderDone() {
+    if (sliderFromOptions) showOptions()
+    else showList()
+  }
+  function sliderTopline(what) {
+    if (what == "done") sliderDone()
+    else if (what == "microphone") setMuted(!microphoneIsMuted.value)
+  }
+  function sliderWords(words) {
+    const has = (w) => words.includes(w)
+    if (has("done")) sliderDone()
+    else if (has("mute")) setMuted(true)
+    else if (has("listen")) setMuted(false)
+    else if (has("explain")) explainTourInitialize()
+    else if (has("command") && !ratingSaid(words))
+      sayAloud(translatePhrase("Say the rating again, for example: command rating seventeen twenty four."))
   }
   function listToolbarClick(i) {
     if (i == L_OPTIONS) showOptions()
@@ -256,9 +326,9 @@
     const skillName = (n) => translatePhrase("Skill") + " " + n + " (" +
       (maia ? maiaRating(n) : n == STRONGEST ? translatePhrase("Maximum") : 1350 + 80 * n) + ")"
     return [
-      { heading : translatePhrase("Level"), headingWords : "level", key : "band", values : BANDS, current : band.value,
-        display : BANDS.map(bandName), displayWords : BANDS, currentString : bandName(band.value) },
-      { heading : translateEnglishWords("Engine"), headingWords : "engine", key : "engine", values : ["stockfish", "maia"], current : settings.value.engine,
+      { heading : ratingTitle, headingWords : "rating level", key : "rating", values : [], display : [], displayWords : [],
+        currentString : player ? ratingText(player.r) : "" },
+      { heading : translatePhrase("Engine for Opponent"), headingWords : "engine opponent", key : "engine", values : ["stockfish", "maia"], current : settings.value.engine,
         display : ["1 : Stockfish", "2 : Maia"], displayWords : ["one", "two maia"], currentString : ENGINE_NAMES[settings.value.engine] },
       { heading : translatePhrase("Skill"), headingWords : "skill", key : "skill", values : skills, current : settings.value.skill,
         display : skills.map(skillName), displayWords : skills.map((n) => "skill " + (n ? wordsForNumber(n) : "zero")),
@@ -267,7 +337,7 @@
   }
   const options = useOptionScreens({
     choices : optionChoices,
-    pick : (key, value) => key == "band" ? setBand(value) : changeSettings({ [key] : value }),
+    pick : (key, value) => changeSettings({ [key] : value }),
     show : (which) => {
       if (which) showState.value = which == "options" ? SHOW_MULTI_OPTIONS : SHOW_SINGLE_OPTION
       else { showList(); nextTick(updateWidthHeights) }
@@ -277,6 +347,7 @@
     explain : () => explainTourInitialize()
   })
   const showOptions = () => options.open()
+  const openOption = (i) => i == 0 ? showSlider(true) : options.openOption(i)      // (the rating has its own screen)
 
   // ---- Choose the Pieces (Henry, Dec 22): "Rook, Pawn vs 2 Bishops". The kings go without
   // saying, except a king alone
@@ -322,7 +393,7 @@
   function buildHistory() {
     games = loadAttempts("endgameAttempts")
     historyRows.value = games.map((g) => ({
-      id : g.id, fen : g.fen, side : g.color, name : familyName(g.family) + " · " + bandName(g.band),
+      id : g.id, fen : g.fen, side : g.color, name : familyName(g.family) + " · " + (g.rating ? ratingText(g.rating) : bandName(g.band)),
       right : g.managed,
       about : [translatePhrase(TASKS[g.color][g.task]), resultOf(g),
                translateEnglishWords("Moves") + ": " + Math.ceil(g.moves.length / 2), whenText(g.at)].join(" · ") }))
@@ -360,6 +431,8 @@
     }
     gameMoves.value = list
     if (record.success != null) showDetails()
+    if (g.managed != null) verdict.value = { right : g.managed, text : "", word : resultOf(g) }
+    verdictSmall.value = true
     lastSaid = taskText.value + "."
   }
 
@@ -369,6 +442,7 @@
   }
 
   // ---- one position
+  var cameFromLesson = false
   var combo = ""                       // the material chosen ("KRP-KR"), or "" for a kind of ending
   var family = "any"                   // the list's choice
   const gameTitle = ref("")
@@ -394,7 +468,7 @@
   var moveCheck = 0                    // the latest check of a move by Stockfish; an older one is dropped
   var checkedFens = []                 // the positions record.keep's lists are for, in order
   const scoresShown = ref(false)
-  var over = false                     // the game has ended (mate, draw)
+  const over = ref(false)                     // the game has ended (mate, draw)
   const boardFen = ref("8/8/8/8/8/8/8/8 w - - 0 1")
   const orientation = ref("white")
   const boardSize = ref(100)
@@ -408,6 +482,15 @@
   const feedback = ref("")
   const feedbackClass = ref("")
   const detailLines = ref([])
+  const verdict = ref(null)            // once it's decided: { right, word, text }
+  const verdictSmall = ref(false)      // ... its first line only
+  const playOnText = translatePhrase("Play it out, or Next.")
+  function setVerdict(right, text = "", small = false) {
+    const help = attempt.help == "hint" ? translateEnglishWords("Hint") : attempt.help == "scores" ? translateEnglishWords("Scores") : ""
+    verdict.value = { right, text, word : right ? translatePhrase("Solved!") : translatePhrase("Not solved") + (help ? " (" + help + ")" : "") }
+    verdictSmall.value = small
+  }
+  const keptText = () => record.task == "win" ? translatePhrase("You kept the win.") : translatePhrase("You held the draw.")
 
   var redrawSpaces = ""
   function showFen(fen) {
@@ -545,12 +628,14 @@
     cursor.value = 0
     phase.value = LOADING
     counted = false
-    over = false
+    change = null
+    over.value = false
     turn = 0
     judging = true
     feedback.value = ""
     feedbackClass.value = ""
     detailLines.value = []
+    verdict.value = null
     taskText.value = ""
     progressText.value = ""
     availableMoves.value = []
@@ -564,7 +649,8 @@
     let next = null
     const thisStart = starts
     try {
-      next = await (combo ? nextOfCombo(combo, band.value, seen) : nextEndgame(family, band.value, seen))
+      if (!player) player = await endgamePlayer()
+      next = await (combo ? nextOfCombo(combo, player.r, seen) : nextEndgame(family, player.r, seen))
     }
     catch (error) {
       if (thisStart != starts) return
@@ -574,7 +660,7 @@
     }
     if (thisStart != starts) return      // (Next again, or Done, while it loaded)
     if (!next) {
-      feedback.value = translatePhrase(combo ? "No positions are left for these pieces." : "No positions are left at this level.")
+      feedback.value = translatePhrase(combo ? "No positions are left for these pieces." : "No positions are left for this exercise.")
       return
     }
     record = endgameAsColour(next, sessionColour)
@@ -598,7 +684,7 @@
     }
     playerColour = chess.turn()
     orientation.value = playerColour == "w" ? "white" : "black"
-    heading.value = (combo ? comboName(combo) : familyName(record.family)) + " · " + bandName(record.band)
+    heading.value = (combo ? comboName(combo) : familyName(record.family)) + " · " + (record.rating ? ratingText(record.rating) : bandName(record.band))
     standing = record.task == "win" ? 2 : 1
     setTask()
     feedback.value = ""
@@ -613,7 +699,8 @@
   function setProgress() {
     const total = record.keep.length
     progressText.value = judging ? translatePhrase("Checked moves") + ": " + turn + " / " + total
-                       : reviewing >= 0 ? resultOf(games[reviewing]) + " · " + whenText(games[reviewing].at) : ""
+                       : reviewing >= 0 ? (games[reviewing].managed == null ? resultOf(games[reviewing]) + " · " : "") + whenText(games[reviewing].at)
+                       : change != null ? ratingTitle + ": " + Math.round(player.r) + " (" + (change < 0 ? "" : "+") + change + ")" : ""
   }
 
   // a move: on the board, or said. Either way it's announced in the player's voice (Henry,
@@ -722,12 +809,13 @@
         markSquare(chosen.to, "green")
       }
       feedback.value = "✓ " + chosen.san
-      feedbackClass.value = "eg-good"
+      feedbackClass.value = "sb-good"
       setProgress()
     }
     else {
       feedback.value = ""
       detailLines.value = []
+      verdictSmall.value = true
     }
     if (gameOver()) return
     opponentMove(watched)
@@ -781,11 +869,10 @@
   function tellSolved() {
     if (!solvedToTell) return
     solvedToTell = false
-    const solved = translatePhrase("Solved!") + " " + (record.task == "win" ? translatePhrase("You kept the win.") : translatePhrase("You held the draw."))
-    const next = translatePhrase("Play it out, or Next.")
-    feedback.value = "✓ " + solved + " " + next
-    feedbackClass.value = "eg-good"
-    sayAloud(solved + (toldNext ? "" : " " + next))
+    setVerdict(true, keptText())
+    feedback.value = ""
+    feedbackClass.value = ""
+    sayAloud(verdict.value.word + " " + keptText() + (toldNext ? "" : " " + playOnText))
     toldNext = true
   }
   // animate: a spoken move and the opponent's. A move made on the board is already there:
@@ -825,7 +912,7 @@
   // kept on the device as it goes, once the player has done something
   function keepGame() {
     if (!record || !attempt || attempt.review || (!gameMoves.value.length && attempt.managed == null)) return
-    keepOpenEndgame({ position : record.id, fen : record.fen, task : record.task, family : record.family, band : record.band,
+    keepOpenEndgame({ position : record.id, fen : record.fen, task : record.task, family : record.family, band : record.band, rating : record.rating,
                       judge : record.judge, color : playerColour, keep : record.keep, line : record.line,
                       elo : record.elo, opp : record.opp, success : record.success, ...attempt, moves : gameMoves.value.map((m) => m.san),
                       engine : settings.value.engine, skill : settings.value.skill })
@@ -847,11 +934,12 @@
     const keeping = (keepHere() || []).map((u) => moveFrom(chess.fen(), u)).filter(Boolean)
     showFen(chess.fen())
     setArrows([arrow(chosen, "yellow"), ...keeping.slice(0, HINTS).map((m) => arrow(m, "blue"))])
-    const verdict = record.task == "win" ? translatePhrase("lets the win slip.") : translatePhrase("loses the draw.")
-    feedback.value = "✗ " + chosen.san + " " + verdict + " " + translatePhrase("Moves that kept it") + ": " +
-                     sanList(keeping) + " " + translatePhrase("Play it out, or Next.")
-    feedbackClass.value = "eg-bad"
-    sayAloud(spoken(chosen) + " " + verdict + (toldNext ? "" : " " + translatePhrase("Play it out, or Next.")))
+    const slip = record.task == "win" ? translatePhrase("lets the win slip.") : translatePhrase("loses the draw.")
+    setVerdict(false, chosen.san + " " + slip + " " + translatePhrase("Moves that kept it") + ": " +
+                      (keeping.length > HINTS ? sanList(keeping.slice(0, HINTS)).replace(/(, \.\.\.|\.)$/, ", ...") : sanList(keeping)))
+    feedback.value = ""
+    feedbackClass.value = ""
+    sayAloud(spoken(chosen) + " " + slip + (toldNext ? "" : " " + playOnText))
     toldNext = true
     setProgress()
     showDetails()
@@ -866,6 +954,7 @@
     judging = false
     attempt.help = help
     count(false)
+    setVerdict(false, "", true)
     setProgress()
     followStanding()
     return true
@@ -906,7 +995,7 @@
     flashArrows(list.map((m) => arrow(m, "blue")))
     const goodMoves = translatePhrase("Good moves") + ": "
     feedback.value = hintUsed + goodMoves + list.map((m) => m.san).join(", ") + (more ? ", ..." : ".")
-    feedbackClass.value = ""
+    feedbackClass.value = "sb-hint"
     sayAloud(hintUsed + goodMoves + list.slice(0, HINTS_SAID).map(spoken).join(", ") + ".")
   }
   var hintUsed = ""
@@ -927,7 +1016,7 @@
       standing = crashed.standing
       setTask()
       feedback.value = "✗ " + played.san + ": " + crashed.text
-      feedbackClass.value = "eg-bad"
+      feedbackClass.value = "sb-bad"
       markSquare(played.to, "red")
       sayAloud(crashed.text)                  // (the move itself has just been said)
     })
@@ -959,11 +1048,10 @@
       if (!after.isStalemate()) move = queen
     }
     if (!move) {
-      const solved = solvedToTell          // (solved all the same)
-      tellSolved()
+      tellSolved()                         // (solved all the same)
       const noReply = translatePhrase("The opponent couldn't move. Check your connection, then go Back and try again.")
-      feedback.value = solved ? feedback.value + " " + noReply : noReply
-      feedbackClass.value = solved ? "eg-good" : "eg-bad"
+      feedback.value = noReply
+      feedbackClass.value = "sb-bad"
       toResult()
       return
     }
@@ -1012,10 +1100,15 @@
     }
     cursor.value = ply
     if (judging) turn = Math.floor(ply / 2)
-    over = false
+    over.value = false
     feedback.value = ""
     feedbackClass.value = ""
     detailLines.value = []
+    if (solvedToTell) {                  // (gone back from before the reply that tells it)
+      solvedToTell = false
+      setVerdict(true)
+    }
+    verdictSmall.value = true
     setArrows([])
     setMarks([])
     setProgress()
@@ -1028,8 +1121,9 @@
   // the game's end: mate, stalemate or a draw by the rules
   function gameOver() {
     if (!chess.isGameOver()) return false
-    over = true
-    solvedToTell = false                 // (the end says it all)
+    over.value = true
+    const decides = judging || solvedToTell    // (the end is what decided it, or came with it)
+    solvedToTell = false
     clearInterval(standingTimer)
     taskText.value = ""
     attempt.end = chess.isCheckmate() ? "mate" : "draw"
@@ -1048,8 +1142,9 @@
       judging = false
       count(managed)
     }
-    feedback.value = (managed ? "✓ " : "✗ ") + text
-    feedbackClass.value = managed ? "eg-good" : "eg-bad"
+    if (decides) setVerdict(managed, text)
+    feedback.value = decides ? "" : (managed ? "✓ " : "✗ ") + text
+    feedbackClass.value = decides ? "" : managed ? "sb-good" : "sb-bad"
     sayAloud(text)
     keepGame()
     toResult()
@@ -1063,6 +1158,9 @@
     attempt.checked = gameMoves.value.slice(0, cursor.value).map((m) => m.san)
     keepGame()
     addEndgameResult(record.family, record.band, managed)
+    const before = Math.round(player.r)
+    player = rateEndgame(player, record.rating, managed)
+    change = Math.round(player.r) - before
     seen.add(record.id)
     addEndgameSeen(record.id)
   }
@@ -1137,7 +1235,7 @@
       if (has("scores") || has("hide")) { showScores(has("hide") ? false : has("show") ? true : !scoresShown.value); return }
       if (has("hint") || has("show")) { hint(); return }
       if (has("next")) { if (phase.value != LOADING && !toolbarElements.value.find((e) => e.index == T_NEXT).disabled) nextPosition(); return }
-      if (has("repeat")) { sayAloud([lastSaid, taskText.value, feedback.value].filter(Boolean).join(" ")); return }
+      if (has("repeat")) { sayAloud([lastSaid, taskText.value, verdict.value && !verdictSmall.value ? verdict.value.text : "", feedback.value].filter(Boolean).join(" ")); return }
       if (has("read")) { readBoard(); return }
       if (has("back")) { goBack(); return }
     }
@@ -1157,15 +1255,14 @@
     const said = words.slice(at + 1)
     const has = (w) => said.includes(w)
     const familySaid = said.map((w) => SAID_FAMILY[w]).find(Boolean)
-    const bandSaid = BANDS.find(has)
     if (has("scroll")) scrollElement("endgame-list", has("up") ? "up" : "down")
     else if (has("explain")) explainTourInitialize()
     else if (has("done")) emit("where-next", "/learnmenu")
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
-    else if (bandSaid) setBand(bandSaid)
+    else if (player && ratingSaid(said)) return
     else if (has("options")) showOptions()
-    else if (has("level")) options.openOption(0)
+    else if (has("level") || has("rating")) showSlider(false)
     else if (has("choose") || has("pieces")) { if (combos.value.length) showCombos() }
     else if (has("endgame") || has("history")) showHistory()
     else if (familySaid) openFamily(CHOICES.indexOf(familySaid))
@@ -1214,6 +1311,7 @@
     if (showState.value == SHOW_LIST) listWords(words)
     else if (showState.value == SHOW_COMBOS) comboWords(words)
     else if (showState.value == SHOW_HISTORY) historyWords(words)
+    else if (showState.value == SHOW_SLIDER) sliderWords(words)
     else gameWords(words)
   })
 
@@ -1221,7 +1319,8 @@
     const from = reviewing
     clearBoard()
     record = null
-    if (from >= 0) showHistory()
+    if (cameFromLesson) emit("where-next", "/fundamentals")
+    else if (from >= 0) showHistory()
     else if (combo) showCombos()
     else showList()
   }
@@ -1258,7 +1357,8 @@
       if (explainReturnTo == SHOW_MULTI_OPTIONS) { showOptions(); return }
       if (explainReturnTo == SHOW_SINGLE_OPTION) { options.reopen(); return }
       showState.value = explainReturnTo
-      emit("word-list", explainReturnTo == SHOW_LIST ? LIST_WORDS : explainReturnTo == SHOW_COMBOS ? COMBO_WORDS : explainReturnTo == SHOW_HISTORY ? HISTORY_WORDS : GAME_WORDS)
+      emit("word-list", explainReturnTo == SHOW_LIST ? LIST_WORDS : explainReturnTo == SHOW_COMBOS ? COMBO_WORDS : explainReturnTo == SHOW_HISTORY ? HISTORY_WORDS :
+                        explainReturnTo == SHOW_SLIDER ? SLIDER_WORDS : GAME_WORDS)
       nextTick(updateWidthHeights)
     }
   }
@@ -1296,13 +1396,17 @@
   setListToolbar()
   onMounted(() => nextTick(async () => {
     showFen(boardFen.value)
-    band.value = await startingBand()
+    if (!player) player = await endgamePlayer()
     buildList()
     setListToolbar()
     try {
       index = await loadEndgameIndex()     // (how often real players manage them)
       combos.value = await endgameCombos(CHOICES)
       buildList()
+      // (from a lesson: straight to its material, and Done goes back there)
+      const i = combos.value.findIndex((c) => c.key == askedCombo.key)
+      askedCombo.key = ""
+      if (i >= 0) { cameFromLesson = true; openCombo(i) }
     } catch (error) {}
   }))
   doStartupCheck(false, () => updateWidthHeights())
@@ -1314,10 +1418,6 @@
 .eg-tried { font-weight: 400; opacity: 0.75; }
 .eg-settings { font-style: italic; font-size: 15px; opacity: 0.85; white-space: normal; }
 .eg-heading { font-weight: 600; font-size: 17px; margin: 6px 0 2px; opacity: 0.9; }
-.eg-task { font-size: 20px; font-weight: 700; margin: 6px 0; }
 .eg-progress { font-size: 15px; opacity: 0.85; }
-.eg-feedback { margin-top: 8px; font-size: 17px; line-height: 1.4; font-weight: 600; }
-.eg-detail { margin-top: 6px; font-size: 15px; opacity: 0.9; }
-.eg-good { color: #2fb14f; }
-.eg-bad { color: #e05252; }
 </style>
+<style scoped src="@/components/shadedBoxes.css"></style>

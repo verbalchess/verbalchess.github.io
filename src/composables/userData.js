@@ -143,6 +143,27 @@ export function logAdd(collection, id, value) {
   record({ op : "add", p : collection, id : String(id), v : value })
 }
 
+// the "set" paths in the log that start with prefix, and when each was set: { path : time }
+export async function loggedPaths(prefix) {
+  await queue
+  const store = (await openDb()).transaction(REGISTERS).objectStore(REGISTERS)
+  const found = await requestPromise(store.getAll(IDBKeyRange.bound(prefix, prefix + "\uffff")))
+  return Object.fromEntries(found.map((r) => [r.p, r.t]))
+}
+
+// Changes that came from other devices before this version had a rule for them were kept in
+// the log but not applied: applies those now in force under prefix (dataRules.js)
+export async function applyLogged(prefix) {
+  await queue
+  const db = await openDb(), me = thisDevice().id
+  const range = IDBKeyRange.bound(prefix, prefix + "\uffff")
+  for (const r of await requestPromise(db.transaction(REGISTERS).objectStore(REGISTERS).getAll(range))) {
+    if (r.d == me || !Number.isInteger(r.n)) continue
+    const change = await requestPromise(db.transaction(CHANGES).objectStore(CHANGES).get([r.d, r.n]))
+    if (change) asReceived(() => applyOne(change))
+  }
+}
+
 // waits for this device's changes to be written (before exporting, say)
 export function flushLog() {
   return queue

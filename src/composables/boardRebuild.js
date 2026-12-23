@@ -81,6 +81,19 @@ export function squareWords(square, fileWords) {
          translateEnglishWords(toRankWord(square[1]))
 }
 
+// A sentence with squares and files in it, as the voice says it: with file words
+// chosen in Board Preferences, "rook d8" is "rook delta eight" and "the h file" is
+// "the hotel file". With letters it's left as it is. ("a pawn" is any pawn: only
+// "the a pawn" or "his a pawn" is the one on the a file.)
+export function sentenceWords(text, fileWords) {
+  if (!text || (fileWords != "words" && fileWords != "names"))
+    return text
+  const file = (letter) => translateEnglishWords(wordToSayForColumn(columnToNumber(letter), fileWords))
+  return text.replace(/\b[a-h][1-8]\b/g, (square) => squareWords(square, fileWords))
+             .replace(/\b([b-h])(?=[- ](?:file|pawn)s?\b)/g, (letter) => file(letter))
+             .replace(/\b((?:the|your|his) )a(?=[- ](?:file|pawn)s?\b)/gi, (all, the) => the + file("a"))
+}
+
 export function pieceWords(piece, withColour = true) {
   return (withColour ? translateEnglishWords(piece[0] == "w" ? "white" : "black") + " " : "") +
          translateEnglishWords(PIECE_NAME[piece[1]])

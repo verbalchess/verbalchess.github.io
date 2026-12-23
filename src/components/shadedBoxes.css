@@ -1,0 +1,16 @@
+/* Shaded boxes for the text beside a board (Exercises, the Endgame Trainer), as in the lessons:
+   sb-ask the question, sb-hint a hint, sb-good and sb-bad what a move did, else the standing */
+.sb-box { margin: 8px 6px; padding: 9px 14px; border-radius: 10px; font-size: 18px; font-weight: 600; line-height: 1.4;
+          background: rgba(128, 128, 128, 0.14); }
+.sb-ask { font-size: 19px; background: rgba(var(--ion-color-primary-rgb), 0.16); }
+.sb-hint { background: rgba(240, 180, 30, 0.18); }
+.sb-feedback { font-size: 17px; }
+.sb-details { font-size: 15px; font-weight: 400; }
+.sb-good { color: #1f8a3d; background: rgba(47, 177, 79, 0.14); }
+.sb-bad { color: #c23b3b; background: rgba(224, 82, 82, 0.14); }
+/* on black the light shading nearly disappears, so it is solid */
+.text-dark .sb-box { background: #34373d; }
+.text-dark .sb-ask { background: #1d3f7d; }
+.text-dark .sb-hint { background: #5c4408; }
+.text-dark .sb-good { color: #a5f0b6; background: #17502a; }
+.text-dark .sb-bad { color: #ffc4c4; background: #6a2020; }

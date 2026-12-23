@@ -12214,12 +12214,60 @@ const phraseJson =
         "pt": "As ameaças deles"
     },
     {
-        "en": "What does their move threaten?",
-        "es": "¿Qué amenaza su jugada?",
-        "fr": "Que menace leur coup ?",
-        "de": "Was droht ihr Zug?",
-        "it": "Che cosa minaccia la loro mossa?",
-        "pt": "O que ameaça o lance deles?"
+        "en": "First, what do they threaten? Make the move for White.",
+        "es": "Primero, ¿qué amenazan? Haz la jugada de las blancas.",
+        "fr": "D'abord, que menacent-ils ? Jouez le coup des Blancs.",
+        "de": "Zuerst: Was drohen sie? Mach den Zug für Weiß.",
+        "it": "Prima di tutto, che cosa minacciano? Fai la mossa del Bianco.",
+        "pt": "Primeiro, o que ameaçam? Faça o lance das brancas."
+    },
+    {
+        "en": "First, what do they threaten? Make the move for Black.",
+        "es": "Primero, ¿qué amenazan? Haz la jugada de las negras.",
+        "fr": "D'abord, que menacent-ils ? Jouez le coup des Noirs.",
+        "de": "Zuerst: Was drohen sie? Mach den Zug für Schwarz.",
+        "it": "Prima di tutto, che cosa minacciano? Fai la mossa del Nero.",
+        "pt": "Primeiro, o que ameaçam? Faça o lance das pretas."
+    },
+    {
+        "en": "Now play a move that stops it.",
+        "es": "Ahora haz una jugada que la pare.",
+        "fr": "Maintenant, jouez un coup qui la pare.",
+        "de": "Jetzt spiele einen Zug, der sie pariert.",
+        "it": "Ora gioca una mossa che la pari.",
+        "pt": "Agora jogue um lance que a impeça."
+    },
+    {
+        "en": "Play a move that stops their threat.",
+        "es": "Haz una jugada que pare su amenaza.",
+        "fr": "Jouez un coup qui pare leur menace.",
+        "de": "Spiele einen Zug, der ihre Drohung pariert.",
+        "it": "Gioca una mossa che pari la loro minaccia.",
+        "pt": "Jogue um lance que impeça a ameaça deles."
+    },
+    {
+        "en": "yes, that's a threat.",
+        "es": "sí, eso es una amenaza.",
+        "fr": "oui, c'est une menace.",
+        "de": "ja, das ist eine Drohung.",
+        "it": "sì, è una minaccia.",
+        "pt": "sim, isso é uma ameaça."
+    },
+    {
+        "en": "isn't the threat.",
+        "es": "no es la amenaza.",
+        "fr": "n'est pas la menace.",
+        "de": "ist nicht die Drohung.",
+        "it": "non è la minaccia.",
+        "pt": "não é a ameaça."
+    },
+    {
+        "en": "They threaten",
+        "es": "Amenazan",
+        "fr": "Ils menacent",
+        "de": "Sie drohen",
+        "it": "Minacciano",
+        "pt": "Eles ameaçam"
     },
     {
         "en": "Mode",
@@ -12318,7 +12366,7 @@ const phraseJson =
         "pt": "duas das suas peças ao mesmo tempo"
     },
     {
-        "en": "meets it.",
+        "en": "stops it.",
         "es": "lo para.",
         "fr": "y répond.",
         "de": "pariert das.",
@@ -12358,7 +12406,7 @@ const phraseJson =
         "pt": "Sim:"
     },
     {
-        "en": "doesn't meet it.",
+        "en": "doesn't stop it.",
         "es": "no lo para.",
         "fr": "n'y répond pas.",
         "de": "pariert das nicht.",
@@ -12452,6 +12500,150 @@ const phraseJson =
         "de": "Deine Schachgebote",
         "it": "I tuoi scacchi",
         "pt": "Os seus xeques"
+    },
+    {
+        "en": "If",
+        "es": "Si",
+        "fr": "Si",
+        "de": "Auf",
+        "it": "Se",
+        "pt": "Se"
+    },
+    {
+        "en": "then",
+        "es": "entonces",
+        "fr": "alors",
+        "de": "folgt",
+        "it": "allora",
+        "pt": "então"
+    },
+    {
+        "en": "and after",
+        "es": "y tras",
+        "fr": "et après",
+        "de": "und nach",
+        "it": "e dopo",
+        "pt": "e depois de"
+    },
+    {
+        "en": "They answer",
+        "es": "Responden",
+        "fr": "Ils répondent",
+        "de": "Sie antworten",
+        "it": "Rispondono",
+        "pt": "Eles respondem"
+    },
+    {
+        "en": "Try again.",
+        "es": "Inténtalo otra vez.",
+        "fr": "Réessayez.",
+        "de": "Versuch es noch einmal.",
+        "it": "Riprova.",
+        "pt": "Tente de novo."
+    },
+    {
+        "en": "Something is free. Find it.",
+        "es": "Hay algo libre. Encuéntralo.",
+        "fr": "Il y a quelque chose de libre. Trouvez-le.",
+        "de": "Etwas ist frei. Finde es.",
+        "it": "C'è qualcosa di libero. Trovalo.",
+        "pt": "Há algo livre. Encontre."
+    },
+    {
+        "en": "There is a threat. Find it.",
+        "es": "Hay una amenaza. Encuéntrala.",
+        "fr": "Il y a une menace. Trouvez-la.",
+        "de": "Es gibt eine Drohung. Finde sie.",
+        "it": "C'è una minaccia. Trovala.",
+        "pt": "Há uma ameaça. Encontre-a."
+    },
+    {
+        "en": "One of the checks works. Find it.",
+        "es": "Uno de los jaques funciona. Encuéntralo.",
+        "fr": "Un des échecs marche. Trouvez-le.",
+        "de": "Eins der Schachgebote wirkt. Finde es.",
+        "it": "Uno degli scacchi funziona. Trovalo.",
+        "pt": "Um dos xeques funciona. Encontre-o."
+    },
+    {
+        "en": "isn't the answer. What would they play if it were their move again?",
+        "es": "no es la respuesta. ¿Qué jugarían si les tocara mover otra vez?",
+        "fr": "n'est pas la réponse. Que joueraient-ils si c'était encore à eux ?",
+        "de": "ist nicht die Antwort. Was würden sie spielen, wenn sie noch einmal am Zug wären?",
+        "it": "non è la risposta. Che cosa giocherebbero se toccasse di nuovo a loro?",
+        "pt": "não é a resposta. O que jogariam se fosse a vez deles outra vez?"
+    },
+    {
+        "en": "Found on the second try",
+        "es": "Encontrado al segundo intento",
+        "fr": "Trouvé au deuxième essai",
+        "de": "Beim zweiten Versuch gefunden",
+        "it": "Trovato al secondo tentativo",
+        "pt": "Encontrado na segunda tentativa"
+    },
+    {
+        "en": "attacking",
+        "es": "atacando",
+        "fr": "en attaquant",
+        "de": "mit Angriff auf",
+        "it": "attaccando",
+        "pt": "atacando"
+    },
+    {
+        "en": "Checks That Work",
+        "es": "Jaques que funcionan",
+        "fr": "Échecs qui marchent",
+        "de": "Schachgebote, die wirken",
+        "it": "Scacchi che funzionano",
+        "pt": "Xeques que funcionam"
+    },
+    {
+        "en": "None Work",
+        "es": "Ninguno",
+        "fr": "Aucun",
+        "de": "Keins wirkt",
+        "it": "Nessuno",
+        "pt": "Nenhum"
+    },
+    {
+        "en": "Play the check that works, or None Work.",
+        "es": "Juega el jaque que funciona, o Ninguno.",
+        "fr": "Jouez l'échec qui marche, ou Aucun.",
+        "de": "Spiele das Schachgebot, das wirkt, oder Keins wirkt.",
+        "it": "Gioca lo scacco che funziona, o Nessuno.",
+        "pt": "Jogue o xeque que funciona, ou Nenhum."
+    },
+    {
+        "en": "works",
+        "es": "funciona",
+        "fr": "marche",
+        "de": "wirkt",
+        "it": "funziona",
+        "pt": "funciona"
+    },
+    {
+        "en": "doesn't work",
+        "es": "no funciona",
+        "fr": "ne marche pas",
+        "de": "wirkt nicht",
+        "it": "non funziona",
+        "pt": "não funciona"
+    },
+    {
+        "en": "None of the checks work.",
+        "es": "Ninguno de los jaques funciona.",
+        "fr": "Aucun des échecs ne marche.",
+        "de": "Keins der Schachgebote wirkt.",
+        "it": "Nessuno degli scacchi funziona.",
+        "pt": "Nenhum dos xeques funciona."
+    },
+    {
+        "en": "none of the checks work.",
+        "es": "ninguno de los jaques funciona.",
+        "fr": "aucun des échecs ne marche.",
+        "de": "keins der Schachgebote wirkt.",
+        "it": "nessuno degli scacchi funziona.",
+        "pt": "nenhum dos xeques funciona."
     },
     {
         "en": "Your Captures",
@@ -14340,6 +14532,134 @@ const phraseJson =
         "de": "Spieler schaffen",
         "it": "I giocatori riescono nel",
         "pt": "Os jogadores conseguem"
+    },
+    {
+        "en": "Rating",
+        "es": "Puntuación",
+        "fr": "Classement",
+        "de": "Wertung",
+        "it": "Punteggio",
+        "pt": "Pontuação"
+    },
+    {
+        "en": "Boards with nothing to find",
+        "es": "Tableros sin nada que encontrar",
+        "fr": "Positions sans rien à trouver",
+        "de": "Stellungen ohne etwas zu finden",
+        "it": "Posizioni senza niente da trovare",
+        "pt": "Posições sem nada a encontrar"
+    },
+    {
+        "en": "Never",
+        "es": "Nunca",
+        "fr": "Jamais",
+        "de": "Nie",
+        "it": "Mai",
+        "pt": "Nunca"
+    },
+    {
+        "en": "1 in 4",
+        "es": "1 de cada 4",
+        "fr": "1 sur 4",
+        "de": "1 von 4",
+        "it": "1 su 4",
+        "pt": "1 em cada 4"
+    },
+    {
+        "en": "1 in 2",
+        "es": "1 de cada 2",
+        "fr": "1 sur 2",
+        "de": "1 von 2",
+        "it": "1 su 2",
+        "pt": "1 em cada 2"
+    },
+    {
+        "en": "3 in 4",
+        "es": "3 de cada 4",
+        "fr": "3 sur 4",
+        "de": "3 von 4",
+        "it": "3 su 4",
+        "pt": "3 em cada 4"
+    },
+    {
+        "en": "Nothing Free",
+        "es": "Nada libre",
+        "fr": "Rien de libre",
+        "de": "Nichts frei",
+        "it": "Niente libero",
+        "pt": "Nada livre"
+    },
+    {
+        "en": "No Free",
+        "es": "Nada libre",
+        "fr": "Rien",
+        "de": "Nichts",
+        "it": "Niente",
+        "pt": "Nada livre"
+    },
+    {
+        "en": "No Threat",
+        "es": "Sin amenaza",
+        "fr": "Pas de menace",
+        "de": "Keine Drohung",
+        "it": "Nessuna minaccia",
+        "pt": "Sem ameaça"
+    },
+    {
+        "en": "None Attacked",
+        "es": "Ninguna atacada",
+        "fr": "Aucune attaquée",
+        "de": "Keine angegriffen",
+        "it": "Nessuno attaccato",
+        "pt": "Nenhuma atacada"
+    },
+    {
+        "en": "No Attacks",
+        "es": "Ninguna",
+        "fr": "Aucune",
+        "de": "Keine",
+        "it": "Nessuno",
+        "pt": "Nenhuma"
+    },
+    {
+        "en": "Nothing was free.",
+        "es": "No había nada libre.",
+        "fr": "Rien n'était libre.",
+        "de": "Nichts war frei.",
+        "it": "Non c'era niente di libero.",
+        "pt": "Nada estava livre."
+    },
+    {
+        "en": "Their move threatens nothing.",
+        "es": "Su jugada no amenaza nada.",
+        "fr": "Leur coup ne menace rien.",
+        "de": "Ihr Zug droht nichts.",
+        "it": "La loro mossa non minaccia niente.",
+        "pt": "O lance deles não ameaça nada."
+    },
+    {
+        "en": "Exercise rating",
+        "es": "Puntuación del ejercicio",
+        "fr": "Classement de l'exercice",
+        "de": "Übungswertung",
+        "it": "Punteggio dell'esercizio",
+        "pt": "Pontuação do exercício"
+    },
+    {
+        "en": "Endgame rating",
+        "es": "Puntuación de finales",
+        "fr": "Classement de finales",
+        "de": "Endspielwertung",
+        "it": "Punteggio nei finali",
+        "pt": "Pontuação de finais"
+    },
+    {
+        "en": "Engine for Opponent",
+        "es": "Motor del rival",
+        "fr": "Moteur de l'adversaire",
+        "de": "Engine des Gegners",
+        "it": "Motore dell'avversario",
+        "pt": "Motor do adversário"
     },
     {
         "en": "Endgame History",
