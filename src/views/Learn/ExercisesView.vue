@@ -50,7 +50,8 @@
         <div :style="styleMiddle">
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
-                          :animateOnePly="animateFen" :flagBadMove="true" :canPromoteToAnyPiece="false"
+                          :animateOnePly="animateFen" :flagBadMove="availableMoves.length > 0" :canPromoteToAnyPiece="false"
+                          :earlyPick="asking ? kind() == 'moves' : po.phase.value == po.THINKING"
                           :setSquareColor="squareMarks" :arrows="arrows" @board-move="(i) => boardMove(i)" :pieceSet="pieceSet"
                           :reportFromTo="tapping" :resetFromTo="resetFromTo" @board-from-to-tap="squareTap" />
           </div>
