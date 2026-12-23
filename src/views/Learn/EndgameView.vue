@@ -62,7 +62,8 @@
         <div :style="styleMiddle">
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
-                          :animateOnePly="animateFen" :flagBadMove="true" :canPromoteToAnyPiece="false"
+                          :animateOnePly="animateFen" :flagBadMove="availableMoves.length > 0" :canPromoteToAnyPiece="false"
+                          :earlyPick="phase == THINKING"
                           :setSquareColor="squareMarks" :arrows="arrows" @board-move="(i) => boardMove(i)" />
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
