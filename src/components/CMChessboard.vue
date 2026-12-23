@@ -63,6 +63,12 @@
        type : Boolean,
        default : false
      },
+     // the opponent's reply is on its way: a piece picked up already stays picked up, and
+     // can be put down as soon as there are moves (Henry, Dec 22). Tells it with early-pick
+     earlyPick : {
+       type : Boolean,
+       default : false
+     },
      animateSequence : {
        type : Array,
        default : null
@@ -130,7 +136,7 @@
   const divID = ref((props.isPiecePicker) ? "piece_picker_board" : "board_container")
 
    const emit = defineEmits(['board-move','move-animated','board-from-to-tap','eyegaze-piece',
-                 'board-position','move-made'])
+                 'board-position','move-made','early-pick'])
  
    const connectionStore = useConnectionStore()
  
@@ -177,6 +183,31 @@
  
    // bad move flag info
    var badMoveFlagged = false
+
+   // the square of a piece picked up before there were moves
+   var pickedEarly = ""                  // (until there are)
+   var framedEarly = ""                  // (until it's put down)
+   function frameEarlyPick() {           // its frame went with the other marks
+     if (framedEarly != "" && chessboard.view.visualMoveInput.fromSquare == framedEarly)
+       chessboard.addMarker(MARKER_TYPE.frame, framedEarly)
+   }
+   // the moves are here, and it has none (or it was taken): let go of it
+   watch(() => props.validMoves, (newVal) => {
+     if (pickedEarly == "" || newVal.length == 0)
+       return
+     const square = pickedEarly
+     pickedEarly = ""
+     const number = (8 - square[1]) * 8 + columnToNumber(square[0])
+     if (newVal.some((m) => m.from == number))
+       return
+     framedEarly = ""
+     const input = chessboard.view.visualMoveInput
+     if (input.fromSquare == square) {
+       input.movedPiece = null           // (or it would be put back there)
+       input.setMoveInputState(7)        // (reset)
+     }
+     chessboard.removeMarkers(MARKER_TYPE.frame, square)
+   })
  
    const hint = computed({ get() { return props.hint }})
    const animateOnePly = computed({get() {return props.animateOnePly}})
@@ -294,6 +325,7 @@
  
        if (newVal.length == 0) {
          chessboard.removeMarkers()
+         frameEarlyPick()
          //console.log("********* clear square colors")
        }
        else {
@@ -355,6 +387,7 @@
               break
             case "ignore" :
               chessboard.removeMarkers(undefined, newVal[i].square)
+              frameEarlyPick()
               break
           }
          }
@@ -525,6 +558,12 @@
   
          return isGoodFromSquare
        case INPUT_EVENT_TYPE.validateMoveInput:
+         framedEarly = ""
+         if (pickedEarly != "") {        // (put down before there were moves)
+           pickedEarly = ""
+           chessboard.removeMarkers(MARKER_TYPE.frame)
+           return false
+         }
  
          // static board can't put a piece on top of another piece
          if (props.sparePieces == "static") {
@@ -539,6 +578,9 @@
          return isGoodMove
        case INPUT_EVENT_TYPE.moveInputCanceled:
          //console.log(`moveInputCanceled`)
+         if (framedEarly != "")
+           chessboard.removeMarkers(MARKER_TYPE.frame, framedEarly)
+         pickedEarly = framedEarly = ""
          if (props.sparePieces != "")
            chessboard.removeMarkers(MARKER_TYPE.frame)
          break
@@ -652,6 +694,13 @@
          return true
        }
  
+     // the player's pieces are the ones at the bottom
+     if (props.earlyPick && props.validMoves.length == 0 && chessboard.getPiece(fromUCI)[0] == chessboard.getOrientation()) {
+       pickedEarly = framedEarly = fromUCI
+       emit("early-pick")
+       return true
+     }
+
      if (props.flagBadMove) {
        const myOwnMarker = {class: "bad-square", slice: "markerSquare"}
        chessboard.addMarker(myOwnMarker,fromUCI)

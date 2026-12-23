@@ -30,7 +30,8 @@
         <div :style="styleMiddle">
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
-                          :animateOnePly="animateFen" :flagBadMove="true" :canPromoteToAnyPiece="false"
+                          :animateOnePly="animateFen" :flagBadMove="availableMoves.length > 0" :canPromoteToAnyPiece="false"
+                          :earlyPick="replying || (mode == ALONE && po.phase.value == po.THINKING)" @early-pick="hurry"
                           :setSquareColor="squareMarks" :arrows="arrows" @board-move="(i) => boardMove(i)" />
           </div>
           <div id="lesson-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
@@ -221,11 +222,22 @@
   // steps shown one after the other; false when something else has begun
   async function pause(ms) {
     const mine = run
-    await new Promise((resolve) => setTimeout(resolve, ms))
+    await new Promise((resolve) => { setTimeout(resolve, ms); endPause = resolve })
     return mine == run
   }
+  // After a right move the reply waits a moment. A player who picks up the next piece already
+  // doesn't: it's played at once, and the piece stays picked up
+  const replying = ref(false)
+  let endPause = () => {}, hurried = false
+  function hurry() {
+    if (!replying.value || hurried) return
+    hurried = true
+    if (!replyShown) endPause()
+  }
+  let replyShown = false
   function clearLesson() {
     run++
+    replying.value = false
     choices.value = []
     po.stop()
     busy = false
@@ -436,9 +448,13 @@
     ask.value = ""
     tell(spoken(m) + ". " + s.say)
     if (s.replyUci) {
+      hurried = replyShown = false
+      replying.value = true
       if (!await pause(1300)) return
       showMove(s.replyUci, true)
-      if (!await pause(700)) return
+      replyShown = true
+      if (!await pause(hurried ? 300 : 700)) return
+      replying.value = false
     }
     n++
     if (n < lesson.steps.length) {
