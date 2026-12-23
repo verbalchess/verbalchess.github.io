@@ -37,8 +37,19 @@
           <div id="lesson-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="le-heading">{{ heading }}</div>
             <!-- the lesson: everything that was said stays, the newest at the bottom -->
-            <div v-if="mode != ALONE" role="log">
-              <div v-for="(x, i) in record" :key="i" :class="[x.kind, { 'le-old' : isOld(x) }]">{{ x.text }}</div>
+            <!-- a side line (What if...?): shaded, with its own moves; the lesson waits underneath -->
+            <div v-if="aside" role="log" class="le-aside">
+              <div class="le-aside-title">{{ aside.line.ask }}<span v-if="aside.line.ours" class="le-ours">Not in the book: worked out with Stockfish.</span></div>
+              <template v-for="(x, i) in aside.said" :key="i">
+                <ion-button v-if="x.line" class="le-whatif" fill="outline" @click="openLine(x)">{{ x.text }}{{ x.seen ? " ✓" : "" }}</ion-button>
+                <div v-else :class="x.kind">{{ x.text }}</div>
+              </template>
+            </div>
+            <div v-else-if="mode != ALONE" role="log">
+              <template v-for="(x, i) in record" :key="i">
+                <ion-button v-if="x.line" class="le-whatif" fill="outline" @click="openLine(x)">{{ x.text }}{{ x.seen ? " ✓" : "" }}</ion-button>
+                <div v-else :class="[x.kind, { 'le-old' : isOld(x) }]">{{ x.text }}</div>
+              </template>
             </div>
             <template v-else>
               <div v-if="told" class="le-told" aria-live="polite">{{ told }}</div>
@@ -46,7 +57,7 @@
               <div v-if="hintText" class="le-hint">{{ hintText }}</div>
             </template>
             <!-- a question without a move: the answer is one of two -->
-            <div v-if="choices.length" class="le-choices">
+            <div v-if="choices.length && !aside" class="le-choices">
               <ion-button v-for="(c, i) in choices" :key="c" size="large" @click="choose(i)">{{ c }}</ion-button>
             </div>
             <MoveList v-if="mode == ALONE" :rows="moveRows" :now="cursor" @go="po.goToMove" />
@@ -72,14 +83,19 @@
   //   spoils  the reply that punishes it is played, then it's taken back
   // Moves in between that aren't asked for (a game's opening) are a step's lead: they play
   // themselves. who: the player whose moves they are, when it isn't Capablanca.
+  // Side lines ("What if he takes the queen?"; for Lasker's Common Sense in Chess, 1895, the
+  // second book: Henry, Dec 23) are buttons in the lesson's text: the line plays on the same
+  // board, a move or a remark at a time, with moves to find, and then the game goes on where
+  // it was. A line can have lines of its own.
   // Hint says the idea first, then shows the move. Then the same position without help
   // (playOn.js, Stockfish at full strength), and another like it: made up for the mates,
   // from real games for the pawns (the Endgame Trainer's Choose the Pieces).
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel, IonButton } from '@ionic/vue'
-  import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+  import { ref, shallowRef, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
   import { Chess } from 'chess.js'
-  import book from '@/lessons/chess_fundamentals.json'
+  import fundamentals from '@/lessons/chess_fundamentals.json'
+  import commonSense from '@/lessons/common_sense.json'
   import CMChessboard from '@/components/CMChessboard.vue'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
@@ -106,8 +122,10 @@
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
-    wordsSaidTrigger : { type : Number, default : 0 }
+    wordsSaidTrigger : { type : Number, default : 0 },
+    bookId : { type : String, default : "chess_fundamentals" }
   })
+  const book = props.bookId == "common_sense" ? commonSense : fundamentals
 
   const connectionStore = useConnectionStore()
   const windowSizeStore = useWindowSizeStore()
@@ -119,10 +137,10 @@
 
   const SHOW_LIST = 0, SHOW_LESSON = 1, SHOW_EXPLAINTOUR = 2
   const showState = ref(SHOW_LIST)
-  const LIST_WORDS = "command done explain mute listen scroll up down chapter section example " + NUMBER_WORD_LIST + " forty"
+  const LIST_WORDS = "command done explain mute listen scroll up down chapter lecture section example " + NUMBER_WORD_LIST + " forty"
   const LESSON_WORDS = buildWordList("computer", languageInUse) +
         " command done explain mute listen hint say back again repeat read show hide scores try yourself similar own play on new position real games " +
-        "bishops knights rooks attacker defender"
+        "bishops knights rooks attacker defender what if next game"
   emit("word-list", LIST_WORDS)
   // (a quiet screen, App.vue: what's said here is asked for)
   const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
@@ -131,7 +149,7 @@
   // ---- the tree
   const treeRows = ref([])
   const listToolbar = [{ index : 0, label : translateEnglishWords("Explain"), disabled : false }]
-  const OPEN_KEY = "lessonsOpen"         // what's open: "c1" a chapter, "s3" a section
+  const OPEN_KEY = book == fundamentals ? "lessonsOpen" : "lessonsOpen." + book.id     // what's open: "c1" a chapter, "s3" a section
   let open = new Set(["c1"])
   try { open = new Set(JSON.parse(storage.getItem(OPEN_KEY)) || ["c1"]) } catch (error) {}
   const lessonOf = (id) => book.lessons.find((l) => l.id == id)
@@ -143,7 +161,8 @@
     const rows = []
     for (const c of book.chapters) {
       const all = c.sections.flatMap((s) => s.lessons)
-      rows.push({ key : "c" + c.no, level : 0, name : (c.no <= 6 ? "Chapter " + c.no + ". " : "") + c.name, open : open.has("c" + c.no),
+      rows.push({ key : "c" + c.no, level : 0, name : (c.label ?? (c.no <= 6 ? "Chapter " + c.no + ". " : "")) + c.name,
+                  later : !c.sections.length, open : c.sections.length ? open.has("c" + c.no) : null,
                   count : count(all), done : all.length > 0 && all.every((id) => done[id]) })
       if (!open.has("c" + c.no)) continue
       for (const s of c.sections) {
@@ -200,6 +219,7 @@
   const boardSize = ref(100)
   let at = 0                           // the lesson
   let lesson = null
+  let endsInMate = false
   let n = 0                            // the step
   let chess = null
   let busy = false                     // moves being shown: the player waits
@@ -233,6 +253,8 @@
     run++
     replying.value = false
     choices.value = []
+    lines.value = []
+    waiting = null
     po.stop()
     busy = false
     told.value = ask.value = hintText.value = feedback.value = feedbackClass.value = ""
@@ -274,6 +296,7 @@
     at = i
     lesson = book.lessons[i]
     n = 0
+    endsInMate = lesson.task != "quiz" && /#$/.test(lesson.steps[lesson.steps.length - 1].move)
     record.value = []
     saidBefore = []
     mode.value = GUIDED
@@ -313,7 +336,7 @@
   const step = () => lesson.steps[n]
   const choices = ref([])              // the two answers of a question without a move
   let following = false                // another good move was played: now his, by the player
-  const who = () => lesson.who || "Capablanca"
+  const who = () => lesson.who || book.who || "Capablanca"
   const whoPlayed = () => lesson.who == "the book" ? "The book plays" : who() + " played"
   // the moves up to the next question, with their numbers
   function movesText(ucis) {
@@ -363,14 +386,191 @@
     }
     saidBefore[n] = record.value.length
     question(step().ask)
+    offer(step().lines, true)
     tell(ask.value)
     if (step().choices) { choices.value = step().choices; busy = false }
-    else allowMoves()
+    else { allowMoves(); if (aside.value) return }
     setToolbar()
   }
   function allowMoves() {
     busy = false
     availableMoves.value = buildAvailableMoves(chess.moves({ verbose : true }), false)
+    openWaiting()
+  }
+
+  // ---- side lines
+  // lines: the ones open, the innermost last: { line, k (its moves made), chess, said, stops, find }
+  const lines = shallowRef([])
+  const aside = computed(() => lines.value[lines.value.length - 1] || null)
+  let waiting = null                   // asked for while the game was still moving
+  function offer(list, first) {
+    for (const line of list || [])
+      if (!!line.first == first) record.value.push({ kind : "le-line", text : line.ask, line, n })
+  }
+  const settled = () => mode.value == FINISHED || (!busy && mode.value == GUIDED)
+  function openWaiting() {
+    const x = waiting
+    waiting = null
+    if (x) openLine(x)
+  }
+  function openLine(x) {
+    if (mode.value == ALONE || (aside.value && !aside.value.still)) return
+    if (!aside.value && !settled()) { waiting = x; return }
+    run++                              // (nothing of the game is on its way: settled)
+    x.seen = true
+    setArrows([])
+    setMarks([])
+    availableMoves.value = []
+    const a = reactive({ line : x.line, k : 0, said : [], stops : [], find : false, still : false, over : false })
+    lineChess = new Chess(x.line.fen)
+    lines.value = [...lines.value, a]
+    po.showFen(x.line.fen)
+    tell(x.line.ask)
+    setToolbar()
+    toTop()
+    playLine(1500)
+  }
+  let lineChess = null                 // the innermost line's board
+  function lineSay(kind, text) {
+    const said = aside.value.said, last = said[said.length - 1]
+    if (kind == "le-moves" && last && last.kind == kind) last.text += " " + text
+    else said.push({ kind, text })
+    toBottom()
+  }
+  const toBottom = () => nextTick(() => {
+    const area = document.getElementById("lesson-text")
+    if (area) area.scrollTo({ top : area.scrollHeight, behavior : "smooth" })
+  })
+  const toTop = () => nextTick(() => { const area = document.getElementById("lesson-text"); if (area) area.scrollTo({ top : 0 }) })
+  // the moves up to the next remark, the next one to find, or the end
+  async function playLine(wait) {
+    const a = aside.value
+    a.still = false
+    setToolbar()
+    for (;;) {
+      const x = a.line.moves[a.k]
+      if (!x) { if (!a.over) { a.over = true; lineSay("le-told", a.line.end); tell(a.line.end) } break }
+      if (x.ask) {
+        if (!await pause(wait)) return
+        a.find = true
+        lineSay("le-ask", x.ask)
+        tell(x.ask)
+        availableMoves.value = buildAvailableMoves(lineChess.moves({ verbose : true }), false)
+        break
+      }
+      if (!await pause(wait)) return
+      lineMove(x)
+      wait = 950
+      if (x.say || x.lines) { if (!a.line.moves[a.k]) { if (!await pause(300)) return; continue } break }
+    }
+    stopHere()
+  }
+  function stopHere() {
+    const a = aside.value
+    a.still = true
+    a.stops.push({ k : a.k, fen : lineChess.fen(), said : a.said.length, find : a.find, over : a.over })
+    setToolbar()
+  }
+  function lineMove(x, shown = false) {
+    const a = aside.value, before = lineChess.fen()
+    const number = lineChess.moveNumber(), white = lineChess.turn() == "w"
+    const m = lineChess.move({ from : x.uci.slice(0, 2), to : x.uci.slice(2, 4), promotion : x.uci[4] || undefined })
+    if (shown) po.showFen(lineChess.fen())
+    else {
+      animateFen.value = [before, lineChess.fen()]
+      const mine = run
+      setTimeout(() => { if (mine == run) po.showFen(lineChess.fen()) }, 250)
+    }
+    const last = a.said[a.said.length - 1]
+    lineSay("le-moves", (white ? number + ". " : last && last.kind == "le-moves" ? "" : number + "... ") + m.san)
+    if (x.say) lineSay("le-told", x.say)
+    for (const line of x.lines || []) a.said.push({ kind : "le-line", text : line.ask, line })
+    a.k++
+    const theirs = m.color != lesson.side
+    const words = spoken(m) + "."
+    if (theirs && !x.say) sayAsOpponent(words)
+    else tell(words + (x.say ? " " + x.say : ""))
+  }
+  // the player's move in a line
+  async function lineAnswer(chosen) {
+    const a = aside.value, x = a.line.moves[a.k], uci = uciOf(chosen)
+    const right = uci == x.uci, also = !right && ((x.good || []).includes(uci) || (/#$/.test(x.move) && /#$/.test(chosen.san)))
+    availableMoves.value = []
+    setArrows([])
+    if (!right && !also) {
+      lineSay("le-feedback le-bad", "✗ " + chosen.san + ". Not that one. Try again.")
+      tell(spoken(chosen) + ". Not that one. Try again.")
+      if (!await pause(700)) return
+      po.showFen(lineChess.fen())
+      availableMoves.value = buildAvailableMoves(lineChess.moves({ verbose : true }), false)
+      return
+    }
+    a.find = false
+    if (also) {
+      lineSay("le-feedback le-good", "✓ " + chosen.san + ". That works too. Here it goes on with " + x.move + ".")
+      tell(spoken(chosen) + ". That works too.")
+      a.still = false
+      setToolbar()
+      if (!await pause(1300)) return
+      po.showFen(lineChess.fen())
+      if (!await pause(300)) return
+    }
+    lineMove(x, right)
+    po.markSquare(x.uci.slice(2, 4), "green")
+    if (x.lines) stopHere()            // (a line to look at from here: Next goes on)
+    else playLine(1100)
+  }
+  function lineNext() {
+    const a = aside.value
+    if (!a || !a.still || a.find || a.over) return
+    playLine(100)
+  }
+  function lineBack() {
+    const a = aside.value
+    if (!a || !a.still || a.stops.length < 2) return
+    a.stops.pop()
+    const to = a.stops[a.stops.length - 1]
+    run++
+    setArrows([])
+    setMarks([])
+    lineChess = new Chess(to.fen)
+    Object.assign(a, { k : to.k, find : to.find, over : to.over, still : true })
+    a.said.splice(to.said)
+    po.showFen(to.fen)
+    availableMoves.value = to.find ? buildAvailableMoves(lineChess.moves({ verbose : true }), false) : []
+    setToolbar()
+  }
+  function lineHint() {
+    const a = aside.value, x = a.line.moves[a.k]
+    if (!a.find) return
+    const last = a.said[a.said.length - 1]
+    const again = last.kind == "le-hint" || !x.hint
+    if (again) po.flashArrows([arrow(moveFrom(lineChess.fen(), x.uci), "blue")], HIS_ARROW)
+    lineSay("le-hint", again ? x.move : x.hint)
+    tell(again ? spoken(moveFrom(lineChess.fen(), x.uci)) + "." : x.hint)
+  }
+  // back to the line around it, or to the game, where they were
+  function closeLine() {
+    if (!aside.value) return
+    run++
+    setArrows([])
+    setMarks([])
+    availableMoves.value = []
+    lines.value = lines.value.slice(0, -1)
+    const a = aside.value
+    if (a) {
+      const to = a.stops[a.stops.length - 1]
+      lineChess = new Chess(to.fen)
+      po.showFen(to.fen)
+      if (a.find) availableMoves.value = buildAvailableMoves(lineChess.moves({ verbose : true }), false)
+    }
+    else {
+      po.showFen(chess.fen())
+      if (mode.value == GUIDED && !choices.value.length) allowMoves()
+      tell(ask.value)
+    }
+    setToolbar()
+    toBottom()
   }
   async function choose(i) {
     const s = step()
@@ -399,6 +599,7 @@
     if (i == null || i < 0 || i >= availableMoves.value.length) return
     const chosen = availableMoves.value[i].chessJS
     if (mode.value == ALONE) { po.play(chosen, { said }); return }
+    if (aside.value) { if (aside.value.find) lineAnswer(chosen); return }
     if (busy || mode.value != GUIDED) return
     answer(chosen, said)
   }
@@ -484,6 +685,7 @@
     po.markSquare(m.to, "green")
     show(true, m.san)
     explain(s.say)
+    offer(s.lines, false)
     ask.value = ""
     tell(spoken(m) + ". " + s.say)
     if (s.replyUci) {
@@ -510,6 +712,7 @@
     question(lesson.end)
     tell(lesson.end)
     setToolbar()
+    openWaiting()
   }
 
   // Back: the question before, to answer again
@@ -559,7 +762,7 @@
   }
   // (an opening is played on from where the lesson ends)
   function onYourOwn() {
-    if (lesson.task == "quiz") { openLesson(at); return }
+    if (lesson.task == "quiz" || (lesson.task == "play" && endsInMate)) { openLesson(at); return }
     if (lesson.task == "play") {
       const end = new Chess(lesson.fen)
       if (lesson.first) end.move(lesson.first)
@@ -601,7 +804,7 @@
   function realGames() {
     if (!hasRealGames()) return
     askedCombo.key = lesson.combo
-    openedFrom("/endgames", "/fundamentals")
+    openedFrom("/endgames", book == fundamentals ? "/fundamentals" : "/commonsense")
     emit("where-next", "/endgames")
   }
   function aloneChanged() {
@@ -623,16 +826,24 @@
   const voiceOn = connectionStore.getUseVoice != "no"
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
-  const T_BACK = 1, T_HINT = 2, T_SAY = 3, T_SCORES = 4, T_OWN = 5, T_NEW = 6, T_REAL = 7, T_EXPLAIN = 8
+  const T_BACK = 1, T_HINT = 2, T_SAY = 3, T_SCORES = 4, T_OWN = 5, T_NEW = 6, T_REAL = 7, T_EXPLAIN = 8, T_GAME = 9, T_NEXT = 10
   function setToolbar() {
     if (!lesson) return
     const playing = po.phase.value == po.PLAYING
+    if (aside.value) {
+      const a = aside.value
+      const list = [[T_GAME, lines.value.length > 1 ? "Back to the Line" : "Back to Game", false], [T_BACK, "Back", !a.still || a.stops.length < 2],
+                    [T_NEXT, "Next", !a.still || a.find || a.over], [T_HINT, "Hint", !a.find]]
+      toolbarElements.value = list.map(([index, label, disabled]) => ({ index, label, disabled }))
+      toolbarTrigger.value++
+      return
+    }
     const buttons = {
       [T_BACK] : ["Back", mode.value == ALONE ? !po.canGoBack() : n == 0],
       [T_HINT] : ["Hint", mode.value == ALONE ? !playing : !lesson.steps[0].hint],
       [T_SAY] : ["Say", !voiceOn],
       [T_SCORES] : [scoresShown.value ? "Hide Scores" : "Show Scores", !playing && !scoresShown.value],
-      [T_OWN] : [mode.value == ALONE || lesson.task == "quiz" ? "Again" : lesson.task == "play" ? "Play On" : "Try It Yourself", false],
+      [T_OWN] : [mode.value == ALONE || lesson.task == "quiz" || (lesson.task == "play" && endsInMate) ? "Again" : lesson.task == "play" ? "Play On" : "Try It Yourself", false],
       [T_NEW] : ["Try Similar", false],
       [T_REAL] : ["Real Games", false],
       [T_EXPLAIN] : ["Explain", false]
@@ -645,7 +856,10 @@
     toolbarTrigger.value++
   }
   function toolbarClick(i) {
-    if (i == T_BACK) back()
+    if (i == T_GAME) closeLine()
+    else if (i == T_NEXT) lineNext()
+    else if (aside.value) { if (i == T_BACK) lineBack(); else if (i == T_HINT) lineHint() }
+    else if (i == T_BACK) back()
     else if (i == T_HINT) hint()
     else if (i == T_SAY) sayScreen()
     else if (i == T_SCORES) po.showScores(!scoresShown.value)
@@ -656,6 +870,7 @@
   }
   // Say: what's on the screen, out loud: the explanation, or what was wrong, then the question
   function sayScreen() {
+    if (aside.value) { tell(aside.value.said.slice(-2).map((x) => x.text).join(" ")); return }
     const wrong = feedbackClass.value == "le-good" ? "" : feedback.value.replace("✗ ", "")
     tell([told.value, wrong, ask.value && askAloud].filter(Boolean).join(" "))
   }
@@ -670,15 +885,29 @@
       if (has("done")) { showList(); return }
       if (has("mute")) { setMuted(true); return }
       if (has("listen")) { setMuted(false); return }
+      // "command what if": the newest one not opened yet, or the newest
+      if (has("what") || has("if")) {
+        const list = (aside.value ? aside.value.said : record.value).filter((x) => x.line)
+        const x = list.findLast((y) => !y.seen) || list[list.length - 1]
+        if (x) openLine(x)
+        return
+      }
+      if (aside.value) {
+        if (has("game")) { while (aside.value) closeLine(); return }
+        if (has("next")) { lineNext(); return }
+        if (has("back")) { lineBack(); return }
+        if (has("hint")) { lineHint(); return }
+      }
       if (has("hint")) { hint(); return }
       if (has("say") || has("repeat")) { sayScreen(); return }
       if (has("read")) {
-        const fen = mode.value == ALONE ? po.fen() : chess.fen()
+        const fen = aside.value ? lineChess.fen() : mode.value == ALONE ? po.fen() : chess.fen()
         tell(positionWords(fenToPosition(fen), fileWords))
         return
       }
       if (has("scores") && mode.value == ALONE) { po.showScores(!has("hide")); return }
       if (has("similar") || has("new") || has("position")) { if (mode.value != GUIDED && lesson.practice) alone(anotherPosition(), false); return }
+      if (aside.value) return
       if (has("try") || has("own") || has("again") || has("play")) { if (mode.value != GUIDED) onYourOwn(); return }
       if (has("real") || has("games")) { if (mode.value != GUIDED) realGames(); return }
       if (has("back")) { back(); return }
@@ -693,6 +922,7 @@
     if (result[0] == "play") boardMove(result[1], true)
     else if (result[0] == "ambiguous") {
       if (mode.value == ALONE) feedback.value = result[1]
+      else if (aside.value) lineSay("le-feedback", result[1])
       else show(null, result[1])
     }
   }
@@ -708,7 +938,7 @@
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
     else if (number < 1) return
-    else if (has("chapter")) { if (book.chapters.some((x) => x.no == number)) toggle("c" + number) }
+    else if (has("chapter") || has("lecture")) { if (book.chapters.some((x) => x.no == number && x.sections.length)) toggle("c" + number) }
     else if (has("section")) sectionSaid(number)
     else openLesson(book.lessons.findIndex((l) => l.example == number))       // "command example seven"
   }
@@ -738,7 +968,7 @@
   // ---- explanation page
   const explainTourWordsSpoken = ref("")
   const explainTourWordsSpokenTrigger = ref(0)
-  const explainTourScreen = "fundamentals"
+  const explainTourScreen = book == fundamentals ? "fundamentals" : "common_sense"
   let explainReturnTo = SHOW_LIST
   function explainTourInitialize() {
     explainReturnTo = showState.value
@@ -818,8 +1048,14 @@
 .le-feedback.le-bad { background: rgba(224, 82, 82, 0.14); border-left-color: #e05252; }
 .le-bad { color: #e05252; }
 .le-old { opacity: 0.6; }
+.le-whatif { display: block; width: fit-content; margin: 4px 10px 10px 22px; text-transform: none; font-size: 16px; white-space: normal; }
+.le-aside { margin: 6px 4px; padding: 6px 4px 10px; border-radius: 12px; border: 2px dashed #9a6fd0; background: rgba(140, 90, 200, 0.12); }
+.le-aside-title { font-size: 18px; font-weight: 700; margin: 6px 12px; }
+.le-ours { display: block; font-size: 14px; font-weight: 400; font-style: italic; opacity: 0.8; }
+.le-aside .le-moves { font-size: 18px; font-weight: 600; opacity: 1; }
 .le-moves { margin: 10px 20px; font-size: 16px; line-height: 1.45; text-align: left; opacity: 0.8; }
 /* on black the same shading nearly disappears, so it is solid and stronger */
+.text-dark .le-aside { background: #2a1f3d; border-color: #b08be0; }
 .text-dark .le-told { background: #34373d; border-left-color: #9aa0aa; }
 .text-dark .le-feedback { background: #34373d; }
 .text-dark .le-ask { background: #1d3f7d; border-left-color: #6ea0ff; }

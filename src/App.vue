@@ -254,7 +254,7 @@
     </EndgameView>
   </div>
   <div v-if="showState == SHOW_LESSONS" :key="showTrigger">
-    <LessonsView
+    <LessonsView :bookId="lessonsBook"
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
                   @where-next="whereNext"
                   @string-to-speak="stringToSpeak"
@@ -703,7 +703,8 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_REVIEW_GAMES = 101       // My Games: one game explained, its turning points
   const SHOW_LEARN_MENU = 102         // Learn & My Games: My Games, Exercises, Study With Your Coach
   const SHOW_EXERCISES = 103          // Learn & My Games > Exercises: Their Threats, Your Checks, ...
-  const SHOW_LESSONS = 106           // Learn & My Games > Chess Fundamentals
+  const SHOW_LESSONS = 106           // Learn & My Games > Chess Fundamentals, Common Sense in Chess
+  const lessonsBook = ref("chess_fundamentals")
   const SHOW_ENDGAMES = 105          // Learn & My Games > Endgame Trainer
   const SHOW_EXPLORER = 84
   const SHOW_OPENINGS_MENU = 85
@@ -1847,7 +1848,7 @@ import { storage } from '@/composables/profileStorage.js'
         "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
         "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
         "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
-        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/exercises", "/endgames", "/fundamentals" ]
+        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/exercises", "/endgames", "/fundamentals", "/commonsense" ]
 
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
@@ -2040,6 +2041,8 @@ import { storage } from '@/composables/profileStorage.js'
         showState.value = SHOW_EXERCISES
         break
       case "/fundamentals" :
+      case "/commonsense" :
+        lessonsBook.value = destination == "/commonsense" ? "common_sense" : "chess_fundamentals"
         showState.value = SHOW_LESSONS
         break
       case "/endgames" :
