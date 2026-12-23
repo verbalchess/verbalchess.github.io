@@ -74,7 +74,7 @@
   // Capablanca's book, move by move (LessonsView.vue), in English only
   const fundamentals = { label : "Chess Fundamentals by Capablanca", words : ["fundamentals", "chess"], where : "/fundamentals" }
   // Lasker's lectures, games with side lines: the same screen
-  const commonSense = { label : "Common Sense in Chess by Lasker (in development)", words : ["common", "sense"], where : "/commonsense" }
+  const commonSense = { label : "Common Sense in Chess by Lasker", words : ["common", "sense"], where : "/commonsense" }
   const english = connectionStore.getLanguageInUse == "en"
   // (for everyone since 4.1; the books only in English)
   const menuItems = [myGames, ...(english ? [fundamentals] : []), exercises, endgames, coach, ...(english ? [commonSense] : [])]

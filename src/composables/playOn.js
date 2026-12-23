@@ -33,7 +33,7 @@ const STANDINGS = { w : ["White is losing", "White is even", "White is winning"]
 
 // opponent(): { engine : "stockfish" | "maia", skill : 0 to 20 }; classes : { good, bad } for
 // the feedback; changed(): something the buttons or the kept game depend on has changed
-export function usePlayOn({ opponent, sayAloud, sayAsOpponent, fileWords, classes, changed }) {
+export function usePlayOn({ opponent, sayAloud, sayText = sayAloud, sayAsOpponent, fileWords, classes, changed }) {
   // ---- the board
   const boardFen = ref("8/8/8/8/8/8/8/8 w - - 0 1")
   const animateFen = ref(null)
@@ -167,7 +167,7 @@ export function usePlayOn({ opponent, sayAloud, sayAsOpponent, fileWords, classe
       feedback.value = "✗ " + played.san + ": " + crashed.text
       feedbackClass.value = classes.bad
       markSquare(played.to, "red")
-      sayAloud(crashed.text)
+      sayText(crashed.text)
     })
     const { engine, skill } = opponent()
     let uci = ""
@@ -207,7 +207,7 @@ export function usePlayOn({ opponent, sayAloud, sayAsOpponent, fileWords, classe
                       : chess.isStalemate() ? translatePhrase("Stalemate: a draw.") : translatePhrase("A draw.")
     feedback.value = text
     feedbackClass.value = won ? classes.good : mate ? classes.bad : ""
-    if (say) sayAloud(text)
+    if (say) sayText(text)
     clearInterval(standingTimer)
     standingText.value = ""
     phase.value = OVER
