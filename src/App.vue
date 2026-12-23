@@ -507,7 +507,7 @@
 
   import TopLine from '@/components/TopLine.vue'
   import { useConnectionStore } from '@/stores/connectionStore';
-  import { ref, watch, onMounted, onUnmounted , onBeforeUnmount, getCurrentInstance } from 'vue'
+  import { ref, watch, onMounted, onUnmounted , onBeforeUnmount, getCurrentInstance, defineAsyncComponent } from 'vue'
   import { useWindowSizeStore } from '@/stores/windowSizeStore';
   import { usePwaStore } from '@/stores/pwaStore';
 
@@ -566,7 +566,6 @@
   import LearnMenuView from '@/views/Learn/LearnMenuView.vue';
   import ExercisesView from '@/views/Learn/ExercisesView.vue';
   import EndgameView from '@/views/Learn/EndgameView.vue';
-  import LessonsView from '@/views/Learn/LessonsView.vue';
   import { currentId } from '@/composables/repertoireData.js';
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
@@ -596,6 +595,9 @@
   import { openMicrophone, setAudioSessionType } from '@/composables/micAudioRoute.js'
   import DeleteAccountView from '@/views/Account/DeleteAccountView.vue';
   import EmailVerifyView from '@/views/Account/EmailVerifyView.vue';
+
+  // (its book is big: loaded when it's opened)
+  const LessonsView = defineAsyncComponent(() => import('@/views/Learn/LessonsView.vue'))
 import { storage } from '@/composables/profileStorage.js'
 
   var canChangeSize = true

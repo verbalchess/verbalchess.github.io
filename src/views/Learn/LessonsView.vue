@@ -62,14 +62,16 @@
 <script setup>
   // Chess Fundamentals (Learn & My Games): Capablanca's book as lessons where the
   // player makes every move (Henry, Dec 22: "as interactive as possible"), with the whole book
-  // as a tree: chapters, sections and examples with the book's numbers, the ones not made yet
-  // dimmed. A trial, in English. After Chess Fundamentals (1921), shortened.
+  // as a tree: chapters, sections and examples with the book's numbers, any without lessons
+  // dimmed. In English. After Chess Fundamentals (1921), shortened.
   //
   // A lesson asks for a move and tells why it's right, in a sentence. Every other move was
   // judged beforehand (scripts/build_lessons.py), so no engine is needed here:
   //   good    as quick: it counts, and then the player makes his move too ("Let's follow...")
   //   slow    it keeps the result: once more, please; the second time it counts, as above
   //   spoils  the reply that punishes it is played, then it's taken back
+  // Moves in between that aren't asked for (a game's opening) are a step's lead: they play
+  // themselves. who: the player whose moves they are, when it isn't Capablanca.
   // Hint says the idea first, then shows the move. Then the same position without help
   // (playOn.js, Stockfish at full strength), and another like it: made up for the mates,
   // from real games for the pawns (the Endgame Trainer's Choose the Pieces).
@@ -319,10 +321,54 @@
   const step = () => lesson.steps[n]
   const choices = ref([])              // the two answers of a question without a move
   let following = false                // another good move was played: now his, by the player
-  function askStep() {
+  const who = () => lesson.who || "Capablanca"
+  const whoPlayed = () => lesson.who == "the book" ? "The book plays" : who() + " played"
+  // the moves up to the next question, with their numbers
+  function movesText(ucis) {
+    const c = new Chess(chess.fen())
+    return ucis.map((u, i) => {
+      const number = c.moveNumber(), white = c.turn() == "w"
+      const m = c.move({ from : u.slice(0, 2), to : u.slice(2, 4), promotion : u[4] || undefined })
+      return (white ? number + ". " : i == 0 ? number + "... " : "") + m.san
+    }).join(" ")
+  }
+  const LEAD_FEW = 4, LEAD_MS = 950, LEAD_FAST_MS = 280
+  async function playLead() {
+    const lead = step().leadUci, few = lead.length <= LEAD_FEW
+    busy = true
+    ask.value = ""
+    if (step().leadSay) {
+      explain(step().leadSay)
+      tell(step().leadSay)
+    }
+    add("le-moves", movesText(lead))
+    if (!await pause(few ? 300 : 900)) return false
+    for (const uci of lead) {
+      const theirs = chess.turn() != lesson.side
+      if (few) {
+        const m = showMove(uci, theirs)
+        if (!theirs) tell(spoken(m) + ".")
+      }
+      else {
+        chess.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
+        po.showFen(chess.fen())
+      }
+      if (!await pause(few ? LEAD_MS : LEAD_FAST_MS)) return false
+    }
+    return true
+  }
+  async function askStep(led = false) {
     slowTries = hintsGiven = 0
     following = false
     hintText.value = ""
+    if (step().leadUci && !led) {
+      setToolbar()
+      if (!await playLead()) return
+    }
+    if (step().fen) {                    // (a question about another position)
+      chess = new Chess(step().fen)
+      po.showFen(step().fen)
+    }
     saidBefore[n] = record.value.length
     question(step().ask)
     tell(ask.value)
@@ -385,7 +431,7 @@
     if (verdict[0] == "good" || (verdict[0] == "slow" && slowTries > 0)) {
       const his = moveFrom(chess.fen(), s.uci)
       const text = (lesson.task == "play" ? "That can be played too." : verdict[0] == "good" ? "That works too." : lesson.task == "win" ? "That still wins." : "That still holds.") +
-                   " Capablanca played "
+                   " " + whoPlayed() + " "
       show(true, text + his.san + ".", chosen)
       tell(spoken(chosen) + ". " + text + spoken(his) + ".")
       if (!await pause(1800)) return
@@ -424,7 +470,7 @@
   // the piece goes back, and the player makes his move (Henry, Dec 22)
   function follow(again = false) {
     const his = moveFrom(chess.fen(), step().uci)
-    const text = "Let's follow Capablanca's move"
+    const text = "Let's follow " + who() + "'s move"
     po.showFen(chess.fen())
     question(text + ".", text + ": " + spoken(his) + ".")
     tell(again ? askAloud : ask.value)                   // (the first time, the move was just said)
@@ -483,11 +529,13 @@
     chess = new Chess(lesson.fen)
     const play = (uci) => uci && chess.move({ from : uci.slice(0, 2), to : uci.slice(2, 4), promotion : uci[4] || undefined })
     play(lesson.firstUci)
-    lesson.steps.slice(0, to).forEach((s) => { play(s.uci); play(s.replyUci) })
+    const lead = (s) => (s.leadUci || []).forEach(play)
+    lesson.steps.slice(0, to).forEach((s) => { lead(s); play(s.uci); play(s.replyUci) })
+    lead(lesson.steps[to])
     n = to
     record.value = record.value.slice(0, saidBefore[to])
     po.showFen(chess.fen())
-    askStep()
+    askStep(true)
   }
   // Hint: the idea, then the move
   function hint() {
@@ -522,7 +570,7 @@
     if (lesson.task == "play") {
       const end = new Chess(lesson.fen)
       if (lesson.first) end.move(lesson.first)
-      lesson.steps.forEach((s) => { end.move(s.move); if (s.reply) end.move(s.reply) })
+      lesson.steps.forEach((s) => { (s.lead || []).forEach((san) => end.move(san)); end.move(s.move); if (s.reply) end.move(s.reply) })
       alone(end.fen(), false)
       return
     }
@@ -573,7 +621,7 @@
     // or the opponent couldn't move, and playOn.js says so)
     const drawn = !c.isCheckmate() && (c.isGameOver() || c.turn() != lesson.side || feedback.value != "") && feedbackClass.value != "le-bad"
     told.value = c.isCheckmate()
-      ? (c.turn() == lesson.side ? "" : "In " + count + " moves." + (fromLesson && lesson.practice ? " Capablanca took " + lesson.steps.length + "." : ""))
+      ? (c.turn() == lesson.side ? "" : "In " + count + " moves." + (fromLesson && lesson.practice ? " " + who() + " took " + lesson.steps.length + "." : ""))
       : !drawn || lesson.task == "play" ? "" : lesson.task == "hold" ? "You held it." : "It got away. Try again."
     if (told.value) tell(told.value)
   }
@@ -776,6 +824,7 @@
 .le-feedback.le-bad { background: rgba(224, 82, 82, 0.14); border-left-color: #e05252; }
 .le-bad { color: #e05252; }
 .le-old { opacity: 0.6; }
+.le-moves { margin: 10px 20px; font-size: 16px; line-height: 1.45; text-align: left; opacity: 0.8; }
 /* on black the same shading nearly disappears, so it is solid and stronger */
 .text-dark .le-told { background: #34373d; border-left-color: #9aa0aa; }
 .text-dark .le-feedback { background: #34373d; }
