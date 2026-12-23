@@ -147,7 +147,7 @@
   import { analyseChances, analyseBestMoves, playPosition, scoutMoves, warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { getMaiaMove, maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
   import { keepOpenEndgame, closeOpenEndgame, loadAttempts } from '@/composables/attemptsData.js'
-  import { FAMILIES, BANDS, loadEndgameIndex, nextEndgame, endgameCombos, nextOfCombo, materialOf, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
+  import { FAMILIES, BANDS, loadEndgameIndex, nextEndgame, endgameCombos, nextOfCombo, askedCombo, materialOf, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
            startingBand, loadEndgameResults, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -369,6 +369,7 @@
   }
 
   // ---- one position
+  var cameFromLesson = false
   var combo = ""                       // the material chosen ("KRP-KR"), or "" for a kind of ending
   var family = "any"                   // the list's choice
   const gameTitle = ref("")
@@ -1221,7 +1222,8 @@
     const from = reviewing
     clearBoard()
     record = null
-    if (from >= 0) showHistory()
+    if (cameFromLesson) emit("where-next", "/fundamentals")
+    else if (from >= 0) showHistory()
     else if (combo) showCombos()
     else showList()
   }
@@ -1303,6 +1305,10 @@
       index = await loadEndgameIndex()     // (how often real players manage them)
       combos.value = await endgameCombos(CHOICES)
       buildList()
+      // (from a lesson: straight to its material, and Done goes back there)
+      const i = combos.value.findIndex((c) => c.key == askedCombo.key)
+      askedCombo.key = ""
+      if (i >= 0) { cameFromLesson = true; openCombo(i) }
     } catch (error) {}
   }))
   doStartupCheck(false, () => updateWidthHeights())
