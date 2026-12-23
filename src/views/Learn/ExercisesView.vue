@@ -18,7 +18,7 @@
           </ion-item>
           <ion-item v-for="(row, i) in listRows" :key="i" button @click="pickRow(i)">
             <ion-label class="ex-row">
-              <div class="ex-name">{{ row.name }}<span v-if="row.rating" class="ex-rated"> · {{ row.rating }}</span></div>
+              <div class="ex-name">{{ row.name }}<span v-if="row.rating" class="ex-rated"> · {{ ratingWord }} {{ row.rating }}</span></div>
             </ion-label>
           </ion-item>
         </ion-list>
@@ -66,11 +66,22 @@
             <div class="ex-heading" aria-live="polite">{{ heading }}</div>
             <!-- the player's rating in this exercise: a tap sets it -->
             <button v-if="ratingLine" type="button" class="ex-rating" @click="showSlider(false)">{{ ratingLine }} ›</button>
-            <!-- the colour played, then how the player stands on the board -->
-            <div v-if="taskText" class="ex-task" aria-live="polite">{{ taskText }}</div>
-            <div v-if="question" class="ex-question">{{ question }}</div>
-            <div class="ex-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
-            <div v-if="detail" class="ex-detail">{{ detail }}</div>
+            <!-- answered: solved or not, big, and why. Playing on, only the first line stays -->
+            <div v-if="verdict" class="ex-verdict" :class="[verdict.right ? 'ex-solved' : 'ex-missed', { 'ex-small' : !detail }]" aria-live="polite">
+              <div class="ex-verdict-word">{{ verdict.right ? "✓" : "✗" }} {{ verdict.word }}</div>
+              <template v-if="detail">
+                <div v-if="verdict.text">{{ verdict.text }}</div>
+                <div class="ex-detail">{{ detail }}</div>
+              </template>
+            </div>
+            <!-- the colour played and the question, then how the player stands on the board -->
+            <div v-if="taskText" class="ex-box" :class="verdict ? 'ex-standing' : 'ex-ask'" aria-live="polite">
+              <div>{{ taskText }}</div>
+              <div v-if="question">{{ question }}</div>
+            </div>
+            <div aria-live="polite">
+              <div v-if="feedback" class="ex-box ex-feedback" :class="feedbackClass || (asking ? 'ex-hint' : '')">{{ feedback }}</div>
+            </div>
             <!-- after the answer: the moves played on, to go back or forward to -->
             <MoveList :rows="moveRows" :now="cursor" @go="goToMove" />
             <ScoresPanel v-if="scoresShown" :lines="scores" :thinking="scoresThinking" />
@@ -172,7 +183,7 @@
                      "free pieces threats threat checks captures attacked exercise history"
   const HISTORY_WORDS = "command done explain mute listen scroll up down exercise " + NUMBER_WORD_LIST + " forty fifty sixty seventy eighty ninety"
   const EXERCISE_WORDS = buildWordList("computer", languageInUse) +
-        " command done explain mute listen none all hint show hide scores next repeat read back rating"
+        " command done explain mute listen none all hint show hide scores next repeat read back rating nothing no free threat attacked"
   const SLIDER_WORDS = "command done explain mute listen rating " + RATING_WORD_LIST
   emit("word-list", LIST_WORDS)
 
@@ -185,13 +196,22 @@
   const listRows = ref([])
   const colourName = (c) => translateEnglishWords(c == "w" ? "White" : "Black")
   const ENGINE_NAMES = { stockfish : "Stockfish", maia : "Maia" }
+  const ratingWord = translatePhrase("Rating")
+  // how many boards have nothing free, no threat or no piece attacked (Your Checks and Your
+  // Captures always have something): "1 in 4", said better than "Nothing to find: 25%"
+  const noneTitle = translatePhrase("Boards with nothing to find")
+  const NONE_TEXT = { 0 : "Never", 25 : "1 in 4", 50 : "1 in 2", 75 : "3 in 4" }
+  const noneText = (n) => translatePhrase(NONE_TEXT[n]) + " (" + n + "%)"
+  // the button for it: what it says, and shorter on a narrow screen
+  const NONE_BUTTON = { free : ["Nothing Free", "No Free"], threats : ["No Threat", "No Threat"], attacked : ["None Attacked", "No Attacks"] }
+  const noneLabel = (ex, narrow = false) => translatePhrase((NONE_BUTTON[ex] || NONE_BUTTON.free)[narrow ? 1 : 0])
   function buildList() {
     listRows.value = [...EXERCISE_LIST.map((ex) => ({
       name : name(ex), rating : Math.round((loadExerciseRating(ex) || { r : 0 }).r) })),     // (none until it's been played)
       { name : historyTitle }]
   }
   const settingsLine = computed(() => [
-    translatePhrase("Nothing to find") + ": " + settings.value.noneShare + "%",
+    noneTitle + ": " + translatePhrase(NONE_TEXT[settings.value.noneShare] || "Never"),
     translatePhrase("Opponent is") + ": " + ENGINE_NAMES[settings.value.engine] + " " + translatePhrase("at Skill") + " " + settings.value.skill
   ].join(" · "))
   function pickRow(i) {
@@ -231,9 +251,9 @@
       (now.engine == "maia" ? maiaRating(n) : n == STRONGEST ? translatePhrase("Maximum") : 1350 + 80 * n) + ")"
     const said = (n) => n ? wordsForNumber(n) : "zero"
     return [
-      { heading : translatePhrase("Nothing to find"), headingWords : "nothing to find", key : "noneShare", values : NONE_SHARES,
-        current : now.noneShare, display : NONE_SHARES.map((n) => n + "%"), displayWords : NONE_SHARES.map(said),
-        currentString : now.noneShare + "%" },
+      { heading : noneTitle, headingWords : "nothing to find", key : "noneShare", values : NONE_SHARES,
+        current : now.noneShare, display : NONE_SHARES.map(noneText), displayWords : NONE_SHARES.map(said),
+        currentString : noneText(now.noneShare) },
       { heading : translatePhrase("Engine for Opponent"), headingWords : "engine opponent", key : "engine", values : ["stockfish", "maia"], current : now.engine,
         display : ["1 : Stockfish", "2 : Maia"], displayWords : ["one", "two maia"], currentString : ENGINE_NAMES[now.engine] },
       { heading : translatePhrase("Skill"), headingWords : "skill", key : "skill", values : skills, current : now.skill,
@@ -262,7 +282,7 @@
   function resultOf(a) {
     if (a.right) return translatePhrase("Solved")
     const why = a.help == "hint" ? translateEnglishWords("Hint") : a.help == "scores" ? translateEnglishWords("Scores")
-              : a.gave == "none" ? translateEnglishWords("None") : a.gave || (a.found != null ? a.found + " / " + a.count : "")
+              : a.gave == "none" ? noneLabel(a.exercise) : a.gave || (a.found != null ? a.found + " / " + a.count : "")
     return translatePhrase("Not solved") + (why ? " (" + why + ")" : "")
   }
   const askedFen = (a) => { const c = new Chess(a.fen); c.move(setupMove(a)); return c.fen() }
@@ -299,7 +319,7 @@
     detail.value = resultOf(a) + " · " + whenText(a.at)
     po.begin(chess.fen(), playerColour, a.moves)
     po.showFen(chess.fen())
-    feedback.value = answerText()
+    verdict.value = { right : a.right, word : translatePhrase(a.right ? "Solved!" : "Not solved"), text : answerText() }
     setArrows(answerArrows())
     if (kind() == "squares") setMarks(answerSquares().map((square) => ({ square, color : "green" })))
     po.playersTurn()
@@ -325,6 +345,7 @@
   const question = ref("")
   const playsAs = ref("")
   const detail = ref("")
+  const verdict = ref(null)            // once it's answered: { right, word, text }
   const tapping = ref(false)           // the board reports taps (Attacked)
   const resetFromTo = ref(0)
   var found = []                       // Checks, Captures: the moves found
@@ -363,7 +384,7 @@
   function setToolbar() {
     const playing = po.phase.value == po.PLAYING
     const button = {
-      [T_NONE] : { label : translateEnglishWords("None") },
+      [T_NONE] : { label : noneLabel(exercise, window.innerWidth < 600) },
       [T_ALL] : { label : translatePhrase("That's All") },
       [T_NEXT] : { label : translateEnglishWords("Next"), disabled : reviewing >= 0 && reviewing >= attempts.length - 1 },
       [T_BACK] : { label : translateEnglishWords("Back"), disabled : !po.canGoBack() },
@@ -432,6 +453,7 @@
     po.stop()
     feedback.value = ""
     feedbackClass.value = ""
+    verdict.value = null
     detail.value = ""
     question.value = ""
     playsAs.value = ""
@@ -544,7 +566,7 @@
       finish(true, translatePhrase("Yes:") + " " + chosen.san + " " + translatePhrase("wins material."), [], chosen, said)
     else if (isNone())
       finish(false, chosen.san + ". " + (chosen.captured ? translatePhrase("Not free:") + " " + decoyText()
-                                                          : translatePhrase("Nothing was free: the answer was None.")), freeArrows(chosen), chosen)
+                                                          : translatePhrase("Nothing was free.")), freeArrows(chosen), chosen)
     else
       finish(false, chosen.san + " " + (chosen.captured ? translatePhrase("doesn't win anything.") : translatePhrase("takes nothing.")) + " " +
                     translatePhrase("Something was free.") + " " + takeText(), freeArrows(chosen), chosen)
@@ -648,7 +670,7 @@
     attempt.gave = chosen.san
     if (kind() == "free") freeMove(chosen, uci, said)
     else if (isNone())
-      finish(false, chosen.san + ". " + translatePhrase("Their move threatens nothing: the answer was None."), threatArrows(chosen), chosen)
+      finish(false, chosen.san + ". " + translatePhrase("Their move threatens nothing."), threatArrows(chosen), chosen)
     else if (record.accept.includes(uci))
       finish(true, translatePhrase("Yes:") + " " + threatText() + " " + chosen.san + " " + translatePhrase("meets it."), [], chosen, said)
     else
@@ -756,9 +778,9 @@
   // ---- the answer, without saying whether it was right (Exercise History)
   function answerText() {
     if (kind() == "free")
-      return isNone() ? translatePhrase("Nothing was free: the answer was None.") + " " + (record.bucket == "free_none_safe" ? "" : decoyText(true)) : takeText()
+      return isNone() ? translatePhrase("Nothing was free.") + " " + (record.bucket == "free_none_safe" ? "" : decoyText(true)) : takeText()
     if (kind() == "threat")
-      return isNone() ? translatePhrase("Their move threatens nothing: the answer was None.") : threatText() + " " + meetsText()
+      return isNone() ? translatePhrase("Their move threatens nothing.") : threatText() + " " + meetsText()
     return record.count ? countText() : translatePhrase("None of your pieces.")
   }
   function answerArrows() {
@@ -902,8 +924,12 @@
     asking.value = false
     question.value = ""
     tapping.value = false
-    feedback.value = (right ? "✓ " : "✗ ") + text
-    feedbackClass.value = right ? "ex-good" : "ex-bad"
+    feedback.value = ""
+    feedbackClass.value = ""
+    // (right after a hint is still not solved, and says so)
+    const help = attempt.help == "hint" ? translateEnglishWords("Hint") : attempt.help == "scores" ? translateEnglishWords("Scores") : ""
+    verdict.value = { right : attempt.right, text,
+                      word : attempt.right ? translatePhrase("Solved!") : translatePhrase("Not solved") + (help ? " (" + help + ")" : "") }
     detail.value = translatePhrase("Play it out, or Next.")
     const next = toldNext ? "" : " " + detail.value
     toldNext = true
@@ -916,8 +942,8 @@
     po.showFen(chess.fen())
     if (arrowList) setArrows(arrowList)
     // (right after a hint: "not solved" has been said)
-    const verdict = attempt.right ? translatePhrase("Solved!") : right ? "" : translatePhrase("Not solved") + "."
-    const words = [chosen ? spoken(chosen) + "." : "", verdict].filter(Boolean).join(" ") + next
+    const saidIt = attempt.right ? translatePhrase("Solved!") : right ? "" : translatePhrase("Not solved") + "."
+    const words = [chosen ? spoken(chosen) + "." : "", saidIt].filter(Boolean).join(" ") + next
     if (words) sayAloud(words.trim())
     po.playersTurn()
   }
@@ -960,10 +986,10 @@
       if (has("listen")) { setMuted(false); return }
       if (has("scores") || has("hide")) { showScores(has("hide") ? false : has("show") ? true : !scoresShown.value); return }
       if (has("hint") || has("show")) { hint(); return }
-      if (has("none")) { noneAnswer(); return }
+      if (has("none") || has("nothing") || has("no")) { noneAnswer(); return }
       if (has("all")) { thatsAll(); return }
       if (has("next")) { if (toolbarElements.value.some((e) => e.index == T_NEXT && !e.disabled)) next(); return }
-      if (has("repeat")) { sayAloud([lastMoveText, question.value, feedback.value].filter(Boolean).join(" ")); return }
+      if (has("repeat")) { sayAloud([lastMoveText, question.value, verdict.value && detail.value ? verdict.value.text : "", feedback.value].filter(Boolean).join(" ")); return }
       if (has("read")) { readBoard(); return }
       if (has("back")) { if (!asking.value) goBack(); return }
       if (has("rating")) { showSlider(true); return }
@@ -1121,11 +1147,27 @@
 .ex-rated { font-weight: 400; }
 .ex-settings { font-style: italic; font-size: 15px; opacity: 0.85; white-space: normal; }
 .ex-heading { font-weight: 600; font-size: 17px; margin: 6px 0 2px; opacity: 0.9; }
-.ex-task { font-size: 20px; font-weight: 700; margin: 6px 0; }
-.ex-question { font-size: 19px; font-weight: 700; margin: 6px 0; }
 .ex-rating { background: none; border: none; color: inherit; font: inherit; font-size: 16px; opacity: 0.9; padding: 6px 12px; cursor: pointer; }
-.ex-feedback { margin-top: 8px; font-size: 17px; line-height: 1.4; font-weight: 600; }
-.ex-detail { margin-top: 6px; font-size: 15px; opacity: 0.9; }
-.ex-good { color: #2fb14f; }
-.ex-bad { color: #e05252; }
+/* shaded boxes, as in the lessons: the question, a hint, what a move did, the standing */
+.ex-box { margin: 8px 6px; padding: 9px 14px; border-radius: 10px; font-size: 18px; font-weight: 600; line-height: 1.4;
+          background: rgba(128, 128, 128, 0.14); }
+.ex-ask { font-size: 19px; background: rgba(var(--ion-color-primary-rgb), 0.16); }
+.ex-hint { background: rgba(240, 180, 30, 0.18); }
+.ex-feedback { font-size: 17px; }
+.ex-good { color: #1f8a3d; background: rgba(47, 177, 79, 0.14); }
+.ex-bad { color: #c23b3b; background: rgba(224, 82, 82, 0.14); }
+/* the exercise is finished: solid, so it can't be missed */
+.ex-verdict { margin: 8px 6px; padding: 12px 14px; border-radius: 10px; color: #fff; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.ex-verdict-word { font-size: 30px; font-weight: 800; line-height: 1.2; }
+.ex-solved { background: #1f7a38; }
+.ex-missed { background: #b23434; }
+.ex-small { padding: 5px 14px; }
+.ex-small .ex-verdict-word { font-size: 18px; }
+.ex-detail { margin-top: 4px; font-size: 15px; font-weight: 400; opacity: 0.95; }
+/* on black the light shading nearly disappears, so it is solid */
+.text-dark .ex-box { background: #34373d; }
+.text-dark .ex-ask { background: #1d3f7d; }
+.text-dark .ex-hint { background: #5c4408; }
+.text-dark .ex-good { color: #a5f0b6; background: #17502a; }
+.text-dark .ex-bad { color: #ffc4c4; background: #6a2020; }
 </style>

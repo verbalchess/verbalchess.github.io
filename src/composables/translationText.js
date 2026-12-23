@@ -14270,6 +14270,110 @@ const phraseJson =
         "pt": "Os jogadores conseguem"
     },
     {
+        "en": "Rating",
+        "es": "Puntuación",
+        "fr": "Classement",
+        "de": "Wertung",
+        "it": "Punteggio",
+        "pt": "Pontuação"
+    },
+    {
+        "en": "Boards with nothing to find",
+        "es": "Tableros sin nada que encontrar",
+        "fr": "Positions sans rien à trouver",
+        "de": "Stellungen ohne etwas zu finden",
+        "it": "Posizioni senza niente da trovare",
+        "pt": "Posições sem nada a encontrar"
+    },
+    {
+        "en": "Never",
+        "es": "Nunca",
+        "fr": "Jamais",
+        "de": "Nie",
+        "it": "Mai",
+        "pt": "Nunca"
+    },
+    {
+        "en": "1 in 4",
+        "es": "1 de cada 4",
+        "fr": "1 sur 4",
+        "de": "1 von 4",
+        "it": "1 su 4",
+        "pt": "1 em cada 4"
+    },
+    {
+        "en": "1 in 2",
+        "es": "1 de cada 2",
+        "fr": "1 sur 2",
+        "de": "1 von 2",
+        "it": "1 su 2",
+        "pt": "1 em cada 2"
+    },
+    {
+        "en": "3 in 4",
+        "es": "3 de cada 4",
+        "fr": "3 sur 4",
+        "de": "3 von 4",
+        "it": "3 su 4",
+        "pt": "3 em cada 4"
+    },
+    {
+        "en": "Nothing Free",
+        "es": "Nada libre",
+        "fr": "Rien de libre",
+        "de": "Nichts frei",
+        "it": "Niente libero",
+        "pt": "Nada livre"
+    },
+    {
+        "en": "No Free",
+        "es": "Nada libre",
+        "fr": "Rien",
+        "de": "Nichts",
+        "it": "Niente",
+        "pt": "Nada livre"
+    },
+    {
+        "en": "No Threat",
+        "es": "Sin amenaza",
+        "fr": "Pas de menace",
+        "de": "Keine Drohung",
+        "it": "Nessuna minaccia",
+        "pt": "Sem ameaça"
+    },
+    {
+        "en": "None Attacked",
+        "es": "Ninguna atacada",
+        "fr": "Aucune attaquée",
+        "de": "Keine angegriffen",
+        "it": "Nessuno attaccato",
+        "pt": "Nenhuma atacada"
+    },
+    {
+        "en": "No Attacks",
+        "es": "Ninguna",
+        "fr": "Aucune",
+        "de": "Keine",
+        "it": "Nessuno",
+        "pt": "Nenhuma"
+    },
+    {
+        "en": "Nothing was free.",
+        "es": "No había nada libre.",
+        "fr": "Rien n'était libre.",
+        "de": "Nichts war frei.",
+        "it": "Non c'era niente di libero.",
+        "pt": "Nada estava livre."
+    },
+    {
+        "en": "Their move threatens nothing.",
+        "es": "Su jugada no amenaza nada.",
+        "fr": "Leur coup ne menace rien.",
+        "de": "Ihr Zug droht nichts.",
+        "it": "La loro mossa non minaccia niente.",
+        "pt": "O lance deles não ameaça nada."
+    },
+    {
         "en": "Exercise rating",
         "es": "Puntuación del ejercicio",
         "fr": "Classement de l'exercice",
