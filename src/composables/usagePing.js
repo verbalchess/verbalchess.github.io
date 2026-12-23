@@ -1,7 +1,7 @@
 // A daily "opened" count for the free app, which GitHub Pages can't count (Henry, Dec 20).
 // Once a day, when the app starts or comes back to the front, it sends one ping to
 // app_usage_ping.php (cook=2: the free app, in the server's platform numbering): an anonymous random id kept on this device, the app, version,
-// language, whether voice is on, and the screens used since the last ping. Nothing else:
+// where it runs (platform: web, or the android or ios app), language, whether voice is on, and the screens used since the last ping. Nothing else:
 // no account, no name, no Lichess user. It fails silently, and copies of the app on other
 // sites (or on a development machine) don't send it.
 //
@@ -9,6 +9,7 @@
 
 import { CLOUD_VOICES_HOST } from '@/stores/connectionStore'
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
+import { nativeApp } from '@/composables/nativeBridge.js'
 
 const KEY = "usagePing"                       // { id, last : "YYYY-MM-DD", screens : [] }
 const ENDPOINT = "https://www.chessvis.com/app_usage_ping.php"
@@ -50,7 +51,7 @@ export function pingIfNewDay({ language = "en", voiceOn = false, standalone = tr
   const day = today()
   if (state.last == day) return
   const id = state.id || newId()
-  const fields = { id, cook : "2", app : IS_CHESSVIS ? "chessvis" : "verbal", version : String(import.meta.env.VITE_APP_VERSION || "").slice(0, 16),
+  const fields = { id, cook : "2", app : IS_CHESSVIS ? "chessvis" : "verbal", platform : nativeApp() || "web", version : String(import.meta.env.VITE_APP_VERSION || "").slice(0, 16),
                    lang : String(language || "en").slice(0, 2), voice : voiceOn ? "1" : "0",
                    standalone : standalone ? "1" : "0", screens : (state.screens || []).join(",").slice(0, 400) }
   write({ id, last : day, screens : [] })     // (sent or not, once a day: a failed ping isn't retried)
