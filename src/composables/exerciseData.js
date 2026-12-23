@@ -35,9 +35,10 @@ export const EXERCISE_BUCKETS = {
               none : ["threat_none"] },
   captures : { some : ["count_captures"], none : [] },
   checks : { some : ["count_checks"], none : [] },
+  works : { some : ["works_check"], none : ["works_none"] },      // Checks That Work (Henry, Dec 23)
   attacked : { some : ["count_attacked"], none : ["count_attacked_none"] },
 }
-export const EXERCISE_LIST = ["free", "threats", "captures", "checks", "attacked"]     // in the list's order
+export const EXERCISE_LIST = ["free", "threats", "captures", "checks", "works", "attacked"]     // in the list's order
 
 // Hidden until the exercises are ready (Henry, Dec 20): Learn & My Games shows them only
 // on a device where they've been switched on, by opening the app once with
@@ -152,7 +153,7 @@ export function mirrorFen(fen) {
 }
 // every field that holds a square or a move: uci ("e2e4"), SAN ("Qxh2+", "R1e2") and
 // pieces ("Nc6") all name ranks by digits only, so flipping each digit mirrors them
-const MOVE_FIELDS = ["setup", "threat", "threatSan", "accept", "answer", "target"]
+const MOVE_FIELDS = ["setup", "threat", "threatSan", "accept", "answer", "target", "good", "bad"]
 export function mirrorRecord(record) {
   const out = { ...record, fen : mirrorFen(record.fen), mirrored : !record.mirrored }
   for (const field of MOVE_FIELDS) {

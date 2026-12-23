@@ -16,6 +16,8 @@ A record keeps only what the screen needs:
   count_*        count, answer (the moves, or the pieces as "Nc6")
   threat_*       threat (their threat, as a move), threatSan, accept (the moves that meet it)
   free_*         accept (the captures that win), target (their squares); from free_positions.py
+  works_*        accept (the checks that work), good and bad (each check that works or fails,
+                 with its line: "c5f2 Bxf2+ Rxf2"); from judge_checks.py and rate_checks.mjs
 
 The app reads them from verbalchess.github.io/puzzles/exercises/: pack them, tar them
 and attach exercises.tar.gz to the verbalchess/puzzles repo's "exercises" release, then
@@ -23,7 +25,7 @@ run its workflow (its README says how). public/exercises_sample is a small sampl
 the dev server, and for the app until the files are published.
 
 Usage:
-  python3 build_exercises.py ~/forcing_rated ~/free --out ~/exercises_site
+  python3 build_exercises.py ~/forcing_rated ~/free ~/works --out ~/exercises_site
   tar -czf exercises.tar.gz -C ~/exercises_site .
   python3 build_exercises.py sample_dir free_sample_dir --out ../public/exercises_sample
   python3 build_exercises.py ~/forcing_rated --out out --buckets count_,threat_ --per-bucket 400
@@ -36,6 +38,7 @@ KEEP = {
     "count" : ["count", "answer"],
     "threat" : ["threat", "threatSan", "accept"],
     "free" : ["accept", "target"],
+    "works" : ["accept", "good", "bad"],
 }
 
 # ---- Your Checks, Your Captures: rated by the board, not by a player (Henry, Dec 20):
@@ -96,7 +99,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("source", nargs="+", help="folders of <bucket>.jsonl files (forcing_positions.py, free_positions.py)")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--buckets", default="count_,threat_,free_", help="bucket name prefixes to pack")
+    ap.add_argument("--buckets", default="count_checks,count_captures,count_attacked,threat_,free_,works_", help="bucket name prefixes to pack")
     ap.add_argument("--chunk", type=int, default=200)
     ap.add_argument("--per-bucket", type=int, default=0, help="at most this many per bucket (0: all)")
     ap.add_argument("--seed", type=int, default=1)
