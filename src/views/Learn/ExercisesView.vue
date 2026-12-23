@@ -143,7 +143,7 @@
   import { warmUpStockfish, analyseBestMoves } from '@/composables/stockfishEngine.js'
   import { maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
   import { keepOpen, closeOpen, loadAttempts } from '@/composables/attemptsData.js'
-  import { EXERCISE_LIST, NONE_SHARES, LOWEST_EXERCISE, HIGHEST_EXERCISE, setExerciseRating, highestRating, asColour, queensOnly, loadExerciseIndex, nextExercise, loadExerciseSettings,
+  import { threatTargets, EXERCISE_LIST, NONE_SHARES, LOWEST_EXERCISE, HIGHEST_EXERCISE, setExerciseRating, highestRating, asColour, queensOnly, loadExerciseIndex, nextExercise, loadExerciseSettings,
            saveExerciseSettings, loadExerciseRating, saveExerciseRating, playerRating, rateAnswer, loadSeen,
            addSeen } from '@/composables/exerciseData.js'
 
@@ -656,9 +656,15 @@
   }
   const THREAT_KINDS = { threat_mate_in_one : "mate in one", threat_mate : "a mating attack", threat_capture : "to win material",
                          threat_fork : "a fork", threat_double : "two of your pieces at once" }
+  // "They threaten c5, attacking Bd6."
+  function attacksText() {
+    if (record.bucket != "threat_other") return ""
+    const list = threatTargets(record).targets.map((t) => (t.type == "p" ? "" : t.type.toUpperCase()) + t.square)
+    return list.length ? ", " + translatePhrase("attacking") + " " + list.join(", ") : ""
+  }
   function threatText(now = false) {
     const k = THREAT_KINDS[record.bucket]
-    return translatePhrase(now ? "They threaten" : "They threatened") + " " + (k ? translatePhrase(k) + " (" + record.threatSan + ")" : record.threatSan) + "."
+    return translatePhrase(now ? "They threaten" : "They threatened") + " " + (k ? translatePhrase(k) + " (" + record.threatSan + ")" : record.threatSan + attacksText()) + "."
   }
   function meetsText() {
     const best = moveFrom(chess.fen(), record.accept[0])

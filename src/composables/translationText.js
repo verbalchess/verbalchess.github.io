@@ -12470,6 +12470,14 @@ const phraseJson =
         "pt": "Encontrado na segunda tentativa"
     },
     {
+        "en": "attacking",
+        "es": "atacando",
+        "fr": "en attaquant",
+        "de": "mit Angriff auf",
+        "it": "attaccando",
+        "pt": "atacando"
+    },
+    {
         "en": "Checks That Work",
         "es": "Jaques que funcionan",
         "fr": "Échecs qui marchent",
