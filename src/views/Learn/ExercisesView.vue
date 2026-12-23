@@ -601,8 +601,19 @@
   // ---- Checks That Work
   // every check on the board is in good or bad, with its line: "c5f2 Bxf2+ Rxf2 Nxf2 Kxf2"
   const checkLines = (list) => (list || []).map((text) => { const [uci, san, ...line] = text.split(" "); return { uci, san, line } })
-  // "Bxf2+ doesn't work: Rxf2 Nxf2 Kxf2.", "Bg5+ works: Kg6 Bxd8."
-  const checkText = (c, works) => c.san + " " + translatePhrase(works ? "works" : "doesn't work") + (c.line.length ? ": " + c.line.join(" ") : "") + "."
+  // In words, whose move is whose (Henry, Dec 23): "Qxe3+ works. If Qe2, then Qxf4.",
+  // "Bxf2+ doesn't work. They answer Rxf2, and after Nxf2, Kxf2."
+  function checkText(c, works) {
+    const [first, second, third, fourth] = c.line
+    const squareOf = (san) => (san.match(/[a-h][1-8]/g) || []).pop()
+    // the player's capture that isn't taken back is the point: what comes after it is left out, but for a mate
+    const more = fourth && (c.line[3].includes("#") || !second.includes("x") || (third.includes("x") && squareOf(third) == squareOf(second)))
+    const after = (a, b) => ", " + translatePhrase("and after") + " " + a + ", " + b
+    const why = !first ? "" : works
+      ? " " + translatePhrase("If") + " " + first + ", " + translatePhrase("then") + " " + second + (more ? after(third, fourth) : "") + "."
+      : " " + translatePhrase("They answer") + " " + first + (third ? after(second, third) : "") + "."
+    return c.san + " " + translatePhrase(works ? "works" : "doesn't work") + "." + why
+  }
   const workingText = () => { const c = checkLines(record.good)[0]; return c ? checkText(c, true) : "" }
   // the check, and the reply that shows what's wrong with it
   function worksArrows(played) {
