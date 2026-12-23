@@ -12126,12 +12126,12 @@ const phraseJson =
         "pt": "Estudar com o treinador"
     },
     {
-        "en": "Your games, and study with your coach",
-        "es": "Tus partidas, y estudia con tu entrenador",
-        "fr": "Vos parties, et étudier avec votre entraîneur",
-        "de": "Deine Partien, und studieren mit deinem Trainer",
-        "it": "Le tue partite, e studia con il tuo allenatore",
-        "pt": "As suas partidas, e estudar com o seu treinador"
+        "en": "Exercises, endgames and your own games",
+        "es": "Ejercicios, finales y tus partidas",
+        "fr": "Exercices, finales et vos parties",
+        "de": "Übungen, Endspiele und deine Partien",
+        "it": "Esercizi, finali e le tue partite",
+        "pt": "Exercícios, finais e as suas partidas"
     },
     {
         "en": "Their Threats",

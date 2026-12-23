@@ -26,7 +26,6 @@
 </template>
 
 <script setup>
-  import { exercisesVisible } from '@/composables/exerciseData.js'
   // Learn & My Games: the player's own games (My Games, also in Openings, with
   // its Pull, Review, Analyze and Check), Exercises (checks, captures and threats
   // from real games; ExercisesView.vue) and Study With Your Coach (a shared board
@@ -72,13 +71,13 @@
   const exercises = { label : translateEnglishWords("Exercises"), words : ["exercises", "exercise"], where : "/exercises" }
   // real endgames from real games, at the player's level (EndgameView.vue)
   const endgames = { label : translatePhrase("Endgame Trainer"), words : ["endgame", "endgames", "trainer"], where : "/endgames" }
-  // Capablanca's book, move by move (LessonsView.vue): a trial, in English only
+  // Capablanca's book, move by move (LessonsView.vue), in English only
   const fundamentals = { label : "Chess Fundamentals by Capablanca", words : ["fundamentals", "chess"], where : "/fundamentals" }
-  // Lasker's lectures, games with side lines: the same screen, a trial too
+  // Lasker's lectures, games with side lines: the same screen
   const commonSense = { label : "Common Sense in Chess by Lasker (in development)", words : ["common", "sense"], where : "/commonsense" }
   const english = connectionStore.getLanguageInUse == "en"
-  // (Exercises and the Endgame Trainer: hidden until ready, the same switch: ?exercises=on)
-  const menuItems = exercisesVisible() ? [myGames, ...(english ? [fundamentals] : []), exercises, endgames, coach, ...(english ? [commonSense] : [])] : [myGames, coach]
+  // (for everyone since 4.1; the books only in English)
+  const menuItems = [myGames, ...(english ? [fundamentals] : []), exercises, endgames, coach, ...(english ? [commonSense] : [])]
   const WORDS = "command done explain mute listen scroll up down games my exercises exercise endgame endgames trainer chess fundamentals common sense study coach lesson"
   emit("word-list", WORDS)
 

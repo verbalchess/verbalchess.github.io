@@ -592,7 +592,7 @@ const mainTiles = computed(() => {
   tiles.push({ label : translatePhrase("Play Lichess"), sub : translatePhrase("Challenge Players Everywhere"), go : "/lichessmenu" })
   if (standaloneOnly) {
     tiles.push({ label : translatePhrase("Openings & Repertoires"), sub : translatePhrase("Explore and Build Repertoires"), go : "/openingsmenu" })
-    tiles.push({ label : learnString.value, sub : translatePhrase("Your games, and study with your coach"), go : "/learnmenu" })
+    tiles.push({ label : learnString.value, sub : translatePhrase("Exercises, endgames and your own games"), go : "/learnmenu" })
   }
   // standalone: "Preferences" (no accounts); with the server, sign-in is there too
   tiles.push({ label : useServer ? youLoginRegisterText.value : translateEnglishWords("Preferences"),

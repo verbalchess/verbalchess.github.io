@@ -35,7 +35,13 @@
                           :setSquareColor="squareMarks" :arrows="arrows" @board-move="(i) => boardMove(i)" />
           </div>
           <div id="lesson-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
-            <div class="le-heading">{{ heading }}</div>
+            <!-- the moves so far stay at the top while the text scrolls (Henry, Dec 23) -->
+            <div class="le-top">
+              <div class="le-heading">{{ heading }}</div>
+              <div v-if="soFar.length && mode != ALONE" id="lesson-moves" role="group" aria-label="The moves so far">
+                <template v-for="(m, i) in soFar" :key="i"><span :class="{ 'le-m-line' : m.line, 'le-m-last' : i == soFar.length - 1 }">{{ m.text }}</span>{{ " " }}</template>
+              </div>
+            </div>
             <!-- the lesson: everything that was said stays, the newest at the bottom -->
             <!-- a side line (What if...?): shaded, with its own moves; the lesson waits underneath -->
             <div v-if="aside" role="log" class="le-aside">
@@ -341,6 +347,20 @@
   let following = false                // another good move was played: now his, by the player
   const who = () => lesson.who || book.who || "Capablanca"
   const whoPlayed = () => lesson.who == "the book" ? "The book plays" : who() + " played"
+  // ---- the moves so far, for the top: { text, line : in a side line, after : the position }
+  const soFar = ref([])
+  function writeMoves() {
+    let list = chess ? chess.history({ verbose : true }) : []
+    for (const a of lines.value) {     // (a side line leaves the moves around it where it begins)
+      const from = list.findIndex((m) => m.before == a.line.fen)
+      list = [...(from < 0 ? list : list.slice(0, from)), ...a.played]
+    }
+    soFar.value = list.map((m, i) => {
+      const number = m.before.split(" ")[5]
+      return { text : (m.color == "w" ? number + ". " : i == 0 || m.line != list[i - 1].line ? number + "... " : "") + m.san, line : !!m.line }
+    })
+    nextTick(() => { const e = document.getElementById("lesson-moves"); if (e) e.scrollTop = e.scrollHeight })
+  }
   // the moves up to the next question, with their numbers
   function movesText(ucis) {
     const c = new Chess(chess.fen())
@@ -359,7 +379,7 @@
       explain(step().leadSay)
       tell(step().leadSay)
     }
-    add("le-moves", movesText(lead))
+    if (n > 0) add("le-moves", movesText(lead))        // (the first ones are at the top, just above)
     if (!await pause(few ? 300 : 900)) return false
     for (const uci of lead) {
       const theirs = chess.turn() != lesson.side
@@ -424,7 +444,7 @@
     setArrows([])
     setMarks([])
     availableMoves.value = []
-    const a = reactive({ line : x.line, k : 0, said : [], stops : [], find : false, still : false, over : false })
+    const a = reactive({ line : x.line, k : 0, said : [], played : [], stops : [], find : false, still : false, over : false })
     lineChess = new Chess(x.line.fen)
     lines.value = [...lines.value, a]
     po.showFen(x.line.fen)
@@ -478,6 +498,7 @@
     const a = aside.value, before = lineChess.fen()
     const number = lineChess.moveNumber(), white = lineChess.turn() == "w"
     const m = lineChess.move({ from : x.uci.slice(0, 2), to : x.uci.slice(2, 4), promotion : x.uci[4] || undefined })
+    a.played.push({ san : m.san, color : m.color, before : m.before, line : true })
     if (shown) po.showFen(lineChess.fen())
     else {
       animateFen.value = [before, lineChess.fen()]
@@ -539,6 +560,7 @@
     lineChess = new Chess(to.fen)
     Object.assign(a, { k : to.k, find : to.find, over : to.over, still : true })
     a.said.splice(to.said)
+    a.played.splice(to.k)
     po.showFen(to.fen)
     availableMoves.value = to.find ? buildAvailableMoves(lineChess.moves({ verbose : true }), false) : []
     setToolbar()
@@ -658,7 +680,7 @@
     if (verdict[1]) showMove(verdict[1], true)
     tell(text)
     if (!await pause(2200)) return
-    chess = new Chess(before)
+    while (chess.fen() != before) chess.undo()
     po.showFen(before)
     setMarks([])
     allowMoves()
@@ -941,7 +963,10 @@
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
     else if (number < 1) return
-    else if (has("chapter") || has("lecture")) { if (book.chapters.some((x) => x.no == number && x.sections.length)) toggle("c" + number) }
+    else if (has("chapter") || has("lecture")) {
+      const chapter = book.chapters.find((x) => x.no <= number && number <= (x.to || x.no))      // to: "Lectures 7 and 8" are one
+      if (chapter && chapter.sections.length) toggle("c" + chapter.no)
+    }
     else if (has("section")) sectionSaid(number)
     else openLesson(book.lessons.findIndex((l) => l.example == number))       // "command example seven"
   }
@@ -1015,6 +1040,7 @@
       : { ...styleTextArea.value, top : "0px", left : (left + rect.width + space.leftRightIndent) + "px",
           width : (space.width - left - rect.width - space.leftRightIndent * 2) + "px", height : (space.height - 56) + "px" }
   }
+  watch([boardFen, lines], writeMoves)
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
 
   showList()
@@ -1039,6 +1065,13 @@
 .le-count { font-weight: 400; opacity: 0.75; }
 .le-choices { display: flex; justify-content: center; gap: 14px; margin: 16px 8px; }
 .le-heading { font-weight: 600; font-size: 17px; margin: 6px 0; opacity: 0.9; }
+.le-top { position: sticky; top: 0; z-index: 3; padding-bottom: 6px; background: var(--ion-background-color, #fff); border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+#lesson-moves { max-height: 96px; overflow-y: auto; margin: 0 12px; font-size: 16px; line-height: 24px; text-align: left; }
+@media (max-width: 600px) { #lesson-moves { max-height: 44px; font-size: 15px; line-height: 22px; } }
+#lesson-moves span { white-space: nowrap; }
+.le-m-last { font-weight: 700; }
+.le-m-line { color: #7a45b8; }
+.text-dark .le-m-line { color: #d3b8f5; }
 /* a shaded box for each kind of text: the explanation, how the move was, the question, a hint */
 .le-told, .le-feedback, .le-ask, .le-hint { margin: 10px 6px; padding: 11px 14px; border-radius: 10px; border-left: 4px solid transparent;
                                             text-align: left; line-height: 1.45; }

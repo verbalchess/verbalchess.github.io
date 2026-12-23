@@ -514,7 +514,6 @@
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import { rememberScreen, screenToResume } from '@/composables/resumeScreen.js'
   import { noteScreen, pingIfNewDay } from '@/composables/usagePing.js'
-  import { exercisesSwitchFromUrl } from '@/composables/exerciseData.js'
 
   import { translateEnglishWords, translateForeignWords, setTranslationLanguage, translatePhrase } from '@/composables/translation';
   import { getCompleteWordlist } from "@/composables/translationText";
@@ -731,9 +730,6 @@ import { storage } from '@/composables/profileStorage.js'
   // ?preview=on / ?preview=off: show or hide the features not public yet (on this device)
   if (urlParams.get("preview") == "on" || urlParams.get("preview") == "off")
     connectionStore.setPreview(urlParams.get("preview") == "on")
-  // ?exercises=on shows Exercises on this device (hidden until ready). Read here, before the
-  // address is cleaned below: in onMounted it was already gone.
-  exercisesSwitchFromUrl()
   // Testing eSpeak (a line with no cloud clip), for this visit only, while it's in the
   // address: ?espeak=all (every line) or ?espeak=half (about half the lines). Not kept:
   // an earlier version kept it on the device, so that saved value is cleared.
