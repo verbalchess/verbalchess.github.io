@@ -1492,6 +1492,364 @@
     }
    ],
    "end": "You have won a pawn, and your position is better too. This is the most common trap of all."
+  },
+  {
+   "id": "rooks-file",
+   "example": 43,
+   "name": "The Open File",
+   "fen": "2kr4/ppp1qp2/4bQ2/8/3P2r1/N1P5/PP4P1/R1B2RK1 b - - 0 1",
+   "side": "b",
+   "task": "win",
+   "intro": "You are Black, a knight and a pawn behind. You must win quickly, if at all. And your queen is attacked.",
+   "steps": [
+    {
+     "move": "Rdg8",
+     "ask": "What do you play?",
+     "hint": "Forget the queen. Which file points at his king?",
+     "say": "Two rooks on the open file, and the queen is left to be taken. If he takes her, rook takes g2 is check, and mate follows in a few moves.",
+     "reply": "Rf2"
+    },
+    {
+     "move": "Rxg2+",
+     "ask": "He defends the pawn instead. Does that stop you?",
+     "hint": "Take it anyway.",
+     "say": "The rook is protected by the other rook.",
+     "reply": "Kf1"
+    },
+    {
+     "move": "Bc4+",
+     "ask": "Which piece joins in?",
+     "hint": "The bishop has a long diagonal.",
+     "say": "Check. Whatever he answers, it's mate next move.",
+     "reply": "Nxc4"
+    },
+    {
+     "move": "Rg1#",
+     "ask": "Finish it.",
+     "hint": "The rook, one step further.",
+     "say": "Mate. The other rook protects it."
+    }
+   ],
+   "end": "The attack was worth more than the queen, because every piece took part in it."
+  },
+  {
+   "id": "rook-a7",
+   "example": 44,
+   "name": "Mate in Three",
+   "fen": "kr2r3/pRp3pp/Q1P5/5R2/Pp1q4/3pp2P/6PK/8 w - - 0 1",
+   "side": "w",
+   "task": "win",
+   "intro": "Black thinks you threaten rook a5. He is ready to answer it with queen f4 check, and to draw by checking forever.",
+   "steps": [
+    {
+     "move": "Rxa7+",
+     "ask": "You have something more forceful. What?",
+     "hint": "First pull his queen away from f4.",
+     "say": "Only the queen can take back, and now she can't give that check.",
+     "reply": "Qxa7"
+    },
+    {
+     "move": "Ra5",
+     "ask": "And now?",
+     "hint": "The move he expected.",
+     "say": "Now it works. His queen is pinned to the king, and whatever he does, it's mate.",
+     "reply": "Qxa6"
+    },
+    {
+     "move": "Rxa6#",
+     "ask": "Finish it.",
+     "hint": "Take back.",
+     "say": "Mate."
+    }
+   ],
+   "end": "The idea was right. It only needed one move before it."
+  },
+  {
+   "id": "rook-h6",
+   "example": 45,
+   "name": "Strike Before He Is Ready",
+   "fen": "3q1kn1/r5p1/1ppr1pQn/p2ppP2/P3P2R/1BPPB3/1P3PK1/7R w - - 0 1",
+   "side": "w",
+   "task": "win",
+   "intro": "You have a beautiful position. But gain something from it now, before Black puts his defence in order.",
+   "steps": [
+    {
+     "move": "Rxh6",
+     "ask": "How?",
+     "hint": "Which black piece holds the h file shut?",
+     "say": "The rook for the knight, to open the way to his king.",
+     "reply": "gxh6"
+    },
+    {
+     "move": "Bxh6+",
+     "ask": "Go on.",
+     "hint": "Take with check.",
+     "say": "If the other knight takes the bishop, your rook takes it, and he is helpless.",
+     "reply": "Ke7"
+    },
+    {
+     "move": "Qh7+",
+     "ask": "Chase him.",
+     "hint": "The queen, along the seventh rank.",
+     "say": "Check, and his knight is next.",
+     "reply": "Ke8"
+    },
+    {
+     "move": "Qxg8+",
+     "ask": "And?",
+     "hint": "Take something, with check.",
+     "say": "You are ahead now, and the attack goes on.",
+     "reply": "Kd7"
+    },
+    {
+     "move": "Qh7+",
+     "ask": "Again.",
+     "hint": "Back to the seventh rank.",
+     "say": "Check. The best he can do is to put his queen in the way.",
+     "reply": "Qe7"
+    },
+    {
+     "move": "Bf8",
+     "ask": "Now a quiet move, and a beautiful one.",
+     "hint": "The bishop attacks the queen, and gets out of the rook's way.",
+     "say": "The bishop uncovers your rook. His queen is lost, or exchanged.",
+     "reply": "Qxh7"
+    },
+    {
+     "move": "Rxh7+",
+     "ask": "Take back.",
+     "hint": "With check.",
+     "say": "Check on the seventh rank, and his rook stands at the other end of it.",
+     "reply": "Ke8"
+    },
+    {
+     "move": "Rxa7",
+     "ask": "Finish the work.",
+     "hint": "The rook at the other end.",
+     "say": "Black resigned. If he takes the bishop, you are still a bishop and a pawn ahead."
+    }
+   ],
+   "end": "Queen, rooks and bishops did all of this. Next come the knights."
+  },
+  {
+   "id": "knight-g7",
+   "example": 46,
+   "name": "Two Pawns Behind",
+   "fen": "4r2r/p1pb1ppk/2ppn2p/1q3N1N/4PPP1/1P2Q3/4R2P/2R3K1 w - - 0 1",
+   "side": "w",
+   "task": "win",
+   "winCp": 0,
+   "intro": "You are two pawns behind, so you must press on with the attack. Both your knights are close to his king.",
+   "steps": [
+    {
+     "move": "Nfxg7",
+     "ask": "Where do you break in?",
+     "hint": "The pawn in front of his king.",
+     "say": "The knight attacks a rook as well. Black should take it, as here. In the game he didn't, and White simply took the rook.",
+     "reply": "Nxg7"
+    },
+    {
+     "move": "Nf6+",
+     "ask": "And now?",
+     "hint": "The other knight.",
+     "say": "A fork of king, bishop and rook.",
+     "reply": "Kg6"
+    },
+    {
+     "move": "Nxd7",
+     "ask": "Which one do you take?",
+     "hint": "The bishop.",
+     "say": "You have your piece back, and he is still in trouble.",
+     "reply": "f6"
+    },
+    {
+     "move": "e5",
+     "ask": "His pawn shuts in your knight. How do you get it out?",
+     "hint": "Attack that pawn.",
+     "say": "The centre opens, and all your pieces look that way.",
+     "reply": "Kf7"
+    },
+    {
+     "move": "Nxf6",
+     "ask": "Go on.",
+     "hint": "Take the pawn.",
+     "say": "The knight comes out with a pawn, and attacks his rook.",
+     "reply": "Re7"
+    },
+    {
+     "move": "Ne4",
+     "ask": "Now bring the knight back to a good square.",
+     "hint": "The centre.",
+     "say": "A strong knight in the middle, your pawns ready to advance, and his king with no shelter. Black should lose."
+    }
+   ],
+   "end": "Two knights close to his king were worth more than the two pawns."
+  },
+  {
+   "id": "bishop-h7-3",
+   "example": 47,
+   "name": "The Bishop Takes h7, Again",
+   "fen": "r1bq1rk1/pp2nppp/4p3/2n5/8/2NBPN2/PP3PPP/R2Q1RK1 w - - 0 1",
+   "side": "w",
+   "task": "play",
+   "intro": "Look at this position carefully. This sacrifice is typical, and you will often have the chance for it.",
+   "steps": [
+    {
+     "move": "Bxh7+",
+     "ask": "You know the move.",
+     "hint": "The bishop.",
+     "say": "The bishop again.",
+     "reply": "Kxh7"
+    },
+    {
+     "move": "Ng5+",
+     "ask": "And then?",
+     "hint": "The knight.",
+     "say": "If he goes back to g8, queen h5 is too strong. And h6 is no better.",
+     "reply": "Kg6"
+    },
+    {
+     "move": "Qg4",
+     "ask": "He found the best square. Go on.",
+     "hint": "The queen, next to the knight.",
+     "say": "It threatens to move the knight away with a terrible check.",
+     "reply": "f5"
+    },
+    {
+     "move": "Qg3",
+     "ask": "He attacks your queen.",
+     "hint": "One step back, on the same file.",
+     "say": "The same threat, from further back.",
+     "reply": "Kh6"
+    },
+    {
+     "move": "Qh4+",
+     "ask": "The king steps out of it. Which check brings him back?",
+     "hint": "The queen, on his file.",
+     "say": "He has to go back to g6, in front of all your pieces. White won."
+    }
+   ],
+   "end": "How it was won comes in Example 50. Today's computers say Black could still have saved himself with pawn f4, one move earlier. It's not easy to find when your king is in the open."
+  },
+  {
+   "id": "queenside",
+   "example": 48,
+   "name": "All the Pieces, for One Pawn",
+   "fen": "2r1r1k1/2p2pbp/2ppq1p1/8/2n1P3/2N2P2/PPPBQ1PP/1R3RK1 b - - 0 1",
+   "side": "b",
+   "task": "play",
+   "intro": "Often the attack isn't against the king, but against a pawn. You are Black, and a pawn behind. But your pieces are free, and they are all well placed.",
+   "steps": [
+    {
+     "move": "Ra8",
+     "ask": "Where does a rook belong?",
+     "hint": "The open file, with a pawn at the end of it.",
+     "say": "The rook takes the open file. White should answer with pawn b3 now.",
+     "reply": "a4"
+    },
+    {
+     "move": "Nxd2",
+     "ask": "He makes it easier for you. What do you exchange?",
+     "hint": "Your knight, for the piece that guards his queen side.",
+     "say": "His bishop is gone, and yours has the long diagonal to itself.",
+     "reply": "Qxd2"
+    },
+    {
+     "move": "Qc4",
+     "ask": "And the queen?",
+     "hint": "A square where she attacks his knight and the pawn on a4.",
+     "say": "The queen ties him down. Nothing on that side can move freely.",
+     "reply": "Rfd1"
+    },
+    {
+     "move": "Reb8",
+     "ask": "You could take the knight, and win the pawn back. Or do you want more?",
+     "hint": "Bring the last piece.",
+     "say": "More pressure. Every piece now looks at his queen side, and the pawn on b2 is in danger.",
+     "reply": "Qe3"
+    },
+    {
+     "move": "Rb4",
+     "ask": "Go on.",
+     "hint": "The rook goes forward.",
+     "say": "It threatens to win a rook for the bishop, with bishop d4.",
+     "reply": "Qg5"
+    },
+    {
+     "move": "Bd4+",
+     "ask": "He didn't stop it.",
+     "hint": "Play the threat.",
+     "say": "Check, and your queen protects the bishop.",
+     "reply": "Kh1"
+    },
+    {
+     "move": "Rab8",
+     "ask": "Which piece isn't helping yet?",
+     "hint": "The other rook.",
+     "say": "It threatens to take on b2, and win the knight. White has to give up a rook for the bishop.",
+     "reply": "Rxd4"
+    },
+    {
+     "move": "Qxd4",
+     "ask": "Take it.",
+     "hint": "With the queen.",
+     "say": "You are ahead now.",
+     "reply": "Rd1"
+    },
+    {
+     "move": "Qc4",
+     "ask": "He attacks the queen.",
+     "hint": "She had a good square before.",
+     "say": "Back to her best square, and now you win the pawn too."
+    }
+   ],
+   "end": "Among good players, winning a pawn often means winning the game. Notice that no piece did it alone."
+  },
+  {
+   "id": "knight-d4",
+   "example": 49,
+   "name": "The Move That Isn't Obvious",
+   "fen": "r4rk1/p3q1pp/1pb5/2pn1p2/8/3BPN2/PP2QPPP/2RR2K1 w - - 0 1",
+   "side": "w",
+   "task": "play",
+   "intro": "Black's king is a little exposed, and one of his rooks isn't in the game yet. If it were his move, he would be better. But it's yours.",
+   "steps": [
+    {
+     "move": "Nd4",
+     "ask": "Bishop c4 looks natural, and it's good. But there is something better. Find it.",
+     "hint": "Put a piece where a pawn can take it.",
+     "say": "It attacks the bishop, and upsets his whole position.",
+     "reply": "cxd4"
+    },
+    {
+     "move": "Rxc6",
+     "ask": "He takes. What was the idea?",
+     "hint": "The c file is open now.",
+     "say": "The bishop falls. And you threaten bishop c4, against his knight and his king.",
+     "reply": "Nb4"
+    },
+    {
+     "move": "Bc4+",
+     "ask": "His knight attacks two of your pieces. So?",
+     "hint": "Move one of them with check.",
+     "say": "He has no time to take anything.",
+     "reply": "Kh8"
+    },
+    {
+     "move": "Re6",
+     "ask": "And the other one?",
+     "hint": "Attack his queen with it.",
+     "say": "The rook gets away, and attacks the queen.",
+     "reply": "d3"
+    },
+    {
+     "move": "Rxd3",
+     "ask": "He hits back. How do you answer?",
+     "hint": "Take the pawn.",
+     "say": "If he takes the rook, you take his queen. You are a pawn ahead, with the better position."
+    }
+   ],
+   "end": "When the moment comes, all the pieces go into action together, like the parts of a machine."
   }
  ],
  "chapters": [
@@ -1624,17 +1982,27 @@
     {
      "no": 17,
      "name": "Attacking Without Knights",
-     "lessons": []
+     "lessons": [
+      "rooks-file",
+      "rook-a7",
+      "rook-h6"
+     ]
     },
     {
      "no": 18,
      "name": "Attacking With Knights",
-     "lessons": []
+     "lessons": [
+      "knight-g7",
+      "bishop-h7-3"
+     ]
     },
     {
      "no": 19,
      "name": "Winning by Indirect Attack",
-     "lessons": []
+     "lessons": [
+      "queenside",
+      "knight-d4"
+     ]
     }
    ]
   },
