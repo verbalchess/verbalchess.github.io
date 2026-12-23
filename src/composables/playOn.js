@@ -375,7 +375,7 @@ export function usePlayOn({ opponent, sayAloud, sayAsOpponent, fileWords, classe
     flashArrows(good.slice(0, HINTS).map((m) => arrow(m, "blue")))
     const lead = about + translatePhrase("Good moves") + ": "
     feedback.value = lead + good.slice(0, HINTS).map((m) => m.san).join(", ") + (more || good.length > HINTS ? ", ..." : ".")
-    feedbackClass.value = ""
+    feedbackClass.value = classes.hint || ""
     sayAloud(lead + good.slice(0, HINTS_SAID).map(spoken).join(", ") + ".")
   }
   const explore = useExplore({ keepThinking : true })
