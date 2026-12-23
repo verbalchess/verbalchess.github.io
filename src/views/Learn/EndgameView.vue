@@ -19,7 +19,7 @@
           </ion-item>
           <!-- the kind, and how many have been tried -->
           <ion-item v-for="(row, i) in listRows" :key="i" button @click="pickRow(i)">
-            <ion-label class="eg-row"><div class="eg-name">{{ row.name }} <span v-if="row.tried" class="eg-tried">({{ row.tried }})</span></div></ion-label>
+            <ion-label class="eg-row"><div class="eg-name">{{ row.name }} <span v-if="row.tried" class="eg-tried">· {{ row.tried }} {{ triedWord }}</span></div></ion-label>
           </ion-item>
         </ion-list>
         <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="listToolbarTrigger" @toolbar-click="listToolbarClick" />
@@ -32,7 +32,7 @@
           <template v-for="(row, i) in comboRows" :key="row.key">
             <ion-item-divider v-if="row.kind"><ion-label>{{ row.kind }}</ion-label></ion-item-divider>
             <ion-item button @click="openCombo(i)">
-              <ion-label class="eg-row"><div class="eg-name">{{ i + 1 }}. {{ row.name }} <span v-if="row.tried" class="eg-tried">({{ row.tried }})</span></div></ion-label>
+              <ion-label class="eg-row"><div class="eg-name">{{ i + 1 }}. {{ row.name }} <span v-if="row.tried" class="eg-tried">· {{ row.tried }} {{ triedWord }}</span></div></ion-label>
             </ion-item>
           </template>
         </ion-list>
@@ -77,10 +77,17 @@
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="eg-heading">{{ heading }}</div>
-            <div class="eg-task" aria-live="polite">{{ taskText }}</div>
             <div v-if="progressText" class="eg-progress">{{ progressText }}</div>
-            <div class="eg-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
-            <div v-for="(line, i) in detailLines" :key="i" class="eg-detail">{{ line }}</div>
+            <!-- solved or not, big; one line once the player plays on -->
+            <VerdictBox v-if="verdict" :verdict="verdict" :next="over ? '' : playOnText" :small="verdictSmall" />
+            <!-- the task, then how the player stands -->
+            <div v-if="taskText" class="sb-box" :class="{ 'sb-ask' : !verdict }" aria-live="polite">{{ taskText }}</div>
+            <div aria-live="polite">
+              <div v-if="feedback" class="sb-box sb-feedback" :class="feedbackClass">{{ feedback }}</div>
+            </div>
+            <div v-if="detailLines.length" class="sb-box sb-details">
+              <div v-for="(line, i) in detailLines" :key="i">{{ line }}</div>
+            </div>
             <!-- the moves, to go back or forward to: always to the player's turn -->
             <MoveList :rows="moveRows" :now="cursor" @go="goToMove" />
             <!-- Show Scores: Stockfish's best four for the position on the board -->
@@ -140,6 +147,7 @@
   import ExplainTour from '@/components/ExplainTour.vue'
   import AttemptList from '@/components/AttemptList.vue'
   import MoveList from '@/components/MoveList.vue'
+  import VerdictBox from '@/components/VerdictBox.vue'
   import RatingSlider from '@/components/RatingSlider.vue'
   import ScoresPanel from '@/components/ScoresPanel.vue'
   import MultiOptions from '@/components/MultiOptions.vue'
@@ -211,6 +219,7 @@
   var player = null                          // the endgame rating: { r, rd, vol }, once it's read
   var change = null                          // what the position on the board did to it
   const ratingLine = ref("")
+  const triedWord = translateEnglishWords("tried")
   const listRows = ref([])
   const combos = ref([])                     // Choose the Pieces: [{ key : "KRP-KR", family }], when the files have them
   const settingsLine = ref("")
@@ -422,6 +431,8 @@
     }
     gameMoves.value = list
     if (record.success != null) showDetails()
+    if (g.managed != null) verdict.value = { right : g.managed, text : "", word : resultOf(g) }
+    verdictSmall.value = true
     lastSaid = taskText.value + "."
   }
 
@@ -457,7 +468,7 @@
   var moveCheck = 0                    // the latest check of a move by Stockfish; an older one is dropped
   var checkedFens = []                 // the positions record.keep's lists are for, in order
   const scoresShown = ref(false)
-  var over = false                     // the game has ended (mate, draw)
+  const over = ref(false)                     // the game has ended (mate, draw)
   const boardFen = ref("8/8/8/8/8/8/8/8 w - - 0 1")
   const orientation = ref("white")
   const boardSize = ref(100)
@@ -471,6 +482,15 @@
   const feedback = ref("")
   const feedbackClass = ref("")
   const detailLines = ref([])
+  const verdict = ref(null)            // once it's decided: { right, word, text }
+  const verdictSmall = ref(false)      // ... its first line only
+  const playOnText = translatePhrase("Play it out, or Next.")
+  function setVerdict(right, text = "", small = false) {
+    const help = attempt.help == "hint" ? translateEnglishWords("Hint") : attempt.help == "scores" ? translateEnglishWords("Scores") : ""
+    verdict.value = { right, text, word : right ? translatePhrase("Solved!") : translatePhrase("Not solved") + (help ? " (" + help + ")" : "") }
+    verdictSmall.value = small
+  }
+  const keptText = () => record.task == "win" ? translatePhrase("You kept the win.") : translatePhrase("You held the draw.")
 
   var redrawSpaces = ""
   function showFen(fen) {
@@ -609,12 +629,13 @@
     phase.value = LOADING
     counted = false
     change = null
-    over = false
+    over.value = false
     turn = 0
     judging = true
     feedback.value = ""
     feedbackClass.value = ""
     detailLines.value = []
+    verdict.value = null
     taskText.value = ""
     progressText.value = ""
     availableMoves.value = []
@@ -678,7 +699,7 @@
   function setProgress() {
     const total = record.keep.length
     progressText.value = judging ? translatePhrase("Checked moves") + ": " + turn + " / " + total
-                       : reviewing >= 0 ? resultOf(games[reviewing]) + " · " + whenText(games[reviewing].at)
+                       : reviewing >= 0 ? (games[reviewing].managed == null ? resultOf(games[reviewing]) + " · " : "") + whenText(games[reviewing].at)
                        : change != null ? ratingTitle + ": " + Math.round(player.r) + " (" + (change < 0 ? "" : "+") + change + ")" : ""
   }
 
@@ -788,12 +809,13 @@
         markSquare(chosen.to, "green")
       }
       feedback.value = "✓ " + chosen.san
-      feedbackClass.value = "eg-good"
+      feedbackClass.value = "sb-good"
       setProgress()
     }
     else {
       feedback.value = ""
       detailLines.value = []
+      verdictSmall.value = true
     }
     if (gameOver()) return
     opponentMove(watched)
@@ -847,11 +869,10 @@
   function tellSolved() {
     if (!solvedToTell) return
     solvedToTell = false
-    const solved = translatePhrase("Solved!") + " " + (record.task == "win" ? translatePhrase("You kept the win.") : translatePhrase("You held the draw."))
-    const next = translatePhrase("Play it out, or Next.")
-    feedback.value = "✓ " + solved + " " + next
-    feedbackClass.value = "eg-good"
-    sayAloud(solved + (toldNext ? "" : " " + next))
+    setVerdict(true, keptText())
+    feedback.value = ""
+    feedbackClass.value = ""
+    sayAloud(verdict.value.word + " " + keptText() + (toldNext ? "" : " " + playOnText))
     toldNext = true
   }
   // animate: a spoken move and the opponent's. A move made on the board is already there:
@@ -913,11 +934,12 @@
     const keeping = (keepHere() || []).map((u) => moveFrom(chess.fen(), u)).filter(Boolean)
     showFen(chess.fen())
     setArrows([arrow(chosen, "yellow"), ...keeping.slice(0, HINTS).map((m) => arrow(m, "blue"))])
-    const verdict = record.task == "win" ? translatePhrase("lets the win slip.") : translatePhrase("loses the draw.")
-    feedback.value = "✗ " + chosen.san + " " + verdict + " " + translatePhrase("Moves that kept it") + ": " +
-                     sanList(keeping) + " " + translatePhrase("Play it out, or Next.")
-    feedbackClass.value = "eg-bad"
-    sayAloud(spoken(chosen) + " " + verdict + (toldNext ? "" : " " + translatePhrase("Play it out, or Next.")))
+    const slip = record.task == "win" ? translatePhrase("lets the win slip.") : translatePhrase("loses the draw.")
+    setVerdict(false, chosen.san + " " + slip + " " + translatePhrase("Moves that kept it") + ": " +
+                      (keeping.length > HINTS ? sanList(keeping.slice(0, HINTS)).replace(/(, \.\.\.|\.)$/, ", ...") : sanList(keeping)))
+    feedback.value = ""
+    feedbackClass.value = ""
+    sayAloud(spoken(chosen) + " " + slip + (toldNext ? "" : " " + playOnText))
     toldNext = true
     setProgress()
     showDetails()
@@ -932,6 +954,7 @@
     judging = false
     attempt.help = help
     count(false)
+    setVerdict(false, "", true)
     setProgress()
     followStanding()
     return true
@@ -972,7 +995,7 @@
     flashArrows(list.map((m) => arrow(m, "blue")))
     const goodMoves = translatePhrase("Good moves") + ": "
     feedback.value = hintUsed + goodMoves + list.map((m) => m.san).join(", ") + (more ? ", ..." : ".")
-    feedbackClass.value = ""
+    feedbackClass.value = "sb-hint"
     sayAloud(hintUsed + goodMoves + list.slice(0, HINTS_SAID).map(spoken).join(", ") + ".")
   }
   var hintUsed = ""
@@ -993,7 +1016,7 @@
       standing = crashed.standing
       setTask()
       feedback.value = "✗ " + played.san + ": " + crashed.text
-      feedbackClass.value = "eg-bad"
+      feedbackClass.value = "sb-bad"
       markSquare(played.to, "red")
       sayAloud(crashed.text)                  // (the move itself has just been said)
     })
@@ -1025,11 +1048,10 @@
       if (!after.isStalemate()) move = queen
     }
     if (!move) {
-      const solved = solvedToTell          // (solved all the same)
-      tellSolved()
+      tellSolved()                         // (solved all the same)
       const noReply = translatePhrase("The opponent couldn't move. Check your connection, then go Back and try again.")
-      feedback.value = solved ? feedback.value + " " + noReply : noReply
-      feedbackClass.value = solved ? "eg-good" : "eg-bad"
+      feedback.value = noReply
+      feedbackClass.value = "sb-bad"
       toResult()
       return
     }
@@ -1078,10 +1100,15 @@
     }
     cursor.value = ply
     if (judging) turn = Math.floor(ply / 2)
-    over = false
+    over.value = false
     feedback.value = ""
     feedbackClass.value = ""
     detailLines.value = []
+    if (solvedToTell) {                  // (gone back from before the reply that tells it)
+      solvedToTell = false
+      setVerdict(true)
+    }
+    verdictSmall.value = true
     setArrows([])
     setMarks([])
     setProgress()
@@ -1094,8 +1121,9 @@
   // the game's end: mate, stalemate or a draw by the rules
   function gameOver() {
     if (!chess.isGameOver()) return false
-    over = true
-    solvedToTell = false                 // (the end says it all)
+    over.value = true
+    const decides = judging || solvedToTell    // (the end is what decided it, or came with it)
+    solvedToTell = false
     clearInterval(standingTimer)
     taskText.value = ""
     attempt.end = chess.isCheckmate() ? "mate" : "draw"
@@ -1114,8 +1142,9 @@
       judging = false
       count(managed)
     }
-    feedback.value = (managed ? "✓ " : "✗ ") + text
-    feedbackClass.value = managed ? "eg-good" : "eg-bad"
+    if (decides) setVerdict(managed, text)
+    feedback.value = decides ? "" : (managed ? "✓ " : "✗ ") + text
+    feedbackClass.value = decides ? "" : managed ? "sb-good" : "sb-bad"
     sayAloud(text)
     keepGame()
     toResult()
@@ -1206,7 +1235,7 @@
       if (has("scores") || has("hide")) { showScores(has("hide") ? false : has("show") ? true : !scoresShown.value); return }
       if (has("hint") || has("show")) { hint(); return }
       if (has("next")) { if (phase.value != LOADING && !toolbarElements.value.find((e) => e.index == T_NEXT).disabled) nextPosition(); return }
-      if (has("repeat")) { sayAloud([lastSaid, taskText.value, feedback.value].filter(Boolean).join(" ")); return }
+      if (has("repeat")) { sayAloud([lastSaid, taskText.value, verdict.value && !verdictSmall.value ? verdict.value.text : "", feedback.value].filter(Boolean).join(" ")); return }
       if (has("read")) { readBoard(); return }
       if (has("back")) { goBack(); return }
     }
@@ -1389,10 +1418,6 @@
 .eg-tried { font-weight: 400; opacity: 0.75; }
 .eg-settings { font-style: italic; font-size: 15px; opacity: 0.85; white-space: normal; }
 .eg-heading { font-weight: 600; font-size: 17px; margin: 6px 0 2px; opacity: 0.9; }
-.eg-task { font-size: 20px; font-weight: 700; margin: 6px 0; }
 .eg-progress { font-size: 15px; opacity: 0.85; }
-.eg-feedback { margin-top: 8px; font-size: 17px; line-height: 1.4; font-weight: 600; }
-.eg-detail { margin-top: 6px; font-size: 15px; opacity: 0.9; }
-.eg-good { color: #2fb14f; }
-.eg-bad { color: #e05252; }
 </style>
+<style scoped src="@/components/shadedBoxes.css"></style>

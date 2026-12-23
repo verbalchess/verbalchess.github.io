@@ -67,20 +67,14 @@
             <!-- the player's rating in this exercise: a tap sets it -->
             <button v-if="ratingLine" type="button" class="ex-rating" @click="showSlider(false)">{{ ratingLine }} ›</button>
             <!-- answered: solved or not, big, and why. Playing on, only the first line stays -->
-            <div v-if="verdict" class="ex-verdict" :class="[verdict.right ? 'ex-solved' : 'ex-missed', { 'ex-small' : !detail }]" aria-live="polite">
-              <div class="ex-verdict-word">{{ verdict.right ? "✓" : "✗" }} {{ verdict.word }}</div>
-              <template v-if="detail">
-                <div v-if="verdict.text">{{ verdict.text }}</div>
-                <div class="ex-detail">{{ detail }}</div>
-              </template>
-            </div>
+            <VerdictBox v-if="verdict" :verdict="verdict" :next="detail" :small="!detail" />
             <!-- the colour played and the question, then how the player stands on the board -->
-            <div v-if="taskText" class="ex-box" :class="verdict ? 'ex-standing' : 'ex-ask'" aria-live="polite">
+            <div v-if="taskText" class="sb-box" :class="verdict ? 'sb-standing' : 'sb-ask'" aria-live="polite">
               <div>{{ taskText }}</div>
               <div v-if="question">{{ question }}</div>
             </div>
             <div aria-live="polite">
-              <div v-if="feedback" class="ex-box ex-feedback" :class="feedbackClass || (asking ? 'ex-hint' : '')">{{ feedback }}</div>
+              <div v-if="feedback" class="sb-box sb-feedback" :class="feedbackClass || (asking ? 'sb-hint' : '')">{{ feedback }}</div>
             </div>
             <!-- after the answer: the moves played on, to go back or forward to -->
             <MoveList :rows="moveRows" :now="cursor" @go="goToMove" />
@@ -129,6 +123,7 @@
   import ExplainTour from '@/components/ExplainTour.vue'
   import AttemptList from '@/components/AttemptList.vue'
   import MoveList from '@/components/MoveList.vue'
+  import VerdictBox from '@/components/VerdictBox.vue'
   import RatingSlider from '@/components/RatingSlider.vue'
   import ScoresPanel from '@/components/ScoresPanel.vue'
   import MultiOptions from '@/components/MultiOptions.vue'
@@ -354,7 +349,7 @@
 
   // the board, and playing on after the answer
   const po = usePlayOn({ opponent : () => settings.value, sayAloud, sayAsOpponent, fileWords,
-                         classes : { good : "ex-good", bad : "ex-bad" }, changed : () => playChanged() })
+                         classes : { good : "sb-good", bad : "sb-bad", hint : "sb-hint" }, changed : () => playChanged() })
   const { boardFen, animateFen, availableMoves, squareMarks, arrows, setMarks, setArrows, feedback, feedbackClass, spoken,
           cursor, rows : moveRows, scoresShown, scores, scoresThinking } = po
   const stepping = (step) => (ply) => { if (reviewing < 0) detail.value = ""; step(ply) }
@@ -700,7 +695,7 @@
     setMarks([{ square : chosen.to, color : right ? "green" : "red" }])
     feedback.value = right ? san + " ✓ · " + translatePhrase("Found") + ": " + found.length
                            : san + " " + translatePhrase(NOT_ONE[exercise])
-    feedbackClass.value = right ? "ex-good" : "ex-bad"
+    feedbackClass.value = right ? "sb-good" : "sb-bad"
     flashing = true
     availableMoves.value = []
     const thisStart = starts
@@ -1148,26 +1143,5 @@
 .ex-settings { font-style: italic; font-size: 15px; opacity: 0.85; white-space: normal; }
 .ex-heading { font-weight: 600; font-size: 17px; margin: 6px 0 2px; opacity: 0.9; }
 .ex-rating { background: none; border: none; color: inherit; font: inherit; font-size: 16px; opacity: 0.9; padding: 6px 12px; cursor: pointer; }
-/* shaded boxes, as in the lessons: the question, a hint, what a move did, the standing */
-.ex-box { margin: 8px 6px; padding: 9px 14px; border-radius: 10px; font-size: 18px; font-weight: 600; line-height: 1.4;
-          background: rgba(128, 128, 128, 0.14); }
-.ex-ask { font-size: 19px; background: rgba(var(--ion-color-primary-rgb), 0.16); }
-.ex-hint { background: rgba(240, 180, 30, 0.18); }
-.ex-feedback { font-size: 17px; }
-.ex-good { color: #1f8a3d; background: rgba(47, 177, 79, 0.14); }
-.ex-bad { color: #c23b3b; background: rgba(224, 82, 82, 0.14); }
-/* the exercise is finished: solid, so it can't be missed */
-.ex-verdict { margin: 8px 6px; padding: 12px 14px; border-radius: 10px; color: #fff; font-size: 17px; font-weight: 600; line-height: 1.4; }
-.ex-verdict-word { font-size: 30px; font-weight: 800; line-height: 1.2; }
-.ex-solved { background: #1f7a38; }
-.ex-missed { background: #b23434; }
-.ex-small { padding: 5px 14px; }
-.ex-small .ex-verdict-word { font-size: 18px; }
-.ex-detail { margin-top: 4px; font-size: 15px; font-weight: 400; opacity: 0.95; }
-/* on black the light shading nearly disappears, so it is solid */
-.text-dark .ex-box { background: #34373d; }
-.text-dark .ex-ask { background: #1d3f7d; }
-.text-dark .ex-hint { background: #5c4408; }
-.text-dark .ex-good { color: #a5f0b6; background: #17502a; }
-.text-dark .ex-bad { color: #ffc4c4; background: #6a2020; }
 </style>
+<style scoped src="@/components/shadedBoxes.css"></style>
