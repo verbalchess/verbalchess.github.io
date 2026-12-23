@@ -12382,6 +12382,38 @@ const phraseJson =
         "pt": "Os seus xeques"
     },
     {
+        "en": "If",
+        "es": "Si",
+        "fr": "Si",
+        "de": "Auf",
+        "it": "Se",
+        "pt": "Se"
+    },
+    {
+        "en": "then",
+        "es": "entonces",
+        "fr": "alors",
+        "de": "folgt",
+        "it": "allora",
+        "pt": "então"
+    },
+    {
+        "en": "and after",
+        "es": "y tras",
+        "fr": "et après",
+        "de": "und nach",
+        "it": "e dopo",
+        "pt": "e depois de"
+    },
+    {
+        "en": "They answer",
+        "es": "Responden",
+        "fr": "Ils répondent",
+        "de": "Sie antworten",
+        "it": "Rispondono",
+        "pt": "Eles respondem"
+    },
+    {
         "en": "Checks That Work",
         "es": "Jaques que funcionan",
         "fr": "Échecs qui marchent",
