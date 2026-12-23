@@ -75,10 +75,10 @@
   // Capablanca's book, move by move (LessonsView.vue): a trial, in English only
   const fundamentals = { label : "Chess Fundamentals by Capablanca", words : ["fundamentals", "chess"], where : "/fundamentals" }
   // Lasker's lectures, games with side lines: the same screen, a trial too
-  const commonSense = { label : "Common Sense in Chess by Lasker", words : ["common", "sense"], where : "/commonsense" }
+  const commonSense = { label : "Common Sense in Chess by Lasker (in development)", words : ["common", "sense"], where : "/commonsense" }
   const english = connectionStore.getLanguageInUse == "en"
   // (Exercises and the Endgame Trainer: hidden until ready, the same switch: ?exercises=on)
-  const menuItems = exercisesVisible() ? [myGames, ...(english ? [fundamentals, commonSense] : []), exercises, endgames, coach] : [myGames, coach]
+  const menuItems = exercisesVisible() ? [myGames, ...(english ? [fundamentals] : []), exercises, endgames, coach, ...(english ? [commonSense] : [])] : [myGames, coach]
   const WORDS = "command done explain mute listen scroll up down games my exercises exercise endgame endgames trainer chess fundamentals common sense study coach lesson"
   emit("word-list", WORDS)
 
