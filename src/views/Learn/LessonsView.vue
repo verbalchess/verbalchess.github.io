@@ -94,6 +94,7 @@
            calculateChessBoardRect, isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
   import { buildWordList, parseGameWordsSaid } from '@/composables/parsePlay.js'
   import { buildAvailableMoves } from '@/composables/blindfoldSupport.js'
+  import { lessonsDone, markLessonDone, matchLessonsWithLog } from '@/composables/lessonsData.js'
   import { fenToPosition, positionWords, sentenceWords } from '@/composables/boardRebuild.js'
   import { numberFromWords, NUMBER_WORD_LIST } from '@/composables/numberWords.js'
   import { usePlayOn, moveFrom, arrow, uciOf } from '@/composables/playOn.js'
@@ -127,15 +128,6 @@
   const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
   const sayAsOpponent = (text) => emit('string-to-speak', false, text, true)
 
-  // ---- the lessons done, per profile
-  const KEY = "lessons"
-  const readDone = () => { try { return JSON.parse(storage.getItem(KEY)) || {} } catch (error) { return {} } }
-  function markDone(id) {
-    const done = readDone()
-    done[id] = Date.now()
-    try { storage.setItem(KEY, JSON.stringify(done)) } catch (error) {}
-  }
-
   // ---- the tree
   const treeRows = ref([])
   const listToolbar = [{ index : 0, label : translateEnglishWords("Explain"), disabled : false }]
@@ -146,7 +138,7 @@
   // a section that is one lesson without an example's number opens that lesson
   const onlyLesson = (section) => section.lessons.length == 1 && !lessonOf(section.lessons[0]).example ? section.lessons[0] : null
   function buildTree() {
-    const done = readDone()
+    const done = lessonsDone()
     const count = (ids) => { const n = ids.filter((id) => done[id]).length; return ids.length && n ? "(" + n + "/" + ids.length + ")" : "" }
     const rows = []
     for (const c of book.chapters) {
@@ -513,7 +505,7 @@
   function finish() {
     mode.value = FINISHED
     busy = false
-    markDone(lesson.id)
+    markLessonDone(lesson.id)
     question(lesson.end)
     tell(lesson.end)
     setToolbar()
@@ -793,6 +785,7 @@
 
   showList()
   onBeforeUnmount(clearLesson)
+  onMounted(() => matchLessonsWithLog().then((more) => { if (more) buildTree() }))
   onMounted(() => nextTick(async () => {
     po.showFen(boardFen.value)
     try { combosHere.value = (await endgameCombos([])).map((c) => c.key) } catch (error) {}

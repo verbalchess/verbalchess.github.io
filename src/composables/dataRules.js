@@ -3,7 +3,7 @@
 //
 // Follows the user: puzzle settings, ratings, favorites, do-overs and history;
 // Visualization runs and settings; opening explorer settings, repertoires and
-// their drill schedules, drill and practice attempts;
+// their drill schedules, drill and practice attempts; the lessons done;
 // played games; what was pulled from ChessVis; board, play and language
 // options; the Lichess sign-in. Stays on each device: the ChessVis sign-in; voices (each device has
 // its own), the server sign-in, screen layout, open games and tours.
@@ -20,6 +20,7 @@ import { loadSchedule, storeLine } from '@/composables/drillData.js'
 import { loadAttempts, mergeAttempt } from '@/composables/attemptsData.js'
 import { storePulled, storeThrough } from '@/composables/chessvisImport.js'
 import { setSeenThrough } from '@/composables/repertoireCheck.js'
+import { LESSON_PATH, lessonsDone, storeLessonDone } from '@/composables/lessonsData.js'
 import { storage } from '@/composables/profileStorage.js'
 
 // localStorage keys logged as "option.<key>" / "secret.<key>" (connectionStore.js)
@@ -90,6 +91,9 @@ onAdd("practiceAttempts", (id, entry) => mergeAttempt("practiceAttempts", entry)
 onAdd("endgameAttempts", (id, entry) => mergeAttempt("endgameAttempts", entry))
 onAdd("exerciseAttempts", (id, entry) => mergeAttempt("exerciseAttempts", entry))
 
+// "lesson.done.fundamentals.<lesson>": when a lesson was first done (lessonsData.js)
+onSet(LESSON_PATH, (id, time) => storeLessonDone(id, time))
+
 // "drill.<id>.<line>": when a repertoire's line is next due in the daily drill
 onSet("drill.", (rest, value) => {
   const at = rest.indexOf(".")
@@ -152,6 +156,9 @@ onSeed(async () => {
   for (const collection of ["drillAttempts", "practiceAttempts", "endgameAttempts", "exerciseAttempts"])
     for (const entry of loadAttempts(collection).slice().reverse())
       logAdd(collection, entry.id, entry)
+
+  for (const [id, time] of Object.entries(lessonsDone()))
+    logSet(LESSON_PATH + id, time)
 
   for (const game of savedGames().slice().reverse())
     logAdd("games", game.gameid, game)

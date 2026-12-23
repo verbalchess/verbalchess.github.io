@@ -143,6 +143,14 @@ export function logAdd(collection, id, value) {
   record({ op : "add", p : collection, id : String(id), v : value })
 }
 
+// the "set" paths in the log that start with prefix, and when each was set: { path : time }
+export async function loggedPaths(prefix) {
+  await queue
+  const store = (await openDb()).transaction(REGISTERS).objectStore(REGISTERS)
+  const found = await requestPromise(store.getAll(IDBKeyRange.bound(prefix, prefix + "\uffff")))
+  return Object.fromEntries(found.map((r) => [r.p, r.t]))
+}
+
 // waits for this device's changes to be written (before exporting, say)
 export function flushLog() {
   return queue
