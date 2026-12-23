@@ -12142,12 +12142,20 @@ const phraseJson =
         "pt": "As ameaças deles"
     },
     {
-        "en": "What does their move threaten?",
-        "es": "¿Qué amenaza su jugada?",
-        "fr": "Que menace leur coup ?",
-        "de": "Was droht ihr Zug?",
-        "it": "Che cosa minaccia la loro mossa?",
-        "pt": "O que ameaça o lance deles?"
+        "en": "Find their threat, and play a move that stops it.",
+        "es": "Encuentra su amenaza y haz una jugada que la pare.",
+        "fr": "Trouvez leur menace et jouez un coup qui la pare.",
+        "de": "Finde ihre Drohung und spiele einen Zug, der sie pariert.",
+        "it": "Trova la loro minaccia e gioca una mossa che la pari.",
+        "pt": "Encontre a ameaça deles e jogue um lance que a impeça."
+    },
+    {
+        "en": "They threaten",
+        "es": "Amenazan",
+        "fr": "Ils menacent",
+        "de": "Sie drohen",
+        "it": "Minacciano",
+        "pt": "Eles ameaçam"
     },
     {
         "en": "Mode",
@@ -12246,7 +12254,7 @@ const phraseJson =
         "pt": "duas das suas peças ao mesmo tempo"
     },
     {
-        "en": "meets it.",
+        "en": "stops it.",
         "es": "lo para.",
         "fr": "y répond.",
         "de": "pariert das.",
@@ -12286,7 +12294,7 @@ const phraseJson =
         "pt": "Sim:"
     },
     {
-        "en": "doesn't meet it.",
+        "en": "doesn't stop it.",
         "es": "no lo para.",
         "fr": "n'y répond pas.",
         "de": "pariert das nicht.",
