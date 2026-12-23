@@ -18,6 +18,11 @@ A step's lead: moves (both sides') that play themselves before it's asked. A les
 player whose moves they are, when it isn't Capablanca.
 A lesson's winAt: the score that counts as won, for a mate Stockfish scores low (knight and
 bishop); winCp: nothing is won before the opponent goes wrong.
+A step's lines: side lines, "What if...?" ({ ask, at, moves, end }): at is how many moves of the
+game, both sides', come before it; first: it's offered with the question, not after the move;
+ours: it isn't in the book. Its moves are { move, say }, and those with an ask are the player's
+to find (good: others that do as well). A move can have lines of its own, from there on. Each
+line gets its fen, and each move its uci.
 A step's accept: the only other moves that count as good there ("which first move opens a
 line for the queen and a bishop?"); the rest are slow.
 A lesson whose position and moves haven't changed keeps what was found the last time.
@@ -44,6 +49,27 @@ def look(job):
     info = E.analyse(b, chess.engine.Limit(time=seconds), game=object())
     return info["score"].pov(not b.turn).score(mate_score=100000), info["pv"][0].uci()
 
+def judge_line(pool, line, fen, seconds, known, side):
+    line["fen"] = fen
+    b = chess.Board(fen)
+    for step in line["moves"]:
+        m = b.parse_san(step["move"])
+        assert b.san(m) == step["move"], (line["ask"], step["move"], b.san(m))
+        step["uci"] = m.uci()
+        if "ask" in step:
+            assert (b.turn == chess.WHITE) == (side == "w"), (line["ask"], step["move"])
+            key = b.fen() + step["uci"]
+            if key not in known:
+                moves = [x.uci() for x in b.legal_moves if not x.promotion or x.promotion == chess.QUEEN]
+                found = dict(zip(moves, [s for s, _ in pool.map(look, [(b.fen(), u, seconds) for u in moves], chunksize=1)]))
+                his = found[step["uci"]]
+                known[key] = [u for u in moves if u != step["uci"] and found[u] >= (his if his > 50000 else his - 50)]
+                better = [b.san(chess.Move.from_uci(u)) for u in moves if found[u] > his + 100 and his <= 50000]
+                print("    ", line["ask"], step["move"], his, "| as good:", [b.san(chess.Move.from_uci(u)) for u in known[key]], "| better:" if better else "", better or "", flush=True)
+            step["good"] = known[key]
+        b.push(m)
+        for sub in step.get("lines", []): judge_line(pool, sub, b.fen(), seconds, known, side)
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("source")
@@ -65,7 +91,27 @@ def main():
         if lesson["task"] != "quiz" and old and same(old) == same(lesson):
             if "firstUci" in old: lesson["firstUci"] = old["firstUci"]
             for s, o in zip(lesson["steps"], old["steps"]): s.update({ k : o[k] for k in ("uci", "replyUci", "leadUci", "judged") if k in o })
+    known = {}                                                              # (the lines' moves found the last time)
+    def remember(line):
+        c = chess.Board(line["fen"])
+        for step in line["moves"]:
+            if "good" in step: known[c.fen() + step["uci"]] = step["good"]
+            c.push_uci(step["uci"])
+            for sub in step.get("lines", []): remember(sub)
+    for old in before.values():
+        for s in old["steps"]:
+            for line in s.get("lines", []): remember(line)
     with Pool(a.workers, start, (a.stockfish,)) as pool:
+        for lesson in book["lessons"]:
+            b = chess.Board(lesson["fen"])
+            if "first" in lesson: b.push_san(lesson["first"])
+            fens = [b.fen()]
+            for s in lesson["steps"] if lesson["task"] != "quiz" else []:
+                for san in s.get("lead", []) + [s["move"]] + ([s["reply"]] if "reply" in s else []):
+                    b.push_san(san)
+                    fens.append(b.fen())
+            for s in lesson["steps"]:
+                for line in s.get("lines", []): judge_line(pool, line, fens[line["at"]], a.seconds, known, lesson["side"])
         for lesson in book["lessons"]:
             b = chess.Board(lesson["fen"])
             assert b.is_valid(), lesson["id"]
