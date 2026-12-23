@@ -13,7 +13,7 @@
 //                       (from White) } or null, scoreText }
 
 // An endgame attempt (the Endgame Trainer): { id, at, position (the record's id), fen (as it
-//                       was on the board, mirrored or not), task : "win" | "hold", family, band,
+//                       was on the board, mirrored or not), task : "win" | "hold", family, band, rating (the position's),
 //                       judge, color, managed : true | false | null (left undecided),
 //                       help : "hint" | "scores" | null, slip : the move that let the result go,
 //                       or null, checked (SANs up to the decision), moves (SANs of the game as it

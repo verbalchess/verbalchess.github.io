@@ -22,7 +22,7 @@ import { loadAttempts, mergeAttempt } from '@/composables/attemptsData.js'
 import { storePulled, storeThrough } from '@/composables/chessvisImport.js'
 import { setSeenThrough } from '@/composables/repertoireCheck.js'
 import { saveExerciseSettings, storeExerciseRating, savedExerciseData, addSeenList } from '@/composables/exerciseData.js'
-import { saveEndgameSettings, savedEndgameSettings, storeEndgameTally, moveOldResults, addEndgameSeenList } from '@/composables/endgameData.js'
+import { saveEndgameSettings, savedEndgameSettings, saveEndgameRating, savedEndgameRating, storeEndgameTally, moveOldResults, addEndgameSeenList } from '@/composables/endgameData.js'
 import { LESSON_PATH, lessonsDone, storeLessonDone } from '@/composables/lessonsData.js'
 import { storage, isReadOnly } from '@/composables/profileStorage.js'
 
@@ -108,18 +108,19 @@ function seenIn(endgames, exercises) {
 onSet("exercise.settings", (rest, settings) => { if (settings) saveExerciseSettings(settings, false) })
 onSet("exercise.rating.", (key, rating) => { if (rating) storeExerciseRating(key, rating) })
 onSet("endgame.settings", (rest, settings) => { if (settings) saveEndgameSettings(settings, false) })
+onSet("endgame.rating", (rest, rating) => { if (rating) saveEndgameRating(rating, false) })
 onSet("endgame.tally.", (rest, count) => storeEndgameTally(rest, count))
 
-// Once on each device: until 4.0.155 these were logged but had no rules above, so what other
-// devices sent is in the log and wasn't applied
-const CAUGHT_UP = "trainersCaughtUp"
+// Once on each device: until 4.0.155 (the endgame rating: 4.0.157) these had no rules above, so
+// what other devices sent is in the log and wasn't applied
+const CAUGHT_UP = "trainersCaughtUp", RULES = "2"
 async function catchUpTrainers() {
-  if (isReadOnly() || storage.getItem(CAUGHT_UP)) return
+  if (isReadOnly() || storage.getItem(CAUGHT_UP) == RULES) return
   moveOldResults()
-  for (const prefix of ["exercise.settings", "exercise.rating.", "endgame.settings", "endgame.tally."])
+  for (const prefix of ["exercise.settings", "exercise.rating.", "endgame.settings", "endgame.rating", "endgame.tally."])
     await applyLogged(prefix)
   seenIn(loadAttempts("endgameAttempts"), loadAttempts("exerciseAttempts"))
-  storage.setItem(CAUGHT_UP, "yes")
+  storage.setItem(CAUGHT_UP, RULES)
 }
 
 // "lesson.done.fundamentals.<lesson>": when a lesson was first done (lessonsData.js)
@@ -195,6 +196,8 @@ onSeed(async () => {
     logSet("exercise.rating." + key, rating)
   if (savedEndgameSettings())
     logSet("endgame.settings", savedEndgameSettings())
+  if (savedEndgameRating())
+    logSet("endgame.rating", savedEndgameRating())
 
   for (const [id, time] of Object.entries(lessonsDone()))
     logSet(LESSON_PATH + id, time)
