@@ -73,7 +73,7 @@
   // real endgames from real games, at the player's level (EndgameView.vue)
   const endgames = { label : translatePhrase("Endgame Trainer"), words : ["endgame", "endgames", "trainer"], where : "/endgames" }
   // Capablanca's book, move by move (LessonsView.vue): a trial, in English only
-  const fundamentals = { label : "Chess Fundamentals", words : ["fundamentals", "chess"], where : "/fundamentals" }
+  const fundamentals = { label : "Chess Fundamentals by Capablanca", words : ["fundamentals", "chess"], where : "/fundamentals" }
   const english = connectionStore.getLanguageInUse == "en"
   // (Exercises and the Endgame Trainer: hidden until ready, the same switch: ?exercises=on)
   const menuItems = exercisesVisible() ? [myGames, exercises, endgames, ...(english ? [fundamentals] : []), coach] : [myGames, coach]
