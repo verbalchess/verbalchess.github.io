@@ -14,6 +14,10 @@
             ></StartASRView>
   </div>
 
+  <!-- the store apps: the phone's language, if its speech model isn't there yet -->
+  <NativeLanguageView v-if="showState == SHOW_NATIVE_LANGUAGE" :language="languageInUse"
+            @settled="nativeLanguageSettled"></NativeLanguageView>
+
   <div v-if="showState == SHOW_MAIN" :key="showTrigger">
     <MainMenuView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
                   @where-next="whereNext" @attempt-audio-resume="attemptAudioResume" @string-to-speak="stringToSpeak"
@@ -484,7 +488,10 @@
 <script setup>
   import { speakWithDeviceVoice, DEVICE_VENDOR } from '@/composables/deviceVoices.js'
   import { NATIVE_ACTIONS, inNativeApp, nativeListens, nativeListen, nativeStopListening,
-           nativeResumeListening, onNativeHeard, nativeReload } from '@/composables/nativeBridge.js'
+           nativeResumeListening, onNativeHeard, nativeReload,
+           nativeSwitchesLanguages, deviceLocale } from '@/composables/nativeBridge.js'
+  import { requestNativeLanguage } from '@/composables/nativeLanguage.js'
+  import { speechModel, supportedLanguage } from '@/composables/speechModels.mjs'
   import { espeakWavUrl, preloadEspeak } from '@/composables/espeakVoice.js'
   import { isReturnFromLichess, LICHESS_RETURN_ACTION, listenForAppReturns } from '@/composables/lichessLogin.js'
   import { LICHESS_INVITE_ACTION, isLichessUsername, setLichessInvite, lichessInviteDestination } from '@/composables/lichessInvite.js'
@@ -562,6 +569,7 @@
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
   import StartASRView from '@/views/StartASRView.vue';
+  import NativeLanguageView from '@/views/NativeLanguageView.vue';
   import DisplayLandingPageView from '@/views/DisplayLandingPageView.vue';
   import NewLandingPageView from '@/views/NewLandingPageView.vue';
   import ChessVisLandingView from '@/views/ChessVisLandingView.vue';   // the ChessVis build's
@@ -598,20 +606,14 @@ import { storage } from '@/composables/profileStorage.js'
   var languageInUse = connectionStore.getLanguageIncludingSystem
   //languageInUse = "en"
   console.log("system lanaguage",languageInUse)
-  if (languageInUse == "") {
-    const userPreferredLanguage = navigator.language;
-    const language2char = userPreferredLanguage.slice(0, 2)
-    const systemLanguage = (language2char != "en" && language2char != "es" &&
-                            language2char != "it" && language2char != "de" &&
-                            language2char != "fr" && language2char != "pt") 
-                            ? "en" : language2char
-    languageInUse = systemLanguage
-  }
-  // the Verbal Chess apps listen in English only (nativeBridge.js): English for this
-  // visit, without saving it, so the language chosen elsewhere (and synced) is kept
+  if (languageInUse == "")
+    languageInUse = supportedLanguage(deviceLocale())
+  // the Verbal Chess apps: for this visit, without saving it, so the language chosen
+  // elsewhere (and synced) is kept. The first ones listen in English only; the others
+  // may still go on in English, when the program starts (settleNativeLanguage)
   if (inNativeApp()) {
-    languageInUse = "en"
-    connectionStore.languageInUse = "en"
+    languageInUse = nativeSwitchesLanguages() ? supportedLanguage(languageInUse) : "en"
+    connectionStore.languageInUse = languageInUse
   }
   else
     connectionStore.setLanguageInUse(languageInUse)
@@ -643,6 +645,7 @@ import { storage } from '@/composables/profileStorage.js'
   const showTrigger = ref(0)
 
   const SHOW_START_ASR = 99
+  const SHOW_NATIVE_LANGUAGE = 107    // the store apps: download the phone's language, or English
 
   const SHOW_MAIN = 0
   const SHOW_ENGINE_MENU = 1
@@ -1469,30 +1472,9 @@ import { storage } from '@/composables/profileStorage.js'
     startASRStatus.value = "downloading"
     startASRStatusTrigger.value++
 
-    // The speech models load from the site the app itself came from
+    // The speech models (speechModels.mjs) load from the site the app itself came from
     // (verbalchess.fun for the live app; npm run get-models puts them in public/).
-    modelName = "/"
-
-    switch (languageInUse) {
-      case "de" :
-        modelName += "vosk-model-small-de-0.15.zip"
-        break
-      case "fr" :
-        modelName += "vosk-model-small-fr-0.22.zip"
-        break
-      case "it" :
-        modelName += "vosk-model-small-it-0.22.zip"
-        break
-      case "es" :
-        modelName += "vosk-model-small-es-0.42.zip"
-        break
-      case "pt" :
-        modelName += "vosk-model-small-pt-0.3.zip"
-        break
-      default :     // English (the same model the native apps bundle as model.tar.gz)
-        modelName += "vosk-model-small-en-us-0.15.zip"
-        break
-    }
+    modelName = "/" + (speechModel(languageInUse) || speechModel("en")).model + ".zip"
 
     console.log("create model",modelName)
     
@@ -2221,7 +2203,28 @@ import { storage } from '@/composables/profileStorage.js'
     }
   };
 
-  onMounted(() => {
+  // The store apps that switch models: which language to listen in, before the program
+  // starts. NativeLanguageView asks the player if its model isn't on the phone. (With
+  // voice off nothing listens, so any language will do.)
+  var nativeLanguageSettled = () => {}
+  async function settleNativeLanguage() {
+    if (languageInUse == "en") {
+      requestNativeLanguage("en")         // built in; the app keeps LISTEN until it's loaded
+      return
+    }
+    const language = await new Promise((resolve) => {
+      nativeLanguageSettled = resolve
+      showState.value = SHOW_NATIVE_LANGUAGE
+    })
+    if (language != languageInUse) {
+      languageInUse = language
+      connectionStore.languageInUse = language
+      setTranslationLanguage(language)
+      verifyMp3NameLanguage(language)
+    }
+  }
+
+  onMounted(async () => {
     listenForAppReturns()             // the ChessVis apps: back from Lichess's sign-in (lichessLogin.js)
 
     // the first time: the data already on this device goes into the change log;
@@ -2345,6 +2348,9 @@ import { storage } from '@/composables/profileStorage.js'
     if (inNativeApp())
       startOnLandingPage = "no"
     
+    if (nativeSwitchesLanguages() && voiceIsOn())
+      await settleNativeLanguage()
+
     // once a user plays a game, the "startOn..." flag is set to "no"
     // and the user will start within the program
     // if they haven't played before BUT have come here by wanting to play on the landing page,

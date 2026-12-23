@@ -8370,6 +8370,78 @@ const phraseJson =
         "pt": "Quando você 'Atualizar' o idioma, o programa será reiniciado!"
     },
     {
+        "en": "Verbal Chess is available in your language.",
+        "es": "Verbal Chess está disponible en español.",
+        "fr": "Verbal Chess est disponible en français.",
+        "de": "Verbal Chess gibt es auch auf Deutsch.",
+        "it": "Verbal Chess è disponibile in italiano.",
+        "pt": "O Verbal Chess está disponível em português."
+    },
+    {
+        "en": "Download your language",
+        "es": "Descargar español",
+        "fr": "Télécharger le français",
+        "de": "Deutsch herunterladen",
+        "it": "Scarica l’italiano",
+        "pt": "Baixar português"
+    },
+    {
+        "en": "Continue in English",
+        "es": "Continuar en inglés",
+        "fr": "Continuer en anglais",
+        "de": "Auf Englisch fortfahren",
+        "it": "Continua in inglese",
+        "pt": "Continuar em inglês"
+    },
+    {
+        "en": "You are using mobile data.",
+        "es": "Estás usando datos móviles.",
+        "fr": "Vous utilisez les données mobiles.",
+        "de": "Du verwendest mobile Daten.",
+        "it": "Stai usando i dati mobili.",
+        "pt": "Você está usando dados móveis."
+    },
+    {
+        "en": "Download",
+        "es": "Descargar",
+        "fr": "Télécharger",
+        "de": "Herunterladen",
+        "it": "Scarica",
+        "pt": "Baixar"
+    },
+    {
+        "en": "Downloading the language",
+        "es": "Descargando el idioma",
+        "fr": "Téléchargement de la langue",
+        "de": "Die Sprache wird heruntergeladen",
+        "it": "Download della lingua in corso",
+        "pt": "Baixando o idioma"
+    },
+    {
+        "en": "The download did not finish. Check your internet connection and try again.",
+        "es": "La descarga no terminó. Comprueba tu conexión a internet e inténtalo de nuevo.",
+        "fr": "Le téléchargement n’a pas abouti. Vérifiez votre connexion internet et réessayez.",
+        "de": "Der Download wurde nicht abgeschlossen. Prüfe deine Internetverbindung und versuche es noch einmal.",
+        "it": "Il download non è stato completato. Controlla la connessione a internet e riprova.",
+        "pt": "O download não foi concluído. Verifique sua conexão com a internet e tente de novo."
+    },
+    {
+        "en": "There is not enough free space on this phone for the language.",
+        "es": "No hay suficiente espacio libre en este teléfono para el idioma.",
+        "fr": "Il n’y a pas assez d’espace libre sur ce téléphone pour la langue.",
+        "de": "Auf diesem Handy ist nicht genug Speicherplatz für die Sprache frei.",
+        "it": "Non c’è abbastanza spazio libero su questo telefono per la lingua.",
+        "pt": "Não há espaço livre suficiente neste telefone para o idioma."
+    },
+    {
+        "en": "The language could not be loaded. Please try again.",
+        "es": "No se pudo cargar el idioma. Inténtalo de nuevo.",
+        "fr": "La langue n’a pas pu être chargée. Veuillez réessayer.",
+        "de": "Die Sprache konnte nicht geladen werden. Bitte versuche es noch einmal.",
+        "it": "Non è stato possibile caricare la lingua. Riprova.",
+        "pt": "Não foi possível carregar o idioma. Tente de novo."
+    },
+    {
         "en": "Please Sign In -- (Note: Email\/Password same as Chessvis)",
         "es": "Por favor inicia sesión -- (Nota: Email\/contraseña igual que Chessvis)",
         "fr": "Veuillez vous connecter -- (Remarque : email\/mot de passe identiques à Chessvis)",

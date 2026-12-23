@@ -3,7 +3,7 @@
 //   Android (verbal_chess_android_vosk_only): https://verbalchess.github.io/?a=android_vosk
 //   iOS (verbal_chess_ios_vosk_only):         https://verbalchess.github.io/?a=ios_vosk
 //
-//   listening: the app's own Vosk recognizer, with the English model built in, so
+//   listening: the app's own Vosk recognizer, with its own speech model, so
 //              the web version downloads no model and never opens the microphone
 //   speaking:  the device's voices (TextToSpeech, AVSpeechSynthesizer: Android's
 //              WebView has no speechSynthesis), listed in Select Voices as the system voices
@@ -15,28 +15,43 @@
 //   SPEAK        value: JSON { id, text, lang, voice } (voice: a name from VOICES, or "")
 //   STOP_SPEAK   stop speaking and drop anything queued
 //   VOICES       ask for the voice list
+//   LANGUAGE     value: JSON { lang, model, url, bytes, sha256, download }: listen with this
+//                model. If it isn't on the phone: download it (download true) or answer
+//                "missing" (nativeLanguage.js)
 //   DONE, RELOAD as before: close the app / load the web version again
 // The app answers by calling:
 //   window.nativeHeard(text)               what the recognizer heard
 //   window.nativeSpeech(id, event)         "start", then "done" (or "error")
 //   window.nativeVoices(json)              [{ name, lang, network }]
+//   window.nativeModel(json)               { lang, state, percent, reason, active, mobileData },
+//                                          state: missing, downloading, loading, ready, error
 // While it speaks, the app stops listening by itself, so it never hears its own voice.
 //
 // The older store apps opened ?a=android and ?a=ios, which keep their old behaviour (App.vue).
-// Other languages: the app has only the English model, so they listen with the
-// browser recognizer as before; speaking still uses the app's voices.
+// Other languages: an app that can download and switch models adds &models=1 to the
+// address, and &device=es, the phone's language (the WebView's navigator.language may not
+// be). It is told which model to use and where to get it (speechModels.mjs), so a new
+// language needs no new app. Without &models (3.0.0) the app has English only.
+
+import { speechModel } from "@/composables/speechModels.mjs"
 
 export const NATIVE_ANDROID_ACTION = "android_vosk"
 export const NATIVE_IOS_ACTION = "ios_vosk"
 export const NATIVE_ACTIONS = [NATIVE_ANDROID_ACTION, NATIVE_IOS_ACTION]
 const SESSION_KEY = "nativeApp"
+const MODELS_KEY = "nativeModels"
+const DEVICE_KEY = "nativeDevice"
 
 // Read from the address as soon as this module loads, before App.vue clears it, and
 // kept for the tab (a reload inside the app, after a profile switch say, has no ?a=).
 try {
-  const action = new URLSearchParams(location.search).get("a")
-  if (NATIVE_ACTIONS.includes(action))
+  const params = new URLSearchParams(location.search)
+  const action = params.get("a")
+  if (NATIVE_ACTIONS.includes(action)) {
     sessionStorage.setItem(SESSION_KEY, action)
+    sessionStorage.setItem(MODELS_KEY, params.get("models") || "")
+    sessionStorage.setItem(DEVICE_KEY, params.get("device") || "")
+  }
 } catch (e) {}
 
 function nativeApp() {
@@ -53,8 +68,24 @@ export function inNativeApp() {
   return nativeApp() != null
 }
 
-// Whether the app's recognizer does the listening: it has only the English model.
+function sessionValue(key) {
+  try { return sessionStorage.getItem(key) || "" } catch (e) { return "" }
+}
+
+// Whether the app can download speech models and switch between them
+export function nativeSwitchesLanguages() {
+  return inNativeApp() && Number(sessionValue(MODELS_KEY)) >= 1
+}
+
+// The device's language, as "es" or "es-MX"
+export function deviceLocale() {
+  return (inNativeApp() && sessionValue(DEVICE_KEY)) || navigator.language || "en"
+}
+
+// Whether the app's recognizer does the listening: English only, unless it switches models.
 export function nativeListens(language) {
+  if (nativeSwitchesLanguages())
+    return speechModel(language || "en") != null
   return inNativeApp() && String(language || "en").startsWith("en")
 }
 
@@ -98,6 +129,27 @@ export function onNativeHeard(handler) {
 window.nativeHeard = (text) => {
   if (heardHandler && typeof text == "string")
     heardHandler(text)
+}
+
+// ---- the language listened for (nativeLanguage.js)
+
+export function nativeLanguage(request) {
+  send("LANGUAGE", JSON.stringify(request))
+}
+
+let modelHandler = null
+export function onNativeModel(handler) {
+  modelHandler = handler
+}
+window.nativeModel = (message) => {
+  try {
+    if (typeof message == "string")
+      message = JSON.parse(message)
+  } catch (e) {
+    return
+  }
+  if (message && modelHandler)
+    modelHandler(message)
 }
 
 // ---- speaking

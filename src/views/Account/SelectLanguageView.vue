@@ -10,10 +10,24 @@
       </div>
       <div v-show="showState == SHOW_LANGUAGES" :class="{ 'text-dark' : isDark,'text-light' : !isDark }">
         <TopLine :style="styleTopline" :title="selectLanageTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
-        <!-- the Verbal Chess apps (nativeBridge.js) listen in English only -->
-        <div v-if="inApp" id="select-language" :style="styleLanguagesAvailable" class="app-note">
+        <!-- the Verbal Chess apps that listen in English only (nativeBridge.js) -->
+        <div v-if="englishOnly" id="select-language" :style="styleLanguagesAvailable" class="app-note">
           <p>In the Verbal Chess app, speech recognition is in English only, so the app is in English.</p>
           <p>For Spanish, French, German, Italian or Portuguese, open <b>verbalchess.github.io</b> in your browser.</p>
+        </div>
+        <!-- the other apps: the language's speech model, first downloaded if it isn't there -->
+        <div v-else-if="modelStep != ''" id="select-language" :style="styleLanguagesAvailable" class="app-note">
+          <h2>{{ languageDisplayName }}</h2>
+          <template v-if="modelStep == 'ask'">
+            <p>{{ translatePhrase("You are using mobile data.") }}</p>
+            <ion-button id="language-download" @click="fetchLanguage(true)">{{ translatePhrase("Download") }} ({{ modelMegabytes(targetLanguage) }} MB)</ion-button>
+          </template>
+          <p v-else-if="modelStep == 'error'" role="alert"><b>{{ translatePhrase(modelError) }}</b></p>
+          <template v-else>
+            <p role="status">{{ translatePhrase(modelStep == 'downloading' ? "Downloading the language" : "Loading") }}...</p>
+            <ion-progress-bar :type="modelStep == 'downloading' ? 'determinate' : 'indeterminate'" :value="modelPercent / 100" />
+          </template>
+          <ion-button id="language-cancel" fill="outline" @click="cancelLanguage">{{ translatePhrase("Cancel") }}</ion-button>
         </div>
         <ion-list v-else id="select-language" :style="styleLanguagesAvailable">
           
@@ -56,11 +70,11 @@
 
 <script setup>
 
-  import { IonPage, IonContent,IonList,IonItem,IonLabel  } from '@ionic/vue';
+  import { IonPage, IonContent,IonList,IonItem,IonLabel,IonButton,IonProgressBar  } from '@ionic/vue';
   import { computed } from "@vue/reactivity"
   import { useGetData , generateErrorAlertText } from '../../composables/getData.js'
 
-  import { ref, watch } from 'vue'
+  import { ref, watch, onUnmounted } from 'vue'
   import ExplainTour from '@/components/ExplainTour.vue'
   import ToolBar from '@/components/ToolBar.vue'
   import { useRouter } from 'vue-router';
@@ -75,7 +89,9 @@
   import { parseWordsSaid , buildWordListFromChoiceList, parseNumberWords } from '@/composables/wordlistSupport.js'
 import { translateEnglishWords , translatePhrase } from '@/composables/translation';
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
-import { inNativeApp } from '@/composables/nativeBridge.js'
+import { inNativeApp, nativeSwitchesLanguages, deviceLocale } from '@/composables/nativeBridge.js'
+  import { requestNativeLanguage, setLanguageDeclined, nativeLanguageError } from '@/composables/nativeLanguage.js'
+  import { SPEECH_MODELS, supportedLanguage, modelMegabytes } from '@/composables/speechModels.mjs'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
 
@@ -102,7 +118,8 @@ import { inNativeApp } from '@/composables/nativeBridge.js'
   emit("mic-is-muted",microphoneIsMuted.value)
 
   const wordlistTrigger = ref(0)
-  const wordlistVoices = "command scroll up down language explain done update ignore mute listen system english spanish italian german french portuguese";
+  const wordlistVoices = "command scroll up down language explain done update ignore mute listen system " +
+                          SPEECH_MODELS.map((m) => m.english.toLowerCase()).join(" ")
   const wordlist = ref(wordlistVoices)
   emit("word-list",wordlistVoices)
 
@@ -117,7 +134,7 @@ import { inNativeApp } from '@/composables/nativeBridge.js'
     { index : TOOLBAR_UPDATE_LANGUAGE, label : translateEnglishWords("Update Language") ,disabled : true},
   ])
 
-  const inApp = inNativeApp()
+  const englishOnly = inNativeApp() && !nativeSwitchesLanguages()
   const selectLanageTitle = ref(translateEnglishWords("Select Language"))
   const originalLanguage = connectionStore.getLanguageInUse
 
@@ -134,14 +151,16 @@ import { inNativeApp } from '@/composables/nativeBridge.js'
 
   const languageDisplayName = ref("")
 
+  // each language in its own name too, for someone who can't read this one
+  function languageLabel(m) {
+    const name = translateEnglishWords(m.english)
+    return name.toLowerCase() == m.ownName.toLowerCase() ? m.ownName : m.ownName + " (" + name + ")"
+  }
+
   const languageItems = ref([
       { index : 0, display : translateEnglishWords("System"), abbr : "",   name : "system", selected : false},
-      { index : 1, display : translateEnglishWords("English"), abbr : "en", name : "english" , selected : false},
-      { index : 2, display : translateEnglishWords("Spanish"), abbr : "es", name : "spanish" , selected : false},
-      { index : 3, display : translateEnglishWords("French"), abbr : "fr", name : "french" , selected : false},
-      { index : 4, display : translateEnglishWords("Italian"), abbr : "it", name : "italian" , selected : false},
-      { index : 5, display : translateEnglishWords("German"), abbr : "de", name : "german" , selected : false},
-      { index : 6, display : translateEnglishWords("Portuguese"), abbr : "pt", name : "portuguese" , selected : false},
+      ...SPEECH_MODELS.map((m, i) => (
+      { index : i + 1, display : languageLabel(m), abbr : m.lang, name : m.english.toLowerCase(), selected : false})),
   ])
 
   for (var i=0; i < languageItems.value.length; i++)
@@ -249,8 +268,8 @@ import { inNativeApp } from '@/composables/nativeBridge.js'
   }
 
   function onClick(index) {
-    if (inApp)
-      return                       // English only in the apps
+    if (englishOnly || modelStep.value != "")
+      return
 
     for (var i=0; i < languageItems.value.length; i++)
       languageItems.value[i].selected = false
@@ -296,9 +315,7 @@ import { inNativeApp } from '@/composables/nativeBridge.js'
         if (currentWord == "update") {
           return (["update",""])
         }
-        if (currentWord == "system" || currentWord == "english" || currentWord == "spanish" ||
-                currentWord == "italian" || currentWord == "french" || currentWord == "german"
-              || currentWord == "portuguese") {
+        if (languageItems.value.some((item) => item.name == currentWord)) {
           return [currentWord, ""]
         }
         currentWord = nextWord;
@@ -319,6 +336,10 @@ import { inNativeApp } from '@/composables/nativeBridge.js'
       return;
     }
 
+    const spokenLanguage = languageItems.value.find((item) => item.name == returnArray[0])
+    if (spokenLanguage)
+      onClick(spokenLanguage.index)
+
     switch (returnArray[0]) {
       case "mute" :
         microphoneIsMuted.value = true 
@@ -333,33 +354,10 @@ import { inNativeApp } from '@/composables/nativeBridge.js'
       case "scroll" :
         scrollElement("select-language",returnArray[1])
         break
-      case "system" :
-        onClick(0)
-        break
-      case "english" :
-        onClick(1)
-        break
-      case "spanish" :
-        onClick(2)
-        break
-      case "italian" :
-        onClick(4)
-        break
-      case "french" :
-        onClick(3)
-        break
-      case "german" :
-        onClick(5)
-        break
-      case "portuguese" :
-        onClick(6)
-        break
       case "update" :
         if (currentSelectedLanguage.value == originalLanguage)
           return
-        // zap the voices too
-        connectionStore.setLanguageIncludingSystem(currentSelectedLanguage.value)
-        setLanguageOnServer()
+        updateLanguage()
         break
       case "explain" :
         explainTourInitialize(null)
@@ -369,6 +367,68 @@ import { inNativeApp } from '@/composables/nativeBridge.js'
         break
     }
   }
+
+  function updateLanguage() {
+    if (nativeSwitchesLanguages() && connectionStore.getUseVoice != "no") {
+      if (modelStep.value == "")
+        fetchLanguage(false)
+      return
+    }
+    saveLanguage()
+  }
+
+  function saveLanguage() {
+    setLanguageDeclined(null)
+    // zap the voices too
+    connectionStore.setLanguageIncludingSystem(currentSelectedLanguage.value)
+    setLanguageOnServer()
+  }
+
+  // START The store apps' speech model (nativeLanguage.js). The language changes only once
+  // the app can hear it; until then, and after an error, the player stays in this one.
+
+  const modelStep = ref("")                 // "" (the list), ask, downloading, loading, error
+  const modelPercent = ref(0)
+  const modelError = ref("")
+  const targetLanguage = ref("")
+
+  async function fetchLanguage(download) {
+    targetLanguage.value = currentSelectedLanguage.value || supportedLanguage(deviceLocale())
+    modelPercent.value = 0
+    modelStep.value = download ? "downloading" : "loading"
+    const answer = await requestNativeLanguage(targetLanguage.value, download, (progress) => {
+      modelStep.value = progress.state
+      modelPercent.value = Number(progress.percent) || 0
+    })
+    if (answer.state == "cancelled")
+      return
+    if (answer.state == "ready") {
+      modelStep.value = "done"
+      saveLanguage()
+    }
+    else if (answer.state == "missing" && !download) {
+      if (answer.mobileData === true)
+        modelStep.value = "ask"
+      else
+        fetchLanguage(true)
+    }
+    else {
+      modelError.value = nativeLanguageError(answer.reason)
+      modelStep.value = "error"
+    }
+  }
+
+  // back to the list, and the app back to this screen's language
+  function cancelLanguage() {
+    modelStep.value = ""
+    requestNativeLanguage(originalLanguage)
+  }
+  onUnmounted(() => {
+    if (modelStep.value != "" && modelStep.value != "done")
+      requestNativeLanguage(originalLanguage)
+  })
+
+  // END The store apps' speech model
 
   function processLanguageJsonResponse (json) {
 

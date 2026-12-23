@@ -9,6 +9,7 @@
 // Lists assembled at runtime from other values are not seen.
 import fs from 'node:fs'
 import path from 'node:path'
+import { SPEECH_MODELS } from '../src/composables/speechModels.mjs'
 
 const root = process.argv[2] || path.join(path.dirname(new URL(import.meta.url).pathname), '..')
 const LANGS = ['en', 'es', 'fr', 'de', 'it', 'pt']
@@ -50,6 +51,9 @@ function walk(dir) {
   }
 }
 walk(path.join(root, 'src'))
+// Select Language's words for the languages, made from the list
+for (const { english : name } of SPEECH_MODELS)
+  english.set(name.toLowerCase(), [...(english.get(name.toLowerCase()) || []), 'composables/speechModels.mjs'])
 
 // Same rules as translateEnglishWords(list, true) in src/composables/translation.js
 const out = {}
