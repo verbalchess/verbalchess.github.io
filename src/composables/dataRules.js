@@ -3,13 +3,14 @@
 //
 // Follows the user: puzzle settings, ratings, favorites, do-overs and history;
 // Visualization runs and settings; opening explorer settings, repertoires and
-// their drill schedules, drill and practice attempts; the lessons done;
+// their drill schedules, drill and practice attempts; the lessons done; the
+// ratings, totals, settings and attempts of Exercises and the Endgame Trainer;
 // played games; what was pulled from ChessVis; board, play and language
 // options; the Lichess sign-in. Stays on each device: the ChessVis sign-in; voices (each device has
 // its own), the server sign-in, screen layout, open games and tours.
 
 import { mergeSyncedGame, mergePulled, seedMyGames } from '@/composables/userGames.js'
-import { onSet, onAdd, onBeforeMerge, onSeed, logSet, logAdd, seedOnce } from '@/composables/userData.js'
+import { onSet, onAdd, onBeforeMerge, onSeed, logSet, logAdd, seedOnce, applyLogged } from '@/composables/userData.js'
 import { savePuzzleSettings, saveRating, saveFavorites, loadDoOver, savedPuzzleData,
          addHistory, allHistory, historyKey, readHistoryKeys, isInHistory } from '@/composables/puzzleData.js'
 import { saveSettings, insertRun, savedProgress } from '@/composables/visualizationProgress.js'
@@ -20,8 +21,10 @@ import { loadSchedule, storeLine } from '@/composables/drillData.js'
 import { loadAttempts, mergeAttempt } from '@/composables/attemptsData.js'
 import { storePulled, storeThrough } from '@/composables/chessvisImport.js'
 import { setSeenThrough } from '@/composables/repertoireCheck.js'
+import { saveExerciseSettings, storeExerciseRating, savedExerciseData, addSeenList } from '@/composables/exerciseData.js'
+import { saveEndgameSettings, savedEndgameSettings, storeEndgameTally, moveOldResults, addEndgameSeenList } from '@/composables/endgameData.js'
 import { LESSON_PATH, lessonsDone, storeLessonDone } from '@/composables/lessonsData.js'
-import { storage } from '@/composables/profileStorage.js'
+import { storage, isReadOnly } from '@/composables/profileStorage.js'
 
 // localStorage keys logged as "option.<key>" / "secret.<key>" (connectionStore.js)
 export const SYNCED_OPTIONS = ["engineOptions", "lichessOptions", "friendOptions", "languageInUse",
@@ -88,8 +91,36 @@ onSet("chessvis.through.", (part, time) => storeThrough(part, time, false))
 // each drill line, practice game and endgame played (attemptsData.js)
 onAdd("drillAttempts", (id, entry) => mergeAttempt("drillAttempts", entry))
 onAdd("practiceAttempts", (id, entry) => mergeAttempt("practiceAttempts", entry))
-onAdd("endgameAttempts", (id, entry) => mergeAttempt("endgameAttempts", entry))
-onAdd("exerciseAttempts", (id, entry) => mergeAttempt("exerciseAttempts", entry))
+// (a position met on another device doesn't come again here: the seen lists)
+onAdd("endgameAttempts", (id, entry) => { mergeAttempt("endgameAttempts", entry); seenIn([entry], []) })
+onAdd("exerciseAttempts", (id, entry) => { mergeAttempt("exerciseAttempts", entry); seenIn([], [entry]) })
+function seenIn(endgames, exercises) {
+  const played = endgames.filter((a) => a && a.position && a.managed != null).map((a) => a.position)
+  if (played.length) addEndgameSeenList(played)
+  const by = {}
+  for (const a of exercises)
+    if (a && a.position && a.exercise) (by[a.exercise] = by[a.exercise] || []).push(a.position)
+  for (const [exercise, ids] of Object.entries(by)) addSeenList(exercise, ids)
+}
+
+// Exercises and the Endgame Trainer: the newest rating and settings win; the endgame totals
+// are one count per device, added up ("endgame.tally.<device>.<family>.<level>", endgameData.js)
+onSet("exercise.settings", (rest, settings) => { if (settings) saveExerciseSettings(settings, false) })
+onSet("exercise.rating.", (key, rating) => { if (rating) storeExerciseRating(key, rating) })
+onSet("endgame.settings", (rest, settings) => { if (settings) saveEndgameSettings(settings, false) })
+onSet("endgame.tally.", (rest, count) => storeEndgameTally(rest, count))
+
+// Once on each device: until 4.0.155 these were logged but had no rules above, so what other
+// devices sent is in the log and wasn't applied
+const CAUGHT_UP = "trainersCaughtUp"
+async function catchUpTrainers() {
+  if (isReadOnly() || storage.getItem(CAUGHT_UP)) return
+  moveOldResults()
+  for (const prefix of ["exercise.settings", "exercise.rating.", "endgame.settings", "endgame.tally."])
+    await applyLogged(prefix)
+  seenIn(loadAttempts("endgameAttempts"), loadAttempts("exerciseAttempts"))
+  storage.setItem(CAUGHT_UP, "yes")
+}
 
 // "lesson.done.fundamentals.<lesson>": when a lesson was first done (lessonsData.js)
 onSet(LESSON_PATH, (id, time) => storeLessonDone(id, time))
@@ -157,6 +188,14 @@ onSeed(async () => {
     for (const entry of loadAttempts(collection).slice().reverse())
       logAdd(collection, entry.id, entry)
 
+  const exercises = savedExerciseData()
+  if (exercises.settings)
+    logSet("exercise.settings", exercises.settings)
+  for (const [key, rating] of Object.entries(exercises.ratings || {}))
+    logSet("exercise.rating." + key, rating)
+  if (savedEndgameSettings())
+    logSet("endgame.settings", savedEndgameSettings())
+
   for (const [id, time] of Object.entries(lessonsDone()))
     logSet(LESSON_PATH + id, time)
 
@@ -166,5 +205,5 @@ onSeed(async () => {
 
 // call once at startup
 export function startUserData() {
-  return seedOnce().catch(() => {})
+  return seedOnce().then(catchUpTrainers).catch(() => {})
 }

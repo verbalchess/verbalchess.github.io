@@ -9,7 +9,7 @@
 // The design: "Endgame Trainer: harvesting positions from Lichess games" (Dec 17, 2026).
 
 import { storage } from '@/composables/profileStorage.js'
-import { logSet } from '@/composables/userData.js'
+import { logSet, thisDevice } from '@/composables/userData.js'
 import { loadRating } from '@/composables/puzzleData.js'
 import { startingRating, mirrorFen, flipRank } from '@/composables/exerciseData.js'
 
@@ -160,12 +160,14 @@ export function loadEndgameSettings() {
   if (settings.skill > 20) settings.skill = Math.max(0, Math.min(20, Math.round((settings.skill - 600) / 100)))
   return settings
 }
-export function saveEndgameSettings(settings) {
+// (log = false: it came from another device, dataRules.js)
+export function saveEndgameSettings(settings, log = true) {
   const all = readAll()
   all.settings = settings
   writeAll(all)
-  logSet("endgame.settings", settings)
+  if (log) logSet("endgame.settings", settings)
 }
+export const savedEndgameSettings = () => readAll().settings || null
 // the level to play: the one chosen, else the puzzle rating's, else My Games' rating, else 1200's
 export async function startingBand() {
   const chosen = loadEndgameSettings().band
@@ -174,18 +176,45 @@ export async function startingBand() {
   return bandOfRating(puzzles ? puzzles.r : await startingRating())
 }
 
-// tried and managed, per family and level: { "rook.novice" : { tried, managed } }
+// tried and managed, per family and level: { "rook.novice" : { tried, managed } }. Each device
+// keeps its own count and the total is their sum, so playing on two devices loses nothing:
+//   tallies : { <device id> : { "rook.novice" : { tried, managed } } }
+// logged as "endgame.tally.<device id>.rook.novice" (dataRules.js). results: this device's
+// count from before that, moved into its tally by moveOldResults
+const plus = (a, b) => ({ tried : (a ? a.tried : 0) + b.tried, managed : (a ? a.managed : 0) + b.managed })
 export function loadEndgameResults() {
-  return readAll().results || {}
+  const all = readAll(), total = {}
+  for (const counts of [all.results || {}, ...Object.values(all.tallies || {})])
+    for (const [key, count] of Object.entries(counts)) total[key] = plus(total[key], count)
+  return total
 }
+const logTally = (key, count) => logSet("endgame.tally." + thisDevice().id + "." + key, count)
 export function addEndgameResult(family, band, managed) {
-  const all = readAll()
-  const key = family + "." + band
-  const was = (all.results || {})[key] || { tried : 0, managed : 0 }
-  const now = { tried : was.tried + 1, managed : was.managed + (managed ? 1 : 0) }
-  all.results = { ...(all.results || {}), [key] : now }
+  moveOldResults()
+  const all = readAll(), me = thisDevice().id, key = family + "." + band
+  const mine = { ...((all.tallies || {})[me] || {}) }
+  mine[key] = plus(mine[key], { tried : 1, managed : managed ? 1 : 0 })
+  all.tallies = { ...(all.tallies || {}), [me] : mine }
   writeAll(all)
-  logSet("endgame.result." + key, now)
+  logTally(key, mine[key])
+}
+export function moveOldResults() {
+  const all = readAll()
+  if (!all.results) return
+  const me = thisDevice().id, mine = { ...((all.tallies || {})[me] || {}) }
+  for (const [key, count] of Object.entries(all.results)) mine[key] = plus(mine[key], count)
+  all.tallies = { ...(all.tallies || {}), [me] : mine }
+  delete all.results
+  writeAll(all)
+  for (const key of Object.keys(mine)) logTally(key, mine[key])
+}
+// another device's count: rest is "<device id>.rook.novice"
+export function storeEndgameTally(rest, count) {
+  const at = rest.indexOf(".")
+  if (at < 1 || !count) return
+  const all = readAll(), device = rest.slice(0, at)
+  all.tallies = { ...(all.tallies || {}), [device] : { ...((all.tallies || {})[device] || {}), [rest.slice(at + 1)] : count } }
+  writeAll(all)
 }
 
 // the positions seen, so none comes twice (the newest SEEN_KEPT)
@@ -193,10 +222,11 @@ const SEEN_KEPT = 20000
 export function loadEndgameSeen() {
   return new Set(readAll().seen || [])
 }
-export function addEndgameSeen(id) {
-  const all = readAll()
-  const list = (all.seen || []).filter((x) => x != id)
-  list.push(id)
+export const addEndgameSeen = (id) => addEndgameSeenList([id])
+export function addEndgameSeenList(ids) {
+  const all = readAll(), added = new Set(ids)
+  const list = (all.seen || []).filter((x) => !added.has(x))
+  list.push(...added)
   all.seen = list.slice(-SEEN_KEPT)
   writeAll(all)
 }
