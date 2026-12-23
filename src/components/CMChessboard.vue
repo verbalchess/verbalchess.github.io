@@ -188,8 +188,10 @@
    var pickedEarly = ""                  // (until there are)
    var framedEarly = ""                  // (until it's put down)
    function frameEarlyPick() {           // its frame went with the other marks
-     if (framedEarly != "" && chessboard.view.visualMoveInput.fromSquare == framedEarly)
+     if (framedEarly != "" && chessboard.view.visualMoveInput.fromSquare == framedEarly) {
+       chessboard.removeMarkers(MARKER_TYPE.frame, framedEarly)
        chessboard.addMarker(MARKER_TYPE.frame, framedEarly)
+     }
    }
    // the moves are here, and it has none (or it was taken): let go of it
    watch(() => props.validMoves, (newVal) => {
