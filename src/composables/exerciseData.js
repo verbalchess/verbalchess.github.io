@@ -192,22 +192,29 @@ function writeAll(all) {
 export function loadExerciseSettings() {
   return { ...DEFAULTS, ...(readAll().settings || {}) }
 }
-export function saveExerciseSettings(settings) {
+// (log = false: it came from another device, dataRules.js)
+export function saveExerciseSettings(settings, log = true) {
   const all = readAll()
   all.settings = settings
   writeAll(all)
-  logSet("exercise.settings", settings)
+  if (log) logSet("exercise.settings", settings)
 }
 const ratingKey = (exercise, mode) => exercise + "." + mode
 export function loadExerciseRating(exercise, mode) {
   return (readAll().ratings || {})[ratingKey(exercise, mode)] || null
 }
 export function saveExerciseRating(exercise, mode, rating) {
-  const all = readAll()
-  all.ratings = { ...(all.ratings || {}), [ratingKey(exercise, mode)] : rating }
-  writeAll(all)
+  storeExerciseRating(ratingKey(exercise, mode), rating)
   logSet("exercise.rating." + ratingKey(exercise, mode), rating)
 }
+// (key: "checks.board"; from another device, the newest rating wins, as in Puzzles)
+export function storeExerciseRating(key, rating) {
+  const all = readAll()
+  all.ratings = { ...(all.ratings || {}), [key] : rating }
+  writeAll(all)
+}
+// what's saved, for the change log (dataRules.js)
+export const savedExerciseData = readAll
 // a first rating: from the player's Lichess rating if My Games has one, else
 // Chess.com's, else 1200 (the decision in the design). The newest game's.
 export async function startingRating() {
@@ -239,10 +246,11 @@ const SEEN_KEPT = 20000
 export function loadSeen(exercise) {
   return new Set((readAll().seen || {})[exercise] || [])
 }
-export function addSeen(exercise, id) {
-  const all = readAll()
-  const list = ((all.seen || {})[exercise] || []).filter((x) => x != id)
-  list.push(id)
+export const addSeen = (exercise, id) => addSeenList(exercise, [id])
+export function addSeenList(exercise, ids) {
+  const all = readAll(), added = new Set(ids)
+  const list = ((all.seen || {})[exercise] || []).filter((x) => !added.has(x))
+  list.push(...added)
   all.seen = { ...(all.seen || {}), [exercise] : list.slice(-SEEN_KEPT) }
   writeAll(all)
 }
