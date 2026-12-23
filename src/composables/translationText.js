@@ -12422,6 +12422,54 @@ const phraseJson =
         "pt": "Eles respondem"
     },
     {
+        "en": "Try again.",
+        "es": "Inténtalo otra vez.",
+        "fr": "Réessayez.",
+        "de": "Versuch es noch einmal.",
+        "it": "Riprova.",
+        "pt": "Tente de novo."
+    },
+    {
+        "en": "Something is free. Find it.",
+        "es": "Hay algo libre. Encuéntralo.",
+        "fr": "Il y a quelque chose de libre. Trouvez-le.",
+        "de": "Etwas ist frei. Finde es.",
+        "it": "C'è qualcosa di libero. Trovalo.",
+        "pt": "Há algo livre. Encontre."
+    },
+    {
+        "en": "There is a threat. Find it.",
+        "es": "Hay una amenaza. Encuéntrala.",
+        "fr": "Il y a une menace. Trouvez-la.",
+        "de": "Es gibt eine Drohung. Finde sie.",
+        "it": "C'è una minaccia. Trovala.",
+        "pt": "Há uma ameaça. Encontre-a."
+    },
+    {
+        "en": "One of the checks works. Find it.",
+        "es": "Uno de los jaques funciona. Encuéntralo.",
+        "fr": "Un des échecs marche. Trouvez-le.",
+        "de": "Eins der Schachgebote wirkt. Finde es.",
+        "it": "Uno degli scacchi funziona. Trovalo.",
+        "pt": "Um dos xeques funciona. Encontre-o."
+    },
+    {
+        "en": "isn't the answer. What would they play if it were their move again?",
+        "es": "no es la respuesta. ¿Qué jugarían si les tocara mover otra vez?",
+        "fr": "n'est pas la réponse. Que joueraient-ils si c'était encore à eux ?",
+        "de": "ist nicht die Antwort. Was würden sie spielen, wenn sie noch einmal am Zug wären?",
+        "it": "non è la risposta. Che cosa giocherebbero se toccasse di nuovo a loro?",
+        "pt": "não é a resposta. O que jogariam se fosse a vez deles outra vez?"
+    },
+    {
+        "en": "Found on the second try",
+        "es": "Encontrado al segundo intento",
+        "fr": "Trouvé au deuxième essai",
+        "de": "Beim zweiten Versuch gefunden",
+        "it": "Trovato al secondo tentativo",
+        "pt": "Encontrado na segunda tentativa"
+    },
+    {
         "en": "Checks That Work",
         "es": "Jaques que funcionan",
         "fr": "Échecs qui marchent",

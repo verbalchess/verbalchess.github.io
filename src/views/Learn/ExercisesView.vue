@@ -140,7 +140,7 @@
   import { numberFromWords, wordsForNumber, NUMBER_WORD_LIST, ratingFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
   import { useOptionScreens } from '@/composables/optionScreens.js'
   import { usePlayOn, moveFrom, arrow, uciOf } from '@/composables/playOn.js'
-  import { warmUpStockfish } from '@/composables/stockfishEngine.js'
+  import { warmUpStockfish, analyseBestMoves } from '@/composables/stockfishEngine.js'
   import { maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
   import { keepOpen, closeOpen, loadAttempts } from '@/composables/attemptsData.js'
   import { EXERCISE_LIST, NONE_SHARES, LOWEST_EXERCISE, HIGHEST_EXERCISE, setExerciseRating, highestRating, asColour, queensOnly, loadExerciseIndex, nextExercise, loadExerciseSettings,
@@ -361,7 +361,7 @@
     setToolbar()
     keepAttempt()
     if (solvedToTell && po.phase.value != po.THINKING) {
-      if (po.phase.value == po.PLAYING) sayAloud(translatePhrase("Solved!"))      // (a mate says it all)
+      if (po.phase.value == po.PLAYING) sayAloud(solvedToTell)      // (a mate says it all)
       solvedToTell = false
     }
   }
@@ -445,6 +445,8 @@
     flashing = false
     checking = false
     threatShown = false
+    tries = 0
+    firstGave = ""
     solvedToTell = false
     lastChange = null
     po.stop()
@@ -558,9 +560,84 @@
     if (best && (!played || best.san != played.san)) list.push(arrow(best, "blue"))
     return list
   }
+  // ---- The first wrong answer isn't the end (Henry, Dec 23): it costs the rating, but the
+  // reply that shows what's wrong is played on the board, everything goes back, and the player
+  // has another go. The second one ends it, with the answer.
+  var tries = 0, firstGave = ""
+  const TRIES = 2
+  function wrongOnce(gave) {
+    tries++
+    firstGave = firstGave || gave
+    attempt.gave = firstGave
+    if (attempt.right == null) attempt.right = false
+    rate(false)
+    setHeading()
+    keepAttempt()
+  }
+  // reply: a function that finds their move, or null when there's none to show
+  async function tryAgain(chosen, text, reply = null) {
+    const thisStart = starts
+    const again = " " + translatePhrase("Try again.")
+    wrongOnce(chosen ? chosen.san : "none")
+    checking = true                    // (the buttons and the board wait)
+    availableMoves.value = []
+    setArrows([])
+    feedbackClass.value = "sb-bad"
+    feedback.value = "✗ " + text
+    if (!chosen) {
+      checking = false
+      sayAloud(text)
+      availableMoves.value = movesHere()
+      return
+    }
+    const wait = async (ms) => { await new Promise((resolve) => setTimeout(resolve, ms)); return thisStart == starts }
+    const after = new Chess(chess.fen())
+    after.move({ from : chosen.from, to : chosen.to, promotion : chosen.promotion })
+    po.showFen(after.fen())
+    setMarks([{ square : chosen.to, color : "red" }])
+    const looking = reply ? reply(after) : Promise.resolve(null)
+    if (!await wait(700)) return
+    const theirs = await looking.catch(() => null)
+    if (thisStart != starts) return
+    if (theirs) {
+      animateFen.value = [after.fen(), theirs.after]
+      if (!text.includes(translatePhrase("They answer"))) text += " " + translatePhrase("They answer") + " " + theirs.san + "."
+      feedback.value = "✗ " + text
+      sayAloud(text)
+      if (!await wait(300)) return
+      po.showFen(theirs.after)
+      setMarks([{ square : theirs.to, color : "red" }])
+      if (!await wait(2300)) return
+    }
+    else {
+      sayAloud(text)
+      if (!await wait(900)) return
+    }
+    po.showFen(chess.fen())
+    setMarks([])
+    feedback.value = "✗ " + text + again
+    sayAloud(again.trim())
+    checking = false
+    po.playersTurn()
+  }
+  // their best move after a wrong one: the threat itself when it's still about as good
+  async function theirReply(after) {
+    if (after.isGameOver()) return null
+    po.stopLooking()                   // (the engine was still on the position before)
+    const scoreOf = (m) => m.win + m.draw / 2
+    let list = await analyseBestMoves(after.fen(), 3, 700)
+    if (!list.length) list = await analyseBestMoves(after.fen(), 3, 700)       // (cut short: once more)
+    const threat = kind() == "threat" && !isNone() ? list.find((m) => m.uci == record.threat) : null
+    const best = threat && scoreOf(list[0]) - scoreOf(threat) < 0.06 ? threat : list[0]
+    return best ? moveFrom(after.fen(), best.uci) : null
+  }
+  const lastTry = () => tries >= TRIES - 1
+
   function freeMove(chosen, uci, said) {
     if (!isNone() && record.accept.includes(uci))
       finish(true, translatePhrase("Yes:") + " " + chosen.san + " " + translatePhrase("wins material."), [], chosen, said)
+    else if (!lastTry())
+      tryAgain(chosen, chosen.san + " " + translatePhrase(chosen.captured ? "doesn't win anything." : "takes nothing."), chosen.captured ? theirReply : null)
     else if (isNone())
       finish(false, chosen.san + ". " + (chosen.captured ? translatePhrase("Not free:") + " " + decoyText()
                                                           : translatePhrase("Nothing was free.")), freeArrows(chosen), chosen)
@@ -634,6 +711,11 @@
     const right = checkLines(record.good).find((c) => c.uci == uci)
     if (right) { finish(true, translatePhrase("Yes:") + " " + checkText(right, true), [], chosen, said); return }
     const wrong = checkLines(record.bad).find((c) => c.uci == uci)
+    if (!lastTry()) {
+      tryAgain(chosen, wrong ? checkText(wrong, false) : chosen.san + " " + translatePhrase("doesn't work") + ".",
+               wrong && wrong.line.length ? async (after) => after.move(wrong.line[0]) : null)
+      return
+    }
     finish(false, (wrong ? checkText(wrong, false) : chosen.san + " " + translatePhrase("doesn't work") + ".") + " " +
                   (isNone() ? translatePhrase("None of the checks work.") : workingText()), worksArrows(chosen), chosen)
   }
@@ -649,6 +731,8 @@
   function noneAnswer() {
     if (!asking.value || checking) return
     attempt.gave = "none"
+    const there = { free : "Something is free. Find it.", threat : "There is a threat. Find it.", works : "One of the checks works. Find it." }[kind()]
+    if (there && !isNone() && !lastTry()) { tryAgain(null, translatePhrase(there)); return }
     if (kind() == "free") {
       if (isNone()) finish(true, translatePhrase("Yes:") + " " + decoyText())
       else finish(false, translatePhrase("Something was free.") + " " + takeText(), freeArrows(null))
@@ -719,6 +803,9 @@
     attempt.gave = chosen.san
     if (kind() == "free") freeMove(chosen, uci, said)
     else if (kind() == "works") checkPlayed(chosen, uci, said)
+    else if (!record.accept?.includes(uci) && !lastTry())
+      isNone() ? tryAgain(chosen, chosen.san + " " + translatePhrase("isn't the answer. What would they play if it were their move again?"))
+               : tryAgain(chosen, chosen.san + " " + translatePhrase("doesn't stop it."), theirReply)
     else if (isNone())
       finish(false, chosen.san + ". " + translatePhrase("Their move threatens nothing."), threatArrows(chosen), chosen)
     else if (record.accept.includes(uci))
@@ -731,7 +818,7 @@
   const NOUNS = { checks : ["check", "checks"], captures : ["capture", "captures"],
                   attacked : ["piece attacked", "pieces attacked"] }
   const countText = () => record.count + " " + translatePhrase(NOUNS[exercise][record.count == 1 ? 0 : 1]) +
-                          (record.count ? ": " + record.answer.join(", ") : "") + "."
+                          (record.count ? ": " + record.answer.map((x) => kind() == "squares" ? x.replace(/^P/, "") : x).join(", ") : "") + "."
   const NOT_ONE = { checks : "isn't a check.", captures : "isn't a capture." }
   // a move played: it stays on its square for a moment, green if it's one, red if
   // not, then goes back. No arrows while finding them (they'd give the earlier ones
@@ -792,7 +879,7 @@
     feedbackClass.value = ""
     sayAloud(squareWords(square, fileWords) + (marked.includes(square) ? "" : " " + translatePhrase("unmarked")) + ".")
   }
-  const pieceName = (square) => { const p = chess.get(square); return (p.type == "p" ? "P" : p.type.toUpperCase()) + square }
+  const pieceName = (square) => { const p = chess.get(square); return (p.type == "p" ? "" : p.type.toUpperCase()) + square }     // (a pawn: its square, as in a move)
   const answerSquares = () => record.answer.map((p) => p.slice(1))
 
   // That's All: the moves found, or the pieces marked, are the answer
@@ -989,13 +1076,15 @@
     feedbackClass.value = ""
     // (right after a hint is still not solved, and says so)
     const help = attempt.help == "hint" ? translateEnglishWords("Hint") : attempt.help == "scores" ? translateEnglishWords("Scores") : ""
-    verdict.value = { right : attempt.right, text,
-                      word : attempt.right ? translatePhrase("Solved!") : translatePhrase("Not solved") + (help ? " (" + help + ")" : "") }
+    if (firstGave) attempt.gave = firstGave
+    const late = right && !attempt.right && !attempt.help      // (found, but after a wrong answer: green, and not counted as solved)
+    verdict.value = { right : attempt.right || late, text,
+                      word : late ? translatePhrase("Found on the second try") : attempt.right ? translatePhrase("Solved!") : translatePhrase("Not solved") + (help ? " (" + help + ")" : "") }
     detail.value = translatePhrase("Play it out, or Next.")
     const next = toldNext ? "" : " " + detail.value
     toldNext = true
     if (right && chosen) {
-      solvedToTell = attempt.right
+      solvedToTell = attempt.right ? translatePhrase("Solved!") : late ? translatePhrase("Found on the second try") + "." : false
       po.play(chosen, { said, keepText : true, watch : false })
       po.markSquare(chosen.to, "green")
       return
@@ -1003,7 +1092,7 @@
     po.showFen(chess.fen())
     if (arrowList) setArrows(arrowList)
     // (right after a hint: "not solved" has been said)
-    const saidIt = attempt.right ? translatePhrase("Solved!") : right ? "" : translatePhrase("Not solved") + "."
+    const saidIt = attempt.right ? translatePhrase("Solved!") : late ? translatePhrase("Found on the second try") + "." : right ? "" : translatePhrase("Not solved") + "."
     const words = [chosen ? spoken(chosen) + "." : "", saidIt].filter(Boolean).join(" ") + next
     if (words) sayAloud(words.trim())
     po.playersTurn()

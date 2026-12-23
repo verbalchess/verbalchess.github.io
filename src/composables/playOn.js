@@ -398,5 +398,5 @@ export function usePlayOn({ opponent, sayAloud, sayAsOpponent, fileWords, classe
   return { boardFen, animateFen, availableMoves, squareMarks, arrows, showFen, setMarks, setArrows, flashArrows, markSquare,
            feedback, feedbackClass, spoken, IDLE, PLAYING, THINKING, OVER, phase, moves, cursor, rows, standingText,
            begin, stop, playersTurn, play, canGoBack, goBack, goToMove, hint, showHint, compare, compareNow, scoresShown, showScores,
-           scores : explore.lines, scoresThinking : explore.thinking, fen : () => chess ? chess.fen() : "" }
+           stopLooking : () => { stopScout(); explore.stop() }, scores : explore.lines, scoresThinking : explore.thinking, fen : () => chess ? chess.fen() : "" }
 }
