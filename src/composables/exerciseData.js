@@ -209,9 +209,18 @@ export function saveExerciseRating(exercise, rating) {
   storeExerciseRating(ratingKey(exercise), rating)
   logSet("exercise.rating." + ratingKey(exercise), rating)
 }
+// how far an exercise's slider goes: to the top of its last 100 points with more than one file
+// of positions to find (Attacked Pieces has none above 800; Henry, Dec 23)
+export async function highestRating(exercise) {
+  const index = await loadExerciseIndex()
+  const bands = EXERCISE_BUCKETS[exercise].some.flatMap((b) => Object.entries((index.buckets[b] || { bands : {} }).bands))
+  const top = (list) => Math.max(...list.map(([band]) => Number(band) + 100))
+  const plenty = bands.filter(([, files]) => files > 1)
+  return bands.length ? Math.min(HIGHEST_EXERCISE, top(plenty.length ? plenty : bands)) : HIGHEST_EXERCISE
+}
 // the player sets it (the slider, or said)
-export function setExerciseRating(exercise, r) {
-  const rating = NEW_RATING(Math.max(LOWEST_EXERCISE, Math.min(HIGHEST_EXERCISE, Math.round(r))))
+export function setExerciseRating(exercise, r, highest = HIGHEST_EXERCISE) {
+  const rating = NEW_RATING(Math.max(LOWEST_EXERCISE, Math.min(highest, Math.round(r))))
   saveExerciseRating(exercise, rating)
   return rating
 }

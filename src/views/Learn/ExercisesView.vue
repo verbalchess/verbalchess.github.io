@@ -28,7 +28,7 @@
       <!-- this exercise's rating, by a slider or said -->
       <div v-if="showState == SHOW_SLIDER" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
         <TopLine :style="styleTopline" :title="exerciseTitle + ': ' + ratingTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="sliderTopline"/>
-        <RatingSlider :style="styleMiddle" class="ex-slider" :title="ratingTitle" :lowest="LOWEST_EXERCISE" :highest="HIGHEST_EXERCISE"
+        <RatingSlider :style="styleMiddle" class="ex-slider" :title="ratingTitle" :lowest="LOWEST_EXERCISE" :highest="highest"
                       :value="sliderValue" :note="voiceOn ? sliderNote : ''" @change="setRating" />
         <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
       </div>
@@ -137,7 +137,7 @@
   import { warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
   import { keepOpen, closeOpen, loadAttempts } from '@/composables/attemptsData.js'
-  import { EXERCISE_LIST, NONE_SHARES, LOWEST_EXERCISE, HIGHEST_EXERCISE, setExerciseRating, asColour, queensOnly, loadExerciseIndex, nextExercise, loadExerciseSettings,
+  import { EXERCISE_LIST, NONE_SHARES, LOWEST_EXERCISE, HIGHEST_EXERCISE, setExerciseRating, highestRating, asColour, queensOnly, loadExerciseIndex, nextExercise, loadExerciseSettings,
            saveExerciseSettings, loadExerciseRating, saveExerciseRating, playerRating, rateAnswer, loadSeen,
            addSeen } from '@/composables/exerciseData.js'
 
@@ -398,7 +398,9 @@
     enterExercise()
     const thisStart = starts
     player = await playerRating(exercise)
+    const top = await highestRating(exercise).catch(() => HIGHEST_EXERCISE)     // (no index: said by startPosition)
     if (thisStart != starts) return
+    highest.value = top
     seen = loadSeen(exercise)
     startPosition()
   }
@@ -847,18 +849,19 @@
   const sliderNote = translatePhrase("Move the slider, or say the rating: command seventeen twenty four.")
   const voiceOn = connectionStore.getUseVoice != "no"
   const sliderValue = ref(1500)
+  const highest = ref(HIGHEST_EXERCISE)       // (this exercise's: where its positions run out)
   var ratingWasSet = false
   function showSlider(said) {
     if (!player || !ratingLine.value) return
     ratingWasSet = false
-    sliderValue.value = Math.max(LOWEST_EXERCISE, Math.min(HIGHEST_EXERCISE, Math.round(player.r)))
+    sliderValue.value = Math.max(LOWEST_EXERCISE, Math.min(highest.value, Math.round(player.r)))
     showState.value = SHOW_SLIDER
     emit("word-list", SLIDER_WORDS)
     if (said) sayAloud(ratingTitle + ": " + Math.round(player.r) + ". " + sliderNote)
   }
   function setRating(r) {
     if (r == Math.round(player.r)) return
-    player = setExerciseRating(exercise, r)
+    player = setExerciseRating(exercise, r, highest.value)
     sliderValue.value = player.r
     ratingWasSet = true
   }
