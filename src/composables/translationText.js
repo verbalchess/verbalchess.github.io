@@ -12382,6 +12382,62 @@ const phraseJson =
         "pt": "Os seus xeques"
     },
     {
+        "en": "Checks That Work",
+        "es": "Jaques que funcionan",
+        "fr": "Échecs qui marchent",
+        "de": "Schachgebote, die wirken",
+        "it": "Scacchi che funzionano",
+        "pt": "Xeques que funcionam"
+    },
+    {
+        "en": "None Work",
+        "es": "Ninguno",
+        "fr": "Aucun",
+        "de": "Keins wirkt",
+        "it": "Nessuno",
+        "pt": "Nenhum"
+    },
+    {
+        "en": "Play the check that works, or None Work.",
+        "es": "Juega el jaque que funciona, o Ninguno.",
+        "fr": "Jouez l'échec qui marche, ou Aucun.",
+        "de": "Spiele das Schachgebot, das wirkt, oder Keins wirkt.",
+        "it": "Gioca lo scacco che funziona, o Nessuno.",
+        "pt": "Jogue o xeque que funciona, ou Nenhum."
+    },
+    {
+        "en": "works",
+        "es": "funciona",
+        "fr": "marche",
+        "de": "wirkt",
+        "it": "funziona",
+        "pt": "funciona"
+    },
+    {
+        "en": "doesn't work",
+        "es": "no funciona",
+        "fr": "ne marche pas",
+        "de": "wirkt nicht",
+        "it": "non funziona",
+        "pt": "não funciona"
+    },
+    {
+        "en": "None of the checks work.",
+        "es": "Ninguno de los jaques funciona.",
+        "fr": "Aucun des échecs ne marche.",
+        "de": "Keins der Schachgebote wirkt.",
+        "it": "Nessuno degli scacchi funziona.",
+        "pt": "Nenhum dos xeques funciona."
+    },
+    {
+        "en": "none of the checks work.",
+        "es": "ninguno de los jaques funciona.",
+        "fr": "aucun des échecs ne marche.",
+        "de": "keins der Schachgebote wirkt.",
+        "it": "nessuno degli scacchi funziona.",
+        "pt": "nenhum dos xeques funciona."
+    },
+    {
         "en": "Your Captures",
         "es": "Tus capturas",
         "fr": "Vos prises",
