@@ -13,11 +13,12 @@ import { nativeApp } from '@/composables/nativeBridge.js'
 
 const KEY = "usagePing"                       // { id, last : "YYYY-MM-DD", screens : [] }
 const ENDPOINT = "https://www.chessvis.com/app_usage_ping.php"
-const OUR_SITE = /^verbalchess\.github\.io$|^(www\.)?chessvis\.com$/      // the free app; the ChessVis build
+const OUR_SITE = /^verbalchess\.github\.io$|^(www\.)?verbalchess\.fun$|^(www\.)?chessvis\.com$/   // the free app (two addresses); the ChessVis build
 const MAX_SCREENS = 30
 
 // (the import's report, importPing.js, carries the same random id)
-export const pingsAllowed = () => OUR_SITE.test(location.hostname) && !!CLOUD_VOICES_HOST
+// (never Classic, the server build, which was at verbalchess.fun)
+export const pingsAllowed = () => import.meta.env.VITE_STANDALONE == "yes" && OUR_SITE.test(location.hostname) && !!CLOUD_VOICES_HOST
 export function installId() {
   const state = read()
   if (!state.id)

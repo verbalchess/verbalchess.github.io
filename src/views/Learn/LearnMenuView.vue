@@ -42,6 +42,7 @@
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
+  import { BOOKS } from '@/lessons/books.js'
   import { bookIsIn } from '@/lessons/translate.js'
   import { openedFrom } from '@/composables/menuReturn.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
@@ -72,14 +73,12 @@
   const exercises = { label : translateEnglishWords("Exercises"), words : ["exercises", "exercise"], where : "/exercises" }
   // real endgames from real games, at the player's level (EndgameView.vue)
   const endgames = { label : translatePhrase("Endgame Trainer"), words : ["endgame", "endgames", "trainer"], where : "/endgames" }
-  // Capablanca's book, move by move (LessonsView.vue)
-  const fundamentals = { label : translatePhrase("Chess Fundamentals by Capablanca"), words : ["fundamentals", "chess"], where : "/fundamentals" }
-  // Lasker's lectures, games with side lines: the same screen
-  const commonSense = { label : translatePhrase("Common Sense in Chess by Lasker"), words : ["common", "sense"], where : "/commonsense" }
   const language = connectionStore.getLanguageInUse
-  // (for everyone since 4.1; the books in the languages they've been translated into)
-  const menuItems = [myGames, ...(bookIsIn("chess_fundamentals", language) ? [fundamentals] : []), exercises, endgames, coach, ...(bookIsIn("common_sense", language) ? [commonSense] : [])]
-  const WORDS = "command done explain mute listen scroll up down games my exercises exercise endgame endgames trainer chess fundamentals common sense study coach lesson"
+  // the interactive books (lessons/books.js, LessonsView.vue), those in the player's language.
+  // The first comes after My Games, the others at the end
+  const books = BOOKS.map((b) => ({ label : translatePhrase(b.menu), words : b.words, where : b.where, first : b == BOOKS[0], here : bookIsIn(b.id, language) }))
+  const menuItems = [myGames, ...books.filter((b) => b.here && b.first), exercises, endgames, coach, ...books.filter((b) => b.here && !b.first)]
+  const WORDS = "command done explain mute listen scroll up down " + [...new Set(menuItems.flatMap((m) => m.words))].join(" ")
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1

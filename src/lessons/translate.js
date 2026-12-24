@@ -1,4 +1,4 @@
-// A book in the player's language. The books (chess_fundamentals.json, common_sense.json) are
+// A book in the player's language. The books (books.js) are
 // in English; src/lessons/<language>/<book>.json gives each text its translation:
 //   { "English text" : "la traducción" }
 // scripts/book_texts.py lists the texts and checks a translation. A book is offered in a

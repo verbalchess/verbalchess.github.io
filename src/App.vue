@@ -514,6 +514,7 @@
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import { rememberScreen, screenToResume } from '@/composables/resumeScreen.js'
   import { noteScreen, pingIfNewDay } from '@/composables/usagePing.js'
+  import { BOOKS, bookAt } from '@/lessons/books.js'
   import { sendWaitingReport } from '@/composables/importPing.js'
 
   import { translateEnglishWords, translateForeignWords, setTranslationLanguage, translatePhrase } from '@/composables/translation';
@@ -703,8 +704,8 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_REVIEW_GAMES = 101       // My Games: one game explained, its turning points
   const SHOW_LEARN_MENU = 102         // Learn & My Games: My Games, Exercises, Study With Your Coach
   const SHOW_EXERCISES = 103          // Learn & My Games > Exercises: Their Threats, Your Checks, ...
-  const SHOW_LESSONS = 106           // Learn & My Games > Chess Fundamentals, Common Sense in Chess
-  const lessonsBook = ref("chess_fundamentals")
+  const SHOW_LESSONS = 106           // Learn & My Games > the interactive books
+  const lessonsBook = ref(BOOKS[0].id)
   const SHOW_ENDGAMES = 105          // Learn & My Games > Endgame Trainer
   const SHOW_EXPLORER = 84
   const SHOW_OPENINGS_MENU = 85
@@ -1845,7 +1846,7 @@ import { storage } from '@/composables/profileStorage.js'
         "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
         "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
         "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
-        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/exercises", "/endgames", "/fundamentals", "/commonsense" ]
+        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/exercises", "/endgames", ...BOOKS.map((b) => b.where) ]
 
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
@@ -1855,7 +1856,12 @@ import { storage } from '@/composables/profileStorage.js'
       destination = "/"
     rememberScreen(destination)
     noteScreen(destination)              // for the day's usage ping (usagePing.js)
-    switch (destination) {
+    const book = bookAt(destination)
+    if (book) {                          // one of the interactive books (lessons/books.js)
+      lessonsBook.value = book.id
+      showState.value = SHOW_LESSONS
+    }
+    else switch (destination) {
       case "initAudio" :
         startAudioContext();
         break
@@ -2036,11 +2042,6 @@ import { storage } from '@/composables/profileStorage.js'
         break
       case "/exercises" :
         showState.value = SHOW_EXERCISES
-        break
-      case "/fundamentals" :
-      case "/commonsense" :
-        lessonsBook.value = destination == "/commonsense" ? "common_sense" : "chess_fundamentals"
-        showState.value = SHOW_LESSONS
         break
       case "/endgames" :
         showState.value = SHOW_ENDGAMES
