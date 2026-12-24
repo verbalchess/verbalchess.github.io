@@ -20,8 +20,7 @@
 // position (start_fen), and passes them to Game History and Game Review.
 //
 // The options and the one open game live in connectionStore (localStorage).
-// Finished games are kept in localStorage too ("engineGameHistory"), newest
-// first, up to MAX_HISTORY_GAMES; a game is about 5 KB, so that's ~1 MB at most.
+// Finished games are kept in IndexedDB, all of them (engineGames.js).
 
 import { Chess } from 'chess.js'
 import { useConnectionStore } from '@/stores/connectionStore'
@@ -30,27 +29,12 @@ import { getMaiaMove, maiaRating } from '@/composables/maiaEngine.js'
 import { ODDS_NONE, isValidOdds, oddsStartFen } from '@/composables/pieceOdds.js'
 import { openingBookMove } from '@/composables/openingBook.js'
 import { logAdd } from '@/composables/userData.js'
-import { storage } from '@/composables/profileStorage.js'
+import { allGames, putGames } from '@/composables/engineGames.js'
 
 // the book covers the first moves only (openings.json: 6 half-moves)
 const OPENING_BOOK_HALF_MOVES = 6
 
 const INITIAL_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
-const HISTORY_KEY = "engineGameHistory"
-const MAX_HISTORY_GAMES = 200
-
-function loadHistory() {
-  try {
-    const games = JSON.parse(storage.getItem(HISTORY_KEY))
-    return Array.isArray(games) ? games : []
-  } catch (e) {
-    return []
-  }
-}
-
-function saveHistory(games) {
-  storage.setItem(HISTORY_KEY, JSON.stringify(games.slice(0, MAX_HISTORY_GAMES)))
-}
 
 // The game's position has come up three times (a draw). chess.js can't tell from
 // a FEN alone, which has no history: counted from the game's positions.
@@ -76,36 +60,30 @@ function gameResult(game) {
 function archiveGame(game) {
   if (game == null || game.sans.length == 0)
     return
-  const games = loadHistory().filter((g) => g.gameid != game.gameid)
   const archived = { ...game, ended : Date.now(), result : gameResult(game) }
-  games.unshift(archived)
-  saveHistory(games)
+  putGames([archived])
   logAdd("games", archived.gameid, archived)
 }
 
-// a game from ChessVis (chessvisImport.js; its cvid is ChessVis's game id): into its
-// place, once, and to the other devices
-export function addImportedGame(game) {
-  if (loadHistory().some((g) => g.cvid != null && g.cvid == game.cvid))
-    return false
-  mergeGame(game)
-  logAdd("games", game.gameid, game)
-  return true
+// games from ChessVis (chessvisImport.js; a game's cvid is ChessVis's game id): each once,
+// and to the other devices. How many were new.
+export async function addImportedGames(games) {
+  const here = new Set((await allGames()).filter((g) => g.cvid != null).map((g) => g.cvid))
+  const fresh = games.filter((g) => !here.has(g.cvid))
+  await putGames(fresh)
+  for (const game of fresh)
+    logAdd("games", game.gameid, game)
+  return fresh.length
 }
 
-// a game from another device: into its place, newest first
+// a game from another device
 export function mergeGame(game) {
-  if (!game || game.gameid == null)
-    return
-  const games = loadHistory().filter((g) => g.gameid != game.gameid)
-  games.push(game)
-  games.sort((a, b) => (b.ended || b.gameid) - (a.ended || a.gameid))
-  saveHistory(games)
+  putGames([game])
 }
 
-// the games as saved (for the change log's first entries)
+// the games as saved, newest first (for the change log's first entries)
 export function savedGames() {
-  return loadHistory()
+  return allGames()
 }
 
 // A score as Game Review shows it, from White's point of view like the
@@ -370,8 +348,8 @@ export function localGameInProgress(formData, callback) {
 
 // The open game first, then the finished ones, newest first. As the server,
 // only games with more than two moves by each side are listed.
-function listedGames() {
-  const games = loadHistory()
+async function listedGames() {
+  const games = await allGames()
   const open = useConnectionStore().getEngineOpenGame
   if (open != null)
     games.unshift({ ...open, result : "*" })
@@ -383,8 +361,8 @@ export function localGamesForExport() {
   return listedGames()
 }
 
-export function localGameHistory(formData, callback) {
-  const listed = listedGames()
+export async function localGameHistory(formData, callback) {
+  const listed = await listedGames()
   callback({
     game_count : listed.length,
     id : listed.map((g) => g.gameid).join("\t"),
@@ -401,10 +379,10 @@ export function localGameHistory(formData, callback) {
 }
 
 // One game, the open one or a finished one, for Game Review.
-export function localGetGame(formData, callback) {
+export async function localGetGame(formData, callback) {
   const open = useConnectionStore().getEngineOpenGame
   const game = (open != null && open.gameid == formData.id) ? open :
-               loadHistory().find((g) => g.gameid == formData.id)
+               (await allGames()).find((g) => g.gameid == formData.id)
   if (game == null) {
     callback({ error : "This game isn't on this device." })
     return

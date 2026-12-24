@@ -14062,6 +14062,46 @@ const phraseJson =
         "pt": "Mantenha os seus dispositivos em dia, com uma cópia de segurança: ligue o seu próprio Dropbox."
     },
     {
+        "en": "With years of history, this can take a few minutes. Please keep the app open.",
+        "es": "Con años de historial, puede tardar unos minutos. Mantén la app abierta.",
+        "fr": "Avec des années d'historique, cela peut prendre quelques minutes. Gardez l'application ouverte.",
+        "de": "Bei jahrelangem Verlauf kann das ein paar Minuten dauern. Bitte lass die App geöffnet.",
+        "it": "Con anni di cronologia può richiedere qualche minuto. Tieni aperta l'app.",
+        "pt": "Com anos de histórico, pode demorar alguns minutos. Mantenha a aplicação aberta."
+    },
+    {
+        "en": "You used the old app without an account, so your data is only on this device. To have a backup, or to use it on your other devices, connect your own Dropbox.",
+        "es": "Usabas la app anterior sin cuenta, así que tus datos solo están en este dispositivo. Para tener una copia de seguridad, o usarlos en tus otros dispositivos, conecta tu propio Dropbox.",
+        "fr": "Vous utilisiez l'ancienne application sans compte : vos données ne sont donc que sur cet appareil. Pour avoir une sauvegarde, ou les utiliser sur vos autres appareils, connectez votre propre Dropbox.",
+        "de": "Du hast die alte App ohne Konto benutzt, deshalb sind deine Daten nur auf diesem Gerät. Für eine Sicherung oder für deine anderen Geräte verbinde dein eigenes Dropbox.",
+        "it": "Usavi la vecchia app senza un account, quindi i tuoi dati sono solo su questo dispositivo. Per avere un backup, o usarli sugli altri tuoi dispositivi, collega il tuo Dropbox.",
+        "pt": "Usava a aplicação antiga sem conta, por isso os seus dados estão apenas neste dispositivo. Para ter uma cópia de segurança, ou usá-los nos seus outros dispositivos, ligue o seu próprio Dropbox."
+    },
+    {
+        "en": "We couldn't find your data with the old app's guest sign-in. Try again, and if it still doesn't work, write to us at {1} and we'll look for it.",
+        "es": "No hemos encontrado tus datos con el acceso de invitado de la app anterior. Inténtalo de nuevo y, si sigue sin funcionar, escríbenos a {1} y los buscaremos.",
+        "fr": "Nous n'avons pas trouvé vos données avec l'accès invité de l'ancienne application. Réessayez et, si cela ne marche toujours pas, écrivez-nous à {1} et nous les chercherons.",
+        "de": "Mit dem Gastzugang der alten App konnten wir deine Daten nicht finden. Versuch es noch einmal, und wenn es wieder nicht klappt, schreib uns an {1}, dann suchen wir danach.",
+        "it": "Non abbiamo trovato i tuoi dati con l'accesso ospite della vecchia app. Riprova e, se ancora non funziona, scrivici a {1} e li cercheremo.",
+        "pt": "Não encontrámos os seus dados com o acesso de convidado da aplicação antiga. Tente novamente e, se continuar a não funcionar, escreva-nos para {1} e nós procuramo-los."
+    },
+    {
+        "en": "Try Again",
+        "es": "Intentar de nuevo",
+        "fr": "Réessayer",
+        "de": "Nochmals versuchen",
+        "it": "Riprova",
+        "pt": "Tentar novamente"
+    },
+    {
+        "en": "The old app's sign-in no longer works. Sign in once more to bring your data over.",
+        "es": "El acceso de la app anterior ya no funciona. Inicia sesión una vez más para traer tus datos.",
+        "fr": "La connexion de l'ancienne application ne fonctionne plus. Connectez-vous encore une fois pour récupérer vos données.",
+        "de": "Die Anmeldung der alten App funktioniert nicht mehr. Melde dich noch einmal an, um deine Daten zu übernehmen.",
+        "it": "L'accesso della vecchia app non funziona più. Accedi ancora una volta per portare qui i tuoi dati.",
+        "pt": "O início de sessão da aplicação antiga já não funciona. Inicie sessão mais uma vez para trazer os seus dados."
+    },
+    {
         "en": "Your data has moved",
         "es": "Tus datos se han trasladado",
         "fr": "Vos données ont déménagé",

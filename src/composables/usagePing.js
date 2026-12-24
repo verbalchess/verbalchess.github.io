@@ -16,6 +16,15 @@ const ENDPOINT = "https://www.chessvis.com/app_usage_ping.php"
 const OUR_SITE = /^verbalchess\.github\.io$|^(www\.)?chessvis\.com$/      // the free app; the ChessVis build
 const MAX_SCREENS = 30
 
+// (the import's report, importPing.js, carries the same random id)
+export const pingsAllowed = () => OUR_SITE.test(location.hostname) && !!CLOUD_VOICES_HOST
+export function installId() {
+  const state = read()
+  if (!state.id)
+    write({ ...state, id : newId() })
+  return read().id || newId()
+}
+
 function read() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} }
 }
@@ -46,7 +55,7 @@ export function noteScreen(path) {
 
 // the day's ping, if it hasn't gone yet today
 export function pingIfNewDay({ language = "en", voiceOn = false, standalone = true } = {}) {
-  if (!OUR_SITE.test(location.hostname) || !CLOUD_VOICES_HOST) return
+  if (!pingsAllowed()) return
   const state = read()
   const day = today()
   if (state.last == day) return

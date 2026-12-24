@@ -514,6 +514,7 @@
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import { rememberScreen, screenToResume } from '@/composables/resumeScreen.js'
   import { noteScreen, pingIfNewDay } from '@/composables/usagePing.js'
+  import { sendWaitingReport } from '@/composables/importPing.js'
 
   import { translateEnglishWords, translateForeignWords, setTranslationLanguage, translatePhrase } from '@/composables/translation';
   import { getCompleteWordlist } from "@/composables/translationText";
@@ -2245,6 +2246,8 @@ import { storage } from '@/composables/profileStorage.js'
       startAutoSync()
       autoPullOldChessvis()           // an old user's data (ChessVis, the Verbal apps, verbalchess.fun), once
     })
+
+    sendWaitingReport()               // how the old data's import went, if that didn't get through
 
     // the day's usage ping
     const usagePing = () => pingIfNewDay({ language : connectionStore.getLanguageInUse,
