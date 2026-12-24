@@ -123,6 +123,7 @@
   import { warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { storage } from '@/composables/profileStorage.js'
   import { endgameCombos, askedCombo } from '@/composables/endgameData.js'
+  import { markStep } from '@/composables/firstSteps.js'
   import { openedFrom, menuToReturnTo } from '@/composables/menuReturn.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -735,6 +736,7 @@
     mode.value = FINISHED
     busy = false
     markLessonDone(lesson.id)
+    if (about.beginner && book.chapters.flatMap((c) => c.sections.flatMap((x) => x.lessons)).every((id) => lessonsDone()[id])) markStep("lessons")      // (the tick in First Steps)
     question(lesson.end)
     setToolbar()
     openWaiting()
@@ -978,7 +980,7 @@
 
   function topline(what) {
     if (what == "microphone") setMuted(!microphoneIsMuted.value)
-    else if (what == "done" && showState.value == SHOW_LIST) emit("where-next", menuToReturnTo(about.where, "/learnmenu"))
+    else if (what == "done" && showState.value == SHOW_LIST) emit("where-next", menuToReturnTo(about.where, about.beginner ? "/firststepsmenu" : "/learnmenu"))
     else if (what == "done") showList()
   }
   function setMuted(muted) {

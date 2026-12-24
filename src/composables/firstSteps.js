@@ -5,6 +5,8 @@
 // piece: "r", "b", "q", "k", "n" or "p" (a white pawn); own, theirs: the squares of the white and
 // black pawns; foes: other black pieces, { square : "r" }, which only the king meets
 
+import { storage } from '@/composables/profileStorage.js'
+
 const LINES = { r : [[0, 1], [0, -1], [1, 0], [-1, 0]], b : [[1, 1], [1, -1], [-1, 1], [-1, -1]] }
 LINES.q = LINES.k = [...LINES.r, ...LINES.b]
 const JUMPS = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]]
@@ -181,3 +183,54 @@ export const PLACES = [
   { n : "f3", b : "c3", own : ["a2", "h2"], theirs : ["a6", "h6"], best : "b" }
 ]
 export const tradeToJudge = (round) => any(TRADES[round])
+
+// ---- setting up the board: what to find, and the piece that then stands there
+export const SETUP = [
+  { find : ["h1"] }, { find : ["a1", "h1"], piece : "wr" }, { find : ["b1", "g1"], piece : "wn" }, { find : ["c1", "f1"], piece : "wb" },
+  { find : ["d1"], piece : "wq" }, { find : ["e1"], piece : "wk" }, { find : ["d8"], piece : "bq" }, { find : ["e8"], piece : "bk" }
+]
+const row = (rank, pieces) => Object.fromEntries([...pieces].map((p, i) => ["abcdefgh"[i] + rank, p]))
+const men = (rank, colour, pieces) => Object.fromEntries(Object.entries(row(rank, pieces)).map(([s, p]) => [s, colour + p]))
+export const WHITE_PAWNS = men(2, "w", "pppppppp")
+export const FULL_BOARD = { ...men(1, "w", "rnbqkbnr"), ...WHITE_PAWNS, ...men(7, "b", "pppppppp"), ...men(8, "b", "rnbqkbnr") }
+
+// ---- reading moves. play: make the move that is written; which: how is this move written
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+export const WRITTEN = [
+  { fen : START, move : "e4" },
+  { fen : "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", move : "Nf3" },
+  { fen : "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4", move : "Bxc6" },
+  { fen : "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", move : "exd5" },
+  { fen : "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4", move : "O-O" },
+  { fen : "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", move : "Rd8#" },
+  { fen : "8/4P1k1/8/8/8/8/8/4K3 w - - 0 1", move : "e8=Q" }
+]
+export const TO_NAME = [
+  { fen : "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", move : "Bc4", others : ["Nc4", "Bc5"] },
+  { fen : "6k1/5pp1/7p/8/8/8/5PPP/4R1K1 w - - 0 1", move : "Re8+", others : ["Re8#", "Rxe8"] },
+  { fen : "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 4", move : "Qxf7#", others : ["Qf7+", "Bxf7#"] },
+  { fen : "r3kbnr/pppq1ppp/2npb3/4p3/4P3/2NPB3/PPPQ1PPP/R3KBNR w KQkq - 0 7", move : "O-O-O", others : ["O-O", "Kc1"] }
+]
+
+// ---- how games end: what is it, with Black (or White) to move?
+export const ENDS = [
+  { fen : "4R1k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1", is : "white" },
+  { fen : "4R1k1/5pp1/7p/8/8/8/5PPP/6K1 b - - 0 1", is : "on" },
+  { fen : "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", is : "draw", why : "stalemate" },
+  { fen : "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3", is : "black" },
+  { fen : "8/8/4k3/8/3B4/4K3/8/8 b - - 0 1", is : "draw", why : "few" }
+]
+
+// ---- the way through First Steps, for the ticks in the menu and "what's next" (this device only)
+export const PIECES = ["rook", "bishop", "queen", "king", "knight", "pawn", "values"]
+export const PATH = ["setup", "squares", ...PIECES, "game", "notation", "lessons", "ends", "firstgame"]
+export const addressOf = (step) => step == "lessons" ? "/firststeps" : "/firststeps_" + step
+const DONE_KEY = "firstStepsDone"
+export function stepsDone() {
+  try { return JSON.parse(storage.getItem(DONE_KEY)) || {} } catch (error) { return {} }
+}
+export function markStep(step) {
+  try { storage.setItem(DONE_KEY, JSON.stringify({ ...stepsDone(), [step] : Date.now() })) } catch (error) {}
+}
+// the step after this one (withLessons: First Lessons is there in the player's language)
+export const stepAfter = (step, withLessons) => PATH.slice(PATH.indexOf(step) + 1).find((s) => s != "lessons" || withLessons) || null

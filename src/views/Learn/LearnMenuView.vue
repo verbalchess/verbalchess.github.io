@@ -43,6 +43,7 @@
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { BOOKS } from '@/lessons/books.js'
   import { bookIsIn } from '@/lessons/translate.js'
+  import { PIECES, stepsDone, addressOf } from '@/composables/firstSteps.js'
   import { openedFrom } from '@/composables/menuReturn.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
 
@@ -50,7 +51,7 @@
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
     wordsSaidTrigger : { type : Number, default : 0 },
-    menu : { type : String, default : "learn" }        // learn, or one under it: firststeps, books
+    menu : { type : String, default : "learn" }        // learn, or one under it: firststeps, pieces, books
   })
 
   const connectionStore = useConnectionStore()
@@ -79,6 +80,11 @@
   const books = BOOKS.filter((b) => bookIsIn(b.id, language)).map((b) => ({ label : translatePhrase(b.menu), words : b.words, where : b.where, beginner : !!b.beginner }))
   // Learn, with two menus of its own under it (Henry, Dec 24): First Steps (FirstStepsView.vue)
   // and Interactive Books
+  const done = stepsDone()                         // (a tick for what's been finished)
+  const step = (what, label, words) => ({ label : translatePhrase(label) + (done[what] ? " ✓" : ""), words, where : addressOf(what) })
+  const pieces = [step("rook", "The Rook", ["rook"]), step("bishop", "The Bishop", ["bishop"]), step("queen", "The Queen", ["queen"]),
+                  step("king", "The King", ["king"]), step("knight", "The Knight", ["knight"]), step("pawn", "The Pawn", ["pawn"]),
+                  step("values", "Piece Values", ["values"])]
   const MENUS = {
     learn : { here : "/learnmenu", back : "/", remember : "learn", items : [
       { label : translatePhrase("First Steps"), words : ["first", "steps"], where : "/firststepsmenu" },
@@ -86,22 +92,21 @@
       ...(books.some((b) => !b.beginner) ? [{ label : translatePhrase("Interactive Books"), words : ["books"], where : "/booksmenu" }] : []),
       exercises, endgames, coach, myGames] },
     firststeps : { here : "/firststepsmenu", back : "/learnmenu", remember : "firststeps", title : translatePhrase("First Steps"), items : [
-      { label : translatePhrase("Find the Square"), words : ["square", "squares", "find"], where : "/firststeps_squares" },
-      { label : translatePhrase("The Rook"), words : ["rook"], where : "/firststeps_rook" },
-      { label : translatePhrase("The Bishop"), words : ["bishop"], where : "/firststeps_bishop" },
-      { label : translatePhrase("The Queen"), words : ["queen"], where : "/firststeps_queen" },
-      { label : translatePhrase("The King"), words : ["king"], where : "/firststeps_king" },
-      { label : translatePhrase("The Knight"), words : ["knight"], where : "/firststeps_knight" },
-      { label : translatePhrase("The Pawn"), words : ["pawn"], where : "/firststeps_pawn" },
-      { label : translatePhrase("Piece Values"), words : ["values"], where : "/firststeps_values" },
-      { label : translatePhrase("The Pawn Game"), words : ["game"], where : "/firststeps_game" },
-      ...books.filter((b) => b.beginner)] },
+      step("setup", "Set Up the Board", ["set", "board"]),
+      step("squares", "Find the Square", ["square", "squares", "find"]),
+      { label : translatePhrase("The Pieces") + (PIECES.every((p) => done[p]) ? " ✓" : ""), words : ["pieces"], where : "/piecesmenu" },
+      step("game", "The Pawn Game", ["game"]),
+      step("notation", "Reading Moves", ["reading", "moves"]),
+      ...books.filter((b) => b.beginner),
+      step("ends", "How Games End", ["how", "end"]),
+      step("firstgame", "Your First Game", ["your", "play"])] },
+    pieces : { here : "/piecesmenu", back : "/firststepsmenu", remember : "pieces", title : translatePhrase("The Pieces"), items : pieces },
     books : { here : "/booksmenu", back : "/learnmenu", remember : "books", title : translatePhrase("Interactive Books"), items : books.filter((b) => !b.beginner) }
   }
   const menu = MENUS[props.menu]
   const menuItems = menu.items
-  // a book can still be named from Learn itself ("command fundamentals"), as before
-  const shortcuts = props.menu == "learn" ? books.filter((b) => !b.beginner) : []
+  // a book can still be named from Learn itself ("command fundamentals"), and a piece from First Steps
+  const shortcuts = props.menu == "learn" ? books.filter((b) => !b.beginner) : props.menu == "firststeps" ? pieces : []
   const WORDS = "command done explain mute listen scroll up down " + [...new Set([...menuItems, ...shortcuts].flatMap((m) => m.words))].join(" ")
   emit("word-list", WORDS)
 
@@ -143,7 +148,7 @@
 
   function explainTourInitialize() {
     showState.value = SHOW_EXPLAINTOUR
-    explainTourScreen.value = "learn_menu"
+    explainTourScreen.value = ["firststeps", "pieces"].includes(props.menu) ? "first_steps_board" : "learn_menu"
     emit("word-list", connectionStore.getExplainTourWords)
   }
 
@@ -179,7 +184,7 @@
       const i = menuItems.findIndex((m) => m.words.some(has))
       if (i >= 0) { go(i); return }
       const book = shortcuts.find((m) => m.words.some(has))
-      if (book) { openedFrom(book.where, "/learnmenu"); emit("where-next", book.where) }
+      if (book) { openedFrom(book.where, menu.here); emit("where-next", book.where) }
     }
   })
 </script>

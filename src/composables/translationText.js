@@ -4978,6 +4978,22 @@ const rawJson = [
         "de": "schwer",
         "it": "difficile",
         "pt": "difícil"
+    },
+    {
+        "en": "reading",
+        "es": "leer",
+        "fr": "lire",
+        "de": "lesen",
+        "it": "leggere",
+        "pt": "ler"
+    },
+    {
+        "en": "how",
+        "es": "cómo",
+        "fr": "comment",
+        "de": "wie",
+        "it": "come",
+        "pt": "como"
     }
 ]
 
@@ -16252,6 +16268,438 @@ const phraseJson =
         "de": "Das war die schwerste Stufe. Jetzt kannst du richtige Partien spielen.",
         "it": "Era il livello più difficile. Ora puoi giocare partite vere.",
         "pt": "Esse era o nível mais difícil. Agora você pode jogar partidas de verdade."
+    },
+    {
+        "en": "Set Up the Board",
+        "es": "Coloca las piezas",
+        "fr": "Installe les pièces",
+        "de": "Stelle das Brett auf",
+        "it": "Prepara la scacchiera",
+        "pt": "Arrume o tabuleiro"
+    },
+    {
+        "en": "The Pieces",
+        "es": "Las piezas",
+        "fr": "Les pièces",
+        "de": "Die Figuren",
+        "it": "I pezzi",
+        "pt": "As peças"
+    },
+    {
+        "en": "Reading Moves",
+        "es": "Leer jugadas",
+        "fr": "Lire les coups",
+        "de": "Züge lesen",
+        "it": "Leggere le mosse",
+        "pt": "Ler os lances"
+    },
+    {
+        "en": "How Games End",
+        "es": "Cómo acaban las partidas",
+        "fr": "Comment finissent les parties",
+        "de": "Wie Partien enden",
+        "it": "Come finiscono le partite",
+        "pt": "Como as partidas terminam"
+    },
+    {
+        "en": "Your First Game",
+        "es": "Tu primera partida",
+        "fr": "Ta première partie",
+        "de": "Deine erste Partie",
+        "it": "La tua prima partita",
+        "pt": "A sua primeira partida"
+    },
+    {
+        "en": "Go On",
+        "es": "Seguir",
+        "fr": "Continuer",
+        "de": "Weitermachen",
+        "it": "Avanti",
+        "pt": "Continuar"
+    },
+    {
+        "en": "That's the starting position. White always moves first.",
+        "es": "Esta es la posición inicial. Las blancas siempre empiezan.",
+        "fr": "Voilà la position de départ. Les blancs commencent toujours.",
+        "de": "Das ist die Ausgangsstellung. Weiß zieht immer zuerst.",
+        "it": "Questa è la posizione iniziale. Il bianco muove sempre per primo.",
+        "pt": "Esta é a posição inicial. As brancas sempre começam."
+    },
+    {
+        "en": "Turn the board so that each player has a light square in the corner on the right.",
+        "es": "Gira el tablero para que cada jugador tenga una casilla clara en la esquina de su derecha.",
+        "fr": "Tourne l'échiquier pour que chaque joueur ait une case claire dans le coin à sa droite.",
+        "de": "Dreh das Brett so, dass jeder Spieler rechts in der Ecke ein helles Feld hat.",
+        "it": "Gira la scacchiera in modo che ogni giocatore abbia una casella chiara nell'angolo a destra.",
+        "pt": "Vire o tabuleiro para que cada jogador tenha uma casa clara no canto à direita."
+    },
+    {
+        "en": "You are White, at the bottom. Tap the light corner square on your right.",
+        "es": "Llevas las blancas, abajo. Toca la casilla clara de la esquina a tu derecha.",
+        "fr": "Tu as les blancs, en bas. Touche la case claire du coin à ta droite.",
+        "de": "Du hast Weiß, unten. Tippe auf das helle Eckfeld rechts.",
+        "it": "Hai il bianco, in basso. Tocca la casella chiara nell'angolo alla tua destra.",
+        "pt": "Você joga de brancas, embaixo. Toque na casa clara do canto à sua direita."
+    },
+    {
+        "en": "The rooks stand in the corners. Tap both squares.",
+        "es": "Las torres van en las esquinas. Toca las dos casillas.",
+        "fr": "Les tours vont dans les coins. Touche les deux cases.",
+        "de": "Die Türme stehen in den Ecken. Tippe auf beide Felder.",
+        "it": "Le torri stanno negli angoli. Tocca le due caselle.",
+        "pt": "As torres ficam nos cantos. Toque nas duas casas."
+    },
+    {
+        "en": "The knights stand next to the rooks. Tap both squares.",
+        "es": "Los caballos van junto a las torres. Toca las dos casillas.",
+        "fr": "Les cavaliers vont à côté des tours. Touche les deux cases.",
+        "de": "Die Springer stehen neben den Türmen. Tippe auf beide Felder.",
+        "it": "I cavalli stanno accanto alle torri. Tocca le due caselle.",
+        "pt": "Os cavalos ficam ao lado das torres. Toque nas duas casas."
+    },
+    {
+        "en": "The bishops stand next to the knights. Tap both squares.",
+        "es": "Los alfiles van junto a los caballos. Toca las dos casillas.",
+        "fr": "Les fous vont à côté des cavaliers. Touche les deux cases.",
+        "de": "Die Läufer stehen neben den Springern. Tippe auf beide Felder.",
+        "it": "Gli alfieri stanno accanto ai cavalli. Tocca le due caselle.",
+        "pt": "Os bispos ficam ao lado dos cavalos. Toque nas duas casas."
+    },
+    {
+        "en": "The queen starts on her own color: the white queen on a light square.",
+        "es": "La dama empieza en su color: la dama blanca en una casilla clara.",
+        "fr": "La dame commence sur sa couleur : la dame blanche sur une case claire.",
+        "de": "Die Dame beginnt auf ihrer Farbe: die weiße Dame auf einem hellen Feld.",
+        "it": "La donna parte sul suo colore: la donna bianca su una casella chiara.",
+        "pt": "A dama começa na sua cor: a dama branca numa casa clara."
+    },
+    {
+        "en": "One square is left in this row.",
+        "es": "Queda una casilla en esta fila.",
+        "fr": "Il reste une case dans cette rangée.",
+        "de": "In dieser Reihe ist noch ein Feld frei.",
+        "it": "In questa traversa resta una casella.",
+        "pt": "Resta uma casa nesta fileira."
+    },
+    {
+        "en": "The pawns fill the next row. Black's pieces stand straight across from yours, so queen faces queen.",
+        "es": "Los peones llenan la fila siguiente. Las piezas negras están justo enfrente de las tuyas: dama frente a dama.",
+        "fr": "Les pions remplissent la rangée suivante. Les pièces noires sont juste en face des tiennes : dame face à dame.",
+        "de": "Die Bauern füllen die nächste Reihe. Die schwarzen Figuren stehen deinen genau gegenüber: Dame gegenüber Dame.",
+        "it": "I pedoni riempiono la traversa successiva. I pezzi neri stanno proprio di fronte ai tuoi: donna di fronte a donna.",
+        "pt": "Os peões ocupam a fileira seguinte. As peças pretas ficam bem em frente às suas: dama de frente para dama."
+    },
+    {
+        "en": "Tap the square where the white queen starts.",
+        "es": "Toca la casilla donde empieza la dama blanca.",
+        "fr": "Touche la case de départ de la dame blanche.",
+        "de": "Tippe auf das Feld, auf dem die weiße Dame beginnt.",
+        "it": "Tocca la casella di partenza della donna bianca.",
+        "pt": "Toque na casa onde começa a dama branca."
+    },
+    {
+        "en": "Tap the square where the white king starts.",
+        "es": "Toca la casilla donde empieza el rey blanco.",
+        "fr": "Touche la case de départ du roi blanc.",
+        "de": "Tippe auf das Feld, auf dem der weiße König beginnt.",
+        "it": "Tocca la casella di partenza del re bianco.",
+        "pt": "Toque na casa onde começa o rei branco."
+    },
+    {
+        "en": "Tap the square where the black queen starts.",
+        "es": "Toca la casilla donde empieza la dama negra.",
+        "fr": "Touche la case de départ de la dame noire.",
+        "de": "Tippe auf das Feld, auf dem die schwarze Dame beginnt.",
+        "it": "Tocca la casella di partenza della donna nera.",
+        "pt": "Toque na casa onde começa a dama preta."
+    },
+    {
+        "en": "Tap the square where the black king starts.",
+        "es": "Toca la casilla donde empieza el rey negro.",
+        "fr": "Touche la case de départ du roi noir.",
+        "de": "Tippe auf das Feld, auf dem der schwarze König beginnt.",
+        "it": "Tocca la casella di partenza del re nero.",
+        "pt": "Toque na casa onde começa o rei preto."
+    },
+    {
+        "en": "Done. You can now read chess moves in books, lessons and apps.",
+        "es": "Listo. Ya puedes leer jugadas en libros, lecciones y aplicaciones.",
+        "fr": "Terminé. Tu peux maintenant lire les coups dans les livres, les leçons et les applications.",
+        "de": "Fertig. Du kannst jetzt Schachzüge in Büchern, Lektionen und Apps lesen.",
+        "it": "Fatto. Ora sai leggere le mosse in libri, lezioni e app.",
+        "pt": "Pronto. Agora você sabe ler lances em livros, lições e aplicativos."
+    },
+    {
+        "en": "A pawn has no letter. You see only the square it goes to.",
+        "es": "El peón no tiene letra. Solo se escribe la casilla a la que va.",
+        "fr": "Le pion n'a pas de lettre. On écrit seulement la case où il va.",
+        "de": "Der Bauer hat keinen Buchstaben. Man schreibt nur das Feld, auf das er zieht.",
+        "it": "Il pedone non ha lettera. Si scrive solo la casella dove va.",
+        "pt": "O peão não tem letra. Escreve-se só a casa para onde ele vai."
+    },
+    {
+        "en": "N is the knight. Then comes the square it goes to.",
+        "es": "N es el caballo. Después viene la casilla a la que va.",
+        "fr": "N est le cavalier. Vient ensuite la case où il va.",
+        "de": "N ist der Springer. Danach kommt das Feld, auf das er zieht.",
+        "it": "N è il cavallo. Poi viene la casella dove va.",
+        "pt": "N é o cavalo. Depois vem a casa para onde ele vai."
+    },
+    {
+        "en": "An x means that something is taken.",
+        "es": "Una x significa que se captura algo.",
+        "fr": "Un x veut dire qu'on prend quelque chose.",
+        "de": "Ein x bedeutet, dass etwas geschlagen wird.",
+        "it": "Una x significa che si prende qualcosa.",
+        "pt": "Um x significa que algo é capturado."
+    },
+    {
+        "en": "When a pawn takes, its file comes first.",
+        "es": "Cuando captura un peón, primero va su columna.",
+        "fr": "Quand un pion prend, sa colonne vient d'abord.",
+        "de": "Wenn ein Bauer schlägt, steht seine Linie vorn.",
+        "it": "Quando un pedone prende, si scrive prima la sua colonna.",
+        "pt": "Quando um peão captura, a sua coluna vem primeiro."
+    },
+    {
+        "en": "Castling is written with the letter O: two for the short side, three for the long side. Move the king two squares.",
+        "es": "El enroque se escribe con la letra O: dos para el lado corto, tres para el largo. Mueve el rey dos casillas.",
+        "fr": "Le roque s'écrit avec la lettre O : deux pour le petit côté, trois pour le grand. Avance le roi de deux cases.",
+        "de": "Die Rochade schreibt man mit dem Buchstaben O: zwei für die kurze Seite, drei für die lange. Zieh den König zwei Felder.",
+        "it": "L'arrocco si scrive con la lettera O: due per il lato corto, tre per quello lungo. Muovi il re di due caselle.",
+        "pt": "O roque se escreve com a letra O: duas para o lado curto, três para o longo. Mova o rei duas casas."
+    },
+    {
+        "en": "A plus sign means check, and # means checkmate.",
+        "es": "El signo más significa jaque, y # significa jaque mate.",
+        "fr": "Le signe plus veut dire échec, et # échec et mat.",
+        "de": "Ein Plus bedeutet Schach, und # bedeutet Schachmatt.",
+        "it": "Il segno più significa scacco, e # scacco matto.",
+        "pt": "O sinal de mais significa xeque, e # xeque-mate."
+    },
+    {
+        "en": "=Q means that the pawn becomes a queen.",
+        "es": "=Q significa que el peón se convierte en dama.",
+        "fr": "=Q veut dire que le pion devient une dame.",
+        "de": "=Q bedeutet, dass der Bauer zur Dame wird.",
+        "it": "=Q significa che il pedone diventa donna.",
+        "pt": "=Q significa que o peão vira dama."
+    },
+    {
+        "en": "Done. When you're behind, remember the draws: they can save half a point.",
+        "es": "Listo. Cuando vayas perdiendo, acuérdate de las tablas: pueden salvar medio punto.",
+        "fr": "Terminé. Quand tu es en retard, pense aux nulles : elles peuvent sauver un demi-point.",
+        "de": "Fertig. Wenn du schlechter stehst, denk an das Unentschieden: Es kann einen halben Punkt retten.",
+        "it": "Fatto. Quando sei in svantaggio, ricordati della patta: può salvare mezzo punto.",
+        "pt": "Pronto. Quando estiver perdendo, lembre-se do empate: ele pode salvar meio ponto."
+    },
+    {
+        "en": "Make this move: X",
+        "es": "Haz esta jugada: X",
+        "fr": "Joue ce coup : X",
+        "de": "Mach diesen Zug: X",
+        "it": "Fai questa mossa: X",
+        "pt": "Faça este lance: X"
+    },
+    {
+        "en": "You can say it: “X”.",
+        "es": "Puedes decirla: «X».",
+        "fr": "Tu peux le dire : « X ».",
+        "de": "Du kannst ihn sagen: „X“.",
+        "it": "Puoi dirla: «X».",
+        "pt": "Você pode dizê-lo: “X”."
+    },
+    {
+        "en": "How is this move written?",
+        "es": "¿Cómo se escribe esta jugada?",
+        "fr": "Comment s'écrit ce coup ?",
+        "de": "Wie schreibt man diesen Zug?",
+        "it": "Come si scrive questa mossa?",
+        "pt": "Como se escreve este lance?"
+    },
+    {
+        "en": "That move is written X. Try again.",
+        "es": "Esa jugada se escribe X. Prueba otra vez.",
+        "fr": "Ce coup s'écrit X. Essaie encore.",
+        "de": "Dieser Zug schreibt sich X. Versuch es noch einmal.",
+        "it": "Quella mossa si scrive X. Riprova.",
+        "pt": "Esse lance se escreve X. Tente de novo."
+    },
+    {
+        "en": "Every move is written with a letter for the piece and the square it goes to: K king, Q queen, R rook, B bishop, N knight.",
+        "es": "Cada jugada se escribe con una letra para la pieza y la casilla a la que va. Aquí se usan las letras inglesas: K rey, Q dama, R torre, B alfil, N caballo.",
+        "fr": "Chaque coup s'écrit avec une lettre pour la pièce et la case où elle va. Ici, ce sont les lettres anglaises : K roi, Q dame, R tour, B fou, N cavalier.",
+        "de": "Jeder Zug besteht aus einem Buchstaben für die Figur und dem Feld, auf das sie zieht. Hier sind es die englischen Buchstaben: K König, Q Dame, R Turm, B Läufer, N Springer.",
+        "it": "Ogni mossa si scrive con una lettera per il pezzo e la casella dove va. Qui si usano le lettere inglesi: K re, Q donna, R torre, B alfiere, N cavallo.",
+        "pt": "Cada lance se escreve com uma letra para a peça e a casa para onde ela vai. Aqui se usam as letras inglesas: K rei, Q dama, R torre, B bispo, N cavalo."
+    },
+    {
+        "en": "You win by checkmate. You also win when the other player gives up, or when he runs out of time.",
+        "es": "Ganas con jaque mate. También ganas si el otro jugador se rinde o se queda sin tiempo.",
+        "fr": "Tu gagnes par échec et mat. Tu gagnes aussi quand l'autre joueur abandonne ou n'a plus de temps.",
+        "de": "Du gewinnst durch Schachmatt. Du gewinnst auch, wenn der andere aufgibt oder keine Zeit mehr hat.",
+        "it": "Vinci con lo scacco matto. Vinci anche quando l'altro giocatore abbandona o finisce il tempo.",
+        "pt": "Você vence por xeque-mate. Também vence quando o outro jogador desiste ou fica sem tempo."
+    },
+    {
+        "en": "A game can also be a draw: nobody wins. That happens by stalemate, when neither side has enough pieces left for a checkmate, when the same position comes up three times, after 50 moves each without a capture or a pawn move, or when both players agree.",
+        "es": "Una partida también puede acabar en tablas: nadie gana. Pasa por ahogado, cuando a nadie le quedan piezas suficientes para dar mate, cuando la misma posición se repite tres veces, tras 50 jugadas de cada uno sin capturas ni movimientos de peón, o si los dos están de acuerdo.",
+        "fr": "Une partie peut aussi être nulle : personne ne gagne. Cela arrive par pat, quand personne n'a assez de pièces pour mater, quand la même position revient trois fois, après 50 coups chacun sans prise ni coup de pion, ou si les deux joueurs sont d'accord.",
+        "de": "Eine Partie kann auch unentschieden enden: Niemand gewinnt. Das passiert durch Patt, wenn keiner genug Figuren zum Mattsetzen hat, wenn dieselbe Stellung dreimal vorkommt, nach je 50 Zügen ohne Schlagen und ohne Bauernzug, oder wenn beide sich einigen.",
+        "it": "Una partita può anche finire patta: nessuno vince. Succede per stallo, quando nessuno ha abbastanza pezzi per dare matto, quando la stessa posizione si ripete tre volte, dopo 50 mosse a testa senza catture né mosse di pedone, o se i due giocatori sono d'accordo.",
+        "pt": "Uma partida também pode empatar: ninguém vence. Isso acontece por afogamento, quando ninguém tem peças suficientes para dar mate, quando a mesma posição se repete três vezes, após 50 lances de cada um sem capturas nem lances de peão, ou se os dois concordam."
+    },
+    {
+        "en": "White wins",
+        "es": "Ganan las blancas",
+        "fr": "Les blancs gagnent",
+        "de": "Weiß gewinnt",
+        "it": "Vince il bianco",
+        "pt": "As brancas vencem"
+    },
+    {
+        "en": "Black wins",
+        "es": "Ganan las negras",
+        "fr": "Les noirs gagnent",
+        "de": "Schwarz gewinnt",
+        "it": "Vince il nero",
+        "pt": "As pretas vencem"
+    },
+    {
+        "en": "Not over",
+        "es": "No ha acabado",
+        "fr": "Pas finie",
+        "de": "Nicht zu Ende",
+        "it": "Non è finita",
+        "pt": "Não acabou"
+    },
+    {
+        "en": "It's White's turn.",
+        "es": "Les toca a las blancas.",
+        "fr": "C'est aux blancs de jouer.",
+        "de": "Weiß ist am Zug.",
+        "it": "Tocca al bianco.",
+        "pt": "É a vez das brancas."
+    },
+    {
+        "en": "It's Black's turn.",
+        "es": "Les toca a las negras.",
+        "fr": "C'est aux noirs de jouer.",
+        "de": "Schwarz ist am Zug.",
+        "it": "Tocca al nero.",
+        "pt": "É a vez das pretas."
+    },
+    {
+        "en": "How does this game end?",
+        "es": "¿Cómo acaba esta partida?",
+        "fr": "Comment finit cette partie ?",
+        "de": "Wie endet diese Partie?",
+        "it": "Come finisce questa partita?",
+        "pt": "Como termina esta partida?"
+    },
+    {
+        "en": "Black is not in check, but he has no move. That's stalemate, a draw.",
+        "es": "Las negras no están en jaque, pero no tienen jugada. Es ahogado: tablas.",
+        "fr": "Les noirs ne sont pas en échec, mais ils n'ont aucun coup. C'est pat : partie nulle.",
+        "de": "Schwarz steht nicht im Schach, hat aber keinen Zug. Das ist Patt, also unentschieden.",
+        "it": "Il nero non è sotto scacco, ma non ha mosse. È stallo: patta.",
+        "pt": "As pretas não estão em xeque, mas não têm lance. É afogamento: empate."
+    },
+    {
+        "en": "A king and a bishop can never give checkmate alone. It's a draw.",
+        "es": "Un rey y un alfil solos nunca pueden dar mate. Son tablas.",
+        "fr": "Un roi et un fou seuls ne peuvent jamais mater. C'est nul.",
+        "de": "König und Läufer allein können nie mattsetzen. Es ist unentschieden.",
+        "it": "Un re e un alfiere da soli non possono mai dare matto. È patta.",
+        "pt": "Um rei e um bispo sozinhos nunca podem dar mate. É empate."
+    },
+    {
+        "en": "It's only check. The king can go to h7.",
+        "es": "Es solo jaque. El rey puede ir a h7.",
+        "fr": "C'est seulement échec. Le roi peut aller en h7.",
+        "de": "Es ist nur Schach. Der König kann nach h7.",
+        "it": "È solo scacco. Il re può andare in h7.",
+        "pt": "É só xeque. O rei pode ir para h7."
+    },
+    {
+        "en": "It's checkmate: he's in check, and there is no way out.",
+        "es": "Es jaque mate: está en jaque y no tiene salida.",
+        "fr": "C'est échec et mat : il est en échec et n'a aucune issue.",
+        "de": "Es ist Schachmatt: Er steht im Schach und hat keinen Ausweg.",
+        "it": "È scacco matto: è sotto scacco e non ha via d'uscita.",
+        "pt": "É xeque-mate: ele está em xeque e não tem saída."
+    },
+    {
+        "en": "A whole game, with all the pieces. You are White, and checkmate wins. You can take moves back.",
+        "es": "Una partida entera, con todas las piezas. Llevas las blancas y gana el jaque mate. Puedes deshacer jugadas.",
+        "fr": "Une partie entière, avec toutes les pièces. Tu as les blancs, et l'échec et mat gagne. Tu peux reprendre des coups.",
+        "de": "Eine ganze Partie mit allen Figuren. Du hast Weiß, und Schachmatt gewinnt. Du kannst Züge zurücknehmen.",
+        "it": "Una partita intera, con tutti i pezzi. Hai il bianco e vince lo scacco matto. Puoi ritirare le mosse.",
+        "pt": "Uma partida inteira, com todas as peças. Você joga de brancas, e o xeque-mate vence. Você pode voltar lances."
+    },
+    {
+        "en": "Before every move, ask: what does he attack, and what is loose? A piece is loose when nothing guards it.",
+        "es": "Antes de cada jugada, pregúntate: ¿qué ataca, y qué está suelto? Una pieza está suelta cuando nada la protege.",
+        "fr": "Avant chaque coup, demande-toi : qu'attaque-t-il, et qu'est-ce qui est sans défense ? Une pièce est sans défense quand rien ne la protège.",
+        "de": "Frag dich vor jedem Zug: Was greift er an, und was ist ungedeckt? Eine Figur ist ungedeckt, wenn nichts sie schützt.",
+        "it": "Prima di ogni mossa chiediti: che cosa attacca, e che cosa è indifeso? Un pezzo è indifeso quando niente lo protegge.",
+        "pt": "Antes de cada lance, pergunte: o que ele ataca, e o que está solto? Uma peça está solta quando nada a protege."
+    },
+    {
+        "en": "The piece on X was loose, and you saw it.",
+        "es": "La pieza de X estaba suelta, y la viste.",
+        "fr": "La pièce en X était sans défense, et tu l'as vue.",
+        "de": "Die Figur auf X war ungedeckt, und du hast es gesehen.",
+        "it": "Il pezzo in X era indifeso, e l'hai visto.",
+        "pt": "A peça em X estava solta, e você viu."
+    },
+    {
+        "en": "He took on X. Your piece there was loose: nothing guarded it.",
+        "es": "Capturó en X. Tu pieza estaba suelta: nada la protegía.",
+        "fr": "Il a pris en X. Ta pièce y était sans défense : rien ne la protégeait.",
+        "de": "Er hat auf X geschlagen. Deine Figur dort war ungedeckt: Nichts hat sie geschützt.",
+        "it": "Ha preso in X. Il tuo pezzo era indifeso: niente lo proteggeva.",
+        "pt": "Ele capturou em X. A sua peça estava solta: nada a protegia."
+    },
+    {
+        "en": "Look back: was there a loose piece that you missed, or one of yours that he took?",
+        "es": "Mira atrás: ¿hubo una pieza suelta que no viste, o una tuya que él capturó?",
+        "fr": "Repense à la partie : y avait-il une pièce sans défense que tu n'as pas vue, ou une des tiennes qu'il a prise ?",
+        "de": "Schau zurück: Gab es eine ungedeckte Figur, die du übersehen hast, oder eine von deinen, die er geschlagen hat?",
+        "it": "Ripensa alla partita: c'era un pezzo indifeso che non hai visto, o uno tuo che ha preso?",
+        "pt": "Pense na partida: houve uma peça solta que você não viu, ou uma sua que ele capturou?"
+    },
+    {
+        "en": "Stalemate: he has no move, but he isn't in check. It's a draw.",
+        "es": "Ahogado: no tiene jugada, pero no está en jaque. Son tablas.",
+        "fr": "Pat : il n'a aucun coup, mais il n'est pas en échec. C'est nul.",
+        "de": "Patt: Er hat keinen Zug, steht aber nicht im Schach. Es ist unentschieden.",
+        "it": "Stallo: non ha mosse, ma non è sotto scacco. È patta.",
+        "pt": "Afogamento: ele não tem lance, mas não está em xeque. É empate."
+    },
+    {
+        "en": "Stalemate: you have no move, but you aren't in check. It's a draw.",
+        "es": "Ahogado: no tienes jugada, pero no estás en jaque. Son tablas.",
+        "fr": "Pat : tu n'as aucun coup, mais tu n'es pas en échec. C'est nul.",
+        "de": "Patt: Du hast keinen Zug, stehst aber nicht im Schach. Es ist unentschieden.",
+        "it": "Stallo: non hai mosse, ma non sei sotto scacco. È patta.",
+        "pt": "Afogamento: você não tem lance, mas não está em xeque. É empate."
+    },
+    {
+        "en": "The same position came up three times. It's a draw.",
+        "es": "La misma posición se repitió tres veces. Son tablas.",
+        "fr": "La même position est revenue trois fois. C'est nul.",
+        "de": "Dieselbe Stellung kam dreimal vor. Es ist unentschieden.",
+        "it": "La stessa posizione si è ripetuta tre volte. È patta.",
+        "pt": "A mesma posição se repetiu três vezes. É empate."
+    },
+    {
+        "en": "Fifty moves each without a capture or a pawn move. It's a draw.",
+        "es": "Cincuenta jugadas de cada uno sin capturas ni movimientos de peón. Son tablas.",
+        "fr": "Cinquante coups chacun sans prise ni coup de pion. C'est nul.",
+        "de": "Je fünfzig Züge ohne Schlagen und ohne Bauernzug. Es ist unentschieden.",
+        "it": "Cinquanta mosse a testa senza catture né mosse di pedone. È patta.",
+        "pt": "Cinquenta lances de cada um sem capturas nem lances de peão. É empate."
     }
 ]
 

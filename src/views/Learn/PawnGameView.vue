@@ -3,7 +3,7 @@
     <ion-content>
 
       <div v-if="showState == SHOW_EXPLAINTOUR">
-        <ExplainTour screen="pawn_game" :wordsSpoken="explainTourWordsSpoken" :wordsSpokenTrigger="explainTourWordsSpokenTrigger"
+        <ExplainTour :screen="full ? 'first_game' : 'pawn_game'" :wordsSpoken="explainTourWordsSpoken" :wordsSpokenTrigger="explainTourWordsSpokenTrigger"
                      @toolbar-click="explainTourToolbarClick" />
       </div>
 
@@ -33,9 +33,11 @@
 </template>
 
 <script setup>
-  // The Pawn Game (Learn, First Steps): a first real game, with kings and pawns only. The first
-  // pawn across wins (pawnGame.js, also the opponent). The player is White.
-  // It points out loose pawns, his and yours: a beginner wins and loses by what is left without
+  // Two games in First Steps (Learn), the player with White:
+  //   The Pawn Game    kings and pawns only, and the first pawn across wins (pawnGame.js)
+  //   Your First Game  all the pieces, by the usual rules (full; firstGame.js)
+  // Each file has its own opponent, made for people who have just learned the moves.
+  // They point out loose pieces, his and yours: a beginner wins and loses by what is left without
   // a guard, and seeing that is the best use of the study time (Henry, Dec 24).
 
   import { IonPage, IonContent, IonButton } from '@ionic/vue'
@@ -54,13 +56,18 @@
   import { buildWordList, parseGameWordsSaid } from '@/composables/parsePlay.js'
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { fenToPosition, positionWords, sentenceWords } from '@/composables/boardRebuild.js'
-  import { START, outcome, isLoose, pickMove, best } from '@/composables/pawnGame.js'
+  import * as pawnGame from '@/composables/pawnGame.js'
+  import * as firstGame from '@/composables/firstGame.js'
+  import { addressOf, markStep, stepAfter } from '@/composables/firstSteps.js'
+  import { bookIsIn } from '@/lessons/translate.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
-    wordsSaidTrigger : { type : Number, default : 0 }
+    wordsSaidTrigger : { type : Number, default : 0 },
+    full : { type : Boolean, default : false }          // all the pieces
   })
+  const { START, outcome, isLoose, pickMove, best } = props.full ? firstGame : pawnGame
   const connectionStore = useConnectionStore()
   const windowSizeStore = useWindowSizeStore()
   const isDark = ref(connectionStore.getDarkmode != "light")
@@ -68,12 +75,12 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
   const GAME_WORDS = buildWordList("computer", connectionStore.getLanguageInUse) +
-                     " command done explain mute listen hint again say read back take easy medium hard"
+                     " command done explain mute listen hint again next say read back take easy medium hard"
   emit("word-list", GAME_WORDS)
   const phrase = (text, parts = {}) => translatePhrase(text).replace(/\b[XY]\b/g, (x) => parts[x] ?? x)
   const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
 
-  const title = translatePhrase("The Pawn Game")
+  const title = props.full ? translatePhrase("Your First Game") : translatePhrase("The Pawn Game")
   const CHOOSE = 0, YOURS = 1, HIS = 2, OVER = 3
   const phase = ref(CHOOSE)
   const told = ref(""), ask = ref(""), news = ref(""), newsClass = ref("")
@@ -108,7 +115,8 @@
     availableMoves.value = []
     arrows.value = []
     tellNews("")
-    told.value = translatePhrase("Only kings and pawns. The first player to get a pawn to the other side wins. You are White.")
+    told.value = props.full ? translatePhrase("A whole game, with all the pieces. You are White, and checkmate wins. You can take moves back.")
+                            : translatePhrase("Only kings and pawns. The first player to get a pawn to the other side wins. You are White.")
     ask.value = translatePhrase("How strong should he be?")
     show()
     setToolbar()
@@ -118,7 +126,8 @@
     run++
     level = how
     chess = new Chess(START)
-    told.value = translatePhrase("Before every move, look for loose pawns: his and yours. A pawn is loose when nothing guards it.")
+    told.value = props.full ? translatePhrase("Before every move, ask: what does he attack, and what is loose? A piece is loose when nothing guards it.")
+                            : translatePhrase("Before every move, look for loose pawns: his and yours. A pawn is loose when nothing guards it.")
     tellNews("")
     arrows.value = []
     show()
@@ -140,7 +149,7 @@
     chess.move({ from : m.from, to : m.to, promotion : m.promotion })
     if (said) animate(before)
     else show()
-    tellNews(loose ? phrase("The pawn on X was loose, and you saw it.", { X : theirs }) : "", "good")
+    tellNews(!loose ? "" : props.full ? phrase("The piece on X was loose, and you saw it.", { X : theirs }) : phrase("The pawn on X was loose, and you saw it.", { X : theirs }), "good")
     tell(buildVerbalSan(m, fileWords) + ".")
     if (over(m)) return
     phase.value = HIS
@@ -154,7 +163,8 @@
     arrows.value = [his.from + "-" + his.to + "-yellow"]
     emit('string-to-speak', false, buildVerbalSan(his, fileWords) + ".", true)
     if (left) {
-      tellNews(phrase("He took your pawn on X. It was loose: nothing guarded it.", { X : mine }), "bad")
+      tellNews(props.full ? phrase("He took on X. Your piece there was loose: nothing guarded it.", { X : mine })
+                          : phrase("He took your pawn on X. It was loose: nothing guarded it.", { X : mine }), "bad")
       tell(news.value)
     }
     if (over(his)) return
@@ -168,16 +178,23 @@
     if (!end) return false
     phase.value = OVER
     availableMoves.value = []
-    ask.value = end.how == "draw" ? translatePhrase("It's a draw. Nobody can win any more.")
+    ask.value = end.how == "draw" ? drawText()
               : end.how == "mate" ? (end.winner == "w" ? translatePhrase("Checkmate. You win!") : translatePhrase("Checkmate. Black wins this one."))
               : end.winner == "w" ? translatePhrase("Your pawn got across. You win!") : translatePhrase("His pawn got across. Black wins this one.")
     told.value = end.winner == "w" ? (level == "easy" ? translatePhrase("Next time, try Medium.") : level == "medium" ? translatePhrase("Next time, try Hard.")
                                          : translatePhrase("That was the hardest level. You're ready for real games.")) :
-                 translatePhrase("Look back: was there a loose pawn that you missed, or one of yours that he took?")
+                 props.full ? translatePhrase("Look back: was there a loose piece that you missed, or one of yours that he took?")
+                            : translatePhrase("Look back: was there a loose pawn that you missed, or one of yours that he took?")
+    if (end.winner == "w") markStep(props.full ? "firstgame" : "game")
     setToolbar()
     setTimeout(() => tell(ask.value), 900)
     return true
   }
+  const drawText = () => chess.isStalemate() ? (chess.turn() == "b" ? translatePhrase("Stalemate: he has no move, but he isn't in check. It's a draw.")
+                                                                    : translatePhrase("Stalemate: you have no move, but you aren't in check. It's a draw."))
+                       : chess.isInsufficientMaterial() ? translatePhrase("It's a draw. Nobody can win any more.")
+                       : chess.isThreefoldRepetition() ? translatePhrase("The same position came up three times. It's a draw.")
+                       : translatePhrase("Fifty moves each without a capture or a pawn move. It's a draw.")
   function takeBack() {
     if (phase.value == HIS || phase.value == CHOOSE || !chess.history().length) return
     run++
@@ -203,10 +220,12 @@
   }
 
   // ---- toolbar
-  const T_HINT = 0, T_BACK = 1, T_EXPLAIN = 2, T_AGAIN = 3
+  const T_HINT = 0, T_BACK = 1, T_EXPLAIN = 2, T_AGAIN = 3, T_GO_ON = 4
+  const after = stepAfter(props.full ? "firstgame" : "game", bookIsIn("first_steps", connectionStore.getLanguageInUse))
+  const goOn = () => { if (after) emit("where-next", addressOf(after)) }
   const toolbarElements = ref([]), toolbarTrigger = ref(0)
   function setToolbar() {
-    const list = phase.value == CHOOSE ? [[T_EXPLAIN, "Explain"]] : phase.value == OVER ? [[T_AGAIN, "Again"], [T_BACK, "Take Back"], [T_EXPLAIN, "Explain"]]
+    const list = phase.value == CHOOSE ? [[T_EXPLAIN, "Explain"]] : phase.value == OVER ? [[T_AGAIN, "Again"], [T_BACK, "Take Back"], [T_EXPLAIN, "Explain"], ...(after ? [[T_GO_ON, "Go On"]] : [])]
                : [[T_HINT, "Hint"], [T_BACK, "Take Back"], [T_EXPLAIN, "Explain"]]
     toolbarElements.value = list.map(([index, label]) => ({ index, label : translatePhrase(label),
       disabled : (index == T_HINT && phase.value != YOURS) || (index == T_BACK && (phase.value == HIS || !chess.history().length)) }))
@@ -216,6 +235,7 @@
     if (i == T_HINT) hint()
     else if (i == T_BACK) takeBack()
     else if (i == T_AGAIN) choose()
+    else if (i == T_GO_ON) goOn()
     else if (i == T_EXPLAIN) explainTourInitialize()
   }
 
@@ -234,6 +254,7 @@
       else if (has("hint")) hint()
       else if (has("back")) takeBack()
       else if (has("again")) { if (phase.value == OVER) choose() }
+      else if (has("next")) { if (phase.value == OVER) goOn() }
       else if (has("read")) tell(positionWords(fenToPosition(chess.fen()), fileWords))
       else if (has("say")) tell([told.value, news.value, ask.value].filter(Boolean).join(" "))
       return

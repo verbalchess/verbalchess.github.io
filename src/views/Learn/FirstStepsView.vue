@@ -40,12 +40,16 @@
   //                 The king also meets a piece that attacks: squares he can't go to, then check
   //   values        what they're worth: which of two is worth more, is it a good trade, and a
   //                 knight and a bishop on a crowded board and an open one
+  //   setup         Set Up the Board: where the pieces stand at the start
+  //   notation      Reading Moves: make the move that is written, then say how a move is written
+  //   ends          How Games End: won, drawn, or not over
   // A round follows the last by itself. The positions are made up in firstSteps.js.
   // Everything can be tapped or said ("e four"). The words are plain, for a grown-up who has never
   // played: not childish (Henry, Dec 24).
 
   import { IonPage, IonContent, IonButton } from '@ionic/vue'
   import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+  import { Chess } from 'chess.js'
   import CMChessboard from '@/components/CMChessboard.vue'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
@@ -57,15 +61,18 @@
   import { buildStyleToolbar, buildStyleTopline, availableWidthHeight, buildStyleMiddle,
            calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
   import { SQUARE_WORD_LIST, fileFromWord, rankFromWord } from '@/composables/parsePlay.js'
+  import { bookIsIn } from '@/lessons/translate.js'
+  import { buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { positionToFen, fenToPosition, positionWords, sentenceWords, pieceWords } from '@/composables/boardRebuild.js'
   import { SQUARES, reach, kingReach, linesOf, wayTo, wayToTakeAll, reachPosition, starPosition, takePosition,
-           kingPosition, PLACES, VALUES, worth, pairToCompare, tradeToJudge } from '@/composables/firstSteps.js'
+           kingPosition, PLACES, VALUES, worth, pairToCompare, tradeToJudge,
+           SETUP, WHITE_PAWNS, FULL_BOARD, WRITTEN, TO_NAME, ENDS, PIECES, addressOf, markStep, stepAfter } from '@/composables/firstSteps.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
     wordsSaidTrigger : { type : Number, default : 0 },
-    what : { type : String, default : "squares" }       // squares, rook, bishop, queen, king, knight, pawn, values
+    what : { type : String, default : "squares" }       // squares, rook, bishop, queen, king, knight, pawn, values, setup, notation, ends
   })
   const connectionStore = useConnectionStore()
   const windowSizeStore = useWindowSizeStore()
@@ -74,7 +81,7 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const wordlistBoard = "command done explain mute listen hint next again say repeat rook bishop knight queen king pawn yes no same even " + SQUARE_WORD_LIST
+  const wordlistBoard = "command done explain mute listen hint next again say repeat rook bishop knight queen king pawn yes no same even white black draw over castle short long takes to check mate promotes " + SQUARE_WORD_LIST
   emit("word-list", wordlistBoard)
   const phrase = (text, parts = {}) => translatePhrase(text).replace(/\b[XY]\b/g, (x) => parts[x] ?? x)
   const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
@@ -85,6 +92,21 @@
   const T = {
     squares : { title : translatePhrase("Find the Square"), done : translatePhrase("Done. You can now find any square by its name.") },
     values : { title : translatePhrase("Piece Values"), done : translatePhrase("Done. The numbers are a guide, not a rule: a piece that does a lot is worth more.") },
+    setup : { title : translatePhrase("Set Up the Board"), done : translatePhrase("That's the starting position. White always moves first."),
+      steps : [translatePhrase("Turn the board so that each player has a light square in the corner on the right."), "", "", "",
+               translatePhrase("The queen starts on her own color: the white queen on a light square."),
+               translatePhrase("One square is left in this row."),
+               translatePhrase("The pawns fill the next row. Black's pieces stand straight across from yours, so queen faces queen."), ""],
+      asks : [translatePhrase("You are White, at the bottom. Tap the light corner square on your right."), translatePhrase("The rooks stand in the corners. Tap both squares."),
+              translatePhrase("The knights stand next to the rooks. Tap both squares."), translatePhrase("The bishops stand next to the knights. Tap both squares."),
+              translatePhrase("Tap the square where the white queen starts."), translatePhrase("Tap the square where the white king starts."),
+              translatePhrase("Tap the square where the black queen starts."), translatePhrase("Tap the square where the black king starts.")] },
+    notation : { title : translatePhrase("Reading Moves"), done : translatePhrase("Done. You can now read chess moves in books, lessons and apps."),
+      steps : [translatePhrase("A pawn has no letter. You see only the square it goes to."), translatePhrase("N is the knight. Then comes the square it goes to."),
+               translatePhrase("An x means that something is taken."), translatePhrase("When a pawn takes, its file comes first."),
+               translatePhrase("Castling is written with the letter O: two for the short side, three for the long side. Move the king two squares."),
+               translatePhrase("A plus sign means check, and # means checkmate."), translatePhrase("=Q means that the pawn becomes a queen.")] },
+    ends : { title : translatePhrase("How Games End"), done : translatePhrase("Done. When you're behind, remember the draws: they can save half a point.") },
     queen : { title : translatePhrase("The Queen"),
       how : translatePhrase("The queen moves like a rook and a bishop together: in a straight line or diagonally, any distance."),
       reach : translatePhrase("Tap the farthest square the queen can go to, in each direction."),
@@ -137,6 +159,9 @@
   const PARTS = Object.entries({
     squares : { file : 3, rank : 3, square : 5, name : 5 },
     values : { read : 3, more : 5, trade : 5, place : 2 },
+    setup : { set : SETUP.length },
+    notation : { read : 1, play : WRITTEN.length, which : TO_NAME.length },
+    ends : { read : 2, end : ENDS.length },
     king : { reach : 4, star : 2, check : 3 },
     pawn : { reach : 4, take : 2, star : 3 }
   }[props.what] || { reach : 3, star : 3, take : 3 }).map(([kind, rounds]) => ({ kind, rounds }))
@@ -148,6 +173,7 @@
   let piece = null, found = [], moves = 0        // { at, own, theirs, foes, star, fewest }
   let begun = null                               // the piece's position when the round began (the pawn can't go back)
   let shown = {}                                 // Piece Values: the pieces on the board
+  let written = null                             // Reading Moves: the game the move is made in
   let busy = false, run = 0
   const progress = ref(""), told = ref(""), ask = ref(""), feedback = ref(""), feedbackClass = ref("")
   const choices = ref([]), reading = ref(false)
@@ -185,7 +211,9 @@
     }
     spaces = spaces.length > 32 ? "" : spaces + " "
     boardFen.value = positionToFen(position) + " w - - 0 1" + spaces
-    validMoves.value = piece && moving.value ? canReach().map((to) => ({ from : number(piece.at), to : number(to), square : to })) : []
+    validMoves.value = written ? written.moves({ verbose : true }).filter((m) => !m.promotion || m.promotion == "q")
+                                                .map((m) => ({ from : number(m.from), to : number(m.to), square : m.san, move : m })) :
+                       piece && moving.value ? canReach().map((to) => ({ from : number(piece.at), to : number(to), square : to })) : []
     placeStar()
   }
   // the star lies over the board, where its square is
@@ -220,7 +248,8 @@
     const before = PARTS.slice(0, part).reduce((sum, p) => sum + p.rounds, 0)
     progress.value = before + round + 1 + " / " + total
     const k = kind()
-    moving.value = k == "star" || k == "take" || k == "check"
+    moving.value = k == "star" || k == "take" || k == "check" || k == "play"
+    written = null
     told.value = ""
     if (k == "file") {
       if (round == 0) told.value = translatePhrase("Files go up and down the board. Each one has a letter, from a to h.")
@@ -244,6 +273,38 @@
       choices.value = fourNames(target).map((s) => ({ label : s, value : s }))
     }
     else if (k == "read") readPage()
+    else if (k == "set") {
+      shown = {}
+      SETUP.slice(1, round).forEach((x) => x.find.forEach((s) => shown[s] = x.piece))
+      if (round > 5) Object.assign(shown, WHITE_PAWNS)
+      told.value = T.steps[round]
+      ask.value = T.asks[round]
+    }
+    else if (k == "play") {
+      written = new Chess(WRITTEN[round].fen)
+      shown = fenToPosition(WRITTEN[round].fen)
+      target = WRITTEN[round].move
+      told.value = T.steps[round]
+      ask.value = phrase("Make this move: X", { X : target })
+      if (voiceOn) told.value += " " + phrase("You can say it: “X”.", { X : buildVerbalSan(moveOf(written, target), fileWords) })
+    }
+    else if (k == "which") {
+      const x = TO_NAME[round], m = moveOf(new Chess(x.fen), x.move)
+      shown = fenToPosition(x.fen)
+      target = x.move
+      arrows.value = [m.from + "-" + m.to + "-yellow"]
+      if (round == 0) told.value = translatePhrase("Now the other way around.")
+      ask.value = translatePhrase("How is this move written?")
+      choices.value = [x.move, ...x.others].sort().map((s, i) => ({ label : (voiceOn ? i + 1 + ": " : "") + s, value : s }))
+    }
+    else if (k == "end") {
+      const x = ENDS[round]
+      shown = fenToPosition(x.fen)
+      target = x.is
+      told.value = x.fen.split(" ")[1] == "w" ? translatePhrase("It's White's turn.") : translatePhrase("It's Black's turn.")
+      ask.value = translatePhrase("How does this game end?")
+      choices.value = ENDINGS.map(([value, label]) => ({ label, value }))
+    }
     else if (k == "more" || k == "trade" || k == "place") valueRound(k)
     else {
       piece = k == "reach" ? reachPosition(letter, round) : k == "star" ? starPosition(letter, round) :
@@ -264,7 +325,21 @@
   const upper = (text) => text.charAt(0).toUpperCase() + text.slice(1)
   const NUMBERS = () => [..."pnbrq"].map((p) => upper(nameOf(p)) + " " + VALUES[p]).join(", ") + "."
   // first a few pages to read, with nothing to answer (Henry, Dec 24): each waits for Next
+  const PAGES = {
+    notation : [[translatePhrase("Every move is written with a letter for the piece and the square it goes to: K king, Q queen, R rook, B bishop, N knight."), FULL_BOARD]],
+    ends : [[translatePhrase("You win by checkmate. You also win when the other player gives up, or when he runs out of time."), fenToPosition(ENDS[0].fen)],
+            [translatePhrase("A game can also be a draw: nobody wins. That happens by stalemate, when neither side has enough pieces left for a checkmate, when the same position comes up three times, after 50 moves each without a capture or a pawn move, or when both players agree."), fenToPosition(ENDS[2].fen)]]
+  }
+  const ENDINGS = [["white", translatePhrase("White wins")], ["black", translatePhrase("Black wins")], ["draw", translatePhrase("Draw")], ["on", translatePhrase("Not over")]]
+  const voiceOn = connectionStore.getUseVoice != "no"
+  const moveOf = (game, san) => game.moves({ verbose : true }).find((m) => m.san == san)
   function readPage() {
+    if (PAGES[props.what]) {
+      [told.value, shown] = PAGES[props.what][round]
+      ask.value = ""
+      choices.value = [{ label : translatePhrase("Next"), value : "next" }]
+      return
+    }
     told.value = round == 0 ? NUMBERS() + " " + translatePhrase("The numbers count in pawns: a rook is worth about five pawns. They help you decide whether a trade is good.")
       : round == 1 ? translatePhrase("A bishop and a knight are 3 + 3 = 6. A rook and a pawn are 5 + 1 = 6. So this is an even trade: on paper, neither side wins anything. But equal numbers don't mean that the pieces do the same job.")
       : translatePhrase("Early in a game, the bishop and the knight are often better: two pieces can attack the same thing together, and the rook has no open lines yet. Later, when many pieces are gone, the rook gets stronger. So use the numbers first, and then look at the board.")
@@ -364,8 +439,9 @@
     over = true
     busy = false
     part = PARTS.length - 1
-    piece = null
-    shown = {}
+    piece = written = null
+    shown = props.what == "setup" ? FULL_BOARD : {}
+    markStep(props.what)
     arrows.value = []
     moving.value = false
     choices.value = []
@@ -388,6 +464,9 @@
     if (busy || over || !square) return
     const k = kind()
     if (k == "read") { if (square == "next") advance() }
+    else if (k == "set") setAnswer(square)
+    else if (k == "play") playAnswer(square)
+    else if (k == "which" || k == "end") { if (choices.value.some((c) => c.value == square)) chooseAnswer(k, square) }
     else if (k == "more" || k == "trade" || k == "place") { if (choices.value.some((c) => c.value == square)) valueAnswer(k, square) }
     else if (k == "file" || k == "rank" || k == "square" || k == "name") findAnswer(k, square)
     else if (k == "reach") reachAnswer(square)
@@ -413,6 +492,63 @@
       if (wrong > 1) hint()
     }
     tell(feedback.value.slice(2))
+  }
+  // Set Up the Board: the pieces go where they belong
+  function setAnswer(square) {
+    const x = SETUP[round]
+    if (found.includes(square)) return
+    if (!x.find.includes(square)) {
+      if (!wrong) { wrong++; asked++ }
+      setMarks({ [square] : "red" })
+      show(false, phrase("That's X. Try again.", { X : square }))
+      tell(feedback.value.slice(2))
+      return
+    }
+    found.push(square)
+    if (x.piece) shown = { ...shown, [square] : x.piece }
+    setMarks(x.piece ? {} : { [square] : "green" })
+    showPiece()
+    if (found.length < x.find.length) { feedback.value = ""; return }
+    if (!wrong) { asked++; firstTries++ }
+    show(true, translatePhrase("Yes!"))
+    tell(feedback.value.slice(2))
+    nextRound()
+  }
+  // Reading Moves: the move made on the board (or said)
+  function playAnswer(san) {
+    if (san != target) {
+      if (!wrong) { wrong++; asked++ }
+      const legal = moveOf(written, san)
+      show(false, legal ? phrase("That move is written X. Try again.", { X : san }) : translatePhrase("Not quite. Try again."))
+      pause(250).then((same) => { if (same) showPiece() })        // (the board first finishes his move)
+      tell(translatePhrase("Not quite. Try again."))
+      return
+    }
+    if (!wrong) { asked++; firstTries++ }
+    const m = written.move(san)
+    shown = fenToPosition(written.fen())
+    written = null
+    setMarks({ [m.to] : "green" })
+    showPiece()
+    show(true, san)
+    tell(translatePhrase("Yes!"))
+    nextRound()
+  }
+  function chooseAnswer(k, value) {
+    if (value != target) {
+      if (!wrong) { wrong++; asked++ }
+      show(false, translatePhrase("Not quite. Try again."))
+      tell(feedback.value.slice(2))
+      return
+    }
+    if (!wrong) { asked++; firstTries++ }
+    choices.value = []
+    const why = k == "which" ? target : ENDS[round].why == "stalemate" ? translatePhrase("Black is not in check, but he has no move. That's stalemate, a draw.")
+              : ENDS[round].why == "few" ? translatePhrase("A king and a bishop can never give checkmate alone. It's a draw.")
+              : target == "on" ? translatePhrase("It's only check. The king can go to h7.") : translatePhrase("It's checkmate: he's in check, and there is no way out.")
+    show(true, why)
+    tell(k == "which" ? translatePhrase("Yes!") : why)
+    nextRound(k == "which" ? 1500 : 3500)
   }
   function canReach() { return letter == "k" ? kingReach(piece.at, piece.foes) : reach(letter, piece.at, piece.own, piece.theirs) }
   // why not: for the king it may be that the square is attacked
@@ -497,14 +633,16 @@
   function tapped(what, square) { if (what == "markup") answer(square) }
   function dragged(i, from, to) {
     if (i >= 0) answer(validMoves.value[i]?.square)
-    else if (i == -2 && from != to) answer(to)
+    else if (i == -2 && from != to) { if (kind() == "play") playAnswer(""); else answer(to) }
   }
 
   // Hint: the square; a square not found yet; the next move
   function hint() {
     if (busy || over) return
     const k = kind()
-    if (k == "read") return
+    if (k == "read" || k == "end" || k == "which") return
+    if (k == "set") { setMarks({ [SETUP[round].find.find((s) => !found.includes(s))] : "blue" }); return }
+    if (k == "play") { const m = moveOf(written, target); arrows.value = [m.from + "-" + m.to + "-blue"]; return }
     if (k == "name") {
       wrong++
       show(null, phrase("Its file is X.", { X : target[0] }))
@@ -525,17 +663,21 @@
   }
 
   // ---- toolbar
-  const T_HINT = 0, T_NEXT = 1, T_EXPLAIN = 2, T_AGAIN = 3
+  const T_HINT = 0, T_NEXT = 1, T_EXPLAIN = 2, T_AGAIN = 3, T_GO_ON = 4
+  // what comes after this in First Steps
+  const after = stepAfter(props.what, bookIsIn("first_steps", connectionStore.getLanguageInUse))
   const toolbarElements = ref([]), toolbarTrigger = ref(0)
   function setToolbar() {
-    const buttons = over ? [[T_AGAIN, "Again"], [T_EXPLAIN, "Explain"]] : [[T_HINT, "Hint"], [T_NEXT, "Next"], [T_EXPLAIN, "Explain"]]
-    toolbarElements.value = buttons.map(([index, label]) => ({ index, label : translatePhrase(label), disabled : index == T_HINT && kind() == "read" }))
+    const buttons = over ? [[T_AGAIN, "Again"], [T_EXPLAIN, "Explain"], ...(after ? [[T_GO_ON, "Go On"]] : [])] : [[T_HINT, "Hint"], [T_NEXT, "Next"], [T_EXPLAIN, "Explain"]]
+    toolbarElements.value = buttons.map(([index, label]) => ({ index, label : translatePhrase(label), disabled : index == T_HINT && ["read", "which", "end"].includes(kind()) }))
     toolbarTrigger.value++
   }
+  const goOn = () => { if (after) emit("where-next", addressOf(after)) }
   function toolbarClick(i) {
     if (i == T_HINT) hint()
     else if (i == T_NEXT && !over) advance()
     else if (i == T_AGAIN) again()
+    else if (i == T_GO_ON) goOn()
     else if (i == T_EXPLAIN) explainTourInitialize()
   }
   // the question out loud (this is a quiet screen, but here the voice is half the exercise)
@@ -553,7 +695,7 @@
       else if (has("mute")) setMuted(true)
       else if (has("listen")) setMuted(false)
       else if (has("hint")) hint()
-      else if (has("next")) { if (!over) advance() }
+      else if (has("next")) { if (!over) advance(); else goOn() }
       else if (has("again")) again()
       else if (has("say") || has("repeat")) say()
       return
@@ -563,6 +705,13 @@
       if (said.length) answer(said[0])
       return
     }
+    if (kind() == "end") {
+      const said = words.map((w) => ({ white : "white", black : "black", draw : "draw", over : "on" }[w])).filter(Boolean)
+      if (said.length) answer(said[0])
+      return
+    }
+    if (kind() == "which") { const n = words.map(rankFromWord).find(Boolean); if (n && choices.value[n - 1]) answer(choices.value[n - 1].value); return }
+    if (kind() == "play") { playSaid(words); return }
     // the squares in it, one after the other: "e four", "rook e four", "e four e five"
     for (let i = 0; i + 1 < words.length; i++) {
       const file = fileFromWord(words[i]), rank = rankFromWord(words[i + 1])
@@ -578,9 +727,21 @@
     heard(props.wordsSaid.toLowerCase().split(" ").filter((w) => w != ""))
   })
 
+  // a move said: the piece (a pawn when none is named) and the last square, or castling
+  function playSaid(words) {
+    if (busy || !written) return
+    const moves = written.moves({ verbose : true }).filter((m) => !m.promotion || m.promotion == "q")
+    if (words.includes("castle")) { const m = moves.find((x) => x.san.startsWith(words.includes("long") ? "O-O-O" : "O-O")); if (m) playAnswer(m.san); return }
+    let to = null, before = []                   // ("e eight queen": the queen it becomes comes after the square)
+    for (let i = 0; i + 1 < words.length; i++) { const f = fileFromWord(words[i]), r = rankFromWord(words[i + 1]); if (f && r) { to = f + r; before = words.slice(0, i) } }
+    if (!to) return
+    const type = { rook : "r", bishop : "b", knight : "n", queen : "q", king : "k", pawn : "p" }[before.find((w) => ["rook", "bishop", "knight", "queen", "king", "pawn"].includes(w))]
+    const here = moves.filter((m) => m.to == to), m = here.find((x) => x.piece == (type || "p")) || (!type && here.length == 1 ? here[0] : null)
+    playAnswer(m ? m.san : "")
+  }
   function topline(what) {
     if (what == "microphone") setMuted(!microphoneIsMuted.value)
-    else if (what == "done") emit("where-next", "/firststepsmenu")
+    else if (what == "done") emit("where-next", PIECES.includes(props.what) ? "/piecesmenu" : "/firststepsmenu")
   }
   function setMuted(muted) {
     microphoneIsMuted.value = muted
@@ -655,7 +816,7 @@
 .fs-ask { font-size: 20px; font-weight: 600; background: rgba(var(--ion-color-primary-rgb), 0.16); border-left-color: var(--ion-color-primary); }
 .fs-feedback { font-size: 18px; font-weight: 600; background: rgba(128, 128, 128, 0.14); }
 .fs-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px; }
-.fs-choices ion-button { text-transform: none; font-size: 17px; letter-spacing: 0; min-height: 44px; margin: 2px; --padding-start: 14px; --padding-end: 14px; }
+.fs-choices ion-button { text-transform: none; font-size: 16px; letter-spacing: 0; min-height: 44px; margin: 2px; --padding-start: 14px; --padding-end: 14px; }
 .fs-good { color: #1f7d38; background: rgba(47, 177, 79, 0.14); border-left-color: #2fb14f; }
 .fs-bad { color: #b93232; background: rgba(224, 82, 82, 0.14); border-left-color: #e05252; }
 .text-dark .fs-told, .text-dark .fs-feedback { background: #34373d; border-left-color: #9aa0aa; }
