@@ -177,6 +177,7 @@ def main():
                 step["judged"] = { u : ["slow"] if v[0] == "good" else v for u, v in step["judged"].items() }
         for step in lesson["steps"][:1]:
             if "accept" in step:
+                for san in ([lesson["first"]] if "first" in lesson else []) + step.get("lead", []): b.push_san(san)
                 good = [b.parse_san(san).uci() for san in step["accept"]]
                 step["judged"] = { u : ["slow"] if v[0] == "good" and u not in good else v for u, v in step["judged"].items() }
     save(book)

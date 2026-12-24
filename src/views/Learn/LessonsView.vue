@@ -123,7 +123,8 @@
   import { warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { storage } from '@/composables/profileStorage.js'
   import { endgameCombos, askedCombo } from '@/composables/endgameData.js'
-  import { openedFrom } from '@/composables/menuReturn.js'
+  import { markStep } from '@/composables/firstSteps.js'
+  import { openedFrom, menuToReturnTo } from '@/composables/menuReturn.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -133,7 +134,8 @@
   })
   const about = bookOf(props.bookId)     // the book's entry in lessons/books.js
   let book = { chapters : [], lessons : [] }                    // (until it's loaded)
-  const sideLine = translatePhrase("Side line"), movesSoFar = translatePhrase("The moves so far")
+  const sideLine = about.beginner ? translatePhrase("Extra") : translatePhrase("Side line")      // ("side line" is a chess player's word)
+  const movesSoFar = translatePhrase("The moves so far")
   const notInBook = translatePhrase("Not in the book: worked out with Stockfish.")
   const bookTitle = ref(""), bookBy = ref("")
   // a text with the names or numbers that go in it: phrase("X played Y.", { X : "Lasker", Y : "Nf3" })
@@ -152,7 +154,7 @@
   const LIST_WORDS = "command done explain mute listen scroll up down chapter lecture section example " + NUMBER_WORD_LIST + " forty"
   const LESSON_WORDS = buildWordList("computer", languageInUse) +
         " command done explain mute listen hint say back again repeat read show hide scores try yourself similar own play on new position real games " +
-        "bishops knights rooks attacker defender what if next game"
+        "bishops knights rooks attacker defender what if next game yes no"
   emit("word-list", LIST_WORDS)
   // (a quiet screen, App.vue: what's said here is asked for)
   // Only the moves are said (Henry, Dec 23: the whole text was far too much). The text is read
@@ -486,6 +488,9 @@
       if (!await pause(wait)) return
       lineMove(x)
       wait = 950
+      // for new players a line plays on by itself, with time to read: stopping at "You win a pawn"
+      // looked like the end, one move before the mate (Henry, Dec 24)
+      if (x.say && !x.lines && about.beginner) { wait = Math.max(2000, x.say.length * 65); continue }
       if (x.say || x.lines) { if (!a.line.moves[a.k]) { if (!await pause(300)) return; continue } break }
     }
     stopHere()
@@ -731,6 +736,7 @@
     mode.value = FINISHED
     busy = false
     markLessonDone(lesson.id)
+    if (about.beginner && book.chapters.flatMap((c) => c.sections.flatMap((x) => x.lessons)).every((id) => lessonsDone()[id])) markStep("lessons")      // (the tick in First Steps)
     question(lesson.end)
     setToolbar()
     openWaiting()
@@ -974,7 +980,7 @@
 
   function topline(what) {
     if (what == "microphone") setMuted(!microphoneIsMuted.value)
-    else if (what == "done" && showState.value == SHOW_LIST) emit("where-next", "/learnmenu")
+    else if (what == "done" && showState.value == SHOW_LIST) emit("where-next", menuToReturnTo(about.where, about.beginner ? "/firststepsmenu" : "/learnmenu"))
     else if (what == "done") showList()
   }
   function setMuted(muted) {

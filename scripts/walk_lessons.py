@@ -9,18 +9,36 @@ checks that the board is right at each question and that nothing breaks.
   python3 scripts/walk_lessons.py common_sense "Common Sense in Chess" cs1 cs5
   python3 scripts/walk_lessons.py common_sense "Common Sense in Chess"            the whole book
 
-The second argument is the start of the book's name in the Learn menu. In English.
+The second argument is the start of the book's name in the Learn menu, in English.
+--lang de plays its translation: it also checks that each translated text comes up.
 --shots <folder> keeps a picture of each lesson's end.
 """
-import argparse, json, os, sys
+import argparse, json, os, re, sys
 import chess
 from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("book"); ap.add_argument("menu"); ap.add_argument("lessons", nargs="*")
 ap.add_argument("--url", default="http://localhost:5173/"); ap.add_argument("--shots")
+ap.add_argument("--under", default="Interactive Books", help="the menu the book is in (First Steps)")
+ap.add_argument("--lang", default="en")
 a = ap.parse_args()
-book = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "lessons", a.book + ".json"), encoding="utf-8"))
+SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
+book = json.load(open(os.path.join(SRC, "lessons", a.book + ".json"), encoding="utf-8"))
+label = lambda en: en                              # a button's or menu's name in the language
+if a.lang != "en":
+    from book_texts import FIELDS
+    texts = json.load(open(os.path.join(SRC, "lessons", a.lang, a.book + ".json"), encoding="utf-8"))
+    def translated(o):                             # (as src/lessons/translate.js)
+        if isinstance(o, list): return [translated(x) for x in o]
+        if not isinstance(o, dict): return o
+        return {k: texts[v] if k in FIELDS and isinstance(v, str) and v in texts else {m: texts[t] for m, t in v.items()} if k == "others"
+                else [texts[t] for t in v] if k == "choices" else v if k == "judged" else translated(v) for k, v in o.items()}
+    book = translated(book)
+    names = open(os.path.join(SRC, "composables", "translationText.js"), encoding="utf-8").read()
+    def label(en):
+        found = re.search(r'"en": "' + re.escape(en) + r'",[^}]*?"' + a.lang + r'": "(.*)"', names)
+        return found[1] if found else en
 order = [(c, s, i) for c in book["chapters"] for s in c["sections"] for i in s["lessons"]]
 by_id = {l["id"]: l for l in book["lessons"]}
 problems = 0
@@ -39,19 +57,21 @@ with sync_playwright() as p:
     page.goto(a.url)
     # touch only, straight in, with the whole tree open
     opened = [k + str(x["no"]) for c in book["chapters"] for k, x in [("c", c)] + [("s", s) for s in c["sections"]]]
-    page.evaluate("""([book, open]) => { localStorage.setItem("useVoice", "no"); localStorage.setItem("startOnLandingPage", "no")
-        for (const k of ["lessonsOpen", "lessonsOpen." + book]) localStorage.setItem(k, JSON.stringify(open)) }""", [a.book, opened])
+    page.evaluate("""([book, open, lang]) => { if (lang != "en") localStorage.setItem("languageIncludingSystem", lang)
+        localStorage.setItem("useVoice", "no"); localStorage.setItem("startOnLandingPage", "no")
+        for (const k of ["lessonsOpen", "lessonsOpen." + book]) localStorage.setItem(k, JSON.stringify(open)) }""", [a.book, opened, a.lang])
     page.reload()
-    page.get_by_text("Learn & My Games").locator("visible=true").first.click(timeout=30000)
-    page.get_by_text(a.menu).locator("visible=true").first.click(timeout=15000)
+    page.get_by_text(label("Learn & My Games")).locator("visible=true").first.click(timeout=30000)
+    if a.under: page.get_by_text(label(a.under), exact=True).locator("visible=true").first.click(timeout=15000)
+    page.get_by_text(label(a.menu)).locator("visible=true").first.click(timeout=15000)
     page.wait_for_timeout(1500)
 
     text = lambda: page.evaluate("document.querySelector('#lesson-text')?.innerText || ''")
     # (the question on now: its words may have been said before)
     asked = lambda: page.evaluate("[...document.querySelectorAll('#lesson-text [role=log] > *')].findLast(e => !e.matches('ion-button'))?.innerText || ''")
-    button = lambda name: page.locator("#lessons-page ion-footer ion-button", has_text=name).locator("visible=true")
+    button = lambda name: page.locator("#lessons-page ion-footer ion-button", has_text=label(name)).locator("visible=true")
     lit = lambda name: page.evaluate("""n => [...document.querySelectorAll('#lessons-page ion-footer ion-button')]
-        .some(e => e.offsetParent && e.innerText.trim() == n && !e.disabled)""", name)
+        .some(e => e.offsetParent && e.innerText.trim() == n && !e.disabled)""", label(name))
     board = lambda: page.evaluate(SHOWN)
     def wait(true, seconds=16):
         for _ in range(seconds * 10):
@@ -102,7 +122,7 @@ with sync_playwright() as p:
     def lesson(section, l):
         here = [s for _, s, i in order if i == l["id"]][0]
         alone = len(here["lessons"]) == 1 and not l.get("example")
-        rows = page.locator("#lesson-list ion-item", has_text=f'{here["no"]}. {here["name"]}' if alone else f'Example {l.get("example")}: {l["name"]}')
+        rows = page.locator("#lesson-list ion-item", has_text=f'{here["no"]}. {here["name"]}' if alone else f'{label("Example")} {l.get("example")}: {l["name"]}')
         if not rows.count(): return problem("not in the list")
         rows.first.click()
         c = chess.Board(l["fen"])
@@ -137,7 +157,7 @@ with sync_playwright() as p:
         print(i, by_id[i]["name"], "| ok" if problems == before else "| see above", flush=True)
         if a.shots:
             os.makedirs(a.shots, exist_ok=True); page.screenshot(path=os.path.join(a.shots, i + ".png"))
-        page.locator("#lessons-page").get_by_text("Done").locator("visible=true").first.click()
+        page.locator("#lessons-page").get_by_text(re.compile("^\\s*<")).locator("visible=true").first.click()
         page.wait_for_timeout(700)
     browser.close()
 print(len(wanted), "lessons played,", problems, "problems")
