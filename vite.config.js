@@ -100,7 +100,8 @@ const APP = CHESSVIS ? {
 // Search engines and link previews (free version only). Google's
 // verification code, if one is set, comes from the GOOGLE_SITE_VERIFICATION
 // Actions variable (see .github/workflows/publish.yml).
-const SITE_URL = CHESSVIS ? "https://www.chessvis.com/" : "https://verbalchess.github.io/"
+// VITE_SITE_URL: the address it's built for, when it isn't verbalchess.github.io (npm run build:fun)
+const SITE_URL = CHESSVIS ? "https://www.chessvis.com/" : (env.VITE_SITE_URL || "https://verbalchess.github.io/")
 const SEO_TITLE = CHESSVIS ? "ChessVis (free): visualization training, puzzles and openings"
                            : "Verbal Chess (free): play chess by voice"
 const SEO_DESCRIPTION = CHESSVIS ?

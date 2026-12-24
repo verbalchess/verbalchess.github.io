@@ -1,6 +1,6 @@
 {
   "name": "verbal",
-  "version": "4.1.4",
+  "version": "4.1.5",
   "private": true,
   "scripts": {
     "preview": "vite preview",
@@ -10,6 +10,7 @@
     "build": "vite build",
     "build:release": "HONEYBADGER_UPLOAD=yes vite build",
     "build:standalone": "VITE_STANDALONE=yes vite build",
+    "build:fun": "HONEYBADGER_UPLOAD=yes VITE_STANDALONE=yes VITE_SITE_URL=https://www.verbalchess.fun/ vite build",
     "build:chessvis": "VITE_STANDALONE=yes VITE_FLAVOUR=chessvis vite build",
     "dev:chessvis": "VITE_STANDALONE=yes VITE_FLAVOUR=chessvis vite",
     "get-models": "node scripts/get-models.mjs",

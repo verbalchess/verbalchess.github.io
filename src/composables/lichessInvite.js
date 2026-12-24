@@ -10,6 +10,7 @@
 
 import { useConnectionStore } from '@/stores/connectionStore'
 import { storage } from '@/composables/profileStorage.js'
+import { SITE_ADDRESS } from '@/composables/siteAddress.js'
 
 export const LICHESS_INVITE_ACTION = "lichess_invite"
 
@@ -22,7 +23,7 @@ export function isLichessUsername(name) {
 }
 
 export function inviteLink(lichessUserid) {
-  return "https://verbalchess.github.io/?play=" + encodeURIComponent(lichessUserid)
+  return SITE_ADDRESS + "?play=" + encodeURIComponent(lichessUserid)
 }
 
 export function setLichessInvite(name) {
