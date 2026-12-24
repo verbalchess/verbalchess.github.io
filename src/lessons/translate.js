@@ -10,8 +10,8 @@ const FIELDS = ["title", "name", "label", "intro", "ask", "hint", "say", "leadSa
 export const bookIsIn = (bookId, language) => language == "en" || `./${language}/${bookId}.json` in FILES
 
 // the book with its texts translated (a text without a translation stays in English)
-export async function translatedBook(book, language) {
-  const load = FILES[`./${language}/${book.id}.json`]
+export async function translatedBook(book, bookId, language) {
+  const load = FILES[`./${language}/${bookId}.json`]
   if (language == "en" || !load) return book
   const texts = (await load()).default
   const t = (text) => texts[text] || text

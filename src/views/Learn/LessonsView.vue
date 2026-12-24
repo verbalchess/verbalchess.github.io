@@ -133,7 +133,7 @@
     bookId : { type : String, default : "chess_fundamentals" }
   })
   let book = props.bookId == "common_sense" ? commonSense : fundamentals
-  const bookId = book.id
+  const bookId = book == commonSense ? "common_sense" : "chess_fundamentals"      // (the file's name)
   const sideLine = translatePhrase("Side line"), movesSoFar = translatePhrase("The moves so far")
   const notInBook = translatePhrase("Not in the book: worked out with Stockfish.")
   const bookTitle = ref(""), bookBy = ref("")
@@ -1035,7 +1035,7 @@
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
 
   // (the book opens when its translation has come)
-  translatedBook(book, languageInUse).catch(() => book).then((translated) => {
+  translatedBook(book, bookId, languageInUse).catch(() => book).then((translated) => {
     book = translated
     bookTitle.value = book.title
     bookBy.value = book.by
