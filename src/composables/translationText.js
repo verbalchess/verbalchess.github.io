@@ -4962,6 +4962,22 @@ const rawJson = [
         "de": "schwerer",
         "it": "difficile",
         "pt": "difícil"
+    },
+    {
+        "en": "medium",
+        "es": "medio",
+        "fr": "moyen",
+        "de": "mittel",
+        "it": "medio",
+        "pt": "médio"
+    },
+    {
+        "en": "hard",
+        "es": "difícil",
+        "fr": "difficile",
+        "de": "schwer",
+        "it": "difficile",
+        "pt": "difícil"
     }
 ]
 
@@ -16070,14 +16086,6 @@ const phraseJson =
         "pt": "Fácil"
     },
     {
-        "en": "Harder",
-        "es": "Más difícil",
-        "fr": "Plus difficile",
-        "de": "Schwerer",
-        "it": "Più difficile",
-        "pt": "Mais difícil"
-    },
-    {
         "en": "Only kings and pawns. The first player to get a pawn to the other side wins. You are White.",
         "es": "Solo reyes y peones. Gana el primero que lleva un peón al otro lado. Tú llevas las blancas.",
         "fr": "Seulement des rois et des pions. Le premier qui amène un pion de l'autre côté gagne. Tu as les blancs.",
@@ -16174,22 +16182,6 @@ const phraseJson =
         "pt": "O peão dele chegou ao outro lado. Esta as pretas venceram."
     },
     {
-        "en": "Next time, try Harder.",
-        "es": "La próxima vez, prueba el nivel más difícil.",
-        "fr": "La prochaine fois, essaie le niveau plus difficile.",
-        "de": "Versuch es nächstes Mal mit Schwerer.",
-        "it": "La prossima volta prova il livello più difficile.",
-        "pt": "Da próxima vez, tente o nível mais difícil."
-    },
-    {
-        "en": "That was the harder one. You're ready for real games.",
-        "es": "Ese era el nivel difícil. Estás listo para partidas de verdad.",
-        "fr": "C'était le niveau difficile. Tu es prêt pour de vraies parties.",
-        "de": "Das war die schwere Stufe. Du bist bereit für richtige Partien.",
-        "it": "Era il livello difficile. Sei pronto per partite vere.",
-        "pt": "Esse era o nível difícil. Você está pronto para partidas de verdade."
-    },
-    {
         "en": "Look back: was there a loose pawn that you missed, or one of yours that he took?",
         "es": "Mira atrás: ¿hubo un peón suelto que no viste, o uno tuyo que él capturó?",
         "fr": "Repense à la partie : y avait-il un pion sans défense que tu n'as pas vu, ou un des tiens qu'il a pris ?",
@@ -16220,6 +16212,46 @@ const phraseJson =
         "de": "Früh in der Partie sind Läufer und Springer oft besser: Zwei Figuren können gemeinsam dasselbe angreifen, und der Turm hat noch keine offenen Linien. Später, wenn viele Figuren weg sind, wird der Turm stärker. Nimm zuerst die Zahlen, und sieh dir dann das Brett an.",
         "it": "All'inizio della partita l'alfiere e il cavallo sono spesso migliori: due pezzi possono attaccare insieme la stessa cosa, e la torre non ha ancora linee aperte. Più tardi, quando restano pochi pezzi, la torre diventa più forte. Usa prima i numeri, poi guarda la scacchiera.",
         "pt": "No começo da partida, o bispo e o cavalo costumam ser melhores: duas peças podem atacar juntas a mesma coisa, e a torre ainda não tem linhas abertas. Mais tarde, quando restam poucas peças, a torre fica mais forte. Use primeiro os números e depois olhe o tabuleiro."
+    },
+    {
+        "en": "Medium",
+        "es": "Medio",
+        "fr": "Moyen",
+        "de": "Mittel",
+        "it": "Medio",
+        "pt": "Médio"
+    },
+    {
+        "en": "Hard",
+        "es": "Difícil",
+        "fr": "Difficile",
+        "de": "Schwer",
+        "it": "Difficile",
+        "pt": "Difícil"
+    },
+    {
+        "en": "Next time, try Medium.",
+        "es": "La próxima vez, prueba el nivel medio.",
+        "fr": "La prochaine fois, essaie le niveau moyen.",
+        "de": "Versuch es nächstes Mal mit Mittel.",
+        "it": "La prossima volta prova il livello medio.",
+        "pt": "Da próxima vez, tente o nível médio."
+    },
+    {
+        "en": "Next time, try Hard.",
+        "es": "La próxima vez, prueba el nivel difícil.",
+        "fr": "La prochaine fois, essaie le niveau difficile.",
+        "de": "Versuch es nächstes Mal mit Schwer.",
+        "it": "La prossima volta prova il livello difficile.",
+        "pt": "Da próxima vez, tente o nível difícil."
+    },
+    {
+        "en": "That was the hardest level. You're ready for real games.",
+        "es": "Ese era el nivel más difícil. Ya puedes jugar partidas de verdad.",
+        "fr": "C'était le niveau le plus difficile. Tu peux passer aux vraies parties.",
+        "de": "Das war die schwerste Stufe. Jetzt kannst du richtige Partien spielen.",
+        "it": "Era il livello più difficile. Ora puoi giocare partite vere.",
+        "pt": "Esse era o nível mais difícil. Agora você pode jogar partidas de verdade."
     }
 ]
 

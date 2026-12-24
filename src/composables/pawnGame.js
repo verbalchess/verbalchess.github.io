@@ -1,7 +1,8 @@
 // The Pawn Game (Learn, First Steps): kings and pawns only, and the first pawn across wins.
 // The opponent is made here, not Stockfish: he should be beatable by someone on their first day.
 //   easy    looks only at his own move, and not very carefully: he leaves pawns loose
-//   harder  looks a few moves ahead
+//   medium  sees your answer and his next move, not very exactly, and now and then plays as easy
+//   hard    looks a few moves ahead
 import { Chess } from 'chess.js'
 
 export const START = "4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1"
@@ -71,6 +72,7 @@ function scored(chess, depth, until) {
   }).sort((a, b) => b.score - a.score)
 }
 
+export const MEDIUM = { slips : 0.2, guess : 30 }       // (a player who only watches for loose pawns wins about one in three)
 export function pickMove(from, level) {
   const chess = new Chess(from.fen())
   if (level == "easy") {
@@ -82,7 +84,12 @@ export function pickMove(from, level) {
     const left = list.filter((x) => !loses.has(x.move.san))
     return (left.length ? left : list).map((x) => ({ ...x, score : x.score + Math.random() * 90 })).sort((a, b) => b.score - a.score)[0].move
   }
-  return best(chess, 900)
+  if (level == "medium") {
+    if (Math.random() < MEDIUM.slips) return pickMove(from, "easy")
+    const until = performance.now() + 900, short = scored(chess, 2, Infinity), long = scored(chess, 3, until)
+    return (performance.now() > until ? short : long).map((x) => ({ ...x, score : x.score + Math.random() * MEDIUM.guess })).sort((a, b) => b.score - a.score)[0].move
+  }
+  return best(chess, 900)                        // hard
 }
 export function best(from, ms = 900) {
   const chess = new Chess(from.fen()), until = performance.now() + ms

@@ -19,7 +19,8 @@
             <div v-if="phase == CHOOSE" class="pg-ask">{{ ask }}</div>
             <div v-if="phase == CHOOSE" class="pg-choices">
               <ion-button size="large" @click="start('easy')">{{ translatePhrase("Easy") }}</ion-button>
-              <ion-button size="large" @click="start('harder')">{{ translatePhrase("Harder") }}</ion-button>
+              <ion-button size="large" @click="start('medium')">{{ translatePhrase("Medium") }}</ion-button>
+              <ion-button size="large" @click="start('hard')">{{ translatePhrase("Hard") }}</ion-button>
             </div>
             <div v-if="news" class="pg-news" :class="newsClass" aria-live="polite">{{ news }}</div>
             <div v-if="ask && phase != CHOOSE" class="pg-ask" aria-live="polite">{{ ask }}</div>
@@ -67,7 +68,7 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
   const GAME_WORDS = buildWordList("computer", connectionStore.getLanguageInUse) +
-                     " command done explain mute listen hint again say read back take easy harder"
+                     " command done explain mute listen hint again say read back take easy medium hard"
   emit("word-list", GAME_WORDS)
   const phrase = (text, parts = {}) => translatePhrase(text).replace(/\b[XY]\b/g, (x) => parts[x] ?? x)
   const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
@@ -170,7 +171,8 @@
     ask.value = end.how == "draw" ? translatePhrase("It's a draw. Nobody can win any more.")
               : end.how == "mate" ? (end.winner == "w" ? translatePhrase("Checkmate. You win!") : translatePhrase("Checkmate. Black wins this one."))
               : end.winner == "w" ? translatePhrase("Your pawn got across. You win!") : translatePhrase("His pawn got across. Black wins this one.")
-    told.value = end.winner == "w" ? (level == "easy" ? translatePhrase("Next time, try Harder.") : translatePhrase("That was the harder one. You're ready for real games.")) :
+    told.value = end.winner == "w" ? (level == "easy" ? translatePhrase("Next time, try Medium.") : level == "medium" ? translatePhrase("Next time, try Hard.")
+                                         : translatePhrase("That was the hardest level. You're ready for real games.")) :
                  translatePhrase("Look back: was there a loose pawn that you missed, or one of yours that he took?")
     setToolbar()
     setTimeout(() => tell(ask.value), 900)
@@ -223,7 +225,8 @@
     if (c >= 0 || phase.value == CHOOSE) {
       const has = (w) => words.slice(c + 1).includes(w)
       if (has("easy")) { if (phase.value == CHOOSE) start("easy"); return }
-      if (has("harder")) { if (phase.value == CHOOSE) start("harder"); return }
+      if (has("medium")) { if (phase.value == CHOOSE) start("medium"); return }
+      if (has("hard")) { if (phase.value == CHOOSE) start("hard"); return }
       if (has("explain")) explainTourInitialize()
       else if (has("done")) topline("done")
       else if (has("mute")) setMuted(true)
@@ -318,8 +321,8 @@
 .pg-told { font-size: 17px; background: rgba(128, 128, 128, 0.14); border-left-color: rgba(128, 128, 128, 0.5); }
 .pg-ask { font-size: 19px; font-weight: 600; background: rgba(var(--ion-color-primary-rgb), 0.16); border-left-color: var(--ion-color-primary); }
 .pg-news { font-size: 17px; font-weight: 600; background: rgba(128, 128, 128, 0.14); }
-.pg-choices { display: flex; justify-content: center; gap: 10px; margin: 6px; }
-.pg-choices ion-button { text-transform: none; font-size: 18px; letter-spacing: 0; }
+.pg-choices { display: flex; justify-content: center; gap: 8px; margin: 6px; }
+.pg-choices ion-button { text-transform: none; font-size: 17px; letter-spacing: 0; }
 .pg-good { color: #1f7d38; background: rgba(47, 177, 79, 0.14); border-left-color: #2fb14f; }
 .pg-bad { color: #b93232; background: rgba(224, 82, 82, 0.14); border-left-color: #e05252; }
 .text-dark .pg-told, .text-dark .pg-news { background: #34373d; border-left-color: #9aa0aa; }
