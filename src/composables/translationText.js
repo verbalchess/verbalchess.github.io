@@ -15252,6 +15252,14 @@ const phraseJson =
         "de": "Gesunder Menschenverstand im Schach, von Lasker",
         "it": "Il buon senso negli scacchi, di Lasker",
         "pt": "Senso comum no xadrez, de Lasker"
+    },
+    {
+        "en": "First Steps in Chess",
+        "es": "Primeros pasos en ajedrez",
+        "fr": "Premiers pas aux échecs",
+        "de": "Erste Schritte im Schach",
+        "it": "Primi passi negli scacchi",
+        "pt": "Primeiros passos no xadrez"
     }
 ]
 

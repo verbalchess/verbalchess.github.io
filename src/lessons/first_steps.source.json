@@ -1,0 +1,477 @@
+{
+ "id": "first_steps",
+ "title": "First Steps in Chess",
+ "by": "For new players: a trial, 5 lessons",
+ "who": "the book",
+ "chapters": [
+  {
+   "no": 1,
+   "label": "Part 1. ",
+   "name": "The Pieces",
+   "sections": [
+    {
+     "no": 1,
+     "name": "The Knight That Jumps",
+     "lessons": [
+      "fs-knight"
+     ]
+    },
+    {
+     "no": 2,
+     "name": "The Pawn That Tried to Slip By",
+     "lessons": [
+      "fs-passing"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "label": "Part 2. ",
+   "name": "Checkmate",
+   "sections": [
+    {
+     "no": 3,
+     "name": "A Wall With No Door",
+     "lessons": [
+      "fs-backrank"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "label": "Part 3. ",
+   "name": "Winning Pieces",
+   "sections": [
+    {
+     "no": 4,
+     "name": "Two at Once",
+     "lessons": [
+      "fs-fork"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "label": "Part 4. ",
+   "name": "A Whole Game",
+   "sections": [
+    {
+     "no": 5,
+     "name": "The Pawn That Guards Nothing",
+     "lessons": [
+      "fs-trap"
+     ]
+    }
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "id": "fs-knight",
+   "name": "The Knight That Jumps",
+   "fen": "r2q2rk/pp2b1pp/8/8/2PPn3/8/PP3PPP/RN1Q1RK1 w - - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "A knight moves two squares straight, then one to the side. It is the only piece that jumps over others. You are White, with a knight on b1.",
+   "steps": [
+    {
+     "accept": [],
+     "ask": "Bring your knight out, and attack his knight on e4.",
+     "hint": "Up two, and one toward the middle.",
+     "move": "Nc3",
+     "say": "It jumped right over your pawns. A bishop or a rook can't do that.",
+     "reply": "Bd6"
+    },
+    {
+     "ask": "He didn't look. Is anything free?",
+     "hint": "Two to the right, one up.",
+     "move": "Nxe4",
+     "say": "A free knight. A piece takes by landing on the other piece's square.",
+     "reply": "Qh4"
+    },
+    {
+     "lines": [
+      {
+       "ask": "What if I just move the knight away?",
+       "at": 4,
+       "first": true,
+       "moves": [
+        {
+         "move": "Nc3",
+         "say": "The knight is safe, but the king isn't."
+        },
+        {
+         "move": "Qxh2#",
+         "say": "The bishop on d6 guards the queen, so your king can't take her."
+        }
+       ],
+       "end": "Before every move, ask what he wants to do. Here it was checkmate on h2."
+      }
+     ],
+     "ask": "He attacks your knight and pawn h2. What can your knight take?",
+     "hint": "His queen has stopped guarding something.",
+     "move": "Nxd6",
+     "say": "The bishop on d6 was guarded by the queen, until she left.",
+     "reply": "Qh6"
+    },
+    {
+     "ask": "His king has no free square. Who can reach him?",
+     "hint": "Jump next to his pawns.",
+     "move": "Nf7#",
+     "say": "Checkmate! His own rook and pawns shut him in, and nothing can take your knight."
+    }
+   ],
+   "end": "Two squares, then one to the side, over anything in the way. When a king is shut in by his own pieces and a knight checks him, it's called a smothered mate."
+  },
+  {
+   "id": "fs-passing",
+   "name": "The Pawn That Tried to Slip By",
+   "fen": "8/3p2pk/7p/4P3/8/8/5PPP/6K1 b - - 0 1",
+   "side": "w",
+   "task": "win",
+   "who": "the book",
+   "first": "d5",
+   "intro": "A pawn moves straight ahead, but takes diagonally. On its first move it may go two squares. Black does that now: his pawn goes from d7 to d5, right next to your pawn on e5.",
+   "steps": [
+    {
+     "accept": [],
+     "lines": [
+      {
+       "ask": "What if I wait one move?",
+       "at": 0,
+       "first": true,
+       "moves": [
+        {
+         "move": "Kf1",
+         "say": "A quiet king move."
+        },
+        {
+         "move": "Kg6"
+        }
+       ],
+       "end": "Too late. You may take en passant only on the very next move. Now your pawn can't take it."
+      }
+     ],
+     "ask": "Did his pawn get past yours?",
+     "hint": "Take it as if it had moved only one square.",
+     "move": "exd6",
+     "say": "This is called en passant, French for “in passing”. Your pawn lands on d6, and his pawn on d5 comes off.",
+     "reply": "Kg8"
+    },
+    {
+     "ask": "His king runs to catch your pawn. What now?",
+     "hint": "Don't wait for him.",
+     "move": "d7",
+     "say": "One square from the end.",
+     "reply": "Kf7"
+    },
+    {
+     "ask": "Finish the walk.",
+     "hint": "Straight ahead.",
+     "move": "d8=Q",
+     "say": "A pawn that reaches the far side becomes a new piece. Nearly always, choose a queen."
+    }
+   ],
+   "end": "En passant has three rules: his pawn moves two squares, it lands right next to yours, and you take it at once. After that, the chance is gone."
+  },
+  {
+   "id": "fs-backrank",
+   "name": "A Wall With No Door",
+   "fen": "4r1k1/ppR2ppp/8/8/8/8/PP3PPP/6K1 w - - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "Both kings stand behind three pawns. That looks safe, but a wall can also be a trap. You are White, and it's your move.",
+   "steps": [
+    {
+     "lines": [
+      {
+       "ask": "What if I take the pawn on b7?",
+       "at": 0,
+       "first": true,
+       "moves": [
+        {
+         "move": "Rxb7",
+         "say": "You win a pawn."
+        },
+        {
+         "move": "Re1#",
+         "say": "Your king can't move forward: his own pawns are in the way."
+        }
+       ],
+       "end": "One pawn cost the game. Look at his threats first."
+      }
+     ],
+     "ask": "What does his rook on e8 want to do?",
+     "hint": "Give your king a way out.",
+     "move": "h3",
+     "say": "He wanted rook e1, checkmate. Now your king could step to h2.",
+     "reply": "Re2"
+    },
+    {
+     "lines": [
+      {
+       "ask": "What should Black have played instead of Re2?",
+       "at": 1,
+       "first": true,
+       "moves": [
+        {
+         "move": "h6",
+         "say": "He makes a door too."
+        }
+       ],
+       "end": "Then a check on the back row is only a check: his king goes to h7."
+      }
+     ],
+     "ask": "He goes after your pawns. What did he leave behind?",
+     "hint": "His king has no way out either.",
+     "move": "Rc8+",
+     "say": "Check along the back row.",
+     "reply": "Re8"
+    },
+    {
+     "ask": "His rook steps in between. And now?",
+     "hint": "Nothing guards it.",
+     "move": "Rxe8#",
+     "say": "Checkmate. The three pawns that guarded him also locked him in."
+    }
+   ],
+   "end": "This is the back-rank mate. The back rank is the row where the king starts. When it's quiet, move one pawn and give your king a door."
+  },
+  {
+   "id": "fs-fork",
+   "name": "Two at Once",
+   "fen": "1r3rk1/pp4pp/8/2b1n3/8/2P5/PP1P1PPP/3Q1RK1 w - - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "A fork is one piece attacking two at the same time. He can save only one. Every piece can do it, even a pawn. You are White.",
+   "steps": [
+    {
+     "ask": "His bishop is on c5 and his knight on e5. Attack both.",
+     "hint": "A pawn can do it.",
+     "move": "d4",
+     "say": "A pawn takes diagonally, so it looks at c5 and at e5. Your pawn c3 guards it.",
+     "reply": "Bd6"
+    },
+    {
+     "ask": "He saved the bishop. So?",
+     "hint": "Take the other one.",
+     "move": "dxe5",
+     "say": "A knight for a pawn.",
+     "reply": "Bxe5"
+    },
+    {
+     "ask": "Can you fork again? Look at his king too.",
+     "hint": "The queen, in the middle of the board.",
+     "move": "Qd5+",
+     "say": "She checks the king and attacks the bishop on e5.",
+     "reply": "Kh8"
+    },
+    {
+     "ask": "He had to answer the check. Collect.",
+     "hint": "The bishop.",
+     "move": "Qxe5",
+     "say": "And nothing can take her back."
+    }
+   ],
+   "end": "Two forks, two pieces. The best fork gives check, because he has to save his king first. Look for pieces that nobody guards."
+  },
+  {
+   "id": "fs-trap",
+   "name": "The Pawn That Guards Nothing",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "Now a whole game, only fourteen moves long. You are White. Black makes one natural-looking pawn move, and his king never finds a home.",
+   "steps": [
+    {
+     "accept": [
+      "Bc4",
+      "d4"
+     ],
+     "lead": [
+      "e4",
+      "e5",
+      "Nf3",
+      "f6"
+     ],
+     "leadSay": "You attack his pawn on e5. He guards it with pawn f6. That helps no piece, and it uncovers his king.",
+     "lines": [
+      {
+       "ask": "How should Black guard his pawn?",
+       "at": 3,
+       "first": true,
+       "moves": [
+        {
+         "move": "Nc6",
+         "say": "The knight comes out and guards e5."
+        }
+       ],
+       "end": "One move does two jobs: it guards the pawn and brings out a piece."
+      },
+      {
+       "ask": "What if he doesn't take the knight?",
+       "at": 5,
+       "moves": [
+        {
+         "move": "Qe7",
+         "say": "The queen attacks your knight, and your pawn on e4 behind it."
+        },
+        {
+         "move": "Nf3",
+         "ask": "Your knight is attacked.",
+         "hint": "Bring it home.",
+         "say": "Back to safety."
+        },
+        {
+         "move": "Qxe4+"
+        },
+        {
+         "move": "Be2",
+         "ask": "You're in check.",
+         "hint": "Put a piece in between.",
+         "say": "Now you can castle, and chase his queen."
+        }
+       ],
+       "end": "This was Black's best. The pieces are even, but yours come out faster."
+      }
+     ],
+     "ask": "His pawn f6 guards e5. Or does it?",
+     "hint": "Take it anyway.",
+     "move": "Nxe5",
+     "say": "You give a knight, but the road to his king is open.",
+     "reply": "fxe5"
+    },
+    {
+     "lines": [
+      {
+       "ask": "What if he blocks with pawn g6?",
+       "at": 7,
+       "moves": [
+        {
+         "move": "g6"
+        },
+        {
+         "move": "Qxe5+",
+         "ask": "Fork again.",
+         "hint": "King and rook.",
+         "say": "She checks the king and looks at the rook on h8."
+        },
+        {
+         "move": "Qe7"
+        },
+        {
+         "move": "Qxh8",
+         "ask": "Collect.",
+         "hint": "The corner.",
+         "say": "A whole rook."
+        }
+       ],
+       "end": "So he had to walk with his king."
+      }
+     ],
+     "ask": "Check him.",
+     "hint": "The queen, far to the side.",
+     "move": "Qh5+",
+     "say": "She checks the king and attacks pawn e5. A fork!",
+     "reply": "Ke7"
+    },
+    {
+     "ask": "Take something, with check.",
+     "hint": "The pawn.",
+     "move": "Qxe5+",
+     "say": "Check again. He never has time to bring out a piece.",
+     "reply": "Kf7"
+    },
+    {
+     "ask": "Your queen needs help. Who can come with check?",
+     "hint": "The bishop.",
+     "move": "Bc4+",
+     "say": "A new piece joins in, and he still has to answer.",
+     "reply": "d5"
+    },
+    {
+     "ask": "He gave a pawn to open lines. Take it with check.",
+     "hint": "Keep your queen where she is.",
+     "move": "Bxd5+",
+     "say": "The bishop is guarded by your queen and by pawn e4.",
+     "reply": "Kg6"
+    },
+    {
+     "ask": "Your queen needs more helpers. Which pawn can join the attack?",
+     "hint": "The one at the edge.",
+     "move": "h4",
+     "say": "You want pawn h5, check. And your rook on h1 wakes up.",
+     "reply": "h5"
+    },
+    {
+     "lines": [
+      {
+       "ask": "What if he doesn't take the bishop?",
+       "at": 17,
+       "moves": [
+        {
+         "move": "Bd6",
+         "say": "He attacks your queen."
+        },
+        {
+         "move": "Qa5",
+         "ask": "Save her, and keep an eye on f5.",
+         "hint": "To the side, along the row.",
+         "say": "She still looks at f5, and your bishop attacks his rook."
+        }
+       ],
+       "end": "You keep a winning attack, and you have extra pawns."
+      }
+     ],
+     "ask": "You want queen f5, check. His bishop on c8 stops it.",
+     "hint": "Offer him something to pull it away.",
+     "move": "Bxb7",
+     "say": "If his bishop takes yours, it stops guarding f5.",
+     "reply": "Bxb7"
+    },
+    {
+     "ask": "The door is open.",
+     "hint": "The queen.",
+     "move": "Qf5+",
+     "say": "From here you can force checkmate.",
+     "reply": "Kh6"
+    },
+    {
+     "ask": "Your bishop on c1 has not moved yet. Let it give check.",
+     "hint": "Move the pawn in front of it.",
+     "move": "d4+",
+     "say": "The pawn moved, but the bishop gives the check. That's a discovered check.",
+     "reply": "g5"
+    },
+    {
+     "ask": "Don't hurry. Take away the king's squares.",
+     "hint": "The queen, one step closer to his side.",
+     "move": "Qf7",
+     "say": "A quiet move. Now he can't run to g6, g7 or h7.",
+     "reply": "Qe7"
+    },
+    {
+     "ask": "Open the road for your rook.",
+     "hint": "The h pawn takes.",
+     "move": "hxg5+",
+     "say": "Check, and only his queen can take.",
+     "reply": "Qxg5"
+    },
+    {
+     "ask": "Finish it.",
+     "hint": "The rook.",
+     "move": "Rxh5#",
+     "say": "Checkmate! His queen can't take the rook: your bishop on c1 pins her to the king."
+    }
+   ],
+   "end": "His knights and rooks never moved, and his king had to run. Bring your pieces out, guard your king, and leave the pawn on f7 where it is."
+  }
+ ]
+}

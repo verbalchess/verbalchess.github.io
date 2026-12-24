@@ -21,6 +21,9 @@ export const BOOKS = [
   { id : "common_sense", menu : "Common Sense in Chess by Lasker", words : ["common", "sense"],
     where : "/commonsense", help : "common_sense", openKey : "lessonsOpen.common_sense",
     load : () => import('./common_sense.json') },
+  { id : "first_steps", menu : "First Steps in Chess", words : ["first", "steps"],
+    where : "/firststeps", help : "first_steps", openKey : "lessonsOpen.first_steps",
+    load : () => import('./first_steps.json') },
 ]
 
 export const bookAt = (where) => BOOKS.find((b) => b.where == where)
