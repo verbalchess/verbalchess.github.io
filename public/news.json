@@ -1,6 +1,13 @@
 {
   "items": [
     {
+      "id": "2026-12-first-steps",
+      "date": "2026-12-24",
+      "audience": "standalone",
+      "title": "First Steps: learn chess from the very beginning",
+      "text": "New to chess, or know someone who is? Learn & My Games now has First Steps. It starts from the very beginning and ends with a whole game against the computer. It's free.\n\nStart with the board and the pieces: where they stand, how each one moves, and what they're worth. Then play the Pawn Game, with only kings and pawns, and learn how moves are written in books.\n\nFirst Lessons has 26 short lessons: checkmate, castling, ways to win pieces, and how to start a game. You find the moves on the board, and you see why they work.\n\nYour First Game is a full game against an opponent made for beginners, much easier than the engines. It points out loose pieces, the ones that nothing guards, because that's how most beginners' games are won and lost.\n\nFirst Steps is in English, Spanish, French, German, Italian and Portuguese. The two interactive books, by Capablanca and Lasker, are now in Spanish too.\n\nYou'll find it under Learn & My Games, then First Steps."
+    },
+    {
       "id": "2026-12-learn",
       "date": "2026-12-23",
       "audience": "standalone",
