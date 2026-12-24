@@ -9,9 +9,9 @@
 
       <!-- the book as a tree: chapters, sections, examples. All have the book's own numbers -->
       <div v-show="showState == SHOW_LIST">
-        <TopLine :style="styleTopline" :title="book.title" :microphoneIsMuted="microphoneIsMuted" @topline-click="topline"/>
+        <TopLine :style="styleTopline" :title="bookTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="topline"/>
         <ion-list id="lesson-list" :style="styleMiddle">
-          <ion-item lines="none"><ion-label class="le-by">{{ book.by }}</ion-label></ion-item>
+          <ion-item lines="none"><ion-label class="le-by">{{ bookBy }}</ion-label></ion-item>
           <ion-item v-for="row in treeRows" :key="row.key" :button="!row.later" :disabled="row.later" :class="'le-level' + row.level"
                     :aria-expanded="row.open == null ? undefined : row.open" @click="pickRow(row)">
             <ion-label class="le-row">
@@ -38,22 +38,22 @@
             <!-- the moves so far stay at the top while the text scrolls (Henry, Dec 23) -->
             <div class="le-top">
               <div class="le-heading">{{ heading }}</div>
-              <div v-if="soFar.length && mode != ALONE" id="lesson-moves" role="group" aria-label="The moves so far">
+              <div v-if="soFar.length && mode != ALONE" id="lesson-moves" role="group" :aria-label="movesSoFar">
                 <template v-for="(m, i) in soFar" :key="i"><span :class="{ 'le-m-line' : m.line, 'le-m-last' : i == soFar.length - 1 }">{{ m.text }}</span>{{ " " }}</template>
               </div>
             </div>
             <!-- the lesson: everything that was said stays, the newest at the bottom -->
             <!-- a side line (What if...?): shaded, with its own moves; the lesson waits underneath -->
             <div v-if="aside" role="log" class="le-aside">
-              <div class="le-aside-title"><small>Side line</small> {{ aside.line.ask }}<span v-if="aside.line.ours" class="le-ours">Not in the book: worked out with Stockfish.</span></div>
+              <div class="le-aside-title"><small>{{ sideLine }}</small> {{ aside.line.ask }}<span v-if="aside.line.ours" class="le-ours">{{ notInBook }}</span></div>
               <template v-for="(x, i) in aside.said" :key="i">
-                <ion-button v-if="x.line" class="le-whatif" fill="outline" @click="openLine(x)"><span><small>Side line</small> {{ x.text }}{{ x.seen ? " ✓" : "" }}</span></ion-button>
+                <ion-button v-if="x.line" class="le-whatif" fill="outline" @click="openLine(x)"><span><small>{{ sideLine }}</small> {{ x.text }}{{ x.seen ? " ✓" : "" }}</span></ion-button>
                 <div v-else :class="x.kind"><div v-if="x.kind == 'le-ask' && aside.find && i == lastAsk(aside.said)" class="le-tomove">{{ yourMove }}</div>{{ x.text }}</div>
               </template>
             </div>
             <div v-else-if="mode != ALONE" role="log">
               <template v-for="(x, i) in record" :key="i">
-                <ion-button v-if="x.line" class="le-whatif" fill="outline" @click="openLine(x)"><span><small>Side line</small> {{ x.text }}{{ x.seen ? " ✓" : "" }}</span></ion-button>
+                <ion-button v-if="x.line" class="le-whatif" fill="outline" @click="openLine(x)"><span><small>{{ sideLine }}</small> {{ x.text }}{{ x.seen ? " ✓" : "" }}</span></ion-button>
                 <div v-else :class="[x.kind, { 'le-old' : isOld(x) }]"><div v-if="x.kind == 'le-ask' && mode == GUIDED && !choices.length && i == lastAsk(record)" class="le-tomove">{{ yourMove }}</div>{{ x.text }}</div>
               </template>
             </div>
@@ -102,6 +102,7 @@
   import { Chess } from 'chess.js'
   import fundamentals from '@/lessons/chess_fundamentals.json'
   import commonSense from '@/lessons/common_sense.json'
+  import { translatedBook } from '@/lessons/translate.js'
   import CMChessboard from '@/components/CMChessboard.vue'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
@@ -131,7 +132,13 @@
     wordsSaidTrigger : { type : Number, default : 0 },
     bookId : { type : String, default : "chess_fundamentals" }
   })
-  const book = props.bookId == "common_sense" ? commonSense : fundamentals
+  let book = props.bookId == "common_sense" ? commonSense : fundamentals
+  const bookId = book.id
+  const sideLine = translatePhrase("Side line"), movesSoFar = translatePhrase("The moves so far")
+  const notInBook = translatePhrase("Not in the book: worked out with Stockfish.")
+  const bookTitle = ref(""), bookBy = ref("")
+  // a text with the names or numbers that go in it: phrase("X played Y.", { X : "Lasker", Y : "Nf3" })
+  const phrase = (text, parts = {}) => translatePhrase(text).replace(/\b[XY]\b/g, (x) => parts[x] ?? x)
 
   const connectionStore = useConnectionStore()
   const windowSizeStore = useWindowSizeStore()
@@ -157,19 +164,20 @@
   // ---- the tree
   const treeRows = ref([])
   const listToolbar = [{ index : 0, label : translateEnglishWords("Explain"), disabled : false }]
-  const OPEN_KEY = book == fundamentals ? "lessonsOpen" : "lessonsOpen." + book.id     // what's open: "c1" a chapter, "s3" a section
+  const OPEN_KEY = bookId == "chess_fundamentals" ? "lessonsOpen" : "lessonsOpen." + bookId     // what's open: "c1" a chapter, "s3" a section
   let open = new Set(["c1"])
   try { open = new Set(JSON.parse(storage.getItem(OPEN_KEY)) || ["c1"]) } catch (error) {}
   const lessonOf = (id) => book.lessons.find((l) => l.id == id)
   // a section that is one lesson without an example's number opens that lesson
   const onlyLesson = (section) => section.lessons.length == 1 && !lessonOf(section.lessons[0]).example ? section.lessons[0] : null
   function buildTree() {
+    if (!bookTitle.value) return       // (not translated yet)
     const done = lessonsDone()
     const count = (ids) => { const n = ids.filter((id) => done[id]).length; return ids.length && n ? "(" + n + "/" + ids.length + ")" : "" }
     const rows = []
     for (const c of book.chapters) {
       const all = c.sections.flatMap((s) => s.lessons)
-      rows.push({ key : "c" + c.no, level : 0, name : (c.label ?? (c.no <= 6 ? "Chapter " + c.no + ". " : "")) + c.name,
+      rows.push({ key : "c" + c.no, level : 0, name : (c.label ?? (c.no <= 6 ? translatePhrase("Chapter") + " " + c.no + ". " : "")) + c.name,
                   later : !c.sections.length, open : c.sections.length ? open.has("c" + c.no) : null,
                   count : count(all), done : all.length > 0 && all.every((id) => done[id]) })
       if (!open.has("c" + c.no)) continue
@@ -181,7 +189,7 @@
                     done : s.lessons.length > 0 && s.lessons.every((id) => done[id]) })
         if (isOpen && !one)
           for (const id of s.lessons)
-            rows.push({ key : id, level : 2, name : "Example " + lessonOf(id).example + ": " + lessonOf(id).name, lesson : id, done : !!done[id] })
+            rows.push({ key : id, level : 2, name : translatePhrase("Example") + " " + lessonOf(id).example + ": " + lessonOf(id).name, lesson : id, done : !!done[id] })
       }
     }
     treeRows.value = rows
@@ -310,10 +318,10 @@
     record.value = []
     saidBefore = []
     mode.value = GUIDED
-    title.value = book.title
-    heading.value = (lesson.example ? "Example " + lesson.example + ": " : "") + lesson.name
+    title.value = bookTitle.value
+    heading.value = (lesson.example ? translatePhrase("Example") + " " + lesson.example + ": " : "") + lesson.name
     orientation.value = lesson.side == "w" ? "white" : "black"
-    yourMove.value = "Your move: " + (lesson.side == "w" ? "White" : "Black")
+    yourMove.value = translatePhrase(lesson.side == "w" ? "Your move: White" : "Your move: Black")
     if (showState.value != SHOW_LESSON) {
       showState.value = SHOW_LESSON
       emit("word-list", LESSON_WORDS)
@@ -347,7 +355,7 @@
   const choices = ref([])              // the two answers of a question without a move
   let following = false                // another good move was played: now his, by the player
   const who = () => lesson.who || book.who || "Capablanca"
-  const whoPlayed = () => lesson.who == "the book" ? "The book plays" : who() + " played"
+  const whoPlayed = (san) => lesson.who == "the book" ? phrase("The book plays Y.", { Y : san }) : phrase("X played Y.", { X : who(), Y : san })
   // ---- the moves so far, for the top: { text, line : in a side line, after : the position }
   const soFar = ref([])
   function writeMoves() {
@@ -517,7 +525,7 @@
     availableMoves.value = []
     setArrows([])
     if (!right && !also) {
-      lineSay("le-feedback le-bad", "✗ " + chosen.san + ". Not that one. Try again.")
+      lineSay("le-feedback le-bad", "✗ " + chosen.san + ". " + translatePhrase("Not that one. Try again."))
       tell(spoken(chosen) + ".")
       if (!await pause(700)) return
       po.showFen(lineChess.fen())
@@ -526,7 +534,7 @@
     }
     a.find = false
     if (also) {
-      lineSay("le-feedback le-good", "✓ " + chosen.san + ". That works too. Here it goes on with " + x.move + ".")
+      lineSay("le-feedback le-good", "✓ " + chosen.san + ". " + phrase("That works too. Here it goes on with Y.", { Y : x.move }))
       tell(spoken(chosen) + ".")
       a.still = false
       setToolbar()
@@ -604,13 +612,12 @@
     if (n < lesson.steps.length) { feedback.value = ""; askStep() }
     else finish()
   }
-  const theirName = () => lesson.side == "w" ? "Black" : "White"
   function whyNot([, , why]) {
-    if (why == "worse") return "That gives too much away."
-    if (why == "slips") return "That lets the win slip."
-    if (why == "stalemate") return "That's stalemate: a draw."
-    if (why == "loses") return lesson.task == "hold" ? "Now " + theirName() + " wins." : "Now " + theirName() + " is winning."
-    return why == "takes" ? theirName() + " takes it, and it's a draw." : "Now it's only a draw."
+    const theirs = lesson.side == "w" ? "Black" : "White"
+    return translatePhrase(why == "worse" ? "That gives too much away." : why == "slips" ? "That lets the win slip."
+      : why == "stalemate" ? "That's stalemate: a draw."
+      : why == "loses" ? (lesson.task == "hold" ? "Now " + theirs + " wins." : "Now " + theirs + " is winning.")
+      : why == "takes" ? theirs + " takes it, and it's a draw." : "Now it's only a draw.")
   }
 
   function boardMove(i, said = false) {
@@ -641,9 +648,8 @@
     const verdict = s.judged[uci] || ["slow"]
     if (verdict[0] == "good" || (verdict[0] == "slow" && slowTries > 0)) {
       const his = moveFrom(chess.fen(), s.uci)
-      const text = (lesson.task == "play" ? "That can be played too." : verdict[0] == "good" ? "That works too." : lesson.task == "win" ? "That still wins." : "That still holds.") +
-                   " " + whoPlayed() + " "
-      show(true, text + his.san + ".", chosen)
+      const text = translatePhrase(lesson.task == "play" ? "That can be played too." : verdict[0] == "good" ? "That works too." : lesson.task == "win" ? "That still wins." : "That still holds.")
+      show(true, text + " " + whoPlayed(his.san), chosen)
       tell(spoken(chosen) + ".")
       if (!await pause(1800)) return
       following = true
@@ -652,9 +658,9 @@
     }
     if (verdict[0] == "slow") {
       slowTries++
-      const text = others || (lesson.task == "play" ? "There is a better move. Try again." : lesson.task == "win" ? "That still wins, but there is a better one. Try again."
+      const text = others || translatePhrase(lesson.task == "play" ? "There is a better move. Try again." : lesson.task == "win" ? "That still wins, but there is a better one. Try again."
                                                    : "That still holds, but there is a better one. Try again.")
-      show(null, text + (others ? " Try again." : ""), chosen)
+      show(null, text + (others ? " " + translatePhrase("Try again.") : ""), chosen)
       tell(spoken(chosen) + ".")
       if (!await pause(1200)) return
       po.showFen(chess.fen())
@@ -663,7 +669,7 @@
     }
     // it spoils the result: the reply shows it, then everything goes back
     const before = chess.fen()
-    const text = (others || whyNot(verdict)) + " Try again."
+    const text = (others || whyNot(verdict)) + " " + translatePhrase("Try again.")
     if (said) showMove(uci)
     else { chess.move(chosen); po.showFen(chess.fen()) }
     po.markSquare(chosen.to, "red")
@@ -681,7 +687,7 @@
   // the piece goes back, and the player makes his move (Henry, Dec 22)
   function follow() {
     const his = moveFrom(chess.fen(), step().uci)
-    const text = "Let's follow " + who() + "'s move"
+    const text = lesson.who == "the book" ? translatePhrase("Let's follow the book's move") : phrase("Let's follow X's move", { X : who() })
     po.showFen(chess.fen())
     question(text + ".", text + ": " + spoken(his) + ".")
     tell(spoken(his) + ".")
@@ -768,7 +774,7 @@
     clearLesson()
     mode.value = ALONE
     fromLesson = own
-    told.value = lesson.task == "play" ? "Play it on, against the computer." : lesson.task == "win" ? "Win it on your own." : "Hold the draw on your own."
+    told.value = translatePhrase(lesson.task == "play" ? "Play it on, against the computer." : lesson.task == "win" ? "Win it on your own." : "Hold the draw on your own.")
     po.begin(fen, lesson.side)
     po.showFen(fen)
     po.playersTurn()
@@ -818,7 +824,7 @@
   function realGames() {
     if (!hasRealGames()) return
     askedCombo.key = lesson.combo
-    openedFrom("/endgames", book == fundamentals ? "/fundamentals" : "/commonsense")
+    openedFrom("/endgames", bookId == "chess_fundamentals" ? "/fundamentals" : "/commonsense")
     emit("where-next", "/endgames")
   }
   function aloneChanged() {
@@ -831,8 +837,8 @@
     // or the opponent couldn't move, and playOn.js says so)
     const drawn = !c.isCheckmate() && (c.isGameOver() || c.turn() != lesson.side || feedback.value != "") && feedbackClass.value != "le-bad"
     told.value = c.isCheckmate()
-      ? (c.turn() == lesson.side ? "" : "In " + count + " moves." + (fromLesson && lesson.practice ? " " + who() + " took " + lesson.steps.length + "." : ""))
-      : !drawn || lesson.task == "play" ? "" : lesson.task == "hold" ? "You held it." : "It got away. Try again."
+      ? (c.turn() == lesson.side ? "" : phrase("In Y moves.", { Y : count }) + (fromLesson && lesson.practice ? " " + phrase("X took Y.", { X : who(), Y : lesson.steps.length }) : ""))
+      : !drawn || lesson.task == "play" ? "" : translatePhrase(lesson.task == "hold" ? "You held it." : "It got away. Try again.")
   }
 
   // ---- the buttons
@@ -846,7 +852,7 @@
       const a = aside.value
       const list = [[T_GAME, lines.value.length > 1 ? "Back to the Line" : "Back to Game", false], [T_BACK, "Back", !a.still || a.stops.length < 2],
                     [T_NEXT, "Next", !a.still || a.find || a.over], [T_HINT, "Hint", !a.find]]
-      toolbarElements.value = list.map(([index, label, disabled]) => ({ index, label, disabled }))
+      toolbarElements.value = list.map(([index, label, disabled]) => ({ index, label : translatePhrase(label), disabled }))
       toolbarTrigger.value++
       return
     }
@@ -863,7 +869,7 @@
     const list = mode.value == GUIDED ? [T_BACK, T_HINT, T_EXPLAIN]
                : mode.value == FINISHED ? [T_OWN, ...more, T_EXPLAIN]
                : [...(lesson.practice ? [T_NEW] : [T_OWN]), T_BACK, T_HINT, T_SCORES]
-    toolbarElements.value = list.map((i) => ({ index : i, label : buttons[i][0], disabled : buttons[i][1] }))
+    toolbarElements.value = list.map((i) => ({ index : i, label : translatePhrase(buttons[i][0]), disabled : buttons[i][1] }))
     toolbarTrigger.value++
   }
   function toolbarClick(i) {
@@ -981,7 +987,7 @@
   // ---- explanation page
   const explainTourWordsSpoken = ref("")
   const explainTourWordsSpokenTrigger = ref(0)
-  const explainTourScreen = book == fundamentals ? "fundamentals" : "common_sense"
+  const explainTourScreen = bookId == "chess_fundamentals" ? "fundamentals" : "common_sense"
   let explainReturnTo = SHOW_LIST
   function explainTourInitialize() {
     explainReturnTo = showState.value
@@ -1028,7 +1034,13 @@
   watch([boardFen, lines], writeMoves)
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
 
-  showList()
+  // (the book opens when its translation has come)
+  translatedBook(book, languageInUse).catch(() => book).then((translated) => {
+    book = translated
+    bookTitle.value = book.title
+    bookBy.value = book.by
+    if (showState.value == SHOW_LIST) buildTree()
+  })
   onBeforeUnmount(clearLesson)
   onMounted(() => matchLessonsWithLog().then((more) => { if (more) buildTree() }))
   onMounted(() => nextTick(async () => {

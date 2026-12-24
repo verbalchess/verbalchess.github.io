@@ -4786,6 +4786,110 @@ const rawJson = [
         "de": "beliebig",
         "it": "qualsiasi",
         "pt": "qualquer"
+    },
+    {
+        "en": "chapter",
+        "es": "capítulo",
+        "fr": "chapitre",
+        "de": "kapitel",
+        "it": "capitolo",
+        "pt": "capítulo"
+    },
+    {
+        "en": "lecture",
+        "es": "conferencia",
+        "fr": "conférence",
+        "de": "vorlesung",
+        "it": "conferenza",
+        "pt": "palestra"
+    },
+    {
+        "en": "section",
+        "es": "sección",
+        "fr": "section",
+        "de": "abschnitt",
+        "it": "sezione",
+        "pt": "seção"
+    },
+    {
+        "en": "example",
+        "es": "ejemplo",
+        "fr": "exemple",
+        "de": "beispiel",
+        "it": "esempio",
+        "pt": "exemplo"
+    },
+    {
+        "en": "what",
+        "es": "variante",
+        "fr": "variante",
+        "de": "variante",
+        "it": "variante",
+        "pt": "variante"
+    },
+    {
+        "en": "if",
+        "es": "si",
+        "fr": "si",
+        "de": "wenn",
+        "it": "se",
+        "pt": "se"
+    },
+    {
+        "en": "try",
+        "es": "intentar",
+        "fr": "essayer",
+        "de": "versuchen",
+        "it": "provare",
+        "pt": "tentar"
+    },
+    {
+        "en": "similar",
+        "es": "parecida",
+        "fr": "semblable",
+        "de": "ähnliche",
+        "it": "simile",
+        "pt": "parecida"
+    },
+    {
+        "en": "own",
+        "es": "propia",
+        "fr": "propre",
+        "de": "eigene",
+        "it": "propria",
+        "pt": "própria"
+    },
+    {
+        "en": "real",
+        "es": "reales",
+        "fr": "réelles",
+        "de": "echte",
+        "it": "reali",
+        "pt": "reais"
+    },
+    {
+        "en": "common",
+        "es": "común",
+        "fr": "commun",
+        "de": "gesunder",
+        "it": "comune",
+        "pt": "comum"
+    },
+    {
+        "en": "sense",
+        "es": "sentido",
+        "fr": "sens",
+        "de": "verstand",
+        "it": "senso",
+        "pt": "senso"
+    },
+    {
+        "en": "fundamentals",
+        "es": "fundamentos",
+        "fr": "fondements",
+        "de": "grundlagen",
+        "it": "fondamenti",
+        "pt": "fundamentos"
     }
 ]
 
@@ -14724,6 +14828,390 @@ const phraseJson =
         "de": "Für diese Figuren sind keine Stellungen mehr übrig.",
         "it": "Non ci sono più posizioni con questi pezzi.",
         "pt": "Não restam posições com estas peças."
+    },
+    {
+        "en": "Chapter",
+        "es": "Capítulo",
+        "fr": "Chapitre",
+        "de": "Kapitel",
+        "it": "Capitolo",
+        "pt": "Capítulo"
+    },
+    {
+        "en": "Example",
+        "es": "Ejemplo",
+        "fr": "Exemple",
+        "de": "Beispiel",
+        "it": "Esempio",
+        "pt": "Exemplo"
+    },
+    {
+        "en": "Your move: White",
+        "es": "Te toca: blancas",
+        "fr": "À vous : les blancs",
+        "de": "Du bist am Zug: Weiß",
+        "it": "Tocca a te: Bianco",
+        "pt": "Sua vez: brancas"
+    },
+    {
+        "en": "Your move: Black",
+        "es": "Te toca: negras",
+        "fr": "À vous : les noirs",
+        "de": "Du bist am Zug: Schwarz",
+        "it": "Tocca a te: Nero",
+        "pt": "Sua vez: pretas"
+    },
+    {
+        "en": "Side line",
+        "es": "Variante",
+        "fr": "Variante",
+        "de": "Nebenvariante",
+        "it": "Variante",
+        "pt": "Variante"
+    },
+    {
+        "en": "Not in the book: worked out with Stockfish.",
+        "es": "No está en el libro: calculada con Stockfish.",
+        "fr": "Pas dans le livre : calculée avec Stockfish.",
+        "de": "Nicht im Buch: mit Stockfish berechnet.",
+        "it": "Non è nel libro: calcolata con Stockfish.",
+        "pt": "Não está no livro: calculada com o Stockfish."
+    },
+    {
+        "en": "The moves so far",
+        "es": "Las jugadas hasta ahora",
+        "fr": "Les coups joués jusqu'ici",
+        "de": "Die bisherigen Züge",
+        "it": "Le mosse fin qui",
+        "pt": "Os lances até agora"
+    },
+    {
+        "en": "The book plays Y.",
+        "es": "El libro juega Y.",
+        "fr": "Le livre joue Y.",
+        "de": "Das Buch spielt Y.",
+        "it": "Il libro gioca Y.",
+        "pt": "O livro joga Y."
+    },
+    {
+        "en": "X played Y.",
+        "es": "X jugó Y.",
+        "fr": "X a joué Y.",
+        "de": "X spielte Y.",
+        "it": "X giocò Y.",
+        "pt": "X jogou Y."
+    },
+    {
+        "en": "Not that one. Try again.",
+        "es": "Esa no. Inténtalo otra vez.",
+        "fr": "Pas celui-là. Réessayez.",
+        "de": "Der nicht. Versuch es noch einmal.",
+        "it": "Non quella. Riprova.",
+        "pt": "Esse não. Tente de novo."
+    },
+    {
+        "en": "That works too. Here it goes on with Y.",
+        "es": "Eso también vale. Aquí sigue con Y.",
+        "fr": "Cela marche aussi. Ici, la suite est Y.",
+        "de": "Das geht auch. Hier geht es mit Y weiter.",
+        "it": "Va bene anche questa. Qui si continua con Y.",
+        "pt": "Isso também serve. Aqui continua com Y."
+    },
+    {
+        "en": "That gives too much away.",
+        "es": "Eso concede demasiado.",
+        "fr": "Cela donne trop.",
+        "de": "Das gibt zu viel her.",
+        "it": "Così concedi troppo.",
+        "pt": "Isso entrega demais."
+    },
+    {
+        "en": "That lets the win slip.",
+        "es": "Con eso se escapa la victoria.",
+        "fr": "Cela laisse échapper le gain.",
+        "de": "Damit entwischt der Gewinn.",
+        "it": "Così ti sfugge la vittoria.",
+        "pt": "Assim a vitória escapa."
+    },
+    {
+        "en": "That's stalemate: a draw.",
+        "es": "Es ahogado: tablas.",
+        "fr": "C'est pat : nulle.",
+        "de": "Das ist Patt: remis.",
+        "it": "È stallo: patta.",
+        "pt": "É afogamento: empate."
+    },
+    {
+        "en": "Now Black wins.",
+        "es": "Ahora ganan las negras.",
+        "fr": "Maintenant, les noirs gagnent.",
+        "de": "Jetzt gewinnt Schwarz.",
+        "it": "Ora il Nero vince.",
+        "pt": "Agora as pretas ganham."
+    },
+    {
+        "en": "Now White wins.",
+        "es": "Ahora ganan las blancas.",
+        "fr": "Maintenant, les blancs gagnent.",
+        "de": "Jetzt gewinnt Weiß.",
+        "it": "Ora il Bianco vince.",
+        "pt": "Agora as brancas ganham."
+    },
+    {
+        "en": "Now Black is winning.",
+        "es": "Ahora las negras tienen ventaja decisiva.",
+        "fr": "Maintenant, les noirs sont gagnants.",
+        "de": "Jetzt steht Schwarz auf Gewinn.",
+        "it": "Ora il Nero sta vincendo.",
+        "pt": "Agora as pretas estão ganhando."
+    },
+    {
+        "en": "Now White is winning.",
+        "es": "Ahora las blancas tienen ventaja decisiva.",
+        "fr": "Maintenant, les blancs sont gagnants.",
+        "de": "Jetzt steht Weiß auf Gewinn.",
+        "it": "Ora il Bianco sta vincendo.",
+        "pt": "Agora as brancas estão ganhando."
+    },
+    {
+        "en": "Black takes it, and it's a draw.",
+        "es": "Las negras capturan, y son tablas.",
+        "fr": "Les noirs prennent, et c'est nulle.",
+        "de": "Schwarz schlägt, und es ist remis.",
+        "it": "Il Nero cattura, ed è patta.",
+        "pt": "As pretas capturam, e é empate."
+    },
+    {
+        "en": "White takes it, and it's a draw.",
+        "es": "Las blancas capturan, y son tablas.",
+        "fr": "Les blancs prennent, et c'est nulle.",
+        "de": "Weiß schlägt, und es ist remis.",
+        "it": "Il Bianco cattura, ed è patta.",
+        "pt": "As brancas capturam, e é empate."
+    },
+    {
+        "en": "Now it's only a draw.",
+        "es": "Ahora son solo tablas.",
+        "fr": "Maintenant, ce n'est plus que nulle.",
+        "de": "Jetzt ist es nur noch remis.",
+        "it": "Ora è solo patta.",
+        "pt": "Agora é só empate."
+    },
+    {
+        "en": "That can be played too.",
+        "es": "Eso también se puede jugar.",
+        "fr": "Cela peut se jouer aussi.",
+        "de": "Das kann man auch spielen.",
+        "it": "Si può giocare anche questa.",
+        "pt": "Isso também se pode jogar."
+    },
+    {
+        "en": "That works too.",
+        "es": "Eso también vale.",
+        "fr": "Cela marche aussi.",
+        "de": "Das geht auch.",
+        "it": "Va bene anche questa.",
+        "pt": "Isso também serve."
+    },
+    {
+        "en": "That still wins.",
+        "es": "Eso también gana.",
+        "fr": "Cela gagne aussi.",
+        "de": "Das gewinnt auch.",
+        "it": "Anche questa vince.",
+        "pt": "Isso também ganha."
+    },
+    {
+        "en": "That still holds.",
+        "es": "Eso también aguanta.",
+        "fr": "Cela tient aussi.",
+        "de": "Das hält auch.",
+        "it": "Anche questa tiene.",
+        "pt": "Isso também segura."
+    },
+    {
+        "en": "There is a better move. Try again.",
+        "es": "Hay una jugada mejor. Inténtalo otra vez.",
+        "fr": "Il y a un meilleur coup. Réessayez.",
+        "de": "Es gibt einen besseren Zug. Versuch es noch einmal.",
+        "it": "C'è una mossa migliore. Riprova.",
+        "pt": "Há um lance melhor. Tente de novo."
+    },
+    {
+        "en": "That still wins, but there is a better one. Try again.",
+        "es": "Eso también gana, pero hay una mejor. Inténtalo otra vez.",
+        "fr": "Cela gagne aussi, mais il y a mieux. Réessayez.",
+        "de": "Das gewinnt auch, aber es gibt etwas Besseres. Versuch es noch einmal.",
+        "it": "Anche questa vince, ma ce n'è una migliore. Riprova.",
+        "pt": "Isso também ganha, mas há um melhor. Tente de novo."
+    },
+    {
+        "en": "That still holds, but there is a better one. Try again.",
+        "es": "Eso también aguanta, pero hay una mejor. Inténtalo otra vez.",
+        "fr": "Cela tient aussi, mais il y a mieux. Réessayez.",
+        "de": "Das hält auch, aber es gibt etwas Besseres. Versuch es noch einmal.",
+        "it": "Anche questa tiene, ma ce n'è una migliore. Riprova.",
+        "pt": "Isso também segura, mas há um melhor. Tente de novo."
+    },
+    {
+        "en": "Let's follow the book's move",
+        "es": "Sigamos la jugada del libro",
+        "fr": "Suivons le coup du livre",
+        "de": "Folgen wir dem Zug des Buches",
+        "it": "Seguiamo la mossa del libro",
+        "pt": "Vamos seguir o lance do livro"
+    },
+    {
+        "en": "Let's follow X's move",
+        "es": "Sigamos la jugada de X",
+        "fr": "Suivons le coup de X",
+        "de": "Folgen wir dem Zug von X",
+        "it": "Seguiamo la mossa di X",
+        "pt": "Vamos seguir o lance de X"
+    },
+    {
+        "en": "Play it on, against the computer.",
+        "es": "Sigue la partida contra el ordenador.",
+        "fr": "Continuez la partie contre l'ordinateur.",
+        "de": "Spiel gegen den Computer weiter.",
+        "it": "Continua la partita contro il computer.",
+        "pt": "Continue a partida contra o computador."
+    },
+    {
+        "en": "Win it on your own.",
+        "es": "Gánala por tu cuenta.",
+        "fr": "Gagnez-la par vous-même.",
+        "de": "Gewinne es allein.",
+        "it": "Vincila da solo.",
+        "pt": "Ganhe sem ajuda."
+    },
+    {
+        "en": "Hold the draw on your own.",
+        "es": "Mantén las tablas por tu cuenta.",
+        "fr": "Tenez la nulle par vous-même.",
+        "de": "Halte das Remis allein.",
+        "it": "Tieni la patta da solo.",
+        "pt": "Segure o empate sem ajuda."
+    },
+    {
+        "en": "In Y moves.",
+        "es": "En Y jugadas.",
+        "fr": "En Y coups.",
+        "de": "In Y Zügen.",
+        "it": "In Y mosse.",
+        "pt": "Em Y lances."
+    },
+    {
+        "en": "X took Y.",
+        "es": "X necesitó Y.",
+        "fr": "X en a mis Y.",
+        "de": "X brauchte Y.",
+        "it": "X ne impiegò Y.",
+        "pt": "X precisou de Y."
+    },
+    {
+        "en": "You held it.",
+        "es": "Lo has aguantado.",
+        "fr": "Vous avez tenu.",
+        "de": "Du hast es gehalten.",
+        "it": "Hai resistito.",
+        "pt": "Você segurou."
+    },
+    {
+        "en": "It got away. Try again.",
+        "es": "Se te escapó. Inténtalo otra vez.",
+        "fr": "C'est raté. Réessayez.",
+        "de": "Es ist entwischt. Versuch es noch einmal.",
+        "it": "Ti è sfuggita. Riprova.",
+        "pt": "Escapou. Tente de novo."
+    },
+    {
+        "en": "Back to the Line",
+        "es": "Volver a la variante",
+        "fr": "Retour à la variante",
+        "de": "Zurück zur Variante",
+        "it": "Torna alla variante",
+        "pt": "Voltar à variante"
+    },
+    {
+        "en": "Back to Game",
+        "es": "Volver a la partida",
+        "fr": "Retour à la partie",
+        "de": "Zurück zur Partie",
+        "it": "Torna alla partita",
+        "pt": "Voltar à partida"
+    },
+    {
+        "en": "Back",
+        "es": "Atrás",
+        "fr": "Retour",
+        "de": "Zurück",
+        "it": "Indietro",
+        "pt": "Voltar"
+    },
+    {
+        "en": "Next",
+        "es": "Siguiente",
+        "fr": "Suivant",
+        "de": "Weiter",
+        "it": "Avanti",
+        "pt": "Próximo"
+    },
+    {
+        "en": "Again",
+        "es": "Otra vez",
+        "fr": "Encore",
+        "de": "Nochmals",
+        "it": "Di nuovo",
+        "pt": "De novo"
+    },
+    {
+        "en": "Play On",
+        "es": "Seguir jugando",
+        "fr": "Continuer à jouer",
+        "de": "Weiterspielen",
+        "it": "Continua a giocare",
+        "pt": "Continuar jogando"
+    },
+    {
+        "en": "Try It Yourself",
+        "es": "Inténtalo tú",
+        "fr": "À vous d'essayer",
+        "de": "Versuch es selbst",
+        "it": "Prova tu",
+        "pt": "Tente você"
+    },
+    {
+        "en": "Try Similar",
+        "es": "Una parecida",
+        "fr": "Une position semblable",
+        "de": "Eine ähnliche",
+        "it": "Una simile",
+        "pt": "Uma parecida"
+    },
+    {
+        "en": "Real Games",
+        "es": "Partidas reales",
+        "fr": "Parties réelles",
+        "de": "Echte Partien",
+        "it": "Partite reali",
+        "pt": "Partidas reais"
+    },
+    {
+        "en": "Chess Fundamentals by Capablanca",
+        "es": "Fundamentos del ajedrez, de Capablanca",
+        "fr": "Les fondements des échecs, de Capablanca",
+        "de": "Grundzüge der Schachstrategie, von Capablanca",
+        "it": "I fondamenti degli scacchi, di Capablanca",
+        "pt": "Fundamentos do xadrez, de Capablanca"
+    },
+    {
+        "en": "Common Sense in Chess by Lasker",
+        "es": "Sentido común en ajedrez, de Lasker",
+        "fr": "Le bon sens aux échecs, de Lasker",
+        "de": "Gesunder Menschenverstand im Schach, von Lasker",
+        "it": "Il buon senso negli scacchi, di Lasker",
+        "pt": "Senso comum no xadrez, de Lasker"
     }
 ]
 
