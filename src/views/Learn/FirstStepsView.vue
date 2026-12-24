@@ -20,7 +20,7 @@
             <div v-if="told" class="fs-told">{{ told }}</div>
             <div v-if="ask" class="fs-ask" aria-live="polite">{{ ask }}</div>
             <div v-if="choices.length" class="fs-choices">
-              <ion-button v-for="c in choices" :key="c" size="large" @click="answer(c)">{{ c }}</ion-button>
+              <ion-button v-for="c in choices" :key="c.value" size="large" @click="answer(c.value)">{{ c.label }}</ion-button>
             </div>
             <div v-if="feedback" class="fs-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
           </div>
@@ -35,8 +35,10 @@
   // First Steps (Learn), for someone who has never played (Henry, Dec 24: "it starts off too
   // advanced"). No kings, no opponent, and nothing to lose:
   //   squares       Find the Square: a file, a rank, a square, then the name of a lit one
-  //   rook, bishop, knight  the piece alone: tap where it can go (the rook and the bishop: only
-  //                 the farthest square each way); bring it to the star; take the pawns
+  //   rook, bishop, queen, king, knight, pawn   the piece alone: tap where it can go (rook, bishop,
+  //                 queen: only the farthest square each way); bring it to the star; take the pawns.
+  //                 The king also meets a piece that attacks: squares he can't go to, then check
+  //   values        what they're worth: which of two is worth more, and is it a good trade
   // A round follows the last by itself. The positions are made up in firstSteps.js.
   // Everything can be tapped or said ("e four"). The words are plain, for a grown-up who has never
   // played: not childish (Henry, Dec 24).
@@ -54,15 +56,15 @@
   import { buildStyleToolbar, buildStyleTopline, availableWidthHeight, buildStyleMiddle,
            calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
   import { SQUARE_WORD_LIST, fileFromWord, rankFromWord } from '@/composables/parsePlay.js'
-  import { positionToFen, fenToPosition, positionWords, sentenceWords } from '@/composables/boardRebuild.js'
-  import { SQUARES, reach, linesOf, wayTo, wayToTakeAll, reachPosition, starPosition, takePosition,
-           REACH_ROUNDS, STAR_ROUNDS, TAKE_ROUNDS } from '@/composables/firstSteps.js'
+  import { positionToFen, fenToPosition, positionWords, sentenceWords, pieceWords } from '@/composables/boardRebuild.js'
+  import { SQUARES, reach, kingReach, linesOf, wayTo, wayToTakeAll, reachPosition, starPosition, takePosition,
+           kingPosition, VALUES, worth, pairToCompare, tradeToJudge } from '@/composables/firstSteps.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
     wordsSaidTrigger : { type : Number, default : 0 },
-    what : { type : String, default : "squares" }       // squares, rook, bishop, knight
+    what : { type : String, default : "squares" }       // squares, rook, bishop, queen, king, knight, pawn, values
   })
   const connectionStore = useConnectionStore()
   const windowSizeStore = useWindowSizeStore()
@@ -71,47 +73,80 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const wordlistBoard = "command done explain mute listen hint next again say repeat rook bishop knight " + SQUARE_WORD_LIST
+  const wordlistBoard = "command done explain mute listen hint next again say repeat rook bishop knight queen king pawn yes no same even " + SQUARE_WORD_LIST
   emit("word-list", wordlistBoard)
   const phrase = (text, parts = {}) => translatePhrase(text).replace(/\b[XY]\b/g, (x) => parts[x] ?? x)
   const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
 
   // ---- the texts
-  const letter = { knight : "n", bishop : "b" }[props.what] || "r"
-  const LONG = letter != "n"             // it moves along lines
+  const letter = { knight : "n", bishop : "b", queen : "q", king : "k", pawn : "p" }[props.what] || "r"
+  const LONG = "rbq".includes(letter)             // it moves along lines
   const T = {
-    squares : { title : translatePhrase("Find the Square") },
+    squares : { title : translatePhrase("Find the Square"), done : translatePhrase("Done. You can now find any square by its name.") },
+    values : { title : translatePhrase("Piece Values"), done : translatePhrase("Done. The numbers are a guide, not a rule: a piece that does a lot is worth more.") },
+    queen : { title : translatePhrase("The Queen"),
+      how : translatePhrase("The queen moves like a rook and a bishop together: in a straight line or diagonally, any distance."),
+      reach : translatePhrase("Tap the farthest square the queen can go to, in each direction."),
+      blocked : translatePhrase("Your own pawn blocks the queen. But she can take the black pawn."),
+      star : translatePhrase("Bring the queen to the star."),
+      take : translatePhrase("Take all the black pawns with your queen. They don't move."),
+      done : translatePhrase("Done. That's how the queen moves and takes.") },
+    king : { title : translatePhrase("The King"),
+      how : translatePhrase("The king moves one square in any direction."),
+      reach : translatePhrase("Tap every square the king can go to."),
+      attacked : translatePhrase("The king can't go to a square that a black piece attacks."),
+      star : translatePhrase("Bring the king to the star."),
+      check : translatePhrase("Your king is in check. Move him to a safe square."),
+      done : translatePhrase("Done. That's how the king moves, and how he gets out of check.") },
+    pawn : { title : translatePhrase("The Pawn"),
+      reach : translatePhrase("Tap every square the pawn can go to."),
+      steps : [translatePhrase("A pawn moves one square forward. It never moves back."),
+               translatePhrase("From the square where it starts, a pawn may also move two squares."),
+               translatePhrase("A pawn takes diagonally, one square forward."),
+               translatePhrase("A pawn can't take what is straight in front of it. That pawn blocks it.")],
+      star : translatePhrase("Bring the pawn to the star."),
+      far : translatePhrase("A pawn that reaches the far side becomes another piece, nearly always a queen."),
+      take : translatePhrase("Take all the black pawns with your pawn. They don't move."),
+      done : translatePhrase("Done. That's how the pawn moves and takes, and becomes a queen.") },
     rook : { title : translatePhrase("The Rook"),
       how : translatePhrase("A rook moves in a straight line: up, down, left or right, any distance."),
       reach : translatePhrase("Tap the farthest square the rook can go to, in each direction."),
       blocked : translatePhrase("Your own pawn blocks the rook. But it can take the black pawn."),
       star : translatePhrase("Bring the rook to the star."),
-      take : translatePhrase("Take all the black pawns with your rook. They don't move.") },
+      take : translatePhrase("Take all the black pawns with your rook. They don't move."),
+      done : translatePhrase("Done. That's how the rook moves and takes.") },
     bishop : { title : translatePhrase("The Bishop"),
       how : translatePhrase("A bishop moves diagonally, any distance. It always stays on squares of the same color."),
       reach : translatePhrase("Tap the farthest square the bishop can go to, in each direction."),
       blocked : translatePhrase("Your own pawn blocks the bishop. But it can take the black pawn."),
       star : translatePhrase("Bring the bishop to the star."),
-      take : translatePhrase("Take all the black pawns with your bishop. They don't move.") },
+      take : translatePhrase("Take all the black pawns with your bishop. They don't move."),
+      done : translatePhrase("Done. That's how the bishop moves and takes.") },
     knight : { title : translatePhrase("The Knight"),
       how : translatePhrase("A knight moves two squares in a straight line, then one to the side."),
       reach : translatePhrase("Tap every square the knight can go to."),
       blocked : translatePhrase("The knight is the only piece that can jump over others. These pawns don't stop it."),
       star : translatePhrase("Bring the knight to the star."),
-      take : translatePhrase("Take all the black pawns with your knight. They don't move.") }
+      take : translatePhrase("Take all the black pawns with your knight. They don't move."),
+      done : translatePhrase("Done. That's how the knight moves and takes.") }
   }[props.what]
   const title = T.title
 
   // ---- the parts, each with its rounds, one after the other
-  const PARTS = props.what == "squares"
-    ? [{ kind : "file", rounds : 3 }, { kind : "rank", rounds : 3 }, { kind : "square", rounds : 5 }, { kind : "name", rounds : 5 }]
-    : [{ kind : "reach", rounds : REACH_ROUNDS }, { kind : "star", rounds : STAR_ROUNDS }, { kind : "take", rounds : TAKE_ROUNDS }]
+  const PARTS = Object.entries({
+    squares : { file : 3, rank : 3, square : 5, name : 5 },
+    values : { more : 5, trade : 5 },
+    king : { reach : 4, star : 2, check : 3 },
+    pawn : { reach : 4, take : 2, star : 3 }
+  }[props.what] || { reach : 3, star : 3, take : 3 }).map(([kind, rounds]) => ({ kind, rounds }))
   const total = PARTS.reduce((sum, p) => sum + p.rounds, 0)
   let part = 0, round = 0, over = false
   let wrong = 0, firstTries = 0, asked = 0       // (for the squares)
   let target = ""                                // what's to be found: "e", "4" or "e4"
   let last = ""
-  let piece = null, found = [], moves = 0        // { at, own, theirs, star, fewest }
+  let piece = null, found = [], moves = 0        // { at, own, theirs, foes, star, fewest }
+  let begun = null                               // the piece's position when the round began (the pawn can't go back)
+  let shown = {}                                 // Piece Values: the pieces on the board
   let busy = false, run = 0
   const progress = ref(""), told = ref(""), ask = ref(""), feedback = ref(""), feedbackClass = ref("")
   const choices = ref([])
@@ -140,15 +175,16 @@
   }
   const number = (square) => (8 - square[1]) * 8 + "abcdefgh".indexOf(square[0])
   function showPiece() {
-    const position = {}
+    const position = { ...shown }
     if (piece) {
+      Object.entries(piece.foes || {}).forEach(([s, p]) => position[s] = "b" + p)
       piece.own.forEach((s) => position[s] = "wp")
       piece.theirs.forEach((s) => position[s] = "bp")
-      position[piece.at] = "w" + letter
+      position[piece.at] = "w" + (piece.became || letter)
     }
     spaces = spaces.length > 32 ? "" : spaces + " "
     boardFen.value = positionToFen(position) + " w - - 0 1" + spaces
-    validMoves.value = piece && moving.value ? reach(letter, piece.at, piece.own, piece.theirs).map((to) => ({ from : number(piece.at), to : number(to), square : to })) : []
+    validMoves.value = piece && moving.value ? canReach().map((to) => ({ from : number(piece.at), to : number(to), square : to })) : []
     placeStar()
   }
   // the star lies over the board, where its square is
@@ -181,7 +217,7 @@
     const before = PARTS.slice(0, part).reduce((sum, p) => sum + p.rounds, 0)
     progress.value = before + round + 1 + " / " + total
     const k = kind()
-    moving.value = k == "star" || k == "take"
+    moving.value = k == "star" || k == "take" || k == "check"
     told.value = ""
     if (k == "file") {
       if (round == 0) told.value = translatePhrase("Files go up and down the board. Each one has a letter, from a to h.")
@@ -202,17 +238,65 @@
       if (round == 0) told.value = translatePhrase("Now the other way around.")
       another(SQUARES)
       ask.value = translatePhrase("What is the name of the blue square?")
-      choices.value = fourNames(target)
+      choices.value = fourNames(target).map((s) => ({ label : s, value : s }))
     }
+    else if (k == "more" || k == "trade") valueRound(k)
     else {
-      piece = k == "reach" ? reachPosition(letter, round) : k == "star" ? starPosition(letter, round) : takePosition(letter, round)
-      if (k == "reach") told.value = round == 2 ? T.blocked : T.how
+      piece = k == "reach" ? reachPosition(letter, round) : k == "star" ? starPosition(letter, round) :
+              k == "check" ? kingPosition(round, true) : takePosition(letter, round)
+      begun = { ...piece }
+      if (k == "reach") told.value = T.steps ? T.steps[round] : letter == "k" && round > 1 ? T.attacked : round == 2 ? T.blocked : T.how
+      else if (k == "star" && round == 0 && T.far) told.value = T.far
+      else if (k == "check" && round == 0) told.value = translatePhrase("When a piece attacks the king, that's check. He has to get out of it at once.")
       ask.value = T[k]
     }
     setMarks(k == "name" ? { [target] : "blue" } : {})
     showPiece()
     setToolbar()
     if (speak) say()
+  }
+  // Piece Values: the pieces stand on the board, yours below and Black's above
+  const nameOf = (p) => pieceWords("w" + p, false)
+  const upper = (text) => text.charAt(0).toUpperCase() + text.slice(1)
+  const NUMBERS = () => [..."pnbrq"].map((p) => upper(nameOf(p)) + " " + VALUES[p]).join(", ") + "."
+  let trade = null                               // [what you give, what you get], or the two to compare
+  function valueRound(k) {
+    const row = (pieces, rank, colour) => Object.fromEntries([...pieces].map((p, i) => ["cdef"[i + (pieces.length < 3 ? 1 : 0)] + rank, colour + p]))
+    if (round == 0) told.value = NUMBERS()
+    if (k == "more") {
+      trade = pairToCompare(round)
+      shown = { d4 : "w" + trade[0], e4 : "w" + trade[1] }
+      const [a, b] = trade.map((p) => VALUES[p])
+      target = a == b ? "same" : a > b ? trade[0] : trade[1]
+      if (round == 1) told.value = translatePhrase("The king has no number, because he can never be traded.")
+      ask.value = translatePhrase("Which piece is worth more?")
+      choices.value = [...trade.map((p) => ({ label : upper(nameOf(p)), value : p })), { label : translatePhrase("The same"), value : "same" }]
+    }
+    else {
+      trade = tradeToJudge(round)
+      shown = { ...row(trade[0], 3, "w"), ...row(trade[1], 6, "b") }
+      const [give, get] = trade.map(worth)
+      target = give == get ? "same" : get > give ? "yes" : "no"
+      const list = (pieces) => [...pieces].map((p) => connectionStore.getLanguageInUse == "de" ? upper(nameOf(p)) : nameOf(p)).join(", ")
+      ask.value = phrase("You give: X. You get: Y. Is it a good trade?", { X : list(trade[0]), Y : list(trade[1]) })
+      choices.value = [{ label : translatePhrase("Yes"), value : "yes" }, { label : translatePhrase("No"), value : "no" }, { label : translatePhrase("Even"), value : "same" }]
+    }
+  }
+  function valueAnswer(k, value) {
+    if (value != target) {
+      wrong++
+      show(false, translatePhrase("Not quite. Try again."))
+      told.value = NUMBERS()
+      tell(feedback.value.slice(2))
+      return
+    }
+    asked++
+    if (!wrong) firstTries++
+    choices.value = []
+    show(true, k == "more" ? trade.map((p) => upper(nameOf(p)) + " " + VALUES[p]).join(", ") + "."
+                           : phrase("You give X and get Y.", { X : worth(trade[0]), Y : worth(trade[1]) }))
+    tell(feedback.value.slice(2))
+    nextRound(2200)
   }
   // the right name, the two halves the wrong way (d5 for e4), and others near it
   function fourNames(square) {
@@ -224,9 +308,9 @@
     return list.sort()
   }
 
-  async function nextRound() {
+  async function nextRound(wait = 1500) {
     busy = true
-    if (!await pause(1500)) return
+    if (!await pause(wait)) return
     advance()
   }
   function advance() {
@@ -241,15 +325,14 @@
     busy = false
     part = PARTS.length - 1
     piece = null
+    shown = {}
     moving.value = false
     choices.value = []
     setMarks({})
     showPiece()
     progress.value = ""
     told.value = asked ? phrase("You got X of Y right the first time.", { X : firstTries, Y : asked }) : ""
-    ask.value = props.what == "squares" ? translatePhrase("Done. You can now find any square by its name.") :
-                props.what == "rook" ? translatePhrase("Done. That's how the rook moves and takes.") :
-                props.what == "bishop" ? translatePhrase("Done. That's how the bishop moves and takes.") : translatePhrase("Done. That's how the knight moves and takes.")
+    ask.value = T.done
     feedback.value = ""
     setToolbar()
     tell(ask.value)
@@ -263,7 +346,8 @@
   function answer(square) {
     if (busy || over || !square) return
     const k = kind()
-    if (k == "file" || k == "rank" || k == "square" || k == "name") findAnswer(k, square)
+    if (k == "more" || k == "trade") { if (choices.value.some((c) => c.value == square)) valueAnswer(k, square) }
+    else if (k == "file" || k == "rank" || k == "square" || k == "name") findAnswer(k, square)
     else if (k == "reach") reachAnswer(square)
     else moveTo(square)
   }
@@ -288,13 +372,16 @@
     }
     tell(feedback.value.slice(2))
   }
-  const canReach = () => reach(letter, piece.at, piece.own, piece.theirs)
+  function canReach() { return letter == "k" ? kingReach(piece.at, piece.foes) : reach(letter, piece.at, piece.own, piece.theirs) }
+  // why not: for the king it may be that the square is attacked
+  const cantGo = (square) => letter == "k" && reach("k", piece.at).includes(square) ? phrase("X is attacked. The king can't go there.", { X : square })
+                                                                                   : phrase("It can't go to X.", { X : square })
   function reachAnswer(square) {
     if (square == piece.at || found.includes(square)) return
     const all = canReach()
     if (!all.includes(square)) {
       setMarks({ ...greens(), [square] : "red" })
-      show(false, phrase("It can't go to X.", { X : square }))
+      show(false, cantGo(square))
       tell(feedback.value.slice(2))
       return
     }
@@ -319,23 +406,49 @@
   function moveTo(square) {
     if (!canReach().includes(square)) {
       if (square == piece.at) return
-      show(false, phrase("It can't go to X.", { X : square }))
+      show(false, cantGo(square))
       tell(feedback.value.slice(2))
       return
     }
     moves++
+    if (kind() == "check") {
+      piece.at = square
+      moving.value = false
+      setMarks({ [square] : "green" })
+      showPiece()
+      show(true, translatePhrase("Yes, he's safe there."))
+      tell(feedback.value.slice(2))
+      nextRound()
+      return
+    }
     piece.at = square
     piece.theirs = piece.theirs.filter((s) => s != square)
     const there = kind() == "star" ? square == piece.star : !piece.theirs.length
     feedback.value = ""
-    if (there) { piece.star = null; moving.value = false }
+    if (there) {
+      piece.star = null
+      moving.value = false
+      if (letter == "p" && square[1] == "8") piece.became = "q"
+    }
     setMarks(there ? { [square] : "green" } : {})
     showPiece()
-    if (!there) return
+    if (!there) { if (letter == "p") stuck(); return }
     show(true, moves <= piece.fewest ? phrase("Moves: X. That's the fewest possible.", { X : moves })
                                      : phrase("Moves: X. It can be done in Y.", { X : moves, Y : piece.fewest }))
     tell(feedback.value.slice(2))
     nextRound()
+  }
+  // the pawn went past something it can't go back to: the round starts over
+  async function stuck() {
+    if (kind() == "star" ? wayTo("p", piece.at, piece.star, piece.own, piece.theirs) : wayToTakeAll("p", piece.at, piece.theirs)) return
+    busy = true
+    show(false, translatePhrase("A pawn can't go back, so now it can't be done. Try again."))
+    tell(feedback.value.slice(2))
+    if (!await pause(2200)) return
+    piece = { ...begun }
+    moves = 0
+    busy = false
+    showPiece()
   }
   // from the board: a square tapped, or the piece put down somewhere
   function tapped(what, square) { if (what == "markup") answer(square) }
@@ -356,10 +469,12 @@
       wrong++
       setMarks(Object.fromEntries(SQUARES.filter((s) => s.includes(target)).map((s) => [s, "blue"])))
     }
+    else if (k == "more" || k == "trade") { wrong++; told.value = NUMBERS() }
+    else if (k == "check") setMarks({ [canReach()[0]] : "blue" })
     else if (k == "square") { wrong++; setMarks({ ...marks, [target] : "blue" }) }
     else if (k == "reach") setMarks({ ...greens(), [canReach().find((s) => !found.includes(s) && (!LONG || linesOf(letter, piece.at, piece.own, piece.theirs).some((l) => l[l.length - 1] == s)))] : "blue" })
     else {
-      const way = k == "star" ? wayTo(letter, piece.at, piece.star, piece.own) : wayToTakeAll(letter, piece.at, piece.theirs)
+      const way = k == "star" ? wayTo(letter, piece.at, piece.star, piece.own, piece.theirs) : wayToTakeAll(letter, piece.at, piece.theirs)
       if (way?.length) setMarks({ [way[0]] : "blue" })
     }
   }
@@ -396,6 +511,11 @@
       else if (has("next")) { if (!over) advance() }
       else if (has("again")) again()
       else if (has("say") || has("repeat")) say()
+      return
+    }
+    if (kind() == "more" || kind() == "trade") {
+      const said = words.map((w) => ({ rook : "r", bishop : "b", knight : "n", queen : "q", pawn : "p", yes : "yes", no : "no", same : "same", even : "same" }[w])).filter(Boolean)
+      if (said.length) answer(said[0])
       return
     }
     // the squares in it, one after the other: "e four", "rook e four", "e four e five"
@@ -449,7 +569,7 @@
   const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
   const styleBoard = ref({ position : "absolute", top : "0px", left : "0px", width : "0px", height : "0px" })
   const styleTextArea = ref({ position : "absolute", "overflow-y" : "auto", top : "0px", left : "0px", width : "0px", height : "0px" })
-  const BELOW_BOARD = 230
+  const BELOW_BOARD = 246
   function updateWidthHeights() {
     const space = availableWidthHeight()
     styleToolbar.value = buildStyleToolbar(space)
@@ -484,8 +604,8 @@
 .fs-told { font-size: 18px; background: rgba(128, 128, 128, 0.14); border-left-color: rgba(128, 128, 128, 0.5); }
 .fs-ask { font-size: 20px; font-weight: 600; background: rgba(var(--ion-color-primary-rgb), 0.16); border-left-color: var(--ion-color-primary); }
 .fs-feedback { font-size: 18px; font-weight: 600; background: rgba(128, 128, 128, 0.14); }
-.fs-choices { display: flex; justify-content: center; gap: 10px; margin: 6px; }
-.fs-choices ion-button { text-transform: none; font-size: 20px; }
+.fs-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px; }
+.fs-choices ion-button { text-transform: none; font-size: 17px; letter-spacing: 0; min-height: 44px; margin: 2px; --padding-start: 14px; --padding-end: 14px; }
 .fs-good { color: #1f7d38; background: rgba(47, 177, 79, 0.14); border-left-color: #2fb14f; }
 .fs-bad { color: #b93232; background: rgba(224, 82, 82, 0.14); border-left-color: #e05252; }
 .text-dark .fs-told, .text-dark .fs-feedback { background: #34373d; border-left-color: #9aa0aa; }

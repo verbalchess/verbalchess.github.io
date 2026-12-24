@@ -4930,6 +4930,22 @@ const rawJson = [
         "de": "lektionen",
         "it": "lezioni",
         "pt": "lições"
+    },
+    {
+        "en": "same",
+        "es": "mismo",
+        "fr": "même",
+        "de": "gleich",
+        "it": "stesso",
+        "pt": "mesmo"
+    },
+    {
+        "en": "values",
+        "es": "valores",
+        "fr": "valeurs",
+        "de": "werte",
+        "it": "valori",
+        "pt": "valores"
     }
 ]
 
@@ -15668,6 +15684,318 @@ const phraseJson =
         "de": "Die Linie ist X.",
         "it": "La sua colonna è la X.",
         "pt": "A coluna é a X."
+    },
+    {
+        "en": "The Queen",
+        "es": "La dama",
+        "fr": "La dame",
+        "de": "Die Dame",
+        "it": "La donna",
+        "pt": "A dama"
+    },
+    {
+        "en": "The King",
+        "es": "El rey",
+        "fr": "Le roi",
+        "de": "Der König",
+        "it": "Il re",
+        "pt": "O rei"
+    },
+    {
+        "en": "The Pawn",
+        "es": "El peón",
+        "fr": "Le pion",
+        "de": "Der Bauer",
+        "it": "Il pedone",
+        "pt": "O peão"
+    },
+    {
+        "en": "Piece Values",
+        "es": "Valor de las piezas",
+        "fr": "Valeur des pièces",
+        "de": "Wert der Figuren",
+        "it": "Valore dei pezzi",
+        "pt": "Valor das peças"
+    },
+    {
+        "en": "The queen moves like a rook and a bishop together: in a straight line or diagonally, any distance.",
+        "es": "La dama se mueve como una torre y un alfil juntos: en línea recta o en diagonal, cualquier distancia.",
+        "fr": "La dame se déplace comme une tour et un fou réunis : en ligne droite ou en diagonale, sur n'importe quelle distance.",
+        "de": "Die Dame zieht wie Turm und Läufer zusammen: gerade oder schräg, beliebig weit.",
+        "it": "La donna si muove come una torre e un alfiere insieme: in linea retta o in diagonale, a qualsiasi distanza.",
+        "pt": "A dama se move como uma torre e um bispo juntos: em linha reta ou na diagonal, a qualquer distância."
+    },
+    {
+        "en": "Tap the farthest square the queen can go to, in each direction.",
+        "es": "Toca la casilla más lejana a la que puede ir la dama en cada dirección.",
+        "fr": "Touche la case la plus éloignée où la dame peut aller, dans chaque direction.",
+        "de": "Tippe in jeder Richtung auf das am weitesten entfernte Feld, das die Dame erreicht.",
+        "it": "Tocca la casella più lontana dove può andare la donna, in ogni direzione.",
+        "pt": "Toque na casa mais distante para onde a dama pode ir, em cada direção."
+    },
+    {
+        "en": "Your own pawn blocks the queen. But she can take the black pawn.",
+        "es": "Tu propio peón bloquea la dama. Pero puede capturar el peón negro.",
+        "fr": "Ton propre pion bloque la dame. Mais elle peut prendre le pion noir.",
+        "de": "Dein eigener Bauer steht der Dame im Weg. Aber sie kann den schwarzen Bauern schlagen.",
+        "it": "Il tuo pedone blocca la donna. Ma può prendere il pedone nero.",
+        "pt": "O seu próprio peão bloqueia a dama. Mas ela pode capturar o peão preto."
+    },
+    {
+        "en": "Bring the queen to the star.",
+        "es": "Lleva la dama a la estrella.",
+        "fr": "Amène la dame à l'étoile.",
+        "de": "Bring die Dame zum Stern.",
+        "it": "Porta la donna alla stella.",
+        "pt": "Leve a dama até a estrela."
+    },
+    {
+        "en": "Take all the black pawns with your queen. They don't move.",
+        "es": "Captura todos los peones negros con tu dama. No se mueven.",
+        "fr": "Prends tous les pions noirs avec ta dame. Ils ne bougent pas.",
+        "de": "Schlage alle schwarzen Bauern mit deiner Dame. Sie ziehen nicht.",
+        "it": "Prendi tutti i pedoni neri con la tua donna. Non si muovono.",
+        "pt": "Capture todos os peões pretos com a sua dama. Eles não se movem."
+    },
+    {
+        "en": "Done. That's how the queen moves and takes.",
+        "es": "Listo. Así se mueve y captura la dama.",
+        "fr": "Terminé. Voilà comment la dame se déplace et prend.",
+        "de": "Fertig. So zieht und schlägt die Dame.",
+        "it": "Fatto. Così la donna si muove e prende.",
+        "pt": "Pronto. É assim que a dama se move e captura."
+    },
+    {
+        "en": "The king moves one square in any direction.",
+        "es": "El rey se mueve una casilla en cualquier dirección.",
+        "fr": "Le roi se déplace d'une case dans n'importe quelle direction.",
+        "de": "Der König zieht ein Feld in jede Richtung.",
+        "it": "Il re si muove di una casella in qualsiasi direzione.",
+        "pt": "O rei se move uma casa em qualquer direção."
+    },
+    {
+        "en": "Tap every square the king can go to.",
+        "es": "Toca todas las casillas a las que puede ir el rey.",
+        "fr": "Touche toutes les cases où le roi peut aller.",
+        "de": "Tippe auf alle Felder, auf die der König ziehen kann.",
+        "it": "Tocca tutte le caselle dove può andare il re.",
+        "pt": "Toque em todas as casas para onde o rei pode ir."
+    },
+    {
+        "en": "The king can't go to a square that a black piece attacks.",
+        "es": "El rey no puede ir a una casilla atacada por una pieza negra.",
+        "fr": "Le roi ne peut pas aller sur une case attaquée par une pièce noire.",
+        "de": "Der König darf nicht auf ein Feld ziehen, das eine schwarze Figur angreift.",
+        "it": "Il re non può andare in una casella attaccata da un pezzo nero.",
+        "pt": "O rei não pode ir para uma casa atacada por uma peça preta."
+    },
+    {
+        "en": "Bring the king to the star.",
+        "es": "Lleva el rey a la estrella.",
+        "fr": "Amène le roi à l'étoile.",
+        "de": "Bring den König zum Stern.",
+        "it": "Porta il re alla stella.",
+        "pt": "Leve o rei até a estrela."
+    },
+    {
+        "en": "Your king is in check. Move him to a safe square.",
+        "es": "Tu rey está en jaque. Llévalo a una casilla segura.",
+        "fr": "Ton roi est en échec. Mets-le sur une case sûre.",
+        "de": "Dein König steht im Schach. Zieh ihn auf ein sicheres Feld.",
+        "it": "Il tuo re è sotto scacco. Portalo in una casella sicura.",
+        "pt": "O seu rei está em xeque. Leve-o para uma casa segura."
+    },
+    {
+        "en": "When a piece attacks the king, that's check. He has to get out of it at once.",
+        "es": "Cuando una pieza ataca al rey, es jaque. Tiene que salir de él enseguida.",
+        "fr": "Quand une pièce attaque le roi, c'est échec. Il doit en sortir tout de suite.",
+        "de": "Wenn eine Figur den König angreift, ist das Schach. Er muss sofort heraus.",
+        "it": "Quando un pezzo attacca il re, è scacco. Deve uscirne subito.",
+        "pt": "Quando uma peça ataca o rei, é xeque. Ele tem de sair dele imediatamente."
+    },
+    {
+        "en": "X is attacked. The king can't go there.",
+        "es": "X está atacada. El rey no puede ir ahí.",
+        "fr": "X est attaquée. Le roi ne peut pas y aller.",
+        "de": "X ist angegriffen. Dorthin darf der König nicht.",
+        "it": "X è attaccata. Il re non può andarci.",
+        "pt": "X está atacada. O rei não pode ir para lá."
+    },
+    {
+        "en": "Yes, he's safe there.",
+        "es": "Sí, ahí está a salvo.",
+        "fr": "Oui, il est en sécurité ici.",
+        "de": "Ja, dort ist er sicher.",
+        "it": "Sì, lì è al sicuro.",
+        "pt": "Sim, ali ele está seguro."
+    },
+    {
+        "en": "Done. That's how the king moves, and how he gets out of check.",
+        "es": "Listo. Así se mueve el rey y así sale del jaque.",
+        "fr": "Terminé. Voilà comment le roi se déplace et comment il sort de l'échec.",
+        "de": "Fertig. So zieht der König, und so kommt er aus dem Schach.",
+        "it": "Fatto. Così si muove il re, e così esce dallo scacco.",
+        "pt": "Pronto. É assim que o rei se move e sai do xeque."
+    },
+    {
+        "en": "Tap every square the pawn can go to.",
+        "es": "Toca todas las casillas a las que puede ir el peón.",
+        "fr": "Touche toutes les cases où le pion peut aller.",
+        "de": "Tippe auf alle Felder, auf die der Bauer ziehen kann.",
+        "it": "Tocca tutte le caselle dove può andare il pedone.",
+        "pt": "Toque em todas as casas para onde o peão pode ir."
+    },
+    {
+        "en": "A pawn moves one square forward. It never moves back.",
+        "es": "El peón avanza una casilla. Nunca retrocede.",
+        "fr": "Le pion avance d'une case. Il ne recule jamais.",
+        "de": "Der Bauer zieht ein Feld vorwärts. Er zieht nie zurück.",
+        "it": "Il pedone avanza di una casella. Non torna mai indietro.",
+        "pt": "O peão avança uma casa. Ele nunca volta."
+    },
+    {
+        "en": "From the square where it starts, a pawn may also move two squares.",
+        "es": "Desde su casilla inicial, el peón también puede avanzar dos casillas.",
+        "fr": "Depuis sa case de départ, le pion peut aussi avancer de deux cases.",
+        "de": "Von seinem Ausgangsfeld darf der Bauer auch zwei Felder ziehen.",
+        "it": "Dalla casella di partenza il pedone può anche avanzare di due caselle.",
+        "pt": "Da casa inicial, o peão também pode avançar duas casas."
+    },
+    {
+        "en": "A pawn takes diagonally, one square forward.",
+        "es": "El peón captura en diagonal, una casilla hacia delante.",
+        "fr": "Le pion prend en diagonale, une case en avant.",
+        "de": "Der Bauer schlägt schräg, ein Feld nach vorn.",
+        "it": "Il pedone prende in diagonale, una casella in avanti.",
+        "pt": "O peão captura na diagonal, uma casa à frente."
+    },
+    {
+        "en": "A pawn can't take what is straight in front of it. That pawn blocks it.",
+        "es": "El peón no puede capturar lo que tiene justo delante. Ese peón lo bloquea.",
+        "fr": "Le pion ne peut pas prendre ce qui est juste devant lui. Ce pion le bloque.",
+        "de": "Der Bauer kann nicht schlagen, was direkt vor ihm steht. Dieser Bauer versperrt ihm den Weg.",
+        "it": "Il pedone non può prendere ciò che ha proprio davanti. Quel pedone lo blocca.",
+        "pt": "O peão não pode capturar o que está bem à sua frente. Aquele peão o bloqueia."
+    },
+    {
+        "en": "Bring the pawn to the star.",
+        "es": "Lleva el peón a la estrella.",
+        "fr": "Amène le pion à l'étoile.",
+        "de": "Bring den Bauern zum Stern.",
+        "it": "Porta il pedone alla stella.",
+        "pt": "Leve o peão até a estrela."
+    },
+    {
+        "en": "A pawn that reaches the far side becomes another piece, nearly always a queen.",
+        "es": "El peón que llega al otro lado se convierte en otra pieza, casi siempre una dama.",
+        "fr": "Un pion qui atteint l'autre côté devient une autre pièce, presque toujours une dame.",
+        "de": "Ein Bauer, der die andere Seite erreicht, wird zu einer anderen Figur, fast immer zu einer Dame.",
+        "it": "Un pedone che arriva dall'altra parte diventa un altro pezzo, quasi sempre una donna.",
+        "pt": "Um peão que chega ao outro lado vira outra peça, quase sempre uma dama."
+    },
+    {
+        "en": "Take all the black pawns with your pawn. They don't move.",
+        "es": "Captura todos los peones negros con tu peón. No se mueven.",
+        "fr": "Prends tous les pions noirs avec ton pion. Ils ne bougent pas.",
+        "de": "Schlage alle schwarzen Bauern mit deinem Bauern. Sie ziehen nicht.",
+        "it": "Prendi tutti i pedoni neri con il tuo pedone. Non si muovono.",
+        "pt": "Capture todos os peões pretos com o seu peão. Eles não se movem."
+    },
+    {
+        "en": "A pawn can't go back, so now it can't be done. Try again.",
+        "es": "El peón no puede retroceder, así que ya no se puede. Prueba otra vez.",
+        "fr": "Un pion ne peut pas reculer, donc ce n'est plus possible. Essaie encore.",
+        "de": "Ein Bauer kann nicht zurück, also geht es jetzt nicht mehr. Versuch es noch einmal.",
+        "it": "Un pedone non può tornare indietro, quindi ora non si può più. Riprova.",
+        "pt": "O peão não pode voltar, então agora não dá mais. Tente de novo."
+    },
+    {
+        "en": "Done. That's how the pawn moves and takes, and becomes a queen.",
+        "es": "Listo. Así se mueve y captura el peón, y así se convierte en dama.",
+        "fr": "Terminé. Voilà comment le pion se déplace, prend et devient une dame.",
+        "de": "Fertig. So zieht und schlägt der Bauer, und so wird er zur Dame.",
+        "it": "Fatto. Così il pedone si muove, prende e diventa donna.",
+        "pt": "Pronto. É assim que o peão se move, captura e vira dama."
+    },
+    {
+        "en": "The king has no number, because he can never be traded.",
+        "es": "El rey no tiene número, porque nunca se puede cambiar.",
+        "fr": "Le roi n'a pas de chiffre, car on ne peut jamais l'échanger.",
+        "de": "Der König hat keine Zahl, denn man kann ihn nie tauschen.",
+        "it": "Il re non ha un numero, perché non si può mai cambiare.",
+        "pt": "O rei não tem número, porque nunca pode ser trocado."
+    },
+    {
+        "en": "Which piece is worth more?",
+        "es": "¿Qué pieza vale más?",
+        "fr": "Quelle pièce vaut le plus ?",
+        "de": "Welche Figur ist mehr wert?",
+        "it": "Quale pezzo vale di più?",
+        "pt": "Qual peça vale mais?"
+    },
+    {
+        "en": "The same",
+        "es": "Igual",
+        "fr": "Pareil",
+        "de": "Gleich viel",
+        "it": "Uguale",
+        "pt": "Igual"
+    },
+    {
+        "en": "Even",
+        "es": "Igual",
+        "fr": "Égal",
+        "de": "Gleich",
+        "it": "Pari",
+        "pt": "Igual"
+    },
+    {
+        "en": "Yes",
+        "es": "Sí",
+        "fr": "Oui",
+        "de": "Ja",
+        "it": "Sì",
+        "pt": "Sim"
+    },
+    {
+        "en": "No",
+        "es": "No",
+        "fr": "Non",
+        "de": "Nein",
+        "it": "No",
+        "pt": "Não"
+    },
+    {
+        "en": "You give: X. You get: Y. Is it a good trade?",
+        "es": "Das: X. Recibes: Y. ¿Es un buen cambio?",
+        "fr": "Tu donnes : X. Tu reçois : Y. Est-ce un bon échange ?",
+        "de": "Du gibst: X. Du bekommst: Y. Ist das ein guter Tausch?",
+        "it": "Dai: X. Ricevi: Y. È un buon cambio?",
+        "pt": "Você dá: X. Você recebe: Y. É uma boa troca?"
+    },
+    {
+        "en": "You give X and get Y.",
+        "es": "Das X y recibes Y.",
+        "fr": "Tu donnes X et tu reçois Y.",
+        "de": "Du gibst X und bekommst Y.",
+        "it": "Dai X e ricevi Y.",
+        "pt": "Você dá X e recebe Y."
+    },
+    {
+        "en": "Not quite. Try again.",
+        "es": "No exactamente. Prueba otra vez.",
+        "fr": "Pas tout à fait. Essaie encore.",
+        "de": "Nicht ganz. Versuch es noch einmal.",
+        "it": "Non proprio. Riprova.",
+        "pt": "Não exatamente. Tente de novo."
+    },
+    {
+        "en": "Done. The numbers are a guide, not a rule: a piece that does a lot is worth more.",
+        "es": "Listo. Los números son una guía, no una regla: una pieza que hace mucho vale más.",
+        "fr": "Terminé. Les chiffres sont un repère, pas une règle : une pièce très active vaut plus.",
+        "de": "Fertig. Die Zahlen sind ein Anhaltspunkt, keine Regel: Eine Figur, die viel leistet, ist mehr wert.",
+        "it": "Fatto. I numeri sono una guida, non una regola: un pezzo che fa molto vale di più.",
+        "pt": "Pronto. Os números são um guia, não uma regra: uma peça que faz muito vale mais."
     }
 ]
 

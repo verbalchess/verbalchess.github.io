@@ -89,7 +89,11 @@
       { label : translatePhrase("Find the Square"), words : ["square", "squares", "find"], where : "/firststeps_squares" },
       { label : translatePhrase("The Rook"), words : ["rook"], where : "/firststeps_rook" },
       { label : translatePhrase("The Bishop"), words : ["bishop"], where : "/firststeps_bishop" },
+      { label : translatePhrase("The Queen"), words : ["queen"], where : "/firststeps_queen" },
+      { label : translatePhrase("The King"), words : ["king"], where : "/firststeps_king" },
       { label : translatePhrase("The Knight"), words : ["knight"], where : "/firststeps_knight" },
+      { label : translatePhrase("The Pawn"), words : ["pawn"], where : "/firststeps_pawn" },
+      { label : translatePhrase("Piece Values"), words : ["values"], where : "/firststeps_values" },
       ...books.filter((b) => b.beginner)] },
     books : { here : "/booksmenu", back : "/learnmenu", remember : "books", title : translatePhrase("Interactive Books"), items : books.filter((b) => !b.beginner) }
   }
