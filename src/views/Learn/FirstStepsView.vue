@@ -297,7 +297,7 @@
   // where the knight and the bishop can go
   function showPlace() {
     const p = PLACES[round]
-    arrows.value = [...reach("n", p.n, [...p.own, p.b], p.theirs).map((s) => p.n + "-" + s + "-green"),
+    arrows.value = [...reach("n", p.n, [...p.own, p.b], p.theirs).map((s) => p.n + "-" + s + "-yellow"),
                     ...linesOf("b", p.b, [...p.own, p.n], p.theirs).map((l) => p.b + "-" + l[l.length - 1] + "-blue")]
   }
   // "3 + 3 = 6"
@@ -416,19 +416,19 @@
       tell(feedback.value.slice(2))
       return
     }
-    // along a line only the farthest counts. What's found gets a green arrow (Henry, Dec 24:
+    // along a line only the farthest counts. What's found gets a yellow arrow (Henry, Dec 24:
     // clearer than lighting up the squares)
     const lines = LONG ? linesOf(letter, piece.at, piece.own, piece.theirs) : all.map((s) => [s])
     const line = lines.find((l) => l.includes(square))
     if (line[line.length - 1] != square) {
-      setMarks({ [square] : "yellow" })
+      setMarks({ [square] : "blue_frame" })
       show(null, translatePhrase("It can go farther that way."))
       tell(feedback.value)
       return
     }
     found.push(...line)
     setMarks({})
-    arrows.value = [...arrows.value, piece.at + "-" + square + "-green"]
+    arrows.value = [...arrows.value, piece.at + "-" + square + "-yellow"]
     const done = lines.filter((l) => found.includes(l[0])).length
     if (done < lines.length) { show(null, phrase("X of Y found", { X : done, Y : lines.length })); return }
     show(true, translatePhrase("That's all of them."))
@@ -632,9 +632,10 @@
 
 <style scoped>
 .fs-star { position: absolute; z-index: 2; pointer-events: none; text-align: center; color: #f5b800; -webkit-text-stroke: 1px #6b4e00; }
-/* (the board's own green is thin, and olive on a wooden board) */
-#firststeps-board :deep(.arrow-green .arrow-line) { stroke: #12a83a !important; opacity: 0.95 !important; stroke-opacity: 1 !important; }
-#firststeps-board :deep(.arrow-green .arrow-head) { fill: #12a83a !important; stroke: #12a83a !important; opacity: 0.95 !important; }
+/* yellow (Henry, Dec 24), with a dark edge so that it shows on light squares too */
+#firststeps-board :deep(.arrow-yellow .arrow-line) { stroke: #ffe100 !important; opacity: 1 !important; }
+#firststeps-board :deep(.arrow-yellow .arrow-head) { fill: #ffe100 !important; opacity: 1 !important; }
+#firststeps-board :deep(.arrow-yellow), #firststeps-board :deep(.arrow-blue) { filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
 .fs-progress { text-align: center; font-size: 15px; opacity: 0.8; margin-top: 4px; min-height: 20px; }
 .fs-told, .fs-ask, .fs-feedback { margin: 7px 6px; padding: 9px 14px; border-radius: 10px; border-left: 4px solid transparent; line-height: 1.4; }
 .fs-told { font-size: 18px; background: rgba(128, 128, 128, 0.14); border-left-color: rgba(128, 128, 128, 0.5); }

@@ -153,7 +153,7 @@
   const LIST_WORDS = "command done explain mute listen scroll up down chapter lecture section example " + NUMBER_WORD_LIST + " forty"
   const LESSON_WORDS = buildWordList("computer", languageInUse) +
         " command done explain mute listen hint say back again repeat read show hide scores try yourself similar own play on new position real games " +
-        "bishops knights rooks attacker defender what if next game"
+        "bishops knights rooks attacker defender what if next game yes no"
   emit("word-list", LIST_WORDS)
   // (a quiet screen, App.vue: what's said here is asked for)
   // Only the moves are said (Henry, Dec 23: the whole text was far too much). The text is read
