@@ -38,7 +38,8 @@
   //   rook, bishop, queen, king, knight, pawn   the piece alone: tap where it can go (rook, bishop,
   //                 queen: only the farthest square each way); bring it to the star; take the pawns.
   //                 The king also meets a piece that attacks: squares he can't go to, then check
-  //   values        what they're worth: which of two is worth more, and is it a good trade
+  //   values        what they're worth: which of two is worth more, is it a good trade, and a
+  //                 knight and a bishop on a crowded board and an open one
   // A round follows the last by itself. The positions are made up in firstSteps.js.
   // Everything can be tapped or said ("e four"). The words are plain, for a grown-up who has never
   // played: not childish (Henry, Dec 24).
@@ -58,7 +59,7 @@
   import { SQUARE_WORD_LIST, fileFromWord, rankFromWord } from '@/composables/parsePlay.js'
   import { positionToFen, fenToPosition, positionWords, sentenceWords, pieceWords } from '@/composables/boardRebuild.js'
   import { SQUARES, reach, kingReach, linesOf, wayTo, wayToTakeAll, reachPosition, starPosition, takePosition,
-           kingPosition, VALUES, worth, pairToCompare, tradeToJudge } from '@/composables/firstSteps.js'
+           kingPosition, PLACES, VALUES, worth, pairToCompare, tradeToJudge } from '@/composables/firstSteps.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -135,7 +136,7 @@
   // ---- the parts, each with its rounds, one after the other
   const PARTS = Object.entries({
     squares : { file : 3, rank : 3, square : 5, name : 5 },
-    values : { more : 5, trade : 5 },
+    values : { more : 5, trade : 5, place : 2 },
     king : { reach : 4, star : 2, check : 3 },
     pawn : { reach : 4, take : 2, star : 3 }
   }[props.what] || { reach : 3, star : 3, take : 3 }).map(([kind, rounds]) => ({ kind, rounds }))
@@ -241,7 +242,7 @@
       ask.value = translatePhrase("What is the name of the blue square?")
       choices.value = fourNames(target).map((s) => ({ label : s, value : s }))
     }
-    else if (k == "more" || k == "trade") valueRound(k)
+    else if (k == "more" || k == "trade" || k == "place") valueRound(k)
     else {
       piece = k == "reach" ? reachPosition(letter, round) : k == "star" ? starPosition(letter, round) :
               k == "check" ? kingPosition(round, true) : takePosition(letter, round)
@@ -263,18 +264,28 @@
   let trade = null                               // [what you give, what you get], or the two to compare
   function valueRound(k) {
     const row = (pieces, rank, colour) => Object.fromEntries([...pieces].map((p, i) => ["cdef"[i + (pieces.length < 3 ? 1 : 0)] + rank, colour + p]))
-    if (round == 0) told.value = NUMBERS()
+    if (k == "place") {
+      const p = PLACES[round]
+      shown = { ...Object.fromEntries([...p.own.map((s) => [s, "wp"]), ...p.theirs.map((s) => [s, "bp"])]), [p.n] : "wn", [p.b] : "wb" }
+      target = p.best
+      ask.value = translatePhrase("Both are worth 3. But which one is stronger on this board?")
+      choices.value = ["n", "b"].map((x) => ({ label : upper(nameOf(x)), value : x }))
+      return
+    }
     if (k == "more") {
       trade = pairToCompare(round)
       shown = { d4 : "w" + trade[0], e4 : "w" + trade[1] }
       const [a, b] = trade.map((p) => VALUES[p])
       target = a == b ? "same" : a > b ? trade[0] : trade[1]
-      if (round == 1) told.value = translatePhrase("The king has no number, because he can never be traded.")
+      if (round == 0) told.value = NUMBERS()
+      if (round == 1) told.value = translatePhrase("The numbers count in pawns: a rook is worth about five pawns.")
+      if (round == 2) told.value = translatePhrase("The king has no number, because he can never be traded.")
       ask.value = translatePhrase("Which piece is worth more?")
       choices.value = [...trade.map((p) => ({ label : upper(nameOf(p)), value : p })), { label : translatePhrase("The same"), value : "same" }]
     }
     else {
       trade = tradeToJudge(round)
+      if (round == 0) told.value = translatePhrase("To judge a trade, add up the numbers on each side.")
       shown = { ...row(trade[0], 3, "w"), ...row(trade[1], 6, "b") }
       const [give, get] = trade.map(worth)
       target = give == get ? "same" : get > give ? "yes" : "no"
@@ -283,21 +294,39 @@
       choices.value = [{ label : translatePhrase("Yes"), value : "yes" }, { label : translatePhrase("No"), value : "no" }, { label : translatePhrase("Even"), value : "same" }]
     }
   }
+  // where the knight and the bishop can go
+  function showPlace() {
+    const p = PLACES[round]
+    arrows.value = [...reach("n", p.n, [...p.own, p.b], p.theirs).map((s) => p.n + "-" + s + "-green"),
+                    ...linesOf("b", p.b, [...p.own, p.n], p.theirs).map((l) => p.b + "-" + l[l.length - 1] + "-blue")]
+  }
+  // "3 + 3 = 6"
+  const sum = (pieces) => pieces.length > 1 ? [...pieces].map((p) => VALUES[p]).join(" + ") + " = " + worth(pieces) : worth(pieces)
   function valueAnswer(k, value) {
     if (value != target) {
       wrong++
       show(false, translatePhrase("Not quite. Try again."))
-      told.value = NUMBERS()
+      if (k == "place") showPlace()
+      else told.value = NUMBERS()
       tell(feedback.value.slice(2))
       return
     }
     asked++
     if (!wrong) firstTries++
     choices.value = []
+    if (k == "place") {
+      showPlace()
+      const why = target == "n" ? translatePhrase("The board is crowded. The pawns block the bishop, but the knight jumps over them.")
+                                : translatePhrase("The board is open. The bishop can go all the way across it, and the knight only a short way.")
+      show(true, why)
+      tell(why)
+      nextRound(Math.max(5000, why.length * 75))
+      return
+    }
     show(true, k == "more" ? trade.map((p) => upper(nameOf(p)) + " " + VALUES[p]).join(", ") + "."
-                           : phrase("You give X and get Y.", { X : worth(trade[0]), Y : worth(trade[1]) }))
+                           : phrase("You give X and get Y.", { X : sum(trade[0]), Y : sum(trade[1]) }))
     tell(feedback.value.slice(2))
-    nextRound(2200)
+    nextRound(k == "trade" ? 3200 : 2200)
   }
   // the right name, the two halves the wrong way (d5 for e4), and others near it
   function fourNames(square) {
@@ -348,7 +377,7 @@
   function answer(square) {
     if (busy || over || !square) return
     const k = kind()
-    if (k == "more" || k == "trade") { if (choices.value.some((c) => c.value == square)) valueAnswer(k, square) }
+    if (k == "more" || k == "trade" || k == "place") { if (choices.value.some((c) => c.value == square)) valueAnswer(k, square) }
     else if (k == "file" || k == "rank" || k == "square" || k == "name") findAnswer(k, square)
     else if (k == "reach") reachAnswer(square)
     else moveTo(square)
@@ -472,6 +501,7 @@
       wrong++
       setMarks(Object.fromEntries(SQUARES.filter((s) => s.includes(target)).map((s) => [s, "blue"])))
     }
+    else if (k == "place") { wrong++; showPlace() }
     else if (k == "more" || k == "trade") { wrong++; told.value = NUMBERS() }
     else if (k == "check") setMarks({ [canReach()[0]] : "blue" })
     else if (k == "square") { wrong++; setMarks({ ...marks, [target] : "blue" }) }
@@ -516,7 +546,7 @@
       else if (has("say") || has("repeat")) say()
       return
     }
-    if (kind() == "more" || kind() == "trade") {
+    if (kind() == "more" || kind() == "trade" || kind() == "place") {
       const said = words.map((w) => ({ rook : "r", bishop : "b", knight : "n", queen : "q", pawn : "p", yes : "yes", no : "no", same : "same", even : "same" }[w])).filter(Boolean)
       if (said.length) answer(said[0])
       return

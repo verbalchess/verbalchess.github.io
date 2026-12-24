@@ -16004,6 +16004,46 @@ const phraseJson =
         "de": "Fertig. Die Zahlen sind ein Anhaltspunkt, keine Regel: Eine Figur, die viel leistet, ist mehr wert.",
         "it": "Fatto. I numeri sono una guida, non una regola: un pezzo che fa molto vale di più.",
         "pt": "Pronto. Os números são um guia, não uma regra: uma peça que faz muito vale mais."
+    },
+    {
+        "en": "The numbers count in pawns: a rook is worth about five pawns.",
+        "es": "Los números cuentan en peones: una torre vale unos cinco peones.",
+        "fr": "Les chiffres se comptent en pions : une tour vaut environ cinq pions.",
+        "de": "Die Zahlen zählen in Bauern: Ein Turm ist etwa fünf Bauern wert.",
+        "it": "I numeri si contano in pedoni: una torre vale circa cinque pedoni.",
+        "pt": "Os números contam em peões: uma torre vale cerca de cinco peões."
+    },
+    {
+        "en": "To judge a trade, add up the numbers on each side.",
+        "es": "Para juzgar un cambio, suma los números de cada lado.",
+        "fr": "Pour juger un échange, additionne les chiffres de chaque côté.",
+        "de": "Um einen Tausch zu beurteilen, zähle die Zahlen auf jeder Seite zusammen.",
+        "it": "Per giudicare un cambio, somma i numeri di ogni parte.",
+        "pt": "Para avaliar uma troca, some os números de cada lado."
+    },
+    {
+        "en": "Both are worth 3. But which one is stronger on this board?",
+        "es": "Los dos valen 3. Pero ¿cuál es más fuerte en este tablero?",
+        "fr": "Les deux valent 3. Mais lequel est le plus fort sur cet échiquier ?",
+        "de": "Beide sind 3 wert. Aber welche Figur ist auf diesem Brett stärker?",
+        "it": "Valgono entrambi 3. Ma quale è più forte su questa scacchiera?",
+        "pt": "Os dois valem 3. Mas qual é mais forte neste tabuleiro?"
+    },
+    {
+        "en": "The board is crowded. The pawns block the bishop, but the knight jumps over them.",
+        "es": "El tablero está lleno. Los peones bloquean el alfil, pero el caballo salta por encima.",
+        "fr": "L'échiquier est encombré. Les pions bloquent le fou, mais le cavalier saute par-dessus.",
+        "de": "Das Brett ist voll. Die Bauern versperren dem Läufer den Weg, aber der Springer springt darüber.",
+        "it": "La scacchiera è affollata. I pedoni bloccano l'alfiere, ma il cavallo li salta.",
+        "pt": "O tabuleiro está cheio. Os peões bloqueiam o bispo, mas o cavalo pula por cima deles."
+    },
+    {
+        "en": "The board is open. The bishop can go all the way across it, and the knight only a short way.",
+        "es": "El tablero está abierto. El alfil puede cruzarlo entero, y el caballo solo llega cerca.",
+        "fr": "L'échiquier est ouvert. Le fou peut le traverser en entier, et le cavalier ne va pas loin.",
+        "de": "Das Brett ist offen. Der Läufer kann es ganz überqueren, der Springer kommt nur ein kurzes Stück weit.",
+        "it": "La scacchiera è aperta. L'alfiere può attraversarla tutta, il cavallo fa solo passi brevi.",
+        "pt": "O tabuleiro está aberto. O bispo pode atravessá-lo inteiro, e o cavalo só vai perto."
     }
 ]
 

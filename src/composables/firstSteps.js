@@ -172,6 +172,12 @@ export const worth = (pieces) => [...pieces].reduce((sum, p) => sum + VALUES[p],
 const PAIRS = [["qr", "rp"], ["rn", "rb"], ["nb"], ["qb", "qn"], ["bp", "np"]]
 export const pairToCompare = (round) => [...any(PAIRS[round])].sort(() => Math.random() - 0.5)
 // what you give, and what you get
-const TRADES = [[["n", "r"], ["b", "r"]], [["r", "b"], ["r", "n"]], [["b", "n"], ["n", "b"]],
+const TRADES = [[["n", "r"], ["b", "r"]], [["r", "b"], ["r", "n"]], [["bb", "rp"]],
                 [["q", "rn"], ["r", "bp"], ["b", "pp"], ["n", "pp"]], [["q", "rr"], ["r", "bn"], ["b", "pppp"]]]
+// a knight and a bishop, both worth 3, and which is stronger there (Henry, Dec 24): pawns locked
+// together block the bishop and not the knight; on an open board he sees all across it
+export const PLACES = [
+  { n : "d3", b : "b2", own : ["a3", "b4", "c3", "d4", "e5", "f4", "g3", "h4"], theirs : ["a6", "b5", "c6", "d5", "e6", "f5", "g6", "h5"], best : "n" },
+  { n : "f3", b : "c3", own : ["a2", "h2"], theirs : ["a6", "h6"], best : "b" }
+]
 export const tradeToJudge = (round) => any(TRADES[round])
