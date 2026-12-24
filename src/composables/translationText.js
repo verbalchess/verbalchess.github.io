@@ -15400,7 +15400,7 @@ const phraseJson =
     {
         "en": "Find the Square",
         "es": "Encuentra la casilla",
-        "fr": "Trouve la case",
+        "fr": "Trouvez la case",
         "de": "Finde das Feld",
         "it": "Trova la casella",
         "pt": "Encontre a casa"
@@ -15432,7 +15432,7 @@ const phraseJson =
     {
         "en": "Tap the farthest square the rook can go to, in each direction.",
         "es": "Toca la casilla más lejana a la que puede ir la torre en cada dirección.",
-        "fr": "Touche la case la plus éloignée où la tour peut aller, dans chaque direction.",
+        "fr": "Touchez la case la plus éloignée où la tour peut aller, dans chaque direction.",
         "de": "Tippe in jeder Richtung auf das am weitesten entfernte Feld, das der Turm erreicht.",
         "it": "Tocca la casella più lontana dove può andare la torre, in ogni direzione.",
         "pt": "Toque na casa mais distante para onde a torre pode ir, em cada direção."
@@ -15440,7 +15440,7 @@ const phraseJson =
     {
         "en": "Tap the farthest square the bishop can go to, in each direction.",
         "es": "Toca la casilla más lejana a la que puede ir el alfil en cada dirección.",
-        "fr": "Touche la case la plus éloignée où le fou peut aller, dans chaque direction.",
+        "fr": "Touchez la case la plus éloignée où le fou peut aller, dans chaque direction.",
         "de": "Tippe in jeder Richtung auf das am weitesten entfernte Feld, das der Läufer erreicht.",
         "it": "Tocca la casella più lontana dove può andare l'alfiere, in ogni direzione.",
         "pt": "Toque na casa mais distante para onde o bispo pode ir, em cada direção."
@@ -15472,7 +15472,7 @@ const phraseJson =
     {
         "en": "Your own pawn blocks the bishop. But it can take the black pawn.",
         "es": "Tu propio peón bloquea el alfil. Pero puede capturar el peón negro.",
-        "fr": "Ton propre pion bloque le fou. Mais il peut prendre le pion noir.",
+        "fr": "Votre propre pion bloque le fou. Mais il peut prendre le pion noir.",
         "de": "Dein eigener Bauer steht dem Läufer im Weg. Aber er kann den schwarzen Bauern schlagen.",
         "it": "Il tuo pedone blocca l'alfiere. Ma può prendere il pedone nero.",
         "pt": "O seu próprio peão bloqueia o bispo. Mas ele pode capturar o peão preto."
@@ -15480,7 +15480,7 @@ const phraseJson =
     {
         "en": "Bring the bishop to the star.",
         "es": "Lleva el alfil a la estrella.",
-        "fr": "Amène le fou à l'étoile.",
+        "fr": "Amenez le fou à l'étoile.",
         "de": "Bring den Läufer zum Stern.",
         "it": "Porta l'alfiere alla stella.",
         "pt": "Leve o bispo até a estrela."
@@ -15488,7 +15488,7 @@ const phraseJson =
     {
         "en": "Take all the black pawns with your bishop. They don't move.",
         "es": "Captura todos los peones negros con tu alfil. No se mueven.",
-        "fr": "Prends tous les pions noirs avec ton fou. Ils ne bougent pas.",
+        "fr": "Prenez tous les pions noirs avec votre fou. Ils ne bougent pas.",
         "de": "Schlage alle schwarzen Bauern mit deinem Läufer. Sie ziehen nicht.",
         "it": "Prendi tutti i pedoni neri con il tuo alfiere. Non si muovono.",
         "pt": "Capture todos os peões pretos com o seu bispo. Eles não se movem."
@@ -15504,7 +15504,7 @@ const phraseJson =
     {
         "en": "Your own pawn blocks the rook. But it can take the black pawn.",
         "es": "Tu propio peón bloquea la torre. Pero puede capturar el peón negro.",
-        "fr": "Ton propre pion bloque la tour. Mais elle peut prendre le pion noir.",
+        "fr": "Votre propre pion bloque la tour. Mais elle peut prendre le pion noir.",
         "de": "Dein eigener Bauer steht dem Turm im Weg. Aber er kann den schwarzen Bauern schlagen.",
         "it": "Il tuo pedone blocca la torre. Ma può prendere il pedone nero.",
         "pt": "O seu próprio peão bloqueia a torre. Mas ela pode capturar o peão preto."
@@ -15512,7 +15512,7 @@ const phraseJson =
     {
         "en": "Bring the rook to the star.",
         "es": "Lleva la torre a la estrella.",
-        "fr": "Amène la tour à l'étoile.",
+        "fr": "Amenez la tour à l'étoile.",
         "de": "Bring den Turm zum Stern.",
         "it": "Porta la torre alla stella.",
         "pt": "Leve a torre até a estrela."
@@ -15520,7 +15520,7 @@ const phraseJson =
     {
         "en": "Take all the black pawns with your rook. They don't move.",
         "es": "Captura todos los peones negros con tu torre. No se mueven.",
-        "fr": "Prends tous les pions noirs avec ta tour. Ils ne bougent pas.",
+        "fr": "Prenez tous les pions noirs avec votre tour. Ils ne bougent pas.",
         "de": "Schlage alle schwarzen Bauern mit deinem Turm. Sie ziehen nicht.",
         "it": "Prendi tutti i pedoni neri con la tua torre. Non si muovono.",
         "pt": "Capture todos os peões pretos com a sua torre. Eles não se movem."
@@ -15536,7 +15536,7 @@ const phraseJson =
     {
         "en": "Tap every square the knight can go to.",
         "es": "Toca todas las casillas a las que puede ir el caballo.",
-        "fr": "Touche toutes les cases où le cavalier peut aller.",
+        "fr": "Touchez toutes les cases où le cavalier peut aller.",
         "de": "Tippe auf alle Felder, auf die der Springer ziehen kann.",
         "it": "Tocca tutte le caselle dove può andare il cavallo.",
         "pt": "Toque em todas as casas para onde o cavalo pode ir."
@@ -15552,7 +15552,7 @@ const phraseJson =
     {
         "en": "Bring the knight to the star.",
         "es": "Lleva el caballo a la estrella.",
-        "fr": "Amène le cavalier à l'étoile.",
+        "fr": "Amenez le cavalier à l'étoile.",
         "de": "Bring den Springer zum Stern.",
         "it": "Porta il cavallo alla stella.",
         "pt": "Leve o cavalo até a estrela."
@@ -15560,7 +15560,7 @@ const phraseJson =
     {
         "en": "Take all the black pawns with your knight. They don't move.",
         "es": "Captura todos los peones negros con tu caballo. No se mueven.",
-        "fr": "Prends tous les pions noirs avec ton cavalier. Ils ne bougent pas.",
+        "fr": "Prenez tous les pions noirs avec votre cavalier. Ils ne bougent pas.",
         "de": "Schlage alle schwarzen Bauern mit deinem Springer. Sie ziehen nicht.",
         "it": "Prendi tutti i pedoni neri con il tuo cavallo. Non si muovono.",
         "pt": "Capture todos os peões pretos com o seu cavalo. Eles não se movem."
@@ -15576,7 +15576,7 @@ const phraseJson =
     {
         "en": "Tap any square on the X file.",
         "es": "Toca cualquier casilla de la columna X.",
-        "fr": "Touche n'importe quelle case de la colonne X.",
+        "fr": "Touchez n'importe quelle case de la colonne X.",
         "de": "Tippe auf irgendein Feld der Linie X.",
         "it": "Tocca una casella qualsiasi della colonna X.",
         "pt": "Toque em qualquer casa da coluna X."
@@ -15592,7 +15592,7 @@ const phraseJson =
     {
         "en": "Tap any square on rank X.",
         "es": "Toca cualquier casilla de la fila X.",
-        "fr": "Touche n'importe quelle case de la rangée X.",
+        "fr": "Touchez n'importe quelle case de la rangée X.",
         "de": "Tippe auf irgendein Feld der Reihe X.",
         "it": "Tocca una casella qualsiasi della traversa X.",
         "pt": "Toque em qualquer casa da fileira X."
@@ -15608,7 +15608,7 @@ const phraseJson =
     {
         "en": "Tap X.",
         "es": "Toca X.",
-        "fr": "Touche X.",
+        "fr": "Touchez X.",
         "de": "Tippe auf X.",
         "it": "Tocca X.",
         "pt": "Toque em X."
@@ -15632,7 +15632,7 @@ const phraseJson =
     {
         "en": "You got X of Y right the first time.",
         "es": "Acertaste X de Y a la primera.",
-        "fr": "Tu as eu X sur Y du premier coup.",
+        "fr": "Vous avez eu X sur Y du premier coup.",
         "de": "Du hattest X von Y gleich beim ersten Mal richtig.",
         "it": "Ne hai indovinate X su Y al primo colpo.",
         "pt": "Você acertou X de Y na primeira vez."
@@ -15640,7 +15640,7 @@ const phraseJson =
     {
         "en": "Done. You can now find any square by its name.",
         "es": "Listo. Ya puedes encontrar cualquier casilla por su nombre.",
-        "fr": "Terminé. Tu peux maintenant trouver n'importe quelle case par son nom.",
+        "fr": "Terminé. Vous pouvez maintenant trouver n'importe quelle case par son nom.",
         "de": "Fertig. Du findest jetzt jedes Feld nach seinem Namen.",
         "it": "Fatto. Ora sai trovare qualsiasi casella dal suo nome.",
         "pt": "Pronto. Agora você sabe encontrar qualquer casa pelo nome."
@@ -15680,7 +15680,7 @@ const phraseJson =
     {
         "en": "No, it isn't X. Try again.",
         "es": "No, no es X. Prueba otra vez.",
-        "fr": "Non, ce n'est pas X. Essaie encore.",
+        "fr": "Non, ce n'est pas X. Essayez encore.",
         "de": "Nein, es ist nicht X. Versuch es noch einmal.",
         "it": "No, non è X. Riprova.",
         "pt": "Não, não é X. Tente de novo."
@@ -15688,7 +15688,7 @@ const phraseJson =
     {
         "en": "That's X. Try again.",
         "es": "Esa es X. Prueba otra vez.",
-        "fr": "Ça, c'est X. Essaie encore.",
+        "fr": "Ça, c'est X. Essayez encore.",
         "de": "Das ist X. Versuch es noch einmal.",
         "it": "Quella è X. Riprova.",
         "pt": "Essa é X. Tente de novo."
@@ -15792,7 +15792,7 @@ const phraseJson =
     {
         "en": "Tap the farthest square the queen can go to, in each direction.",
         "es": "Toca la casilla más lejana a la que puede ir la dama en cada dirección.",
-        "fr": "Touche la case la plus éloignée où la dame peut aller, dans chaque direction.",
+        "fr": "Touchez la case la plus éloignée où la dame peut aller, dans chaque direction.",
         "de": "Tippe in jeder Richtung auf das am weitesten entfernte Feld, das die Dame erreicht.",
         "it": "Tocca la casella più lontana dove può andare la donna, in ogni direzione.",
         "pt": "Toque na casa mais distante para onde a dama pode ir, em cada direção."
@@ -15800,7 +15800,7 @@ const phraseJson =
     {
         "en": "Your own pawn blocks the queen. But she can take the black pawn.",
         "es": "Tu propio peón bloquea la dama. Pero puede capturar el peón negro.",
-        "fr": "Ton propre pion bloque la dame. Mais elle peut prendre le pion noir.",
+        "fr": "Votre propre pion bloque la dame. Mais elle peut prendre le pion noir.",
         "de": "Dein eigener Bauer steht der Dame im Weg. Aber sie kann den schwarzen Bauern schlagen.",
         "it": "Il tuo pedone blocca la donna. Ma può prendere il pedone nero.",
         "pt": "O seu próprio peão bloqueia a dama. Mas ela pode capturar o peão preto."
@@ -15808,7 +15808,7 @@ const phraseJson =
     {
         "en": "Bring the queen to the star.",
         "es": "Lleva la dama a la estrella.",
-        "fr": "Amène la dame à l'étoile.",
+        "fr": "Amenez la dame à l'étoile.",
         "de": "Bring die Dame zum Stern.",
         "it": "Porta la donna alla stella.",
         "pt": "Leve a dama até a estrela."
@@ -15816,7 +15816,7 @@ const phraseJson =
     {
         "en": "Take all the black pawns with your queen. They don't move.",
         "es": "Captura todos los peones negros con tu dama. No se mueven.",
-        "fr": "Prends tous les pions noirs avec ta dame. Ils ne bougent pas.",
+        "fr": "Prenez tous les pions noirs avec votre dame. Ils ne bougent pas.",
         "de": "Schlage alle schwarzen Bauern mit deiner Dame. Sie ziehen nicht.",
         "it": "Prendi tutti i pedoni neri con la tua donna. Non si muovono.",
         "pt": "Capture todos os peões pretos com a sua dama. Eles não se movem."
@@ -15840,7 +15840,7 @@ const phraseJson =
     {
         "en": "Tap every square the king can go to.",
         "es": "Toca todas las casillas a las que puede ir el rey.",
-        "fr": "Touche toutes les cases où le roi peut aller.",
+        "fr": "Touchez toutes les cases où le roi peut aller.",
         "de": "Tippe auf alle Felder, auf die der König ziehen kann.",
         "it": "Tocca tutte le caselle dove può andare il re.",
         "pt": "Toque em todas as casas para onde o rei pode ir."
@@ -15856,7 +15856,7 @@ const phraseJson =
     {
         "en": "Bring the king to the star.",
         "es": "Lleva el rey a la estrella.",
-        "fr": "Amène le roi à l'étoile.",
+        "fr": "Amenez le roi à l'étoile.",
         "de": "Bring den König zum Stern.",
         "it": "Porta il re alla stella.",
         "pt": "Leve o rei até a estrela."
@@ -15864,7 +15864,7 @@ const phraseJson =
     {
         "en": "Your king is in check. Move him to a safe square.",
         "es": "Tu rey está en jaque. Llévalo a una casilla segura.",
-        "fr": "Ton roi est en échec. Mets-le sur une case sûre.",
+        "fr": "Votre roi est en échec. Mettez-le sur une case sûre.",
         "de": "Dein König steht im Schach. Zieh ihn auf ein sicheres Feld.",
         "it": "Il tuo re è sotto scacco. Portalo in una casella sicura.",
         "pt": "O seu rei está em xeque. Leve-o para uma casa segura."
@@ -15904,7 +15904,7 @@ const phraseJson =
     {
         "en": "Tap every square the pawn can go to.",
         "es": "Toca todas las casillas a las que puede ir el peón.",
-        "fr": "Touche toutes les cases où le pion peut aller.",
+        "fr": "Touchez toutes les cases où le pion peut aller.",
         "de": "Tippe auf alle Felder, auf die der Bauer ziehen kann.",
         "it": "Tocca tutte le caselle dove può andare il pedone.",
         "pt": "Toque em todas as casas para onde o peão pode ir."
@@ -15944,7 +15944,7 @@ const phraseJson =
     {
         "en": "Bring the pawn to the star.",
         "es": "Lleva el peón a la estrella.",
-        "fr": "Amène le pion à l'étoile.",
+        "fr": "Amenez le pion à l'étoile.",
         "de": "Bring den Bauern zum Stern.",
         "it": "Porta il pedone alla stella.",
         "pt": "Leve o peão até a estrela."
@@ -15960,7 +15960,7 @@ const phraseJson =
     {
         "en": "Take all the black pawns with your pawn. They don't move.",
         "es": "Captura todos los peones negros con tu peón. No se mueven.",
-        "fr": "Prends tous les pions noirs avec ton pion. Ils ne bougent pas.",
+        "fr": "Prenez tous les pions noirs avec votre pion. Ils ne bougent pas.",
         "de": "Schlage alle schwarzen Bauern mit deinem Bauern. Sie ziehen nicht.",
         "it": "Prendi tutti i pedoni neri con il tuo pedone. Non si muovono.",
         "pt": "Capture todos os peões pretos com o seu peão. Eles não se movem."
@@ -15968,7 +15968,7 @@ const phraseJson =
     {
         "en": "A pawn can't go back, so now it can't be done. Try again.",
         "es": "El peón no puede retroceder, así que ya no se puede. Prueba otra vez.",
-        "fr": "Un pion ne peut pas reculer, donc ce n'est plus possible. Essaie encore.",
+        "fr": "Un pion ne peut pas reculer, donc ce n'est plus possible. Essayez encore.",
         "de": "Ein Bauer kann nicht zurück, also geht es jetzt nicht mehr. Versuch es noch einmal.",
         "it": "Un pedone non può tornare indietro, quindi ora non si può più. Riprova.",
         "pt": "O peão não pode voltar, então agora não dá mais. Tente de novo."
@@ -16032,7 +16032,7 @@ const phraseJson =
     {
         "en": "You give: X. You get: Y. Is it a good trade?",
         "es": "Das: X. Recibes: Y. ¿Es un buen cambio?",
-        "fr": "Tu donnes : X. Tu reçois : Y. Est-ce un bon échange ?",
+        "fr": "Vous donnez : X. Vous recevez : Y. Est-ce un bon échange ?",
         "de": "Du gibst: X. Du bekommst: Y. Ist das ein guter Tausch?",
         "it": "Dai: X. Ricevi: Y. È un buon cambio?",
         "pt": "Você dá: X. Você recebe: Y. É uma boa troca?"
@@ -16040,7 +16040,7 @@ const phraseJson =
     {
         "en": "You give X and get Y.",
         "es": "Das X y recibes Y.",
-        "fr": "Tu donnes X et tu reçois Y.",
+        "fr": "Vous donnez X et vous recevez Y.",
         "de": "Du gibst X und bekommst Y.",
         "it": "Dai X e ricevi Y.",
         "pt": "Você dá X e recebe Y."
@@ -16048,7 +16048,7 @@ const phraseJson =
     {
         "en": "Not quite. Try again.",
         "es": "No exactamente. Prueba otra vez.",
-        "fr": "Pas tout à fait. Essaie encore.",
+        "fr": "Pas tout à fait. Essayez encore.",
         "de": "Nicht ganz. Versuch es noch einmal.",
         "it": "Non proprio. Riprova.",
         "pt": "Não exatamente. Tente de novo."
@@ -16112,7 +16112,7 @@ const phraseJson =
     {
         "en": "Only kings and pawns. The first player to get a pawn to the other side wins. You are White.",
         "es": "Solo reyes y peones. Gana el primero que lleva un peón al otro lado. Tú llevas las blancas.",
-        "fr": "Seulement des rois et des pions. Le premier qui amène un pion de l'autre côté gagne. Tu as les blancs.",
+        "fr": "Seulement des rois et des pions. Le premier qui amène un pion de l'autre côté gagne. Vous avez les blancs.",
         "de": "Nur Könige und Bauern. Wer zuerst einen Bauern auf die andere Seite bringt, gewinnt. Du hast Weiß.",
         "it": "Solo re e pedoni. Vince chi porta per primo un pedone dall'altra parte. Tu hai il bianco.",
         "pt": "Só reis e peões. Vence quem levar primeiro um peão ao outro lado. Você joga de brancas."
@@ -16120,7 +16120,7 @@ const phraseJson =
     {
         "en": "How strong should he be?",
         "es": "¿Qué nivel quieres?",
-        "fr": "Quel niveau veux-tu ?",
+        "fr": "Quel niveau voulez-vous ?",
         "de": "Wie stark soll er sein?",
         "it": "Quanto forte deve essere?",
         "pt": "Qual nível você quer?"
@@ -16128,7 +16128,7 @@ const phraseJson =
     {
         "en": "Before every move, look for loose pawns: his and yours. A pawn is loose when nothing guards it.",
         "es": "Antes de cada jugada, busca peones sueltos: los suyos y los tuyos. Un peón está suelto cuando nada lo protege.",
-        "fr": "Avant chaque coup, cherche les pions sans défense : les siens et les tiens. Un pion est sans défense quand rien ne le protège.",
+        "fr": "Avant chaque coup, cherchez les pions sans défense : les siens et les vôtres. Un pion est sans défense quand rien ne le protège.",
         "de": "Suche vor jedem Zug nach ungedeckten Bauern: seinen und deinen. Ein Bauer ist ungedeckt, wenn nichts ihn schützt.",
         "it": "Prima di ogni mossa cerca i pedoni indifesi: i suoi e i tuoi. Un pedone è indifeso quando niente lo protegge.",
         "pt": "Antes de cada lance, procure peões soltos: os dele e os seus. Um peão está solto quando nada o protege."
@@ -16136,7 +16136,7 @@ const phraseJson =
     {
         "en": "The pawn on X was loose, and you saw it.",
         "es": "El peón de X estaba suelto, y lo viste.",
-        "fr": "Le pion en X était sans défense, et tu l'as vu.",
+        "fr": "Le pion en X était sans défense, et vous l'avez vu.",
         "de": "Der Bauer auf X war ungedeckt, und du hast es gesehen.",
         "it": "Il pedone in X era indifeso, e l'hai visto.",
         "pt": "O peão em X estava solto, e você viu."
@@ -16144,7 +16144,7 @@ const phraseJson =
     {
         "en": "He took your pawn on X. It was loose: nothing guarded it.",
         "es": "Capturó tu peón de X. Estaba suelto: nada lo protegía.",
-        "fr": "Il a pris ton pion en X. Il était sans défense : rien ne le protégeait.",
+        "fr": "Il a pris votre pion en X. Il était sans défense : rien ne le protégeait.",
         "de": "Er hat deinen Bauern auf X geschlagen. Er war ungedeckt: Nichts hat ihn geschützt.",
         "it": "Ha preso il tuo pedone in X. Era indifeso: niente lo proteggeva.",
         "pt": "Ele capturou o seu peão em X. Estava solto: nada o protegia."
@@ -16160,7 +16160,7 @@ const phraseJson =
     {
         "en": "Your king is in check. You have to get out of it.",
         "es": "Tu rey está en jaque. Tienes que salir de él.",
-        "fr": "Ton roi est en échec. Tu dois en sortir.",
+        "fr": "Votre roi est en échec. Vous devez en sortir.",
         "de": "Dein König steht im Schach. Du musst heraus.",
         "it": "Il tuo re è sotto scacco. Devi uscirne.",
         "pt": "O seu rei está em xeque. Você tem de sair dele."
@@ -16176,7 +16176,7 @@ const phraseJson =
     {
         "en": "Checkmate. You win!",
         "es": "Jaque mate. ¡Ganas!",
-        "fr": "Échec et mat. Tu gagnes !",
+        "fr": "Échec et mat. Vous gagnez !",
         "de": "Schachmatt. Du gewinnst!",
         "it": "Scacco matto. Hai vinto!",
         "pt": "Xeque-mate. Você venceu!"
@@ -16192,7 +16192,7 @@ const phraseJson =
     {
         "en": "Your pawn got across. You win!",
         "es": "Tu peón llegó al otro lado. ¡Ganas!",
-        "fr": "Ton pion est arrivé de l'autre côté. Tu gagnes !",
+        "fr": "Votre pion est arrivé de l'autre côté. Vous gagnez !",
         "de": "Dein Bauer ist drüben. Du gewinnst!",
         "it": "Il tuo pedone è arrivato. Hai vinto!",
         "pt": "O seu peão chegou ao outro lado. Você venceu!"
@@ -16208,7 +16208,7 @@ const phraseJson =
     {
         "en": "Look back: was there a loose pawn that you missed, or one of yours that he took?",
         "es": "Mira atrás: ¿hubo un peón suelto que no viste, o uno tuyo que él capturó?",
-        "fr": "Repense à la partie : y avait-il un pion sans défense que tu n'as pas vu, ou un des tiens qu'il a pris ?",
+        "fr": "Repensez à la partie : y avait-il un pion sans défense que vous n'avez pas vu, ou un des vôtres qu'il a pris ?",
         "de": "Schau zurück: Gab es einen ungedeckten Bauern, den du übersehen hast, oder einen von deinen, den er geschlagen hat?",
         "it": "Ripensa alla partita: c'era un pedone indifeso che non hai visto, o uno tuo che ha preso?",
         "pt": "Pense na partida: houve um peão solto que você não viu, ou um seu que ele capturou?"
@@ -16216,7 +16216,7 @@ const phraseJson =
     {
         "en": "The numbers count in pawns: a rook is worth about five pawns. They help you decide whether a trade is good.",
         "es": "Los números cuentan en peones: una torre vale unos cinco peones. Te ayudan a decidir si un cambio es bueno.",
-        "fr": "Les chiffres se comptent en pions : une tour vaut environ cinq pions. Ils t'aident à décider si un échange est bon.",
+        "fr": "Les chiffres se comptent en pions : une tour vaut environ cinq pions. Ils vous aident à décider si un échange est bon.",
         "de": "Die Zahlen zählen in Bauern: Ein Turm ist etwa fünf Bauern wert. Sie helfen dir zu entscheiden, ob ein Tausch gut ist.",
         "it": "I numeri si contano in pedoni: una torre vale circa cinque pedoni. Ti aiutano a decidere se un cambio è buono.",
         "pt": "Os números contam em peões: uma torre vale cerca de cinco peões. Eles ajudam você a decidir se uma troca é boa."
@@ -16232,7 +16232,7 @@ const phraseJson =
     {
         "en": "Early in a game, the bishop and the knight are often better: two pieces can attack the same thing together, and the rook has no open lines yet. Later, when many pieces are gone, the rook gets stronger. So use the numbers first, and then look at the board.",
         "es": "Al principio de la partida, el alfil y el caballo suelen ser mejores: dos piezas pueden atacar juntas lo mismo, y la torre aún no tiene líneas abiertas. Más tarde, cuando quedan pocas piezas, la torre gana fuerza. Usa primero los números y luego mira el tablero.",
-        "fr": "Au début de la partie, le fou et le cavalier sont souvent meilleurs : deux pièces peuvent attaquer ensemble la même chose, et la tour n'a pas encore de lignes ouvertes. Plus tard, quand il reste peu de pièces, la tour devient plus forte. Utilise d'abord les chiffres, puis regarde l'échiquier.",
+        "fr": "Au début de la partie, le fou et le cavalier sont souvent meilleurs : deux pièces peuvent attaquer ensemble la même chose, et la tour n'a pas encore de lignes ouvertes. Plus tard, quand il reste peu de pièces, la tour devient plus forte. Utilisez d'abord les chiffres, puis regardez l'échiquier.",
         "de": "Früh in der Partie sind Läufer und Springer oft besser: Zwei Figuren können gemeinsam dasselbe angreifen, und der Turm hat noch keine offenen Linien. Später, wenn viele Figuren weg sind, wird der Turm stärker. Nimm zuerst die Zahlen, und sieh dir dann das Brett an.",
         "it": "All'inizio della partita l'alfiere e il cavallo sono spesso migliori: due pezzi possono attaccare insieme la stessa cosa, e la torre non ha ancora linee aperte. Più tardi, quando restano pochi pezzi, la torre diventa più forte. Usa prima i numeri, poi guarda la scacchiera.",
         "pt": "No começo da partida, o bispo e o cavalo costumam ser melhores: duas peças podem atacar juntas a mesma coisa, e a torre ainda não tem linhas abertas. Mais tarde, quando restam poucas peças, a torre fica mais forte. Use primeiro os números e depois olhe o tabuleiro."
@@ -16256,7 +16256,7 @@ const phraseJson =
     {
         "en": "Next time, try Medium.",
         "es": "La próxima vez, prueba el nivel medio.",
-        "fr": "La prochaine fois, essaie le niveau moyen.",
+        "fr": "La prochaine fois, essayez le niveau moyen.",
         "de": "Versuch es nächstes Mal mit Mittel.",
         "it": "La prossima volta prova il livello medio.",
         "pt": "Da próxima vez, tente o nível médio."
@@ -16264,7 +16264,7 @@ const phraseJson =
     {
         "en": "Next time, try Hard.",
         "es": "La próxima vez, prueba el nivel difícil.",
-        "fr": "La prochaine fois, essaie le niveau difficile.",
+        "fr": "La prochaine fois, essayez le niveau difficile.",
         "de": "Versuch es nächstes Mal mit Schwer.",
         "it": "La prossima volta prova il livello difficile.",
         "pt": "Da próxima vez, tente o nível difícil."
@@ -16272,7 +16272,7 @@ const phraseJson =
     {
         "en": "That was the hardest level. You're ready for real games.",
         "es": "Ese era el nivel más difícil. Ya puedes jugar partidas de verdad.",
-        "fr": "C'était le niveau le plus difficile. Tu peux passer aux vraies parties.",
+        "fr": "C'était le niveau le plus difficile. Vous pouvez passer aux vraies parties.",
         "de": "Das war die schwerste Stufe. Jetzt kannst du richtige Partien spielen.",
         "it": "Era il livello più difficile. Ora puoi giocare partite vere.",
         "pt": "Esse era o nível mais difícil. Agora você pode jogar partidas de verdade."
@@ -16280,7 +16280,7 @@ const phraseJson =
     {
         "en": "Set Up the Board",
         "es": "Coloca las piezas",
-        "fr": "Installe les pièces",
+        "fr": "Installez les pièces",
         "de": "Stelle das Brett auf",
         "it": "Prepara la scacchiera",
         "pt": "Arrume o tabuleiro"
@@ -16304,7 +16304,7 @@ const phraseJson =
     {
         "en": "Your First Game",
         "es": "Tu primera partida",
-        "fr": "Ta première partie",
+        "fr": "Votre première partie",
         "de": "Deine erste Partie",
         "it": "La tua prima partita",
         "pt": "A sua primeira partida"
@@ -16328,7 +16328,7 @@ const phraseJson =
     {
         "en": "Turn the board so that each player has a light square in the corner on the right.",
         "es": "Gira el tablero para que cada jugador tenga una casilla clara en la esquina de su derecha.",
-        "fr": "Tourne l'échiquier pour que chaque joueur ait une case claire dans le coin à sa droite.",
+        "fr": "Tournez l'échiquier pour que chaque joueur ait une case claire dans le coin à sa droite.",
         "de": "Dreh das Brett so, dass jeder Spieler rechts in der Ecke ein helles Feld hat.",
         "it": "Gira la scacchiera in modo che ogni giocatore abbia una casella chiara nell'angolo a destra.",
         "pt": "Vire o tabuleiro para que cada jogador tenha uma casa clara no canto à direita."
@@ -16336,7 +16336,7 @@ const phraseJson =
     {
         "en": "You are White, at the bottom. Tap the light corner square on your right.",
         "es": "Llevas las blancas, abajo. Toca la casilla clara de la esquina a tu derecha.",
-        "fr": "Tu as les blancs, en bas. Touche la case claire du coin à ta droite.",
+        "fr": "Vous avez les blancs, en bas. Touchez la case claire du coin à votre droite.",
         "de": "Du hast Weiß, unten. Tippe auf das helle Eckfeld rechts.",
         "it": "Hai il bianco, in basso. Tocca la casella chiara nell'angolo alla tua destra.",
         "pt": "Você joga de brancas, embaixo. Toque na casa clara do canto à sua direita."
@@ -16344,7 +16344,7 @@ const phraseJson =
     {
         "en": "The rooks stand in the corners. Tap both squares.",
         "es": "Las torres van en las esquinas. Toca las dos casillas.",
-        "fr": "Les tours vont dans les coins. Touche les deux cases.",
+        "fr": "Les tours vont dans les coins. Touchez les deux cases.",
         "de": "Die Türme stehen in den Ecken. Tippe auf beide Felder.",
         "it": "Le torri stanno negli angoli. Tocca le due caselle.",
         "pt": "As torres ficam nos cantos. Toque nas duas casas."
@@ -16352,7 +16352,7 @@ const phraseJson =
     {
         "en": "The knights stand next to the rooks. Tap both squares.",
         "es": "Los caballos van junto a las torres. Toca las dos casillas.",
-        "fr": "Les cavaliers vont à côté des tours. Touche les deux cases.",
+        "fr": "Les cavaliers vont à côté des tours. Touchez les deux cases.",
         "de": "Die Springer stehen neben den Türmen. Tippe auf beide Felder.",
         "it": "I cavalli stanno accanto alle torri. Tocca le due caselle.",
         "pt": "Os cavalos ficam ao lado das torres. Toque nas duas casas."
@@ -16360,7 +16360,7 @@ const phraseJson =
     {
         "en": "The bishops stand next to the knights. Tap both squares.",
         "es": "Los alfiles van junto a los caballos. Toca las dos casillas.",
-        "fr": "Les fous vont à côté des cavaliers. Touche les deux cases.",
+        "fr": "Les fous vont à côté des cavaliers. Touchez les deux cases.",
         "de": "Die Läufer stehen neben den Springern. Tippe auf beide Felder.",
         "it": "Gli alfieri stanno accanto ai cavalli. Tocca le due caselle.",
         "pt": "Os bispos ficam ao lado dos cavalos. Toque nas duas casas."
@@ -16384,7 +16384,7 @@ const phraseJson =
     {
         "en": "The pawns fill the next row. Black's pieces stand straight across from yours, so queen faces queen.",
         "es": "Los peones llenan la fila siguiente. Las piezas negras están justo enfrente de las tuyas: dama frente a dama.",
-        "fr": "Les pions remplissent la rangée suivante. Les pièces noires sont juste en face des tiennes : dame face à dame.",
+        "fr": "Les pions remplissent la rangée suivante. Les pièces noires sont juste en face des vôtres : dame face à dame.",
         "de": "Die Bauern füllen die nächste Reihe. Die schwarzen Figuren stehen deinen genau gegenüber: Dame gegenüber Dame.",
         "it": "I pedoni riempiono la traversa successiva. I pezzi neri stanno proprio di fronte ai tuoi: donna di fronte a donna.",
         "pt": "Os peões ocupam a fileira seguinte. As peças pretas ficam bem em frente às suas: dama de frente para dama."
@@ -16392,7 +16392,7 @@ const phraseJson =
     {
         "en": "Tap the square where the white queen starts.",
         "es": "Toca la casilla donde empieza la dama blanca.",
-        "fr": "Touche la case de départ de la dame blanche.",
+        "fr": "Touchez la case de départ de la dame blanche.",
         "de": "Tippe auf das Feld, auf dem die weiße Dame beginnt.",
         "it": "Tocca la casella di partenza della donna bianca.",
         "pt": "Toque na casa onde começa a dama branca."
@@ -16400,7 +16400,7 @@ const phraseJson =
     {
         "en": "Tap the square where the white king starts.",
         "es": "Toca la casilla donde empieza el rey blanco.",
-        "fr": "Touche la case de départ du roi blanc.",
+        "fr": "Touchez la case de départ du roi blanc.",
         "de": "Tippe auf das Feld, auf dem der weiße König beginnt.",
         "it": "Tocca la casella di partenza del re bianco.",
         "pt": "Toque na casa onde começa o rei branco."
@@ -16408,7 +16408,7 @@ const phraseJson =
     {
         "en": "Tap the square where the black queen starts.",
         "es": "Toca la casilla donde empieza la dama negra.",
-        "fr": "Touche la case de départ de la dame noire.",
+        "fr": "Touchez la case de départ de la dame noire.",
         "de": "Tippe auf das Feld, auf dem die schwarze Dame beginnt.",
         "it": "Tocca la casella di partenza della donna nera.",
         "pt": "Toque na casa onde começa a dama preta."
@@ -16416,7 +16416,7 @@ const phraseJson =
     {
         "en": "Tap the square where the black king starts.",
         "es": "Toca la casilla donde empieza el rey negro.",
-        "fr": "Touche la case de départ du roi noir.",
+        "fr": "Touchez la case de départ du roi noir.",
         "de": "Tippe auf das Feld, auf dem der schwarze König beginnt.",
         "it": "Tocca la casella di partenza del re nero.",
         "pt": "Toque na casa onde começa o rei preto."
@@ -16424,7 +16424,7 @@ const phraseJson =
     {
         "en": "Done. You can now read chess moves in books, lessons and apps.",
         "es": "Listo. Ya puedes leer jugadas en libros, lecciones y aplicaciones.",
-        "fr": "Terminé. Tu peux maintenant lire les coups dans les livres, les leçons et les applications.",
+        "fr": "Terminé. Vous pouvez maintenant lire les coups dans les livres, les leçons et les applications.",
         "de": "Fertig. Du kannst jetzt Schachzüge in Büchern, Lektionen und Apps lesen.",
         "it": "Fatto. Ora sai leggere le mosse in libri, lezioni e app.",
         "pt": "Pronto. Agora você sabe ler lances em livros, lições e aplicativos."
@@ -16456,7 +16456,7 @@ const phraseJson =
     {
         "en": "Done. When you're behind, remember the draws: they can save half a point.",
         "es": "Listo. Cuando vayas perdiendo, acuérdate de las tablas: pueden salvar medio punto.",
-        "fr": "Terminé. Quand tu es en retard, pense aux nulles : elles peuvent sauver un demi-point.",
+        "fr": "Terminé. Quand vous êtes en retard, pensez aux nulles : elles peuvent sauver un demi-point.",
         "de": "Fertig. Wenn du schlechter stehst, denk an das Unentschieden: Es kann einen halben Punkt retten.",
         "it": "Fatto. Quando sei in svantaggio, ricordati della patta: può salvare mezzo punto.",
         "pt": "Pronto. Quando estiver perdendo, lembre-se do empate: ele pode salvar meio ponto."
@@ -16464,7 +16464,7 @@ const phraseJson =
     {
         "en": "Make this move: X",
         "es": "Haz esta jugada: X",
-        "fr": "Joue ce coup : X",
+        "fr": "Jouez ce coup : X",
         "de": "Mach diesen Zug: X",
         "it": "Fai questa mossa: X",
         "pt": "Faça este lance: X"
@@ -16472,7 +16472,7 @@ const phraseJson =
     {
         "en": "You can say it: “X”.",
         "es": "Puedes decirla: «X».",
-        "fr": "Tu peux le dire : « X ».",
+        "fr": "Vous pouvez le dire : « X ».",
         "de": "Du kannst ihn sagen: „X“.",
         "it": "Puoi dirla: «X».",
         "pt": "Você pode dizê-lo: “X”."
@@ -16488,7 +16488,7 @@ const phraseJson =
     {
         "en": "That move is written X. Try again.",
         "es": "Esa jugada se escribe X. Prueba otra vez.",
-        "fr": "Ce coup s'écrit X. Essaie encore.",
+        "fr": "Ce coup s'écrit X. Essayez encore.",
         "de": "Dieser Zug schreibt sich X. Versuch es noch einmal.",
         "it": "Quella mossa si scrive X. Riprova.",
         "pt": "Esse lance se escreve X. Tente de novo."
@@ -16496,7 +16496,7 @@ const phraseJson =
     {
         "en": "You win by checkmate. You also win when the other player gives up, or when he runs out of time.",
         "es": "Ganas con jaque mate. También ganas si el otro jugador se rinde o se queda sin tiempo.",
-        "fr": "Tu gagnes par échec et mat. Tu gagnes aussi quand l'autre joueur abandonne ou n'a plus de temps.",
+        "fr": "Vous gagnez par échec et mat. Vous gagnez aussi quand l'autre joueur abandonne ou n'a plus de temps.",
         "de": "Du gewinnst durch Schachmatt. Du gewinnst auch, wenn der andere aufgibt oder keine Zeit mehr hat.",
         "it": "Vinci con lo scacco matto. Vinci anche quando l'altro giocatore abbandona o finisce il tempo.",
         "pt": "Você vence por xeque-mate. Também vence quando o outro jogador desiste ou fica sem tempo."
@@ -16592,7 +16592,7 @@ const phraseJson =
     {
         "en": "A whole game, with all the pieces. You are White, and checkmate wins. You can take moves back.",
         "es": "Una partida entera, con todas las piezas. Llevas las blancas y gana el jaque mate. Puedes deshacer jugadas.",
-        "fr": "Une partie entière, avec toutes les pièces. Tu as les blancs, et l'échec et mat gagne. Tu peux reprendre des coups.",
+        "fr": "Une partie entière, avec toutes les pièces. Vous avez les blancs, et l'échec et mat gagne. Vous pouvez reprendre des coups.",
         "de": "Eine ganze Partie mit allen Figuren. Du hast Weiß, und Schachmatt gewinnt. Du kannst Züge zurücknehmen.",
         "it": "Una partita intera, con tutti i pezzi. Hai il bianco e vince lo scacco matto. Puoi ritirare le mosse.",
         "pt": "Uma partida inteira, com todas as peças. Você joga de brancas, e o xeque-mate vence. Você pode voltar lances."
@@ -16600,7 +16600,7 @@ const phraseJson =
     {
         "en": "Before every move, ask: what does he attack, and what is loose? A piece is loose when nothing guards it.",
         "es": "Antes de cada jugada, pregúntate: ¿qué ataca, y qué está suelto? Una pieza está suelta cuando nada la protege.",
-        "fr": "Avant chaque coup, demande-toi : qu'attaque-t-il, et qu'est-ce qui est sans défense ? Une pièce est sans défense quand rien ne la protège.",
+        "fr": "Avant chaque coup, demandez-vous : qu'attaque-t-il, et qu'est-ce qui est sans défense ? Une pièce est sans défense quand rien ne la protège.",
         "de": "Frag dich vor jedem Zug: Was greift er an, und was ist ungedeckt? Eine Figur ist ungedeckt, wenn nichts sie schützt.",
         "it": "Prima di ogni mossa chiediti: che cosa attacca, e che cosa è indifeso? Un pezzo è indifeso quando niente lo protegge.",
         "pt": "Antes de cada lance, pergunte: o que ele ataca, e o que está solto? Uma peça está solta quando nada a protege."
@@ -16608,7 +16608,7 @@ const phraseJson =
     {
         "en": "The piece on X was loose, and you saw it.",
         "es": "La pieza de X estaba suelta, y la viste.",
-        "fr": "La pièce en X était sans défense, et tu l'as vue.",
+        "fr": "La pièce en X était sans défense, et vous l'avez vue.",
         "de": "Die Figur auf X war ungedeckt, und du hast es gesehen.",
         "it": "Il pezzo in X era indifeso, e l'hai visto.",
         "pt": "A peça em X estava solta, e você viu."
@@ -16616,7 +16616,7 @@ const phraseJson =
     {
         "en": "He took on X. Your piece there was loose: nothing guarded it.",
         "es": "Capturó en X. Tu pieza estaba suelta: nada la protegía.",
-        "fr": "Il a pris en X. Ta pièce y était sans défense : rien ne la protégeait.",
+        "fr": "Il a pris en X. Votre pièce y était sans défense : rien ne la protégeait.",
         "de": "Er hat auf X geschlagen. Deine Figur dort war ungedeckt: Nichts hat sie geschützt.",
         "it": "Ha preso in X. Il tuo pezzo era indifeso: niente lo proteggeva.",
         "pt": "Ele capturou em X. A sua peça estava solta: nada a protegia."
@@ -16624,7 +16624,7 @@ const phraseJson =
     {
         "en": "Look back: was there a loose piece that you missed, or one of yours that he took?",
         "es": "Mira atrás: ¿hubo una pieza suelta que no viste, o una tuya que él capturó?",
-        "fr": "Repense à la partie : y avait-il une pièce sans défense que tu n'as pas vue, ou une des tiennes qu'il a prise ?",
+        "fr": "Repensez à la partie : y avait-il une pièce sans défense que vous n'avez pas vue, ou une des vôtres qu'il a prise ?",
         "de": "Schau zurück: Gab es eine ungedeckte Figur, die du übersehen hast, oder eine von deinen, die er geschlagen hat?",
         "it": "Ripensa alla partita: c'era un pezzo indifeso che non hai visto, o uno tuo che ha preso?",
         "pt": "Pense na partida: houve uma peça solta que você não viu, ou uma sua que ele capturou?"
@@ -16640,7 +16640,7 @@ const phraseJson =
     {
         "en": "Stalemate: you have no move, but you aren't in check. It's a draw.",
         "es": "Ahogado: no tienes jugada, pero no estás en jaque. Son tablas.",
-        "fr": "Pat : tu n'as aucun coup, mais tu n'es pas en échec. C'est nul.",
+        "fr": "Pat : vous n'avez aucun coup, mais vous n'êtes pas en échec. C'est nul.",
         "de": "Patt: Du hast keinen Zug, stehst aber nicht im Schach. Es ist unentschieden.",
         "it": "Stallo: non hai mosse, ma non sei sotto scacco. È patta.",
         "pt": "Afogamento: você não tem lance, mas não está em xeque. É empate."
@@ -16712,7 +16712,7 @@ const phraseJson =
     {
         "en": "Here both knights can go to d2, so Nd2 isn't clear. Add the file the knight comes from: Nbd2 or Nfd2. If both are on the same file, add the rank instead, as in N1d2 or N3d2.",
         "es": "Aquí los dos caballos pueden ir a d2, así que Nd2 no es claro. Añade la columna de la que sale el caballo: Nbd2 o Nfd2. Si los dos están en la misma columna, añade la fila: N1d2 o N3d2.",
-        "fr": "Ici, les deux cavaliers peuvent aller en d2, donc Nd2 n'est pas clair. Ajoute la colonne d'où vient le cavalier : Nbd2 ou Nfd2. S'ils sont sur la même colonne, ajoute plutôt la rangée : N1d2 ou N3d2.",
+        "fr": "Ici, les deux cavaliers peuvent aller en d2, donc Nd2 n'est pas clair. Ajoutez la colonne d'où vient le cavalier : Nbd2 ou Nfd2. S'ils sont sur la même colonne, ajoutez plutôt la rangée : N1d2 ou N3d2.",
         "de": "Hier können beide Springer nach d2, also ist Nd2 nicht eindeutig. Ergänze die Linie, von der der Springer kommt: Nbd2 oder Nfd2. Stehen beide auf derselben Linie, ergänze stattdessen die Reihe: N1d2 oder N3d2.",
         "it": "Qui tutti e due i cavalli possono andare in d2, quindi Nd2 non è chiaro. Aggiungi la colonna da cui parte il cavallo: Nbd2 o Nfd2. Se sono sulla stessa colonna, aggiungi invece la traversa: N1d2 o N3d2.",
         "pt": "Aqui os dois cavalos podem ir para d2, então Nd2 não é claro. Acrescente a coluna de onde sai o cavalo: Nbd2 ou Nfd2. Se os dois estão na mesma coluna, acrescente a fileira: N1d2 ou N3d2."
@@ -16720,7 +16720,7 @@ const phraseJson =
     {
         "en": "Two knights can go to d2. Look at the letter after N.",
         "es": "Dos caballos pueden ir a d2. Mira la letra después de la N.",
-        "fr": "Deux cavaliers peuvent aller en d2. Regarde la lettre après le N.",
+        "fr": "Deux cavaliers peuvent aller en d2. Regardez la lettre après le N.",
         "de": "Zwei Springer können nach d2. Achte auf den Buchstaben nach dem N.",
         "it": "Due cavalli possono andare in d2. Guarda la lettera dopo la N.",
         "pt": "Dois cavalos podem ir para d2. Olhe a letra depois do N."
@@ -16728,7 +16728,7 @@ const phraseJson =
     {
         "en": "Two of them can go there. Say the file too.",
         "es": "Dos pueden ir ahí. Di también la columna.",
-        "fr": "Deux peuvent y aller. Dis aussi la colonne.",
+        "fr": "Deux peuvent y aller. Dites aussi la colonne.",
         "de": "Zwei können dorthin. Sag auch die Linie.",
         "it": "Due possono andarci. Di' anche la colonna.",
         "pt": "Dois podem ir para lá. Diga também a coluna."
