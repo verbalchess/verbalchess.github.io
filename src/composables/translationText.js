@@ -4994,6 +4994,14 @@ const rawJson = [
         "de": "wie",
         "it": "come",
         "pt": "como"
+    },
+    {
+        "en": "notation",
+        "es": "notación",
+        "fr": "notation",
+        "de": "notation",
+        "it": "notazione",
+        "pt": "notação"
     }
 ]
 
@@ -16286,14 +16294,6 @@ const phraseJson =
         "pt": "As peças"
     },
     {
-        "en": "Reading Moves",
-        "es": "Leer jugadas",
-        "fr": "Lire les coups",
-        "de": "Züge lesen",
-        "it": "Leggere le mosse",
-        "pt": "Ler os lances"
-    },
-    {
         "en": "How Games End",
         "es": "Cómo acaban las partidas",
         "fr": "Comment finissent les parties",
@@ -16430,38 +16430,6 @@ const phraseJson =
         "pt": "Pronto. Agora você sabe ler lances em livros, lições e aplicativos."
     },
     {
-        "en": "A pawn has no letter. You see only the square it goes to.",
-        "es": "El peón no tiene letra. Solo se escribe la casilla a la que va.",
-        "fr": "Le pion n'a pas de lettre. On écrit seulement la case où il va.",
-        "de": "Der Bauer hat keinen Buchstaben. Man schreibt nur das Feld, auf das er zieht.",
-        "it": "Il pedone non ha lettera. Si scrive solo la casella dove va.",
-        "pt": "O peão não tem letra. Escreve-se só a casa para onde ele vai."
-    },
-    {
-        "en": "N is the knight. Then comes the square it goes to.",
-        "es": "N es el caballo. Después viene la casilla a la que va.",
-        "fr": "N est le cavalier. Vient ensuite la case où il va.",
-        "de": "N ist der Springer. Danach kommt das Feld, auf das er zieht.",
-        "it": "N è il cavallo. Poi viene la casella dove va.",
-        "pt": "N é o cavalo. Depois vem a casa para onde ele vai."
-    },
-    {
-        "en": "An x means that something is taken.",
-        "es": "Una x significa que se captura algo.",
-        "fr": "Un x veut dire qu'on prend quelque chose.",
-        "de": "Ein x bedeutet, dass etwas geschlagen wird.",
-        "it": "Una x significa che si prende qualcosa.",
-        "pt": "Um x significa que algo é capturado."
-    },
-    {
-        "en": "When a pawn takes, its file comes first.",
-        "es": "Cuando captura un peón, primero va su columna.",
-        "fr": "Quand un pion prend, sa colonne vient d'abord.",
-        "de": "Wenn ein Bauer schlägt, steht seine Linie vorn.",
-        "it": "Quando un pedone prende, si scrive prima la sua colonna.",
-        "pt": "Quando um peão captura, a sua coluna vem primeiro."
-    },
-    {
         "en": "Castling is written with the letter O: two for the short side, three for the long side. Move the king two squares.",
         "es": "El enroque se escribe con la letra O: dos para el lado corto, tres para el largo. Mueve el rey dos casillas.",
         "fr": "Le roque s'écrit avec la lettre O : deux pour le petit côté, trois pour le grand. Avance le roi de deux cases.",
@@ -16524,14 +16492,6 @@ const phraseJson =
         "de": "Dieser Zug schreibt sich X. Versuch es noch einmal.",
         "it": "Quella mossa si scrive X. Riprova.",
         "pt": "Esse lance se escreve X. Tente de novo."
-    },
-    {
-        "en": "Every move is written with a letter for the piece and the square it goes to: K king, Q queen, R rook, B bishop, N knight.",
-        "es": "Cada jugada se escribe con una letra para la pieza y la casilla a la que va. Aquí se usan las letras inglesas: K rey, Q dama, R torre, B alfil, N caballo.",
-        "fr": "Chaque coup s'écrit avec une lettre pour la pièce et la case où elle va. Ici, ce sont les lettres anglaises : K roi, Q dame, R tour, B fou, N cavalier.",
-        "de": "Jeder Zug besteht aus einem Buchstaben für die Figur und dem Feld, auf das sie zieht. Hier sind es die englischen Buchstaben: K König, Q Dame, R Turm, B Läufer, N Springer.",
-        "it": "Ogni mossa si scrive con una lettera per il pezzo e la casella dove va. Qui si usano le lettere inglesi: K re, Q donna, R torre, B alfiere, N cavallo.",
-        "pt": "Cada lance se escreve com uma letra para a peça e a casa para onde ela vai. Aqui se usam as letras inglesas: K rei, Q dama, R torre, B bispo, N cavalo."
     },
     {
         "en": "You win by checkmate. You also win when the other player gives up, or when he runs out of time.",
@@ -16700,6 +16660,78 @@ const phraseJson =
         "de": "Je fünfzig Züge ohne Schlagen und ohne Bauernzug. Es ist unentschieden.",
         "it": "Cinquanta mosse a testa senza catture né mosse di pedone. È patta.",
         "pt": "Cinquenta lances de cada um sem capturas nem lances de peão. É empate."
+    },
+    {
+        "en": "Move Notation",
+        "es": "Notación",
+        "fr": "Notation des coups",
+        "de": "Notation der Züge",
+        "it": "Notazione delle mosse",
+        "pt": "Notação dos lances"
+    },
+    {
+        "en": "Books and apps write down every move. The system is called algebraic notation. Each piece has a letter: K king, Q queen, R rook, B bishop, N knight. The knight is N because the king already has the K.",
+        "es": "Los libros y las aplicaciones anotan cada jugada. El sistema se llama notación algebraica. Cada pieza tiene una letra. Aquí se usan las inglesas: K rey, Q dama, R torre, B alfil, N caballo.",
+        "fr": "Les livres et les applications notent chaque coup. Ce système s'appelle la notation algébrique. Chaque pièce a une lettre. Ici, ce sont les lettres anglaises : K roi, Q dame, R tour, B fou, N cavalier.",
+        "de": "Bücher und Apps schreiben jeden Zug auf. Das System heißt algebraische Notation. Jede Figur hat einen Buchstaben. Hier sind es die englischen: K König, Q Dame, R Turm, B Läufer, N Springer.",
+        "it": "Libri e app annotano ogni mossa. Il sistema si chiama notazione algebrica. Ogni pezzo ha una lettera. Qui si usano quelle inglesi: K re, Q donna, R torre, B alfiere, N cavallo.",
+        "pt": "Livros e aplicativos anotam cada lance. O sistema se chama notação algébrica. Cada peça tem uma letra. Aqui se usam as inglesas: K rei, Q dama, R torre, B bispo, N cavalo."
+    },
+    {
+        "en": "When a piece moves, you write its letter and then the square it goes to: first the file, then the rank. Bc4 means: the bishop moves to c4.",
+        "es": "Cuando una pieza se mueve, se escribe su letra y después la casilla a la que va: primero la columna, luego la fila. Bc4 significa: el alfil va a c4.",
+        "fr": "Quand une pièce se déplace, on écrit sa lettre, puis la case où elle va : d'abord la colonne, ensuite la rangée. Bc4 veut dire : le fou va en c4.",
+        "de": "Wenn eine Figur zieht, schreibt man ihren Buchstaben und dann das Feld, auf das sie zieht: zuerst die Linie, dann die Reihe. Bc4 bedeutet: Der Läufer zieht nach c4.",
+        "it": "Quando un pezzo si muove, si scrive la sua lettera e poi la casella dove va: prima la colonna, poi la traversa. Bc4 significa: l'alfiere va in c4.",
+        "pt": "Quando uma peça se move, escreve-se a letra dela e depois a casa para onde vai: primeiro a coluna, depois a fileira. Bc4 significa: o bispo vai para c4."
+    },
+    {
+        "en": "When it takes something, an x goes between the piece and the square. Bxc4 means: the bishop takes the piece on c4.",
+        "es": "Cuando captura algo, se pone una x entre la pieza y la casilla. Bxc4 significa: el alfil captura la pieza de c4.",
+        "fr": "Quand elle prend quelque chose, on met un x entre la pièce et la case. Bxc4 veut dire : le fou prend la pièce en c4.",
+        "de": "Wenn sie etwas schlägt, steht ein x zwischen der Figur und dem Feld. Bxc4 bedeutet: Der Läufer schlägt die Figur auf c4.",
+        "it": "Quando prende qualcosa, si mette una x tra il pezzo e la casella. Bxc4 significa: l'alfiere prende il pezzo in c4.",
+        "pt": "Quando ela captura algo, põe-se um x entre a peça e a casa. Bxc4 significa: o bispo captura a peça em c4."
+    },
+    {
+        "en": "A pawn has no letter. You write only the square. e4 means: the pawn moves to e4.",
+        "es": "El peón no tiene letra. Solo se escribe la casilla. e4 significa: el peón va a e4.",
+        "fr": "Le pion n'a pas de lettre. On écrit seulement la case. e4 veut dire : le pion va en e4.",
+        "de": "Der Bauer hat keinen Buchstaben. Man schreibt nur das Feld. e4 bedeutet: Der Bauer zieht nach e4.",
+        "it": "Il pedone non ha lettera. Si scrive solo la casella. e4 significa: il pedone va in e4.",
+        "pt": "O peão não tem letra. Escreve-se só a casa. e4 significa: o peão vai para e4."
+    },
+    {
+        "en": "When a pawn takes, you write the file it comes from, then x and the square. exd5 means: the pawn on the e file takes the piece on d5.",
+        "es": "Cuando captura un peón, se escribe la columna de la que sale, después x y la casilla. exd5 significa: el peón de la columna e captura la pieza de d5.",
+        "fr": "Quand un pion prend, on écrit la colonne d'où il vient, puis x et la case. exd5 veut dire : le pion de la colonne e prend la pièce en d5.",
+        "de": "Wenn ein Bauer schlägt, schreibt man die Linie, von der er kommt, dann x und das Feld. exd5 bedeutet: Der Bauer auf der e-Linie schlägt die Figur auf d5.",
+        "it": "Quando un pedone prende, si scrive la colonna da cui parte, poi x e la casella. exd5 significa: il pedone della colonna e prende il pezzo in d5.",
+        "pt": "Quando um peão captura, escreve-se a coluna de onde ele sai, depois x e a casa. exd5 significa: o peão da coluna e captura a peça em d5."
+    },
+    {
+        "en": "Here both knights can go to d2, so Nd2 isn't clear. Add the file the knight comes from: Nbd2 or Nfd2. If both are on the same file, add the rank instead, as in N1d2 or N3d2.",
+        "es": "Aquí los dos caballos pueden ir a d2, así que Nd2 no es claro. Añade la columna de la que sale el caballo: Nbd2 o Nfd2. Si los dos están en la misma columna, añade la fila: N1d2 o N3d2.",
+        "fr": "Ici, les deux cavaliers peuvent aller en d2, donc Nd2 n'est pas clair. Ajoute la colonne d'où vient le cavalier : Nbd2 ou Nfd2. S'ils sont sur la même colonne, ajoute plutôt la rangée : N1d2 ou N3d2.",
+        "de": "Hier können beide Springer nach d2, also ist Nd2 nicht eindeutig. Ergänze die Linie, von der der Springer kommt: Nbd2 oder Nfd2. Stehen beide auf derselben Linie, ergänze stattdessen die Reihe: N1d2 oder N3d2.",
+        "it": "Qui tutti e due i cavalli possono andare in d2, quindi Nd2 non è chiaro. Aggiungi la colonna da cui parte il cavallo: Nbd2 o Nfd2. Se sono sulla stessa colonna, aggiungi invece la traversa: N1d2 o N3d2.",
+        "pt": "Aqui os dois cavalos podem ir para d2, então Nd2 não é claro. Acrescente a coluna de onde sai o cavalo: Nbd2 ou Nfd2. Se os dois estão na mesma coluna, acrescente a fileira: N1d2 ou N3d2."
+    },
+    {
+        "en": "Two knights can go to d2. Look at the letter after N.",
+        "es": "Dos caballos pueden ir a d2. Mira la letra después de la N.",
+        "fr": "Deux cavaliers peuvent aller en d2. Regarde la lettre après le N.",
+        "de": "Zwei Springer können nach d2. Achte auf den Buchstaben nach dem N.",
+        "it": "Due cavalli possono andare in d2. Guarda la lettera dopo la N.",
+        "pt": "Dois cavalos podem ir para d2. Olhe a letra depois do N."
+    },
+    {
+        "en": "Two of them can go there. Say the file too.",
+        "es": "Dos pueden ir ahí. Di también la columna.",
+        "fr": "Deux peuvent y aller. Dis aussi la colonne.",
+        "de": "Zwei können dorthin. Sag auch die Linie.",
+        "it": "Due possono andarci. Di' anche la colonna.",
+        "pt": "Dois podem ir para lá. Diga também a coluna."
     }
 ]
 

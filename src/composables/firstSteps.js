@@ -194,7 +194,7 @@ const men = (rank, colour, pieces) => Object.fromEntries(Object.entries(row(rank
 export const WHITE_PAWNS = men(2, "w", "pppppppp")
 export const FULL_BOARD = { ...men(1, "w", "rnbqkbnr"), ...WHITE_PAWNS, ...men(7, "b", "pppppppp"), ...men(8, "b", "rnbqkbnr") }
 
-// ---- reading moves. play: make the move that is written; which: how is this move written
+// ---- move notation. play: make the move that is written; which: how is this move written
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 export const WRITTEN = [
   { fen : START, move : "e4" },
@@ -202,11 +202,13 @@ export const WRITTEN = [
   { fen : "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4", move : "Bxc6" },
   { fen : "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", move : "exd5" },
   { fen : "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4", move : "O-O" },
+  { fen : "rnbqkb1r/ppp1pppp/5n2/3p4/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 2 3", move : "Nbd2" },
   { fen : "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", move : "Rd8#" },
   { fen : "8/4P1k1/8/8/8/8/8/4K3 w - - 0 1", move : "e8=Q" }
 ]
 export const TO_NAME = [
   { fen : "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", move : "Bc4", others : ["Nc4", "Bc5"] },
+  { fen : "rnbqkb1r/ppp1pppp/5n2/3p4/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 2 3", move : "Nfd2", others : ["Nbd2", "Nd2"] },
   { fen : "6k1/5pp1/7p/8/8/8/5PPP/4R1K1 w - - 0 1", move : "Re8+", others : ["Re8#", "Rxe8"] },
   { fen : "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 4", move : "Qxf7#", others : ["Qf7+", "Bxf7#"] },
   { fen : "r3kbnr/pppq1ppp/2npb3/4p3/4P3/2NPB3/PPPQ1PPP/R3KBNR w KQkq - 0 7", move : "O-O-O", others : ["O-O", "Kc1"] }

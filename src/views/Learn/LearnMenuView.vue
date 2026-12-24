@@ -96,7 +96,7 @@
       step("squares", "Find the Square", ["square", "squares", "find"]),
       { label : translatePhrase("The Pieces") + (PIECES.every((p) => done[p]) ? " ✓" : ""), words : ["pieces"], where : "/piecesmenu" },
       step("game", "The Pawn Game", ["game"]),
-      step("notation", "Reading Moves", ["reading", "moves"]),
+      step("notation", "Move Notation", ["notation", "moves"]),
       ...books.filter((b) => b.beginner),
       step("ends", "How Games End", ["how", "end"]),
       step("firstgame", "Your First Game", ["your", "play"])] },

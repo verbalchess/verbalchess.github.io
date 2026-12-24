@@ -41,7 +41,8 @@
   //   values        what they're worth: which of two is worth more, is it a good trade, and a
   //                 knight and a bishop on a crowded board and an open one
   //   setup         Set Up the Board: where the pieces stand at the start
-  //   notation      Reading Moves: make the move that is written, then say how a move is written
+  //   notation      Move Notation: how moves are written (algebraic notation), a few pages; then make
+  //                 the move that is written, and say how a move is written
   //   ends          How Games End: won, drawn, or not over
   // A round follows the last by itself. The positions are made up in firstSteps.js.
   // Everything can be tapped or said ("e four"). The words are plain, for a grown-up who has never
@@ -81,7 +82,7 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const wordlistBoard = "command done explain mute listen hint next again say repeat rook bishop knight queen king pawn yes no same even white black draw over castle short long takes to check mate promotes " + SQUARE_WORD_LIST
+  const wordlistBoard = "command done explain mute listen hint next again say repeat rook bishop knight queen king pawn yes no same even white black draw over castle short long takes to on file check mate promotes " + SQUARE_WORD_LIST
   emit("word-list", wordlistBoard)
   const phrase = (text, parts = {}) => translatePhrase(text).replace(/\b[XY]\b/g, (x) => parts[x] ?? x)
   const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
@@ -101,10 +102,10 @@
               translatePhrase("The knights stand next to the rooks. Tap both squares."), translatePhrase("The bishops stand next to the knights. Tap both squares."),
               translatePhrase("Tap the square where the white queen starts."), translatePhrase("Tap the square where the white king starts."),
               translatePhrase("Tap the square where the black queen starts."), translatePhrase("Tap the square where the black king starts.")] },
-    notation : { title : translatePhrase("Reading Moves"), done : translatePhrase("Done. You can now read chess moves in books, lessons and apps."),
-      steps : [translatePhrase("A pawn has no letter. You see only the square it goes to."), translatePhrase("N is the knight. Then comes the square it goes to."),
-               translatePhrase("An x means that something is taken."), translatePhrase("When a pawn takes, its file comes first."),
+    notation : { title : translatePhrase("Move Notation"), done : translatePhrase("Done. You can now read chess moves in books, lessons and apps."),
+      steps : ["", "", "", "",
                translatePhrase("Castling is written with the letter O: two for the short side, three for the long side. Move the king two squares."),
+               translatePhrase("Two knights can go to d2. Look at the letter after N."),
                translatePhrase("A plus sign means check, and # means checkmate."), translatePhrase("=Q means that the pawn becomes a queen.")] },
     ends : { title : translatePhrase("How Games End"), done : translatePhrase("Done. When you're behind, remember the draws: they can save half a point.") },
     queen : { title : translatePhrase("The Queen"),
@@ -160,7 +161,7 @@
     squares : { file : 3, rank : 3, square : 5, name : 5 },
     values : { read : 3, more : 5, trade : 5, place : 2 },
     setup : { set : SETUP.length },
-    notation : { read : 1, play : WRITTEN.length, which : TO_NAME.length },
+    notation : { read : 6, play : WRITTEN.length, which : TO_NAME.length },
     ends : { read : 2, end : ENDS.length },
     king : { reach : 4, star : 2, check : 3 },
     pawn : { reach : 4, take : 2, star : 3 }
@@ -173,7 +174,7 @@
   let piece = null, found = [], moves = 0        // { at, own, theirs, foes, star, fewest }
   let begun = null                               // the piece's position when the round began (the pawn can't go back)
   let shown = {}                                 // Piece Values: the pieces on the board
-  let written = null                             // Reading Moves: the game the move is made in
+  let written = null                             // Move Notation: the game the move is made in
   let busy = false, run = 0
   const progress = ref(""), told = ref(""), ask = ref(""), feedback = ref(""), feedbackClass = ref("")
   const choices = ref([]), reading = ref(false)
@@ -286,7 +287,7 @@
       target = WRITTEN[round].move
       told.value = T.steps[round]
       ask.value = phrase("Make this move: X", { X : target })
-      if (voiceOn) told.value += " " + phrase("You can say it: “X”.", { X : buildVerbalSan(moveOf(written, target), fileWords) })
+      if (voiceOn) told.value = (told.value + " " + phrase("You can say it: “X”.", { X : buildVerbalSan(moveOf(written, target), fileWords) })).trim()
     }
     else if (k == "which") {
       const x = TO_NAME[round], m = moveOf(new Chess(x.fen), x.move)
@@ -326,7 +327,17 @@
   const NUMBERS = () => [..."pnbrq"].map((p) => upper(nameOf(p)) + " " + VALUES[p]).join(", ") + "."
   // first a few pages to read, with nothing to answer (Henry, Dec 24): each waits for Next
   const PAGES = {
-    notation : [[translatePhrase("Every move is written with a letter for the piece and the square it goes to: K king, Q queen, R rook, B bishop, N knight."), FULL_BOARD]],
+    notation : [         // (Henry, Dec 24: say how it is built, piece by piece)
+      [translatePhrase("Books and apps write down every move. The system is called algebraic notation. Each piece has a letter: K king, Q queen, R rook, B bishop, N knight. The knight is N because the king already has the K."), FULL_BOARD],
+      [translatePhrase("When a piece moves, you write its letter and then the square it goes to: first the file, then the rank. Bc4 means: the bishop moves to c4."),
+       fenToPosition("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"), "f1-c4-yellow"],
+      [translatePhrase("When it takes something, an x goes between the piece and the square. Bxc4 means: the bishop takes the piece on c4."),
+       fenToPosition("rnbqkbnr/ppp1pppp/8/8/2pP4/4P3/PP3PPP/RNBQKBNR w KQkq - 0 4"), "f1-c4-yellow"],
+      [translatePhrase("A pawn has no letter. You write only the square. e4 means: the pawn moves to e4."), FULL_BOARD, "e2-e4-yellow"],
+      [translatePhrase("When a pawn takes, you write the file it comes from, then x and the square. exd5 means: the pawn on the e file takes the piece on d5."),
+       fenToPosition("rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"), "e4-d5-yellow"],
+      [translatePhrase("Here both knights can go to d2, so Nd2 isn't clear. Add the file the knight comes from: Nbd2 or Nfd2. If both are on the same file, add the rank instead, as in N1d2 or N3d2."),
+       fenToPosition("rnbqkb1r/ppp1pppp/5n2/3p4/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 2 3"), "b1-d2-yellow", "f3-d2-blue"]],
     ends : [[translatePhrase("You win by checkmate. You also win when the other player gives up, or when he runs out of time."), fenToPosition(ENDS[0].fen)],
             [translatePhrase("A game can also be a draw: nobody wins. That happens by stalemate, when neither side has enough pieces left for a checkmate, when the same position comes up three times, after 50 moves each without a capture or a pawn move, or when both players agree."), fenToPosition(ENDS[2].fen)]]
   }
@@ -335,7 +346,10 @@
   const moveOf = (game, san) => game.moves({ verbose : true }).find((m) => m.san == san)
   function readPage() {
     if (PAGES[props.what]) {
-      [told.value, shown] = PAGES[props.what][round]
+      const [text, position, ...marked] = PAGES[props.what][round]
+      told.value = text
+      shown = position
+      arrows.value = marked
       ask.value = ""
       choices.value = [{ label : translatePhrase("Next"), value : "next" }]
       return
@@ -514,7 +528,7 @@
     tell(feedback.value.slice(2))
     nextRound()
   }
-  // Reading Moves: the move made on the board (or said)
+  // Move Notation: the move made on the board (or said)
   function playAnswer(san) {
     if (san != target) {
       if (!wrong) { wrong++; asked++ }
@@ -736,7 +750,14 @@
     for (let i = 0; i + 1 < words.length; i++) { const f = fileFromWord(words[i]), r = rankFromWord(words[i + 1]); if (f && r) { to = f + r; before = words.slice(0, i) } }
     if (!to) return
     const type = { rook : "r", bishop : "b", knight : "n", queen : "q", king : "k", pawn : "p" }[before.find((w) => ["rook", "bishop", "knight", "queen", "king", "pawn"].includes(w))]
-    const here = moves.filter((m) => m.to == to), m = here.find((x) => x.piece == (type || "p")) || (!type && here.length == 1 ? here[0] : null)
+    let here = moves.filter((m) => m.to == to)
+    // two of them can go there: "knight b d two"
+    const from = before.map(fileFromWord).filter(Boolean).pop(), same = here.filter((x) => x.piece == type)
+    if (same.length > 1) {
+      if (!from) { show(null, translatePhrase("Two of them can go there. Say the file too.")); tell(feedback.value); return }
+      here = same.filter((x) => x.from[0] == from)
+    }
+    const m = here.find((x) => x.piece == (type || "p")) || (!type && here.length == 1 ? here[0] : null)
     playAnswer(m ? m.san : "")
   }
   function topline(what) {
