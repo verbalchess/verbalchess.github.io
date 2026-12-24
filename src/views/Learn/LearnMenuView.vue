@@ -94,6 +94,7 @@
       { label : translatePhrase("The Knight"), words : ["knight"], where : "/firststeps_knight" },
       { label : translatePhrase("The Pawn"), words : ["pawn"], where : "/firststeps_pawn" },
       { label : translatePhrase("Piece Values"), words : ["values"], where : "/firststeps_values" },
+      { label : translatePhrase("The Pawn Game"), words : ["game"], where : "/firststeps_game" },
       ...books.filter((b) => b.beginner)] },
     books : { here : "/booksmenu", back : "/learnmenu", remember : "books", title : translatePhrase("Interactive Books"), items : books.filter((b) => !b.beginner) }
   }

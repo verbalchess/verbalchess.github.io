@@ -172,7 +172,7 @@ export const worth = (pieces) => [...pieces].reduce((sum, p) => sum + VALUES[p],
 const PAIRS = [["qr", "rp"], ["rn", "rb"], ["nb"], ["qb", "qn"], ["bp", "np"]]
 export const pairToCompare = (round) => [...any(PAIRS[round])].sort(() => Math.random() - 0.5)
 // what you give, and what you get
-const TRADES = [[["n", "r"], ["b", "r"]], [["r", "b"], ["r", "n"]], [["bb", "rp"]],
+const TRADES = [[["n", "r"], ["b", "r"]], [["r", "b"], ["r", "n"]], [["bn", "rp"], ["bb", "rp"]],
                 [["q", "rn"], ["r", "bp"], ["b", "pp"], ["n", "pp"]], [["q", "rr"], ["r", "bn"], ["b", "pppp"]]]
 // a knight and a bishop, both worth 3, and which is stronger there (Henry, Dec 24): pawns locked
 // together block the bishop and not the knight; on an open board he sees all across it

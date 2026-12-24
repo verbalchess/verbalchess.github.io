@@ -253,7 +253,16 @@
       >
     </EndgameView>
   </div>
-  <div v-if="showState == SHOW_FIRST_STEPS" :key="showTrigger">
+  <div v-if="showState == SHOW_FIRST_STEPS && firstStep == 'game'" :key="showTrigger">
+    <PawnGameView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  @string-to-speak="stringToSpeak"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </PawnGameView>
+  </div>
+  <div v-if="showState == SHOW_FIRST_STEPS && firstStep != 'game'" :key="showTrigger">
     <FirstStepsView :what="firstStep"
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
                   @where-next="whereNext"
@@ -575,6 +584,7 @@
   import LearnWithCoachView from '@/views/Learn/LearnWithCoachView.vue';
   import LearnMenuView from '@/views/Learn/LearnMenuView.vue';
   import FirstStepsView from '@/views/Learn/FirstStepsView.vue';
+  import PawnGameView from '@/views/Learn/PawnGameView.vue';
   import ExercisesView from '@/views/Learn/ExercisesView.vue';
   import EndgameView from '@/views/Learn/EndgameView.vue';
   import { currentId } from '@/composables/repertoireData.js';
@@ -1859,7 +1869,7 @@ import { storage } from '@/composables/profileStorage.js'
         "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
         "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
         "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
-        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/firststepsmenu", "/booksmenu", "/firststeps_squares", "/firststeps_rook", "/firststeps_bishop", "/firststeps_queen", "/firststeps_king", "/firststeps_pawn", "/firststeps_values", "/firststeps_knight", "/exercises", "/endgames", ...BOOKS.map((b) => b.where) ]
+        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/firststepsmenu", "/booksmenu", "/firststeps_squares", "/firststeps_rook", "/firststeps_bishop", "/firststeps_queen", "/firststeps_king", "/firststeps_pawn", "/firststeps_values", "/firststeps_game", "/firststeps_knight", "/exercises", "/endgames", ...BOOKS.map((b) => b.where) ]
 
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
@@ -2057,6 +2067,7 @@ import { storage } from '@/composables/profileStorage.js'
       case "/firststeps_king" :
       case "/firststeps_pawn" :
       case "/firststeps_values" :
+      case "/firststeps_game" :
       case "/firststeps_knight" :
         firstStep.value = destination.split("_")[1]
         showState.value = SHOW_FIRST_STEPS

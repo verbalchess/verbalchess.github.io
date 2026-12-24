@@ -4946,6 +4946,22 @@ const rawJson = [
         "de": "werte",
         "it": "valori",
         "pt": "valores"
+    },
+    {
+        "en": "easy",
+        "es": "fácil",
+        "fr": "facile",
+        "de": "leicht",
+        "it": "facile",
+        "pt": "fácil"
+    },
+    {
+        "en": "harder",
+        "es": "difícil",
+        "fr": "difficile",
+        "de": "schwerer",
+        "it": "difficile",
+        "pt": "difícil"
     }
 ]
 
@@ -16006,14 +16022,6 @@ const phraseJson =
         "pt": "Pronto. Os números são um guia, não uma regra: uma peça que faz muito vale mais."
     },
     {
-        "en": "The numbers count in pawns: a rook is worth about five pawns.",
-        "es": "Los números cuentan en peones: una torre vale unos cinco peones.",
-        "fr": "Les chiffres se comptent en pions : une tour vaut environ cinq pions.",
-        "de": "Die Zahlen zählen in Bauern: Ein Turm ist etwa fünf Bauern wert.",
-        "it": "I numeri si contano in pedoni: una torre vale circa cinque pedoni.",
-        "pt": "Os números contam em peões: uma torre vale cerca de cinco peões."
-    },
-    {
         "en": "To judge a trade, add up the numbers on each side.",
         "es": "Para juzgar un cambio, suma los números de cada lado.",
         "fr": "Pour juger un échange, additionne les chiffres de chaque côté.",
@@ -16044,6 +16052,174 @@ const phraseJson =
         "de": "Das Brett ist offen. Der Läufer kann es ganz überqueren, der Springer kommt nur ein kurzes Stück weit.",
         "it": "La scacchiera è aperta. L'alfiere può attraversarla tutta, il cavallo fa solo passi brevi.",
         "pt": "O tabuleiro está aberto. O bispo pode atravessá-lo inteiro, e o cavalo só vai perto."
+    },
+    {
+        "en": "The Pawn Game",
+        "es": "El juego de peones",
+        "fr": "Le jeu des pions",
+        "de": "Das Bauernspiel",
+        "it": "Il gioco dei pedoni",
+        "pt": "O jogo dos peões"
+    },
+    {
+        "en": "Easy",
+        "es": "Fácil",
+        "fr": "Facile",
+        "de": "Leicht",
+        "it": "Facile",
+        "pt": "Fácil"
+    },
+    {
+        "en": "Harder",
+        "es": "Más difícil",
+        "fr": "Plus difficile",
+        "de": "Schwerer",
+        "it": "Più difficile",
+        "pt": "Mais difícil"
+    },
+    {
+        "en": "Only kings and pawns. The first player to get a pawn to the other side wins. You are White.",
+        "es": "Solo reyes y peones. Gana el primero que lleva un peón al otro lado. Tú llevas las blancas.",
+        "fr": "Seulement des rois et des pions. Le premier qui amène un pion de l'autre côté gagne. Tu as les blancs.",
+        "de": "Nur Könige und Bauern. Wer zuerst einen Bauern auf die andere Seite bringt, gewinnt. Du hast Weiß.",
+        "it": "Solo re e pedoni. Vince chi porta per primo un pedone dall'altra parte. Tu hai il bianco.",
+        "pt": "Só reis e peões. Vence quem levar primeiro um peão ao outro lado. Você joga de brancas."
+    },
+    {
+        "en": "How strong should he be?",
+        "es": "¿Qué nivel quieres?",
+        "fr": "Quel niveau veux-tu ?",
+        "de": "Wie stark soll er sein?",
+        "it": "Quanto forte deve essere?",
+        "pt": "Qual nível você quer?"
+    },
+    {
+        "en": "Before every move, look for loose pawns: his and yours. A pawn is loose when nothing guards it.",
+        "es": "Antes de cada jugada, busca peones sueltos: los suyos y los tuyos. Un peón está suelto cuando nada lo protege.",
+        "fr": "Avant chaque coup, cherche les pions sans défense : les siens et les tiens. Un pion est sans défense quand rien ne le protège.",
+        "de": "Suche vor jedem Zug nach ungedeckten Bauern: seinen und deinen. Ein Bauer ist ungedeckt, wenn nichts ihn schützt.",
+        "it": "Prima di ogni mossa cerca i pedoni indifesi: i suoi e i tuoi. Un pedone è indifeso quando niente lo protegge.",
+        "pt": "Antes de cada lance, procure peões soltos: os dele e os seus. Um peão está solto quando nada o protege."
+    },
+    {
+        "en": "The pawn on X was loose, and you saw it.",
+        "es": "El peón de X estaba suelto, y lo viste.",
+        "fr": "Le pion en X était sans défense, et tu l'as vu.",
+        "de": "Der Bauer auf X war ungedeckt, und du hast es gesehen.",
+        "it": "Il pedone in X era indifeso, e l'hai visto.",
+        "pt": "O peão em X estava solto, e você viu."
+    },
+    {
+        "en": "He took your pawn on X. It was loose: nothing guarded it.",
+        "es": "Capturó tu peón de X. Estaba suelto: nada lo protegía.",
+        "fr": "Il a pris ton pion en X. Il était sans défense : rien ne le protégeait.",
+        "de": "Er hat deinen Bauern auf X geschlagen. Er war ungedeckt: Nichts hat ihn geschützt.",
+        "it": "Ha preso il tuo pedone in X. Era indifeso: niente lo proteggeva.",
+        "pt": "Ele capturou o seu peão em X. Estava solto: nada o protegia."
+    },
+    {
+        "en": "Black is thinking",
+        "es": "Las negras piensan",
+        "fr": "Les noirs réfléchissent",
+        "de": "Schwarz überlegt",
+        "it": "Il nero sta pensando",
+        "pt": "As pretas estão pensando"
+    },
+    {
+        "en": "Your king is in check. You have to get out of it.",
+        "es": "Tu rey está en jaque. Tienes que salir de él.",
+        "fr": "Ton roi est en échec. Tu dois en sortir.",
+        "de": "Dein König steht im Schach. Du musst heraus.",
+        "it": "Il tuo re è sotto scacco. Devi uscirne.",
+        "pt": "O seu rei está em xeque. Você tem de sair dele."
+    },
+    {
+        "en": "It's a draw. Nobody can win any more.",
+        "es": "Son tablas. Ya nadie puede ganar.",
+        "fr": "C'est nul. Plus personne ne peut gagner.",
+        "de": "Es ist unentschieden. Niemand kann mehr gewinnen.",
+        "it": "È patta. Nessuno può più vincere.",
+        "pt": "É empate. Ninguém pode mais vencer."
+    },
+    {
+        "en": "Checkmate. You win!",
+        "es": "Jaque mate. ¡Ganas!",
+        "fr": "Échec et mat. Tu gagnes !",
+        "de": "Schachmatt. Du gewinnst!",
+        "it": "Scacco matto. Hai vinto!",
+        "pt": "Xeque-mate. Você venceu!"
+    },
+    {
+        "en": "Checkmate. Black wins this one.",
+        "es": "Jaque mate. Esta la ganan las negras.",
+        "fr": "Échec et mat. Les noirs gagnent celle-ci.",
+        "de": "Schachmatt. Diese Partie gewinnt Schwarz.",
+        "it": "Scacco matto. Questa la vince il nero.",
+        "pt": "Xeque-mate. Esta as pretas venceram."
+    },
+    {
+        "en": "Your pawn got across. You win!",
+        "es": "Tu peón llegó al otro lado. ¡Ganas!",
+        "fr": "Ton pion est arrivé de l'autre côté. Tu gagnes !",
+        "de": "Dein Bauer ist drüben. Du gewinnst!",
+        "it": "Il tuo pedone è arrivato. Hai vinto!",
+        "pt": "O seu peão chegou ao outro lado. Você venceu!"
+    },
+    {
+        "en": "His pawn got across. Black wins this one.",
+        "es": "Su peón llegó al otro lado. Esta la ganan las negras.",
+        "fr": "Son pion est arrivé de l'autre côté. Les noirs gagnent celle-ci.",
+        "de": "Sein Bauer ist drüben. Diese Partie gewinnt Schwarz.",
+        "it": "Il suo pedone è arrivato. Questa la vince il nero.",
+        "pt": "O peão dele chegou ao outro lado. Esta as pretas venceram."
+    },
+    {
+        "en": "Next time, try Harder.",
+        "es": "La próxima vez, prueba el nivel más difícil.",
+        "fr": "La prochaine fois, essaie le niveau plus difficile.",
+        "de": "Versuch es nächstes Mal mit Schwerer.",
+        "it": "La prossima volta prova il livello più difficile.",
+        "pt": "Da próxima vez, tente o nível mais difícil."
+    },
+    {
+        "en": "That was the harder one. You're ready for real games.",
+        "es": "Ese era el nivel difícil. Estás listo para partidas de verdad.",
+        "fr": "C'était le niveau difficile. Tu es prêt pour de vraies parties.",
+        "de": "Das war die schwere Stufe. Du bist bereit für richtige Partien.",
+        "it": "Era il livello difficile. Sei pronto per partite vere.",
+        "pt": "Esse era o nível difícil. Você está pronto para partidas de verdade."
+    },
+    {
+        "en": "Look back: was there a loose pawn that you missed, or one of yours that he took?",
+        "es": "Mira atrás: ¿hubo un peón suelto que no viste, o uno tuyo que él capturó?",
+        "fr": "Repense à la partie : y avait-il un pion sans défense que tu n'as pas vu, ou un des tiens qu'il a pris ?",
+        "de": "Schau zurück: Gab es einen ungedeckten Bauern, den du übersehen hast, oder einen von deinen, den er geschlagen hat?",
+        "it": "Ripensa alla partita: c'era un pedone indifeso che non hai visto, o uno tuo che ha preso?",
+        "pt": "Pense na partida: houve um peão solto que você não viu, ou um seu que ele capturou?"
+    },
+    {
+        "en": "The numbers count in pawns: a rook is worth about five pawns. They help you decide whether a trade is good.",
+        "es": "Los números cuentan en peones: una torre vale unos cinco peones. Te ayudan a decidir si un cambio es bueno.",
+        "fr": "Les chiffres se comptent en pions : une tour vaut environ cinq pions. Ils t'aident à décider si un échange est bon.",
+        "de": "Die Zahlen zählen in Bauern: Ein Turm ist etwa fünf Bauern wert. Sie helfen dir zu entscheiden, ob ein Tausch gut ist.",
+        "it": "I numeri si contano in pedoni: una torre vale circa cinque pedoni. Ti aiutano a decidere se un cambio è buono.",
+        "pt": "Os números contam em peões: uma torre vale cerca de cinco peões. Eles ajudam você a decidir se uma troca é boa."
+    },
+    {
+        "en": "A bishop and a knight are 3 + 3 = 6. A rook and a pawn are 5 + 1 = 6. So this is an even trade: on paper, neither side wins anything. But equal numbers don't mean that the pieces do the same job.",
+        "es": "Un alfil y un caballo son 3 + 3 = 6. Una torre y un peón son 5 + 1 = 6. Es un cambio igual: sobre el papel, nadie gana nada. Pero números iguales no significan que las piezas hagan el mismo trabajo.",
+        "fr": "Un fou et un cavalier font 3 + 3 = 6. Une tour et un pion font 5 + 1 = 6. C'est un échange égal : sur le papier, personne ne gagne rien. Mais des chiffres égaux ne veulent pas dire que les pièces font le même travail.",
+        "de": "Läufer und Springer sind 3 + 3 = 6. Turm und Bauer sind 5 + 1 = 6. Das ist ein gleicher Tausch: Auf dem Papier gewinnt niemand etwas. Aber gleiche Zahlen heißen nicht, dass die Figuren dasselbe leisten.",
+        "it": "Un alfiere e un cavallo sono 3 + 3 = 6. Una torre e un pedone sono 5 + 1 = 6. È un cambio alla pari: sulla carta nessuno guadagna nulla. Ma numeri uguali non vogliono dire che i pezzi facciano lo stesso lavoro.",
+        "pt": "Um bispo e um cavalo são 3 + 3 = 6. Uma torre e um peão são 5 + 1 = 6. É uma troca igual: no papel, ninguém ganha nada. Mas números iguais não querem dizer que as peças façam o mesmo trabalho."
+    },
+    {
+        "en": "Early in a game, the bishop and the knight are often better: two pieces can attack the same thing together, and the rook has no open lines yet. Later, when many pieces are gone, the rook gets stronger. So use the numbers first, and then look at the board.",
+        "es": "Al principio de la partida, el alfil y el caballo suelen ser mejores: dos piezas pueden atacar juntas lo mismo, y la torre aún no tiene líneas abiertas. Más tarde, cuando quedan pocas piezas, la torre gana fuerza. Usa primero los números y luego mira el tablero.",
+        "fr": "Au début de la partie, le fou et le cavalier sont souvent meilleurs : deux pièces peuvent attaquer ensemble la même chose, et la tour n'a pas encore de lignes ouvertes. Plus tard, quand il reste peu de pièces, la tour devient plus forte. Utilise d'abord les chiffres, puis regarde l'échiquier.",
+        "de": "Früh in der Partie sind Läufer und Springer oft besser: Zwei Figuren können gemeinsam dasselbe angreifen, und der Turm hat noch keine offenen Linien. Später, wenn viele Figuren weg sind, wird der Turm stärker. Nimm zuerst die Zahlen, und sieh dir dann das Brett an.",
+        "it": "All'inizio della partita l'alfiere e il cavallo sono spesso migliori: due pezzi possono attaccare insieme la stessa cosa, e la torre non ha ancora linee aperte. Più tardi, quando restano pochi pezzi, la torre diventa più forte. Usa prima i numeri, poi guarda la scacchiera.",
+        "pt": "No começo da partida, o bispo e o cavalo costumam ser melhores: duas peças podem atacar juntas a mesma coisa, e a torre ainda não tem linhas abertas. Mais tarde, quando restam poucas peças, a torre fica mais forte. Use primeiro os números e depois olhe o tabuleiro."
     }
 ]
 

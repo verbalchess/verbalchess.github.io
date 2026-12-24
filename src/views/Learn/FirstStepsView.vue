@@ -3,7 +3,7 @@
     <ion-content>
 
       <div v-if="showState == SHOW_EXPLAINTOUR">
-        <ExplainTour screen="first_steps_board" :wordsSpoken="explainTourWordsSpoken" :wordsSpokenTrigger="explainTourWordsSpokenTrigger"
+        <ExplainTour :screen="what == 'values' ? 'piece_values' : 'first_steps_board'" :wordsSpoken="explainTourWordsSpoken" :wordsSpokenTrigger="explainTourWordsSpokenTrigger"
                      @toolbar-click="explainTourToolbarClick" />
       </div>
 
@@ -17,7 +17,7 @@
           </div>
           <div id="firststeps-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="fs-progress">{{ progress }}</div>
-            <div v-if="told" class="fs-told">{{ told }}</div>
+            <div v-if="told" class="fs-told" :class="{ 'fs-page' : reading }">{{ told }}</div>
             <div v-if="ask" class="fs-ask" aria-live="polite">{{ ask }}</div>
             <div v-if="choices.length" class="fs-choices">
               <ion-button v-for="c in choices" :key="c.value" size="large" @click="answer(c.value)">{{ c.label }}</ion-button>
@@ -136,7 +136,7 @@
   // ---- the parts, each with its rounds, one after the other
   const PARTS = Object.entries({
     squares : { file : 3, rank : 3, square : 5, name : 5 },
-    values : { more : 5, trade : 5, place : 2 },
+    values : { read : 3, more : 5, trade : 5, place : 2 },
     king : { reach : 4, star : 2, check : 3 },
     pawn : { reach : 4, take : 2, star : 3 }
   }[props.what] || { reach : 3, star : 3, take : 3 }).map(([kind, rounds]) => ({ kind, rounds }))
@@ -150,7 +150,7 @@
   let shown = {}                                 // Piece Values: the pieces on the board
   let busy = false, run = 0
   const progress = ref(""), told = ref(""), ask = ref(""), feedback = ref(""), feedbackClass = ref("")
-  const choices = ref([])
+  const choices = ref([]), reading = ref(false)
   const kind = () => PARTS[part].kind
 
   async function pause(ms) {
@@ -216,6 +216,7 @@
     arrows.value = []
     feedback.value = ""
     choices.value = []
+    reading.value = kind() == "read"
     const before = PARTS.slice(0, part).reduce((sum, p) => sum + p.rounds, 0)
     progress.value = before + round + 1 + " / " + total
     const k = kind()
@@ -242,6 +243,7 @@
       ask.value = translatePhrase("What is the name of the blue square?")
       choices.value = fourNames(target).map((s) => ({ label : s, value : s }))
     }
+    else if (k == "read") readPage()
     else if (k == "more" || k == "trade" || k == "place") valueRound(k)
     else {
       piece = k == "reach" ? reachPosition(letter, round) : k == "star" ? starPosition(letter, round) :
@@ -261,6 +263,15 @@
   const nameOf = (p) => pieceWords("w" + p, false)
   const upper = (text) => text.charAt(0).toUpperCase() + text.slice(1)
   const NUMBERS = () => [..."pnbrq"].map((p) => upper(nameOf(p)) + " " + VALUES[p]).join(", ") + "."
+  // first a few pages to read, with nothing to answer (Henry, Dec 24): each waits for Next
+  function readPage() {
+    told.value = round == 0 ? NUMBERS() + " " + translatePhrase("The numbers count in pawns: a rook is worth about five pawns. They help you decide whether a trade is good.")
+      : round == 1 ? translatePhrase("A bishop and a knight are 3 + 3 = 6. A rook and a pawn are 5 + 1 = 6. So this is an even trade: on paper, neither side wins anything. But equal numbers don't mean that the pieces do the same job.")
+      : translatePhrase("Early in a game, the bishop and the knight are often better: two pieces can attack the same thing together, and the rook has no open lines yet. Later, when many pieces are gone, the rook gets stronger. So use the numbers first, and then look at the board.")
+    shown = round == 0 ? { b4 : "wp", c4 : "wn", d4 : "wb", e4 : "wr", f4 : "wq" } : { d3 : "wb", e3 : "wn", d6 : "br", e6 : "bp" }
+    ask.value = ""
+    choices.value = [{ label : translatePhrase("Next"), value : "next" }]
+  }
   let trade = null                               // [what you give, what you get], or the two to compare
   function valueRound(k) {
     const row = (pieces, rank, colour) => Object.fromEntries([...pieces].map((p, i) => ["cdef"[i + (pieces.length < 3 ? 1 : 0)] + rank, colour + p]))
@@ -278,7 +289,6 @@
       const [a, b] = trade.map((p) => VALUES[p])
       target = a == b ? "same" : a > b ? trade[0] : trade[1]
       if (round == 0) told.value = NUMBERS()
-      if (round == 1) told.value = translatePhrase("The numbers count in pawns: a rook is worth about five pawns.")
       if (round == 2) told.value = translatePhrase("The king has no number, because he can never be traded.")
       ask.value = translatePhrase("Which piece is worth more?")
       choices.value = [...trade.map((p) => ({ label : upper(nameOf(p)), value : p })), { label : translatePhrase("The same"), value : "same" }]
@@ -377,7 +387,8 @@
   function answer(square) {
     if (busy || over || !square) return
     const k = kind()
-    if (k == "more" || k == "trade" || k == "place") { if (choices.value.some((c) => c.value == square)) valueAnswer(k, square) }
+    if (k == "read") { if (square == "next") advance() }
+    else if (k == "more" || k == "trade" || k == "place") { if (choices.value.some((c) => c.value == square)) valueAnswer(k, square) }
     else if (k == "file" || k == "rank" || k == "square" || k == "name") findAnswer(k, square)
     else if (k == "reach") reachAnswer(square)
     else moveTo(square)
@@ -493,6 +504,7 @@
   function hint() {
     if (busy || over) return
     const k = kind()
+    if (k == "read") return
     if (k == "name") {
       wrong++
       show(null, phrase("Its file is X.", { X : target[0] }))
@@ -517,7 +529,7 @@
   const toolbarElements = ref([]), toolbarTrigger = ref(0)
   function setToolbar() {
     const buttons = over ? [[T_AGAIN, "Again"], [T_EXPLAIN, "Explain"]] : [[T_HINT, "Hint"], [T_NEXT, "Next"], [T_EXPLAIN, "Explain"]]
-    toolbarElements.value = buttons.map(([index, label]) => ({ index, label : translatePhrase(label), disabled : false }))
+    toolbarElements.value = buttons.map(([index, label]) => ({ index, label : translatePhrase(label), disabled : index == T_HINT && kind() == "read" }))
     toolbarTrigger.value++
   }
   function toolbarClick(i) {
@@ -639,6 +651,7 @@
 .fs-progress { text-align: center; font-size: 15px; opacity: 0.8; margin-top: 4px; min-height: 20px; }
 .fs-told, .fs-ask, .fs-feedback { margin: 7px 6px; padding: 9px 14px; border-radius: 10px; border-left: 4px solid transparent; line-height: 1.4; }
 .fs-told { font-size: 18px; background: rgba(128, 128, 128, 0.14); border-left-color: rgba(128, 128, 128, 0.5); }
+@media (max-height: 750px) and (max-width: 600px) { .fs-told.fs-page { font-size: 15px; line-height: 1.3; margin: 2px 6px; padding: 6px 12px; } }
 .fs-ask { font-size: 20px; font-weight: 600; background: rgba(var(--ion-color-primary-rgb), 0.16); border-left-color: var(--ion-color-primary); }
 .fs-feedback { font-size: 18px; font-weight: 600; background: rgba(128, 128, 128, 0.14); }
 .fs-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px; }

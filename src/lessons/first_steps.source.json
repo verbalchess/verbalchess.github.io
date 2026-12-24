@@ -1,7 +1,7 @@
 {
  "id": "first_steps",
  "title": "First Lessons",
- "by": "For new players: 25 lessons",
+ "by": "For new players: 26 lessons",
  "who": "the book",
  "chapters": [
   {
@@ -109,48 +109,55 @@
     },
     {
      "no": 13,
+     "name": "Guard What Is Loose",
+     "lessons": [
+      "fs-loose"
+     ]
+    },
+    {
+     "no": 14,
      "name": "Count the Guards",
      "lessons": [
       "fs-count"
      ]
     },
     {
-     "no": 14,
+     "no": 15,
      "name": "Two at Once",
      "lessons": [
       "fs-fork"
      ]
     },
     {
-     "no": 15,
+     "no": 16,
      "name": "Stuck in Place",
      "lessons": [
       "fs-pin"
      ]
     },
     {
-     "no": 16,
+     "no": 17,
      "name": "The King Must Step Aside",
      "lessons": [
       "fs-skewer"
      ]
     },
     {
-     "no": 17,
+     "no": 18,
      "name": "The Piece Behind",
      "lessons": [
       "fs-discover"
      ]
     },
     {
-     "no": 18,
+     "no": 19,
      "name": "Take Away the Guard",
      "lessons": [
       "fs-guard"
      ]
     },
     {
-     "no": 19,
+     "no": 20,
      "name": "Before You Take Back",
      "lessons": [
       "fs-between"
@@ -164,28 +171,28 @@
    "name": "Starting a Game",
    "sections": [
     {
-     "no": 20,
+     "no": 21,
      "name": "Pieces Out, King Safe",
      "lessons": [
       "fs-start"
      ]
     },
     {
-     "no": 21,
+     "no": 22,
      "name": "Stop the Four-Move Checkmate",
      "lessons": [
       "fs-scholar"
      ]
     },
     {
-     "no": 22,
+     "no": 23,
      "name": "The Queen Came Out Too Soon",
      "lessons": [
       "fs-early"
      ]
     },
     {
-     "no": 23,
+     "no": 24,
      "name": "The Shortest Game",
      "lessons": [
       "fs-fool"
@@ -199,14 +206,14 @@
    "name": "Whole Games",
    "sections": [
     {
-     "no": 24,
+     "no": 25,
      "name": "The Pawn That Guards Nothing",
      "lessons": [
       "fs-trap"
      ]
     },
     {
-     "no": 25,
+     "no": 26,
      "name": "A Night at the Opera",
      "lessons": [
       "fs-opera"
@@ -778,7 +785,7 @@
    "side": "w",
    "task": "play",
    "who": "the book",
-   "intro": "Before you take something, ask one question: can he take back? You are White.",
+   "intro": "As a beginner, you will win and lose most games because a piece was left with nothing to guard it. That is called a loose piece. Not leaving your own loose, and noticing his, is the best use of your study time. You are White.",
    "steps": [
     {
      "lines": [
@@ -799,7 +806,7 @@
        "first": true
       }
      ],
-     "ask": "Your queen can take the knight or the bishop. Which one is free?",
+     "ask": "Your queen can take the knight or the bishop. Which one is loose?",
      "hint": "Look for the one that nothing guards.",
      "move": "Qxb4",
      "say": "Nothing guards the knight. The bishop on d5 is guarded by the pawn on e6.",
@@ -819,7 +826,52 @@
      "say": "Your bishop was guarding the knight, so it was a fair trade. The knight and the pawn you took are still extra."
     }
    ],
-   "end": "Every time he moves, ask two things. What does he attack? And did he leave something with no guard?"
+   "end": "Before you take, ask: can he take back? And every time he moves, ask: did he leave something loose? To practice this on real games, go to Exercises and choose Free Pieces, the first one."
+  },
+  {
+   "id": "fs-loose",
+   "name": "Guard What Is Loose",
+   "fen": "5rk1/pb3pp1/2p4p/8/4N3/1B6/PP3PPP/3R2K1 b - - 0 1",
+   "side": "w",
+   "task": "play",
+   "who": "the book",
+   "intro": "The other half of the same idea: don't leave your own pieces loose. After each of his moves, look at what he attacks, and check that something guards it. You are White.",
+   "steps": [
+    {
+     "accept": [],
+     "lines": [
+      {
+       "ask": "What if I don't notice?",
+       "at": 0,
+       "moves": [
+        {
+         "move": "h3",
+         "say": "A quiet move."
+        },
+        {
+         "move": "Rxe4",
+         "say": "And the knight is gone, for nothing."
+        }
+       ],
+       "end": "This is how most games between beginners are lost. One look at his last move would have saved the knight.",
+       "first": true
+      }
+     ],
+     "ask": "His rook went to e8. What does it attack, and is it guarded?",
+     "hint": "Your knight is loose. Jump with it, and attack two things.",
+     "move": "Nd6",
+     "say": "Your knight was loose. Now it is safe, because your rook guards it, and it attacks his rook and his bishop.",
+     "reply": "Re2"
+    },
+    {
+     "ask": "He saved his rook. What did he leave loose?",
+     "hint": "Nothing guards his bishop.",
+     "move": "Nxb7",
+     "say": "First you saved your loose piece, and then you took his."
+    }
+   ],
+   "end": "Two questions after every move he makes: what does it attack, and what is loose? If you ask only these two, you will already win many more games.",
+   "first": "Re8"
   },
   {
    "id": "fs-count",
