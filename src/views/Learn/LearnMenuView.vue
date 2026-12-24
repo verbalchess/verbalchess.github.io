@@ -42,6 +42,7 @@
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
+  import { bookIsIn } from '@/lessons/translate.js'
   import { openedFrom } from '@/composables/menuReturn.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
 
@@ -71,13 +72,13 @@
   const exercises = { label : translateEnglishWords("Exercises"), words : ["exercises", "exercise"], where : "/exercises" }
   // real endgames from real games, at the player's level (EndgameView.vue)
   const endgames = { label : translatePhrase("Endgame Trainer"), words : ["endgame", "endgames", "trainer"], where : "/endgames" }
-  // Capablanca's book, move by move (LessonsView.vue), in English only
-  const fundamentals = { label : "Chess Fundamentals by Capablanca", words : ["fundamentals", "chess"], where : "/fundamentals" }
+  // Capablanca's book, move by move (LessonsView.vue)
+  const fundamentals = { label : translatePhrase("Chess Fundamentals by Capablanca"), words : ["fundamentals", "chess"], where : "/fundamentals" }
   // Lasker's lectures, games with side lines: the same screen
-  const commonSense = { label : "Common Sense in Chess by Lasker", words : ["common", "sense"], where : "/commonsense" }
-  const english = connectionStore.getLanguageInUse == "en"
-  // (for everyone since 4.1; the books only in English)
-  const menuItems = [myGames, ...(english ? [fundamentals] : []), exercises, endgames, coach, ...(english ? [commonSense] : [])]
+  const commonSense = { label : translatePhrase("Common Sense in Chess by Lasker"), words : ["common", "sense"], where : "/commonsense" }
+  const language = connectionStore.getLanguageInUse
+  // (for everyone since 4.1; the books in the languages they've been translated into)
+  const menuItems = [myGames, ...(bookIsIn("chess_fundamentals", language) ? [fundamentals] : []), exercises, endgames, coach, ...(bookIsIn("common_sense", language) ? [commonSense] : [])]
   const WORDS = "command done explain mute listen scroll up down games my exercises exercise endgame endgames trainer chess fundamentals common sense study coach lesson"
   emit("word-list", WORDS)
 
