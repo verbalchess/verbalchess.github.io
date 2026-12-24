@@ -88,6 +88,7 @@
     firststeps : { here : "/firststepsmenu", back : "/learnmenu", remember : "firststeps", title : translatePhrase("First Steps"), items : [
       { label : translatePhrase("Find the Square"), words : ["square", "squares", "find"], where : "/firststeps_squares" },
       { label : translatePhrase("The Rook"), words : ["rook"], where : "/firststeps_rook" },
+      { label : translatePhrase("The Bishop"), words : ["bishop"], where : "/firststeps_bishop" },
       { label : translatePhrase("The Knight"), words : ["knight"], where : "/firststeps_knight" },
       ...books.filter((b) => b.beginner)] },
     books : { here : "/booksmenu", back : "/learnmenu", remember : "books", title : translatePhrase("Interactive Books"), items : books.filter((b) => !b.beginner) }

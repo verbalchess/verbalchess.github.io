@@ -718,7 +718,7 @@ import { storage } from '@/composables/profileStorage.js'
   const lessonsBook = ref(BOOKS[0].id)
   const SHOW_FIRST_STEPS = 107       // Learn & My Games > First Steps: the squares, a piece alone
   const learnMenu = ref("learn")     // (or one under it: "firststeps", "books")
-  const firstStep = ref("squares")   // (or "rook", "knight")
+  const firstStep = ref("squares")   // (or "rook", "bishop", "knight")
   const SHOW_ENDGAMES = 105          // Learn & My Games > Endgame Trainer
   const SHOW_EXPLORER = 84
   const SHOW_OPENINGS_MENU = 85
@@ -1859,7 +1859,7 @@ import { storage } from '@/composables/profileStorage.js'
         "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
         "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
         "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
-        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/firststepsmenu", "/booksmenu", "/firststeps_squares", "/firststeps_rook", "/firststeps_knight", "/exercises", "/endgames", ...BOOKS.map((b) => b.where) ]
+        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/firststepsmenu", "/booksmenu", "/firststeps_squares", "/firststeps_rook", "/firststeps_bishop", "/firststeps_knight", "/exercises", "/endgames", ...BOOKS.map((b) => b.where) ]
 
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
@@ -2052,6 +2052,7 @@ import { storage } from '@/composables/profileStorage.js'
         break
       case "/firststeps_squares" :
       case "/firststeps_rook" :
+      case "/firststeps_bishop" :
       case "/firststeps_knight" :
         firstStep.value = destination.split("_")[1]
         showState.value = SHOW_FIRST_STEPS

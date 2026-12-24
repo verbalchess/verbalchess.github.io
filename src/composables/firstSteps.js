@@ -2,7 +2,7 @@
 // square, and the fewest to take every pawn; and the positions to practise on, made up here.
 // The pawns never move, and there are no kings, so this needs no chess rules but the piece's own.
 //
-// piece: "r" or "n" (also b, q, k); own, theirs: the squares of the white and black pawns
+// piece: "r", "b" or "n" (also q, k); own, theirs: the squares of the white and black pawns
 
 const LINES = { r : [[0, 1], [0, -1], [1, 0], [-1, 0]], b : [[1, 1], [1, -1], [-1, 1], [-1, -1]] }
 LINES.q = LINES.k = [...LINES.r, ...LINES.b]
@@ -24,6 +24,20 @@ export function reach(piece, from, own = [], theirs = []) {
     }
   }
   return found
+}
+
+// its lines, one for each direction it can go in, from the nearest square to the farthest
+// (Henry, Dec 24: for a rook or a bishop only the farthest is asked for)
+export function linesOf(piece, from, own = [], theirs = []) {
+  const all = reach(piece, from, own, theirs)
+  return LINES[piece].map((way) => {
+    const line = []
+    for (let to = step(from, way); to && all.includes(to); to = step(to, way)) {
+      line.push(to)
+      if (theirs.includes(to)) break
+    }
+    return line
+  }).filter((line) => line.length)
 }
 
 // the shortest way, as squares, until done(square, the pawns left); null when there's none
@@ -69,7 +83,7 @@ export function reachPosition(piece, round) {
   return { at, own : [lines[0]], theirs : [lines[1]] }
 }
 
-// a star one, two, then three moves away. (A rook needs three only with its own pawns in the way)
+// a star one, two, then three moves away. (A rook or a bishop needs three only with its own pawns in the way)
 export function starPosition(piece, round) {
   for (;;) {
     const at = any(SQUARES), star = any(SQUARES)
@@ -93,6 +107,6 @@ export function takePosition(piece, round) {
     }
     if (theirs.length < pawns) continue
     const way = wayToTakeAll(piece, start, theirs)
-    if (way.length == pawns) return { at : start, own : [], theirs, fewest : pawns }
+    if (way?.length == pawns) return { at : start, own : [], theirs, fewest : pawns }
   }
 }

@@ -35,7 +35,8 @@
   // First Steps (Learn), for someone who has never played (Henry, Dec 24: "it starts off too
   // advanced"). No kings, no opponent, and nothing to lose:
   //   squares       Find the Square: a file, a rank, a square, then the name of a lit one
-  //   rook, knight  the piece alone: tap where it can go; bring it to the star; take the pawns
+  //   rook, bishop, knight  the piece alone: tap where it can go (the rook and the bishop: only
+  //                 the farthest square each way); bring it to the star; take the pawns
   // A round follows the last by itself. The positions are made up in firstSteps.js.
   // Everything can be tapped or said ("e four"). The words are plain, for a grown-up who has never
   // played: not childish (Henry, Dec 24).
@@ -54,14 +55,14 @@
            calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
   import { SQUARE_WORD_LIST, fileFromWord, rankFromWord } from '@/composables/parsePlay.js'
   import { positionToFen, fenToPosition, positionWords, sentenceWords } from '@/composables/boardRebuild.js'
-  import { SQUARES, reach, wayTo, wayToTakeAll, reachPosition, starPosition, takePosition,
+  import { SQUARES, reach, linesOf, wayTo, wayToTakeAll, reachPosition, starPosition, takePosition,
            REACH_ROUNDS, STAR_ROUNDS, TAKE_ROUNDS } from '@/composables/firstSteps.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
     wordsSaidTrigger : { type : Number, default : 0 },
-    what : { type : String, default : "squares" }       // squares, rook, knight
+    what : { type : String, default : "squares" }       // squares, rook, bishop, knight
   })
   const connectionStore = useConnectionStore()
   const windowSizeStore = useWindowSizeStore()
@@ -70,21 +71,28 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const wordlistBoard = "command done explain mute listen hint next again say repeat rook knight " + SQUARE_WORD_LIST
+  const wordlistBoard = "command done explain mute listen hint next again say repeat rook bishop knight " + SQUARE_WORD_LIST
   emit("word-list", wordlistBoard)
   const phrase = (text, parts = {}) => translatePhrase(text).replace(/\b[XY]\b/g, (x) => parts[x] ?? x)
   const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
 
   // ---- the texts
-  const letter = props.what == "knight" ? "n" : "r"
+  const letter = { knight : "n", bishop : "b" }[props.what] || "r"
+  const LONG = letter != "n"             // it moves along lines
   const T = {
     squares : { title : translatePhrase("Find the Square") },
     rook : { title : translatePhrase("The Rook"),
       how : translatePhrase("A rook moves in a straight line: up, down, left or right, any distance."),
-      reach : translatePhrase("Tap every square the rook can go to."),
+      reach : translatePhrase("Tap the farthest square the rook can go to, in each direction."),
       blocked : translatePhrase("Your own pawn blocks the rook. But it can take the black pawn."),
       star : translatePhrase("Bring the rook to the star."),
       take : translatePhrase("Take all the black pawns with your rook. They don't move.") },
+    bishop : { title : translatePhrase("The Bishop"),
+      how : translatePhrase("A bishop moves diagonally, any distance. It always stays on squares of the same color."),
+      reach : translatePhrase("Tap the farthest square the bishop can go to, in each direction."),
+      blocked : translatePhrase("Your own pawn blocks the bishop. But it can take the black pawn."),
+      star : translatePhrase("Bring the bishop to the star."),
+      take : translatePhrase("Take all the black pawns with your bishop. They don't move.") },
     knight : { title : translatePhrase("The Knight"),
       how : translatePhrase("A knight moves two squares in a straight line, then one to the side."),
       reach : translatePhrase("Tap every square the knight can go to."),
@@ -240,7 +248,8 @@
     progress.value = ""
     told.value = asked ? phrase("You got X of Y right the first time.", { X : firstTries, Y : asked }) : ""
     ask.value = props.what == "squares" ? translatePhrase("Done. You can now find any square by its name.") :
-                props.what == "rook" ? translatePhrase("Done. That's how the rook moves and takes.") : translatePhrase("Done. That's how the knight moves and takes.")
+                props.what == "rook" ? translatePhrase("Done. That's how the rook moves and takes.") :
+                props.what == "bishop" ? translatePhrase("Done. That's how the bishop moves and takes.") : translatePhrase("Done. That's how the knight moves and takes.")
     feedback.value = ""
     setToolbar()
     tell(ask.value)
@@ -289,9 +298,19 @@
       tell(feedback.value.slice(2))
       return
     }
-    found.push(square)
+    // along a line only the farthest counts, and then the whole line lights up
+    const lines = LONG ? linesOf(letter, piece.at, piece.own, piece.theirs) : all.map((s) => [s])
+    const line = lines.find((l) => l.includes(square))
+    if (line[line.length - 1] != square) {
+      setMarks({ ...greens(), [square] : "yellow" })
+      show(null, translatePhrase("It can go farther that way."))
+      tell(feedback.value)
+      return
+    }
+    found.push(...line)
     setMarks(greens())
-    if (found.length < all.length) { show(null, phrase("X of Y found", { X : found.length, Y : all.length })); return }
+    const done = lines.filter((l) => found.includes(l[0])).length
+    if (done < lines.length) { show(null, phrase("X of Y found", { X : done, Y : lines.length })); return }
     show(true, translatePhrase("That's all of them."))
     tell(feedback.value.slice(2))
     nextRound()
@@ -338,7 +357,7 @@
       setMarks(Object.fromEntries(SQUARES.filter((s) => s.includes(target)).map((s) => [s, "blue"])))
     }
     else if (k == "square") { wrong++; setMarks({ ...marks, [target] : "blue" }) }
-    else if (k == "reach") setMarks({ ...greens(), [canReach().find((s) => !found.includes(s))] : "blue" })
+    else if (k == "reach") setMarks({ ...greens(), [canReach().find((s) => !found.includes(s) && (!LONG || linesOf(letter, piece.at, piece.own, piece.theirs).some((l) => l[l.length - 1] == s)))] : "blue" })
     else {
       const way = k == "star" ? wayTo(letter, piece.at, piece.star, piece.own) : wayToTakeAll(letter, piece.at, piece.theirs)
       if (way?.length) setMarks({ [way[0]] : "blue" })

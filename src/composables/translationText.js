@@ -15350,12 +15350,76 @@ const phraseJson =
         "pt": "A torre se move em linha reta: para cima, para baixo, para a esquerda ou para a direita, a qualquer distância."
     },
     {
-        "en": "Tap every square the rook can go to.",
-        "es": "Toca todas las casillas a las que puede ir la torre.",
-        "fr": "Touche toutes les cases où la tour peut aller.",
-        "de": "Tippe auf alle Felder, auf die der Turm ziehen kann.",
-        "it": "Tocca tutte le caselle dove può andare la torre.",
-        "pt": "Toque em todas as casas para onde a torre pode ir."
+        "en": "Tap the farthest square the rook can go to, in each direction.",
+        "es": "Toca la casilla más lejana a la que puede ir la torre en cada dirección.",
+        "fr": "Touche la case la plus éloignée où la tour peut aller, dans chaque direction.",
+        "de": "Tippe in jeder Richtung auf das am weitesten entfernte Feld, das der Turm erreicht.",
+        "it": "Tocca la casella più lontana dove può andare la torre, in ogni direzione.",
+        "pt": "Toque na casa mais distante para onde a torre pode ir, em cada direção."
+    },
+    {
+        "en": "Tap the farthest square the bishop can go to, in each direction.",
+        "es": "Toca la casilla más lejana a la que puede ir el alfil en cada dirección.",
+        "fr": "Touche la case la plus éloignée où le fou peut aller, dans chaque direction.",
+        "de": "Tippe in jeder Richtung auf das am weitesten entfernte Feld, das der Läufer erreicht.",
+        "it": "Tocca la casella più lontana dove può andare l'alfiere, in ogni direzione.",
+        "pt": "Toque na casa mais distante para onde o bispo pode ir, em cada direção."
+    },
+    {
+        "en": "It can go farther that way.",
+        "es": "Puede ir más lejos en esa dirección.",
+        "fr": "On peut aller plus loin dans cette direction.",
+        "de": "In dieser Richtung geht es noch weiter.",
+        "it": "Può andare più lontano in quella direzione.",
+        "pt": "Dá para ir mais longe nessa direção."
+    },
+    {
+        "en": "The Bishop",
+        "es": "El alfil",
+        "fr": "Le fou",
+        "de": "Der Läufer",
+        "it": "L'alfiere",
+        "pt": "O bispo"
+    },
+    {
+        "en": "A bishop moves diagonally, any distance. It always stays on squares of the same color.",
+        "es": "El alfil se mueve en diagonal, cualquier distancia. Siempre se queda en casillas del mismo color.",
+        "fr": "Le fou se déplace en diagonale, sur n'importe quelle distance. Il reste toujours sur des cases de la même couleur.",
+        "de": "Der Läufer zieht schräg, beliebig weit. Er bleibt immer auf Feldern derselben Farbe.",
+        "it": "L'alfiere si muove in diagonale, a qualsiasi distanza. Resta sempre su caselle dello stesso colore.",
+        "pt": "O bispo se move na diagonal, a qualquer distância. Ele fica sempre em casas da mesma cor."
+    },
+    {
+        "en": "Your own pawn blocks the bishop. But it can take the black pawn.",
+        "es": "Tu propio peón bloquea el alfil. Pero puede capturar el peón negro.",
+        "fr": "Ton propre pion bloque le fou. Mais il peut prendre le pion noir.",
+        "de": "Dein eigener Bauer steht dem Läufer im Weg. Aber er kann den schwarzen Bauern schlagen.",
+        "it": "Il tuo pedone blocca l'alfiere. Ma può prendere il pedone nero.",
+        "pt": "O seu próprio peão bloqueia o bispo. Mas ele pode capturar o peão preto."
+    },
+    {
+        "en": "Bring the bishop to the star.",
+        "es": "Lleva el alfil a la estrella.",
+        "fr": "Amène le fou à l'étoile.",
+        "de": "Bring den Läufer zum Stern.",
+        "it": "Porta l'alfiere alla stella.",
+        "pt": "Leve o bispo até a estrela."
+    },
+    {
+        "en": "Take all the black pawns with your bishop. They don't move.",
+        "es": "Captura todos los peones negros con tu alfil. No se mueven.",
+        "fr": "Prends tous les pions noirs avec ton fou. Ils ne bougent pas.",
+        "de": "Schlage alle schwarzen Bauern mit deinem Läufer. Sie ziehen nicht.",
+        "it": "Prendi tutti i pedoni neri con il tuo alfiere. Non si muovono.",
+        "pt": "Capture todos os peões pretos com o seu bispo. Eles não se movem."
+    },
+    {
+        "en": "Done. That's how the bishop moves and takes.",
+        "es": "Listo. Así se mueve y captura el alfil.",
+        "fr": "Terminé. Voilà comment le fou se déplace et prend.",
+        "de": "Fertig. So zieht und schlägt der Läufer.",
+        "it": "Fatto. Così l'alfiere si muove e prende.",
+        "pt": "Pronto. É assim que o bispo se move e captura."
     },
     {
         "en": "Your own pawn blocks the rook. But it can take the black pawn.",
