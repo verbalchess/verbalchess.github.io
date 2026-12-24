@@ -19,6 +19,7 @@ from playwright.sync_api import sync_playwright
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("book"); ap.add_argument("menu"); ap.add_argument("lessons", nargs="*")
 ap.add_argument("--url", default="http://localhost:5173/"); ap.add_argument("--shots")
+ap.add_argument("--under", default="Interactive Books", help="the menu the book is in (First Steps)")
 a = ap.parse_args()
 book = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "lessons", a.book + ".json"), encoding="utf-8"))
 order = [(c, s, i) for c in book["chapters"] for s in c["sections"] for i in s["lessons"]]
@@ -43,6 +44,7 @@ with sync_playwright() as p:
         for (const k of ["lessonsOpen", "lessonsOpen." + book]) localStorage.setItem(k, JSON.stringify(open)) }""", [a.book, opened])
     page.reload()
     page.get_by_text("Learn & My Games").locator("visible=true").first.click(timeout=30000)
+    if a.under: page.get_by_text(a.under, exact=True).locator("visible=true").first.click(timeout=15000)
     page.get_by_text(a.menu).locator("visible=true").first.click(timeout=15000)
     page.wait_for_timeout(1500)
 

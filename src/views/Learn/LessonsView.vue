@@ -123,7 +123,7 @@
   import { warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { storage } from '@/composables/profileStorage.js'
   import { endgameCombos, askedCombo } from '@/composables/endgameData.js'
-  import { openedFrom } from '@/composables/menuReturn.js'
+  import { openedFrom, menuToReturnTo } from '@/composables/menuReturn.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -974,7 +974,7 @@
 
   function topline(what) {
     if (what == "microphone") setMuted(!microphoneIsMuted.value)
-    else if (what == "done" && showState.value == SHOW_LIST) emit("where-next", "/learnmenu")
+    else if (what == "done" && showState.value == SHOW_LIST) emit("where-next", menuToReturnTo(about.where, "/learnmenu"))
     else if (what == "done") showList()
   }
   function setMuted(muted) {

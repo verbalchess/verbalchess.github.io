@@ -4890,6 +4890,46 @@ const rawJson = [
         "de": "grundlagen",
         "it": "fondamenti",
         "pt": "fundamentos"
+    },
+    {
+        "en": "books",
+        "es": "libros",
+        "fr": "livres",
+        "de": "bücher",
+        "it": "libri",
+        "pt": "livros"
+    },
+    {
+        "en": "find",
+        "es": "encontrar",
+        "fr": "trouver",
+        "de": "finden",
+        "it": "trova",
+        "pt": "encontrar"
+    },
+    {
+        "en": "squares",
+        "es": "casillas",
+        "fr": "cases",
+        "de": "felder",
+        "it": "caselle",
+        "pt": "casas"
+    },
+    {
+        "en": "steps",
+        "es": "pasos",
+        "fr": "pas",
+        "de": "schritte",
+        "it": "passi",
+        "pt": "passos"
+    },
+    {
+        "en": "lessons",
+        "es": "lecciones",
+        "fr": "leçons",
+        "de": "lektionen",
+        "it": "lezioni",
+        "pt": "lições"
     }
 ]
 
@@ -15254,12 +15294,316 @@ const phraseJson =
         "pt": "Senso comum no xadrez, de Lasker"
     },
     {
-        "en": "First Steps in Chess",
-        "es": "Primeros pasos en ajedrez",
-        "fr": "Premiers pas aux échecs",
-        "de": "Erste Schritte im Schach",
-        "it": "Primi passi negli scacchi",
-        "pt": "Primeiros passos no xadrez"
+        "en": "First Lessons",
+        "es": "Primeras lecciones",
+        "fr": "Premières leçons",
+        "de": "Erste Lektionen",
+        "it": "Prime lezioni",
+        "pt": "Primeiras lições"
+    },
+    {
+        "en": "First Steps",
+        "es": "Primeros pasos",
+        "fr": "Premiers pas",
+        "de": "Erste Schritte",
+        "it": "Primi passi",
+        "pt": "Primeiros passos"
+    },
+    {
+        "en": "Interactive Books",
+        "es": "Libros interactivos",
+        "fr": "Livres interactifs",
+        "de": "Interaktive Bücher",
+        "it": "Libri interattivi",
+        "pt": "Livros interativos"
+    },
+    {
+        "en": "Find the Square",
+        "es": "Encuentra la casilla",
+        "fr": "Trouve la case",
+        "de": "Finde das Feld",
+        "it": "Trova la casella",
+        "pt": "Encontre a casa"
+    },
+    {
+        "en": "The Rook",
+        "es": "La torre",
+        "fr": "La tour",
+        "de": "Der Turm",
+        "it": "La torre",
+        "pt": "A torre"
+    },
+    {
+        "en": "The Knight",
+        "es": "El caballo",
+        "fr": "Le cavalier",
+        "de": "Der Springer",
+        "it": "Il cavallo",
+        "pt": "O cavalo"
+    },
+    {
+        "en": "A rook moves in a straight line: up, down, left or right, any distance.",
+        "es": "La torre se mueve en línea recta: arriba, abajo, a la izquierda o a la derecha, cualquier distancia.",
+        "fr": "La tour se déplace en ligne droite : en haut, en bas, à gauche ou à droite, sur n'importe quelle distance.",
+        "de": "Der Turm zieht in gerader Linie: nach oben, unten, links oder rechts, beliebig weit.",
+        "it": "La torre si muove in linea retta: su, giù, a sinistra o a destra, a qualsiasi distanza.",
+        "pt": "A torre se move em linha reta: para cima, para baixo, para a esquerda ou para a direita, a qualquer distância."
+    },
+    {
+        "en": "Tap every square the rook can go to.",
+        "es": "Toca todas las casillas a las que puede ir la torre.",
+        "fr": "Touche toutes les cases où la tour peut aller.",
+        "de": "Tippe auf alle Felder, auf die der Turm ziehen kann.",
+        "it": "Tocca tutte le caselle dove può andare la torre.",
+        "pt": "Toque em todas as casas para onde a torre pode ir."
+    },
+    {
+        "en": "Your own pawn blocks the rook. But it can take the black pawn.",
+        "es": "Tu propio peón bloquea la torre. Pero puede capturar el peón negro.",
+        "fr": "Ton propre pion bloque la tour. Mais elle peut prendre le pion noir.",
+        "de": "Dein eigener Bauer steht dem Turm im Weg. Aber er kann den schwarzen Bauern schlagen.",
+        "it": "Il tuo pedone blocca la torre. Ma può prendere il pedone nero.",
+        "pt": "O seu próprio peão bloqueia a torre. Mas ela pode capturar o peão preto."
+    },
+    {
+        "en": "Bring the rook to the star.",
+        "es": "Lleva la torre a la estrella.",
+        "fr": "Amène la tour à l'étoile.",
+        "de": "Bring den Turm zum Stern.",
+        "it": "Porta la torre alla stella.",
+        "pt": "Leve a torre até a estrela."
+    },
+    {
+        "en": "Take all the black pawns with your rook. They don't move.",
+        "es": "Captura todos los peones negros con tu torre. No se mueven.",
+        "fr": "Prends tous les pions noirs avec ta tour. Ils ne bougent pas.",
+        "de": "Schlage alle schwarzen Bauern mit deinem Turm. Sie ziehen nicht.",
+        "it": "Prendi tutti i pedoni neri con la tua torre. Non si muovono.",
+        "pt": "Capture todos os peões pretos com a sua torre. Eles não se movem."
+    },
+    {
+        "en": "A knight moves two squares in a straight line, then one to the side.",
+        "es": "El caballo se mueve dos casillas en línea recta y luego una hacia un lado.",
+        "fr": "Le cavalier avance de deux cases en ligne droite, puis d'une case sur le côté.",
+        "de": "Der Springer zieht zwei Felder geradeaus und dann eins zur Seite.",
+        "it": "Il cavallo si muove di due caselle in linea retta, poi di una di lato.",
+        "pt": "O cavalo anda duas casas em linha reta e depois uma para o lado."
+    },
+    {
+        "en": "Tap every square the knight can go to.",
+        "es": "Toca todas las casillas a las que puede ir el caballo.",
+        "fr": "Touche toutes les cases où le cavalier peut aller.",
+        "de": "Tippe auf alle Felder, auf die der Springer ziehen kann.",
+        "it": "Tocca tutte le caselle dove può andare il cavallo.",
+        "pt": "Toque em todas as casas para onde o cavalo pode ir."
+    },
+    {
+        "en": "The knight is the only piece that can jump over others. These pawns don't stop it.",
+        "es": "El caballo es la única pieza que puede saltar por encima de otras. Estos peones no lo detienen.",
+        "fr": "Le cavalier est la seule pièce qui peut sauter par-dessus les autres. Ces pions ne l'arrêtent pas.",
+        "de": "Der Springer ist die einzige Figur, die über andere springen kann. Diese Bauern halten ihn nicht auf.",
+        "it": "Il cavallo è l'unico pezzo che può saltare gli altri. Questi pedoni non lo fermano.",
+        "pt": "O cavalo é a única peça que pode pular as outras. Estes peões não o impedem."
+    },
+    {
+        "en": "Bring the knight to the star.",
+        "es": "Lleva el caballo a la estrella.",
+        "fr": "Amène le cavalier à l'étoile.",
+        "de": "Bring den Springer zum Stern.",
+        "it": "Porta il cavallo alla stella.",
+        "pt": "Leve o cavalo até a estrela."
+    },
+    {
+        "en": "Take all the black pawns with your knight. They don't move.",
+        "es": "Captura todos los peones negros con tu caballo. No se mueven.",
+        "fr": "Prends tous les pions noirs avec ton cavalier. Ils ne bougent pas.",
+        "de": "Schlage alle schwarzen Bauern mit deinem Springer. Sie ziehen nicht.",
+        "it": "Prendi tutti i pedoni neri con il tuo cavallo. Non si muovono.",
+        "pt": "Capture todos os peões pretos com o seu cavalo. Eles não se movem."
+    },
+    {
+        "en": "Files go up and down the board. Each one has a letter, from a to h.",
+        "es": "Las columnas van de abajo arriba. Cada una tiene una letra, de la a a la h.",
+        "fr": "Les colonnes vont de bas en haut. Chacune a une lettre, de a à h.",
+        "de": "Linien gehen von unten nach oben. Jede hat einen Buchstaben, von a bis h.",
+        "it": "Le colonne vanno dal basso in alto. Ognuna ha una lettera, dalla a alla h.",
+        "pt": "As colunas vão de baixo para cima. Cada uma tem uma letra, de a até h."
+    },
+    {
+        "en": "Tap any square on the X file.",
+        "es": "Toca cualquier casilla de la columna X.",
+        "fr": "Touche n'importe quelle case de la colonne X.",
+        "de": "Tippe auf irgendein Feld der Linie X.",
+        "it": "Tocca una casella qualsiasi della colonna X.",
+        "pt": "Toque em qualquer casa da coluna X."
+    },
+    {
+        "en": "Ranks go across the board. Each one has a number, from 1 to 8.",
+        "es": "Las filas van de lado a lado. Cada una tiene un número, del 1 al 8.",
+        "fr": "Les rangées vont d'un côté à l'autre. Chacune a un numéro, de 1 à 8.",
+        "de": "Reihen gehen von links nach rechts. Jede hat eine Zahl, von 1 bis 8.",
+        "it": "Le traverse vanno da un lato all'altro. Ognuna ha un numero, da 1 a 8.",
+        "pt": "As fileiras vão de um lado ao outro. Cada uma tem um número, de 1 a 8."
+    },
+    {
+        "en": "Tap any square on rank X.",
+        "es": "Toca cualquier casilla de la fila X.",
+        "fr": "Touche n'importe quelle case de la rangée X.",
+        "de": "Tippe auf irgendein Feld der Reihe X.",
+        "it": "Tocca una casella qualsiasi della traversa X.",
+        "pt": "Toque em qualquer casa da fileira X."
+    },
+    {
+        "en": "Every square has a name. Say the letter first, then the number.",
+        "es": "Cada casilla tiene un nombre. Primero la letra, luego el número.",
+        "fr": "Chaque case a un nom. D'abord la lettre, puis le chiffre.",
+        "de": "Jedes Feld hat einen Namen. Zuerst der Buchstabe, dann die Zahl.",
+        "it": "Ogni casella ha un nome. Prima la lettera, poi il numero.",
+        "pt": "Cada casa tem um nome. Primeiro a letra, depois o número."
+    },
+    {
+        "en": "Tap X.",
+        "es": "Toca X.",
+        "fr": "Touche X.",
+        "de": "Tippe auf X.",
+        "it": "Tocca X.",
+        "pt": "Toque em X."
+    },
+    {
+        "en": "Now the other way around.",
+        "es": "Ahora al revés.",
+        "fr": "Maintenant, l'inverse.",
+        "de": "Jetzt andersherum.",
+        "it": "Ora al contrario.",
+        "pt": "Agora ao contrário."
+    },
+    {
+        "en": "What is the name of the blue square?",
+        "es": "¿Cómo se llama la casilla azul?",
+        "fr": "Comment s'appelle la case bleue ?",
+        "de": "Wie heißt das blaue Feld?",
+        "it": "Come si chiama la casella blu?",
+        "pt": "Qual é o nome da casa azul?"
+    },
+    {
+        "en": "You got X of Y right the first time.",
+        "es": "Acertaste X de Y a la primera.",
+        "fr": "Tu as eu X sur Y du premier coup.",
+        "de": "Du hattest X von Y gleich beim ersten Mal richtig.",
+        "it": "Ne hai indovinate X su Y al primo colpo.",
+        "pt": "Você acertou X de Y na primeira vez."
+    },
+    {
+        "en": "Done. You can now find any square by its name.",
+        "es": "Listo. Ya puedes encontrar cualquier casilla por su nombre.",
+        "fr": "Terminé. Tu peux maintenant trouver n'importe quelle case par son nom.",
+        "de": "Fertig. Du findest jetzt jedes Feld nach seinem Namen.",
+        "it": "Fatto. Ora sai trovare qualsiasi casella dal suo nome.",
+        "pt": "Pronto. Agora você sabe encontrar qualquer casa pelo nome."
+    },
+    {
+        "en": "Done. That's how the rook moves and takes.",
+        "es": "Listo. Así se mueve y captura la torre.",
+        "fr": "Terminé. Voilà comment la tour se déplace et prend.",
+        "de": "Fertig. So zieht und schlägt der Turm.",
+        "it": "Fatto. Così la torre si muove e prende.",
+        "pt": "Pronto. É assim que a torre se move e captura."
+    },
+    {
+        "en": "Done. That's how the knight moves and takes.",
+        "es": "Listo. Así se mueve y captura el caballo.",
+        "fr": "Terminé. Voilà comment le cavalier se déplace et prend.",
+        "de": "Fertig. So zieht und schlägt der Springer.",
+        "it": "Fatto. Così il cavallo si muove e prende.",
+        "pt": "Pronto. É assim que o cavalo se move e captura."
+    },
+    {
+        "en": "Yes!",
+        "es": "¡Sí!",
+        "fr": "Oui !",
+        "de": "Ja!",
+        "it": "Sì!",
+        "pt": "Sim!"
+    },
+    {
+        "en": "Yes! That's X.",
+        "es": "¡Sí! Es X.",
+        "fr": "Oui ! C'est X.",
+        "de": "Ja! Das ist X.",
+        "it": "Sì! È X.",
+        "pt": "Sim! É X."
+    },
+    {
+        "en": "No, it isn't X. Try again.",
+        "es": "No, no es X. Prueba otra vez.",
+        "fr": "Non, ce n'est pas X. Essaie encore.",
+        "de": "Nein, es ist nicht X. Versuch es noch einmal.",
+        "it": "No, non è X. Riprova.",
+        "pt": "Não, não é X. Tente de novo."
+    },
+    {
+        "en": "That's X. Try again.",
+        "es": "Esa es X. Prueba otra vez.",
+        "fr": "Ça, c'est X. Essaie encore.",
+        "de": "Das ist X. Versuch es noch einmal.",
+        "it": "Quella è X. Riprova.",
+        "pt": "Essa é X. Tente de novo."
+    },
+    {
+        "en": "It can't go to X.",
+        "es": "No puede ir a X.",
+        "fr": "Impossible d'aller en X.",
+        "de": "Nach X geht es nicht.",
+        "it": "Non può andare in X.",
+        "pt": "Não pode ir para X."
+    },
+    {
+        "en": "X of Y found",
+        "es": "Encontradas: X de Y",
+        "fr": "Trouvées : X sur Y",
+        "de": "Gefunden: X von Y",
+        "it": "Trovate: X su Y",
+        "pt": "Encontradas: X de Y"
+    },
+    {
+        "en": "That's all of them.",
+        "es": "Esas son todas.",
+        "fr": "Elles y sont toutes.",
+        "de": "Das sind alle.",
+        "it": "Ci sono tutte.",
+        "pt": "São todas."
+    },
+    {
+        "en": "The star is on X.",
+        "es": "La estrella está en X.",
+        "fr": "L'étoile est en X.",
+        "de": "Der Stern ist auf X.",
+        "it": "La stella è in X.",
+        "pt": "A estrela está em X."
+    },
+    {
+        "en": "Moves: X. That's the fewest possible.",
+        "es": "Jugadas: X. Es el mínimo posible.",
+        "fr": "Coups : X. C'est le minimum possible.",
+        "de": "Züge: X. Weniger geht nicht.",
+        "it": "Mosse: X. È il minimo possibile.",
+        "pt": "Lances: X. É o mínimo possível."
+    },
+    {
+        "en": "Moves: X. It can be done in Y.",
+        "es": "Jugadas: X. Se puede hacer en Y.",
+        "fr": "Coups : X. C'est possible en Y.",
+        "de": "Züge: X. Es geht in Y.",
+        "it": "Mosse: X. Si può fare in Y.",
+        "pt": "Lances: X. Dá para fazer em Y."
+    },
+    {
+        "en": "Its file is X.",
+        "es": "Su columna es la X.",
+        "fr": "Sa colonne est X.",
+        "de": "Die Linie ist X.",
+        "it": "La sua colonna è la X.",
+        "pt": "A coluna é a X."
     }
 ]
 

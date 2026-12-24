@@ -237,7 +237,7 @@
     </RepertoireImportView>
   </div>
   <div v-if="showState == SHOW_LEARN_MENU" :key="showTrigger">
-    <LearnMenuView
+    <LearnMenuView :menu="learnMenu"
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
                   @where-next="whereNext"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
@@ -252,6 +252,15 @@
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
       >
     </EndgameView>
+  </div>
+  <div v-if="showState == SHOW_FIRST_STEPS" :key="showTrigger">
+    <FirstStepsView :what="firstStep"
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  @string-to-speak="stringToSpeak"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </FirstStepsView>
   </div>
   <div v-if="showState == SHOW_LESSONS" :key="showTrigger">
     <LessonsView :bookId="lessonsBook"
@@ -565,6 +574,7 @@
   import MyGamesView from '@/views/Openings/MyGamesView.vue';
   import LearnWithCoachView from '@/views/Learn/LearnWithCoachView.vue';
   import LearnMenuView from '@/views/Learn/LearnMenuView.vue';
+  import FirstStepsView from '@/views/Learn/FirstStepsView.vue';
   import ExercisesView from '@/views/Learn/ExercisesView.vue';
   import EndgameView from '@/views/Learn/EndgameView.vue';
   import { currentId } from '@/composables/repertoireData.js';
@@ -706,6 +716,9 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_EXERCISES = 103          // Learn & My Games > Exercises: Their Threats, Your Checks, ...
   const SHOW_LESSONS = 106           // Learn & My Games > the interactive books
   const lessonsBook = ref(BOOKS[0].id)
+  const SHOW_FIRST_STEPS = 107       // Learn & My Games > First Steps: the squares, a piece alone
+  const learnMenu = ref("learn")     // (or one under it: "firststeps", "books")
+  const firstStep = ref("squares")   // (or "rook", "knight")
   const SHOW_ENDGAMES = 105          // Learn & My Games > Endgame Trainer
   const SHOW_EXPLORER = 84
   const SHOW_OPENINGS_MENU = 85
@@ -1214,7 +1227,7 @@ import { storage } from '@/composables/profileStorage.js'
         SHOW_PUZZLES, SHOW_PUZZLE_MENU, SHOW_PUZZLE_HISTORY,
         SHOW_EXPLORER, SHOW_OPENINGS_MENU, SHOW_REPERTOIRES, SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL,
         SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_REPERTOIRE_IMPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS,
-        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_GAME_REVIEW, SHOW_LEARN_MENU, SHOW_EXERCISES, SHOW_ENDGAMES, SHOW_LESSONS]
+        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_GAME_REVIEW, SHOW_LEARN_MENU, SHOW_EXERCISES, SHOW_ENDGAMES, SHOW_LESSONS, SHOW_FIRST_STEPS]
 
   function stringToSpeak(usePlayerVoice,whatToSay,asked) {
     console.log("********** STRING",usePlayerVoice,whatToSay,asked ? "(spoken on a quiet screen)" : "",audioContext?.state)
@@ -1846,7 +1859,7 @@ import { storage } from '@/composables/profileStorage.js'
         "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
         "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
         "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
-        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/exercises", "/endgames", ...BOOKS.map((b) => b.where) ]
+        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/firststepsmenu", "/booksmenu", "/firststeps_squares", "/firststeps_rook", "/firststeps_knight", "/exercises", "/endgames", ...BOOKS.map((b) => b.where) ]
 
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
@@ -2037,7 +2050,16 @@ import { storage } from '@/composables/profileStorage.js'
       case "/learnwithcoach" :
         showState.value = SHOW_LEARN_WITH_COACH
         break
+      case "/firststeps_squares" :
+      case "/firststeps_rook" :
+      case "/firststeps_knight" :
+        firstStep.value = destination.split("_")[1]
+        showState.value = SHOW_FIRST_STEPS
+        break
       case "/learnmenu" :
+      case "/firststepsmenu" :
+      case "/booksmenu" :
+        learnMenu.value = { "/firststepsmenu" : "firststeps", "/booksmenu" : "books" }[destination] || "learn"
         showState.value = SHOW_LEARN_MENU
         break
       case "/exercises" :

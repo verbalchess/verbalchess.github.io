@@ -11,6 +11,7 @@
 //            (LearnMenuView.vue), all known to the speech recognizers (scripts/check_voice_words.py)
 //   where    its address in the app
 //   help     its help page's name
+//   beginner it's in the First Steps menu, not in Interactive Books
 //   openKey  where the chapters left open are kept
 // Only the book that's opened is loaded.
 
@@ -21,7 +22,7 @@ export const BOOKS = [
   { id : "common_sense", menu : "Common Sense in Chess by Lasker", words : ["common", "sense"],
     where : "/commonsense", help : "common_sense", openKey : "lessonsOpen.common_sense",
     load : () => import('./common_sense.json') },
-  { id : "first_steps", menu : "First Steps in Chess", words : ["first", "steps"],
+  { id : "first_steps", menu : "First Lessons", words : ["lessons", "first"], beginner : true,
     where : "/firststeps", help : "first_steps", openKey : "lessonsOpen.first_steps",
     load : () => import('./first_steps.json') },
 ]

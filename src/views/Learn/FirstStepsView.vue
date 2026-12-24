@@ -1,0 +1,476 @@
+<template>
+  <ion-page id="firststeps-page">
+    <ion-content>
+
+      <div v-if="showState == SHOW_EXPLAINTOUR">
+        <ExplainTour screen="first_steps_board" :wordsSpoken="explainTourWordsSpoken" :wordsSpokenTrigger="explainTourWordsSpokenTrigger"
+                     @toolbar-click="explainTourToolbarClick" />
+      </div>
+
+      <div v-show="showState == SHOW_BOARD">
+        <TopLine :style="styleTopline" :title="title" :microphoneIsMuted="microphoneIsMuted" @topline-click="topline"/>
+        <div :style="styleMiddle">
+          <div id="firststeps-board" :style="styleBoard" aria-hidden="true">
+            <CMChessboard :fen="boardFen" :validMoves="validMoves" orientation="white" :boardSize="boardSize" :flagBadMove="validMoves.length > 0"
+                          :sideCarPiece="moving ? '' : 'markup'" :setSquareColor="squareMarks" @move-made="tapped" @board-move="dragged" />
+            <div v-if="starStyle" class="fs-star" :style="starStyle">★</div>
+          </div>
+          <div id="firststeps-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+            <div class="fs-progress">{{ progress }}</div>
+            <div v-if="told" class="fs-told">{{ told }}</div>
+            <div v-if="ask" class="fs-ask" aria-live="polite">{{ ask }}</div>
+            <div v-if="choices.length" class="fs-choices">
+              <ion-button v-for="c in choices" :key="c" size="large" @click="answer(c)">{{ c }}</ion-button>
+            </div>
+            <div v-if="feedback" class="fs-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
+          </div>
+        </div>
+        <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
+      </div>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup>
+  // First Steps (Learn), for someone who has never played (Henry, Dec 24: "it starts off too
+  // advanced"). No kings, no opponent, and nothing to lose:
+  //   squares       Find the Square: a file, a rank, a square, then the name of a lit one
+  //   rook, knight  the piece alone: tap where it can go; bring it to the star; take the pawns
+  // A round follows the last by itself. The positions are made up in firstSteps.js.
+  // Everything can be tapped or said ("e four"). The words are plain, for a grown-up who has never
+  // played: not childish (Henry, Dec 24).
+
+  import { IonPage, IonContent, IonButton } from '@ionic/vue'
+  import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+  import CMChessboard from '@/components/CMChessboard.vue'
+  import ToolBar from '@/components/ToolBar.vue'
+  import TopLine from '@/components/TopLine.vue'
+  import ExplainTour from '@/components/ExplainTour.vue'
+  import { useConnectionStore } from '@/stores/connectionStore'
+  import { useWindowSizeStore } from '@/stores/windowSizeStore'
+  import { doStartupCheck } from '@/composables/startupCheck.js'
+  import { translatePhrase } from '@/composables/translation'
+  import { buildStyleToolbar, buildStyleTopline, availableWidthHeight, buildStyleMiddle,
+           calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
+  import { SQUARE_WORD_LIST, fileFromWord, rankFromWord } from '@/composables/parsePlay.js'
+  import { positionToFen, fenToPosition, positionWords, sentenceWords } from '@/composables/boardRebuild.js'
+  import { SQUARES, reach, wayTo, wayToTakeAll, reachPosition, starPosition, takePosition,
+           REACH_ROUNDS, STAR_ROUNDS, TAKE_ROUNDS } from '@/composables/firstSteps.js'
+
+  const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
+  const props = defineProps({
+    wordsSaid : { type : String, default : "" },
+    wordsSaidTrigger : { type : Number, default : 0 },
+    what : { type : String, default : "squares" }       // squares, rook, knight
+  })
+  const connectionStore = useConnectionStore()
+  const windowSizeStore = useWindowSizeStore()
+  const isDark = ref(connectionStore.getDarkmode != "light")
+  const fileWords = connectionStore.getFileWords
+  const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
+  emit("mic-is-muted", microphoneIsMuted.value)
+
+  const wordlistBoard = "command done explain mute listen hint next again say repeat rook knight " + SQUARE_WORD_LIST
+  emit("word-list", wordlistBoard)
+  const phrase = (text, parts = {}) => translatePhrase(text).replace(/\b[XY]\b/g, (x) => parts[x] ?? x)
+  const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
+
+  // ---- the texts
+  const letter = props.what == "knight" ? "n" : "r"
+  const T = {
+    squares : { title : translatePhrase("Find the Square") },
+    rook : { title : translatePhrase("The Rook"),
+      how : translatePhrase("A rook moves in a straight line: up, down, left or right, any distance."),
+      reach : translatePhrase("Tap every square the rook can go to."),
+      blocked : translatePhrase("Your own pawn blocks the rook. But it can take the black pawn."),
+      star : translatePhrase("Bring the rook to the star."),
+      take : translatePhrase("Take all the black pawns with your rook. They don't move.") },
+    knight : { title : translatePhrase("The Knight"),
+      how : translatePhrase("A knight moves two squares in a straight line, then one to the side."),
+      reach : translatePhrase("Tap every square the knight can go to."),
+      blocked : translatePhrase("The knight is the only piece that can jump over others. These pawns don't stop it."),
+      star : translatePhrase("Bring the knight to the star."),
+      take : translatePhrase("Take all the black pawns with your knight. They don't move.") }
+  }[props.what]
+  const title = T.title
+
+  // ---- the parts, each with its rounds, one after the other
+  const PARTS = props.what == "squares"
+    ? [{ kind : "file", rounds : 3 }, { kind : "rank", rounds : 3 }, { kind : "square", rounds : 5 }, { kind : "name", rounds : 5 }]
+    : [{ kind : "reach", rounds : REACH_ROUNDS }, { kind : "star", rounds : STAR_ROUNDS }, { kind : "take", rounds : TAKE_ROUNDS }]
+  const total = PARTS.reduce((sum, p) => sum + p.rounds, 0)
+  let part = 0, round = 0, over = false
+  let wrong = 0, firstTries = 0, asked = 0       // (for the squares)
+  let target = ""                                // what's to be found: "e", "4" or "e4"
+  let last = ""
+  let piece = null, found = [], moves = 0        // { at, own, theirs, star, fewest }
+  let busy = false, run = 0
+  const progress = ref(""), told = ref(""), ask = ref(""), feedback = ref(""), feedbackClass = ref("")
+  const choices = ref([])
+  const kind = () => PARTS[part].kind
+
+  async function pause(ms) {
+    const mine = run
+    await new Promise((resolve) => setTimeout(resolve, ms))
+    return mine == run
+  }
+  function show(good, text) {
+    feedback.value = (good ? "✓ " : good === false ? "✗ " : "") + text
+    feedbackClass.value = good ? "fs-good" : good === false ? "fs-bad" : ""
+    nextTick(() => { const e = document.getElementById("firststeps-text"); if (e) e.scrollTop = e.scrollHeight })      // (a small phone)
+  }
+
+  // ---- the board
+  const boardFen = ref("8/8/8/8/8/8/8/8 w - - 0 1")
+  const validMoves = ref([]), moving = ref(false), squareMarks = ref([])
+  let marks = {}                                 // square : color
+  let spaces = ""
+  function setMarks(now) {
+    marks = now
+    squareMarks.value = []
+    nextTick(() => { if (marks == now) squareMarks.value = Object.entries(now).map(([square, color]) => ({ square, color })) })
+  }
+  const number = (square) => (8 - square[1]) * 8 + "abcdefgh".indexOf(square[0])
+  function showPiece() {
+    const position = {}
+    if (piece) {
+      piece.own.forEach((s) => position[s] = "wp")
+      piece.theirs.forEach((s) => position[s] = "bp")
+      position[piece.at] = "w" + letter
+    }
+    spaces = spaces.length > 32 ? "" : spaces + " "
+    boardFen.value = positionToFen(position) + " w - - 0 1" + spaces
+    validMoves.value = piece && moving.value ? reach(letter, piece.at, piece.own, piece.theirs).map((to) => ({ from : number(piece.at), to : number(to), square : to })) : []
+    placeStar()
+  }
+  // the star lies over the board, where its square is
+  const starStyle = ref(null)
+  function placeStar() {
+    starStyle.value = null
+    if (!piece?.star) return
+    nextTick(() => {
+      const board = document.getElementById("firststeps-board"), square = piece?.star && board?.querySelector(`[data-square="${piece.star}"]`)
+      if (!square) return
+      const b = board.getBoundingClientRect(), s = square.getBoundingClientRect()
+      starStyle.value = { left : s.left - b.left + "px", top : s.top - b.top + "px", width : s.width + "px", height : s.height + "px",
+                          "line-height" : s.height + "px", "font-size" : s.height * 0.8 + "px" }
+    })
+  }
+
+  // ---- a round
+  const any = (list) => list[Math.floor(Math.random() * list.length)]
+  function another(list) {                       // (not the same twice in a row)
+    do { target = any(list) } while (target == last)
+    last = target
+  }
+  function startRound(speak = true) {
+    run++
+    busy = over = false
+    wrong = moves = 0
+    found = []
+    feedback.value = ""
+    choices.value = []
+    const before = PARTS.slice(0, part).reduce((sum, p) => sum + p.rounds, 0)
+    progress.value = before + round + 1 + " / " + total
+    const k = kind()
+    moving.value = k == "star" || k == "take"
+    told.value = ""
+    if (k == "file") {
+      if (round == 0) told.value = translatePhrase("Files go up and down the board. Each one has a letter, from a to h.")
+      another([..."abcdefgh"])
+      ask.value = phrase("Tap any square on the X file.", { X : target })
+    }
+    else if (k == "rank") {
+      if (round == 0) told.value = translatePhrase("Ranks go across the board. Each one has a number, from 1 to 8.")
+      another([..."12345678"])
+      ask.value = phrase("Tap any square on rank X.", { X : target })
+    }
+    else if (k == "square") {
+      if (round == 0) told.value = translatePhrase("Every square has a name. Say the letter first, then the number.")
+      another(SQUARES)
+      ask.value = phrase("Tap X.", { X : target })
+    }
+    else if (k == "name") {
+      if (round == 0) told.value = translatePhrase("Now the other way around.")
+      another(SQUARES)
+      ask.value = translatePhrase("What is the name of the blue square?")
+      choices.value = fourNames(target)
+    }
+    else {
+      piece = k == "reach" ? reachPosition(letter, round) : k == "star" ? starPosition(letter, round) : takePosition(letter, round)
+      if (k == "reach") told.value = round == 2 ? T.blocked : T.how
+      ask.value = T[k]
+    }
+    setMarks(k == "name" ? { [target] : "blue" } : {})
+    showPiece()
+    setToolbar()
+    if (speak) say()
+  }
+  // the right name, the two halves the wrong way (d5 for e4), and others near it
+  function fourNames(square) {
+    const files = "abcdefgh", f = files.indexOf(square[0]), r = Number(square[1]) - 1
+    const list = [square]
+    const add = (x, y) => { const s = files[x] && y >= 0 && y < 8 ? files[x] + (y + 1) : null; if (s && !list.includes(s) && list.length < 4) list.push(s) }
+    add(r, f)
+    for (const [x, y] of [[1, 0], [0, 1], [-1, 0], [0, -1]].sort(() => Math.random() - 0.5)) add(f + x, r + y)
+    return list.sort()
+  }
+
+  async function nextRound() {
+    busy = true
+    if (!await pause(1500)) return
+    advance()
+  }
+  function advance() {
+    round++
+    if (round >= PARTS[part].rounds) { part++; round = 0 }
+    if (part >= PARTS.length) finish()
+    else startRound()
+  }
+  function finish() {
+    run++
+    over = true
+    busy = false
+    part = PARTS.length - 1
+    piece = null
+    moving.value = false
+    choices.value = []
+    setMarks({})
+    showPiece()
+    progress.value = ""
+    told.value = asked ? phrase("You got X of Y right the first time.", { X : firstTries, Y : asked }) : ""
+    ask.value = props.what == "squares" ? translatePhrase("Done. You can now find any square by its name.") :
+                props.what == "rook" ? translatePhrase("Done. That's how the rook moves and takes.") : translatePhrase("Done. That's how the knight moves and takes.")
+    feedback.value = ""
+    setToolbar()
+    tell(ask.value)
+  }
+  function again() {
+    part = round = firstTries = asked = 0
+    startRound()
+  }
+
+  // ---- an answer: a square, tapped or said
+  function answer(square) {
+    if (busy || over || !square) return
+    const k = kind()
+    if (k == "file" || k == "rank" || k == "square" || k == "name") findAnswer(k, square)
+    else if (k == "reach") reachAnswer(square)
+    else moveTo(square)
+  }
+  function findAnswer(k, square) {
+    const right = k == "file" ? square[0] == target : k == "rank" ? square[1] == target : square == target
+    if (right) {
+      asked++
+      if (!wrong) firstTries++
+      choices.value = []
+      setMarks({ [square] : "green" })
+      show(true, k == "file" || k == "rank" ? phrase("Yes! That's X.", { X : square }) : translatePhrase("Yes!"))
+      tell(feedback.value.slice(2))
+      nextRound()
+      return
+    }
+    wrong++
+    if (k == "name") show(false, phrase("No, it isn't X. Try again.", { X : square }))
+    else {
+      setMarks({ [square] : "red" })
+      show(false, phrase("That's X. Try again.", { X : square }))
+      if (wrong > 1) hint()
+    }
+    tell(feedback.value.slice(2))
+  }
+  const canReach = () => reach(letter, piece.at, piece.own, piece.theirs)
+  function reachAnswer(square) {
+    if (square == piece.at || found.includes(square)) return
+    const all = canReach()
+    if (!all.includes(square)) {
+      setMarks({ ...greens(), [square] : "red" })
+      show(false, phrase("It can't go to X.", { X : square }))
+      tell(feedback.value.slice(2))
+      return
+    }
+    found.push(square)
+    setMarks(greens())
+    if (found.length < all.length) { show(null, phrase("X of Y found", { X : found.length, Y : all.length })); return }
+    show(true, translatePhrase("That's all of them."))
+    tell(feedback.value.slice(2))
+    nextRound()
+  }
+  const greens = () => Object.fromEntries(found.map((s) => [s, "green"]))
+  function moveTo(square) {
+    if (!canReach().includes(square)) {
+      if (square == piece.at) return
+      show(false, phrase("It can't go to X.", { X : square }))
+      tell(feedback.value.slice(2))
+      return
+    }
+    moves++
+    piece.at = square
+    piece.theirs = piece.theirs.filter((s) => s != square)
+    const there = kind() == "star" ? square == piece.star : !piece.theirs.length
+    feedback.value = ""
+    if (there) { piece.star = null; moving.value = false }
+    setMarks(there ? { [square] : "green" } : {})
+    showPiece()
+    if (!there) return
+    show(true, moves <= piece.fewest ? phrase("Moves: X. That's the fewest possible.", { X : moves })
+                                     : phrase("Moves: X. It can be done in Y.", { X : moves, Y : piece.fewest }))
+    tell(feedback.value.slice(2))
+    nextRound()
+  }
+  // from the board: a square tapped, or the piece put down somewhere
+  function tapped(what, square) { if (what == "markup") answer(square) }
+  function dragged(i, from, to) {
+    if (i >= 0) answer(validMoves.value[i]?.square)
+    else if (i == -2 && from != to) answer(to)
+  }
+
+  // Hint: the square; a square not found yet; the next move
+  function hint() {
+    if (busy || over) return
+    const k = kind()
+    if (k == "name") {
+      wrong++
+      show(null, phrase("Its file is X.", { X : target[0] }))
+    }
+    else if (k == "file" || k == "rank") {
+      wrong++
+      setMarks(Object.fromEntries(SQUARES.filter((s) => s.includes(target)).map((s) => [s, "blue"])))
+    }
+    else if (k == "square") { wrong++; setMarks({ ...marks, [target] : "blue" }) }
+    else if (k == "reach") setMarks({ ...greens(), [canReach().find((s) => !found.includes(s))] : "blue" })
+    else {
+      const way = k == "star" ? wayTo(letter, piece.at, piece.star, piece.own) : wayToTakeAll(letter, piece.at, piece.theirs)
+      if (way?.length) setMarks({ [way[0]] : "blue" })
+    }
+  }
+
+  // ---- toolbar
+  const T_HINT = 0, T_NEXT = 1, T_EXPLAIN = 2, T_AGAIN = 3
+  const toolbarElements = ref([]), toolbarTrigger = ref(0)
+  function setToolbar() {
+    const buttons = over ? [[T_AGAIN, "Again"], [T_EXPLAIN, "Explain"]] : [[T_HINT, "Hint"], [T_NEXT, "Next"], [T_EXPLAIN, "Explain"]]
+    toolbarElements.value = buttons.map(([index, label]) => ({ index, label : translatePhrase(label), disabled : false }))
+    toolbarTrigger.value++
+  }
+  function toolbarClick(i) {
+    if (i == T_HINT) hint()
+    else if (i == T_NEXT && !over) advance()
+    else if (i == T_AGAIN) again()
+    else if (i == T_EXPLAIN) explainTourInitialize()
+  }
+  // the question out loud (this is a quiet screen, but here the voice is half the exercise)
+  // and where the pieces are, for someone who listens instead of looking
+  const say = () => tell([told.value, piece && positionWords(fenToPosition(boardFen.value), fileWords),
+                          piece?.star && phrase("The star is on X.", { X : piece.star }), ask.value].filter(Boolean).join(" "))
+
+  // ---- what was said
+  function heard(words) {
+    const c = words.indexOf("command")
+    if (c >= 0) {
+      const has = (w) => words.slice(c + 1).includes(w)
+      if (has("explain")) explainTourInitialize()
+      else if (has("done")) topline("done")
+      else if (has("mute")) setMuted(true)
+      else if (has("listen")) setMuted(false)
+      else if (has("hint")) hint()
+      else if (has("next")) { if (!over) advance() }
+      else if (has("again")) again()
+      else if (has("say") || has("repeat")) say()
+      return
+    }
+    // the squares in it, one after the other: "e four", "rook e four", "e four e five"
+    for (let i = 0; i + 1 < words.length; i++) {
+      const file = fileFromWord(words[i]), rank = rankFromWord(words[i + 1])
+      if (file && rank) { answer(file + rank); i++; if (!over && kind() != "reach") return }
+    }
+  }
+  watch(() => props.wordsSaidTrigger, () => {
+    if (showState.value == SHOW_EXPLAINTOUR) {
+      explainTourWordsSpoken.value = props.wordsSaid
+      explainTourWordsSpokenTrigger.value++
+      return
+    }
+    heard(props.wordsSaid.toLowerCase().split(" ").filter((w) => w != ""))
+  })
+
+  function topline(what) {
+    if (what == "microphone") setMuted(!microphoneIsMuted.value)
+    else if (what == "done") emit("where-next", "/firststepsmenu")
+  }
+  function setMuted(muted) {
+    microphoneIsMuted.value = muted
+    emit("mic-is-muted", muted)
+    connectionStore.setMicrophoneIsMuted(muted)
+  }
+
+  // ---- explanation page
+  const SHOW_BOARD = 0, SHOW_EXPLAINTOUR = 1
+  const showState = ref(SHOW_BOARD)
+  const explainTourWordsSpoken = ref("")
+  const explainTourWordsSpokenTrigger = ref(0)
+  function explainTourInitialize() {
+    showState.value = SHOW_EXPLAINTOUR
+    emit("word-list", connectionStore.getExplainTourWords)
+  }
+  function explainTourToolbarClick(what) {
+    if (what == "mute") setMuted(true)
+    else if (what == "listen") setMuted(false)
+    else if (what == "done") {
+      showState.value = SHOW_BOARD
+      emit("word-list", wordlistBoard)
+      nextTick(updateWidthHeights)
+    }
+  }
+
+  // ---- layout, as the lessons: the board, and the text beside it (landscape) or below it (portrait)
+  const boardSize = ref(100)
+  const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))
+  const styleTopline = ref(buildStyleTopline(availableWidthHeight()))
+  const styleMiddle = ref(buildStyleMiddle(availableWidthHeight()))
+  const styleBoard = ref({ position : "absolute", top : "0px", left : "0px", width : "0px", height : "0px" })
+  const styleTextArea = ref({ position : "absolute", "overflow-y" : "auto", top : "0px", left : "0px", width : "0px", height : "0px" })
+  const BELOW_BOARD = 230
+  function updateWidthHeights() {
+    const space = availableWidthHeight()
+    styleToolbar.value = buildStyleToolbar(space)
+    styleTopline.value = buildStyleTopline(space)
+    styleMiddle.value = buildStyleMiddle(space)
+    const portrait = isScreenPortraitOrientation(space)
+    const boardSpace = portrait
+      ? { width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }
+      : { width : space.width * 0.55, height : space.height - space.topIndent - 56, isPortrait : false }
+    const rect = calculateChessBoardRect(boardSpace, 1.0)
+    boardSize.value = rect.height
+    const left = rect.x + space.leftRightIndent
+    styleBoard.value = { ...styleBoard.value, top : rect.y + "px", left : left + "px", width : rect.width + "px", height : rect.height + "px" }
+    styleTextArea.value = portrait
+      ? { ...styleTextArea.value, top : (rect.y + rect.height + 4) + "px", left : space.leftRightIndent + "px",
+          width : (space.width - space.leftRightIndent * 2) + "px", height : (space.height - rect.y - rect.height - 4 - 56) + "px" }
+      : { ...styleTextArea.value, top : "0px", left : (left + rect.width + space.leftRightIndent) + "px",
+          width : (space.width - left - rect.width - space.leftRightIndent * 2) + "px", height : (space.height - 56) + "px" }
+    setTimeout(placeStar, 150)                   // (when the board has its new size)
+  }
+  watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
+  onBeforeUnmount(() => run++)
+  // (the board only takes a position once it's mounted)
+  onMounted(() => nextTick(() => startRound()))
+  doStartupCheck(false, () => updateWidthHeights())
+</script>
+
+<style scoped>
+.fs-star { position: absolute; z-index: 2; pointer-events: none; text-align: center; color: #f5b800; -webkit-text-stroke: 1px #6b4e00; }
+.fs-progress { text-align: center; font-size: 15px; opacity: 0.8; margin-top: 4px; min-height: 20px; }
+.fs-told, .fs-ask, .fs-feedback { margin: 7px 6px; padding: 9px 14px; border-radius: 10px; border-left: 4px solid transparent; line-height: 1.4; }
+.fs-told { font-size: 18px; background: rgba(128, 128, 128, 0.14); border-left-color: rgba(128, 128, 128, 0.5); }
+.fs-ask { font-size: 20px; font-weight: 600; background: rgba(var(--ion-color-primary-rgb), 0.16); border-left-color: var(--ion-color-primary); }
+.fs-feedback { font-size: 18px; font-weight: 600; background: rgba(128, 128, 128, 0.14); }
+.fs-choices { display: flex; justify-content: center; gap: 10px; margin: 6px; }
+.fs-choices ion-button { text-transform: none; font-size: 20px; }
+.fs-good { color: #1f7d38; background: rgba(47, 177, 79, 0.14); border-left-color: #2fb14f; }
+.fs-bad { color: #b93232; background: rgba(224, 82, 82, 0.14); border-left-color: #e05252; }
+.text-dark .fs-told, .text-dark .fs-feedback { background: #34373d; border-left-color: #9aa0aa; }
+.text-dark .fs-ask { background: #1d3f7d; border-left-color: #6ea0ff; }
+.text-dark .fs-feedback.fs-good { color: #a5f0b6; background: #17502a; border-left-color: #3fcf66; }
+.text-dark .fs-feedback.fs-bad { color: #ffc4c4; background: #6a2020; border-left-color: #ff6b6b; }
+</style>
