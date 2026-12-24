@@ -100,8 +100,7 @@
   import { IonPage, IonContent, IonList, IonItem, IonLabel, IonButton } from '@ionic/vue'
   import { ref, shallowRef, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
   import { Chess } from 'chess.js'
-  import fundamentals from '@/lessons/chess_fundamentals.json'
-  import commonSense from '@/lessons/common_sense.json'
+  import { BOOKS, bookOf } from '@/lessons/books.js'
   import { translatedBook } from '@/lessons/translate.js'
   import CMChessboard from '@/components/CMChessboard.vue'
   import ToolBar from '@/components/ToolBar.vue'
@@ -130,10 +129,10 @@
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
     wordsSaidTrigger : { type : Number, default : 0 },
-    bookId : { type : String, default : "chess_fundamentals" }
+    bookId : { type : String, default : BOOKS[0].id }
   })
-  let book = props.bookId == "common_sense" ? commonSense : fundamentals
-  const bookId = book == commonSense ? "common_sense" : "chess_fundamentals"      // (the file's name)
+  const about = bookOf(props.bookId)     // the book's entry in lessons/books.js
+  let book = { chapters : [], lessons : [] }                    // (until it's loaded)
   const sideLine = translatePhrase("Side line"), movesSoFar = translatePhrase("The moves so far")
   const notInBook = translatePhrase("Not in the book: worked out with Stockfish.")
   const bookTitle = ref(""), bookBy = ref("")
@@ -164,7 +163,7 @@
   // ---- the tree
   const treeRows = ref([])
   const listToolbar = [{ index : 0, label : translateEnglishWords("Explain"), disabled : false }]
-  const OPEN_KEY = bookId == "chess_fundamentals" ? "lessonsOpen" : "lessonsOpen." + bookId     // what's open: "c1" a chapter, "s3" a section
+  const OPEN_KEY = about.openKey     // what's open: "c1" a chapter, "s3" a section
   let open = new Set(["c1"])
   try { open = new Set(JSON.parse(storage.getItem(OPEN_KEY)) || ["c1"]) } catch (error) {}
   const lessonOf = (id) => book.lessons.find((l) => l.id == id)
@@ -824,7 +823,7 @@
   function realGames() {
     if (!hasRealGames()) return
     askedCombo.key = lesson.combo
-    openedFrom("/endgames", bookId == "chess_fundamentals" ? "/fundamentals" : "/commonsense")
+    openedFrom("/endgames", about.where)
     emit("where-next", "/endgames")
   }
   function aloneChanged() {
@@ -987,7 +986,7 @@
   // ---- explanation page
   const explainTourWordsSpoken = ref("")
   const explainTourWordsSpokenTrigger = ref(0)
-  const explainTourScreen = bookId == "chess_fundamentals" ? "fundamentals" : "common_sense"
+  const explainTourScreen = about.help
   let explainReturnTo = SHOW_LIST
   function explainTourInitialize() {
     explainReturnTo = showState.value
@@ -1034,9 +1033,9 @@
   watch([boardFen, lines], writeMoves)
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
 
-  // (the book opens when its translation has come)
-  translatedBook(book, bookId, languageInUse).catch(() => book).then((translated) => {
-    book = translated
+  // (the list shows when the book and its translation have come)
+  about.load().then(async ({ default : english }) => {
+    book = await translatedBook(english, about.id, languageInUse).catch(() => english)
     bookTitle.value = book.title
     bookBy.value = book.by
     if (showState.value == SHOW_LIST) buildTree()
