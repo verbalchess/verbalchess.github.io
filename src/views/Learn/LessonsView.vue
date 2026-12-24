@@ -133,7 +133,8 @@
   })
   const about = bookOf(props.bookId)     // the book's entry in lessons/books.js
   let book = { chapters : [], lessons : [] }                    // (until it's loaded)
-  const sideLine = translatePhrase("Side line"), movesSoFar = translatePhrase("The moves so far")
+  const sideLine = about.beginner ? translatePhrase("Extra") : translatePhrase("Side line")      // ("side line" is a chess player's word)
+  const movesSoFar = translatePhrase("The moves so far")
   const notInBook = translatePhrase("Not in the book: worked out with Stockfish.")
   const bookTitle = ref(""), bookBy = ref("")
   // a text with the names or numbers that go in it: phrase("X played Y.", { X : "Lasker", Y : "Nf3" })
@@ -486,6 +487,9 @@
       if (!await pause(wait)) return
       lineMove(x)
       wait = 950
+      // for new players a line plays on by itself, with time to read: stopping at "You win a pawn"
+      // looked like the end, one move before the mate (Henry, Dec 24)
+      if (x.say && !x.lines && about.beginner) { wait = Math.max(2000, x.say.length * 65); continue }
       if (x.say || x.lines) { if (!a.line.moves[a.k]) { if (!await pause(300)) return; continue } break }
     }
     stopHere()

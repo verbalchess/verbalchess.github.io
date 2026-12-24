@@ -147,13 +147,13 @@
        "moves": [
         {
          "move": "Kf1",
-         "say": "A quiet king move."
+         "say": "You make some other move."
         },
         {
          "move": "Kg6"
         }
        ],
-       "end": "Too late. You may take en passant only on the very next move. Now your pawn can't take it."
+       "end": "Too late: your pawn can't take his any more. En passant works only on the very next move."
       }
      ],
      "ask": "Did his pawn get past yours?",
@@ -196,11 +196,11 @@
        "moves": [
         {
          "move": "Rxb7",
-         "say": "You win a pawn."
+         "say": "You win a pawn. But now it's his move."
         },
         {
          "move": "Re1#",
-         "say": "Your king can't move forward: his own pawns are in the way."
+         "say": "Checkmate! Your king can't step forward, because his own pawns are in the way."
         }
        ],
        "end": "One pawn cost the game. Look at his threats first."

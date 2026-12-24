@@ -14966,6 +14966,14 @@ const phraseJson =
         "pt": "Variante"
     },
     {
+        "en": "Extra",
+        "es": "Extra",
+        "fr": "En plus",
+        "de": "Extra",
+        "it": "Extra",
+        "pt": "Extra"
+    },
+    {
         "en": "Not in the book: worked out with Stockfish.",
         "es": "No está en el libro: calculada con Stockfish.",
         "fr": "Pas dans le livre : calculée avec Stockfish.",

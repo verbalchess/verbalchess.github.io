@@ -12,7 +12,7 @@
         <div :style="styleMiddle">
           <div id="firststeps-board" :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="validMoves" orientation="white" :boardSize="boardSize" :flagBadMove="validMoves.length > 0"
-                          :sideCarPiece="moving ? '' : 'markup'" :setSquareColor="squareMarks" @move-made="tapped" @board-move="dragged" />
+                          :sideCarPiece="moving ? '' : 'markup'" :setSquareColor="squareMarks" :arrows="arrows" @move-made="tapped" @board-move="dragged" />
             <div v-if="starStyle" class="fs-star" :style="starStyle">★</div>
           </div>
           <div id="firststeps-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
@@ -165,7 +165,7 @@
 
   // ---- the board
   const boardFen = ref("8/8/8/8/8/8/8/8 w - - 0 1")
-  const validMoves = ref([]), moving = ref(false), squareMarks = ref([])
+  const validMoves = ref([]), moving = ref(false), squareMarks = ref([]), arrows = ref([])
   let marks = {}                                 // square : color
   let spaces = ""
   function setMarks(now) {
@@ -212,6 +212,7 @@
     busy = over = false
     wrong = moves = 0
     found = []
+    arrows.value = []
     feedback.value = ""
     choices.value = []
     const before = PARTS.slice(0, part).reduce((sum, p) => sum + p.rounds, 0)
@@ -326,6 +327,7 @@
     part = PARTS.length - 1
     piece = null
     shown = {}
+    arrows.value = []
     moving.value = false
     choices.value = []
     setMarks({})
@@ -380,29 +382,30 @@
     if (square == piece.at || found.includes(square)) return
     const all = canReach()
     if (!all.includes(square)) {
-      setMarks({ ...greens(), [square] : "red" })
+      setMarks({ [square] : "red" })
       show(false, cantGo(square))
       tell(feedback.value.slice(2))
       return
     }
-    // along a line only the farthest counts, and then the whole line lights up
+    // along a line only the farthest counts. What's found gets a green arrow (Henry, Dec 24:
+    // clearer than lighting up the squares)
     const lines = LONG ? linesOf(letter, piece.at, piece.own, piece.theirs) : all.map((s) => [s])
     const line = lines.find((l) => l.includes(square))
     if (line[line.length - 1] != square) {
-      setMarks({ ...greens(), [square] : "yellow" })
+      setMarks({ [square] : "yellow" })
       show(null, translatePhrase("It can go farther that way."))
       tell(feedback.value)
       return
     }
     found.push(...line)
-    setMarks(greens())
+    setMarks({})
+    arrows.value = [...arrows.value, piece.at + "-" + square + "-green"]
     const done = lines.filter((l) => found.includes(l[0])).length
     if (done < lines.length) { show(null, phrase("X of Y found", { X : done, Y : lines.length })); return }
     show(true, translatePhrase("That's all of them."))
     tell(feedback.value.slice(2))
     nextRound()
   }
-  const greens = () => Object.fromEntries(found.map((s) => [s, "green"]))
   function moveTo(square) {
     if (!canReach().includes(square)) {
       if (square == piece.at) return
@@ -472,7 +475,7 @@
     else if (k == "more" || k == "trade") { wrong++; told.value = NUMBERS() }
     else if (k == "check") setMarks({ [canReach()[0]] : "blue" })
     else if (k == "square") { wrong++; setMarks({ ...marks, [target] : "blue" }) }
-    else if (k == "reach") setMarks({ ...greens(), [canReach().find((s) => !found.includes(s) && (!LONG || linesOf(letter, piece.at, piece.own, piece.theirs).some((l) => l[l.length - 1] == s)))] : "blue" })
+    else if (k == "reach") setMarks({ [canReach().find((s) => !found.includes(s) && (!LONG || linesOf(letter, piece.at, piece.own, piece.theirs).some((l) => l[l.length - 1] == s)))] : "blue" })
     else {
       const way = k == "star" ? wayTo(letter, piece.at, piece.star, piece.own, piece.theirs) : wayToTakeAll(letter, piece.at, piece.theirs)
       if (way?.length) setMarks({ [way[0]] : "blue" })
@@ -599,6 +602,9 @@
 
 <style scoped>
 .fs-star { position: absolute; z-index: 2; pointer-events: none; text-align: center; color: #f5b800; -webkit-text-stroke: 1px #6b4e00; }
+/* (the board's own green is thin, and olive on a wooden board) */
+#firststeps-board :deep(.arrow-green .arrow-line) { stroke: #12a83a !important; opacity: 0.95 !important; stroke-opacity: 1 !important; }
+#firststeps-board :deep(.arrow-green .arrow-head) { fill: #12a83a !important; stroke: #12a83a !important; opacity: 0.95 !important; }
 .fs-progress { text-align: center; font-size: 15px; opacity: 0.8; margin-top: 4px; min-height: 20px; }
 .fs-told, .fs-ask, .fs-feedback { margin: 7px 6px; padding: 9px 14px; border-radius: 10px; border-left: 4px solid transparent; line-height: 1.4; }
 .fs-told { font-size: 18px; background: rgba(128, 128, 128, 0.14); border-left-color: rgba(128, 128, 128, 0.5); }
