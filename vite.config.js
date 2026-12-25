@@ -8,6 +8,31 @@ import { version } from './package.json'
 import { existsSync, readFileSync, createReadStream } from 'node:fs'
 import { SPEECH_MODELS } from './src/composables/speechModels.mjs'
 
+// A regular expression that looks behind, (?<! or (?<=, can't be read by Safari before iOS 16.4:
+// the whole file it's in fails, and in the main file that's a blank page. AG Charts has some,
+// for the quotes in a key such as a['b'] (the app has none): the same without looking behind.
+// Another library that brings one stops the build here, rather than those phones.
+function olderIphones() {
+  const LOOKS_BEHIND = /\(\?<[!=]/
+  return {
+    name : "older-iphones",
+    transform(code, id) {
+      if (!/ag-charts-core.*datumKeyPath/.test(id))
+        return null
+      return { map : null, code : code
+        .replaceAll("[^']|(?<!\\\\)\\\\'", "[^'\\\\]|\\\\.")
+        .replaceAll('[^"]|(?<!\\\\)\\\\"', '[^"\\\\]|\\\\.')
+        .replaceAll("/(?<!\\\\)", "/") }
+    },
+    generateBundle(options, bundle) {
+      for (const [name, file] of Object.entries(bundle))
+        if (file.type == "chunk" && LOOKS_BEHIND.test(file.code))
+          this.error(`${name} has a regular expression with a lookbehind, which iPhones before iOS 16.4 can't read: ` +
+                     file.code.slice(Math.max(0, file.code.search(LOOKS_BEHIND) - 80)).slice(0, 160))
+    }
+  }
+}
+
 // For local development: a model that's in public/ is served from there;
 // one that isn't is fetched from the live site, as before.
 function modelProxies() {
@@ -187,6 +212,7 @@ return {
   plugins: [
     vue(),
     maiaFiles(),
+    olderIphones(),
     // the iPhone home screen takes its icon and name from index.html
     {
       name : "app-identity",
