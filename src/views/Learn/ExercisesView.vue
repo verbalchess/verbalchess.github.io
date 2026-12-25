@@ -63,6 +63,7 @@
                           :reportFromTo="tapping" :resetFromTo="resetFromTo" @board-from-to-tap="squareTap" />
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+            <ReadAloudButton :text="toRead" />
             <div class="ex-heading" aria-live="polite">{{ heading }}</div>
             <!-- the player's rating in this exercise: a tap sets it -->
             <button v-if="ratingLine" type="button" class="ex-rating" @click="showSlider(false)">{{ ratingLine }} ›</button>
@@ -147,6 +148,9 @@
            saveExerciseSettings, loadExerciseRating, saveExerciseRating, playerRating, rateAnswer, loadSeen,
            addSeen } from '@/composables/exerciseData.js'
   import { stepsDone } from '@/composables/firstSteps.js'
+  import ReadAloudButton from '@/kids/ReadAloudButton.vue'
+  import { kidsWordsOn } from '@/kids/kidsText.js'
+  import { movesInWords } from '@/kids/readAloud.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -357,6 +361,9 @@
   const stepping = (step) => (ply) => { if (reviewing < 0) detail.value = ""; step(ply) }
   const goBack = stepping(po.goBack), goToMove = stepping(po.goToMove)
   const taskText = computed(() => (!asking.value && po.standingText.value) || playsAs.value)
+  // Fun Text's speaker: the answer, or the question and what was last said about it
+  const toRead = computed(() => movesInWords([...(verdict.value ? [verdict.value.word + ".", verdict.value.text, detail.value] : [taskText.value + ".", question.value]),
+                                              feedback.value.replace(/^[✓✗] /, "")].filter(Boolean).join(" ").replace(/([.!?])\./g, "$1")))
   // the buttons, what's kept, and "Solved!" after the opponent's reply (as in the Endgame Trainer)
   var solvedToTell = false
   function playChanged() {
@@ -418,7 +425,7 @@
     sessionColour = Math.random() < 0.5 ? "w" : "b"
     enterExercise()
     const thisStart = starts
-    player = await playerRating(exercise, !!props.start || !!stepsDone().firstgame)      // (new to chess: from the simple end)
+    player = await playerRating(exercise, !!props.start || !!stepsDone().firstgame || kidsWordsOn())      // (new to chess: from the simple end)
     const top = await highestRating(exercise).catch(() => HIGHEST_EXERCISE)     // (no index: said by startPosition)
     if (thisStart != starts) return
     highest.value = top
@@ -519,7 +526,7 @@
   }
   function ask() {
     asking.value = true
-    question.value = exercise == "free" ? "" : translatePhrase(QUESTIONS[exercise])     // (Free Pieces: the name says it)
+    question.value = exercise == "free" && !kidsWordsOn() ? "" : translatePhrase(QUESTIONS[exercise])     // (Free Pieces: the name says it)
     po.begin(chess.fen(), playerColour)
     po.showFen(chess.fen())
     if (kind() == "threat" && passed()) askThreat()
