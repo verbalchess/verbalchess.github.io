@@ -614,6 +614,7 @@
 
   import { verifyMp3NameLanguage } from '@/composables/mp3Support.js'
   import { openMicrophone, setAudioSessionType } from '@/composables/micAudioRoute.js'
+  import { tellVoiceMissing } from '@/composables/voicePossible.js'
   import DeleteAccountView from '@/views/Account/DeleteAccountView.vue';
   import EmailVerifyView from '@/views/Account/EmailVerifyView.vue';
 
@@ -2420,6 +2421,12 @@ import { storage } from '@/composables/profileStorage.js'
     }
     else if (!voiceIsOn()) {
       // touch only: no speech model, no microphone, straight in
+      if (!IS_CHESSVIS && tellVoiceMissing()) {      // they want voice, but this browser can't (voicePossible.js)
+        let message = translatePhrase("Voice doesn't work in this browser, so you can play by touch.")
+        if (IS_APPLE_MOBILE)
+          message += "\n\n" + translatePhrase("If Lockdown Mode is on, you can turn it off for this site in Safari.")
+        alert(message)
+      }
       connectionStore.setRunRequestFromLandingPage("no")
       connectionStore.setAudioCanBeHeard(true)       // (no "enable audio" button on the main menu)
       // a button on the ChessVis landing page asked for a screen (Set Up Dropbox: /datamenu)
