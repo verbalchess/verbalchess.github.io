@@ -187,6 +187,8 @@ const KIDS = {
 
   // ---- the names in the menus. (Not short words such as Easy or Draw: other screens use them too)
   "Set Up the Board" : "Line Everybody Up",
+  "Example" : "Puzzle",
+  "Chess Fundamentals by Capablanca" : "Chess Fundamentals, for Kids",
   "Find the Square" : "Who Lives Where?",
   "The Rook" : "Rumble the Rook",
   "The Bishop" : "Slink the Bishop",

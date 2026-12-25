@@ -37,6 +37,15 @@ def main():
     if "--check" in args:
         lang = args[args.index("--check") + 1]
         have = json.load(open(os.path.join(HERE, lang, args[0] + ".json"), encoding="utf-8"))
+        if lang == "kids":              # only the chapters it has (translate.js)
+            book["chapters"] = [c for c in book["chapters"] if c["name"] in have]
+            shown = {i for c in book["chapters"] for s in c["sections"] for i in s["lessons"]}
+            book["lessons"] = [l for l in book["lessons"] if l["id"] in shown]
+            for l in book["lessons"]:   # "queen 8: Mate.": for one step of one lesson
+                for n, step in enumerate(l["steps"], 1):
+                    at = f"{l['id']} {n}: "
+                    for t in set(texts(step)):
+                        if at + t in have and collections.Counter(MOVE.findall(t)) != collections.Counter(MOVE.findall(have.pop(at + t))): print("  other squares:", at + t)
         want = list(dict.fromkeys(texts(book)))
         missing = [t for t in want if t not in have]
         print(len(want), "texts,", len(missing), "missing,", len([t for t in have if t not in set(want)]), "left over")
