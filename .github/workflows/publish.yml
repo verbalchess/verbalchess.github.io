@@ -31,11 +31,11 @@ jobs:
       - run: npm ci
 
       # The speech models (about 245 MB) are kept between runs; they change
-      # only when scripts/get-models.mjs does.
+      # only when their list (speechModels.mjs) or scripts/get-models.mjs does.
       - uses: actions/cache@v4
         with:
           path: public/vosk-model-*.zip
-          key: speech-models-${{ hashFiles('scripts/get-models.mjs') }}
+          key: speech-models-${{ hashFiles('scripts/get-models.mjs', 'src/composables/speechModels.mjs') }}
 
       - run: npm run get-models
 

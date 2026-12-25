@@ -1,7 +1,7 @@
 # Keeps the project's own copy of the Vosk speech models (Apache 2.0, by Alpha
 # Cephei) in the "speech-models" release, so the app doesn't depend on any one
 # website. Run by hand (Actions -> Speech models -> Run workflow) once, and
-# again after changing the list in scripts/get-models.mjs.
+# again after changing the list in src/composables/speechModels.mjs.
 name: Speech models
 
 on:

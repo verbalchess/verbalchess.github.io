@@ -6,17 +6,13 @@ import { fileURLToPath, URL } from 'node:url'
 import honeybadgerRollupPlugin from '@honeybadger-io/rollup-plugin'
 import { version } from './package.json'
 import { existsSync, readFileSync, createReadStream } from 'node:fs'
-
-// The Vosk models App.vue loads (keep in step with scripts/get-models.mjs).
-const SPEECH_MODELS = [ "vosk-model-small-en-us-0.15.zip", "vosk-model-small-es-0.42.zip",
-  "vosk-model-small-fr-0.22.zip", "vosk-model-small-de-0.15.zip", "vosk-model-small-it-0.22.zip",
-  "vosk-model-small-pt-0.3.zip" ]
+import { SPEECH_MODELS } from './src/composables/speechModels.mjs'
 
 // For local development: a model that's in public/ is served from there;
 // one that isn't is fetched from the live site, as before.
 function modelProxies() {
   const proxies = {}
-  for (const name of SPEECH_MODELS)
+  for (const name of SPEECH_MODELS.map((m) => m.model + '.zip'))
     proxies['/' + name] = {
       target: 'https://www.verbalchess.fun',
       changeOrigin: true,

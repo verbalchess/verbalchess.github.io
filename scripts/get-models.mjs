@@ -9,25 +9,19 @@
 // (https://alphacephei.com/vosk/models), Apache 2.0 licensed. They're
 // downloaded from this project's own copy (the "speech-models" release, made
 // by .github/workflows/speech-models.yml) and, failing that, from Alpha Cephei.
-// To change a model: update its name here and in App.vue (startASR's switch),
-// and give it a new file name so phones don't keep the cached old one.
+// To change a model or add a language: src/composables/speechModels.mjs. A changed
+// model needs a new file name, so phones don't keep the cached old one.
 
 import { createWriteStream, existsSync, mkdirSync, renameSync, statSync } from "node:fs"
 import { Readable } from "node:stream"
 import { pipeline } from "node:stream/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { SPEECH_MODELS, SPEECH_MODELS_URL } from "../src/composables/speechModels.mjs"
 
-const MODELS = [
-  "vosk-model-small-en-us-0.15.zip",   // English
-  "vosk-model-small-es-0.42.zip",      // Spanish
-  "vosk-model-small-fr-0.22.zip",      // French
-  "vosk-model-small-de-0.15.zip",      // German
-  "vosk-model-small-it-0.22.zip",      // Italian
-  "vosk-model-small-pt-0.3.zip",       // Portuguese
-]
+const MODELS = SPEECH_MODELS.map((m) => m.model + ".zip")
 const SOURCES = [
-  "https://github.com/verbalchess/verbalchess.github.io/releases/download/speech-models/",
+  SPEECH_MODELS_URL,
   "https://alphacephei.com/vosk/models/",
 ]
 const SMALLEST_MODEL = 10e6            // bytes; anything smaller is an error page
