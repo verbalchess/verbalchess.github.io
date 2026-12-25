@@ -93,7 +93,8 @@
   import { numbersFromWords } from '@/composables/numberWords.js'
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
-  import { BANDS, bandRange } from '@/composables/explorerData.js'
+  import { BANDS } from '@/composables/explorerData.js'
+  import { bandText } from '@/composables/bandText.js'
   import { loadExplorerSettings } from '@/composables/explorerSettings.js'
   import { loadRepertoires, saveRepertoire, newRepertoire, copyRepertoire, deleteRepertoire,
            defaultName, PERCENT_TARGETS, gamesInText, setCurrent, currentId, loadMoves } from '@/composables/repertoireData.js'
@@ -125,7 +126,7 @@ import { storage } from '@/composables/profileStorage.js'
   // ---- labels
   const colorText = (c) => translateEnglishWords(c == "w" ? "White" : "Black")
   const yesNo = (b) => translateEnglishWords(b ? "Yes" : "No")
-  const ratingText = (r) => bandRange(r.band, r.bandTo)
+  const ratingText = (r) => bandText(r.band, r.bandTo)
   const percentText = (p) => p + "% (" + translatePhrase("1 game in") + " " + gamesInText(p) + ")"
   const bandsText = (r) => {
     const first = translatePhrase(BANDS[r.band].name), last = translatePhrase(BANDS[r.bandTo].name)

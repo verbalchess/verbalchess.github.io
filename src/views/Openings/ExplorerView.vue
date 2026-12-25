@@ -146,6 +146,7 @@
   // (Flip); Back, Rewind (to the start), Flip and Explain; Done goes back to
   // My Games.
 
+  import { bandText } from '@/composables/bandText.js'
   import { IonPage, IonContent } from '@ionic/vue'
   import { computed } from "@vue/reactivity"
   import { ref, watch, nextTick } from 'vue'
@@ -929,7 +930,7 @@ import { storage } from '@/composables/profileStorage.js'
     // two: "Beginner+ and Intermediate"; more: "Beginner - Advanced"
     const joined = names.length > 2 ? names[0] + " - " + names[names.length - 1]
                  : names.length == 2 ? names[0] + " " + translateEnglishWords("and") + " " + names[1] : names[0]
-    return joined + " (" + bandRange(band, bandTo) + ")"
+    return joined + " (" + bandText(band, bandTo) + ")"
   }
 
   function saveSettings(changes) {

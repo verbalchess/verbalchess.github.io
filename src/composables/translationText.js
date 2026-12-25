@@ -16748,6 +16748,22 @@ const phraseJson =
         "de": "Hinzugefügt. Du übst sie im Täglichen Training.",
         "it": "Aggiunta. La eserciterai nell'Allenamento quotidiano.",
         "pt": "Adicionada. Você vai praticá-la no Treino diário."
+    },
+    {
+        "en": "under X",
+        "es": "menos de X",
+        "fr": "moins de X",
+        "de": "unter X",
+        "it": "sotto X",
+        "pt": "menos de X"
+    },
+    {
+        "en": "any rating",
+        "es": "cualquier nivel",
+        "fr": "tous niveaux",
+        "de": "jede Wertung",
+        "it": "qualsiasi livello",
+        "pt": "qualquer nível"
     }
 ]
 

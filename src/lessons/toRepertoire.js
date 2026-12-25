@@ -9,7 +9,6 @@
 
 import { Chess } from 'chess.js'
 import { positionKey } from '@/composables/explorerData.js'
-import { loadExplorerSettings } from '@/composables/explorerSettings.js'
 import { loadRepertoires, saveRepertoire, newRepertoire, storeAllPositions, currentRepertoire, setCurrent } from '@/composables/repertoireData.js'
 
 // the moves by position, as in repertoireData.js: { "<position key>" : [{ uci, san, comment }] }
@@ -43,6 +42,10 @@ export function openingMoves(lesson) {
   return all
 }
 
+// for new players, whatever the Opening Explorer is set to: their level, and answers only to what
+// comes up often, 1 game in 50 (Henry, Dec 24). Both can be changed in Repertoires
+const NOVICE = 0, PERCENT = 2
+
 // the lesson's repertoire, if it has been added (and not deleted since)
 const added = (lesson) => loadRepertoires().find((r) => r.lesson == lesson.id)
 export const isInDrill = (lesson) => !!added(lesson)?.drill
@@ -53,8 +56,7 @@ export function addOpening(lesson) {
   const names = new Set(loadRepertoires().map((r) => r.name))
   let name = lesson.name
   for (let n = 2; names.has(name); n++) name = lesson.name + " " + n
-  const { band, bandTo } = loadExplorerSettings()
-  const info = { ...newRepertoire(band, bandTo), name, color : lesson.side, drill : true, lesson : lesson.id }
+  const info = { ...newRepertoire(NOVICE, NOVICE), percent : PERCENT, name, color : lesson.side, drill : true, lesson : lesson.id }
   storeAllPositions(info.id, openingMoves(lesson))
   saveRepertoire(info)
   if (!currentRepertoire()) setCurrent(info.id)

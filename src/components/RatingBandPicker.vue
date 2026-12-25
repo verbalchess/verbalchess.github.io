@@ -5,8 +5,8 @@
     <div v-for="(b, i) in bands" :key="i" class="rb-row">
       <!-- no numbers: the names are distinct words, said to choose a band -->
       <ion-checkbox :checked="isTicked(i)" @ionChange="toggle(i, $event)" label-placement="end" justify="start"
-                    :aria-label="bandText(i)">
-        <span class="rb-text"><b>{{ bandText(i) }}</b></span>
+                    :aria-label="bandLabel(i)">
+        <span class="rb-text"><b>{{ bandLabel(i) }}</b></span>
       </ion-checkbox>
     </div>
     <div class="rb-note" aria-live="polite">{{ note }}</div>
@@ -34,7 +34,8 @@
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { numbersFromWords } from '@/composables/numberWords.js'
-  import { BANDS, bandRange } from '@/composables/explorerData.js'
+  import { BANDS } from '@/composables/explorerData.js'
+  import { bandText } from '@/composables/bandText.js'
 
   const props = defineProps({
     band : Number,                     // the lowest band ticked
@@ -58,11 +59,11 @@
   const high = ref(props.bandTo)
   const note = ref("")
 
-  const bandText = (i) => translatePhrase(BANDS[i].name) + " (" + bandRange(i) + ")"
+  const bandLabel = (i) => translatePhrase(BANDS[i].name) + " (" + bandText(i) + ")"
   const isTicked = (i) => i >= low.value && i <= high.value
   const summary = computed(() => {
     const names = BANDS.slice(low.value, high.value + 1).map((b) => translatePhrase(b.name))
-    return (names.length > 1 ? names[0] + " - " + names[names.length - 1] : names[0]) + " (" + bandRange(low.value, high.value) + ")"
+    return (names.length > 1 ? names[0] + " - " + names[names.length - 1] : names[0]) + " (" + bandText(low.value, high.value) + ")"
   })
 
   function set(from, to) {
