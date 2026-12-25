@@ -595,7 +595,7 @@
   import { currentId } from '@/composables/repertoireData.js';
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
-  import { kidsLook } from '@/kids/look.js'
+  import { kidsLook, lookInLink } from '@/kids/look.js'
   import { setKidsWords } from '@/kids/kidsText.js'
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
   import StartASRView from '@/views/StartASRView.vue';
@@ -769,6 +769,10 @@ import { storage } from '@/composables/profileStorage.js'
   // the kids' versions (kids/look.js). Fun Screen takes the main menu's place, and never listens:
   // opened in it, the program skips the microphone (changing to or from it with voice on starts
   // the program again, AccountMenuView)
+  // ?ui=fun, ?ui=fun_text or ?ui=original picks one, and goes straight in (no landing page)
+  const lookAsked = lookInLink(urlParams.get("ui"))
+  if (lookAsked)
+    connectionStore.setKidsLook(lookAsked)
   const kidsLookNow = () => connectionStore.getUseServer ? "original" : kidsLook(connectionStore.getLanguageInUse)
   const openedInKids = kidsLookNow() == "screen"
   setKidsWords(kidsLookNow() != "original")
@@ -1931,7 +1935,7 @@ import { storage } from '@/composables/profileStorage.js'
         }
         if (urlAction == null) {
           // voice off: back to the screen it was left on (the main menu when its tour is due)
-          const resume = voiceIsOn() || mainMenuTourDue() || openedInKids ? "/" : screenToResume()
+          const resume = voiceIsOn() || mainMenuTourDue() || openedInKids || lookAsked ? "/" : screenToResume()
           if (resume != "/") {
             whereNext(resume)
             return
@@ -2424,6 +2428,9 @@ import { storage } from '@/composables/profileStorage.js'
     }
     // an invite link goes straight to the challenge, not the landing page
     if (urlAction == LICHESS_INVITE_ACTION)
+      startOnLandingPage = "no"
+    // nor for a kids' version asked for in the address, or Fun Screen at any time
+    if (lookAsked || openedInKids)
       startOnLandingPage = "no"
     // in the Android app, never the landing page, also after a reload (no ?a= then)
     if (inNativeApp())
