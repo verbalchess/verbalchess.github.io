@@ -234,11 +234,11 @@ return {
       }
     },
     VitePWA({
-      // A new version waits, and src/main.js switches to it when the app is out of sight
-      // (another app, the phone locked) or next opened. 'autoUpdate' reloaded the page as
+      // A new version waits, and src/composables/appUpdate.js switches to it on the main menu,
+      // when the app is out of sight, or when it's next opened. 'autoUpdate' reloaded the page as
       // soon as it had downloaded, in the middle of whatever the person was doing.
       registerType: 'prompt',
-      injectRegister: false,              // src/main.js registers it
+      injectRegister: false,              // appUpdate.js registers it
       manifest: {
         name: APP.name,
         short_name: APP.short_name,
@@ -272,7 +272,7 @@ return {
         // So must the privacy policy and the terms, which the stores link to: always the real page.
         navigateFallbackDenylist: [/\.php(\?|$)/, /^\/(privacy|tos)\.html/],
         cleanupOutdatedCaches: true,
-        // (no skipWaiting / clientsClaim: the new version waits for src/main.js)
+        // (no skipWaiting / clientsClaim: the new version waits for appUpdate.js)
         // The Vosk speech models (model.tar.gz for English, vosk-model-small-*.zip
         // for the others, 30-50 MB each) are too big to download with the app, so
         // each is kept after its first download: later visits, and offline play,

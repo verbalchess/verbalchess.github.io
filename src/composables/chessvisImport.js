@@ -215,6 +215,9 @@ export function autoPullOldChessvis() {
   return autoPull
 }
 
+// Whether it's running now (appUpdate.js doesn't reload the page meanwhile)
+export const autoPullRunning = () => autoPull != null
+
 // The automatic pull's result, for the notice: at once if it has already worked (what
 // it brought, or {} from before results were kept), else when the pull App.vue starts
 // ends ({ error } if it didn't work: "signin" when the server doesn't know the sign-in,
