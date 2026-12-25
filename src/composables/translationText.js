@@ -16810,6 +16810,22 @@ const phraseJson =
         "de": "Meister",
         "it": "Maestro",
         "pt": "Mestre"
+    },
+    {
+        "en": "Voice doesn't work in this browser, so you can play by touch.",
+        "es": "La voz no funciona en este navegador, así que puedes jugar tocando la pantalla.",
+        "fr": "La voix ne fonctionne pas dans ce navigateur : vous pouvez jouer en touchant l'écran.",
+        "de": "Die Sprachsteuerung funktioniert in diesem Browser nicht, du kannst aber durch Tippen spielen.",
+        "it": "La voce non funziona in questo browser, ma puoi giocare toccando lo schermo.",
+        "pt": "A voz não funciona neste navegador, mas você pode jogar tocando na tela."
+    },
+    {
+        "en": "If Lockdown Mode is on, you can turn it off for this site in Safari.",
+        "es": "Si el modo de aislamiento está activado, puedes desactivarlo para este sitio en Safari.",
+        "fr": "Si le mode Isolement est activé, vous pouvez le désactiver pour ce site dans Safari.",
+        "de": "Wenn der Blockierungsmodus eingeschaltet ist, kannst du ihn in Safari für diese Website ausschalten.",
+        "it": "Se la modalità di isolamento è attiva, puoi disattivarla per questo sito in Safari.",
+        "pt": "Se o Modo de Isolamento estiver ativado, você pode desativá-lo para este site no Safari."
     }
 ]
 
