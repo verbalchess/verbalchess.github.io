@@ -19,3 +19,16 @@ export function readAloud(text) {
 export function stopReading() {
   try { if (!inNativeApp()) speechSynthesis.cancel() } catch (e) {}
 }
+
+// "Nxd5+" as it's said: "knight takes d5, check"
+const PIECES = { K : "king", Q : "queen", R : "rook", B : "bishop", N : "knight" }
+export function movesInWords(text) {
+  const ending = (mark) => mark == "#" ? ", checkmate" : mark == "+" ? ", check" : ""
+  return text.replace(/\bO-O(-O)?([+#]?)/g, (all, long, mark) => "castles" + ending(mark))
+             .replace(/\b([KQRBN])([a-h]?[1-8]?)(x?)([a-h][1-8])([+#]?)/g, (all, piece, from, takes, to, mark) =>
+                        [PIECES[piece], from, takes && "takes", to].filter(Boolean).join(" ") + ending(mark))
+             .replace(/\b([a-h])x([a-h][1-8])(=([QRBN]))?([+#]?)/g, (all, from, to, x, made, mark) =>
+                        from + " takes " + to + (made ? ", makes a " + PIECES[made] : "") + ending(mark))
+             .replace(/\b([a-h][18])=([QRBN])([+#]?)/g, (all, to, made, mark) => to + ", makes a " + PIECES[made] + ending(mark))
+             .replace(/\b([a-h][1-8])([+#])/g, (all, to, mark) => to + ending(mark))
+}

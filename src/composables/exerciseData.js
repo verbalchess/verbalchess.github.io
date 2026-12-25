@@ -9,6 +9,7 @@
 //
 // The design: "Learn screens: checks, captures and threats" (Dec 2026).
 
+import { kidsWordsOn } from '@/kids/kidsText.js'
 import { Chess } from 'chess.js'
 import { storage } from '@/composables/profileStorage.js'
 import { logSet } from '@/composables/userData.js'
@@ -208,7 +209,7 @@ function writeAll(all) {
 }
 export function loadExerciseSettings() {
   const { mode, colour, ...saved } = readAll().settings || {}     // (blindfold and the colour were options: until Dec 23)
-  return { ...DEFAULTS, ...saved }
+  return { ...DEFAULTS, ...(kidsWordsOn() ? { skill : 0 } : {}), ...saved }      // (Fun Text: the easiest opponent, until one is chosen)
 }
 // (log = false: it came from another device, dataRules.js)
 export function saveExerciseSettings(settings, log = true) {
