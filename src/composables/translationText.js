@@ -3163,6 +3163,14 @@ const rawJson = [
         "pt": "definir"
     },
     {
+        "en": "kids",
+        "es": "niños",
+        "fr": "enfants",
+        "de": "Kinder",
+        "it": "bambini",
+        "pt": "crianças"
+    },
+    {
         "en": "player",
         "es": "jugador",
         "fr": "joueur",
@@ -12203,6 +12211,12 @@ const phraseJson =
         "it": "Barre vittorie / sconfitte",
         "pt": "Barras de vitórias / derrotas"
     },
+  {"en": "Kids' Version", "es": "Versión para niños", "fr": "Version enfants", "de": "Kinderversion", "it": "Versione per bambini", "pt": "Versão para crianças"},
+  {"en": "Fun Text", "es": "Textos divertidos", "fr": "Textes amusants", "de": "Lustige Texte", "it": "Testi divertenti", "pt": "Textos divertidos"},
+  {"en": "Fun Screen", "es": "Pantalla divertida", "fr": "Écran amusant", "de": "Lustiger Bildschirm", "it": "Schermata divertente", "pt": "Ecrã divertido"},
+  {"en": "the same screens, with kids' words (First Steps, for now)", "es": "las mismas pantallas, con palabras para niños (por ahora, Primeros pasos)", "fr": "les mêmes écrans, avec des mots pour enfants (pour l'instant, Premiers pas)", "de": "dieselben Seiten in Kindersprache (vorerst Erste Schritte)", "it": "le stesse schermate, con parole per bambini (per ora, Primi passi)", "pt": "os mesmos ecrãs, com palavras para crianças (por agora, Primeiros passos)"},
+  {"en": "Hop's pond, for ages 6 to 9", "es": "el estanque de Hop, de 6 a 9 años", "fr": "l'étang de Hop, de 6 à 9 ans", "de": "Hops Teich, für 6- bis 9-Jährige", "it": "lo stagno di Hop, dai 6 ai 9 anni", "pt": "o lago do Hop, dos 6 aos 9 anos"},
+  {"en": "Original", "es": "Original", "fr": "Original", "de": "Original", "it": "Originale", "pt": "Original"},
   {"en": "Player Profiles", "es": "Perfiles de jugador", "fr": "Profils de joueur", "de": "Spielerprofile", "it": "Profili giocatore", "pt": "Perfis de jogador"},
   {"en": "Read-Only", "es": "Solo lectura", "fr": "Lecture seule", "de": "Nur ansehen", "it": "Sola lettura", "pt": "Só leitura"},
   {"en": "Read-Only: Switch opens the profile to look at, and nothing is saved.", "es": "Solo lectura: Cambiar abre el perfil solo para mirarlo y no se guarda nada.", "fr": "Lecture seule : Changer ouvre le profil pour le consulter, et rien n'est enregistré.", "de": "Nur ansehen: Wechseln öffnet das Profil zum Ansehen, und nichts wird gespeichert.", "it": "Sola lettura: Cambia apre il profilo solo per guardarlo, e non viene salvato nulla.", "pt": "Só leitura: Trocar abre o perfil só para ver, e nada é guardado."},
