@@ -7,6 +7,8 @@
 //                            "date" : "2026-12-14",
 //                            "title" : "...", "text" : "...",   plain text; a blank line starts a paragraph
 //                            "link" : "https://...", "linkText" : "...",   optional
+//                            "es" : { "title" : "...", "text" : "...", "linkText" : "..." },   and "fr", "de",
+//                                   "it", "pt": the same in that language, optional (English without it)
 //                            "audience" : "all" | "server" | "standalone"   optional, "all" by default
 //                          } ] }   newest first
 
@@ -29,13 +31,18 @@ function seenIds() {
   try { return JSON.parse(storage.getItem(SEEN_KEY)) || [] } catch (e) { return [] }
 }
 
+// an item in the player's language (in English when it isn't translated)
+const inLanguage = (item) => ({ ...item, ...(item[useConnectionStore().getLanguageInUse] || {}) })
+
+export const newsInLanguage = () => newsItems.value.map(inLanguage)
+
 export function isNewsSeen(item) {
   return seenIds().includes(item.id)
 }
 
 export function unseenNews() {
   const seen = seenIds()
-  return newsItems.value.filter((item) => !seen.includes(item.id))
+  return newsInLanguage().filter((item) => !seen.includes(item.id))
 }
 
 export function markNewsSeen() {

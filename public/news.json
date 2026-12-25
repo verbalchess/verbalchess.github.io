@@ -5,35 +5,135 @@
       "date": "2026-12-25",
       "audience": "standalone",
       "title": "The two interactive books, now in six languages",
-      "text": "Chess Fundamentals by Capablanca and Common Sense in Chess by Lasker are now in French, German, Italian and Portuguese, as well as English and Spanish. That's 128 lessons by two World Champions. You find the moves on the board, and you see why they work. They're free.\n\nYou'll find them under Learn & My Games, then Interactive Books."
+      "text": "Chess Fundamentals by Capablanca and Common Sense in Chess by Lasker are now in French, German, Italian and Portuguese, as well as English and Spanish. That's 128 lessons by two World Champions. You find the moves on the board, and you see why they work. They're free.\n\nYou'll find them under Learn & My Games, then Interactive Books.",
+      "es": {
+        "title": "Los dos libros interactivos, ahora en seis idiomas",
+        "text": "Fundamentos del ajedrez, de Capablanca, y Sentido común en ajedrez, de Lasker, ya están también en francés, alemán, italiano y portugués, además de inglés y español. Son 128 lecciones de dos campeones del mundo. Encuentras las jugadas en el tablero y ves por qué funcionan. Son gratis.\n\nEstán en Aprender y mis partidas, y luego Libros interactivos."
+      },
+      "fr": {
+        "title": "Les deux livres interactifs, désormais en six langues",
+        "text": "Les fondements des échecs, de Capablanca, et Le bon sens aux échecs, de Lasker, sont maintenant en français, allemand, italien et portugais, en plus de l'anglais et de l'espagnol. Ce sont 128 leçons de deux champions du monde. Vous trouvez les coups sur l'échiquier et vous voyez pourquoi ils marchent. Ils sont gratuits.\n\nIls se trouvent dans Apprendre & mes parties, puis Livres interactifs."
+      },
+      "de": {
+        "title": "Die beiden interaktiven Bücher, jetzt in sechs Sprachen",
+        "text": "Grundzüge der Schachstrategie, von Capablanca, und Gesunder Menschenverstand im Schach, von Lasker, gibt es jetzt auch auf Deutsch, Französisch, Italienisch und Portugiesisch, neben Englisch und Spanisch. Das sind 128 Lektionen von zwei Weltmeistern. Du findest die Züge auf dem Brett und siehst, warum sie funktionieren. Sie sind kostenlos.\n\nDu findest sie unter Lernen & meine Partien, dann Interaktive Bücher."
+      },
+      "it": {
+        "title": "I due libri interattivi, ora in sei lingue",
+        "text": "I fondamenti degli scacchi, di Capablanca, e Il buon senso negli scacchi, di Lasker, sono ora anche in italiano, francese, tedesco e portoghese, oltre che in inglese e spagnolo. Sono 128 lezioni di due campioni del mondo. Trovi le mosse sulla scacchiera e vedi perché funzionano. Sono gratis.\n\nLi trovi in Impara & le mie partite, poi Libri interattivi."
+      },
+      "pt": {
+        "title": "Os dois livros interativos, agora em seis línguas",
+        "text": "Fundamentos do xadrez, de Capablanca, e Senso comum no xadrez, de Lasker, estão agora também em português, francês, alemão e italiano, além de inglês e espanhol. São 128 lições de dois campeões do mundo. Encontra os lances no tabuleiro e vê porque funcionam. São grátis.\n\nEstão em Aprender & as minhas partidas, e depois Livros interativos."
+      }
     },
     {
       "id": "2026-12-first-openings",
       "date": "2026-12-24",
       "audience": "standalone",
       "title": "First Openings: five openings to start with",
-      "text": "Know the basics, and wondering how to start a game? Learn & My Games now has First Openings: the Italian Game, the Queen's Gambit and the London System for White, and an answer to e4 and to d4 for Black. You make the moves, and you learn the plan behind them. It's free, and in six languages."
+      "text": "Know the basics, and wondering how to start a game? Learn & My Games now has First Openings: the Italian Game, the Queen's Gambit and the London System for White, and an answer to e4 and to d4 for Black. You make the moves, and you learn the plan behind them. It's free, and in six languages.",
+      "es": {
+        "title": "Primeras aperturas: cinco aperturas para empezar",
+        "text": "¿Ya conoces lo básico y no sabes cómo empezar una partida? En Aprender y mis partidas ahora tienes Primeras aperturas: la apertura italiana, el gambito de dama y el sistema Londres para las blancas, y una respuesta a e4 y otra a d4 para las negras. Haces las jugadas y aprendes el plan que hay detrás. Es gratis y está en seis idiomas."
+      },
+      "fr": {
+        "title": "Premières ouvertures : cinq ouvertures pour commencer",
+        "text": "Vous connaissez les bases et vous vous demandez comment commencer une partie ? Apprendre & mes parties propose maintenant Premières ouvertures : la partie italienne, le gambit dame et le système de Londres pour les blancs, et une réponse à e4 et à d4 pour les noirs. Vous jouez les coups et vous apprenez le plan qu'ils servent. C'est gratuit, et en six langues."
+      },
+      "de": {
+        "title": "Erste Eröffnungen: fünf Eröffnungen für den Anfang",
+        "text": "Du kennst die Grundlagen und fragst dich, wie man eine Partie beginnt? Unter Lernen & meine Partien gibt es jetzt Erste Eröffnungen: die Italienische Partie, das Damengambit und das Londoner System für Weiß und je eine Antwort auf e4 und d4 für Schwarz. Du machst die Züge und lernst den Plan dahinter. Kostenlos und in sechs Sprachen."
+      },
+      "it": {
+        "title": "Prime aperture: cinque aperture per iniziare",
+        "text": "Conosci le basi e ti chiedi come si comincia una partita? In Impara & le mie partite ora c'è Prime aperture: la partita italiana, il gambetto di donna e il sistema Londra per il Bianco, e una risposta a e4 e a d4 per il Nero. Fai le mosse e impari il piano che c'è dietro. È gratis, e in sei lingue."
+      },
+      "pt": {
+        "title": "Primeiras aberturas: cinco aberturas para começar",
+        "text": "Já conhece o básico e não sabe como começar uma partida? Aprender & as minhas partidas tem agora Primeiras aberturas: a abertura italiana, o gambito da dama e o sistema Londres para as brancas, e uma resposta a e4 e a d4 para as pretas. Faz os lances e aprende o plano por trás deles. É grátis e está em seis línguas."
+      }
     },
     {
       "id": "2026-12-first-steps",
       "date": "2026-12-24",
       "audience": "standalone",
       "title": "First Steps: learn chess from the very beginning",
-      "text": "New to chess, or know someone who is? Learn & My Games now has First Steps. It starts from the very beginning and ends with a whole game against the computer. It's free.\n\nStart with the board and the pieces: where they stand, how each one moves, and what they're worth. Then play the Pawn Game, with only kings and pawns, and learn how moves are written in books.\n\nFirst Lessons has 26 short lessons: checkmate, castling, ways to win pieces, and how to start a game. You find the moves on the board, and you see why they work.\n\nYour First Game is a full game against an opponent made for beginners, much easier than the engines. It points out loose pieces, the ones that nothing guards, because that's how most beginners' games are won and lost.\n\nFirst Steps is in English, Spanish, French, German, Italian and Portuguese. The two interactive books, by Capablanca and Lasker, are now in Spanish too.\n\nYou'll find it under Learn & My Games, then First Steps."
+      "text": "New to chess, or know someone who is? Learn & My Games now has First Steps. It starts from the very beginning and ends with a whole game against the computer. It's free.\n\nStart with the board and the pieces: where they stand, how each one moves, and what they're worth. Then play the Pawn Game, with only kings and pawns, and learn how moves are written in books.\n\nFirst Lessons has 26 short lessons: checkmate, castling, ways to win pieces, and how to start a game. You find the moves on the board, and you see why they work.\n\nYour First Game is a full game against an opponent made for beginners, much easier than the engines. It points out loose pieces, the ones that nothing guards, because that's how most beginners' games are won and lost.\n\nFirst Steps is in English, Spanish, French, German, Italian and Portuguese.\n\nYou'll find it under Learn & My Games, then First Steps.",
+      "es": {
+        "title": "Primeros pasos: aprende ajedrez desde el principio",
+        "text": "¿No sabes jugar al ajedrez, o conoces a alguien que quiera aprender? En Aprender y mis partidas ahora tienes Primeros pasos. Empieza desde cero y termina con una partida entera contra el ordenador. Es gratis.\n\nEmpieza por el tablero y las piezas: dónde se colocan, cómo se mueve cada una y cuánto valen. Luego juega a El juego de peones, solo con reyes y peones, y aprende cómo se escriben las jugadas en los libros.\n\nPrimeras lecciones tiene 26 lecciones cortas: el jaque mate, el enroque, formas de ganar piezas y cómo empezar una partida. Encuentras las jugadas en el tablero y ves por qué funcionan.\n\nTu primera partida es una partida completa contra un rival hecho para principiantes, mucho más fácil que los motores. Te señala las piezas sueltas, las que nadie defiende, porque así se ganan y se pierden casi todas las partidas de principiantes.\n\nPrimeros pasos está en inglés, español, francés, alemán, italiano y portugués.\n\nEstá en Aprender y mis partidas, y luego Primeros pasos."
+      },
+      "fr": {
+        "title": "Premiers pas : apprendre les échecs depuis le tout début",
+        "text": "Vous débutez aux échecs, ou vous connaissez quelqu'un qui débute ? Apprendre & mes parties propose maintenant Premiers pas. On part du tout début et on finit par une partie entière contre l'ordinateur. C'est gratuit.\n\nCommencez par l'échiquier et les pièces : où elles se placent, comment chacune se déplace et ce qu'elle vaut. Jouez ensuite au jeu des pions, avec seulement les rois et les pions, et apprenez comment les coups s'écrivent dans les livres.\n\nPremières leçons contient 26 leçons courtes : l'échec et mat, le roque, les façons de gagner des pièces et comment commencer une partie. Vous trouvez les coups sur l'échiquier et vous voyez pourquoi ils marchent.\n\nVotre première partie est une partie complète contre un adversaire conçu pour les débutants, bien plus facile que les moteurs. Il vous signale les pièces sans défense, car c'est ainsi que se gagnent et se perdent la plupart des parties de débutants.\n\nPremiers pas est en anglais, espagnol, français, allemand, italien et portugais.\n\nVous le trouverez dans Apprendre & mes parties, puis Premiers pas."
+      },
+      "de": {
+        "title": "Erste Schritte: Schach von Anfang an lernen",
+        "text": "Neu im Schach, oder kennst du jemanden, der es lernen möchte? Unter Lernen & meine Partien gibt es jetzt Erste Schritte. Es fängt ganz von vorne an und endet mit einer ganzen Partie gegen den Computer. Es ist kostenlos.\n\nBeginne mit dem Brett und den Figuren: wo sie stehen, wie jede zieht und was sie wert sind. Spiel dann Das Bauernspiel, nur mit Königen und Bauern, und lerne, wie Züge in Büchern geschrieben werden.\n\nErste Lektionen hat 26 kurze Lektionen: Schachmatt, Rochade, Wege, Figuren zu gewinnen, und wie man eine Partie beginnt. Du findest die Züge auf dem Brett und siehst, warum sie funktionieren.\n\nDeine erste Partie ist eine vollständige Partie gegen einen Gegner für Anfänger, der viel leichter ist als die Engines. Er zeigt dir ungedeckte Figuren, also solche, die niemand deckt, denn so werden die meisten Anfängerpartien gewonnen und verloren.\n\nErste Schritte gibt es auf Englisch, Spanisch, Französisch, Deutsch, Italienisch und Portugiesisch.\n\nDu findest es unter Lernen & meine Partien, dann Erste Schritte."
+      },
+      "it": {
+        "title": "Primi passi: impara gli scacchi dall'inizio",
+        "text": "Non hai mai giocato a scacchi, o conosci qualcuno che vuole imparare? In Impara & le mie partite ora c'è Primi passi. Parte da zero e finisce con una partita intera contro il computer. È gratis.\n\nComincia dalla scacchiera e dai pezzi: dove stanno, come si muove ciascuno e quanto valgono. Poi gioca a Il gioco dei pedoni, con solo re e pedoni, e impara come si scrivono le mosse nei libri.\n\nPrime lezioni ha 26 lezioni brevi: lo scacco matto, l'arrocco, i modi per guadagnare pezzi e come iniziare una partita. Trovi le mosse sulla scacchiera e vedi perché funzionano.\n\nLa tua prima partita è una partita completa contro un avversario fatto per i principianti, molto più facile dei motori. Ti segnala i pezzi indifesi, quelli che nessuno protegge, perché è così che si vincono e si perdono quasi tutte le partite dei principianti.\n\nPrimi passi è in inglese, spagnolo, francese, tedesco, italiano e portoghese.\n\nLo trovi in Impara & le mie partite, poi Primi passi."
+      },
+      "pt": {
+        "title": "Primeiros passos: aprender xadrez desde o início",
+        "text": "É novo no xadrez, ou conhece alguém que queira aprender? Aprender & as minhas partidas tem agora Primeiros passos. Começa do zero e acaba com uma partida inteira contra o computador. É grátis.\n\nComece pelo tabuleiro e pelas peças: onde ficam, como cada uma se move e quanto valem. Depois jogue O jogo dos peões, só com reis e peões, e aprenda como se escrevem os lances nos livros.\n\nPrimeiras lições tem 26 lições curtas: o xeque-mate, o roque, maneiras de ganhar peças e como começar uma partida. Encontra os lances no tabuleiro e vê porque funcionam.\n\nA sua primeira partida é uma partida completa contra um adversário feito para principiantes, muito mais fácil do que os motores. Mostra-lhe as peças soltas, as que ninguém protege, porque é assim que se ganha e se perde a maior parte das partidas de principiantes.\n\nPrimeiros passos está em inglês, espanhol, francês, alemão, italiano e português.\n\nEstá em Aprender & as minhas partidas, e depois Primeiros passos."
+      }
     },
     {
       "id": "2026-12-learn",
       "date": "2026-12-23",
       "audience": "standalone",
       "title": "New in Learn: exercises, an endgame trainer and interactive books",
-      "text": "Learn & My Games has three new ways to get better, all free.\n\nExercises: checks, captures and threats on real positions from Lichess games. Find the free pieces, see what your opponent threatens and stop it, and tell the checks that work from the ones that don't. Each exercise has its own rating, so the positions fit you.\n\nEndgame Trainer: real endgames near your rating. Win it, or hold the draw, against the computer. Afterwards you see what the real player did.\n\nInteractive books: Chess Fundamentals by World Champion José Capablanca, and Common Sense in Chess by World Champion Emanuel Lasker. You don't just read them: you find the moves on the board, you see why the others fail, and you can look into side lines. The books are in English.\n\nLike everything in Verbal Chess, they work by voice or by touch. Say \"command explain\" on any screen to learn how it works."
+      "text": "Learn & My Games has three new ways to get better, all free.\n\nExercises: checks, captures and threats on real positions from Lichess games. Find the free pieces, see what your opponent threatens and stop it, and tell the checks that work from the ones that don't. Each exercise has its own rating, so the positions fit you.\n\nEndgame Trainer: real endgames near your rating. Win it, or hold the draw, against the computer. Afterwards you see what the real player did.\n\nInteractive books: Chess Fundamentals by World Champion José Capablanca, and Common Sense in Chess by World Champion Emanuel Lasker. You don't just read them: you find the moves on the board, you see why the others fail, and you can look into side lines.\n\nLike everything in Verbal Chess, they work by voice or by touch. Say \"command explain\" on any screen to learn how it works.",
+      "es": {
+        "title": "Novedades en Aprender: ejercicios, un entrenador de finales y libros interactivos",
+        "text": "Aprender y mis partidas tiene tres nuevas formas de mejorar, todas gratis.\n\nEjercicios: jaques, capturas y amenazas en posiciones reales de partidas de Lichess. Encuentra las piezas libres, descubre qué amenaza tu rival y evítalo, y distingue los jaques que funcionan de los que no. Cada ejercicio tiene su propia puntuación, así que las posiciones se adaptan a ti.\n\nEntrenador de finales: finales reales de tu nivel. Gánalos, o conserva las tablas, contra el ordenador. Después ves qué hizo el jugador de verdad.\n\nLibros interactivos: Fundamentos del ajedrez, del campeón del mundo José Capablanca, y Sentido común en ajedrez, del campeón del mundo Emanuel Lasker. No solo los lees: encuentras las jugadas en el tablero, ves por qué las otras fallan y puedes mirar las variantes.\n\nComo todo en Verbal Chess, funcionan con la voz o tocando la pantalla. Di «comando explicar» en cualquier pantalla para saber cómo funciona."
+      },
+      "fr": {
+        "title": "Du nouveau dans Apprendre : exercices, entraîneur de finales et livres interactifs",
+        "text": "Apprendre & mes parties offre trois nouvelles façons de progresser, toutes gratuites.\n\nExercices : échecs, prises et menaces sur de vraies positions de parties Lichess. Trouvez les pièces libres, voyez ce que votre adversaire menace et empêchez-le, et distinguez les échecs qui marchent de ceux qui ne marchent pas. Chaque exercice a son propre classement, pour que les positions soient à votre niveau.\n\nEntraîneur de finales : de vraies finales proches de votre classement. Gagnez, ou tenez la nulle, contre l'ordinateur. Ensuite, vous voyez ce que le vrai joueur a fait.\n\nLivres interactifs : Les fondements des échecs, du champion du monde José Capablanca, et Le bon sens aux échecs, du champion du monde Emanuel Lasker. Vous ne faites pas que les lire : vous trouvez les coups sur l'échiquier, vous voyez pourquoi les autres échouent et vous pouvez explorer les variantes.\n\nComme tout dans Verbal Chess, cela marche à la voix ou au toucher. Dites « commande expliquer » sur n'importe quel écran pour savoir comment il fonctionne."
+      },
+      "de": {
+        "title": "Neu unter Lernen: Übungen, ein Endspieltrainer und interaktive Bücher",
+        "text": "Lernen & meine Partien hat drei neue Wege, besser zu werden, alle kostenlos.\n\nÜbungen: Schachgebote, Schlagzüge und Drohungen in echten Stellungen aus Lichess-Partien. Finde die freien Figuren, erkenne, was dein Gegner droht, und verhindere es, und unterscheide die Schachgebote, die wirken, von denen, die es nicht tun. Jede Übung hat ihre eigene Wertung, damit die Stellungen zu dir passen.\n\nEndspieltrainer: echte Endspiele nahe deiner Wertung. Gewinne sie, oder halte das Remis, gegen den Computer. Danach siehst du, was der echte Spieler gemacht hat.\n\nInteraktive Bücher: Grundzüge der Schachstrategie von Weltmeister José Capablanca und Gesunder Menschenverstand im Schach von Weltmeister Emanuel Lasker. Du liest sie nicht nur: Du findest die Züge auf dem Brett, siehst, warum die anderen scheitern, und kannst dir Nebenvarianten ansehen.\n\nWie alles in Verbal Chess funktionieren sie per Stimme oder per Berührung. Sag auf einem beliebigen Bildschirm „Befehl erklären“, um zu erfahren, wie er funktioniert."
+      },
+      "it": {
+        "title": "Novità in Impara: esercizi, un allenatore di finali e libri interattivi",
+        "text": "Impara & le mie partite ha tre nuovi modi per migliorare, tutti gratis.\n\nEsercizi: scacchi, catture e minacce su posizioni vere di partite Lichess. Trova i pezzi liberi, scopri che cosa minaccia il tuo avversario e impediscilo, e distingui gli scacchi che funzionano da quelli che non funzionano. Ogni esercizio ha il suo punteggio, così le posizioni sono adatte a te.\n\nAllenatore di finali: finali veri vicini al tuo punteggio. Vincili, o tieni la patta, contro il computer. Dopo vedi che cosa ha fatto il giocatore vero.\n\nLibri interattivi: I fondamenti degli scacchi, del campione del mondo José Capablanca, e Il buon senso negli scacchi, del campione del mondo Emanuel Lasker. Non li leggi soltanto: trovi le mosse sulla scacchiera, vedi perché le altre non funzionano e puoi guardare le varianti.\n\nCome tutto in Verbal Chess, funzionano con la voce o con il tocco. Di' «comando spiega» in qualsiasi schermata per sapere come funziona."
+      },
+      "pt": {
+        "title": "Novidades em Aprender: exercícios, um treinador de finais e livros interativos",
+        "text": "Aprender & as minhas partidas tem três novas maneiras de melhorar, todas grátis.\n\nExercícios: xeques, capturas e ameaças em posições reais de partidas do Lichess. Encontre as peças livres, veja o que o seu adversário ameaça e impeça-o, e distinga os xeques que funcionam dos que não funcionam. Cada exercício tem a sua própria pontuação, para que as posições sejam adequadas a si.\n\nTreinador de finais: finais reais próximos da sua pontuação. Ganhe, ou segure o empate, contra o computador. Depois vê o que fez o jogador verdadeiro.\n\nLivros interativos: Fundamentos do xadrez, do campeão do mundo José Capablanca, e Senso comum no xadrez, do campeão do mundo Emanuel Lasker. Não se limita a lê-los: encontra os lances no tabuleiro, vê porque os outros falham e pode explorar as variantes.\n\nComo tudo no Verbal Chess, funcionam por voz ou por toque. Diga «comando explicar» em qualquer ecrã para saber como funciona."
+      }
     },
     {
       "id": "2026-12-version-4",
       "date": "2026-12-15",
       "audience": "standalone",
       "title": "Verbal Chess 4: puzzles, visualization, openings and more",
-      "text": "Verbal Chess 4 is the biggest update yet, and it's all free.\n\nPuzzles: over 5 million rated puzzles from Lichess, by category and rating, never repeated. Visualization Puzzles start a few moves early, so you play them out in your head. There are timed and blindfold puzzles too.\n\nVisualization: Who's Guarding Whom, Static Board and Move Following, from ChessVis, to train seeing the board without looking.\n\nOpenings & Repertoires: explore the moves played by Lichess players at your level, build your own repertoires, then practice them and drill them a little each day. You can also analyze your own Lichess and Chess.com games.\n\nLearn With Coach: a coach and students on one board, with voice chat.\n\nPlay Maia, an engine that plays like a person at your rating, as well as Stockfish.\n\nNatural recorded voices are now the default; choose yours in Preferences, then Language, Voice Selection.\n\nPlay on more than one device? In Preferences, Your Data keeps your puzzles, repertoires and progress in step, and can bring over your history from ChessVis.\n\nSay \"command explain\" on any screen to learn how it works."
+      "text": "Verbal Chess 4 is the biggest update yet, and it's all free.\n\nPuzzles: over 5 million rated puzzles from Lichess, by category and rating, never repeated. Visualization Puzzles start a few moves early, so you play them out in your head. There are timed and blindfold puzzles too.\n\nVisualization: Who's Guarding Whom, Static Board and Move Following, from ChessVis, to train seeing the board without looking.\n\nOpenings & Repertoires: explore the moves played by Lichess players at your level, build your own repertoires, then practice them and drill them a little each day. You can also analyze your own Lichess and Chess.com games.\n\nLearn With Coach: a coach and students on one board, with voice chat.\n\nPlay Maia, an engine that plays like a person at your rating, as well as Stockfish.\n\nNatural recorded voices are now the default; choose yours in Preferences, then Language, Voice Selection.\n\nPlay on more than one device? In Preferences, Your Data keeps your puzzles, repertoires and progress in step, and can bring over your history from ChessVis.\n\nSay \"command explain\" on any screen to learn how it works.",
+      "es": {
+        "title": "Verbal Chess 4: problemas, visualización, aperturas y más",
+        "text": "Verbal Chess 4 es la mayor actualización hasta ahora, y todo es gratis.\n\nProblemas: más de 5 millones de problemas puntuados de Lichess, por categoría y puntuación, sin repetirse nunca. Los problemas de visualización empiezan unas jugadas antes, para que las juegues en tu cabeza. También hay problemas con tiempo y a ciegas.\n\nVisualización: Quién protege a quién, Tablero estático y Seguir jugadas, de ChessVis, para aprender a ver el tablero sin mirarlo.\n\nAperturas y repertorios: explora las jugadas de los jugadores de Lichess de tu nivel, crea tus propios repertorios, practícalos y repásalos un poco cada día. También puedes analizar tus partidas de Lichess y Chess.com.\n\nAprender con el entrenador: un entrenador y sus alumnos en un mismo tablero, con chat de voz.\n\nJuega contra Maia, un motor que juega como una persona de tu nivel, además de Stockfish.\n\nLas voces naturales grabadas son ahora las predeterminadas; elige la tuya en Preferencias.\n\n¿Juegas en más de un dispositivo? En Preferencias, Tus datos mantiene al día tus problemas, repertorios y progreso en todos ellos, y puede traer tu historial de ChessVis.\n\nDi «comando explicar» en cualquier pantalla para saber cómo funciona."
+      },
+      "fr": {
+        "title": "Verbal Chess 4 : problèmes, visualisation, ouvertures et plus encore",
+        "text": "Verbal Chess 4 est la plus grande mise à jour à ce jour, et tout est gratuit.\n\nProblèmes : plus de 5 millions de problèmes classés de Lichess, par catégorie et par niveau, jamais répétés. Les problèmes de visualisation commencent quelques coups plus tôt, pour que vous les jouiez dans votre tête. Il y a aussi des problèmes chronométrés et à l'aveugle.\n\nVisualisation : Qui protège qui, Échiquier statique et Suivre les coups, venus de ChessVis, pour apprendre à voir l'échiquier sans le regarder.\n\nOuvertures et répertoires : explorez les coups des joueurs Lichess de votre niveau, créez vos propres répertoires, puis travaillez-les et révisez-les un peu chaque jour. Vous pouvez aussi analyser vos parties Lichess et Chess.com.\n\nApprendre avec un entraîneur : un entraîneur et ses élèves sur un même échiquier, avec discussion vocale.\n\nJouez contre Maia, un moteur qui joue comme une personne de votre niveau, ainsi que contre Stockfish.\n\nLes voix naturelles enregistrées sont maintenant utilisées par défaut ; choisissez la vôtre dans Préférences.\n\nVous jouez sur plusieurs appareils ? Dans Préférences, Vos données garde à jour vos problèmes, vos répertoires et vos progrès, et peut récupérer votre historique ChessVis.\n\nDites « commande expliquer » sur n'importe quel écran pour savoir comment il fonctionne."
+      },
+      "de": {
+        "title": "Verbal Chess 4: Aufgaben, Visualisierung, Eröffnungen und mehr",
+        "text": "Verbal Chess 4 ist das bisher größte Update, und alles ist kostenlos.\n\nAufgaben: über 5 Millionen bewertete Aufgaben von Lichess, nach Kategorie und Wertung, nie zweimal dieselbe. Visualisierungsaufgaben beginnen ein paar Züge früher, sodass du sie im Kopf spielst. Es gibt auch Aufgaben auf Zeit und Blindaufgaben.\n\nVisualisierung: Wer deckt wen, Statisches Brett und Züge verfolgen, aus ChessVis, um zu üben, das Brett zu sehen, ohne hinzuschauen.\n\nEröffnungen & Repertoires: Sieh dir an, was Lichess-Spieler auf deinem Niveau ziehen, baue eigene Repertoires auf, übe sie und wiederhole sie jeden Tag ein wenig. Du kannst auch deine eigenen Partien von Lichess und Chess.com analysieren.\n\nMit dem Trainer lernen: ein Trainer und seine Schüler an einem Brett, mit Sprachchat.\n\nSpiel gegen Maia, eine Engine, die wie ein Mensch mit deiner Wertung spielt, und natürlich gegen Stockfish.\n\nNatürliche, aufgenommene Stimmen sind jetzt Standard; wähle deine in den Einstellungen.\n\nDu spielst auf mehr als einem Gerät? In den Einstellungen hält Deine Daten deine Aufgaben, Repertoires und Fortschritte überall auf demselben Stand und kann deinen Verlauf aus ChessVis übernehmen.\n\nSag auf einem beliebigen Bildschirm „Befehl erklären“, um zu erfahren, wie er funktioniert."
+      },
+      "it": {
+        "title": "Verbal Chess 4: problemi, visualizzazione, aperture e altro",
+        "text": "Verbal Chess 4 è il più grande aggiornamento finora, ed è tutto gratis.\n\nProblemi: oltre 5 milioni di problemi di Lichess con punteggio, per categoria e difficoltà, mai ripetuti. I problemi di visualizzazione iniziano qualche mossa prima, così le giochi a mente. Ci sono anche problemi a tempo e alla cieca.\n\nVisualizzazione: Chi protegge chi, Scacchiera statica e Seguire le mosse, da ChessVis, per allenarti a vedere la scacchiera senza guardarla.\n\nAperture e repertori: esplora le mosse dei giocatori di Lichess del tuo livello, crea i tuoi repertori, poi esercitati e ripassali un po' ogni giorno. Puoi anche analizzare le tue partite di Lichess e Chess.com.\n\nImpara con l'allenatore: un allenatore e i suoi allievi sulla stessa scacchiera, con chat vocale.\n\nGioca contro Maia, un motore che gioca come una persona del tuo livello, oltre che contro Stockfish.\n\nLe voci naturali registrate sono ora quelle predefinite; scegli la tua in Preferenze.\n\nGiochi su più di un dispositivo? In Preferenze, I tuoi dati tiene aggiornati ovunque i tuoi problemi, repertori e progressi, e può portare qui la tua cronologia di ChessVis.\n\nDi' «comando spiega» in qualsiasi schermata per sapere come funziona."
+      },
+      "pt": {
+        "title": "Verbal Chess 4: problemas, visualização, aberturas e mais",
+        "text": "O Verbal Chess 4 é a maior atualização até agora, e é tudo grátis.\n\nProblemas: mais de 5 milhões de problemas pontuados do Lichess, por categoria e pontuação, nunca repetidos. Os problemas de visualização começam alguns lances antes, para que os jogue na sua cabeça. Há também problemas com tempo e às cegas.\n\nVisualização: Quem protege quem, Tabuleiro estático e Seguir lances, do ChessVis, para treinar ver o tabuleiro sem olhar.\n\nAberturas e repertórios: explore os lances dos jogadores do Lichess do seu nível, crie os seus próprios repertórios, depois pratique-os e reveja-os um pouco todos os dias. Também pode analisar as suas partidas do Lichess e do Chess.com.\n\nAprender com o treinador: um treinador e os seus alunos no mesmo tabuleiro, com conversa por voz.\n\nJogue contra o Maia, um motor que joga como uma pessoa do seu nível, além do Stockfish.\n\nAs vozes naturais gravadas são agora as predefinidas; escolha a sua em Preferências.\n\nJoga em mais do que um dispositivo? Em Preferências, Os teus dados mantém atualizados em todos eles os seus problemas, repertórios e progresso, e pode trazer o seu histórico do ChessVis.\n\nDiga «comando explicar» em qualquer ecrã para saber como funciona."
+      }
     },
     {
       "id": "2026-12-standalone",
@@ -42,7 +142,32 @@
       "title": "The new Verbal Chess: free, on your device",
       "text": "Verbal Chess now runs entirely on your phone or computer: free, with no account, and it works offline. It has everything you use here, plus Puzzles, Visualization (Who's Guarding Whom), Openings & Repertoires and Learn With Coach, which are only in the new Verbal Chess. This version is now called Verbal Chess Classic.\n\nYour repertoires come with you: in the new Verbal Chess, open Preferences, then Your Data, Sync & Connections, and choose Get my ChessVis data.",
       "link": "https://verbalchess.github.io/",
-      "linkText": "Open the new Verbal Chess"
+      "linkText": "Open the new Verbal Chess",
+      "es": {
+        "title": "El nuevo Verbal Chess: gratis y en tu dispositivo",
+        "text": "Verbal Chess ahora funciona por completo en tu teléfono u ordenador: gratis, sin cuenta y también sin conexión. Tiene todo lo que usas aquí, más Problemas, Visualización (Quién protege a quién), Aperturas y repertorios y Aprender con el entrenador, que solo están en el nuevo Verbal Chess. Esta versión se llama ahora Verbal Chess Classic.\n\nTus repertorios te acompañan: en el nuevo Verbal Chess, abre Preferencias, luego Tus datos, sincronización y conexiones, y elige Obtener mis datos de ChessVis.",
+        "linkText": "Abrir el nuevo Verbal Chess"
+      },
+      "fr": {
+        "title": "Le nouveau Verbal Chess : gratuit, sur votre appareil",
+        "text": "Verbal Chess fonctionne maintenant entièrement sur votre téléphone ou votre ordinateur : gratuit, sans compte, et même hors connexion. Il contient tout ce que vous utilisez ici, plus Problèmes, Visualisation (Qui protège qui), Ouvertures et répertoires et Apprendre avec un entraîneur, qui n'existent que dans le nouveau Verbal Chess. Cette version s'appelle désormais Verbal Chess Classic.\n\nVos répertoires vous suivent : dans le nouveau Verbal Chess, ouvrez Préférences, puis Vos données, synchronisation et connexions, et choisissez Récupérer mes données ChessVis.",
+        "linkText": "Ouvrir le nouveau Verbal Chess"
+      },
+      "de": {
+        "title": "Das neue Verbal Chess: kostenlos, auf deinem Gerät",
+        "text": "Verbal Chess läuft jetzt vollständig auf deinem Handy oder Computer: kostenlos, ohne Konto und auch offline. Es hat alles, was du hier nutzt, und dazu Aufgaben, Visualisierung (Wer deckt wen), Eröffnungen & Repertoires und Mit dem Trainer lernen, die es nur im neuen Verbal Chess gibt. Diese Version heißt jetzt Verbal Chess Classic.\n\nDeine Repertoires kommen mit: Öffne im neuen Verbal Chess die Einstellungen, dann Deine Daten, Sync & Verbindungen, und wähle Meine ChessVis-Daten holen.",
+        "linkText": "Das neue Verbal Chess öffnen"
+      },
+      "it": {
+        "title": "Il nuovo Verbal Chess: gratis, sul tuo dispositivo",
+        "text": "Verbal Chess ora funziona interamente sul tuo telefono o computer: gratis, senza account e anche offline. Ha tutto quello che usi qui, più Problemi, Visualizzazione (Chi protegge chi), Aperture e repertori e Impara con l'allenatore, che ci sono solo nel nuovo Verbal Chess. Questa versione ora si chiama Verbal Chess Classic.\n\nI tuoi repertori vengono con te: nel nuovo Verbal Chess apri Preferenze, poi I tuoi dati, sincronizzazione e connessioni, e scegli Prendi i miei dati di ChessVis.",
+        "linkText": "Apri il nuovo Verbal Chess"
+      },
+      "pt": {
+        "title": "O novo Verbal Chess: grátis, no seu dispositivo",
+        "text": "O Verbal Chess funciona agora inteiramente no seu telemóvel ou computador: grátis, sem conta e também sem ligação à internet. Tem tudo o que usa aqui, mais Problemas, Visualização (Quem protege quem), Aberturas e repertórios e Aprender com o treinador, que só existem no novo Verbal Chess. Esta versão chama-se agora Verbal Chess Classic.\n\nOs seus repertórios vão consigo: no novo Verbal Chess, abra Preferências, depois Os seus dados, sincronização e ligações, e escolha Obter os meus dados do ChessVis.",
+        "linkText": "Abrir o novo Verbal Chess"
+      }
     },
     {
       "id": "2026-12-substack",
@@ -50,7 +175,32 @@
       "title": "Follow Verbal Chess on Substack",
       "text": "News about Verbal Chess, and what's coming next.",
       "link": "https://henryfeldman.substack.com",
-      "linkText": "Henry Feldman on Substack"
+      "linkText": "Henry Feldman on Substack",
+      "es": {
+        "title": "Sigue a Verbal Chess en Substack",
+        "text": "Novedades de Verbal Chess y lo que está por venir (en inglés).",
+        "linkText": "Henry Feldman en Substack"
+      },
+      "fr": {
+        "title": "Suivez Verbal Chess sur Substack",
+        "text": "Les nouvelles de Verbal Chess et ce qui arrive bientôt (en anglais).",
+        "linkText": "Henry Feldman sur Substack"
+      },
+      "de": {
+        "title": "Folge Verbal Chess auf Substack",
+        "text": "Neuigkeiten zu Verbal Chess und was als Nächstes kommt (auf Englisch).",
+        "linkText": "Henry Feldman auf Substack"
+      },
+      "it": {
+        "title": "Segui Verbal Chess su Substack",
+        "text": "Le novità di Verbal Chess e che cosa arriverà (in inglese).",
+        "linkText": "Henry Feldman su Substack"
+      },
+      "pt": {
+        "title": "Siga o Verbal Chess no Substack",
+        "text": "As novidades do Verbal Chess e o que vem a seguir (em inglês).",
+        "linkText": "Henry Feldman no Substack"
+      }
     }
   ]
 }

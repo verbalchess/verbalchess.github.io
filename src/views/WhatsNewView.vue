@@ -44,7 +44,7 @@
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
-  import { newsItems, readNews, unseenNews, markNewsSeen, SUBSTACK_URL } from '@/composables/news.js'
+  import { newsInLanguage, readNews, unseenNews, markNewsSeen, SUBSTACK_URL } from '@/composables/news.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
@@ -82,7 +82,7 @@
   // marked New: the ones not seen when this screen opened
   const loaded = ref(false)
   const newIds = ref([])
-  const items = computed(() => newsItems.value)
+  const items = computed(newsInLanguage)
   readNews().then(() => {
     newIds.value = unseenNews().map((item) => item.id)
     markNewsSeen()
