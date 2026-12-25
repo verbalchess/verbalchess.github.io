@@ -16,6 +16,7 @@
             <div v-if="starStyle" class="fs-star" :style="starStyle">★</div>
           </div>
           <div id="firststeps-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+            <ReadAloudButton :text="[told, ask, feedback.replace(/^[✓✗] /, '')].filter(Boolean).join(' ')" />
             <div class="fs-progress">{{ progress }}</div>
             <div v-if="told" class="fs-told" :class="{ 'fs-page' : reading }">{{ told }}</div>
             <div v-if="ask" class="fs-ask" aria-live="polite">{{ ask }}</div>
@@ -55,6 +56,7 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import ReadAloudButton from '@/kids/ReadAloudButton.vue'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
@@ -825,6 +827,7 @@
 </script>
 
 <style scoped>
+.fs-told, .fs-ask, .fs-feedback { display: flow-root; }      /* (beside the speaker of Fun Text, not under it) */
 .fs-star { position: absolute; z-index: 2; pointer-events: none; text-align: center; color: #f5b800; -webkit-text-stroke: 1px #6b4e00; }
 /* yellow (Henry, Dec 24), with a dark edge so that it shows on light squares too */
 #firststeps-board :deep(.arrow-yellow .arrow-line) { stroke: #ffe100 !important; opacity: 1 !important; }

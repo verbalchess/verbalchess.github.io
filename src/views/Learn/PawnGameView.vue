@@ -15,6 +15,7 @@
                           :animateOnePly="animateFen" :arrows="arrows" @board-move="dragged" />
           </div>
           <div id="pawngame-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+            <ReadAloudButton :text="[told, news, ask].filter(Boolean).join(' ')" />
             <div v-if="told" class="pg-told">{{ told }}</div>
             <div v-if="phase == CHOOSE" class="pg-ask">{{ ask }}</div>
             <div v-if="phase == CHOOSE" class="pg-choices">
@@ -47,6 +48,7 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import ReadAloudButton from '@/kids/ReadAloudButton.vue'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
@@ -337,6 +339,7 @@
 </script>
 
 <style scoped>
+.pg-told, .pg-ask, .pg-news { display: flow-root; }      /* (beside the speaker of Fun Text, not under it) */
 #pawngame-board :deep(.arrow-yellow .arrow-line) { stroke: #ffe100 !important; opacity: 1 !important; }
 #pawngame-board :deep(.arrow-yellow .arrow-head) { fill: #ffe100 !important; opacity: 1 !important; }
 #pawngame-board :deep(.arrow-yellow), #pawngame-board :deep(.arrow-blue) { filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
