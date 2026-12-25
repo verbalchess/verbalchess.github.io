@@ -144,6 +144,7 @@ import { useConnectionStore } from '@/stores/connectionStore';
 import { useWindowSizeStore } from '@/stores/windowSizeStore';
 import { usePwaStore } from '@/stores/pwaStore';
 
+import { SITE_HOST } from '@/composables/siteAddress.js'
 import { translateEnglishWords, translatePhrase } from '@/composables/translation';
 import { doStartupCheck } from '@/composables/startupCheck.js'
 import TopLine from '@/components/TopLine.vue'
@@ -235,6 +236,7 @@ function safariTipDismissed() {
 }
 const showSafariTip = ref(!connectionStore.getUseServer && IOS_OTHER_BROWSER && !safariTipDismissed())
 const safariTipText = translatePhrase("For the best experience on iPhone and iPad, open verbalchess.github.io in Safari and add it to your Home Screen.")
+  .replace("verbalchess.github.io", SITE_HOST)
 function dismissSafariTip() {
   try { storage.setItem(SAFARI_TIP_KEY, "yes") } catch (e) {}
   showSafariTip.value = false
@@ -592,7 +594,7 @@ const mainTiles = computed(() => {
   tiles.push({ label : translatePhrase("Play Lichess"), sub : translatePhrase("Challenge Players Everywhere"), go : "/lichessmenu" })
   if (standaloneOnly) {
     tiles.push({ label : translatePhrase("Openings & Repertoires"), sub : translatePhrase("Explore and Build Repertoires"), go : "/openingsmenu" })
-    tiles.push({ label : learnString.value, sub : translatePhrase("Your games, and study with your coach"), go : "/learnmenu" })
+    tiles.push({ label : learnString.value, sub : translatePhrase("Exercises, endgames and your own games"), go : "/learnmenu" })
   }
   // standalone: "Preferences" (no accounts); with the server, sign-in is there too
   tiles.push({ label : useServer ? youLoginRegisterText.value : translateEnglishWords("Preferences"),

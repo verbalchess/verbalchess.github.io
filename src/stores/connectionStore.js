@@ -3,6 +3,7 @@ import { logSet } from "@/composables/userData.js";
 import { storage } from '@/composables/profileStorage.js'
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 import { inNativeApp } from '@/composables/nativeBridge.js'
+import { VOICE_POSSIBLE, askedForVoice } from '@/composables/voicePossible.js'
 
 // The voices are kept apart for each mode: standalone can use the device's
 // own voices, which the server has no mp3 files for. Server mode keeps the
@@ -249,6 +250,8 @@ export const useConnectionStore = defineStore('connectionStore', {
         this.useVoice = "yes"
       if (IS_CHESSVIS)
         this.useVoice = "no"                            // ChessVis has no voice (Henry, Dec 20)
+      if (!VOICE_POSSIBLE)
+        return "no"                                      // (the setting is kept: voicePossible.js)
       return this.useVoice
     },
     getRunRequestFromLandingPage() {
@@ -602,6 +605,8 @@ export const useConnectionStore = defineStore('connectionStore', {
     setUseVoice(useVoice) {
       this.useVoice = useVoice
       storage.setItem("useVoice", useVoice)
+      if (useVoice == "yes")
+        askedForVoice()
     },
     setAudioCanBeHeard(audioCanBeHeard) {
       this.audioCanBeHeard = audioCanBeHeard
@@ -746,6 +751,10 @@ export const useConnectionStore = defineStore('connectionStore', {
     setDeviceType(deviceType) {
       this.deviceType = deviceType
       storage.setItem("deviceType",deviceType)
+    },
+    // the kids' versions (kids/look.js): original, text or screen
+    setKidsLook(look) {
+      keepSynced("option.kidsLook", "kidsLook", look)
     },
     setDarkMode(darkmode) {
       this.darkmode = darkmode

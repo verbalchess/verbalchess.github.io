@@ -1,6 +1,34 @@
 {
   "items": [
     {
+      "id": "2026-12-books-six-languages",
+      "date": "2026-12-25",
+      "audience": "standalone",
+      "title": "The two interactive books, now in six languages",
+      "text": "Chess Fundamentals by Capablanca and Common Sense in Chess by Lasker are now in French, German, Italian and Portuguese, as well as English and Spanish. That's 128 lessons by two World Champions. You find the moves on the board, and you see why they work. They're free.\n\nYou'll find them under Learn & My Games, then Interactive Books."
+    },
+    {
+      "id": "2026-12-first-openings",
+      "date": "2026-12-24",
+      "audience": "standalone",
+      "title": "First Openings: five openings to start with",
+      "text": "Know the basics, and wondering how to start a game? Learn & My Games now has First Openings: the Italian Game, the Queen's Gambit and the London System for White, and an answer to e4 and to d4 for Black. You make the moves, and you learn the plan behind them. It's free, and in six languages."
+    },
+    {
+      "id": "2026-12-first-steps",
+      "date": "2026-12-24",
+      "audience": "standalone",
+      "title": "First Steps: learn chess from the very beginning",
+      "text": "New to chess, or know someone who is? Learn & My Games now has First Steps. It starts from the very beginning and ends with a whole game against the computer. It's free.\n\nStart with the board and the pieces: where they stand, how each one moves, and what they're worth. Then play the Pawn Game, with only kings and pawns, and learn how moves are written in books.\n\nFirst Lessons has 26 short lessons: checkmate, castling, ways to win pieces, and how to start a game. You find the moves on the board, and you see why they work.\n\nYour First Game is a full game against an opponent made for beginners, much easier than the engines. It points out loose pieces, the ones that nothing guards, because that's how most beginners' games are won and lost.\n\nFirst Steps is in English, Spanish, French, German, Italian and Portuguese. The two interactive books, by Capablanca and Lasker, are now in Spanish too.\n\nYou'll find it under Learn & My Games, then First Steps."
+    },
+    {
+      "id": "2026-12-learn",
+      "date": "2026-12-23",
+      "audience": "standalone",
+      "title": "New in Learn: exercises, an endgame trainer and interactive books",
+      "text": "Learn & My Games has three new ways to get better, all free.\n\nExercises: checks, captures and threats on real positions from Lichess games. Find the free pieces, see what your opponent threatens and stop it, and tell the checks that work from the ones that don't. Each exercise has its own rating, so the positions fit you.\n\nEndgame Trainer: real endgames near your rating. Win it, or hold the draw, against the computer. Afterwards you see what the real player did.\n\nInteractive books: Chess Fundamentals by World Champion José Capablanca, and Common Sense in Chess by World Champion Emanuel Lasker. You don't just read them: you find the moves on the board, you see why the others fail, and you can look into side lines. The books are in English.\n\nLike everything in Verbal Chess, they work by voice or by touch. Say \"command explain\" on any screen to learn how it works."
+    },
+    {
       "id": "2026-12-version-4",
       "date": "2026-12-15",
       "audience": "standalone",

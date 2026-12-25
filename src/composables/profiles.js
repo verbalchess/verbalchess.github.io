@@ -14,7 +14,7 @@ import { translateEnglishWords, translatePhrase } from '@/composables/translatio
 const LIST_KEY = "profiles"          // device-wide (profileStorage.js), deleted ones kept as markers:
                                      // [{ id, name, t, syncId?, synced?, deleted? }]
 // every IndexedDB database a profile has (dbName in profileStorage.js)
-const DATABASES = ["verbalchess", "verbalchess-data", "verbalchess-games"]
+const DATABASES = ["verbalchess", "verbalchess-data", "verbalchess-games", "verbalchess-engine"]
 
 const defaultName = (n) => translateEnglishWords("Player") + " " + n
 

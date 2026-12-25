@@ -10,11 +10,12 @@
 // its own), the server sign-in, screen layout, open games and tours.
 
 import { mergeSyncedGame, mergePulled, seedMyGames } from '@/composables/userGames.js'
-import { onSet, onAdd, onBeforeMerge, onSeed, logSet, logAdd, seedOnce, applyLogged } from '@/composables/userData.js'
+import { onSet, onAdd, onBeforeMerge, onSeed, logSet, logAdd, seedOnce, applyLogged, allChanges } from '@/composables/userData.js'
 import { savePuzzleSettings, saveRating, saveFavorites, loadDoOver, savedPuzzleData,
          addHistory, allHistory, historyKey, readHistoryKeys, isInHistory } from '@/composables/puzzleData.js'
 import { saveSettings, insertRun, savedProgress } from '@/composables/visualizationProgress.js'
 import { mergeGame, savedGames } from '@/composables/localGame.js'
+import { putGames } from '@/composables/engineGames.js'
 import { saveExplorerSettings } from '@/composables/explorerSettings.js'
 import { loadRepertoires, storeRepertoire, loadMoves, storePosition, setCurrent, currentId } from '@/composables/repertoireData.js'
 import { loadSchedule, storeLine } from '@/composables/drillData.js'
@@ -28,7 +29,7 @@ import { storage, isReadOnly } from '@/composables/profileStorage.js'
 
 // localStorage keys logged as "option.<key>" / "secret.<key>" (connectionStore.js)
 export const SYNCED_OPTIONS = ["engineOptions", "lichessOptions", "friendOptions", "languageInUse",
-  "languageIncludingSystem", "dark", "pieceStyle", "boardColors", "coordinateLocation", "fileWords"]
+  "languageIncludingSystem", "dark", "pieceStyle", "boardColors", "coordinateLocation", "fileWords", "kidsLook"]
 export const SYNCED_SECRETS = ["lichessAccessToken", "lichessUserid"]
 
 function storeItem(key, value) {
@@ -202,11 +203,22 @@ onSeed(async () => {
   for (const [id, time] of Object.entries(lessonsDone()))
     logSet(LESSON_PATH + id, time)
 
-  for (const game of savedGames().slice().reverse())
+  for (const game of (await savedGames()).reverse())
     logAdd("games", game.gameid, game)
 })
 
+// Once on each device: until 4.1.4 only the newest 200 games against the computer were kept.
+// The older ones are still in the log: back in they go.
+const ALL_GAMES = "allGamesKept"
+async function bringBackGames() {
+  if (isReadOnly() || storage.getItem(ALL_GAMES) == "yes") return
+  const here = new Set((await savedGames()).map((g) => String(g.gameid)))
+  await putGames((await allChanges()).filter((c) => c.op == "add" && c.p == "games" && c.v && !here.has(String(c.v.gameid)))
+                                     .map((c) => c.v))
+  storage.setItem(ALL_GAMES, "yes")
+}
+
 // call once at startup
 export function startUserData() {
-  return seedOnce().then(catchUpTrainers).catch(() => {})
+  return seedOnce().then(catchUpTrainers).then(bringBackGames).catch(() => {})
 }

@@ -9,6 +9,12 @@
                 @toolbar-click="explainTourToolbarClick" />
       </div>
 
+      <div v-if="showState == SHOW_KIDS_VERSION">
+        <SingleOption :displayArray="kidsChoices" :descriptionHeading="kidsTitle" :initialSelected="look"
+                      :wordsSpoken="kidsWordsSpoken" :wordsSpokenTrigger="kidsWordsSpokenTrigger"
+                      @item-selected="pickLook" @toolbar-click="kidsButton" />
+      </div>
+
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="accountMenuString" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
 
@@ -54,6 +60,12 @@
         <ion-item v-if="!useServer">
           <ion-label @click="onClick('route','/profiles')">
             {{ translatePhrase("Player Profiles") }}
+          </ion-label>
+        </ion-item>
+
+        <ion-item v-if="kidsHere">
+          <ion-label @click="onClick('list','kids')">
+            {{ translatePhrase("Kids' Version") }}
           </ion-label>
         </ion-item>
 
@@ -113,6 +125,8 @@
   import SingleOption from '@/components/SingleOption.vue'
   import MenuTiles from '@/components/MenuTiles.vue'
   import { profileLabel } from '@/composables/profiles.js'
+  import { LOOKS, kidsLook, kidsOffered } from '@/kids/look.js'
+  import { setKidsWords } from '@/kids/kidsText.js'
 
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
@@ -133,7 +147,8 @@
         wordsSaidTrigger : {
           type : Number,
           default : 0
-        }
+        },
+        kidsVersion : { type : Boolean, default : false }       // open at Kids' Version (from Fun Screen)
       })
 
   const wordsSaid = computed({get() {return props.wordsSaid}})
@@ -171,6 +186,44 @@
   const iosInstallNote = isIos && !isInstalled
   const installOffered = computed(() => !inStoreApp && (iosInstallNote || isInstallable.value))
 
+  // Kids' Version (kids/look.js): the usual program, the usual look with kids' words, or the pond.
+  // Only here, not in the address (Henry, Dec 24); kept with the profile
+  const kidsHere = !useServer && kidsOffered(connectionStore.getLanguageInUse)
+  const look = ref(kidsLook(connectionStore.getLanguageInUse))
+  const lookName = (which) => translatePhrase({ original : "Original", text : "Fun Text", screen : "Fun Screen" }[which])
+  const LOOK_SAYS = { original : "", text : ": " + translatePhrase("the same screens, with kids' words (First Steps, First Lessons, First Openings and Chess Fundamentals, for now)"), screen : ": " + translatePhrase("Hop's pond, for ages 6 to 9") }
+  const kidsTitle = translatePhrase("Kids' Version")
+  const kidsChoices = LOOKS.map((which, index) => ({ index, id : which, radio : which, name : index + 1 + " - " + lookName(which) + LOOK_SAYS[which], words : ["one", "two", "three"][index] }))
+  const kidsWordsSpoken = ref(""), kidsWordsSpokenTrigger = ref(0)
+  function openKidsVersion() {
+    showState.value = SHOW_KIDS_VERSION
+    wordlist.value = buildWordListFromChoiceList(kidsChoices.map((c) => c.words))
+    emit("word-list", wordlist.value)
+  }
+  function pickLook(index) {
+    const before = look.value
+    look.value = LOOKS[index]
+    connectionStore.setKidsLook(look.value)
+    setKidsWords(look.value != "original")
+    // Fun Screen doesn't listen: with voice on, the program starts again with or without the microphone
+    if (connectionStore.getUseVoice != "no" && (before == "screen") != (look.value == "screen"))
+      location.reload()
+  }
+  function kidsButton(what) {
+    if (what == "mute" || what == "listen") {
+      microphoneIsMuted.value = what == "mute"
+      emit("mic-is-muted", microphoneIsMuted.value)
+      connectionStore.setMicrophoneIsMuted(microphoneIsMuted.value)
+    }
+    else if (what == "explain") explainTourInitialize("options_single", null)
+    else if (look.value == "screen" || props.kidsVersion) emit("where-next", "/")        // (to the pond, or the main menu)
+    else {
+      showState.value = SHOW_MENU
+      wordlist.value = wordlistMenu
+      emit("word-list", wordlist.value)
+    }
+  }
+
   const accountTiles = computed(() => {
     const list = []
     if (useServer && dummyRef.value != 0) {
@@ -188,6 +241,8 @@
     list.push({ label : translatePhrase("Your Data, Sync & Connections"), type : "route", go : "/datamenu" })
     if (!useServer)
       list.push({ label : translatePhrase("Player Profiles"), sub : profileLabel(), type : "route", go : "/profiles" })
+    if (kidsHere)
+      list.push({ label : translatePhrase("Kids' Version"), sub : lookName(look.value), type : "list", go : "kids" })
     if (useServer) {
       list.push({ label : translateEnglishWords("Delete Account"), type : "route", go : "/delete_account" })
     }
@@ -206,7 +261,7 @@
   })
   const wordlistMenu = useServer ?
         "command log sign in register off contact terms board language your data sync connections explain ignore done delete mute listen scroll down up" :
-        "command stay terms board language your data sync connections player profiles install explain ignore done mute listen scroll down up";
+        "command stay terms board language your data sync connections player profiles kids install explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
@@ -224,6 +279,7 @@
 
   const SHOW_MENU = 0
   const SHOW_EXPLAINTOUR = 1
+  const SHOW_KIDS_VERSION = 2
   
   const showState = ref(SHOW_MENU)
 
@@ -235,6 +291,7 @@
   const toolbarTrigger = ref(0)
 
   doStartupCheck(true,afterStartupCallbackRoutine)
+  if (props.kidsVersion && kidsHere) openKidsVersion()
 
    watch(wordsSaidTrigger, (newVal,oldVal) => {
      //console.log('*********** words said ',props.wordsSaid)
@@ -270,6 +327,9 @@
     }
 
     switch (option) {
+      case "kids" :
+        openKidsVersion()
+        break;
       case "contact" :
         explainTourInitialize("contact",null)
         break;
@@ -345,6 +405,10 @@ function processWords(text) {
       explainTourWordsSpoken.value = text
       explainTourWordsSpokenTrigger.value++
       break;
+    case SHOW_KIDS_VERSION :
+      kidsWordsSpoken.value = text
+      kidsWordsSpokenTrigger.value++
+      break;
     case SHOW_MENU :
       returnArray = parseWordsSaid(text,parseMenuCommands)
       //console.log("menu command found",returnArray)
@@ -397,6 +461,10 @@ function processWords(text) {
         case "profiles" :
           if (!useServer)
             emit("where-next","/profiles")
+          break
+        case "kids" :
+          if (kidsHere)
+            openKidsVersion()
           break
         case "stay" :
           if (!useServer)
@@ -452,6 +520,8 @@ function parseMenuCommands(words,currentWordIndex) {
       // "Player Profiles": either word
       if (currentWord == "player" || currentWord == "profiles")
         return ["profiles",""]
+      if (currentWord == "kids")
+        return ["kids",""]
       if (currentWord == "stay")
         return ["stay",""]
       if (currentWord == "install")

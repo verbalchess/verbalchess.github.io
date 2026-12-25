@@ -46,7 +46,7 @@
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { numbersFromWords } from '@/composables/numberWords.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
-  import { bandRange } from '@/composables/explorerData.js'
+  import { bandText } from '@/composables/bandText.js'
   import { loadRepertoires, storeRepertoire, gamesInText } from '@/composables/repertoireData.js'
   import { repertoiresPgn, downloadPgn, exportFileName } from '@/composables/repertoireExport.js'
 
@@ -97,7 +97,7 @@
     { headerName : translateEnglishWords("Export"), colId : "export", valueGetter : (p) => isTicked(p.data), cellRenderer : exportBox, width : 85 },
     { headerName : translateEnglishWords("Color"), field : "color", valueFormatter : (p) => colorText(p.value), width : 90 },
     { headerName : translateEnglishWords("Name"), field : "name", flex : 1, minWidth : 110 },
-    { headerName : translateEnglishWords("Rating"), colId : "rating", valueGetter : (p) => bandRange(p.data.band, p.data.bandTo), width : 115 },
+    { headerName : translateEnglishWords("Rating"), colId : "rating", valueGetter : (p) => bandText(p.data.band, p.data.bandTo), width : 115 },
     { headerName : translatePhrase("Percent Target"), field : "percent",
       valueFormatter : (p) => p.value + "% (" + translatePhrase("1 game in") + " " + gamesInText(p.value) + ")", width : 190 },
     { headerName : translatePhrase("Last Update"), field : "updated", valueFormatter : (p) => dateText(p.value), width : 160 },

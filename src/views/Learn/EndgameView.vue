@@ -167,6 +167,7 @@
   import { analyseChances, analyseBestMoves, playPosition, scoutMoves, warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { getMaiaMove, maiaRating, warmUpMaia } from '@/composables/maiaEngine.js'
   import { keepOpenEndgame, closeOpenEndgame, loadAttempts } from '@/composables/attemptsData.js'
+  import { menuToReturnTo } from '@/composables/menuReturn.js'
   import { FAMILIES, BANDS, loadEndgameIndex, nextEndgame, endgameCombos, nextOfCombo, askedCombo, materialOf, endgameAsColour, loadEndgameSettings, saveEndgameSettings,
            LOWEST_ENDGAME, HIGHEST_ENDGAME, BAND_MIDDLE, bandOfRating, endgamePlayer, savedEndgameRating, setEndgameRating, rateEndgame, loadEndgameResults, addEndgameResult, loadEndgameSeen, addEndgameSeen } from '@/composables/endgameData.js'
 
@@ -1319,7 +1320,7 @@
     const from = reviewing
     clearBoard()
     record = null
-    if (cameFromLesson) emit("where-next", "/fundamentals")
+    if (cameFromLesson) emit("where-next", menuToReturnTo("/endgames", "/fundamentals"))      // (the book it was opened from)
     else if (from >= 0) showHistory()
     else if (combo) showCombos()
     else showList()

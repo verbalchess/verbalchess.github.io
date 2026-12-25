@@ -26,6 +26,10 @@
                   >
     </MainMenuView>
   </div>
+  <!-- Fun Screen, the kids' version: in place of the main menu -->
+  <div v-if="showState == SHOW_KIDS" :key="showTrigger">
+    <KidsView @where-next="whereNext" />
+  </div>
   <div v-if="showState == SHOW_VISUALIZATION_MENU" :key="showTrigger">
     <VisualizationMenuView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
                   @where-next="whereNext"
@@ -125,6 +129,7 @@
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
                   @where-next="whereNext"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+                  :kidsVersion="accountMenuAtKids"
       >
     </AccountMenuView>
   </div>
@@ -241,7 +246,7 @@
     </RepertoireImportView>
   </div>
   <div v-if="showState == SHOW_LEARN_MENU" :key="showTrigger">
-    <LearnMenuView
+    <LearnMenuView :menu="learnMenu"
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
                   @where-next="whereNext"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
@@ -257,6 +262,24 @@
       >
     </EndgameView>
   </div>
+  <div v-if="showState == SHOW_FIRST_STEPS && firstStep.endsWith('game')" :key="showTrigger">
+    <PawnGameView :full="firstStep == 'firstgame'"
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  @string-to-speak="stringToSpeak"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </PawnGameView>
+  </div>
+  <div v-if="showState == SHOW_FIRST_STEPS && !firstStep.endsWith('game')" :key="showTrigger">
+    <FirstStepsView :what="firstStep"
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  @string-to-speak="stringToSpeak"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </FirstStepsView>
+  </div>
   <div v-if="showState == SHOW_LESSONS" :key="showTrigger">
     <LessonsView :bookId="lessonsBook"
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
@@ -267,7 +290,7 @@
     </LessonsView>
   </div>
   <div v-if="showState == SHOW_EXERCISES" :key="showTrigger">
-    <ExercisesView
+    <ExercisesView :start="exerciseStart"
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
                   @where-next="whereNext"
                   @string-to-speak="stringToSpeak"
@@ -519,9 +542,11 @@
   import { usePwaStore } from '@/stores/pwaStore';
 
   import { doStartupCheck } from '@/composables/startupCheck.js'
+  import { describeScreen, screenChanged } from '@/composables/appUpdate.js'
   import { rememberScreen, screenToResume } from '@/composables/resumeScreen.js'
   import { noteScreen, pingIfNewDay } from '@/composables/usagePing.js'
-  import { exercisesSwitchFromUrl } from '@/composables/exerciseData.js'
+  import { BOOKS, bookAt } from '@/lessons/books.js'
+  import { sendWaitingReport } from '@/composables/importPing.js'
 
   import { translateEnglishWords, translateForeignWords, setTranslationLanguage, translatePhrase } from '@/composables/translation';
   import { getCompleteWordlist } from "@/composables/translationText";
@@ -571,11 +596,15 @@
   import MyGamesView from '@/views/Openings/MyGamesView.vue';
   import LearnWithCoachView from '@/views/Learn/LearnWithCoachView.vue';
   import LearnMenuView from '@/views/Learn/LearnMenuView.vue';
+  import FirstStepsView from '@/views/Learn/FirstStepsView.vue';
+  import PawnGameView from '@/views/Learn/PawnGameView.vue';
   import ExercisesView from '@/views/Learn/ExercisesView.vue';
   import EndgameView from '@/views/Learn/EndgameView.vue';
   import { currentId } from '@/composables/repertoireData.js';
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
+  import { kidsLook, lookInLink } from '@/kids/look.js'
+  import { setKidsWords } from '@/kids/kidsText.js'
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
   import StartASRView from '@/views/StartASRView.vue';
   import NativeLanguageView from '@/views/NativeLanguageView.vue';
@@ -583,7 +612,7 @@
   import NewLandingPageView from '@/views/NewLandingPageView.vue';
   import ChessVisLandingView from '@/views/ChessVisLandingView.vue';   // the ChessVis build's
   import { IS_CHESSVIS } from '@/composables/appFlavour.js'
-  import { autoPullOldChessvis, movedNoticeDue } from '@/composables/chessvisImport.js'
+  import { autoPullOldChessvis, autoPullRunning, movedNoticeDue } from '@/composables/chessvisImport.js'
   import ChessvisMovedNotice from '@/components/ChessvisMovedNotice.vue'
 
   import PasswordResetView from '@/views/Urlactions/PasswordResetView.vue';
@@ -601,10 +630,12 @@
 
   import { verifyMp3NameLanguage } from '@/composables/mp3Support.js'
   import { openMicrophone, setAudioSessionType } from '@/composables/micAudioRoute.js'
+  import { tellVoiceMissing } from '@/composables/voicePossible.js'
   import DeleteAccountView from '@/views/Account/DeleteAccountView.vue';
   import EmailVerifyView from '@/views/Account/EmailVerifyView.vue';
 
   // (its book is big: loaded when it's opened)
+  const KidsView = defineAsyncComponent(() => import('@/views/Kids/KidsView.vue'))
   const LessonsView = defineAsyncComponent(() => import('@/views/Learn/LessonsView.vue'))
 import { storage } from '@/composables/profileStorage.js'
 
@@ -657,7 +688,7 @@ import { storage } from '@/composables/profileStorage.js'
   const showTrigger = ref(0)
 
   const SHOW_START_ASR = 99
-  const SHOW_NATIVE_LANGUAGE = 107    // the store apps: download the phone's language, or English
+  const SHOW_NATIVE_LANGUAGE = 109    // the store apps: download the phone's language, or English
 
   const SHOW_MAIN = 0
   const SHOW_ENGINE_MENU = 1
@@ -706,8 +737,14 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_REVIEW_GAMES = 101       // My Games: one game explained, its turning points
   const SHOW_LEARN_MENU = 102         // Learn & My Games: My Games, Exercises, Study With Your Coach
   const SHOW_EXERCISES = 103          // Learn & My Games > Exercises: Their Threats, Your Checks, ...
-  const SHOW_LESSONS = 106           // Learn & My Games > Chess Fundamentals, Common Sense in Chess
-  const lessonsBook = ref("chess_fundamentals")
+  const SHOW_LESSONS = 106           // Learn & My Games > the interactive books
+  const lessonsBook = ref(BOOKS[0].id)
+  const SHOW_FIRST_STEPS = 107       // Learn & My Games > First Steps: the squares, a piece alone
+  const SHOW_KIDS = 108              // Fun Screen, the kids' version (Preferences > Kids' Version)
+  const accountMenuAtKids = ref(false)
+  const exerciseStart = ref("")
+  const learnMenu = ref("learn")     // (or one under it: "firststeps", "books")
+  const firstStep = ref("squares")   // (or "rook", "values" ...: FirstStepsView.vue)
   const SHOW_ENDGAMES = 105          // Learn & My Games > Endgame Trainer
   const SHOW_EXPLORER = 84
   const SHOW_OPENINGS_MENU = 85
@@ -734,9 +771,16 @@ import { storage } from '@/composables/profileStorage.js'
   // ?preview=on / ?preview=off: show or hide the features not public yet (on this device)
   if (urlParams.get("preview") == "on" || urlParams.get("preview") == "off")
     connectionStore.setPreview(urlParams.get("preview") == "on")
-  // ?exercises=on shows Exercises on this device (hidden until ready). Read here, before the
-  // address is cleaned below: in onMounted it was already gone.
-  exercisesSwitchFromUrl()
+  // the kids' versions (kids/look.js). Fun Screen takes the main menu's place, and never listens:
+  // opened in it, the program skips the microphone (changing to or from it with voice on starts
+  // the program again, AccountMenuView)
+  // ?ui=fun, ?ui=fun_text or ?ui=original picks one, and goes straight in (no landing page)
+  const lookAsked = lookInLink(urlParams.get("ui"))
+  if (lookAsked)
+    connectionStore.setKidsLook(lookAsked)
+  const kidsLookNow = () => connectionStore.getUseServer ? "original" : kidsLook(connectionStore.getLanguageInUse)
+  const openedInKids = kidsLookNow() == "screen"
+  setKidsWords(kidsLookNow() != "original")
   // Testing eSpeak (a line with no cloud clip), for this visit only, while it's in the
   // address: ?espeak=all (every line) or ?espeak=half (about half the lines). Not kept:
   // an earlier version kept it on the device, so that saved value is cleared.
@@ -1196,7 +1240,7 @@ import { storage } from '@/composables/profileStorage.js'
 
   // used by select voice to play voice without it being assigned to player or opponent
   // Touch only (Use Voice: No): nothing is said and nothing listened to
-  const voiceIsOn = () => connectionStore.getUseVoice != "no"
+  const voiceIsOn = () => connectionStore.getUseVoice != "no" && !openedInKids
 
   function stringToSpeakFromSelectVoice(whatToSay,lang,name,vendor) {
     if (!voiceIsOn())
@@ -1219,7 +1263,7 @@ import { storage } from '@/composables/profileStorage.js'
         SHOW_PUZZLES, SHOW_PUZZLE_MENU, SHOW_PUZZLE_HISTORY,
         SHOW_EXPLORER, SHOW_OPENINGS_MENU, SHOW_REPERTOIRES, SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL,
         SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_REPERTOIRE_IMPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS,
-        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_GAME_REVIEW, SHOW_LEARN_MENU, SHOW_EXERCISES, SHOW_ENDGAMES, SHOW_LESSONS]
+        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_GAME_REVIEW, SHOW_LEARN_MENU, SHOW_EXERCISES, SHOW_ENDGAMES, SHOW_LESSONS, SHOW_FIRST_STEPS, SHOW_KIDS]
 
   function stringToSpeak(usePlayerVoice,whatToSay,asked) {
     console.log("********** STRING",usePlayerVoice,whatToSay,asked ? "(spoken on a quiet screen)" : "",audioContext?.state)
@@ -1830,8 +1874,9 @@ import { storage } from '@/composables/profileStorage.js'
         "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
         "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
         "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
-        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/exercises", "/endgames", "/fundamentals", "/commonsense" ]
+        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/firststepsmenu", "/piecesmenu", "/booksmenu", "/firststeps_setup", "/firststeps_notation", "/firststeps_ends", "/firststeps_firstgame", "/firststeps_squares", "/firststeps_rook", "/firststeps_bishop", "/firststeps_queen", "/firststeps_king", "/firststeps_pawn", "/firststeps_values", "/firststeps_game", "/firststeps_knight", "/exercises", "/freepieces", "/endgames", ...BOOKS.map((b) => b.where) ]
 
+  const mainScreen = () => kidsLookNow() == "screen" ? SHOW_KIDS : SHOW_MAIN
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
     if (!connectionStore.getUseServer && SERVER_ONLY_SCREENS.includes(destination))
@@ -1840,21 +1885,26 @@ import { storage } from '@/composables/profileStorage.js'
       destination = "/"
     rememberScreen(destination)
     noteScreen(destination)              // for the day's usage ping (usagePing.js)
-    switch (destination) {
+    const book = bookAt(destination)
+    if (book) {                          // one of the interactive books (lessons/books.js)
+      lessonsBook.value = book.id
+      showState.value = SHOW_LESSONS
+    }
+    else switch (destination) {
       case "initAudio" :
         startAudioContext();
         break
       case "/main_from_login" :
         mainScreenMessage.value = "login"
-        showState.value = SHOW_MAIN
+        showState.value = mainScreen()
         break
       case "/main_from_register" :
         mainScreenMessage.value = "register"
-        showState.value = SHOW_MAIN
+        showState.value = mainScreen()
         break
       case "/" :
         mainScreenMessage.value = ""
-        showState.value = SHOW_MAIN
+        showState.value = mainScreen()
         break
       case "/main_or_urlaction" :
         // ASR is up, was there an action on the URL?  (This is used first time through)
@@ -1869,12 +1919,12 @@ import { storage } from '@/composables/profileStorage.js'
         }
         if (urlAction == null) {
           // voice off: back to the screen it was left on (the main menu when its tour is due)
-          const resume = voiceIsOn() || mainMenuTourDue() ? "/" : screenToResume()
+          const resume = voiceIsOn() || mainMenuTourDue() || openedInKids || lookAsked ? "/" : screenToResume()
           if (resume != "/") {
             whereNext(resume)
             return
           }
-          showState.value = SHOW_MAIN
+          showState.value = mainScreen()
           break
         }
         switch (urlAction) {
@@ -1902,7 +1952,7 @@ import { storage } from '@/composables/profileStorage.js'
             break
 
           default :     // landing, play, android or ios is okay to go to main
-            showState.value = SHOW_MAIN
+            showState.value = mainScreen()
             break
         }
         break
@@ -1954,6 +2004,8 @@ import { storage } from '@/composables/profileStorage.js'
         showState.value = SHOW_GAME_REVIEW
         break
       case "/accountmenu" :
+      case "/kidsversion" :                   // (Preferences, at Kids' Version)
+        accountMenuAtKids.value = destination == "/kidsversion"
         showState.value = SHOW_ACCOUNT_MENU
         break
       case "/boardpreferences" :
@@ -2016,16 +2068,33 @@ import { storage } from '@/composables/profileStorage.js'
       case "/learnwithcoach" :
         showState.value = SHOW_LEARN_WITH_COACH
         break
+      case "/firststeps_squares" :
+      case "/firststeps_setup" :
+      case "/firststeps_notation" :
+      case "/firststeps_ends" :
+      case "/firststeps_firstgame" :
+      case "/firststeps_rook" :
+      case "/firststeps_bishop" :
+      case "/firststeps_queen" :
+      case "/firststeps_king" :
+      case "/firststeps_pawn" :
+      case "/firststeps_values" :
+      case "/firststeps_game" :
+      case "/firststeps_knight" :
+        firstStep.value = destination.split("_")[1]
+        showState.value = SHOW_FIRST_STEPS
+        break
       case "/learnmenu" :
+      case "/firststepsmenu" :
+      case "/piecesmenu" :
+      case "/booksmenu" :
+        learnMenu.value = { "/firststepsmenu" : "firststeps", "/piecesmenu" : "pieces", "/booksmenu" : "books" }[destination] || "learn"
         showState.value = SHOW_LEARN_MENU
         break
       case "/exercises" :
+      case "/freepieces" :                    // (Free Pieces, straight from Your First Game)
+        exerciseStart.value = destination == "/freepieces" ? "free" : ""
         showState.value = SHOW_EXERCISES
-        break
-      case "/fundamentals" :
-      case "/commonsense" :
-        lessonsBook.value = destination == "/commonsense" ? "common_sense" : "chess_fundamentals"
-        showState.value = SHOW_LESSONS
         break
       case "/endgames" :
         showState.value = SHOW_ENDGAMES
@@ -2102,6 +2171,26 @@ import { storage } from '@/composables/profileStorage.js'
     showTrigger.value++
   }
   
+  // A new version of the app switches in by itself (appUpdate.js). These are the screens where
+  // that reload would lose something: a game, a lesson, a repertoire being built, or a
+  // code being fetched from the email. There it waits for the main menu.
+  const BUSY_SCREENS = [ SHOW_VERBAL_PLAY, SHOW_FRIEND_PLAY, SHOW_KIDS,
+        SHOW_LICHESS_CHALLENGE, SHOW_LICHESS_ARENA, SHOW_LICHESS_OPEN_GAMES, SHOW_LICHESS_PLAY, SHOW_LICHESS_CONNECT,
+        SHOW_PUZZLES, SHOW_MOVE_FOLLOWING, SHOW_EXERCISES, SHOW_ENDGAMES, SHOW_LESSONS, SHOW_FIRST_STEPS,
+        SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL, SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_IMPORT,
+        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_MY_GAMES_ANALYSIS, SHOW_LEARN_WITH_COACH,
+        SHOW_DATA_MENU, SHOW_LOG_ON, SHOW_REGISTER, SHOW_PASSWORD_RESET, SHOW_EMAIL_VERIFY,
+        SHOW_NATIVE_LANGUAGE, SHOW_SELECT_LANGUAGE ]      // (a language may be downloading)
+  // In a browser that has been tapped, a reload with voice on needs another tap before
+  // it can speak, which someone playing hands-free can't see coming: not on the menu then.
+  const reloadKeepsVoice = () => !voiceIsOn() || inNativeApp() || !(navigator.userActivation?.hasBeenActive ?? true)
+  describeScreen({
+    onMenu : () => showState.value == SHOW_MAIN && !autoPullRunning() && reloadKeepsVoice()
+                     && document.getElementById("explain-tour") == null,      // (not over the help pages)
+    busy : () => BUSY_SCREENS.includes(showState.value) || autoPullRunning(),
+  })
+  watch([ showState, showTrigger ], () => screenChanged())
+
   watch(() => windowSizeStore.getWindowSize, () => {
     //console.log('*********** window size changes detected')
     windowSizeRef.value = { width : windowSizeStore.getWindowSize['width'],
@@ -2253,6 +2342,8 @@ import { storage } from '@/composables/profileStorage.js'
       autoPullOldChessvis()           // an old user's data (ChessVis, the Verbal apps, verbalchess.fun), once
     })
 
+    sendWaitingReport()               // how the old data's import went, if that didn't get through
+
     // the day's usage ping
     const usagePing = () => pingIfNewDay({ language : connectionStore.getLanguageInUse,
                                            voiceOn : connectionStore.getUseVoice != "no",
@@ -2363,6 +2454,9 @@ import { storage } from '@/composables/profileStorage.js'
     // an invite link goes straight to the challenge, not the landing page
     if (urlAction == LICHESS_INVITE_ACTION)
       startOnLandingPage = "no"
+    // nor for a kids' version asked for in the address, or Fun Screen at any time
+    if (lookAsked || openedInKids)
+      startOnLandingPage = "no"
     // in the Android app, never the landing page, also after a reload (no ?a= then)
     if (inNativeApp())
       startOnLandingPage = "no"
@@ -2380,6 +2474,12 @@ import { storage } from '@/composables/profileStorage.js'
     }
     else if (!voiceIsOn()) {
       // touch only: no speech model, no microphone, straight in
+      if (!IS_CHESSVIS && !openedInKids && tellVoiceMissing()) {      // they want voice, but this browser can't (voicePossible.js)
+        let message = translatePhrase("Voice doesn't work in this browser, so you can play by touch.")
+        if (IS_APPLE_MOBILE)
+          message += "\n\n" + translatePhrase("If Lockdown Mode is on, you can turn it off for this site in Safari.")
+        alert(message)
+      }
       connectionStore.setRunRequestFromLandingPage("no")
       connectionStore.setAudioCanBeHeard(true)       // (no "enable audio" button on the main menu)
       // a button on the ChessVis landing page asked for a screen (Set Up Dropbox: /datamenu)

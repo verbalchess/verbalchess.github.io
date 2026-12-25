@@ -96,7 +96,8 @@ const APP = CHESSVIS ? {
 // Search engines and link previews (free version only). Google's
 // verification code, if one is set, comes from the GOOGLE_SITE_VERIFICATION
 // Actions variable (see .github/workflows/publish.yml).
-const SITE_URL = CHESSVIS ? "https://www.chessvis.com/" : "https://verbalchess.github.io/"
+// VITE_SITE_URL: the address it's built for, when it isn't verbalchess.github.io (npm run build:fun)
+const SITE_URL = CHESSVIS ? "https://www.chessvis.com/" : (env.VITE_SITE_URL || "https://verbalchess.github.io/")
 const SEO_TITLE = CHESSVIS ? "ChessVis (free): visualization training, puzzles and openings"
                            : "Verbal Chess (free): play chess by voice"
 const SEO_DESCRIPTION = CHESSVIS ?
@@ -229,11 +230,11 @@ return {
       }
     },
     VitePWA({
-      // A new version waits, and src/main.js switches to it when the app is out of sight
-      // (another app, the phone locked) or next opened. 'autoUpdate' reloaded the page as
+      // A new version waits, and src/composables/appUpdate.js switches to it on the main menu,
+      // when the app is out of sight, or when it's next opened. 'autoUpdate' reloaded the page as
       // soon as it had downloaded, in the middle of whatever the person was doing.
       registerType: 'prompt',
-      injectRegister: false,              // src/main.js registers it
+      injectRegister: false,              // appUpdate.js registers it
       manifest: {
         name: APP.name,
         short_name: APP.short_name,
@@ -267,7 +268,7 @@ return {
         // So must the privacy policy and the terms, which the stores link to: always the real page.
         navigateFallbackDenylist: [/\.php(\?|$)/, /^\/(privacy|tos)\.html/],
         cleanupOutdatedCaches: true,
-        // (no skipWaiting / clientsClaim: the new version waits for src/main.js)
+        // (no skipWaiting / clientsClaim: the new version waits for appUpdate.js)
         // The Vosk speech models (model.tar.gz for English, vosk-model-small-*.zip
         // for the others, 30-50 MB each) are too big to download with the app, so
         // each is kept after its first download: later visits, and offline play,

@@ -473,7 +473,7 @@
       const [history, changes] = await Promise.all([allHistory(), allChanges()])
       const devices = new Set(changes.map((c) => c.d)).size
       summary.value = translatePhrase("On this device") + ": " + history.length + " " + translateEnglishWords("puzzles") + ", " +
-        savedGames().length + " " + translateEnglishWords("games") + ", " +
+        (await savedGames()).length + " " + translateEnglishWords("games") + ", " +
         translatePhrase("data from") + " " + devices + " " + translateEnglishWords(devices == 1 ? "device" : "devices") + "."
     } catch (e) {
       summary.value = ""

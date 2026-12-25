@@ -25,7 +25,7 @@ const DEVICE_KEYS = new Set([
   "profiles",                              // the list of profiles (profiles.js)
   "dataDevice",                            // this device's id and name in the change log
   "deviceType", "toolbarHeight", "safariTipDismissed",
-  "preview", "espeakTest", "welcomeMp3URL",
+  "preview", "kidsLink", "espeakTest", "welcomeMp3URL",
   "startOnLandingPage", "runRequestFromLandingPage",
   "peerServer", "learnRelay",
   // the server sign-in (Classic)

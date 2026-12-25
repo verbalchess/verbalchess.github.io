@@ -24,11 +24,14 @@
               {{ gameHistoryInfo }}
             </ion-label>
           </ion-item>
-          <ion-item v-for="item in historyItems" v-bind:key="item.index" @click="onClick(item.index)" lines="full">
+          <ion-item v-for="item in historyItems.slice(0, shownCount)" v-bind:key="item.index" @click="onClick(item.index)" lines="full">
             <ion-label class="ion-text-wrap">
                 "{{ gameString }} {{ item.index+1 }}" {{ item.date }} 
                 <span style="color:red;">{{ item.color }}/{{ item.blindness }} {{ item.moves }} {{ movesString }}</span> {{ item.engine }}({{ item.skill }})<span v-if="item.odds" style="color:red;"> {{ item.odds }}</span> {{ resultString }}={{ item.score }}
             </ion-label>
+          </ion-item>
+          <ion-item v-if="historyItems.length > shownCount" button id="games_more" lines="none" @click="showMore">
+            <ion-label color="primary">{{ showMoreLabel }} ({{ (historyItems.length - shownCount).toLocaleString() }})</ion-label>
           </ion-item>
         </ion-list>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
@@ -48,7 +51,7 @@
 
   import ExplainTour from '@/components/ExplainTour.vue'
 
-  import { ref, watch } from 'vue'
+  import { ref, watch, nextTick } from 'vue'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import { useConnectionStore } from '@/stores/connectionStore';
@@ -142,6 +145,13 @@
   var openGameId = 0
 
   const historyItems = ref([])
+  // the newest games first, more at a time ("Show more", or scrolling down by voice at the end)
+  const GAMES_AT_A_TIME = 99
+  const shownCount = ref(GAMES_AT_A_TIME)
+  const showMoreLabel = translatePhrase("Show more")
+  function showMore() {
+    shownCount.value += GAMES_AT_A_TIME
+  }
 
    watch(wordsSaidTrigger, (newVal,oldVal) => {
      //console.log('*********** words said ',props.wordsSaid)
@@ -281,7 +291,12 @@
     }
     switch (returnArray[0]) {
       case "scroll" :
-        scrollElement("game_history",returnArray[1])
+        if (returnArray[1] == "down" && shownCount.value < historyItems.value.length) {
+          const list = document.getElementById("game_history")
+          if (list && list.scrollTop + 2 * list.offsetHeight >= list.scrollHeight)
+            showMore()
+        }
+        nextTick(() => scrollElement("game_history",returnArray[1]))
         break
       case "mute" :
         microphoneIsMuted.value = true 
@@ -334,7 +349,7 @@
       return
     }
 
-    const games = localGamesForExport()
+    const games = await localGamesForExport()
     if (games.length == 0)
       return
     const outcome = await saveGamesFile(gamesToPgn(games), fileName)
@@ -367,9 +382,6 @@
     const scores = json["score"].split("\t")
     // standalone games carry their piece odds; the server sends none
     const odds = json.hasOwnProperty("odds") ? json["odds"].split("\t") : []
-
-    if (gameCount > 99)
-      gameCount = 99;
 
     for (var i=0; i < gameCount; i++) {
       const oneGame = { index : i,

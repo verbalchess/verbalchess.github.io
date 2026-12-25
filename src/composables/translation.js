@@ -2,13 +2,15 @@
 import { getLanguageString } from "@/composables/translationText";
 import { brand, IS_CHESSVIS } from "@/composables/appFlavour.js";
 import { storage } from "@/composables/profileStorage.js";
+import { VOICE_POSSIBLE } from "@/composables/voicePossible.js";
+import { kidsWords } from "@/kids/kidsText.js";
 
 // Button labels are translated word by word ("Give Up": "rendir arriba"), the words a
 // voice user says (Henry: a compromise, for the other languages). With voice off (the
 // ChessVis build, Touch Only), nobody says them, so a label of several words that has a
 // translation as a whole phrase shows that instead ("Rendirse").
 function wholeLabels() {
-  try { return IS_CHESSVIS || storage.getItem("useVoice") == "no" } catch (e) { return IS_CHESSVIS }
+  try { return IS_CHESSVIS || !VOICE_POSSIBLE || storage.getItem("useVoice") == "no" } catch (e) { return IS_CHESSVIS }
 }
 
 var languageInUse = "en"
@@ -151,7 +153,7 @@ export function translateEnglishWords(string,isWordList,asIs) {
 
 export function translatePhrase(string) {
   if (languageInUse == "en")
-    return brand(string)
+    return brand(kidsWords(string))         // (Fun Text, when it's on)
   const oneString = phraseMap.get(string)
   if (oneString == null)
       return brand(string.toUpperCase())

@@ -88,14 +88,38 @@ of the app on any other site speaks with the device's own voices.
   repository's `speech-models` release, or from Alpha Cephei if that's
   missing. The *Speech models* workflow (run by hand from the Actions tab)
   refreshes the release.
+- **Kids' versions** (a trial, English only): `?ui=fun` opens Fun Screen,
+  `?ui=fun_text` the usual screens with kids' words, `?ui=original` the usual
+  program. The choice is saved, as in Preferences > Kids' Version.
 - **Preview**: features not public yet (now: Visualization and Puzzles)
   are in the published build but hidden from the main menu. Open the app
   once with `?preview=on` to see them on that device; `?preview=off` hides
   them again. To make them public, remove the `v-if="preview"` from the
   two main menu items (MainMenuView.vue) and the `if (preview)` checks
   under them.
-- **verbalchess.fun** (server mode): `npm run build:release`, then upload
+- **verbalchess.fun** (server mode, Classic, until the switch below): `npm run build:release`, then upload
   `dist/` to the server.
+
+### Switching www.verbalchess.fun to the free version (January 2027)
+
+Rehearsed on December 23, 2026 with both builds at one address in the same browser.
+
+1. On the server, copy `public_html` to `public_html/old` for old.verbalchess.fun (Classic).
+   That copy is also the way back.
+2. `npm run build:fun`, then upload `dist/` over `public_html`, **without deleting what's
+   already there**. These aren't in the build and are still needed: `redirect.php`
+   (Classic's last visits, below), `say/` (the recordings), the speech models
+   (`vosk-model-small-*.zip`, unless `npm run get-models` put them in the build) and the
+   landing page's `*.mp4`.
+3. Check in a private window: voice, a Lichess sign-in, a Dropbox connection, and one
+   signed-in Classic browser (its data comes over at the first start).
+
+What to expect: someone who has Classic installed sees it once more while the new version
+downloads, and gets the new one from then on. Dropbox already accepts
+`https://www.verbalchess.fun/`; the address without www doesn't show Verbal Chess.
+Each address keeps its own data in the browser, so verbalchess.github.io isn't redirected.
+
+To go back: upload Classic's files over `public_html` again.
 
 ## How it fits together
 

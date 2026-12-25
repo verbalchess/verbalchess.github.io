@@ -12,7 +12,7 @@
         <h2>{{ T("Verbal Chess has changed: your data is now kept on this device") }}</h2>
         <p>{{ T("Verbal Chess no longer keeps your puzzles, repertoires and games on its server. They now live on this device, in this app.") }}</p>
 
-        <p v-if="state == 'working'" class="dm-working" aria-live="polite">{{ T("Bringing your data over...") }}</p>
+        <p v-if="state == 'working'" class="dm-working" aria-live="polite">{{ T("Bringing your data over...") }} {{ T("With years of history, this can take a few minutes. Please keep the app open.") }}</p>
         <div v-else-if="state == 'done'" aria-live="polite">
           <p v-if="lines.length"><b>{{ T("We've brought your data over:") }}</b></p>
           <ul v-if="lines.length">
@@ -21,10 +21,11 @@
           <p v-else-if="counted"><b>{{ T("There was no data to bring over.") }}</b></p>
           <p v-else><b>{{ T("Your data has been brought over.") }}</b></p>
         </div>
+        <OldDataProblem v-else-if="state == 'refused'" :guest="guest" @retry="retry" />
         <p v-else class="dm-problem" aria-live="polite">{{ T("Your data couldn't be brought over just now. It will try again next time, or use Get my ChessVis data in Preferences.") }}</p>
 
-        <p>{{ otherDevices }}</p>
-        <p>{{ T("Keep your devices in step, with a backup: connect your own Dropbox.") }}</p>
+        <p v-if="!(guest && state == 'refused')">{{ otherDevices }}</p>
+        <p v-if="!guest">{{ T("Keep your devices in step, with a backup: connect your own Dropbox.") }}</p>
         <p v-if="voiceOn" class="dm-say">{{ sayLine }}</p>
       </div>
 
@@ -43,7 +44,9 @@
   import { parseWordsSaid } from '@/composables/wordlistSupport.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation.js'
-  import { whenAutoPulled, movedNoticeSeen } from '@/composables/chessvisImport.js'
+  import { movedNoticeSeen } from '@/composables/chessvisImport.js'
+  import { useOldDataNotice } from '@/composables/oldDataNotice.js'
+  import OldDataProblem from '@/components/OldDataProblem.vue'
 
   const T = translatePhrase
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
@@ -74,9 +77,6 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   // ---- the import (App.vue starts it): OK and Set Up Dropbox wait for it
-  const state = ref("working")       // working, done, problem
-  const result = ref({})
-
   const TOOLBAR_DROPBOX = 0
   const TOOLBAR_OK = 1
   const toolbarElements = ref([
@@ -85,44 +85,31 @@
   ])
   const toolbarTrigger = ref(0)
 
-  whenAutoPulled().then((r) => {
-    result.value = r || {}
-    state.value = r && r.error ? "problem" : "done"
+  const { state, guest, counted, lines, otherDevices, watchImport, retry } = useOldDataNotice(() => {
     for (const element of toolbarElements.value)
-      element.disabled = false
+      element.disabled = state.value == "working"
     toolbarTrigger.value++
   })
-
-  const number = (n) => Number(n || 0).toLocaleString()
-  // {} : brought over before the counts were kept
-  const counted = computed(() => "added" in result.value)
-  const lines = computed(() => {
-    const r = result.value, out = []
-    const repertoires = (r.added || 0) + (r.updated || 0)
-    if (repertoires) out.push(T("Repertoires: {1}").replace("{1}", number(repertoires)))
-    if (r.puzzles) out.push(T("Puzzles: {1}").replace("{1}", number(r.puzzles)))
-    if (r.games) out.push(T("Games: {1}").replace("{1}", number(r.games)))
-    if (r.visualization) out.push(T("Visualization sessions: {1}").replace("{1}", number(r.visualization)))
-    return out
-  })
-
-  const otherDevices = T("On your other devices: sign in once under {1} > {2} > {3}.")
-    .replace("{1}", capital(translateEnglishWords("Preferences")))      // (word lookups come back in lower case)
-    .replace("{2}", T("Your Data, Sync & Connections"))
-    .replace("{3}", T("Get my ChessVis data"))
+  watchImport()
 
   const sayLine = T("Say \"{1}\" when you've read this, or \"{2}\" to set up Dropbox.")
     .replace("{1}", translateEnglishWords("command done"))
     .replace("{2}", translateEnglishWords("command dropbox"))
 
+  // (after a problem that is tried again at the next start, the notice comes back too)
+  function noticeSeen() {
+    if (state.value != "problem")
+      movedNoticeSeen()
+  }
+
   function ok() {
-    movedNoticeSeen()
+    noticeSeen()
     emit("where-next", "/")
   }
 
   // Your Data, Sync & Connections, at its Dropbox panel
   function setUpDropbox() {
-    movedNoticeSeen()
+    noticeSeen()
     try { sessionStorage.setItem("dataMenuPanel", "dropbox") } catch (e) {}
     emit("where-next", "/datamenu")
   }
@@ -183,6 +170,7 @@
 .dm-text p { margin: 0 0 12px; }
 .dm-text ul { margin: 0 0 12px; padding-left: 22px; }
 .dm-working { font-style: italic; }
-.dm-problem { color: #e0b96a; }
+.dm-problem { color: var(--problem-color, #a85a00); font-weight: 600; }
+:global(body.dark .dm-text) { --problem-color: #e0b96a; }
 .dm-say { font-style: italic; opacity: 0.85; }
 </style>

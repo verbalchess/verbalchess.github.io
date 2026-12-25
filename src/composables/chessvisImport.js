@@ -26,16 +26,17 @@
 // new id, so it never lands on a copy edited here (which keeps its own).
 
 import { Chess } from 'chess.js'
-import { logSet } from '@/composables/userData.js'
+import { logSet, flushLog } from '@/composables/userData.js'
 import { positionKey, bandOf } from '@/composables/explorerData.js'
 import { loadRepertoires, storeRepertoire, loadMoves, storePosition, deleteRepertoire, newId,
          PERCENT_TARGETS, PULLED_SUFFIX } from '@/composables/repertoireData.js'
 import { addHistory, allHistory, loadRating, saveRating } from '@/composables/puzzleData.js'
-import { addImportedGame } from '@/composables/localGame.js'
+import { addImportedGames } from '@/composables/localGame.js'
 import { importRun } from '@/composables/visualizationProgress.js'
 import { storage } from '@/composables/profileStorage.js'
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 import { inNativeApp } from '@/composables/nativeBridge.js'
+import { reportImport } from '@/composables/importPing.js'
 
 const SERVER = "https://www.chessvis.com/"
 const COOKIE_KEY = "chessvisCookie"          // this device only (not synced)
@@ -62,8 +63,18 @@ export function chessvisSignOut() {
   } catch (e) {}
 }
 
+const PATIENCE = 180000         // (years of history can take the server and a slow connection a while)
 async function post(program, fields) {
-  const response = await fetch(SERVER + program, { method : "POST", body : new URLSearchParams(fields) })
+  const stop = new AbortController()
+  const timer = setTimeout(() => stop.abort(), PATIENCE)
+  try {
+    return await postUntil(program, fields, stop.signal)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+async function postUntil(program, fields, signal) {
+  const response = await fetch(SERVER + program, { method : "POST", body : new URLSearchParams(fields), signal })
   if (!response.ok)
     throw new Error("server")
   return await response.json()
@@ -82,6 +93,7 @@ export async function chessvisSignIn(email, password) {
   try {
     storage.setItem(COOKIE_KEY, json.cookie)
     storage.setItem(EMAIL_KEY, email.trim())
+    storage.setItem("chessvisGuest", "no")
   } catch (e) {}
   return ""
 }
@@ -185,8 +197,10 @@ export function autoPullOldChessvis() {
   if (!oldChessvisUser())
     return null
   try { if (storage.getItem(AUTO_KEY) == "yes") return null } catch (e) { return null }
-  if (!autoPull)
-    autoPull = pullChessvisData().then((result) => {
+  if (!autoPull) {
+    const guest = oldChessvisUser().guest, started = Date.now()
+    autoPull = pullChessvisData(true).then((result) => {
+      reportImport({ ...result, guest, seconds : Math.round((Date.now() - started) / 1000) })
       if (!result.error)
         try {
           storage.setItem(AUTO_KEY, "yes")
@@ -197,12 +211,17 @@ export function autoPullOldChessvis() {
         resolve(result)
       return result
     })
+  }
   return autoPull
 }
 
+// Whether it's running now (appUpdate.js doesn't reload the page meanwhile)
+export const autoPullRunning = () => autoPull != null
+
 // The automatic pull's result, for the notice: at once if it has already worked (what
 // it brought, or {} from before results were kept), else when the pull App.vue starts
-// ends ({ error } if it didn't work), or { error : "slow" } after a while.
+// ends ({ error } if it didn't work: "signin" when the server doesn't know the sign-in,
+// "server" or "app"), or { error : "slow" } after a while.
 const AUTO_RESULT_KEY = "chessvisAutoResult"
 const autoPullWaiters = []
 export function whenAutoPulled() {
@@ -212,7 +231,7 @@ export function whenAutoPulled() {
   } catch (e) {}
   return new Promise((resolve) => {
     autoPullWaiters.push(resolve)
-    setTimeout(() => resolve({ error : "slow" }), 60000)
+    setTimeout(() => resolve({ error : "slow" }), 2 * PATIENCE)
   })
 }
 
@@ -473,14 +492,18 @@ export function gameFromChessvis(g) {
            ended : g.ended * 1000, result }
 }
 
-function importGames(games, result) {
+async function importGames(games, result) {
   let newest = 0
+  const converted = []
   for (const g of games) {
     newest = Math.max(newest, g.ended)
     const game = gameFromChessvis(g)
-    if (game.sans.length > 0 && addImportedGame(game))
-      result.games++
+    if (game.sans.length > 0)
+      converted.push(game)
+    if (converted.length % 20 == 0)
+      await new Promise((resolve) => setTimeout(resolve, 0))       // the screen stays alive meanwhile
   }
+  result.games += await addImportedGames(converted)
   if (newest > 0)
     storeThrough("games", newest)
 }
@@ -511,8 +534,21 @@ function importVisualization(part, result) {
     storeThrough("visualization", newest)
 }
 
-// { added, updated, removed, unchanged, puzzles, games, visualization } or { error : "signin" | "server" }
-export async function pullChessvisData() {
+// { added, updated, removed, unchanged, puzzles, games, visualization } or { error : "signin" |
+// "server" | "app" }: "app" when something went wrong here, storing it (what did come in
+// stays, and doing it again brings the rest).
+// automatic: the old sign-in stays when the server doesn't know it, so it can be tried again
+// (a guest has no other; someone with an account is asked to sign in, OldDataProblem.vue)
+export async function pullChessvisData(automatic = false) {
+  try {
+    return await pullData(automatic)
+  } catch (e) {
+    console.warn("ChessVis data:", e)
+    return { error : "app" }
+  }
+}
+
+async function pullData(automatic) {
   let cookie = ""
   try { cookie = storage.getItem(COOKIE_KEY) || "" } catch (e) {}
   if (!cookie)
@@ -527,7 +563,8 @@ export async function pullChessvisData() {
     return { error : "server" }
   }
   if (json.error == "signin") {
-    chessvisSignOut()
+    if (!automatic && storage.getItem("chessvisGuest") != "yes")
+      chessvisSignOut()
     return { error : "signin" }
   }
   if (json.error || !Array.isArray(json.repertoires))
@@ -560,8 +597,9 @@ export async function pullChessvisData() {
   if (json.puzzles)
     await importPuzzles(json.puzzles, result)
   if (Array.isArray(json.games))
-    importGames(json.games, result)
+    await importGames(json.games, result)
   if (json.visualization)
     importVisualization(json.visualization, result)
+  await flushLog()             // (all of it written, for Dropbox too, before the notice says it's done)
   return result
 }

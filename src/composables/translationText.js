@@ -3163,6 +3163,14 @@ const rawJson = [
         "pt": "definir"
     },
     {
+        "en": "kids",
+        "es": "niños",
+        "fr": "enfants",
+        "de": "Kinder",
+        "it": "bambini",
+        "pt": "crianças"
+    },
+    {
         "en": "player",
         "es": "jugador",
         "fr": "joueur",
@@ -4786,6 +4794,222 @@ const rawJson = [
         "de": "beliebig",
         "it": "qualsiasi",
         "pt": "qualquer"
+    },
+    {
+        "en": "chapter",
+        "es": "capítulo",
+        "fr": "chapitre",
+        "de": "kapitel",
+        "it": "capitolo",
+        "pt": "capítulo"
+    },
+    {
+        "en": "lecture",
+        "es": "conferencia",
+        "fr": "conférence",
+        "de": "vorlesung",
+        "it": "conferenza",
+        "pt": "palestra"
+    },
+    {
+        "en": "section",
+        "es": "sección",
+        "fr": "section",
+        "de": "abschnitt",
+        "it": "sezione",
+        "pt": "seção"
+    },
+    {
+        "en": "example",
+        "es": "ejemplo",
+        "fr": "exemple",
+        "de": "beispiel",
+        "it": "esempio",
+        "pt": "exemplo"
+    },
+    {
+        "en": "what",
+        "es": "variante",
+        "fr": "variante",
+        "de": "variante",
+        "it": "variante",
+        "pt": "variante"
+    },
+    {
+        "en": "if",
+        "es": "si",
+        "fr": "si",
+        "de": "wenn",
+        "it": "se",
+        "pt": "se"
+    },
+    {
+        "en": "try",
+        "es": "intentar",
+        "fr": "essayer",
+        "de": "versuchen",
+        "it": "provare",
+        "pt": "tentar"
+    },
+    {
+        "en": "similar",
+        "es": "parecida",
+        "fr": "semblable",
+        "de": "ähnliche",
+        "it": "simile",
+        "pt": "parecida"
+    },
+    {
+        "en": "own",
+        "es": "propia",
+        "fr": "propre",
+        "de": "eigene",
+        "it": "propria",
+        "pt": "própria"
+    },
+    {
+        "en": "real",
+        "es": "reales",
+        "fr": "réelles",
+        "de": "echte",
+        "it": "reali",
+        "pt": "reais"
+    },
+    {
+        "en": "common",
+        "es": "común",
+        "fr": "commun",
+        "de": "gesunder",
+        "it": "comune",
+        "pt": "comum"
+    },
+    {
+        "en": "sense",
+        "es": "sentido",
+        "fr": "sens",
+        "de": "verstand",
+        "it": "senso",
+        "pt": "senso"
+    },
+    {
+        "en": "fundamentals",
+        "es": "fundamentos",
+        "fr": "fondements",
+        "de": "grundlagen",
+        "it": "fondamenti",
+        "pt": "fundamentos"
+    },
+    {
+        "en": "books",
+        "es": "libros",
+        "fr": "livres",
+        "de": "bücher",
+        "it": "libri",
+        "pt": "livros"
+    },
+    {
+        "en": "find",
+        "es": "encontrar",
+        "fr": "trouver",
+        "de": "finden",
+        "it": "trova",
+        "pt": "encontrar"
+    },
+    {
+        "en": "squares",
+        "es": "casillas",
+        "fr": "cases",
+        "de": "felder",
+        "it": "caselle",
+        "pt": "casas"
+    },
+    {
+        "en": "steps",
+        "es": "pasos",
+        "fr": "pas",
+        "de": "schritte",
+        "it": "passi",
+        "pt": "passos"
+    },
+    {
+        "en": "lessons",
+        "es": "lecciones",
+        "fr": "leçons",
+        "de": "lektionen",
+        "it": "lezioni",
+        "pt": "lições"
+    },
+    {
+        "en": "same",
+        "es": "mismo",
+        "fr": "même",
+        "de": "gleich",
+        "it": "stesso",
+        "pt": "mesmo"
+    },
+    {
+        "en": "values",
+        "es": "valores",
+        "fr": "valeurs",
+        "de": "werte",
+        "it": "valori",
+        "pt": "valores"
+    },
+    {
+        "en": "easy",
+        "es": "fácil",
+        "fr": "facile",
+        "de": "leicht",
+        "it": "facile",
+        "pt": "fácil"
+    },
+    {
+        "en": "harder",
+        "es": "difícil",
+        "fr": "difficile",
+        "de": "schwerer",
+        "it": "difficile",
+        "pt": "difícil"
+    },
+    {
+        "en": "medium",
+        "es": "medio",
+        "fr": "moyen",
+        "de": "mittel",
+        "it": "medio",
+        "pt": "médio"
+    },
+    {
+        "en": "hard",
+        "es": "difícil",
+        "fr": "difficile",
+        "de": "schwer",
+        "it": "difficile",
+        "pt": "difícil"
+    },
+    {
+        "en": "reading",
+        "es": "leer",
+        "fr": "lire",
+        "de": "lesen",
+        "it": "leggere",
+        "pt": "ler"
+    },
+    {
+        "en": "how",
+        "es": "cómo",
+        "fr": "comment",
+        "de": "wie",
+        "it": "come",
+        "pt": "como"
+    },
+    {
+        "en": "notation",
+        "es": "notación",
+        "fr": "notation",
+        "de": "notation",
+        "it": "notazione",
+        "pt": "notação"
     }
 ]
 
@@ -12059,6 +12283,12 @@ const phraseJson =
         "it": "Barre vittorie / sconfitte",
         "pt": "Barras de vitórias / derrotas"
     },
+  {"en": "Kids' Version", "es": "Versión para niños", "fr": "Version enfants", "de": "Kinderversion", "it": "Versione per bambini", "pt": "Versão para crianças"},
+  {"en": "Fun Text", "es": "Textos divertidos", "fr": "Textes amusants", "de": "Lustige Texte", "it": "Testi divertenti", "pt": "Textos divertidos"},
+  {"en": "Fun Screen", "es": "Pantalla divertida", "fr": "Écran amusant", "de": "Lustiger Bildschirm", "it": "Schermata divertente", "pt": "Ecrã divertido"},
+  {"en": "the same screens, with kids' words (First Steps, First Lessons, First Openings and Chess Fundamentals, for now)", "es": "las mismas pantallas, con palabras para niños (por ahora, Primeros pasos, Primeras lecciones, Primeras aperturas y Chess Fundamentals)", "fr": "les mêmes écrans, avec des mots pour enfants (pour l'instant, Premiers pas, Premières leçons, Premières ouvertures et Chess Fundamentals)", "de": "dieselben Seiten in Kindersprache (vorerst Erste Schritte, Erste Lektionen, Erste Eröffnungen und Chess Fundamentals)", "it": "le stesse schermate, con parole per bambini (per ora, Primi passi, Prime lezioni, Prime aperture e Chess Fundamentals)", "pt": "os mesmos ecrãs, com palavras para crianças (por agora, Primeiros passos, Primeiras lições, Primeiras aberturas e Chess Fundamentals)"},
+  {"en": "Hop's pond, for ages 6 to 9", "es": "el estanque de Hop, de 6 a 9 años", "fr": "l'étang de Hop, de 6 à 9 ans", "de": "Hops Teich, für 6- bis 9-Jährige", "it": "lo stagno di Hop, dai 6 ai 9 anni", "pt": "o lago do Hop, dos 6 aos 9 anos"},
+  {"en": "Original", "es": "Original", "fr": "Original", "de": "Original", "it": "Originale", "pt": "Original"},
   {"en": "Player Profiles", "es": "Perfiles de jugador", "fr": "Profils de joueur", "de": "Spielerprofile", "it": "Profili giocatore", "pt": "Perfis de jogador"},
   {"en": "Read-Only", "es": "Solo lectura", "fr": "Lecture seule", "de": "Nur ansehen", "it": "Sola lettura", "pt": "Só leitura"},
   {"en": "Read-Only: Switch opens the profile to look at, and nothing is saved.", "es": "Solo lectura: Cambiar abre el perfil solo para mirarlo y no se guarda nada.", "fr": "Lecture seule : Changer ouvre le profil pour le consulter, et rien n'est enregistré.", "de": "Nur ansehen: Wechseln öffnet das Profil zum Ansehen, und nichts wird gespeichert.", "it": "Sola lettura: Cambia apre il profilo solo per guardarlo, e non viene salvato nulla.", "pt": "Só leitura: Trocar abre o perfil só para ver, e nada é guardado."},
@@ -12198,12 +12428,12 @@ const phraseJson =
         "pt": "Estudar com o treinador"
     },
     {
-        "en": "Your games, and study with your coach",
-        "es": "Tus partidas, y estudia con tu entrenador",
-        "fr": "Vos parties, et étudier avec votre entraîneur",
-        "de": "Deine Partien, und studieren mit deinem Trainer",
-        "it": "Le tue partite, e studia con il tuo allenatore",
-        "pt": "As suas partidas, e estudar com o seu treinador"
+        "en": "Exercises, endgames and your own games",
+        "es": "Ejercicios, finales y tus partidas",
+        "fr": "Exercices, finales et vos parties",
+        "de": "Übungen, Endspiele und deine Partien",
+        "it": "Esercizi, finali e le tue partite",
+        "pt": "Exercícios, finais e as suas partidas"
     },
     {
         "en": "Their Threats",
@@ -14030,6 +14260,46 @@ const phraseJson =
         "pt": "Mantenha os seus dispositivos em dia, com uma cópia de segurança: ligue o seu próprio Dropbox."
     },
     {
+        "en": "With years of history, this can take a few minutes. Please keep the app open.",
+        "es": "Con años de historial, puede tardar unos minutos. Mantén la app abierta.",
+        "fr": "Avec des années d'historique, cela peut prendre quelques minutes. Gardez l'application ouverte.",
+        "de": "Bei jahrelangem Verlauf kann das ein paar Minuten dauern. Bitte lass die App geöffnet.",
+        "it": "Con anni di cronologia può richiedere qualche minuto. Tieni aperta l'app.",
+        "pt": "Com anos de histórico, pode demorar alguns minutos. Mantenha a aplicação aberta."
+    },
+    {
+        "en": "You used the old app without an account, so your data is only on this device. To have a backup, or to use it on your other devices, connect your own Dropbox.",
+        "es": "Usabas la app anterior sin cuenta, así que tus datos solo están en este dispositivo. Para tener una copia de seguridad, o usarlos en tus otros dispositivos, conecta tu propio Dropbox.",
+        "fr": "Vous utilisiez l'ancienne application sans compte : vos données ne sont donc que sur cet appareil. Pour avoir une sauvegarde, ou les utiliser sur vos autres appareils, connectez votre propre Dropbox.",
+        "de": "Du hast die alte App ohne Konto benutzt, deshalb sind deine Daten nur auf diesem Gerät. Für eine Sicherung oder für deine anderen Geräte verbinde dein eigenes Dropbox.",
+        "it": "Usavi la vecchia app senza un account, quindi i tuoi dati sono solo su questo dispositivo. Per avere un backup, o usarli sugli altri tuoi dispositivi, collega il tuo Dropbox.",
+        "pt": "Usava a aplicação antiga sem conta, por isso os seus dados estão apenas neste dispositivo. Para ter uma cópia de segurança, ou usá-los nos seus outros dispositivos, ligue o seu próprio Dropbox."
+    },
+    {
+        "en": "We couldn't find your data with the old app's guest sign-in. Try again, and if it still doesn't work, write to us at {1} and we'll look for it.",
+        "es": "No hemos encontrado tus datos con el acceso de invitado de la app anterior. Inténtalo de nuevo y, si sigue sin funcionar, escríbenos a {1} y los buscaremos.",
+        "fr": "Nous n'avons pas trouvé vos données avec l'accès invité de l'ancienne application. Réessayez et, si cela ne marche toujours pas, écrivez-nous à {1} et nous les chercherons.",
+        "de": "Mit dem Gastzugang der alten App konnten wir deine Daten nicht finden. Versuch es noch einmal, und wenn es wieder nicht klappt, schreib uns an {1}, dann suchen wir danach.",
+        "it": "Non abbiamo trovato i tuoi dati con l'accesso ospite della vecchia app. Riprova e, se ancora non funziona, scrivici a {1} e li cercheremo.",
+        "pt": "Não encontrámos os seus dados com o acesso de convidado da aplicação antiga. Tente novamente e, se continuar a não funcionar, escreva-nos para {1} e nós procuramo-los."
+    },
+    {
+        "en": "Try Again",
+        "es": "Intentar de nuevo",
+        "fr": "Réessayer",
+        "de": "Nochmals versuchen",
+        "it": "Riprova",
+        "pt": "Tentar novamente"
+    },
+    {
+        "en": "The old app's sign-in no longer works. Sign in once more to bring your data over.",
+        "es": "El acceso de la app anterior ya no funciona. Inicia sesión una vez más para traer tus datos.",
+        "fr": "La connexion de l'ancienne application ne fonctionne plus. Connectez-vous encore une fois pour récupérer vos données.",
+        "de": "Die Anmeldung der alten App funktioniert nicht mehr. Melde dich noch einmal an, um deine Daten zu übernehmen.",
+        "it": "L'accesso della vecchia app non funziona più. Accedi ancora una volta per portare qui i tuoi dati.",
+        "pt": "O início de sessão da aplicação antiga já não funciona. Inicie sessão mais uma vez para trazer os seus dados."
+    },
+    {
         "en": "Your data has moved",
         "es": "Tus datos se han trasladado",
         "fr": "Vos données ont déménagé",
@@ -14796,6 +15066,1838 @@ const phraseJson =
         "de": "Für diese Figuren sind keine Stellungen mehr übrig.",
         "it": "Non ci sono più posizioni con questi pezzi.",
         "pt": "Não restam posições com estas peças."
+    },
+    {
+        "en": "Chapter",
+        "es": "Capítulo",
+        "fr": "Chapitre",
+        "de": "Kapitel",
+        "it": "Capitolo",
+        "pt": "Capítulo"
+    },
+    {
+        "en": "Example",
+        "es": "Ejemplo",
+        "fr": "Exemple",
+        "de": "Beispiel",
+        "it": "Esempio",
+        "pt": "Exemplo"
+    },
+    {
+        "en": "Your move: White",
+        "es": "Te toca: blancas",
+        "fr": "À vous : les blancs",
+        "de": "Du bist am Zug: Weiß",
+        "it": "Tocca a te: Bianco",
+        "pt": "Sua vez: brancas"
+    },
+    {
+        "en": "Your move: Black",
+        "es": "Te toca: negras",
+        "fr": "À vous : les noirs",
+        "de": "Du bist am Zug: Schwarz",
+        "it": "Tocca a te: Nero",
+        "pt": "Sua vez: pretas"
+    },
+    {
+        "en": "Side line",
+        "es": "Variante",
+        "fr": "Variante",
+        "de": "Nebenvariante",
+        "it": "Variante",
+        "pt": "Variante"
+    },
+    {
+        "en": "Extra",
+        "es": "Extra",
+        "fr": "En plus",
+        "de": "Extra",
+        "it": "Extra",
+        "pt": "Extra"
+    },
+    {
+        "en": "Not in the book: worked out with Stockfish.",
+        "es": "No está en el libro: calculada con Stockfish.",
+        "fr": "Pas dans le livre : calculée avec Stockfish.",
+        "de": "Nicht im Buch: mit Stockfish berechnet.",
+        "it": "Non è nel libro: calcolata con Stockfish.",
+        "pt": "Não está no livro: calculada com o Stockfish."
+    },
+    {
+        "en": "The moves so far",
+        "es": "Las jugadas hasta ahora",
+        "fr": "Les coups joués jusqu'ici",
+        "de": "Die bisherigen Züge",
+        "it": "Le mosse fin qui",
+        "pt": "Os lances até agora"
+    },
+    {
+        "en": "The book plays Y.",
+        "es": "El libro juega Y.",
+        "fr": "Le livre joue Y.",
+        "de": "Das Buch spielt Y.",
+        "it": "Il libro gioca Y.",
+        "pt": "O livro joga Y."
+    },
+    {
+        "en": "X played Y.",
+        "es": "X jugó Y.",
+        "fr": "X a joué Y.",
+        "de": "X spielte Y.",
+        "it": "X giocò Y.",
+        "pt": "X jogou Y."
+    },
+    {
+        "en": "Not that one. Try again.",
+        "es": "Esa no. Inténtalo otra vez.",
+        "fr": "Pas celui-là. Réessayez.",
+        "de": "Der nicht. Versuch es noch einmal.",
+        "it": "Non quella. Riprova.",
+        "pt": "Esse não. Tente de novo."
+    },
+    {
+        "en": "That works too. Here it goes on with Y.",
+        "es": "Eso también vale. Aquí sigue con Y.",
+        "fr": "Cela marche aussi. Ici, la suite est Y.",
+        "de": "Das geht auch. Hier geht es mit Y weiter.",
+        "it": "Va bene anche questa. Qui si continua con Y.",
+        "pt": "Isso também serve. Aqui continua com Y."
+    },
+    {
+        "en": "That gives too much away.",
+        "es": "Eso concede demasiado.",
+        "fr": "Cela donne trop.",
+        "de": "Das gibt zu viel her.",
+        "it": "Così concedi troppo.",
+        "pt": "Isso entrega demais."
+    },
+    {
+        "en": "That lets the win slip.",
+        "es": "Con eso se escapa la victoria.",
+        "fr": "Cela laisse échapper le gain.",
+        "de": "Damit entwischt der Gewinn.",
+        "it": "Così ti sfugge la vittoria.",
+        "pt": "Assim a vitória escapa."
+    },
+    {
+        "en": "That's stalemate: a draw.",
+        "es": "Es ahogado: tablas.",
+        "fr": "C'est pat : nulle.",
+        "de": "Das ist Patt: remis.",
+        "it": "È stallo: patta.",
+        "pt": "É afogamento: empate."
+    },
+    {
+        "en": "Now Black wins.",
+        "es": "Ahora ganan las negras.",
+        "fr": "Maintenant, les noirs gagnent.",
+        "de": "Jetzt gewinnt Schwarz.",
+        "it": "Ora il Nero vince.",
+        "pt": "Agora as pretas ganham."
+    },
+    {
+        "en": "Now White wins.",
+        "es": "Ahora ganan las blancas.",
+        "fr": "Maintenant, les blancs gagnent.",
+        "de": "Jetzt gewinnt Weiß.",
+        "it": "Ora il Bianco vince.",
+        "pt": "Agora as brancas ganham."
+    },
+    {
+        "en": "Now Black is winning.",
+        "es": "Ahora las negras tienen ventaja decisiva.",
+        "fr": "Maintenant, les noirs sont gagnants.",
+        "de": "Jetzt steht Schwarz auf Gewinn.",
+        "it": "Ora il Nero sta vincendo.",
+        "pt": "Agora as pretas estão ganhando."
+    },
+    {
+        "en": "Now White is winning.",
+        "es": "Ahora las blancas tienen ventaja decisiva.",
+        "fr": "Maintenant, les blancs sont gagnants.",
+        "de": "Jetzt steht Weiß auf Gewinn.",
+        "it": "Ora il Bianco sta vincendo.",
+        "pt": "Agora as brancas estão ganhando."
+    },
+    {
+        "en": "Black takes it, and it's a draw.",
+        "es": "Las negras capturan, y son tablas.",
+        "fr": "Les noirs prennent, et c'est nulle.",
+        "de": "Schwarz schlägt, und es ist remis.",
+        "it": "Il Nero cattura, ed è patta.",
+        "pt": "As pretas capturam, e é empate."
+    },
+    {
+        "en": "White takes it, and it's a draw.",
+        "es": "Las blancas capturan, y son tablas.",
+        "fr": "Les blancs prennent, et c'est nulle.",
+        "de": "Weiß schlägt, und es ist remis.",
+        "it": "Il Bianco cattura, ed è patta.",
+        "pt": "As brancas capturam, e é empate."
+    },
+    {
+        "en": "Now it's only a draw.",
+        "es": "Ahora son solo tablas.",
+        "fr": "Maintenant, ce n'est plus que nulle.",
+        "de": "Jetzt ist es nur noch remis.",
+        "it": "Ora è solo patta.",
+        "pt": "Agora é só empate."
+    },
+    {
+        "en": "That can be played too.",
+        "es": "Eso también se puede jugar.",
+        "fr": "Cela peut se jouer aussi.",
+        "de": "Das kann man auch spielen.",
+        "it": "Si può giocare anche questa.",
+        "pt": "Isso também se pode jogar."
+    },
+    {
+        "en": "That works too.",
+        "es": "Eso también vale.",
+        "fr": "Cela marche aussi.",
+        "de": "Das geht auch.",
+        "it": "Va bene anche questa.",
+        "pt": "Isso também serve."
+    },
+    {
+        "en": "That still wins.",
+        "es": "Eso también gana.",
+        "fr": "Cela gagne aussi.",
+        "de": "Das gewinnt auch.",
+        "it": "Anche questa vince.",
+        "pt": "Isso também ganha."
+    },
+    {
+        "en": "That still holds.",
+        "es": "Eso también aguanta.",
+        "fr": "Cela tient aussi.",
+        "de": "Das hält auch.",
+        "it": "Anche questa tiene.",
+        "pt": "Isso também segura."
+    },
+    {
+        "en": "There is a better move. Try again.",
+        "es": "Hay una jugada mejor. Inténtalo otra vez.",
+        "fr": "Il y a un meilleur coup. Réessayez.",
+        "de": "Es gibt einen besseren Zug. Versuch es noch einmal.",
+        "it": "C'è una mossa migliore. Riprova.",
+        "pt": "Há um lance melhor. Tente de novo."
+    },
+    {
+        "en": "That still wins, but there is a better one. Try again.",
+        "es": "Eso también gana, pero hay una mejor. Inténtalo otra vez.",
+        "fr": "Cela gagne aussi, mais il y a mieux. Réessayez.",
+        "de": "Das gewinnt auch, aber es gibt etwas Besseres. Versuch es noch einmal.",
+        "it": "Anche questa vince, ma ce n'è una migliore. Riprova.",
+        "pt": "Isso também ganha, mas há um melhor. Tente de novo."
+    },
+    {
+        "en": "That still holds, but there is a better one. Try again.",
+        "es": "Eso también aguanta, pero hay una mejor. Inténtalo otra vez.",
+        "fr": "Cela tient aussi, mais il y a mieux. Réessayez.",
+        "de": "Das hält auch, aber es gibt etwas Besseres. Versuch es noch einmal.",
+        "it": "Anche questa tiene, ma ce n'è una migliore. Riprova.",
+        "pt": "Isso também segura, mas há um melhor. Tente de novo."
+    },
+    {
+        "en": "Let's follow the book's move",
+        "es": "Sigamos la jugada del libro",
+        "fr": "Suivons le coup du livre",
+        "de": "Folgen wir dem Zug des Buches",
+        "it": "Seguiamo la mossa del libro",
+        "pt": "Vamos seguir o lance do livro"
+    },
+    {
+        "en": "Let's follow X's move",
+        "es": "Sigamos la jugada de X",
+        "fr": "Suivons le coup de X",
+        "de": "Folgen wir dem Zug von X",
+        "it": "Seguiamo la mossa di X",
+        "pt": "Vamos seguir o lance de X"
+    },
+    {
+        "en": "Play it on, against the computer.",
+        "es": "Sigue la partida contra el ordenador.",
+        "fr": "Continuez la partie contre l'ordinateur.",
+        "de": "Spiel gegen den Computer weiter.",
+        "it": "Continua la partita contro il computer.",
+        "pt": "Continue a partida contra o computador."
+    },
+    {
+        "en": "Win it on your own.",
+        "es": "Gánala por tu cuenta.",
+        "fr": "Gagnez-la par vous-même.",
+        "de": "Gewinne es allein.",
+        "it": "Vincila da solo.",
+        "pt": "Ganhe sem ajuda."
+    },
+    {
+        "en": "Hold the draw on your own.",
+        "es": "Mantén las tablas por tu cuenta.",
+        "fr": "Tenez la nulle par vous-même.",
+        "de": "Halte das Remis allein.",
+        "it": "Tieni la patta da solo.",
+        "pt": "Segure o empate sem ajuda."
+    },
+    {
+        "en": "In Y moves.",
+        "es": "En Y jugadas.",
+        "fr": "En Y coups.",
+        "de": "In Y Zügen.",
+        "it": "In Y mosse.",
+        "pt": "Em Y lances."
+    },
+    {
+        "en": "X took Y.",
+        "es": "X necesitó Y.",
+        "fr": "X en a mis Y.",
+        "de": "X brauchte Y.",
+        "it": "X ne impiegò Y.",
+        "pt": "X precisou de Y."
+    },
+    {
+        "en": "You held it.",
+        "es": "Lo has aguantado.",
+        "fr": "Vous avez tenu.",
+        "de": "Du hast es gehalten.",
+        "it": "Hai resistito.",
+        "pt": "Você segurou."
+    },
+    {
+        "en": "It got away. Try again.",
+        "es": "Se te escapó. Inténtalo otra vez.",
+        "fr": "C'est raté. Réessayez.",
+        "de": "Es ist entwischt. Versuch es noch einmal.",
+        "it": "Ti è sfuggita. Riprova.",
+        "pt": "Escapou. Tente de novo."
+    },
+    {
+        "en": "Back to the Line",
+        "es": "Volver a la variante",
+        "fr": "Retour à la variante",
+        "de": "Zurück zur Variante",
+        "it": "Torna alla variante",
+        "pt": "Voltar à variante"
+    },
+    {
+        "en": "Back to Game",
+        "es": "Volver a la partida",
+        "fr": "Retour à la partie",
+        "de": "Zurück zur Partie",
+        "it": "Torna alla partita",
+        "pt": "Voltar à partida"
+    },
+    {
+        "en": "Back",
+        "es": "Atrás",
+        "fr": "Retour",
+        "de": "Zurück",
+        "it": "Indietro",
+        "pt": "Voltar"
+    },
+    {
+        "en": "Next",
+        "es": "Siguiente",
+        "fr": "Suivant",
+        "de": "Weiter",
+        "it": "Avanti",
+        "pt": "Próximo"
+    },
+    {
+        "en": "Again",
+        "es": "Otra vez",
+        "fr": "Encore",
+        "de": "Nochmals",
+        "it": "Di nuovo",
+        "pt": "De novo"
+    },
+    {
+        "en": "Play On",
+        "es": "Seguir jugando",
+        "fr": "Continuer à jouer",
+        "de": "Weiterspielen",
+        "it": "Continua a giocare",
+        "pt": "Continuar jogando"
+    },
+    {
+        "en": "Try It Yourself",
+        "es": "Inténtalo tú",
+        "fr": "À vous d'essayer",
+        "de": "Versuch es selbst",
+        "it": "Prova tu",
+        "pt": "Tente você"
+    },
+    {
+        "en": "Try Similar",
+        "es": "Una parecida",
+        "fr": "Une position semblable",
+        "de": "Eine ähnliche",
+        "it": "Una simile",
+        "pt": "Uma parecida"
+    },
+    {
+        "en": "Real Games",
+        "es": "Partidas reales",
+        "fr": "Parties réelles",
+        "de": "Echte Partien",
+        "it": "Partite reali",
+        "pt": "Partidas reais"
+    },
+    {
+        "en": "Chess Fundamentals by Capablanca",
+        "es": "Fundamentos del ajedrez, de Capablanca",
+        "fr": "Les fondements des échecs, de Capablanca",
+        "de": "Grundzüge der Schachstrategie, von Capablanca",
+        "it": "I fondamenti degli scacchi, di Capablanca",
+        "pt": "Fundamentos do xadrez, de Capablanca"
+    },
+    {
+        "en": "Common Sense in Chess by Lasker",
+        "es": "Sentido común en ajedrez, de Lasker",
+        "fr": "Le bon sens aux échecs, de Lasker",
+        "de": "Gesunder Menschenverstand im Schach, von Lasker",
+        "it": "Il buon senso negli scacchi, di Lasker",
+        "pt": "Senso comum no xadrez, de Lasker"
+    },
+    {
+        "en": "First Lessons",
+        "es": "Primeras lecciones",
+        "fr": "Premières leçons",
+        "de": "Erste Lektionen",
+        "it": "Prime lezioni",
+        "pt": "Primeiras lições"
+    },
+    {
+        "en": "First Steps",
+        "es": "Primeros pasos",
+        "fr": "Premiers pas",
+        "de": "Erste Schritte",
+        "it": "Primi passi",
+        "pt": "Primeiros passos"
+    },
+    {
+        "en": "Interactive Books",
+        "es": "Libros interactivos",
+        "fr": "Livres interactifs",
+        "de": "Interaktive Bücher",
+        "it": "Libri interattivi",
+        "pt": "Livros interativos"
+    },
+    {
+        "en": "Find the Square",
+        "es": "Encuentra la casilla",
+        "fr": "Trouvez la case",
+        "de": "Finde das Feld",
+        "it": "Trova la casella",
+        "pt": "Encontre a casa"
+    },
+    {
+        "en": "The Rook",
+        "es": "La torre",
+        "fr": "La tour",
+        "de": "Der Turm",
+        "it": "La torre",
+        "pt": "A torre"
+    },
+    {
+        "en": "The Knight",
+        "es": "El caballo",
+        "fr": "Le cavalier",
+        "de": "Der Springer",
+        "it": "Il cavallo",
+        "pt": "O cavalo"
+    },
+    {
+        "en": "A rook moves in a straight line: up, down, left or right, any distance.",
+        "es": "La torre se mueve en línea recta: arriba, abajo, a la izquierda o a la derecha, cualquier distancia.",
+        "fr": "La tour se déplace en ligne droite : en haut, en bas, à gauche ou à droite, sur n'importe quelle distance.",
+        "de": "Der Turm zieht in gerader Linie: nach oben, unten, links oder rechts, beliebig weit.",
+        "it": "La torre si muove in linea retta: su, giù, a sinistra o a destra, a qualsiasi distanza.",
+        "pt": "A torre se move em linha reta: para cima, para baixo, para a esquerda ou para a direita, a qualquer distância."
+    },
+    {
+        "en": "Tap the farthest square the rook can go to, in each direction.",
+        "es": "Toca la casilla más lejana a la que puede ir la torre en cada dirección.",
+        "fr": "Touchez la case la plus éloignée où la tour peut aller, dans chaque direction.",
+        "de": "Tippe in jeder Richtung auf das am weitesten entfernte Feld, das der Turm erreicht.",
+        "it": "Tocca la casella più lontana dove può andare la torre, in ogni direzione.",
+        "pt": "Toque na casa mais distante para onde a torre pode ir, em cada direção."
+    },
+    {
+        "en": "Tap the farthest square the bishop can go to, in each direction.",
+        "es": "Toca la casilla más lejana a la que puede ir el alfil en cada dirección.",
+        "fr": "Touchez la case la plus éloignée où le fou peut aller, dans chaque direction.",
+        "de": "Tippe in jeder Richtung auf das am weitesten entfernte Feld, das der Läufer erreicht.",
+        "it": "Tocca la casella più lontana dove può andare l'alfiere, in ogni direzione.",
+        "pt": "Toque na casa mais distante para onde o bispo pode ir, em cada direção."
+    },
+    {
+        "en": "It can go farther that way.",
+        "es": "Puede ir más lejos en esa dirección.",
+        "fr": "On peut aller plus loin dans cette direction.",
+        "de": "In dieser Richtung geht es noch weiter.",
+        "it": "Può andare più lontano in quella direzione.",
+        "pt": "Dá para ir mais longe nessa direção."
+    },
+    {
+        "en": "The Bishop",
+        "es": "El alfil",
+        "fr": "Le fou",
+        "de": "Der Läufer",
+        "it": "L'alfiere",
+        "pt": "O bispo"
+    },
+    {
+        "en": "A bishop moves diagonally, any distance. It always stays on squares of the same color.",
+        "es": "El alfil se mueve en diagonal, cualquier distancia. Siempre se queda en casillas del mismo color.",
+        "fr": "Le fou se déplace en diagonale, sur n'importe quelle distance. Il reste toujours sur des cases de la même couleur.",
+        "de": "Der Läufer zieht schräg, beliebig weit. Er bleibt immer auf Feldern derselben Farbe.",
+        "it": "L'alfiere si muove in diagonale, a qualsiasi distanza. Resta sempre su caselle dello stesso colore.",
+        "pt": "O bispo se move na diagonal, a qualquer distância. Ele fica sempre em casas da mesma cor."
+    },
+    {
+        "en": "Your own pawn blocks the bishop. But it can take the black pawn.",
+        "es": "Tu propio peón bloquea el alfil. Pero puede capturar el peón negro.",
+        "fr": "Votre propre pion bloque le fou. Mais il peut prendre le pion noir.",
+        "de": "Dein eigener Bauer steht dem Läufer im Weg. Aber er kann den schwarzen Bauern schlagen.",
+        "it": "Il tuo pedone blocca l'alfiere. Ma può prendere il pedone nero.",
+        "pt": "O seu próprio peão bloqueia o bispo. Mas ele pode capturar o peão preto."
+    },
+    {
+        "en": "Bring the bishop to the star.",
+        "es": "Lleva el alfil a la estrella.",
+        "fr": "Amenez le fou à l'étoile.",
+        "de": "Bring den Läufer zum Stern.",
+        "it": "Porta l'alfiere alla stella.",
+        "pt": "Leve o bispo até a estrela."
+    },
+    {
+        "en": "Take all the black pawns with your bishop. They don't move.",
+        "es": "Captura todos los peones negros con tu alfil. No se mueven.",
+        "fr": "Prenez tous les pions noirs avec votre fou. Ils ne bougent pas.",
+        "de": "Schlage alle schwarzen Bauern mit deinem Läufer. Sie ziehen nicht.",
+        "it": "Prendi tutti i pedoni neri con il tuo alfiere. Non si muovono.",
+        "pt": "Capture todos os peões pretos com o seu bispo. Eles não se movem."
+    },
+    {
+        "en": "Done. That's how the bishop moves and takes.",
+        "es": "Listo. Así se mueve y captura el alfil.",
+        "fr": "Terminé. Voilà comment le fou se déplace et prend.",
+        "de": "Fertig. So zieht und schlägt der Läufer.",
+        "it": "Fatto. Così l'alfiere si muove e prende.",
+        "pt": "Pronto. É assim que o bispo se move e captura."
+    },
+    {
+        "en": "Your own pawn blocks the rook. But it can take the black pawn.",
+        "es": "Tu propio peón bloquea la torre. Pero puede capturar el peón negro.",
+        "fr": "Votre propre pion bloque la tour. Mais elle peut prendre le pion noir.",
+        "de": "Dein eigener Bauer steht dem Turm im Weg. Aber er kann den schwarzen Bauern schlagen.",
+        "it": "Il tuo pedone blocca la torre. Ma può prendere il pedone nero.",
+        "pt": "O seu próprio peão bloqueia a torre. Mas ela pode capturar o peão preto."
+    },
+    {
+        "en": "Bring the rook to the star.",
+        "es": "Lleva la torre a la estrella.",
+        "fr": "Amenez la tour à l'étoile.",
+        "de": "Bring den Turm zum Stern.",
+        "it": "Porta la torre alla stella.",
+        "pt": "Leve a torre até a estrela."
+    },
+    {
+        "en": "Take all the black pawns with your rook. They don't move.",
+        "es": "Captura todos los peones negros con tu torre. No se mueven.",
+        "fr": "Prenez tous les pions noirs avec votre tour. Ils ne bougent pas.",
+        "de": "Schlage alle schwarzen Bauern mit deinem Turm. Sie ziehen nicht.",
+        "it": "Prendi tutti i pedoni neri con la tua torre. Non si muovono.",
+        "pt": "Capture todos os peões pretos com a sua torre. Eles não se movem."
+    },
+    {
+        "en": "A knight moves two squares in a straight line, then one to the side.",
+        "es": "El caballo se mueve dos casillas en línea recta y luego una hacia un lado.",
+        "fr": "Le cavalier avance de deux cases en ligne droite, puis d'une case sur le côté.",
+        "de": "Der Springer zieht zwei Felder geradeaus und dann eins zur Seite.",
+        "it": "Il cavallo si muove di due caselle in linea retta, poi di una di lato.",
+        "pt": "O cavalo anda duas casas em linha reta e depois uma para o lado."
+    },
+    {
+        "en": "Tap every square the knight can go to.",
+        "es": "Toca todas las casillas a las que puede ir el caballo.",
+        "fr": "Touchez toutes les cases où le cavalier peut aller.",
+        "de": "Tippe auf alle Felder, auf die der Springer ziehen kann.",
+        "it": "Tocca tutte le caselle dove può andare il cavallo.",
+        "pt": "Toque em todas as casas para onde o cavalo pode ir."
+    },
+    {
+        "en": "The knight is the only piece that can jump over others. These pawns don't stop it.",
+        "es": "El caballo es la única pieza que puede saltar por encima de otras. Estos peones no lo detienen.",
+        "fr": "Le cavalier est la seule pièce qui peut sauter par-dessus les autres. Ces pions ne l'arrêtent pas.",
+        "de": "Der Springer ist die einzige Figur, die über andere springen kann. Diese Bauern halten ihn nicht auf.",
+        "it": "Il cavallo è l'unico pezzo che può saltare gli altri. Questi pedoni non lo fermano.",
+        "pt": "O cavalo é a única peça que pode pular as outras. Estes peões não o impedem."
+    },
+    {
+        "en": "Bring the knight to the star.",
+        "es": "Lleva el caballo a la estrella.",
+        "fr": "Amenez le cavalier à l'étoile.",
+        "de": "Bring den Springer zum Stern.",
+        "it": "Porta il cavallo alla stella.",
+        "pt": "Leve o cavalo até a estrela."
+    },
+    {
+        "en": "Take all the black pawns with your knight. They don't move.",
+        "es": "Captura todos los peones negros con tu caballo. No se mueven.",
+        "fr": "Prenez tous les pions noirs avec votre cavalier. Ils ne bougent pas.",
+        "de": "Schlage alle schwarzen Bauern mit deinem Springer. Sie ziehen nicht.",
+        "it": "Prendi tutti i pedoni neri con il tuo cavallo. Non si muovono.",
+        "pt": "Capture todos os peões pretos com o seu cavalo. Eles não se movem."
+    },
+    {
+        "en": "Files go up and down the board. Each one has a letter, from a to h.",
+        "es": "Las columnas van de abajo arriba. Cada una tiene una letra, de la a a la h.",
+        "fr": "Les colonnes vont de bas en haut. Chacune a une lettre, de a à h.",
+        "de": "Linien gehen von unten nach oben. Jede hat einen Buchstaben, von a bis h.",
+        "it": "Le colonne vanno dal basso in alto. Ognuna ha una lettera, dalla a alla h.",
+        "pt": "As colunas vão de baixo para cima. Cada uma tem uma letra, de a até h."
+    },
+    {
+        "en": "Tap any square on the X file.",
+        "es": "Toca cualquier casilla de la columna X.",
+        "fr": "Touchez n'importe quelle case de la colonne X.",
+        "de": "Tippe auf irgendein Feld der Linie X.",
+        "it": "Tocca una casella qualsiasi della colonna X.",
+        "pt": "Toque em qualquer casa da coluna X."
+    },
+    {
+        "en": "Ranks go across the board. Each one has a number, from 1 to 8.",
+        "es": "Las filas van de lado a lado. Cada una tiene un número, del 1 al 8.",
+        "fr": "Les rangées vont d'un côté à l'autre. Chacune a un numéro, de 1 à 8.",
+        "de": "Reihen gehen von links nach rechts. Jede hat eine Zahl, von 1 bis 8.",
+        "it": "Le traverse vanno da un lato all'altro. Ognuna ha un numero, da 1 a 8.",
+        "pt": "As fileiras vão de um lado ao outro. Cada uma tem um número, de 1 a 8."
+    },
+    {
+        "en": "Tap any square on rank X.",
+        "es": "Toca cualquier casilla de la fila X.",
+        "fr": "Touchez n'importe quelle case de la rangée X.",
+        "de": "Tippe auf irgendein Feld der Reihe X.",
+        "it": "Tocca una casella qualsiasi della traversa X.",
+        "pt": "Toque em qualquer casa da fileira X."
+    },
+    {
+        "en": "Every square has a name. Say the letter first, then the number.",
+        "es": "Cada casilla tiene un nombre. Primero la letra, luego el número.",
+        "fr": "Chaque case a un nom. D'abord la lettre, puis le chiffre.",
+        "de": "Jedes Feld hat einen Namen. Zuerst der Buchstabe, dann die Zahl.",
+        "it": "Ogni casella ha un nome. Prima la lettera, poi il numero.",
+        "pt": "Cada casa tem um nome. Primeiro a letra, depois o número."
+    },
+    {
+        "en": "Tap X.",
+        "es": "Toca X.",
+        "fr": "Touchez X.",
+        "de": "Tippe auf X.",
+        "it": "Tocca X.",
+        "pt": "Toque em X."
+    },
+    {
+        "en": "Now the other way around.",
+        "es": "Ahora al revés.",
+        "fr": "Maintenant, l'inverse.",
+        "de": "Jetzt andersherum.",
+        "it": "Ora al contrario.",
+        "pt": "Agora ao contrário."
+    },
+    {
+        "en": "What is the name of the blue square?",
+        "es": "¿Cómo se llama la casilla azul?",
+        "fr": "Comment s'appelle la case bleue ?",
+        "de": "Wie heißt das blaue Feld?",
+        "it": "Come si chiama la casella blu?",
+        "pt": "Qual é o nome da casa azul?"
+    },
+    {
+        "en": "You got X of Y right the first time.",
+        "es": "Acertaste X de Y a la primera.",
+        "fr": "Vous avez eu X sur Y du premier coup.",
+        "de": "Du hattest X von Y gleich beim ersten Mal richtig.",
+        "it": "Ne hai indovinate X su Y al primo colpo.",
+        "pt": "Você acertou X de Y na primeira vez."
+    },
+    {
+        "en": "Done. You can now find any square by its name.",
+        "es": "Listo. Ya puedes encontrar cualquier casilla por su nombre.",
+        "fr": "Terminé. Vous pouvez maintenant trouver n'importe quelle case par son nom.",
+        "de": "Fertig. Du findest jetzt jedes Feld nach seinem Namen.",
+        "it": "Fatto. Ora sai trovare qualsiasi casella dal suo nome.",
+        "pt": "Pronto. Agora você sabe encontrar qualquer casa pelo nome."
+    },
+    {
+        "en": "Done. That's how the rook moves and takes.",
+        "es": "Listo. Así se mueve y captura la torre.",
+        "fr": "Terminé. Voilà comment la tour se déplace et prend.",
+        "de": "Fertig. So zieht und schlägt der Turm.",
+        "it": "Fatto. Così la torre si muove e prende.",
+        "pt": "Pronto. É assim que a torre se move e captura."
+    },
+    {
+        "en": "Done. That's how the knight moves and takes.",
+        "es": "Listo. Así se mueve y captura el caballo.",
+        "fr": "Terminé. Voilà comment le cavalier se déplace et prend.",
+        "de": "Fertig. So zieht und schlägt der Springer.",
+        "it": "Fatto. Così il cavallo si muove e prende.",
+        "pt": "Pronto. É assim que o cavalo se move e captura."
+    },
+    {
+        "en": "Yes!",
+        "es": "¡Sí!",
+        "fr": "Oui !",
+        "de": "Ja!",
+        "it": "Sì!",
+        "pt": "Sim!"
+    },
+    {
+        "en": "Yes! That's X.",
+        "es": "¡Sí! Es X.",
+        "fr": "Oui ! C'est X.",
+        "de": "Ja! Das ist X.",
+        "it": "Sì! È X.",
+        "pt": "Sim! É X."
+    },
+    {
+        "en": "No, it isn't X. Try again.",
+        "es": "No, no es X. Prueba otra vez.",
+        "fr": "Non, ce n'est pas X. Essayez encore.",
+        "de": "Nein, es ist nicht X. Versuch es noch einmal.",
+        "it": "No, non è X. Riprova.",
+        "pt": "Não, não é X. Tente de novo."
+    },
+    {
+        "en": "That's X. Try again.",
+        "es": "Esa es X. Prueba otra vez.",
+        "fr": "Ça, c'est X. Essayez encore.",
+        "de": "Das ist X. Versuch es noch einmal.",
+        "it": "Quella è X. Riprova.",
+        "pt": "Essa é X. Tente de novo."
+    },
+    {
+        "en": "It can't go to X.",
+        "es": "No puede ir a X.",
+        "fr": "Impossible d'aller en X.",
+        "de": "Nach X geht es nicht.",
+        "it": "Non può andare in X.",
+        "pt": "Não pode ir para X."
+    },
+    {
+        "en": "X of Y found",
+        "es": "Encontradas: X de Y",
+        "fr": "Trouvées : X sur Y",
+        "de": "Gefunden: X von Y",
+        "it": "Trovate: X su Y",
+        "pt": "Encontradas: X de Y"
+    },
+    {
+        "en": "That's all of them.",
+        "es": "Esas son todas.",
+        "fr": "Elles y sont toutes.",
+        "de": "Das sind alle.",
+        "it": "Ci sono tutte.",
+        "pt": "São todas."
+    },
+    {
+        "en": "The star is on X.",
+        "es": "La estrella está en X.",
+        "fr": "L'étoile est en X.",
+        "de": "Der Stern ist auf X.",
+        "it": "La stella è in X.",
+        "pt": "A estrela está em X."
+    },
+    {
+        "en": "Moves: X. That's the fewest possible.",
+        "es": "Jugadas: X. Es el mínimo posible.",
+        "fr": "Coups : X. C'est le minimum possible.",
+        "de": "Züge: X. Weniger geht nicht.",
+        "it": "Mosse: X. È il minimo possibile.",
+        "pt": "Lances: X. É o mínimo possível."
+    },
+    {
+        "en": "Moves: X. It can be done in Y.",
+        "es": "Jugadas: X. Se puede hacer en Y.",
+        "fr": "Coups : X. C'est possible en Y.",
+        "de": "Züge: X. Es geht in Y.",
+        "it": "Mosse: X. Si può fare in Y.",
+        "pt": "Lances: X. Dá para fazer em Y."
+    },
+    {
+        "en": "Its file is X.",
+        "es": "Su columna es la X.",
+        "fr": "Sa colonne est X.",
+        "de": "Die Linie ist X.",
+        "it": "La sua colonna è la X.",
+        "pt": "A coluna é a X."
+    },
+    {
+        "en": "The Queen",
+        "es": "La dama",
+        "fr": "La dame",
+        "de": "Die Dame",
+        "it": "La donna",
+        "pt": "A dama"
+    },
+    {
+        "en": "The King",
+        "es": "El rey",
+        "fr": "Le roi",
+        "de": "Der König",
+        "it": "Il re",
+        "pt": "O rei"
+    },
+    {
+        "en": "The Pawn",
+        "es": "El peón",
+        "fr": "Le pion",
+        "de": "Der Bauer",
+        "it": "Il pedone",
+        "pt": "O peão"
+    },
+    {
+        "en": "Piece Values",
+        "es": "Valor de las piezas",
+        "fr": "Valeur des pièces",
+        "de": "Wert der Figuren",
+        "it": "Valore dei pezzi",
+        "pt": "Valor das peças"
+    },
+    {
+        "en": "The queen moves like a rook and a bishop together: in a straight line or diagonally, any distance.",
+        "es": "La dama se mueve como una torre y un alfil juntos: en línea recta o en diagonal, cualquier distancia.",
+        "fr": "La dame se déplace comme une tour et un fou réunis : en ligne droite ou en diagonale, sur n'importe quelle distance.",
+        "de": "Die Dame zieht wie Turm und Läufer zusammen: gerade oder schräg, beliebig weit.",
+        "it": "La donna si muove come una torre e un alfiere insieme: in linea retta o in diagonale, a qualsiasi distanza.",
+        "pt": "A dama se move como uma torre e um bispo juntos: em linha reta ou na diagonal, a qualquer distância."
+    },
+    {
+        "en": "Tap the farthest square the queen can go to, in each direction.",
+        "es": "Toca la casilla más lejana a la que puede ir la dama en cada dirección.",
+        "fr": "Touchez la case la plus éloignée où la dame peut aller, dans chaque direction.",
+        "de": "Tippe in jeder Richtung auf das am weitesten entfernte Feld, das die Dame erreicht.",
+        "it": "Tocca la casella più lontana dove può andare la donna, in ogni direzione.",
+        "pt": "Toque na casa mais distante para onde a dama pode ir, em cada direção."
+    },
+    {
+        "en": "Your own pawn blocks the queen. But she can take the black pawn.",
+        "es": "Tu propio peón bloquea la dama. Pero puede capturar el peón negro.",
+        "fr": "Votre propre pion bloque la dame. Mais elle peut prendre le pion noir.",
+        "de": "Dein eigener Bauer steht der Dame im Weg. Aber sie kann den schwarzen Bauern schlagen.",
+        "it": "Il tuo pedone blocca la donna. Ma può prendere il pedone nero.",
+        "pt": "O seu próprio peão bloqueia a dama. Mas ela pode capturar o peão preto."
+    },
+    {
+        "en": "Bring the queen to the star.",
+        "es": "Lleva la dama a la estrella.",
+        "fr": "Amenez la dame à l'étoile.",
+        "de": "Bring die Dame zum Stern.",
+        "it": "Porta la donna alla stella.",
+        "pt": "Leve a dama até a estrela."
+    },
+    {
+        "en": "Take all the black pawns with your queen. They don't move.",
+        "es": "Captura todos los peones negros con tu dama. No se mueven.",
+        "fr": "Prenez tous les pions noirs avec votre dame. Ils ne bougent pas.",
+        "de": "Schlage alle schwarzen Bauern mit deiner Dame. Sie ziehen nicht.",
+        "it": "Prendi tutti i pedoni neri con la tua donna. Non si muovono.",
+        "pt": "Capture todos os peões pretos com a sua dama. Eles não se movem."
+    },
+    {
+        "en": "Done. That's how the queen moves and takes.",
+        "es": "Listo. Así se mueve y captura la dama.",
+        "fr": "Terminé. Voilà comment la dame se déplace et prend.",
+        "de": "Fertig. So zieht und schlägt die Dame.",
+        "it": "Fatto. Così la donna si muove e prende.",
+        "pt": "Pronto. É assim que a dama se move e captura."
+    },
+    {
+        "en": "The king moves one square in any direction.",
+        "es": "El rey se mueve una casilla en cualquier dirección.",
+        "fr": "Le roi se déplace d'une case dans n'importe quelle direction.",
+        "de": "Der König zieht ein Feld in jede Richtung.",
+        "it": "Il re si muove di una casella in qualsiasi direzione.",
+        "pt": "O rei se move uma casa em qualquer direção."
+    },
+    {
+        "en": "Tap every square the king can go to.",
+        "es": "Toca todas las casillas a las que puede ir el rey.",
+        "fr": "Touchez toutes les cases où le roi peut aller.",
+        "de": "Tippe auf alle Felder, auf die der König ziehen kann.",
+        "it": "Tocca tutte le caselle dove può andare il re.",
+        "pt": "Toque em todas as casas para onde o rei pode ir."
+    },
+    {
+        "en": "The king can't go to a square that a black piece attacks.",
+        "es": "El rey no puede ir a una casilla atacada por una pieza negra.",
+        "fr": "Le roi ne peut pas aller sur une case attaquée par une pièce noire.",
+        "de": "Der König darf nicht auf ein Feld ziehen, das eine schwarze Figur angreift.",
+        "it": "Il re non può andare in una casella attaccata da un pezzo nero.",
+        "pt": "O rei não pode ir para uma casa atacada por uma peça preta."
+    },
+    {
+        "en": "Bring the king to the star.",
+        "es": "Lleva el rey a la estrella.",
+        "fr": "Amenez le roi à l'étoile.",
+        "de": "Bring den König zum Stern.",
+        "it": "Porta il re alla stella.",
+        "pt": "Leve o rei até a estrela."
+    },
+    {
+        "en": "Your king is in check. Move him to a safe square.",
+        "es": "Tu rey está en jaque. Llévalo a una casilla segura.",
+        "fr": "Votre roi est en échec. Mettez-le sur une case sûre.",
+        "de": "Dein König steht im Schach. Zieh ihn auf ein sicheres Feld.",
+        "it": "Il tuo re è sotto scacco. Portalo in una casella sicura.",
+        "pt": "O seu rei está em xeque. Leve-o para uma casa segura."
+    },
+    {
+        "en": "When a piece attacks the king, that's check. He has to get out of it at once.",
+        "es": "Cuando una pieza ataca al rey, es jaque. Tiene que salir de él enseguida.",
+        "fr": "Quand une pièce attaque le roi, c'est échec. Il doit en sortir tout de suite.",
+        "de": "Wenn eine Figur den König angreift, ist das Schach. Er muss sofort heraus.",
+        "it": "Quando un pezzo attacca il re, è scacco. Deve uscirne subito.",
+        "pt": "Quando uma peça ataca o rei, é xeque. Ele tem de sair dele imediatamente."
+    },
+    {
+        "en": "X is attacked. The king can't go there.",
+        "es": "X está atacada. El rey no puede ir ahí.",
+        "fr": "X est attaquée. Le roi ne peut pas y aller.",
+        "de": "X ist angegriffen. Dorthin darf der König nicht.",
+        "it": "X è attaccata. Il re non può andarci.",
+        "pt": "X está atacada. O rei não pode ir para lá."
+    },
+    {
+        "en": "Yes, he's safe there.",
+        "es": "Sí, ahí está a salvo.",
+        "fr": "Oui, il est en sécurité ici.",
+        "de": "Ja, dort ist er sicher.",
+        "it": "Sì, lì è al sicuro.",
+        "pt": "Sim, ali ele está seguro."
+    },
+    {
+        "en": "Done. That's how the king moves, and how he gets out of check.",
+        "es": "Listo. Así se mueve el rey y así sale del jaque.",
+        "fr": "Terminé. Voilà comment le roi se déplace et comment il sort de l'échec.",
+        "de": "Fertig. So zieht der König, und so kommt er aus dem Schach.",
+        "it": "Fatto. Così si muove il re, e così esce dallo scacco.",
+        "pt": "Pronto. É assim que o rei se move e sai do xeque."
+    },
+    {
+        "en": "Tap every square the pawn can go to.",
+        "es": "Toca todas las casillas a las que puede ir el peón.",
+        "fr": "Touchez toutes les cases où le pion peut aller.",
+        "de": "Tippe auf alle Felder, auf die der Bauer ziehen kann.",
+        "it": "Tocca tutte le caselle dove può andare il pedone.",
+        "pt": "Toque em todas as casas para onde o peão pode ir."
+    },
+    {
+        "en": "A pawn moves one square forward. It never moves back.",
+        "es": "El peón avanza una casilla. Nunca retrocede.",
+        "fr": "Le pion avance d'une case. Il ne recule jamais.",
+        "de": "Der Bauer zieht ein Feld vorwärts. Er zieht nie zurück.",
+        "it": "Il pedone avanza di una casella. Non torna mai indietro.",
+        "pt": "O peão avança uma casa. Ele nunca volta."
+    },
+    {
+        "en": "From the square where it starts, a pawn may also move two squares.",
+        "es": "Desde su casilla inicial, el peón también puede avanzar dos casillas.",
+        "fr": "Depuis sa case de départ, le pion peut aussi avancer de deux cases.",
+        "de": "Von seinem Ausgangsfeld darf der Bauer auch zwei Felder ziehen.",
+        "it": "Dalla casella di partenza il pedone può anche avanzare di due caselle.",
+        "pt": "Da casa inicial, o peão também pode avançar duas casas."
+    },
+    {
+        "en": "A pawn takes diagonally, one square forward.",
+        "es": "El peón captura en diagonal, una casilla hacia delante.",
+        "fr": "Le pion prend en diagonale, une case en avant.",
+        "de": "Der Bauer schlägt schräg, ein Feld nach vorn.",
+        "it": "Il pedone prende in diagonale, una casella in avanti.",
+        "pt": "O peão captura na diagonal, uma casa à frente."
+    },
+    {
+        "en": "A pawn can't take what is straight in front of it. That pawn blocks it.",
+        "es": "El peón no puede capturar lo que tiene justo delante. Ese peón lo bloquea.",
+        "fr": "Le pion ne peut pas prendre ce qui est juste devant lui. Ce pion le bloque.",
+        "de": "Der Bauer kann nicht schlagen, was direkt vor ihm steht. Dieser Bauer versperrt ihm den Weg.",
+        "it": "Il pedone non può prendere ciò che ha proprio davanti. Quel pedone lo blocca.",
+        "pt": "O peão não pode capturar o que está bem à sua frente. Aquele peão o bloqueia."
+    },
+    {
+        "en": "Bring the pawn to the star.",
+        "es": "Lleva el peón a la estrella.",
+        "fr": "Amenez le pion à l'étoile.",
+        "de": "Bring den Bauern zum Stern.",
+        "it": "Porta il pedone alla stella.",
+        "pt": "Leve o peão até a estrela."
+    },
+    {
+        "en": "A pawn that reaches the far side becomes another piece, nearly always a queen.",
+        "es": "El peón que llega al otro lado se convierte en otra pieza, casi siempre una dama.",
+        "fr": "Un pion qui atteint l'autre côté devient une autre pièce, presque toujours une dame.",
+        "de": "Ein Bauer, der die andere Seite erreicht, wird zu einer anderen Figur, fast immer zu einer Dame.",
+        "it": "Un pedone che arriva dall'altra parte diventa un altro pezzo, quasi sempre una donna.",
+        "pt": "Um peão que chega ao outro lado vira outra peça, quase sempre uma dama."
+    },
+    {
+        "en": "Take all the black pawns with your pawn. They don't move.",
+        "es": "Captura todos los peones negros con tu peón. No se mueven.",
+        "fr": "Prenez tous les pions noirs avec votre pion. Ils ne bougent pas.",
+        "de": "Schlage alle schwarzen Bauern mit deinem Bauern. Sie ziehen nicht.",
+        "it": "Prendi tutti i pedoni neri con il tuo pedone. Non si muovono.",
+        "pt": "Capture todos os peões pretos com o seu peão. Eles não se movem."
+    },
+    {
+        "en": "A pawn can't go back, so now it can't be done. Try again.",
+        "es": "El peón no puede retroceder, así que ya no se puede. Prueba otra vez.",
+        "fr": "Un pion ne peut pas reculer, donc ce n'est plus possible. Essayez encore.",
+        "de": "Ein Bauer kann nicht zurück, also geht es jetzt nicht mehr. Versuch es noch einmal.",
+        "it": "Un pedone non può tornare indietro, quindi ora non si può più. Riprova.",
+        "pt": "O peão não pode voltar, então agora não dá mais. Tente de novo."
+    },
+    {
+        "en": "Done. That's how the pawn moves and takes, and becomes a queen.",
+        "es": "Listo. Así se mueve y captura el peón, y así se convierte en dama.",
+        "fr": "Terminé. Voilà comment le pion se déplace, prend et devient une dame.",
+        "de": "Fertig. So zieht und schlägt der Bauer, und so wird er zur Dame.",
+        "it": "Fatto. Così il pedone si muove, prende e diventa donna.",
+        "pt": "Pronto. É assim que o peão se move, captura e vira dama."
+    },
+    {
+        "en": "The king has no number, because he can never be traded.",
+        "es": "El rey no tiene número, porque nunca se puede cambiar.",
+        "fr": "Le roi n'a pas de chiffre, car on ne peut jamais l'échanger.",
+        "de": "Der König hat keine Zahl, denn man kann ihn nie tauschen.",
+        "it": "Il re non ha un numero, perché non si può mai cambiare.",
+        "pt": "O rei não tem número, porque nunca pode ser trocado."
+    },
+    {
+        "en": "Which piece is worth more?",
+        "es": "¿Qué pieza vale más?",
+        "fr": "Quelle pièce vaut le plus ?",
+        "de": "Welche Figur ist mehr wert?",
+        "it": "Quale pezzo vale di più?",
+        "pt": "Qual peça vale mais?"
+    },
+    {
+        "en": "The same",
+        "es": "Igual",
+        "fr": "Pareil",
+        "de": "Gleich viel",
+        "it": "Uguale",
+        "pt": "Igual"
+    },
+    {
+        "en": "Even",
+        "es": "Igual",
+        "fr": "Égal",
+        "de": "Gleich",
+        "it": "Pari",
+        "pt": "Igual"
+    },
+    {
+        "en": "Yes",
+        "es": "Sí",
+        "fr": "Oui",
+        "de": "Ja",
+        "it": "Sì",
+        "pt": "Sim"
+    },
+    {
+        "en": "No",
+        "es": "No",
+        "fr": "Non",
+        "de": "Nein",
+        "it": "No",
+        "pt": "Não"
+    },
+    {
+        "en": "You give: X. You get: Y. Is it a good trade?",
+        "es": "Das: X. Recibes: Y. ¿Es un buen cambio?",
+        "fr": "Vous donnez : X. Vous recevez : Y. Est-ce un bon échange ?",
+        "de": "Du gibst: X. Du bekommst: Y. Ist das ein guter Tausch?",
+        "it": "Dai: X. Ricevi: Y. È un buon cambio?",
+        "pt": "Você dá: X. Você recebe: Y. É uma boa troca?"
+    },
+    {
+        "en": "You give X and get Y.",
+        "es": "Das X y recibes Y.",
+        "fr": "Vous donnez X et vous recevez Y.",
+        "de": "Du gibst X und bekommst Y.",
+        "it": "Dai X e ricevi Y.",
+        "pt": "Você dá X e recebe Y."
+    },
+    {
+        "en": "Not quite. Try again.",
+        "es": "No exactamente. Prueba otra vez.",
+        "fr": "Pas tout à fait. Essayez encore.",
+        "de": "Nicht ganz. Versuch es noch einmal.",
+        "it": "Non proprio. Riprova.",
+        "pt": "Não exatamente. Tente de novo."
+    },
+    {
+        "en": "Done. The numbers are a guide, not a rule: a piece that does a lot is worth more.",
+        "es": "Listo. Los números son una guía, no una regla: una pieza que hace mucho vale más.",
+        "fr": "Terminé. Les chiffres sont un repère, pas une règle : une pièce très active vaut plus.",
+        "de": "Fertig. Die Zahlen sind ein Anhaltspunkt, keine Regel: Eine Figur, die viel leistet, ist mehr wert.",
+        "it": "Fatto. I numeri sono una guida, non una regola: un pezzo che fa molto vale di più.",
+        "pt": "Pronto. Os números são um guia, não uma regra: uma peça que faz muito vale mais."
+    },
+    {
+        "en": "To judge a trade, add up the numbers on each side.",
+        "es": "Para juzgar un cambio, suma los números de cada lado.",
+        "fr": "Pour juger un échange, additionne les chiffres de chaque côté.",
+        "de": "Um einen Tausch zu beurteilen, zähle die Zahlen auf jeder Seite zusammen.",
+        "it": "Per giudicare un cambio, somma i numeri di ogni parte.",
+        "pt": "Para avaliar uma troca, some os números de cada lado."
+    },
+    {
+        "en": "Both are worth 3. But which one is stronger on this board?",
+        "es": "Los dos valen 3. Pero ¿cuál es más fuerte en este tablero?",
+        "fr": "Les deux valent 3. Mais lequel est le plus fort sur cet échiquier ?",
+        "de": "Beide sind 3 wert. Aber welche Figur ist auf diesem Brett stärker?",
+        "it": "Valgono entrambi 3. Ma quale è più forte su questa scacchiera?",
+        "pt": "Os dois valem 3. Mas qual é mais forte neste tabuleiro?"
+    },
+    {
+        "en": "The board is crowded. The pawns block the bishop, but the knight jumps over them.",
+        "es": "El tablero está lleno. Los peones bloquean el alfil, pero el caballo salta por encima.",
+        "fr": "L'échiquier est encombré. Les pions bloquent le fou, mais le cavalier saute par-dessus.",
+        "de": "Das Brett ist voll. Die Bauern versperren dem Läufer den Weg, aber der Springer springt darüber.",
+        "it": "La scacchiera è affollata. I pedoni bloccano l'alfiere, ma il cavallo li salta.",
+        "pt": "O tabuleiro está cheio. Os peões bloqueiam o bispo, mas o cavalo pula por cima deles."
+    },
+    {
+        "en": "The board is open. The bishop can go all the way across it, and the knight only a short way.",
+        "es": "El tablero está abierto. El alfil puede cruzarlo entero, y el caballo solo llega cerca.",
+        "fr": "L'échiquier est ouvert. Le fou peut le traverser en entier, et le cavalier ne va pas loin.",
+        "de": "Das Brett ist offen. Der Läufer kann es ganz überqueren, der Springer kommt nur ein kurzes Stück weit.",
+        "it": "La scacchiera è aperta. L'alfiere può attraversarla tutta, il cavallo fa solo passi brevi.",
+        "pt": "O tabuleiro está aberto. O bispo pode atravessá-lo inteiro, e o cavalo só vai perto."
+    },
+    {
+        "en": "The Pawn Game",
+        "es": "El juego de peones",
+        "fr": "Le jeu des pions",
+        "de": "Das Bauernspiel",
+        "it": "Il gioco dei pedoni",
+        "pt": "O jogo dos peões"
+    },
+    {
+        "en": "Easy",
+        "es": "Fácil",
+        "fr": "Facile",
+        "de": "Leicht",
+        "it": "Facile",
+        "pt": "Fácil"
+    },
+    {
+        "en": "Only kings and pawns. The first player to get a pawn to the other side wins. You are White.",
+        "es": "Solo reyes y peones. Gana el primero que lleva un peón al otro lado. Tú llevas las blancas.",
+        "fr": "Seulement des rois et des pions. Le premier qui amène un pion de l'autre côté gagne. Vous avez les blancs.",
+        "de": "Nur Könige und Bauern. Wer zuerst einen Bauern auf die andere Seite bringt, gewinnt. Du hast Weiß.",
+        "it": "Solo re e pedoni. Vince chi porta per primo un pedone dall'altra parte. Tu hai il bianco.",
+        "pt": "Só reis e peões. Vence quem levar primeiro um peão ao outro lado. Você joga de brancas."
+    },
+    {
+        "en": "How strong should he be?",
+        "es": "¿Qué nivel quieres?",
+        "fr": "Quel niveau voulez-vous ?",
+        "de": "Wie stark soll er sein?",
+        "it": "Quanto forte deve essere?",
+        "pt": "Qual nível você quer?"
+    },
+    {
+        "en": "Before every move, look for loose pawns: his and yours. A pawn is loose when nothing guards it.",
+        "es": "Antes de cada jugada, busca peones sueltos: los suyos y los tuyos. Un peón está suelto cuando nada lo protege.",
+        "fr": "Avant chaque coup, cherchez les pions sans défense : les siens et les vôtres. Un pion est sans défense quand rien ne le protège.",
+        "de": "Suche vor jedem Zug nach ungedeckten Bauern: seinen und deinen. Ein Bauer ist ungedeckt, wenn nichts ihn schützt.",
+        "it": "Prima di ogni mossa cerca i pedoni indifesi: i suoi e i tuoi. Un pedone è indifeso quando niente lo protegge.",
+        "pt": "Antes de cada lance, procure peões soltos: os dele e os seus. Um peão está solto quando nada o protege."
+    },
+    {
+        "en": "The pawn on X was loose, and you saw it.",
+        "es": "El peón de X estaba suelto, y lo viste.",
+        "fr": "Le pion en X était sans défense, et vous l'avez vu.",
+        "de": "Der Bauer auf X war ungedeckt, und du hast es gesehen.",
+        "it": "Il pedone in X era indifeso, e l'hai visto.",
+        "pt": "O peão em X estava solto, e você viu."
+    },
+    {
+        "en": "He took your pawn on X. It was loose: nothing guarded it.",
+        "es": "Capturó tu peón de X. Estaba suelto: nada lo protegía.",
+        "fr": "Il a pris votre pion en X. Il était sans défense : rien ne le protégeait.",
+        "de": "Er hat deinen Bauern auf X geschlagen. Er war ungedeckt: Nichts hat ihn geschützt.",
+        "it": "Ha preso il tuo pedone in X. Era indifeso: niente lo proteggeva.",
+        "pt": "Ele capturou o seu peão em X. Estava solto: nada o protegia."
+    },
+    {
+        "en": "Black is thinking",
+        "es": "Las negras piensan",
+        "fr": "Les noirs réfléchissent",
+        "de": "Schwarz überlegt",
+        "it": "Il nero sta pensando",
+        "pt": "As pretas estão pensando"
+    },
+    {
+        "en": "Your king is in check. You have to get out of it.",
+        "es": "Tu rey está en jaque. Tienes que salir de él.",
+        "fr": "Votre roi est en échec. Vous devez en sortir.",
+        "de": "Dein König steht im Schach. Du musst heraus.",
+        "it": "Il tuo re è sotto scacco. Devi uscirne.",
+        "pt": "O seu rei está em xeque. Você tem de sair dele."
+    },
+    {
+        "en": "It's a draw. Nobody can win any more.",
+        "es": "Son tablas. Ya nadie puede ganar.",
+        "fr": "C'est nul. Plus personne ne peut gagner.",
+        "de": "Es ist unentschieden. Niemand kann mehr gewinnen.",
+        "it": "È patta. Nessuno può più vincere.",
+        "pt": "É empate. Ninguém pode mais vencer."
+    },
+    {
+        "en": "Checkmate. You win!",
+        "es": "Jaque mate. ¡Ganas!",
+        "fr": "Échec et mat. Vous gagnez !",
+        "de": "Schachmatt. Du gewinnst!",
+        "it": "Scacco matto. Hai vinto!",
+        "pt": "Xeque-mate. Você venceu!"
+    },
+    {
+        "en": "Checkmate. Black wins this one.",
+        "es": "Jaque mate. Esta la ganan las negras.",
+        "fr": "Échec et mat. Les noirs gagnent celle-ci.",
+        "de": "Schachmatt. Diese Partie gewinnt Schwarz.",
+        "it": "Scacco matto. Questa la vince il nero.",
+        "pt": "Xeque-mate. Esta as pretas venceram."
+    },
+    {
+        "en": "Your pawn got across. You win!",
+        "es": "Tu peón llegó al otro lado. ¡Ganas!",
+        "fr": "Votre pion est arrivé de l'autre côté. Vous gagnez !",
+        "de": "Dein Bauer ist drüben. Du gewinnst!",
+        "it": "Il tuo pedone è arrivato. Hai vinto!",
+        "pt": "O seu peão chegou ao outro lado. Você venceu!"
+    },
+    {
+        "en": "His pawn got across. Black wins this one.",
+        "es": "Su peón llegó al otro lado. Esta la ganan las negras.",
+        "fr": "Son pion est arrivé de l'autre côté. Les noirs gagnent celle-ci.",
+        "de": "Sein Bauer ist drüben. Diese Partie gewinnt Schwarz.",
+        "it": "Il suo pedone è arrivato. Questa la vince il nero.",
+        "pt": "O peão dele chegou ao outro lado. Esta as pretas venceram."
+    },
+    {
+        "en": "Look back: was there a loose pawn that you missed, or one of yours that he took?",
+        "es": "Mira atrás: ¿hubo un peón suelto que no viste, o uno tuyo que él capturó?",
+        "fr": "Repensez à la partie : y avait-il un pion sans défense que vous n'avez pas vu, ou un des vôtres qu'il a pris ?",
+        "de": "Schau zurück: Gab es einen ungedeckten Bauern, den du übersehen hast, oder einen von deinen, den er geschlagen hat?",
+        "it": "Ripensa alla partita: c'era un pedone indifeso che non hai visto, o uno tuo che ha preso?",
+        "pt": "Pense na partida: houve um peão solto que você não viu, ou um seu que ele capturou?"
+    },
+    {
+        "en": "The numbers count in pawns: a rook is worth about five pawns. They help you decide whether a trade is good.",
+        "es": "Los números cuentan en peones: una torre vale unos cinco peones. Te ayudan a decidir si un cambio es bueno.",
+        "fr": "Les chiffres se comptent en pions : une tour vaut environ cinq pions. Ils vous aident à décider si un échange est bon.",
+        "de": "Die Zahlen zählen in Bauern: Ein Turm ist etwa fünf Bauern wert. Sie helfen dir zu entscheiden, ob ein Tausch gut ist.",
+        "it": "I numeri si contano in pedoni: una torre vale circa cinque pedoni. Ti aiutano a decidere se un cambio è buono.",
+        "pt": "Os números contam em peões: uma torre vale cerca de cinco peões. Eles ajudam você a decidir se uma troca é boa."
+    },
+    {
+        "en": "A bishop and a knight are 3 + 3 = 6. A rook and a pawn are 5 + 1 = 6. So this is an even trade: on paper, neither side wins anything. But equal numbers don't mean that the pieces do the same job.",
+        "es": "Un alfil y un caballo son 3 + 3 = 6. Una torre y un peón son 5 + 1 = 6. Es un cambio igual: sobre el papel, nadie gana nada. Pero números iguales no significan que las piezas hagan el mismo trabajo.",
+        "fr": "Un fou et un cavalier font 3 + 3 = 6. Une tour et un pion font 5 + 1 = 6. C'est un échange égal : sur le papier, personne ne gagne rien. Mais des chiffres égaux ne veulent pas dire que les pièces font le même travail.",
+        "de": "Läufer und Springer sind 3 + 3 = 6. Turm und Bauer sind 5 + 1 = 6. Das ist ein gleicher Tausch: Auf dem Papier gewinnt niemand etwas. Aber gleiche Zahlen heißen nicht, dass die Figuren dasselbe leisten.",
+        "it": "Un alfiere e un cavallo sono 3 + 3 = 6. Una torre e un pedone sono 5 + 1 = 6. È un cambio alla pari: sulla carta nessuno guadagna nulla. Ma numeri uguali non vogliono dire che i pezzi facciano lo stesso lavoro.",
+        "pt": "Um bispo e um cavalo são 3 + 3 = 6. Uma torre e um peão são 5 + 1 = 6. É uma troca igual: no papel, ninguém ganha nada. Mas números iguais não querem dizer que as peças façam o mesmo trabalho."
+    },
+    {
+        "en": "Early in a game, the bishop and the knight are often better: two pieces can attack the same thing together, and the rook has no open lines yet. Later, when many pieces are gone, the rook gets stronger. So use the numbers first, and then look at the board.",
+        "es": "Al principio de la partida, el alfil y el caballo suelen ser mejores: dos piezas pueden atacar juntas lo mismo, y la torre aún no tiene líneas abiertas. Más tarde, cuando quedan pocas piezas, la torre gana fuerza. Usa primero los números y luego mira el tablero.",
+        "fr": "Au début de la partie, le fou et le cavalier sont souvent meilleurs : deux pièces peuvent attaquer ensemble la même chose, et la tour n'a pas encore de lignes ouvertes. Plus tard, quand il reste peu de pièces, la tour devient plus forte. Utilisez d'abord les chiffres, puis regardez l'échiquier.",
+        "de": "Früh in der Partie sind Läufer und Springer oft besser: Zwei Figuren können gemeinsam dasselbe angreifen, und der Turm hat noch keine offenen Linien. Später, wenn viele Figuren weg sind, wird der Turm stärker. Nimm zuerst die Zahlen, und sieh dir dann das Brett an.",
+        "it": "All'inizio della partita l'alfiere e il cavallo sono spesso migliori: due pezzi possono attaccare insieme la stessa cosa, e la torre non ha ancora linee aperte. Più tardi, quando restano pochi pezzi, la torre diventa più forte. Usa prima i numeri, poi guarda la scacchiera.",
+        "pt": "No começo da partida, o bispo e o cavalo costumam ser melhores: duas peças podem atacar juntas a mesma coisa, e a torre ainda não tem linhas abertas. Mais tarde, quando restam poucas peças, a torre fica mais forte. Use primeiro os números e depois olhe o tabuleiro."
+    },
+    {
+        "en": "Medium",
+        "es": "Medio",
+        "fr": "Moyen",
+        "de": "Mittel",
+        "it": "Medio",
+        "pt": "Médio"
+    },
+    {
+        "en": "Hard",
+        "es": "Difícil",
+        "fr": "Difficile",
+        "de": "Schwer",
+        "it": "Difficile",
+        "pt": "Difícil"
+    },
+    {
+        "en": "Next time, try Medium.",
+        "es": "La próxima vez, prueba el nivel medio.",
+        "fr": "La prochaine fois, essayez le niveau moyen.",
+        "de": "Versuch es nächstes Mal mit Mittel.",
+        "it": "La prossima volta prova il livello medio.",
+        "pt": "Da próxima vez, tente o nível médio."
+    },
+    {
+        "en": "Next time, try Hard.",
+        "es": "La próxima vez, prueba el nivel difícil.",
+        "fr": "La prochaine fois, essayez le niveau difficile.",
+        "de": "Versuch es nächstes Mal mit Schwer.",
+        "it": "La prossima volta prova il livello difficile.",
+        "pt": "Da próxima vez, tente o nível difícil."
+    },
+    {
+        "en": "That was the hardest level. You're ready for real games.",
+        "es": "Ese era el nivel más difícil. Ya puedes jugar partidas de verdad.",
+        "fr": "C'était le niveau le plus difficile. Vous pouvez passer aux vraies parties.",
+        "de": "Das war die schwerste Stufe. Jetzt kannst du richtige Partien spielen.",
+        "it": "Era il livello più difficile. Ora puoi giocare partite vere.",
+        "pt": "Esse era o nível mais difícil. Agora você pode jogar partidas de verdade."
+    },
+    {
+        "en": "Set Up the Board",
+        "es": "Coloca las piezas",
+        "fr": "Installez les pièces",
+        "de": "Stelle das Brett auf",
+        "it": "Prepara la scacchiera",
+        "pt": "Arrume o tabuleiro"
+    },
+    {
+        "en": "The Pieces",
+        "es": "Las piezas",
+        "fr": "Les pièces",
+        "de": "Die Figuren",
+        "it": "I pezzi",
+        "pt": "As peças"
+    },
+    {
+        "en": "How Games End",
+        "es": "Cómo acaban las partidas",
+        "fr": "Comment finissent les parties",
+        "de": "Wie Partien enden",
+        "it": "Come finiscono le partite",
+        "pt": "Como as partidas terminam"
+    },
+    {
+        "en": "Your First Game",
+        "es": "Tu primera partida",
+        "fr": "Votre première partie",
+        "de": "Deine erste Partie",
+        "it": "La tua prima partita",
+        "pt": "A sua primeira partida"
+    },
+    {
+        "en": "Go On",
+        "es": "Seguir",
+        "fr": "Continuer",
+        "de": "Weitermachen",
+        "it": "Avanti",
+        "pt": "Continuar"
+    },
+    {
+        "en": "That's the starting position. White always moves first.",
+        "es": "Esta es la posición inicial. Las blancas siempre empiezan.",
+        "fr": "Voilà la position de départ. Les blancs commencent toujours.",
+        "de": "Das ist die Ausgangsstellung. Weiß zieht immer zuerst.",
+        "it": "Questa è la posizione iniziale. Il bianco muove sempre per primo.",
+        "pt": "Esta é a posição inicial. As brancas sempre começam."
+    },
+    {
+        "en": "Turn the board so that each player has a light square in the corner on the right.",
+        "es": "Gira el tablero para que cada jugador tenga una casilla clara en la esquina de su derecha.",
+        "fr": "Tournez l'échiquier pour que chaque joueur ait une case claire dans le coin à sa droite.",
+        "de": "Dreh das Brett so, dass jeder Spieler rechts in der Ecke ein helles Feld hat.",
+        "it": "Gira la scacchiera in modo che ogni giocatore abbia una casella chiara nell'angolo a destra.",
+        "pt": "Vire o tabuleiro para que cada jogador tenha uma casa clara no canto à direita."
+    },
+    {
+        "en": "You are White, at the bottom. Tap the light corner square on your right.",
+        "es": "Llevas las blancas, abajo. Toca la casilla clara de la esquina a tu derecha.",
+        "fr": "Vous avez les blancs, en bas. Touchez la case claire du coin à votre droite.",
+        "de": "Du hast Weiß, unten. Tippe auf das helle Eckfeld rechts.",
+        "it": "Hai il bianco, in basso. Tocca la casella chiara nell'angolo alla tua destra.",
+        "pt": "Você joga de brancas, embaixo. Toque na casa clara do canto à sua direita."
+    },
+    {
+        "en": "The rooks stand in the corners. Tap both squares.",
+        "es": "Las torres van en las esquinas. Toca las dos casillas.",
+        "fr": "Les tours vont dans les coins. Touchez les deux cases.",
+        "de": "Die Türme stehen in den Ecken. Tippe auf beide Felder.",
+        "it": "Le torri stanno negli angoli. Tocca le due caselle.",
+        "pt": "As torres ficam nos cantos. Toque nas duas casas."
+    },
+    {
+        "en": "The knights stand next to the rooks. Tap both squares.",
+        "es": "Los caballos van junto a las torres. Toca las dos casillas.",
+        "fr": "Les cavaliers vont à côté des tours. Touchez les deux cases.",
+        "de": "Die Springer stehen neben den Türmen. Tippe auf beide Felder.",
+        "it": "I cavalli stanno accanto alle torri. Tocca le due caselle.",
+        "pt": "Os cavalos ficam ao lado das torres. Toque nas duas casas."
+    },
+    {
+        "en": "The bishops stand next to the knights. Tap both squares.",
+        "es": "Los alfiles van junto a los caballos. Toca las dos casillas.",
+        "fr": "Les fous vont à côté des cavaliers. Touchez les deux cases.",
+        "de": "Die Läufer stehen neben den Springern. Tippe auf beide Felder.",
+        "it": "Gli alfieri stanno accanto ai cavalli. Tocca le due caselle.",
+        "pt": "Os bispos ficam ao lado dos cavalos. Toque nas duas casas."
+    },
+    {
+        "en": "The queen starts on her own color: the white queen on a light square.",
+        "es": "La dama empieza en su color: la dama blanca en una casilla clara.",
+        "fr": "La dame commence sur sa couleur : la dame blanche sur une case claire.",
+        "de": "Die Dame beginnt auf ihrer Farbe: die weiße Dame auf einem hellen Feld.",
+        "it": "La donna parte sul suo colore: la donna bianca su una casella chiara.",
+        "pt": "A dama começa na sua cor: a dama branca numa casa clara."
+    },
+    {
+        "en": "One square is left in this row.",
+        "es": "Queda una casilla en esta fila.",
+        "fr": "Il reste une case dans cette rangée.",
+        "de": "In dieser Reihe ist noch ein Feld frei.",
+        "it": "In questa traversa resta una casella.",
+        "pt": "Resta uma casa nesta fileira."
+    },
+    {
+        "en": "The pawns fill the next row. Black's pieces stand straight across from yours, so queen faces queen.",
+        "es": "Los peones llenan la fila siguiente. Las piezas negras están justo enfrente de las tuyas: dama frente a dama.",
+        "fr": "Les pions remplissent la rangée suivante. Les pièces noires sont juste en face des vôtres : dame face à dame.",
+        "de": "Die Bauern füllen die nächste Reihe. Die schwarzen Figuren stehen deinen genau gegenüber: Dame gegenüber Dame.",
+        "it": "I pedoni riempiono la traversa successiva. I pezzi neri stanno proprio di fronte ai tuoi: donna di fronte a donna.",
+        "pt": "Os peões ocupam a fileira seguinte. As peças pretas ficam bem em frente às suas: dama de frente para dama."
+    },
+    {
+        "en": "Tap the square where the white queen starts.",
+        "es": "Toca la casilla donde empieza la dama blanca.",
+        "fr": "Touchez la case de départ de la dame blanche.",
+        "de": "Tippe auf das Feld, auf dem die weiße Dame beginnt.",
+        "it": "Tocca la casella di partenza della donna bianca.",
+        "pt": "Toque na casa onde começa a dama branca."
+    },
+    {
+        "en": "Tap the square where the white king starts.",
+        "es": "Toca la casilla donde empieza el rey blanco.",
+        "fr": "Touchez la case de départ du roi blanc.",
+        "de": "Tippe auf das Feld, auf dem der weiße König beginnt.",
+        "it": "Tocca la casella di partenza del re bianco.",
+        "pt": "Toque na casa onde começa o rei branco."
+    },
+    {
+        "en": "Tap the square where the black queen starts.",
+        "es": "Toca la casilla donde empieza la dama negra.",
+        "fr": "Touchez la case de départ de la dame noire.",
+        "de": "Tippe auf das Feld, auf dem die schwarze Dame beginnt.",
+        "it": "Tocca la casella di partenza della donna nera.",
+        "pt": "Toque na casa onde começa a dama preta."
+    },
+    {
+        "en": "Tap the square where the black king starts.",
+        "es": "Toca la casilla donde empieza el rey negro.",
+        "fr": "Touchez la case de départ du roi noir.",
+        "de": "Tippe auf das Feld, auf dem der schwarze König beginnt.",
+        "it": "Tocca la casella di partenza del re nero.",
+        "pt": "Toque na casa onde começa o rei preto."
+    },
+    {
+        "en": "Done. You can now read chess moves in books, lessons and apps.",
+        "es": "Listo. Ya puedes leer jugadas en libros, lecciones y aplicaciones.",
+        "fr": "Terminé. Vous pouvez maintenant lire les coups dans les livres, les leçons et les applications.",
+        "de": "Fertig. Du kannst jetzt Schachzüge in Büchern, Lektionen und Apps lesen.",
+        "it": "Fatto. Ora sai leggere le mosse in libri, lezioni e app.",
+        "pt": "Pronto. Agora você sabe ler lances em livros, lições e aplicativos."
+    },
+    {
+        "en": "Castling is written with the letter O: two for the short side, three for the long side. Move the king two squares.",
+        "es": "El enroque se escribe con la letra O: dos para el lado corto, tres para el largo. Mueve el rey dos casillas.",
+        "fr": "Le roque s'écrit avec la lettre O : deux pour le petit côté, trois pour le grand. Avance le roi de deux cases.",
+        "de": "Die Rochade schreibt man mit dem Buchstaben O: zwei für die kurze Seite, drei für die lange. Zieh den König zwei Felder.",
+        "it": "L'arrocco si scrive con la lettera O: due per il lato corto, tre per quello lungo. Muovi il re di due caselle.",
+        "pt": "O roque se escreve com a letra O: duas para o lado curto, três para o longo. Mova o rei duas casas."
+    },
+    {
+        "en": "A plus sign means check, and # means checkmate.",
+        "es": "El signo más significa jaque, y # significa jaque mate.",
+        "fr": "Le signe plus veut dire échec, et # échec et mat.",
+        "de": "Ein Plus bedeutet Schach, und # bedeutet Schachmatt.",
+        "it": "Il segno più significa scacco, e # scacco matto.",
+        "pt": "O sinal de mais significa xeque, e # xeque-mate."
+    },
+    {
+        "en": "=Q means that the pawn becomes a queen.",
+        "es": "=Q significa que el peón se convierte en dama.",
+        "fr": "=Q veut dire que le pion devient une dame.",
+        "de": "=Q bedeutet, dass der Bauer zur Dame wird.",
+        "it": "=Q significa che il pedone diventa donna.",
+        "pt": "=Q significa que o peão vira dama."
+    },
+    {
+        "en": "Done. When you're behind, remember the draws: they can save half a point.",
+        "es": "Listo. Cuando vayas perdiendo, acuérdate de las tablas: pueden salvar medio punto.",
+        "fr": "Terminé. Quand vous êtes en retard, pensez aux nulles : elles peuvent sauver un demi-point.",
+        "de": "Fertig. Wenn du schlechter stehst, denk an das Unentschieden: Es kann einen halben Punkt retten.",
+        "it": "Fatto. Quando sei in svantaggio, ricordati della patta: può salvare mezzo punto.",
+        "pt": "Pronto. Quando estiver perdendo, lembre-se do empate: ele pode salvar meio ponto."
+    },
+    {
+        "en": "Make this move: X",
+        "es": "Haz esta jugada: X",
+        "fr": "Jouez ce coup : X",
+        "de": "Mach diesen Zug: X",
+        "it": "Fai questa mossa: X",
+        "pt": "Faça este lance: X"
+    },
+    {
+        "en": "You can say it: “X”.",
+        "es": "Puedes decirla: «X».",
+        "fr": "Vous pouvez le dire : « X ».",
+        "de": "Du kannst ihn sagen: „X“.",
+        "it": "Puoi dirla: «X».",
+        "pt": "Você pode dizê-lo: “X”."
+    },
+    {
+        "en": "How is this move written?",
+        "es": "¿Cómo se escribe esta jugada?",
+        "fr": "Comment s'écrit ce coup ?",
+        "de": "Wie schreibt man diesen Zug?",
+        "it": "Come si scrive questa mossa?",
+        "pt": "Como se escreve este lance?"
+    },
+    {
+        "en": "That move is written X. Try again.",
+        "es": "Esa jugada se escribe X. Prueba otra vez.",
+        "fr": "Ce coup s'écrit X. Essayez encore.",
+        "de": "Dieser Zug schreibt sich X. Versuch es noch einmal.",
+        "it": "Quella mossa si scrive X. Riprova.",
+        "pt": "Esse lance se escreve X. Tente de novo."
+    },
+    {
+        "en": "You win by checkmate. You also win when the other player gives up, or when he runs out of time.",
+        "es": "Ganas con jaque mate. También ganas si el otro jugador se rinde o se queda sin tiempo.",
+        "fr": "Vous gagnez par échec et mat. Vous gagnez aussi quand l'autre joueur abandonne ou n'a plus de temps.",
+        "de": "Du gewinnst durch Schachmatt. Du gewinnst auch, wenn der andere aufgibt oder keine Zeit mehr hat.",
+        "it": "Vinci con lo scacco matto. Vinci anche quando l'altro giocatore abbandona o finisce il tempo.",
+        "pt": "Você vence por xeque-mate. Também vence quando o outro jogador desiste ou fica sem tempo."
+    },
+    {
+        "en": "A game can also be a draw: nobody wins. That happens by stalemate, when neither side has enough pieces left for a checkmate, when the same position comes up three times, after 50 moves each without a capture or a pawn move, or when both players agree.",
+        "es": "Una partida también puede acabar en tablas: nadie gana. Pasa por ahogado, cuando a nadie le quedan piezas suficientes para dar mate, cuando la misma posición se repite tres veces, tras 50 jugadas de cada uno sin capturas ni movimientos de peón, o si los dos están de acuerdo.",
+        "fr": "Une partie peut aussi être nulle : personne ne gagne. Cela arrive par pat, quand personne n'a assez de pièces pour mater, quand la même position revient trois fois, après 50 coups chacun sans prise ni coup de pion, ou si les deux joueurs sont d'accord.",
+        "de": "Eine Partie kann auch unentschieden enden: Niemand gewinnt. Das passiert durch Patt, wenn keiner genug Figuren zum Mattsetzen hat, wenn dieselbe Stellung dreimal vorkommt, nach je 50 Zügen ohne Schlagen und ohne Bauernzug, oder wenn beide sich einigen.",
+        "it": "Una partita può anche finire patta: nessuno vince. Succede per stallo, quando nessuno ha abbastanza pezzi per dare matto, quando la stessa posizione si ripete tre volte, dopo 50 mosse a testa senza catture né mosse di pedone, o se i due giocatori sono d'accordo.",
+        "pt": "Uma partida também pode empatar: ninguém vence. Isso acontece por afogamento, quando ninguém tem peças suficientes para dar mate, quando a mesma posição se repete três vezes, após 50 lances de cada um sem capturas nem lances de peão, ou se os dois concordam."
+    },
+    {
+        "en": "White wins",
+        "es": "Ganan las blancas",
+        "fr": "Les blancs gagnent",
+        "de": "Weiß gewinnt",
+        "it": "Vince il bianco",
+        "pt": "As brancas vencem"
+    },
+    {
+        "en": "Black wins",
+        "es": "Ganan las negras",
+        "fr": "Les noirs gagnent",
+        "de": "Schwarz gewinnt",
+        "it": "Vince il nero",
+        "pt": "As pretas vencem"
+    },
+    {
+        "en": "Not over",
+        "es": "No ha acabado",
+        "fr": "Pas finie",
+        "de": "Nicht zu Ende",
+        "it": "Non è finita",
+        "pt": "Não acabou"
+    },
+    {
+        "en": "It's White's turn.",
+        "es": "Les toca a las blancas.",
+        "fr": "C'est aux blancs de jouer.",
+        "de": "Weiß ist am Zug.",
+        "it": "Tocca al bianco.",
+        "pt": "É a vez das brancas."
+    },
+    {
+        "en": "It's Black's turn.",
+        "es": "Les toca a las negras.",
+        "fr": "C'est aux noirs de jouer.",
+        "de": "Schwarz ist am Zug.",
+        "it": "Tocca al nero.",
+        "pt": "É a vez das pretas."
+    },
+    {
+        "en": "How does this game end?",
+        "es": "¿Cómo acaba esta partida?",
+        "fr": "Comment finit cette partie ?",
+        "de": "Wie endet diese Partie?",
+        "it": "Come finisce questa partita?",
+        "pt": "Como termina esta partida?"
+    },
+    {
+        "en": "Black is not in check, but he has no move. That's stalemate, a draw.",
+        "es": "Las negras no están en jaque, pero no tienen jugada. Es ahogado: tablas.",
+        "fr": "Les noirs ne sont pas en échec, mais ils n'ont aucun coup. C'est pat : partie nulle.",
+        "de": "Schwarz steht nicht im Schach, hat aber keinen Zug. Das ist Patt, also unentschieden.",
+        "it": "Il nero non è sotto scacco, ma non ha mosse. È stallo: patta.",
+        "pt": "As pretas não estão em xeque, mas não têm lance. É afogamento: empate."
+    },
+    {
+        "en": "A king and a bishop can never give checkmate alone. It's a draw.",
+        "es": "Un rey y un alfil solos nunca pueden dar mate. Son tablas.",
+        "fr": "Un roi et un fou seuls ne peuvent jamais mater. C'est nul.",
+        "de": "König und Läufer allein können nie mattsetzen. Es ist unentschieden.",
+        "it": "Un re e un alfiere da soli non possono mai dare matto. È patta.",
+        "pt": "Um rei e um bispo sozinhos nunca podem dar mate. É empate."
+    },
+    {
+        "en": "It's only check. The king can go to h7.",
+        "es": "Es solo jaque. El rey puede ir a h7.",
+        "fr": "C'est seulement échec. Le roi peut aller en h7.",
+        "de": "Es ist nur Schach. Der König kann nach h7.",
+        "it": "È solo scacco. Il re può andare in h7.",
+        "pt": "É só xeque. O rei pode ir para h7."
+    },
+    {
+        "en": "It's checkmate: he's in check, and there is no way out.",
+        "es": "Es jaque mate: está en jaque y no tiene salida.",
+        "fr": "C'est échec et mat : il est en échec et n'a aucune issue.",
+        "de": "Es ist Schachmatt: Er steht im Schach und hat keinen Ausweg.",
+        "it": "È scacco matto: è sotto scacco e non ha via d'uscita.",
+        "pt": "É xeque-mate: ele está em xeque e não tem saída."
+    },
+    {
+        "en": "A whole game, with all the pieces. You are White, and checkmate wins. You can take moves back.",
+        "es": "Una partida entera, con todas las piezas. Llevas las blancas y gana el jaque mate. Puedes deshacer jugadas.",
+        "fr": "Une partie entière, avec toutes les pièces. Vous avez les blancs, et l'échec et mat gagne. Vous pouvez reprendre des coups.",
+        "de": "Eine ganze Partie mit allen Figuren. Du hast Weiß, und Schachmatt gewinnt. Du kannst Züge zurücknehmen.",
+        "it": "Una partita intera, con tutti i pezzi. Hai il bianco e vince lo scacco matto. Puoi ritirare le mosse.",
+        "pt": "Uma partida inteira, com todas as peças. Você joga de brancas, e o xeque-mate vence. Você pode voltar lances."
+    },
+    {
+        "en": "Before every move, ask: what does he attack, and what is loose? A piece is loose when nothing guards it.",
+        "es": "Antes de cada jugada, pregúntate: ¿qué ataca, y qué está suelto? Una pieza está suelta cuando nada la protege.",
+        "fr": "Avant chaque coup, demandez-vous : qu'attaque-t-il, et qu'est-ce qui est sans défense ? Une pièce est sans défense quand rien ne la protège.",
+        "de": "Frag dich vor jedem Zug: Was greift er an, und was ist ungedeckt? Eine Figur ist ungedeckt, wenn nichts sie schützt.",
+        "it": "Prima di ogni mossa chiediti: che cosa attacca, e che cosa è indifeso? Un pezzo è indifeso quando niente lo protegge.",
+        "pt": "Antes de cada lance, pergunte: o que ele ataca, e o que está solto? Uma peça está solta quando nada a protege."
+    },
+    {
+        "en": "The piece on X was loose, and you saw it.",
+        "es": "La pieza de X estaba suelta, y la viste.",
+        "fr": "La pièce en X était sans défense, et vous l'avez vue.",
+        "de": "Die Figur auf X war ungedeckt, und du hast es gesehen.",
+        "it": "Il pezzo in X era indifeso, e l'hai visto.",
+        "pt": "A peça em X estava solta, e você viu."
+    },
+    {
+        "en": "He took on X. Your piece there was loose: nothing guarded it.",
+        "es": "Capturó en X. Tu pieza estaba suelta: nada la protegía.",
+        "fr": "Il a pris en X. Votre pièce y était sans défense : rien ne la protégeait.",
+        "de": "Er hat auf X geschlagen. Deine Figur dort war ungedeckt: Nichts hat sie geschützt.",
+        "it": "Ha preso in X. Il tuo pezzo era indifeso: niente lo proteggeva.",
+        "pt": "Ele capturou em X. A sua peça estava solta: nada a protegia."
+    },
+    {
+        "en": "Look back: was there a loose piece that you missed, or one of yours that he took?",
+        "es": "Mira atrás: ¿hubo una pieza suelta que no viste, o una tuya que él capturó?",
+        "fr": "Repensez à la partie : y avait-il une pièce sans défense que vous n'avez pas vue, ou une des vôtres qu'il a prise ?",
+        "de": "Schau zurück: Gab es eine ungedeckte Figur, die du übersehen hast, oder eine von deinen, die er geschlagen hat?",
+        "it": "Ripensa alla partita: c'era un pezzo indifeso che non hai visto, o uno tuo che ha preso?",
+        "pt": "Pense na partida: houve uma peça solta que você não viu, ou uma sua que ele capturou?"
+    },
+    {
+        "en": "Stalemate: he has no move, but he isn't in check. It's a draw.",
+        "es": "Ahogado: no tiene jugada, pero no está en jaque. Son tablas.",
+        "fr": "Pat : il n'a aucun coup, mais il n'est pas en échec. C'est nul.",
+        "de": "Patt: Er hat keinen Zug, steht aber nicht im Schach. Es ist unentschieden.",
+        "it": "Stallo: non ha mosse, ma non è sotto scacco. È patta.",
+        "pt": "Afogamento: ele não tem lance, mas não está em xeque. É empate."
+    },
+    {
+        "en": "Stalemate: you have no move, but you aren't in check. It's a draw.",
+        "es": "Ahogado: no tienes jugada, pero no estás en jaque. Son tablas.",
+        "fr": "Pat : vous n'avez aucun coup, mais vous n'êtes pas en échec. C'est nul.",
+        "de": "Patt: Du hast keinen Zug, stehst aber nicht im Schach. Es ist unentschieden.",
+        "it": "Stallo: non hai mosse, ma non sei sotto scacco. È patta.",
+        "pt": "Afogamento: você não tem lance, mas não está em xeque. É empate."
+    },
+    {
+        "en": "The same position came up three times. It's a draw.",
+        "es": "La misma posición se repitió tres veces. Son tablas.",
+        "fr": "La même position est revenue trois fois. C'est nul.",
+        "de": "Dieselbe Stellung kam dreimal vor. Es ist unentschieden.",
+        "it": "La stessa posizione si è ripetuta tre volte. È patta.",
+        "pt": "A mesma posição se repetiu três vezes. É empate."
+    },
+    {
+        "en": "Fifty moves each without a capture or a pawn move. It's a draw.",
+        "es": "Cincuenta jugadas de cada uno sin capturas ni movimientos de peón. Son tablas.",
+        "fr": "Cinquante coups chacun sans prise ni coup de pion. C'est nul.",
+        "de": "Je fünfzig Züge ohne Schlagen und ohne Bauernzug. Es ist unentschieden.",
+        "it": "Cinquanta mosse a testa senza catture né mosse di pedone. È patta.",
+        "pt": "Cinquenta lances de cada um sem capturas nem lances de peão. É empate."
+    },
+    {
+        "en": "Move Notation",
+        "es": "Notación",
+        "fr": "Notation des coups",
+        "de": "Notation der Züge",
+        "it": "Notazione delle mosse",
+        "pt": "Notação dos lances"
+    },
+    {
+        "en": "Books and apps write down every move. The system is called algebraic notation. Each piece has a letter: K king, Q queen, R rook, B bishop, N knight. The knight is N because the king already has the K.",
+        "es": "Los libros y las aplicaciones anotan cada jugada. El sistema se llama notación algebraica. Cada pieza tiene una letra. Aquí se usan las inglesas: K rey, Q dama, R torre, B alfil, N caballo.",
+        "fr": "Les livres et les applications notent chaque coup. Ce système s'appelle la notation algébrique. Chaque pièce a une lettre. Ici, ce sont les lettres anglaises : K roi, Q dame, R tour, B fou, N cavalier.",
+        "de": "Bücher und Apps schreiben jeden Zug auf. Das System heißt algebraische Notation. Jede Figur hat einen Buchstaben. Hier sind es die englischen: K König, Q Dame, R Turm, B Läufer, N Springer.",
+        "it": "Libri e app annotano ogni mossa. Il sistema si chiama notazione algebrica. Ogni pezzo ha una lettera. Qui si usano quelle inglesi: K re, Q donna, R torre, B alfiere, N cavallo.",
+        "pt": "Livros e aplicativos anotam cada lance. O sistema se chama notação algébrica. Cada peça tem uma letra. Aqui se usam as inglesas: K rei, Q dama, R torre, B bispo, N cavalo."
+    },
+    {
+        "en": "When a piece moves, you write its letter and then the square it goes to: first the file, then the rank. Bc4 means: the bishop moves to c4.",
+        "es": "Cuando una pieza se mueve, se escribe su letra y después la casilla a la que va: primero la columna, luego la fila. Bc4 significa: el alfil va a c4.",
+        "fr": "Quand une pièce se déplace, on écrit sa lettre, puis la case où elle va : d'abord la colonne, ensuite la rangée. Bc4 veut dire : le fou va en c4.",
+        "de": "Wenn eine Figur zieht, schreibt man ihren Buchstaben und dann das Feld, auf das sie zieht: zuerst die Linie, dann die Reihe. Bc4 bedeutet: Der Läufer zieht nach c4.",
+        "it": "Quando un pezzo si muove, si scrive la sua lettera e poi la casella dove va: prima la colonna, poi la traversa. Bc4 significa: l'alfiere va in c4.",
+        "pt": "Quando uma peça se move, escreve-se a letra dela e depois a casa para onde vai: primeiro a coluna, depois a fileira. Bc4 significa: o bispo vai para c4."
+    },
+    {
+        "en": "When it takes something, an x goes between the piece and the square. Bxc4 means: the bishop takes the piece on c4.",
+        "es": "Cuando captura algo, se pone una x entre la pieza y la casilla. Bxc4 significa: el alfil captura la pieza de c4.",
+        "fr": "Quand elle prend quelque chose, on met un x entre la pièce et la case. Bxc4 veut dire : le fou prend la pièce en c4.",
+        "de": "Wenn sie etwas schlägt, steht ein x zwischen der Figur und dem Feld. Bxc4 bedeutet: Der Läufer schlägt die Figur auf c4.",
+        "it": "Quando prende qualcosa, si mette una x tra il pezzo e la casella. Bxc4 significa: l'alfiere prende il pezzo in c4.",
+        "pt": "Quando ela captura algo, põe-se um x entre a peça e a casa. Bxc4 significa: o bispo captura a peça em c4."
+    },
+    {
+        "en": "A pawn has no letter. You write only the square. e4 means: the pawn moves to e4.",
+        "es": "El peón no tiene letra. Solo se escribe la casilla. e4 significa: el peón va a e4.",
+        "fr": "Le pion n'a pas de lettre. On écrit seulement la case. e4 veut dire : le pion va en e4.",
+        "de": "Der Bauer hat keinen Buchstaben. Man schreibt nur das Feld. e4 bedeutet: Der Bauer zieht nach e4.",
+        "it": "Il pedone non ha lettera. Si scrive solo la casella. e4 significa: il pedone va in e4.",
+        "pt": "O peão não tem letra. Escreve-se só a casa. e4 significa: o peão vai para e4."
+    },
+    {
+        "en": "When a pawn takes, you write the file it comes from, then x and the square. exd5 means: the pawn on the e file takes the piece on d5.",
+        "es": "Cuando captura un peón, se escribe la columna de la que sale, después x y la casilla. exd5 significa: el peón de la columna e captura la pieza de d5.",
+        "fr": "Quand un pion prend, on écrit la colonne d'où il vient, puis x et la case. exd5 veut dire : le pion de la colonne e prend la pièce en d5.",
+        "de": "Wenn ein Bauer schlägt, schreibt man die Linie, von der er kommt, dann x und das Feld. exd5 bedeutet: Der Bauer auf der e-Linie schlägt die Figur auf d5.",
+        "it": "Quando un pedone prende, si scrive la colonna da cui parte, poi x e la casella. exd5 significa: il pedone della colonna e prende il pezzo in d5.",
+        "pt": "Quando um peão captura, escreve-se a coluna de onde ele sai, depois x e a casa. exd5 significa: o peão da coluna e captura a peça em d5."
+    },
+    {
+        "en": "Here both knights can go to d2, so Nd2 isn't clear. Add the file the knight comes from: Nbd2 or Nfd2. If both are on the same file, add the rank instead, as in N1d2 or N3d2.",
+        "es": "Aquí los dos caballos pueden ir a d2, así que Nd2 no es claro. Añade la columna de la que sale el caballo: Nbd2 o Nfd2. Si los dos están en la misma columna, añade la fila: N1d2 o N3d2.",
+        "fr": "Ici, les deux cavaliers peuvent aller en d2, donc Nd2 n'est pas clair. Ajoutez la colonne d'où vient le cavalier : Nbd2 ou Nfd2. S'ils sont sur la même colonne, ajoutez plutôt la rangée : N1d2 ou N3d2.",
+        "de": "Hier können beide Springer nach d2, also ist Nd2 nicht eindeutig. Ergänze die Linie, von der der Springer kommt: Nbd2 oder Nfd2. Stehen beide auf derselben Linie, ergänze stattdessen die Reihe: N1d2 oder N3d2.",
+        "it": "Qui tutti e due i cavalli possono andare in d2, quindi Nd2 non è chiaro. Aggiungi la colonna da cui parte il cavallo: Nbd2 o Nfd2. Se sono sulla stessa colonna, aggiungi invece la traversa: N1d2 o N3d2.",
+        "pt": "Aqui os dois cavalos podem ir para d2, então Nd2 não é claro. Acrescente a coluna de onde sai o cavalo: Nbd2 ou Nfd2. Se os dois estão na mesma coluna, acrescente a fileira: N1d2 ou N3d2."
+    },
+    {
+        "en": "Two knights can go to d2. Look at the letter after N.",
+        "es": "Dos caballos pueden ir a d2. Mira la letra después de la N.",
+        "fr": "Deux cavaliers peuvent aller en d2. Regardez la lettre après le N.",
+        "de": "Zwei Springer können nach d2. Achte auf den Buchstaben nach dem N.",
+        "it": "Due cavalli possono andare in d2. Guarda la lettera dopo la N.",
+        "pt": "Dois cavalos podem ir para d2. Olhe a letra depois do N."
+    },
+    {
+        "en": "Two of them can go there. Say the file too.",
+        "es": "Dos pueden ir ahí. Di también la columna.",
+        "fr": "Deux peuvent y aller. Dites aussi la colonne.",
+        "de": "Zwei können dorthin. Sag auch die Linie.",
+        "it": "Due possono andarci. Di' anche la colonna.",
+        "pt": "Dois podem ir para lá. Diga também a coluna."
+    },
+    {
+        "en": "First Openings",
+        "es": "Primeras aperturas",
+        "fr": "Premières ouvertures",
+        "de": "Erste Eröffnungen",
+        "it": "Prime aperture",
+        "pt": "Primeiras aberturas"
+    },
+    {
+        "en": "Added. You'll practice it in the Daily Drill.",
+        "es": "Añadida. La practicarás en la Práctica diaria.",
+        "fr": "Ajoutée. Vous la travaillerez dans l'Entraînement du jour.",
+        "de": "Hinzugefügt. Du übst sie im Täglichen Training.",
+        "it": "Aggiunta. La eserciterai nell'Allenamento quotidiano.",
+        "pt": "Adicionada. Você vai praticá-la no Treino diário."
+    },
+    {
+        "en": "under X",
+        "es": "menos de X",
+        "fr": "moins de X",
+        "de": "unter X",
+        "it": "sotto X",
+        "pt": "menos de X"
+    },
+    {
+        "en": "any rating",
+        "es": "cualquier nivel",
+        "fr": "tous niveaux",
+        "de": "jede Wertung",
+        "it": "qualsiasi livello",
+        "pt": "qualquer nível"
+    },
+    {
+        "en": "Intermediate",
+        "es": "Intermedio",
+        "fr": "Intermédiaire",
+        "de": "Fortgeschrittene",
+        "it": "Intermedio",
+        "pt": "Intermediário"
+    },
+    {
+        "en": "Advanced",
+        "es": "Avanzado",
+        "fr": "Avancé",
+        "de": "Fortgeschritten",
+        "it": "Avanzato",
+        "pt": "Avançado"
+    },
+    {
+        "en": "Expert",
+        "es": "Experto",
+        "fr": "Expert",
+        "de": "Experte",
+        "it": "Esperto",
+        "pt": "Especialista"
+    },
+    {
+        "en": "Master",
+        "es": "Maestro",
+        "fr": "Maître",
+        "de": "Meister",
+        "it": "Maestro",
+        "pt": "Mestre"
+    },
+    {
+        "en": "Voice doesn't work in this browser, so you can play by touch.",
+        "es": "La voz no funciona en este navegador, así que puedes jugar tocando la pantalla.",
+        "fr": "La voix ne fonctionne pas dans ce navigateur : vous pouvez jouer en touchant l'écran.",
+        "de": "Die Sprachsteuerung funktioniert in diesem Browser nicht, du kannst aber durch Tippen spielen.",
+        "it": "La voce non funziona in questo browser, ma puoi giocare toccando lo schermo.",
+        "pt": "A voz não funciona neste navegador, mas você pode jogar tocando na tela."
+    },
+    {
+        "en": "If Lockdown Mode is on, you can turn it off for this site in Safari.",
+        "es": "Si el modo de aislamiento está activado, puedes desactivarlo para este sitio en Safari.",
+        "fr": "Si le mode Isolement est activé, vous pouvez le désactiver pour ce site dans Safari.",
+        "de": "Wenn der Blockierungsmodus eingeschaltet ist, kannst du ihn in Safari für diese Website ausschalten.",
+        "it": "Se la modalità di isolamento è attiva, puoi disattivarla per questo sito in Safari.",
+        "pt": "Se o Modo de Isolamento estiver ativado, você pode desativá-lo para este site no Safari."
     }
 ]
 

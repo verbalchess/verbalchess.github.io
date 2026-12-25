@@ -12,7 +12,7 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <ion-list id="learn-menu-list" :style="styleMiddle">
-          <MenuTiles remember="learn" fit v-if="tiles" :items="menuItems" @pick="go" />
+          <MenuTiles :remember="menu.remember" fit v-if="tiles" :items="menuItems" @pick="go" />
           <template v-if="!tiles">
           <ion-item v-for="(item, i) in menuItems" :key="i" button @click="go(i)">
             <ion-label>{{ item.label }}</ion-label>
@@ -26,13 +26,11 @@
 </template>
 
 <script setup>
-  import { exercisesVisible } from '@/composables/exerciseData.js'
-  // Learn & My Games: the player's own games (My Games, also in Openings, with
-  // its Pull, Review, Analyze and Check), Exercises (checks, captures and threats
-  // from real games; ExercisesView.vue) and Study With Your Coach (a shared board
-  // with a human coach; LearnWithCoachView.vue). The Endgame Trainer goes here
-  // when it's built. Chosen by tapping or by name ("command games", "command
-  // exercises", "command study").
+  // Learn & My Games, with a menu for each group under it: First Steps (for new players: the
+  // squares, a piece alone, FirstStepsView.vue, and the first lessons) and Interactive Books.
+  // Then Exercises (ExercisesView.vue), the Endgame Trainer (EndgameView.vue), Study With Your
+  // Coach (LearnWithCoachView.vue) and the player's own games (also in Openings).
+  // Chosen by tapping or by name ("command first", "command exercises", "command study").
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
   import { ref, watch, computed } from 'vue'
@@ -43,13 +41,17 @@
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
+  import { BOOKS } from '@/lessons/books.js'
+  import { bookIsIn } from '@/lessons/translate.js'
+  import { PIECES, stepsDone, addressOf } from '@/composables/firstSteps.js'
   import { openedFrom } from '@/composables/menuReturn.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
-    wordsSaidTrigger : { type : Number, default : 0 }
+    wordsSaidTrigger : { type : Number, default : 0 },
+    menu : { type : String, default : "learn" }        // learn, or one under it: firststeps, pieces, books
   })
 
   const connectionStore = useConnectionStore()
@@ -60,7 +62,7 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   // a phone held upright: the short title, so it isn't cut off
-  const topLineTitle = computed(() => windowSizeStore.getWindowSize.width < 500 ? translateEnglishWords("Learn") :
+  const topLineTitle = computed(() => menu.title ? menu.title : windowSizeStore.getWindowSize.width < 500 ? translateEnglishWords("Learn") :
                                       tiles ? translatePhrase("Learn & My Games") : translatePhrase("Learn and My Games"))
   const narrow = windowSizeStore.getWindowSize.width < 500
   // the same item, and the same name, as in Openings
@@ -72,14 +74,41 @@
   const exercises = { label : translateEnglishWords("Exercises"), words : ["exercises", "exercise"], where : "/exercises" }
   // real endgames from real games, at the player's level (EndgameView.vue)
   const endgames = { label : translatePhrase("Endgame Trainer"), words : ["endgame", "endgames", "trainer"], where : "/endgames" }
-  // Capablanca's book, move by move (LessonsView.vue): a trial, in English only
-  const fundamentals = { label : "Chess Fundamentals by Capablanca", words : ["fundamentals", "chess"], where : "/fundamentals" }
-  // Lasker's lectures, games with side lines: the same screen, a trial too
-  const commonSense = { label : "Common Sense in Chess by Lasker (in development)", words : ["common", "sense"], where : "/commonsense" }
-  const english = connectionStore.getLanguageInUse == "en"
-  // (Exercises and the Endgame Trainer: hidden until ready, the same switch: ?exercises=on)
-  const menuItems = exercisesVisible() ? [myGames, ...(english ? [fundamentals] : []), exercises, endgames, coach, ...(english ? [commonSense] : [])] : [myGames, coach]
-  const WORDS = "command done explain mute listen scroll up down games my exercises exercise endgame endgames trainer chess fundamentals common sense study coach lesson"
+  const language = connectionStore.getLanguageInUse
+  // the books (lessons/books.js, LessonsView.vue), those in the player's language: the classics
+  // are in Interactive Books, the one for new players is in First Steps
+  const books = BOOKS.filter((b) => bookIsIn(b.id, language)).map((b) => ({ label : translatePhrase(b.menu), words : b.words, where : b.where, beginner : !!b.beginner, own : !!b.own }))
+  // Learn, with two menus of its own under it (Henry, Dec 24): First Steps (FirstStepsView.vue)
+  // and Interactive Books
+  const done = stepsDone()                         // (a tick for what's been finished)
+  const step = (what, label, words) => ({ label : translatePhrase(label) + (done[what] ? " ✓" : ""), words, where : addressOf(what) })
+  const pieces = [step("rook", "The Rook", ["rook"]), step("bishop", "The Bishop", ["bishop"]), step("queen", "The Queen", ["queen"]),
+                  step("king", "The King", ["king"]), step("knight", "The Knight", ["knight"]), step("pawn", "The Pawn", ["pawn"]),
+                  step("values", "Piece Values", ["values"])]
+  const MENUS = {
+    learn : { here : "/learnmenu", back : "/", remember : "learn", items : [
+      { label : translatePhrase("First Steps"), words : ["first", "steps"], where : "/firststepsmenu" },
+      ...books.filter((b) => b.own),
+      // (not in a language that has none of them yet)
+      ...(books.some((b) => !b.beginner) ? [{ label : translatePhrase("Interactive Books"), words : ["books"], where : "/booksmenu" }] : []),
+      exercises, endgames, coach, myGames] },
+    firststeps : { here : "/firststepsmenu", back : "/learnmenu", remember : "firststeps", title : translatePhrase("First Steps"), items : [
+      step("setup", "Set Up the Board", ["set", "board"]),
+      step("squares", "Find the Square", ["square", "squares", "find"]),
+      { label : translatePhrase("The Pieces") + (PIECES.every((p) => done[p]) ? " ✓" : ""), words : ["pieces"], where : "/piecesmenu" },
+      step("game", "The Pawn Game", ["game"]),
+      step("notation", "Move Notation", ["notation", "moves"]),
+      ...books.filter((b) => b.beginner && !b.own),
+      step("ends", "How Games End", ["how", "end"]),
+      step("firstgame", "Your First Game", ["your", "play"])] },
+    pieces : { here : "/piecesmenu", back : "/firststepsmenu", remember : "pieces", title : translatePhrase("The Pieces"), items : pieces },
+    books : { here : "/booksmenu", back : "/learnmenu", remember : "books", title : translatePhrase("Interactive Books"), items : books.filter((b) => !b.beginner) }
+  }
+  const menu = MENUS[props.menu]
+  const menuItems = menu.items
+  // a book can still be named from Learn itself ("command fundamentals"), and a piece from First Steps
+  const shortcuts = props.menu == "learn" ? books.filter((b) => !b.beginner) : props.menu == "firststeps" ? pieces : []
+  const WORDS = "command done explain mute listen scroll up down " + [...new Set([...menuItems, ...shortcuts].flatMap((m) => m.words))].join(" ")
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1
@@ -99,7 +128,7 @@
   function go(i) {
     if (!menuItems[i])
       return
-    openedFrom(menuItems[i].where, "/learnmenu")     // Done there comes back here
+    openedFrom(menuItems[i].where, menu.here)     // Done there comes back here
     emit("where-next", menuItems[i].where)
   }
 
@@ -110,7 +139,7 @@
   }
 
   function toplineClick(what) {
-    if (what == "done") emit("where-next", "/")
+    if (what == "done") emit("where-next", menu.back)
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
 
@@ -120,7 +149,7 @@
 
   function explainTourInitialize() {
     showState.value = SHOW_EXPLAINTOUR
-    explainTourScreen.value = "learn_menu"
+    explainTourScreen.value = ["firststeps", "pieces"].includes(props.menu) ? "first_steps_board" : "learn_menu"
     emit("word-list", connectionStore.getExplainTourWords)
   }
 
@@ -149,12 +178,14 @@
     // chosen by name (the first word of each is different): no numbers
     if (has("scroll")) scrollElement("learn-menu-list", has("up") ? "up" : "down")
     else if (has("explain")) explainTourInitialize()
-    else if (has("done")) emit("where-next", "/")
+    else if (has("done")) emit("where-next", menu.back)
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
     else {
       const i = menuItems.findIndex((m) => m.words.some(has))
-      if (i >= 0) go(i)
+      if (i >= 0) { go(i); return }
+      const book = shortcuts.find((m) => m.words.some(has))
+      if (book) { openedFrom(book.where, menu.here); emit("where-next", book.where) }
     }
   })
 </script>
