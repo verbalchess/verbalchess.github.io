@@ -1,7 +1,7 @@
 {
  "id": "first_openings",
  "title": "First Openings",
- "by": "Six openings to start with",
+ "by": "Five openings to start with",
  "who": "the book",
  "chapters": [
   {
@@ -18,20 +18,13 @@
     },
     {
      "no": 2,
-     "name": "The Italian Game: The Attack on f7",
-     "lessons": [
-      "fo-knights"
-     ]
-    },
-    {
-     "no": 3,
      "name": "The Queen's Gambit",
      "lessons": [
       "fo-gambit"
      ]
     },
     {
-     "no": 4,
+     "no": 3,
      "name": "The London System",
      "lessons": [
       "fo-london"
@@ -45,15 +38,15 @@
    "name": "With Black",
    "sections": [
     {
-     "no": 5,
-     "name": "With Black: He Starts With Pawn e4",
+     "no": 4,
+     "name": "Against e4",
      "lessons": [
       "fo-spanish"
      ]
     },
     {
-     "no": 6,
-     "name": "With Black: He Starts With Pawn d4",
+     "no": 5,
+     "name": "Against d4",
      "lessons": [
       "fo-defense"
      ]
@@ -242,160 +235,13 @@
    "end": "Now you know what to do next: knight b1 goes to d2 and on to f1 and g3, and then you push the pawn to d4. You don't need to remember every move. Remember the plan."
   },
   {
-   "id": "fo-knights",
-   "name": "The Italian Game: The Attack on f7",
-   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-   "side": "w",
-   "task": "play",
-   "who": "the book",
-   "intro": "The Italian Game again. This time Black brings out his other knight, and you can attack at once. You are White.",
-   "steps": [
-    {
-     "lead": [
-      "e4",
-      "e5",
-      "Nf3",
-      "Nc6",
-      "Bc4",
-      "Nf6"
-     ],
-     "leadSay": "His knight attacks pawn e4. But it also blocks his own queen, so she can't see g5.",
-     "accept": [
-      "d3",
-      "O-O",
-      "Nc3",
-      "d4"
-     ],
-     "lines": [
-      {
-       "ask": "What if he chases my knight with pawn h6?",
-       "at": 7,
-       "moves": [
-        {
-         "move": "h6"
-        },
-        {
-         "move": "Nxf7",
-         "say": "It attacks the queen on d8 and the rook on h8.",
-         "ask": "He didn't guard f7. What now?",
-         "hint": "The knight. It's a fork."
-        }
-       ],
-       "end": "He can save only one of them. And his king can't take your knight, because your bishop guards it."
-      }
-     ],
-     "ask": "Your bishop looks at f7. Which piece can join in?",
-     "hint": "It can jump there in one move.",
-     "move": "Ng5",
-     "say": "Two attackers now, and only his king guards f7.",
-     "reply": "d5"
-    },
-    {
-     "lines": [
-      {
-       "ask": "What should Black have played?",
-       "at": 9,
-       "moves": [
-        {
-         "move": "Na5",
-         "say": "He leaves the pawn and goes after your bishop."
-        },
-        {
-         "move": "Bb5+",
-         "say": "Check first.",
-         "ask": "Your bishop is attacked. Save it, and gain time.",
-         "hint": "With check."
-        },
-        {
-         "move": "c6"
-        },
-        {
-         "move": "dxc6"
-        },
-        {
-         "move": "bxc6"
-        },
-        {
-         "move": "Bd3",
-         "say": "You are a pawn ahead.",
-         "ask": "Again the bishop is attacked.",
-         "hint": "A quiet square near your king."
-        }
-       ],
-       "end": "You have an extra pawn, but his pieces come out fast. It's about even, and both sides have chances."
-      }
-     ],
-     "ask": "He closes your bishop's road. Open it.",
-     "hint": "Take.",
-     "move": "exd5",
-     "say": "The pawn attacks his knight.",
-     "reply": "Nxd5"
-    },
-    {
-     "ask": "Taking back looks natural, but it's a mistake. Why?",
-     "hint": "Look at f7 again.",
-     "move": "Nxf7",
-     "say": "You give up a knight to pull his king out.",
-     "reply": "Kxf7"
-    },
-    {
-     "lines": [
-      {
-       "ask": "What if his king goes back to g8?",
-       "at": 13,
-       "moves": [
-        {
-         "move": "Kg8"
-        },
-        {
-         "move": "Bxd5+",
-         "say": "The knight falls, with check.",
-         "ask": "His knight is loose now.",
-         "hint": "The bishop."
-        },
-        {
-         "move": "Qxd5"
-        },
-        {
-         "move": "Qxd5+",
-         "say": "A whole queen.",
-         "ask": "Take back.",
-         "hint": "Your queen."
-        }
-       ],
-       "end": "It will be checkmate in a few moves. That's why his king has to walk into the middle."
-      }
-     ],
-     "ask": "Check him, and attack his knight as well.",
-     "hint": "The queen.",
-     "move": "Qf3+",
-     "say": "She checks along the f file, and she looks at the knight on d5.",
-     "reply": "Ke6"
-    },
-    {
-     "ask": "His knight on d5 is pinned: his king stands behind it. Attack it once more.",
-     "hint": "The other knight.",
-     "move": "Nc3",
-     "say": "Three attackers: the queen, the bishop and the knight.",
-     "reply": "Nb4"
-    },
-    {
-     "ask": "He holds on. No hurry. What about your own king?",
-     "hint": "Two squares.",
-     "move": "O-O",
-     "say": "Your king is safe, and your rook can come to the e file."
-    }
-   ],
-   "end": "This attack is hundreds of years old, and it's called the Fried Liver. You are a knight behind, but his king stands in the middle of the board. His king is hard to defend, so this is easier to play for White. If he knows the opening, he plays knight a5 instead of taking on d5."
-  },
-  {
    "id": "fo-gambit",
    "name": "The Queen's Gambit",
    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
    "side": "w",
    "task": "play",
    "who": "the book",
-   "intro": "A gambit gives a pawn to get something for it. In this one, the pawn nearly always comes back. You are White.",
+   "intro": "You offer a pawn on your second move. Most good players don't take it, so that is what you'll learn here. You are White.",
    "steps": [
     {
      "lead": [
@@ -411,128 +257,128 @@
      ],
      "lines": [
       {
-       "ask": "What if he doesn't take it?",
+       "ask": "What if he takes the pawn?",
        "at": 3,
        "moves": [
         {
-         "move": "e6",
-         "say": "He guards d5 with another pawn."
+         "move": "dxc4"
         },
         {
-         "move": "Nc3",
-         "say": "It attacks d5 as well.",
-         "ask": "Add an attacker.",
-         "hint": "A knight."
+         "move": "e3",
+         "say": "The bishop on f1 looks at c4 now.",
+         "ask": "Open the way for your bishop.",
+         "hint": "A small pawn move."
         },
-        {
-         "move": "Nf6"
-        },
-        {
-         "move": "Nf3",
-         "say": "Another piece is out.",
-         "ask": "Go on bringing pieces out.",
-         "hint": "The other knight."
-        }
-       ],
-       "end": "This is called the Queen's Gambit Declined. You have a little more space, and a simple plan: bring everything out."
-      }
-     ],
-     "ask": "Attack his pawn on d5 from the side.",
-     "hint": "The pawn next to it.",
-     "move": "c4",
-     "say": "You offer a pawn, to pull his pawn out of the middle.",
-     "reply": "dxc4"
-    },
-    {
-     "lines": [
-      {
-       "ask": "What if he doesn't hold on to the pawn?",
-       "at": 5,
-       "moves": [
         {
          "move": "Nf6"
         },
         {
          "move": "Bxc4",
-         "say": "Your pawn is back.",
+         "say": "The pawn is back.",
          "ask": "Collect it.",
          "hint": "The bishop."
-        },
-        {
-         "move": "e6"
-        },
-        {
-         "move": "Nf3",
-         "say": "You castle next.",
-         "ask": "Bring out a piece.",
-         "hint": "A knight."
         }
        ],
-       "end": "This is best for Black. The pawns are even, and you have a little more room in the middle."
-      }
-     ],
-     "ask": "He took it. Which move attacks his pawn on c4?",
-     "hint": "Open the way for your bishop.",
-     "move": "e3",
-     "say": "The bishop on f1 looks at c4 now.",
-     "reply": "b5"
-    },
-    {
-     "lines": [
+       "end": "So you don't really give up a pawn. The game is about even, and you have a little more room in the middle."
+      },
       {
-       "ask": "What if he guards it with pawn a6?",
-       "at": 7,
+       "ask": "And what if he tries to keep it?",
+       "at": 3,
        "moves": [
         {
-         "move": "a6"
+         "move": "dxc4"
+        },
+        {
+         "move": "e3"
+        },
+        {
+         "move": "b5",
+         "say": "He guards his extra pawn."
+        },
+        {
+         "move": "a4",
+         "say": "You attack b5. If that pawn goes, c4 is alone.",
+         "ask": "Hit his pawns from the side.",
+         "hint": "The pawn at the edge."
+        },
+        {
+         "move": "c6"
         },
         {
          "move": "axb5",
-         "say": "Now he takes back, and the a file opens.",
+         "say": "If he takes back, the long diagonal is open.",
          "ask": "Take.",
          "hint": "The a pawn."
         },
         {
-         "move": "axb5"
+         "move": "cxb5"
         },
         {
-         "move": "Rxa8",
-         "say": "Nothing stood in between any more.",
-         "ask": "The a file is open. Look along it.",
-         "hint": "The rook."
+         "move": "Qf3",
+         "say": "The queen attacks the rook on a8, and it has no way out.",
+         "ask": "What stands between you and his corner?",
+         "hint": "The queen, on the long diagonal."
         }
        ],
-       "end": "A whole rook. His a pawn was in front of it, and when that pawn took back, the way was open."
+       "end": "He loses a knight or a bishop at least. Good players know this, so don't count on it."
       }
      ],
-     "ask": "He tries to keep it. Hit his pawns from the side.",
-     "hint": "The pawn at the edge.",
-     "move": "a4",
-     "say": "You attack b5. If that pawn goes, c4 is alone.",
-     "reply": "c6"
+     "ask": "Attack his pawn on d5 from the side.",
+     "hint": "The pawn next to yours.",
+     "move": "c4",
+     "say": "You offer a pawn, to pull his pawn out of the middle.",
+     "reply": "e6"
     },
     {
-     "ask": "Open the long diagonal to his corner.",
-     "hint": "Take.",
-     "move": "axb5",
-     "say": "If he takes back, the long diagonal is open.",
-     "reply": "cxb5"
+     "ask": "He guards d5 with a second pawn. That's the Queen's Gambit Declined. Attack d5 again.",
+     "hint": "A knight.",
+     "move": "Nc3",
+     "say": "It looks at d5 and e4.",
+     "reply": "Nf6"
     },
     {
-     "ask": "Look at his rook on a8. What stands between it and your queen?",
-     "hint": "Nothing, from the right square.",
-     "move": "Qf3",
-     "say": "The queen attacks the rook, and it has no way out.",
-     "reply": "Nc6"
+     "ask": "His knight guards d5. Make it harder for that knight to move.",
+     "hint": "The bishop on c1.",
+     "move": "Bg5",
+     "say": "It pins the knight to his queen.",
+     "reply": "Be7"
     },
     {
-     "ask": "He puts a knight in the way. Is it guarded?",
-     "hint": "Just take it.",
-     "move": "Qxc6+",
-     "say": "A whole knight, and check."
+     "ask": "He is no longer pinned. Now let your other bishop out.",
+     "hint": "A small pawn move.",
+     "move": "e3",
+     "say": "It guards d4, too. Your bishop on g5 is already outside.",
+     "reply": "O-O"
+    },
+    {
+     "ask": "One more piece is waiting on the king's side.",
+     "hint": "The knight.",
+     "move": "Nf3",
+     "say": "It guards d4 and looks at e5.",
+     "reply": "Nbd7"
+    },
+    {
+     "ask": "One piece still stands between your king and the rook.",
+     "hint": "The bishop.",
+     "move": "Bd3",
+     "say": "It points at h7, and the way is free for your king.",
+     "reply": "dxc4"
+    },
+    {
+     "ask": "Now he takes. What do you do?",
+     "hint": "Your bishop sees it.",
+     "move": "Bxc4",
+     "say": "The pawn is back at once.",
+     "reply": "c5"
+    },
+    {
+     "ask": "He hits back in the middle. First your king.",
+     "hint": "Two squares.",
+     "move": "O-O",
+     "say": "Safe. Now your rooks can come to the middle."
     }
    ],
-   "end": "He tried to keep one pawn, and it cost him a knight. So it isn't really a gambit: Black can't hold the pawn. If he gives it back quickly, the game is even, and you have a good place in the middle."
+   "end": "You have more room, and all your pieces have good squares. What next? Put the queen on e2 and the rooks on c1 and d1, and then look for a good moment to push the pawn to e4."
   },
   {
    "id": "fo-london",
@@ -683,12 +529,12 @@
   {
    "first": "e4",
    "id": "fo-spanish",
-   "name": "With Black: He Starts With Pawn e4",
+   "name": "Against e4",
    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
    "side": "b",
    "task": "play",
    "who": "the book",
-   "intro": "Now you are Black. White moves first, so your job is to get your pieces out and keep your pawn on e5 safe.",
+   "intro": "White starts with his king's pawn. You are Black. White moves first, so your job is to get your pieces out and keep your pawn on e5 safe.",
    "steps": [
     {
      "accept": [
@@ -815,12 +661,12 @@
   {
    "first": "d4",
    "id": "fo-defense",
-   "name": "With Black: He Starts With Pawn d4",
+   "name": "Against d4",
    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
    "side": "b",
    "task": "play",
    "who": "the book",
-   "intro": "He plays the Queen's Gambit against you. You are Black. You'll build a strong wall, and there's a trap in it.",
+   "intro": "White starts with his queen's pawn, and then plays the Queen's Gambit. You are Black. You'll build a strong wall in the middle.",
    "steps": [
     {
      "accept": [
@@ -872,63 +718,84 @@
      "ask": "He pins your knight to your queen. Help it.",
      "hint": "The other knight.",
      "move": "Nbd7",
-     "say": "Now one knight guards the other. And there is a trap.",
+     "say": "Now one knight guards the other.",
      "reply": "cxd5"
     },
     {
      "lines": [
       {
-       "ask": "What should he have played?",
+       "ask": "What if he takes pawn d5 with his knight?",
        "at": 9,
        "moves": [
         {
-         "move": "e3"
+         "move": "Nxd5",
+         "say": "He thinks your knight is pinned and can't take back."
         },
         {
-         "move": "Be7",
-         "say": "The pin is gone, and you can castle.",
-         "ask": "Go on bringing pieces out.",
-         "hint": "The bishop, in front of your king."
+         "move": "Nxd5",
+         "say": "You let him have your queen!",
+         "ask": "Is that true? Look what you can do with check afterwards.",
+         "hint": "Take the knight."
+        },
+        {
+         "move": "Bxd8"
+        },
+        {
+         "move": "Bb4+",
+         "say": "His king can't move, and only his queen can step in between.",
+         "ask": "Now check him.",
+         "hint": "A bishop."
+        },
+        {
+         "move": "Qd2"
+        },
+        {
+         "move": "Bxd2+",
+         "say": "A queen for a queen.",
+         "ask": "Take her.",
+         "hint": "With check."
+        },
+        {
+         "move": "Kxd2"
+        },
+        {
+         "move": "Kxd8",
+         "say": "And his bishop as well.",
+         "ask": "One more thing is still there.",
+         "hint": "Look next to your king."
         }
        ],
-       "end": "This is the normal game. Next you castle, and you are fine."
+       "end": "You have a knight more, for one pawn. It's called the Elephant Trap. Good players don't fall for it, but many people do."
       }
      ],
      "ask": "Take back.",
      "hint": "The pawn.",
      "move": "exd5",
-     "say": "The way is open for your bishop on c8 later.",
-     "reply": "Nxd5"
+     "say": "Your bishop on c8 can come out later.",
+     "reply": "e3"
     },
     {
-     "ask": "He took your pawn, because he thinks your knight can't move. Is that true?",
-     "hint": "Look what you can do with check afterwards.",
-     "move": "Nxd5",
-     "say": "You let him have your queen!",
-     "reply": "Bxd8"
+     "ask": "End the pin, and get ready to castle.",
+     "hint": "The other bishop.",
+     "move": "Be7",
+     "say": "It stands between your queen and his bishop.",
+     "reply": "Bd3"
     },
     {
-     "ask": "Now check him.",
-     "hint": "A bishop.",
-     "move": "Bb4+",
-     "say": "His king can't move, and only one piece can step in between.",
-     "reply": "Qd2"
+     "ask": "And now?",
+     "hint": "Two squares.",
+     "move": "O-O",
+     "say": "Your king is safe.",
+     "reply": "Nf3"
     },
     {
-     "ask": "His queen had to come. Take her.",
-     "hint": "With check.",
-     "move": "Bxd2+",
-     "say": "A queen for a queen.",
-     "reply": "Kxd2"
-    },
-    {
-     "ask": "One more thing is still there.",
-     "hint": "Look next to your king.",
-     "move": "Kxd8",
-     "say": "His bishop. Now count."
+     "ask": "Make your wall stronger. Guard d5 with a pawn.",
+     "hint": "A small pawn move.",
+     "move": "c6",
+     "say": "Now your knights don't have to stay and guard it."
     }
    ],
-   "end": "You have a knight more, and he has one pawn for it. This is the Elephant Trap. A pin is only strong if the piece really can't move: before you trust one, look at the checks."
+   "end": "Your king is safe, and pawn d5 stands like a rock. What next? Put a rook on e8, and move the knight from d7 to f8. Then your bishop on c8 can come out, too."
   }
  ]
 }
