@@ -21,7 +21,7 @@
         <div class="kd-stickers">
           <span v-for="(s, i) in STICKERS" :key="s[0]" :class="{ 'kd-none' : !done[s[0]] }" :style="done[s[0]] ? { background : s[2], transform : `rotate(${i % 2 ? 6 : -7}deg)` } : {}"
                 role="img" :aria-label="done[s[0]] ? s[3] : 'A sticker to win'">
-            <KidsFigure v-if="done[s[0]]" :name="s[1]" :width="38" /><template v-else>?</template>
+            <KidsFigure v-if="done[s[0]]" :name="s[1]" :width="30" /><template v-else>?</template>
           </span>
         </div>
       </div>
@@ -43,7 +43,8 @@
                     bow : { name : "Bow tie", line : "Fancy frog, coming through!" }, crown : { name : "Crown", line : "King of the pond!" } }
   const STICKERS = [["penny", "penny", "#ff9ab5", "Penny"], ["rook", "rook", "#ffb25e", "Rumble the rook"], ["bishop", "bishop", "#c9b3f5", "Slink the bishop"], ["queen", "queen", "#ffc4d2", "The queen"],
                     ["king", "king", "#8fe3f0", "The king"], ["knight", "knight", "#ffe27a", "The knight"], ["crown", "queenPenny", "#a9e6a0", "Queen Penny"],
-                    ["turtle", "turtle", "#d4f0a0", "Snooze"], ["duck", "duck", "#bfeef5", "Waddle"], ["fish", "fish", "#a8e6ed", "Gulp"]]
+                    ["turtle", "turtle", "#d4f0a0", "Snooze"], ["duck", "duck", "#bfeef5", "Waddle"], ["fish", "fish", "#a8e6ed", "Gulp"],
+                    ["big_turtle", "turtle", "#ffd23f", "Snooze, the Big Game"], ["big_duck", "duck", "#ff9ab5", "Waddle, the Big Game"], ["big_fish", "fish", "#ffd23f", "Gulp, the Big Game"]]
   const locked = (key) => key == "crown" && !done.crown
   const hat = ref(hatWorn()), say = ref(hat.value ? CLOTHES[hat.value].line : "Pick one for Hop!")
   function wear(key) {

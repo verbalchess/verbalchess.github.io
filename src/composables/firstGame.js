@@ -57,7 +57,7 @@ function danger(chess) {
 const queenOnly = (moves) => moves.filter((m) => !m.promotion || m.promotion == "q")
 
 // every move with its score, the best first. sees: how likely he is to notice what can be taken
-function byLook(chess, sees, guess) {
+export function byLook(chess, sees, guess) {
   const me = chess.turn()
   return queenOnly(chess.moves({ verbose : true })).map((move) => {
     chess.move(move)
