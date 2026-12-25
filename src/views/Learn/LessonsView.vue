@@ -124,6 +124,7 @@
   import { storage } from '@/composables/profileStorage.js'
   import { endgameCombos, askedCombo } from '@/composables/endgameData.js'
   import { markStep } from '@/composables/firstSteps.js'
+  import { isInDrill, addOpening } from '@/lessons/toRepertoire.js'
   import { openedFrom, menuToReturnTo } from '@/composables/menuReturn.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -154,7 +155,7 @@
   const LIST_WORDS = "command done explain mute listen scroll up down chapter lecture section example " + NUMBER_WORD_LIST + " forty"
   const LESSON_WORDS = buildWordList("computer", languageInUse) +
         " command done explain mute listen hint say back again repeat read show hide scores try yourself similar own play on new position real games " +
-        "bishops knights rooks attacker defender what if next game yes no"
+        "bishops knights rooks attacker defender what if next game yes no" + (about.repertoire ? " add drill" : "")
   emit("word-list", LIST_WORDS)
   // (a quiet screen, App.vue: what's said here is asked for)
   // Only the moves are said (Henry, Dec 23: the whole text was far too much). The text is read
@@ -849,7 +850,7 @@
   // ---- the buttons
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
-  const T_BACK = 1, T_HINT = 2, T_SCORES = 4, T_OWN = 5, T_NEW = 6, T_REAL = 7, T_EXPLAIN = 8, T_GAME = 9, T_NEXT = 10
+  const T_BACK = 1, T_HINT = 2, T_SCORES = 4, T_OWN = 5, T_NEW = 6, T_REAL = 7, T_EXPLAIN = 8, T_GAME = 9, T_NEXT = 10, T_ADD = 11
   function setToolbar() {
     if (!lesson) return
     const playing = po.phase.value == po.PLAYING
@@ -868,9 +869,10 @@
       [T_OWN] : [mode.value == ALONE || lesson.task == "quiz" || (lesson.task == "play" && endsInMate) ? "Again" : lesson.task == "play" ? "Play On" : "Try It Yourself", false],
       [T_NEW] : ["Try Similar", false],
       [T_REAL] : ["Real Games", false],
-      [T_EXPLAIN] : ["Explain", false]
+      [T_EXPLAIN] : ["Explain", false],
+      [T_ADD] : [about.repertoire && isInDrill(lesson) ? "Daily Drill" : "Add to Repertoire", false]
     }
-    const more = lesson.practice ? [T_NEW] : hasRealGames() ? [T_REAL] : []
+    const more = about.repertoire ? [T_ADD] : lesson.practice ? [T_NEW] : hasRealGames() ? [T_REAL] : []
     const list = mode.value == GUIDED ? [T_BACK, T_HINT, T_EXPLAIN]
                : mode.value == FINISHED ? [T_OWN, ...more, T_EXPLAIN]
                : [...(lesson.practice ? [T_NEW] : [T_OWN]), T_BACK, T_HINT, T_SCORES]
@@ -887,7 +889,19 @@
     else if (i == T_OWN) onYourOwn()
     else if (i == T_NEW) alone(anotherPosition(), false)
     else if (i == T_REAL) realGames()
+    else if (i == T_ADD) addOrDrill()
     else if (i == T_EXPLAIN) explainTourInitialize()
+  }
+  // an opening, at the end of its lesson: into the repertoires, and then on to the drill
+  function addOrDrill() {
+    if (isInDrill(lesson)) {
+      openedFrom("/repertoiredrill", about.where)
+      emit("where-next", "/repertoiredrill")
+      return
+    }
+    addOpening(lesson)
+    show(true, translatePhrase("Added. You'll practice it in the Daily Drill."))
+    setToolbar()
   }
   // Say: what's on the screen, out loud: the explanation, or what was wrong, then the question
   function sayScreen() {
@@ -930,6 +944,7 @@
       if (has("similar") || has("new") || has("position")) { if (mode.value != GUIDED && lesson.practice) alone(anotherPosition(), false); return }
       if (aside.value) return
       if (has("try") || has("own") || has("again") || has("play")) { if (mode.value != GUIDED) onYourOwn(); return }
+      if (about.repertoire && mode.value == FINISHED && (has("add") || (has("drill") && isInDrill(lesson)))) { addOrDrill(); return }
       if (has("real") || has("games")) { if (mode.value != GUIDED) realGames(); return }
       if (has("back")) { back(); return }
     }

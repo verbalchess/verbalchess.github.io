@@ -61,6 +61,7 @@
   // Voice: moves as in a game ("e4", "knight f3"), "command hint",
   // "command next", "command explain", "command done".
 
+  import { menuToReturnTo } from '@/composables/menuReturn.js'      // (First Openings opens it too)
   import { IonPage, IonContent, IonIcon } from '@ionic/vue'
   import { thumbsUp, star } from 'ionicons/icons'
   import { ref, watch, nextTick } from 'vue'
@@ -76,7 +77,7 @@
            isScreenPortraitOrientation } from '@/composables/screenSize'
   import { buildAvailableMoves, buildVerbalSan, buildPieceLocationStrings } from '@/composables/blindfoldSupport.js'
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
-  import { bandRange } from '@/composables/explorerData.js'
+  import { bandText } from '@/composables/bandText.js'
   import { todaysDrill, recordLine } from '@/composables/drillData.js'
   import { markUsed } from '@/composables/repertoireData.js'
   import { recordDrillAttempt } from '@/composables/attemptsData.js'
@@ -228,7 +229,7 @@ import { storage } from '@/composables/profileStorage.js'
     markUsed(repertoire.id)
     lineIndex = 0
     orientation.value = repertoire.color == "w" ? "white" : "black"
-    heading.value = repertoire.name + ", " + translateEnglishWords("Rating") + ": " + bandRange(repertoire.band, repertoire.bandTo) +
+    heading.value = repertoire.name + ", " + translateEnglishWords("Rating") + ": " + bandText(repertoire.band, repertoire.bandTo) +
                     " " + translatePhrase("with") + " " + repertoire.percent + "% " + translateEnglishWords("Filter")
     // spoken on this quiet screen: the repertoire and how many lines it has today
     const count = queue[repIndex].lines.length
@@ -276,7 +277,7 @@ import { storage } from '@/composables/profileStorage.js'
       busy = true
       availableMoves.value = []
       setTimeout(() => {
-        if (line.moves[ply] != m)
+        if (line?.moves[ply] != m)               // (Done, meanwhile)
           return
         const before = chess.fen()
         const move = chess.move({ from : m.uci.slice(0, 2), to : m.uci.slice(2, 4), promotion : m.uci[4] })
@@ -470,7 +471,7 @@ import { storage } from '@/composables/profileStorage.js'
   function done() {
     line = null
     finished = true
-    emit("where-next", "/openingsmenu")
+    emit("where-next", menuToReturnTo("/repertoiredrill", "/openingsmenu"))
   }
 
   function toplineClick(what) {

@@ -74,7 +74,8 @@
            isScreenPortraitOrientation } from '@/composables/screenSize'
   import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
-  import { bandRange, positionRows, summarizeMoves } from '@/composables/explorerData.js'
+  import { positionRows, summarizeMoves } from '@/composables/explorerData.js'
+  import { bandText } from '@/composables/bandText.js'
   import { currentRepertoire, loadMoves, movesAt, markUsed } from '@/composables/repertoireData.js'
   import { getStockfishMove, evaluatePosition, warmUpStockfish } from '@/composables/stockfishEngine.js'
   import { recordPracticeAttempt } from '@/composables/attemptsData.js'
@@ -164,7 +165,7 @@
       return
     }
     orientation.value = repertoire.color == "w" ? "white" : "black"
-    heading.value = repertoire.name + ", " + translateEnglishWords("Rating") + ": " + bandRange(repertoire.band, repertoire.bandTo)
+    heading.value = repertoire.name + ", " + translateEnglishWords("Rating") + ": " + bandText(repertoire.band, repertoire.bandTo)
     begin = []
     emit("word-list", WORDS)
     startPractice()

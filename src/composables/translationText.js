@@ -16740,6 +16740,62 @@ const phraseJson =
         "de": "Erste Eröffnungen",
         "it": "Prime aperture",
         "pt": "Primeiras aberturas"
+    },
+    {
+        "en": "Added. You'll practice it in the Daily Drill.",
+        "es": "Añadida. La practicarás en la Práctica diaria.",
+        "fr": "Ajoutée. Vous la travaillerez dans l'Entraînement du jour.",
+        "de": "Hinzugefügt. Du übst sie im Täglichen Training.",
+        "it": "Aggiunta. La eserciterai nell'Allenamento quotidiano.",
+        "pt": "Adicionada. Você vai praticá-la no Treino diário."
+    },
+    {
+        "en": "under X",
+        "es": "menos de X",
+        "fr": "moins de X",
+        "de": "unter X",
+        "it": "sotto X",
+        "pt": "menos de X"
+    },
+    {
+        "en": "any rating",
+        "es": "cualquier nivel",
+        "fr": "tous niveaux",
+        "de": "jede Wertung",
+        "it": "qualsiasi livello",
+        "pt": "qualquer nível"
+    },
+    {
+        "en": "Intermediate",
+        "es": "Intermedio",
+        "fr": "Intermédiaire",
+        "de": "Fortgeschrittene",
+        "it": "Intermedio",
+        "pt": "Intermediário"
+    },
+    {
+        "en": "Advanced",
+        "es": "Avanzado",
+        "fr": "Avancé",
+        "de": "Fortgeschritten",
+        "it": "Avanzato",
+        "pt": "Avançado"
+    },
+    {
+        "en": "Expert",
+        "es": "Experto",
+        "fr": "Expert",
+        "de": "Experte",
+        "it": "Esperto",
+        "pt": "Especialista"
+    },
+    {
+        "en": "Master",
+        "es": "Maestro",
+        "fr": "Maître",
+        "de": "Meister",
+        "it": "Maestro",
+        "pt": "Mestre"
     }
 ]
 
