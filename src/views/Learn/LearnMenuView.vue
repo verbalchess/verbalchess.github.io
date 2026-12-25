@@ -77,7 +77,7 @@
   const language = connectionStore.getLanguageInUse
   // the books (lessons/books.js, LessonsView.vue), those in the player's language: the classics
   // are in Interactive Books, the one for new players is in First Steps
-  const books = BOOKS.filter((b) => bookIsIn(b.id, language)).map((b) => ({ label : translatePhrase(b.menu), words : b.words, where : b.where, beginner : !!b.beginner }))
+  const books = BOOKS.filter((b) => bookIsIn(b.id, language)).map((b) => ({ label : translatePhrase(b.menu), words : b.words, where : b.where, beginner : !!b.beginner, own : !!b.own }))
   // Learn, with two menus of its own under it (Henry, Dec 24): First Steps (FirstStepsView.vue)
   // and Interactive Books
   const done = stepsDone()                         // (a tick for what's been finished)
@@ -88,6 +88,7 @@
   const MENUS = {
     learn : { here : "/learnmenu", back : "/", remember : "learn", items : [
       { label : translatePhrase("First Steps"), words : ["first", "steps"], where : "/firststepsmenu" },
+      ...books.filter((b) => b.own),
       // (not in a language that has none of them yet)
       ...(books.some((b) => !b.beginner) ? [{ label : translatePhrase("Interactive Books"), words : ["books"], where : "/booksmenu" }] : []),
       exercises, endgames, coach, myGames] },
@@ -97,7 +98,7 @@
       { label : translatePhrase("The Pieces") + (PIECES.every((p) => done[p]) ? " ✓" : ""), words : ["pieces"], where : "/piecesmenu" },
       step("game", "The Pawn Game", ["game"]),
       step("notation", "Move Notation", ["notation", "moves"]),
-      ...books.filter((b) => b.beginner),
+      ...books.filter((b) => b.beginner && !b.own),
       step("ends", "How Games End", ["how", "end"]),
       step("firstgame", "Your First Game", ["your", "play"])] },
     pieces : { here : "/piecesmenu", back : "/firststepsmenu", remember : "pieces", title : translatePhrase("The Pieces"), items : pieces },
