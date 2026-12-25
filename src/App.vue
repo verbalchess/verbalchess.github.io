@@ -281,7 +281,7 @@
     </LessonsView>
   </div>
   <div v-if="showState == SHOW_EXERCISES" :key="showTrigger">
-    <ExercisesView
+    <ExercisesView :start="exerciseStart"
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
                   @where-next="whereNext"
                   @string-to-speak="stringToSpeak"
@@ -727,6 +727,7 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_LESSONS = 106           // Learn & My Games > the interactive books
   const lessonsBook = ref(BOOKS[0].id)
   const SHOW_FIRST_STEPS = 107       // Learn & My Games > First Steps: the squares, a piece alone
+  const exerciseStart = ref("")
   const learnMenu = ref("learn")     // (or one under it: "firststeps", "books")
   const firstStep = ref("squares")   // (or "rook", "values" ...: FirstStepsView.vue)
   const SHOW_ENDGAMES = 105          // Learn & My Games > Endgame Trainer
@@ -1869,7 +1870,7 @@ import { storage } from '@/composables/profileStorage.js'
         "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
         "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
         "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
-        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/firststepsmenu", "/piecesmenu", "/booksmenu", "/firststeps_setup", "/firststeps_notation", "/firststeps_ends", "/firststeps_firstgame", "/firststeps_squares", "/firststeps_rook", "/firststeps_bishop", "/firststeps_queen", "/firststeps_king", "/firststeps_pawn", "/firststeps_values", "/firststeps_game", "/firststeps_knight", "/exercises", "/endgames", ...BOOKS.map((b) => b.where) ]
+        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/firststepsmenu", "/piecesmenu", "/booksmenu", "/firststeps_setup", "/firststeps_notation", "/firststeps_ends", "/firststeps_firstgame", "/firststeps_squares", "/firststeps_rook", "/firststeps_bishop", "/firststeps_queen", "/firststeps_king", "/firststeps_pawn", "/firststeps_values", "/firststeps_game", "/firststeps_knight", "/exercises", "/freepieces", "/endgames", ...BOOKS.map((b) => b.where) ]
 
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
@@ -2084,6 +2085,8 @@ import { storage } from '@/composables/profileStorage.js'
         showState.value = SHOW_LEARN_MENU
         break
       case "/exercises" :
+      case "/freepieces" :                    // (Free Pieces, straight from Your First Game)
+        exerciseStart.value = destination == "/freepieces" ? "free" : ""
         showState.value = SHOW_EXERCISES
         break
       case "/endgames" :

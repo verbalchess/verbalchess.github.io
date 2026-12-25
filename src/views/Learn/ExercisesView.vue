@@ -146,11 +146,13 @@
   import { threatTargets, EXERCISE_LIST, NONE_SHARES, LOWEST_EXERCISE, HIGHEST_EXERCISE, setExerciseRating, highestRating, asColour, queensOnly, loadExerciseIndex, nextExercise, loadExerciseSettings,
            saveExerciseSettings, loadExerciseRating, saveExerciseRating, playerRating, rateAnswer, loadSeen,
            addSeen } from '@/composables/exerciseData.js'
+  import { stepsDone } from '@/composables/firstSteps.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
-    wordsSaidTrigger : { type : Number, default : 0 }
+    wordsSaidTrigger : { type : Number, default : 0 },
+    start : { type : String, default : "" }             // an exercise to open at once ("free": from Your First Game)
   })
 
   const connectionStore = useConnectionStore()
@@ -416,7 +418,7 @@
     sessionColour = Math.random() < 0.5 ? "w" : "b"
     enterExercise()
     const thisStart = starts
-    player = await playerRating(exercise)
+    player = await playerRating(exercise, !!props.start || !!stepsDone().firstgame)      // (new to chess: from the simple end)
     const top = await highestRating(exercise).catch(() => HIGHEST_EXERCISE)     // (no index: said by startPosition)
     if (thisStart != starts) return
     highest.value = top
@@ -1377,6 +1379,7 @@
   onMounted(() => nextTick(() => {
     po.showFen(boardFen.value)
     loadExerciseIndex().catch(() => {})      // ready for the first position
+    if (props.start) openExercise(EXERCISE_LIST.indexOf(props.start))
   }))
   doStartupCheck(false, () => updateWidthHeights())
 </script>

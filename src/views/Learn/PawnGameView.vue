@@ -222,10 +222,12 @@
   // ---- toolbar
   const T_HINT = 0, T_BACK = 1, T_EXPLAIN = 2, T_AGAIN = 3, T_GO_ON = 4
   const after = stepAfter(props.full ? "firstgame" : "game", bookIsIn("first_steps", connectionStore.getLanguageInUse))
-  const goOn = () => { if (after) emit("where-next", addressOf(after)) }
+  // (after Your First Game, First Steps is over: on to Free Pieces, among the Exercises)
+  const next = after ? addressOf(after) : "/freepieces"
+  const goOn = () => emit("where-next", next)
   const toolbarElements = ref([]), toolbarTrigger = ref(0)
   function setToolbar() {
-    const list = phase.value == CHOOSE ? [[T_EXPLAIN, "Explain"]] : phase.value == OVER ? [[T_AGAIN, "Again"], [T_BACK, "Take Back"], [T_EXPLAIN, "Explain"], ...(after ? [[T_GO_ON, "Go On"]] : [])]
+    const list = phase.value == CHOOSE ? [[T_EXPLAIN, "Explain"]] : phase.value == OVER ? [[T_AGAIN, "Again"], [T_BACK, "Take Back"], [T_EXPLAIN, "Explain"], [T_GO_ON, "Go On"]]
                : [[T_HINT, "Hint"], [T_BACK, "Take Back"], [T_EXPLAIN, "Explain"]]
     toolbarElements.value = list.map(([index, label]) => ({ index, label : translatePhrase(label),
       disabled : (index == T_HINT && phase.value != YOURS) || (index == T_BACK && (phase.value == HIS || !chess.history().length)) }))

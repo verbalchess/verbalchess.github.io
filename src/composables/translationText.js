@@ -16732,6 +16732,14 @@ const phraseJson =
         "de": "Zwei können dorthin. Sag auch die Linie.",
         "it": "Due possono andarci. Di' anche la colonna.",
         "pt": "Dois podem ir para lá. Diga também a coluna."
+    },
+    {
+        "en": "First Openings",
+        "es": "Primeras aperturas",
+        "fr": "Premières ouvertures",
+        "de": "Erste Eröffnungen",
+        "it": "Prime aperture",
+        "pt": "Primeiras aberturas"
     }
 ]
 

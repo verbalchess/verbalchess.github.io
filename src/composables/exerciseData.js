@@ -251,8 +251,9 @@ export function storeExerciseRating(key, rating) {
 // what's saved, for the change log (dataRules.js)
 export const savedExerciseData = readAll
 // a first rating: from the player's Lichess rating if My Games has one, else
-// Chess.com's, else 1200 (the decision in the design). The newest game's.
-export async function startingRating() {
+// Chess.com's, else 1200 (the decision in the design). The newest game's. easy: for someone who
+// comes straight from First Steps, the simple end instead of 1200.
+export async function startingRating(easy = false) {
   try {
     const games = (await currentGames()).filter((g) => g.rating)
     for (const site of ["lichess", "chesscom"]) {
@@ -261,16 +262,17 @@ export async function startingRating() {
         return mine[0].rating
     }
   } catch (error) {}
-  return 1200
+  return easy ? EASY_START : 1200
 }
 // Exercises whose boards are rated by the board itself (how many checks, which pieces),
 // not by a player: their ratings aren't on the players' scale, so everyone starts at
 // the simple end and climbs (Glicko moves fast at first). Henry, Dec 20.
 const BOARD_RATED = ["checks", "captures", "attacked"]
 const BOARD_RATED_START = 500
-export async function playerRating(exercise) {
+const EASY_START = 600
+export async function playerRating(exercise, easy = false) {
   return loadExerciseRating(exercise) ||
-         NEW_RATING(BOARD_RATED.includes(exercise) ? BOARD_RATED_START : await startingRating())
+         NEW_RATING(BOARD_RATED.includes(exercise) ? BOARD_RATED_START : await startingRating(easy))
 }
 export function rateAnswer(player, positionRating, right) {
   return ratePuzzle(player, positionRating, right)
