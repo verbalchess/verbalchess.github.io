@@ -1068,6 +1068,7 @@
     book = await translatedBook(english, about.id, languageInUse).catch(() => english)
     bookTitle.value = book.title
     bookBy.value = book.by
+    if (book.chapters.length == 1) open.add("c" + book.chapters[0].no)       // (Fun Text has only the first)
     if (showState.value == SHOW_LIST) buildTree()
   })
   onBeforeUnmount(clearLesson)
