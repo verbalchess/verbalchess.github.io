@@ -182,6 +182,7 @@ const KIDS = {
   "Now it's only a draw." : "Oops! Now it's only a tie.",
   "Let's follow the book's move" : "Let's do the book's move",
   "Play it on, against the computer." : "Now keep playing! The computer moves for him.",
+  "Two of them can go there. Say the file too." : "Uh-oh! Two of them can go there. Which one? Say its letter, too!",
   "Added. You'll practice it in the Daily Drill." : "Got it! You can practice it in the Daily Drill.",
 
   // ---- the names in the menus. (Not short words such as Easy or Draw: other screens use them too)
