@@ -535,6 +535,7 @@
   import { usePwaStore } from '@/stores/pwaStore';
 
   import { doStartupCheck } from '@/composables/startupCheck.js'
+  import { describeScreen, screenChanged } from '@/composables/appUpdate.js'
   import { rememberScreen, screenToResume } from '@/composables/resumeScreen.js'
   import { noteScreen, pingIfNewDay } from '@/composables/usagePing.js'
   import { BOOKS, bookAt } from '@/lessons/books.js'
@@ -603,7 +604,7 @@
   import NewLandingPageView from '@/views/NewLandingPageView.vue';
   import ChessVisLandingView from '@/views/ChessVisLandingView.vue';   // the ChessVis build's
   import { IS_CHESSVIS } from '@/composables/appFlavour.js'
-  import { autoPullOldChessvis, movedNoticeDue } from '@/composables/chessvisImport.js'
+  import { autoPullOldChessvis, autoPullRunning, movedNoticeDue } from '@/composables/chessvisImport.js'
   import ChessvisMovedNotice from '@/components/ChessvisMovedNotice.vue'
 
   import PasswordResetView from '@/views/Urlactions/PasswordResetView.vue';
@@ -2188,6 +2189,25 @@ import { storage } from '@/composables/profileStorage.js'
     showTrigger.value++
   }
   
+  // A new version of the app switches in by itself (appUpdate.js). These are the screens where
+  // that reload would lose something: a game, a lesson, a repertoire being built, or a
+  // code being fetched from the email. There it waits for the main menu.
+  const BUSY_SCREENS = [ SHOW_VERBAL_PLAY, SHOW_FRIEND_PLAY, SHOW_KIDS,
+        SHOW_LICHESS_CHALLENGE, SHOW_LICHESS_ARENA, SHOW_LICHESS_OPEN_GAMES, SHOW_LICHESS_PLAY, SHOW_LICHESS_CONNECT,
+        SHOW_PUZZLES, SHOW_MOVE_FOLLOWING, SHOW_EXERCISES, SHOW_ENDGAMES, SHOW_LESSONS, SHOW_FIRST_STEPS,
+        SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL, SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_IMPORT,
+        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_MY_GAMES_ANALYSIS, SHOW_LEARN_WITH_COACH,
+        SHOW_DATA_MENU, SHOW_LOG_ON, SHOW_REGISTER, SHOW_PASSWORD_RESET, SHOW_EMAIL_VERIFY ]
+  // In a browser that has been tapped, a reload with voice on needs another tap before
+  // it can speak, which someone playing hands-free can't see coming: not on the menu then.
+  const reloadKeepsVoice = () => !voiceIsOn() || inNativeApp() || !(navigator.userActivation?.hasBeenActive ?? true)
+  describeScreen({
+    onMenu : () => showState.value == SHOW_MAIN && !autoPullRunning() && reloadKeepsVoice()
+                     && document.getElementById("explain-tour") == null,      // (not over the help pages)
+    busy : () => BUSY_SCREENS.includes(showState.value) || autoPullRunning(),
+  })
+  watch([ showState, showTrigger ], () => screenChanged())
+
   watch(() => windowSizeStore.getWindowSize, () => {
     //console.log('*********** window size changes detected')
     windowSizeRef.value = { width : windowSizeStore.getWindowSize['width'],

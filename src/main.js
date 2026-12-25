@@ -14,7 +14,7 @@ import { version } from '../package.json'
 
 
 import HoneybadgerVue from '@honeybadger-io/vue'
-import { registerSW } from 'virtual:pwa-register'
+import { startAppUpdates } from '@/composables/appUpdate.js'
 
 import { IonicVue } from '@ionic/vue';
 
@@ -58,25 +58,7 @@ app.use(IonicVue)
 app.use(router)
 app.use(pinia)
 
-// A new version of the app, once downloaded, waits until the app is out of sight (another
-// app, the phone locked) and then reloads into it, so it never restarts in the middle of
-// a game or a line being spoken. If the app is closed first, the next time it's opened
-// is the new version.
-let updateWaiting = false
-const updateApp = registerSW({
-  onNeedRefresh() {
-    updateWaiting = true
-    if (document.visibilityState == 'hidden')
-      updateApp()
-  },
-  onRegisterError(error) {
-    console.warn('SW registration failed:', error)
-  }
-})
-document.addEventListener('visibilitychange', () => {
-  if (updateWaiting && document.visibilityState == 'hidden')
-    updateApp()                       // the new version takes over; the page reloads
-})
+startAppUpdates()               // a new version: when to look for it, and when to switch
 
 function isBot() {
   const ua = navigator.userAgent.toLowerCase()
