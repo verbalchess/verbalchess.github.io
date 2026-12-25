@@ -747,6 +747,10 @@ export const useConnectionStore = defineStore('connectionStore', {
       this.deviceType = deviceType
       storage.setItem("deviceType",deviceType)
     },
+    // the kids' versions (kids/look.js): original, text or screen
+    setKidsLook(look) {
+      keepSynced("option.kidsLook", "kidsLook", look)
+    },
     setDarkMode(darkmode) {
       this.darkmode = darkmode
       keepSynced("option.dark", "dark", darkmode)
