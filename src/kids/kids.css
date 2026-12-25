@@ -40,6 +40,10 @@
 .kd-race .kd-tale { padding: 10px 16px; }
 .kd-race h2 { font-size: 26px; font-weight: 800; line-height: 1.1; }
 .kd-race p { font-size: 21px; line-height: 1.2; }
+.kd-games { flex: none; margin: 10px 14px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.kd-stage .kd-games button { height: 48px; border: 3px solid #0b3440; border-radius: 24px; background: #fff; font-size: 21px; font-weight: 800; }
+.kd-stage .kd-games button.kd-on { background: #ffd23f; }
+.kd-stage .kd-new { flex: none; height: 40px; padding: 0 14px; border: 3px solid #0b3440; border-radius: 20px; background: #fff; font-size: 17px; font-weight: 800; }
 .kd-rivals { flex: none; padding: 0 14px 14px; display: flex; flex-direction: column; gap: 9px; }
 .kd-stage .kd-rivals button { position: relative; height: 80px; padding: 0 14px 0 10px; display: flex; align-items: center; gap: 12px; border: 4px solid #0b3440; border-radius: 24px; text-align: left; }
 .kd-rivals b { display: block; font-size: 24px; font-weight: 800; line-height: 1.1; }
@@ -110,9 +114,9 @@
 .kd-stage .kd-hats button { position: relative; height: 72px; padding: 0; display: flex; align-items: center; justify-content: center; border: 4px solid #0b3440; border-radius: 20px; background: #fff; }
 .kd-stage .kd-hats button.kd-on { background: #ffd23f; }
 .kd-lock { position: absolute; right: -4px; bottom: -8px; }
-.kd-stickers { display: grid; grid-template-columns: repeat(5, 56px); justify-content: space-between; gap: 9px 0; }
-.kd-stickers span { box-sizing: border-box; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border: 3px solid #fff; border-radius: 28px; box-shadow: 0 0 0 3px #0b3440; }
-.kd-stickers .kd-none { border: 3px dashed #0b3440; box-shadow: none; font-size: 26px; font-weight: 800; }
+.kd-stickers { display: grid; grid-template-columns: repeat(7, 40px); justify-content: space-between; gap: 10px 0; }
+.kd-stickers span { box-sizing: border-box; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 3px solid #fff; border-radius: 28px; box-shadow: 0 0 0 3px #0b3440; }
+.kd-stickers .kd-none { border: 2.5px dashed #0b3440; box-shadow: none; font-size: 20px; font-weight: 800; }
 
 .kd-grown { background: #e6f5fa; }
 .kd-grown-list { position: absolute; left: 16px; right: 16px; top: 78px; bottom: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }

@@ -4,9 +4,10 @@
       <div ref="room" class="kd-room" :class="{ 'kd-room-grown' : screen == 'grownups' }">
         <div class="kd-stage" :class="{ 'kd-side' : side }" :style="{ width : width + 'px', height : height + 'px', transform : `translate(-50%, -50%) scale(${scale})` }">
           <KidsPond v-if="screen == 'pond'" :height="height" :from="from" @open="open" @play="screen = 'play'" @grownups="screen = 'grownups'" />
-          <KidsPlay v-else-if="screen == 'play'" @race="(i) => { rival = i; screen = 'race' }" />
+          <KidsPlay v-else-if="screen == 'play'" :game="game" @game="(id) => game = id" @against="(i) => { rival = i; screen = game == 'big' ? 'big' : 'race' }" />
           <KidsHop v-else-if="screen == 'hop'" :height="height" />
           <KidsRace v-else-if="screen == 'race'" :rival="rival" @back="screen = 'play'" @done="markDone" />
+          <KidsGame v-else-if="screen == 'big'" :rival="rival" @back="screen = 'play'" @done="markDone" />
           <KidsLesson v-else-if="screen == 'lesson'" :key="step" :step="step" @board="onBoard = true" @back="toPond" @done="markDone" @next="toPond" />
           <KidsGrownups v-else @back="toPond" @preferences="emit('where-next', '/accountmenu')" @version="emit('where-next', '/kidsversion')" />
 
@@ -25,7 +26,7 @@
   // in place of the main menu. All tapping: it never listens, and it reads aloud only when the speaker is
   // tapped (Henry, Dec 24). It was a design first ("Verbal Chess for kids: the Pond").
   //   pond      the path, a lily pad for each lesson (KidsPond, KidsLesson)
-  //   play      the Pawn Game (KidsPlay, KidsRace)
+  //   play      the Pawn Game (KidsPlay, KidsRace), and the Big Game: a whole game of chess (KidsGame)
   //   hop       My Hop: what he wears, and the stickers (KidsHop)
   //   grownups  what's finished, and the way out to Preferences (KidsGrownups)
   import { IonPage, IonContent } from '@ionic/vue'
@@ -34,6 +35,7 @@
   import KidsLesson from './KidsLesson.vue'
   import KidsPlay from './KidsPlay.vue'
   import KidsRace from './KidsRace.vue'
+  import KidsGame from './KidsGame.vue'
   import KidsHop from './KidsHop.vue'
   import KidsGrownups from './KidsGrownups.vue'
   import KidsIcon from './KidsIcon.vue'
@@ -42,7 +44,7 @@
   import '@/kids/kids.css'
 
   const emit = defineEmits(['where-next'])
-  const screen = ref("pond"), step = ref("penny"), rival = ref(0), from = ref(-1)
+  const screen = ref("pond"), step = ref("penny"), rival = ref(0), game = ref("pawns"), from = ref(-1)
   // where Hop was when the lesson began: he jumps on from there
   let was = nextStep()
   function open(which) {
@@ -61,7 +63,7 @@
   // wider than tall it fills the height, with the words beside it
   const room = ref(null), scale = ref(1), width = ref(390), height = ref(844), side = ref(false)
   const onBoard = ref(false)
-  watch(screen, (now) => { stopReading(); onBoard.value = now == "race" })
+  watch(screen, (now) => { stopReading(); onBoard.value = now == "race" || now == "big" })
   watch(onBoard, () => fit(), { flush : "sync" })
   function fit() {
     const box = room.value
