@@ -29,9 +29,12 @@
 .kd-speaker { flex: none; width: 54px; height: 54px; padding: 0; display: flex; align-items: center; justify-content: center; border: 3px solid #0b3440; border-radius: 27px; background: #ffd23f; }
 
 .kd-story { position: absolute; left: 16px; right: 16px; top: 84px; bottom: 122px; box-sizing: border-box; display: flex; flex-direction: column; border: 4px solid #0b3440; border-radius: 28px; overflow: hidden; background: #fff; }
-.kd-story > svg { flex: 1 1 262px; min-height: 150px; max-height: 300px; width: 100%; border-bottom: 4px solid #0b3440; display: block; }
-.kd-tale { flex: 0 0 auto; padding: 14px 18px 18px; display: flex; gap: 12px; align-items: flex-start; }
-.kd-tale p { flex: 1; font-size: 25px; font-weight: 600; line-height: 1.22; white-space: pre-line; }
+.kd-story > svg { flex: 1 1 262px; min-height: 90px; max-height: 300px; width: 100%; border-bottom: 4px solid #0b3440; display: block; }
+.kd-tale { flex: 0 0 auto; padding: 12px 18px 12px; display: flex; gap: 12px; align-items: flex-start; }
+.kd-tale p { flex: 1; font-size: 24px; font-weight: 600; line-height: 1.22; white-space: pre-line; }
+.kd-meet { flex: none; margin: 0 14px 14px; padding: 8px 12px 8px 8px; display: flex; align-items: center; gap: 12px; border-radius: 18px; background: #e6f5fa; }
+.kd-meet span { flex: none; border: 3px solid #0b3440; border-radius: 6px; }
+.kd-meet p { font-size: 19px; font-weight: 700; line-height: 1.2; }
 .kd-race { bottom: 100px; }
 .kd-race > svg { min-height: 90px; max-height: 180px; }
 .kd-race .kd-tale { padding: 10px 16px; }
@@ -43,22 +46,46 @@
 .kd-rivals small { display: block; font-size: 17px; font-weight: 600; line-height: 1.15; }
 .kd-beaten { position: absolute; right: 12px; top: 8px; }
 
-.kd-says { position: absolute; left: 12px; right: 16px; top: 82px; height: 142px; display: flex; align-items: center; gap: 12px; }
+.kd-says { position: relative; flex: 1 1 92px; min-height: 92px; max-height: 150px; padding: 0 12px; display: flex; align-items: center; gap: 10px; }
+.kd-says > .kd-figure { height: 84px; }
 .kd-bubble { flex: 1; min-width: 0; min-height: 96px; box-sizing: border-box; padding: 8px 10px 8px 14px; display: flex; align-items: center; gap: 8px; border: 4px solid #0b3440; border-radius: 24px; background: #fff; }
 .kd-line { flex: 1; min-width: 0; font-size: 22.5px; font-weight: 700; line-height: 1.17; }
-.kd-board { box-sizing: content-box; position: absolute; left: 11px; top: 234px; width: 360px; height: 360px; border: 4px solid #0b3440; border-radius: 12px; background: #0b3440; }
-.kd-squares { display: grid; grid-template-columns: repeat(8, 45px); grid-auto-rows: 45px; border-radius: 8px; overflow: hidden; }
+.kd-board { flex: none; box-sizing: content-box; position: relative; width: 384px; height: 384px; border: 3px solid #0b3440; background: #0b3440; }
+.kd-squares { display: grid; grid-template-columns: repeat(8, 48px); grid-auto-rows: 48px; }
 .kd-stage .kd-squares button { position: relative; margin: 0; padding: 0; border: 0; border-radius: 0; display: flex; align-items: center; justify-content: center; }
-.kd-under { position: absolute; }
+.kd-rank, .kd-file { position: absolute; font-size: 11px; font-weight: 700; font-style: normal; line-height: 1; }
+.kd-rank { left: 2px; top: 2px; }
+.kd-file { right: 3px; bottom: 1px; }
 .kd-star { position: relative; z-index: 1; }
 .kd-dot { width: 14px; height: 14px; border-radius: 7px; background: #0b3440; }
 .kd-foot { position: absolute; z-index: 1; width: 32px; height: 32px; border-radius: 16px; font-size: 22px; font-weight: 800; line-height: 34px; text-align: center; }
 .kd-mover { position: absolute; z-index: 2; pointer-events: none; transform-origin: 50% 100%; }
-.kd-shout { position: absolute; z-index: 3; left: 0; width: 360px; pointer-events: none; text-align: center; font-size: 64px; font-weight: 800; line-height: 1; color: #ffd23f; -webkit-text-stroke: 9px #0b3440; paint-order: stroke fill; transform: rotate(-7deg); }
-.kd-under-board { position: absolute; left: 20px; right: 20px; top: 608px; bottom: 14px; max-height: 150px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-.kd-under-board.kd-two, .kd-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 14px; }
-.kd-stage .kd-two .kd-plain { font-size: 22px; gap: 8px; }
-.kd-stage .kd-two .kd-go { font-size: 28px; height: 74px; }
+.kd-shout { position: absolute; z-index: 3; left: 0; width: 384px; pointer-events: none; text-align: center; font-size: 64px; font-weight: 800; line-height: 1; color: #ffd23f; -webkit-text-stroke: 9px #0b3440; paint-order: stroke fill; transform: rotate(-7deg); }
+.kd-under-board { position: relative; flex: 1 1 58px; min-height: 58px; max-height: 110px; box-sizing: border-box; padding: 6px 14px 8px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.kd-under-board button { flex: 1; }
+.kd-stage .kd-under-board .kd-plain, .kd-stage .kd-under-board .kd-go { height: 100%; max-height: 74px; }
+.kd-under-board.kd-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+/* a screen with a board: the board as wide as the phone, the rest around it */
+.kd-playing { display: flex; flex-direction: column; justify-content: space-evenly; }
+.kd-playing .kd-top { position: relative; flex: none; left: 0; right: 0; top: 0; height: 48px; padding: 0 12px; }
+.kd-playing .kd-back { width: 44px; height: 44px; }
+.kd-playing .kd-bubble { min-height: 80px; padding: 4px 8px 4px 12px; }
+.kd-playing .kd-long { font-size: 19px; line-height: 1.15; }
+/* wider than tall: the board fills the height, the rest beside it */
+.kd-side .kd-playing { display: grid; grid-template-columns: 390px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 6px; align-items: center; }
+.kd-side .kd-board { grid-column: 1; grid-row: 1 / 4; }
+.kd-side .kd-top { grid-column: 2; grid-row: 1; height: auto; padding-top: 10px; gap: 8px; }
+.kd-side .kd-top h1 { font-size: 20px; }
+.kd-side .kd-rounds { gap: 4px; }
+.kd-side .kd-rounds span { width: 11px; height: 11px; border-width: 2px; }
+.kd-side .kd-says { grid-column: 2; grid-row: 2; flex-direction: column; justify-content: center; max-height: none; }
+.kd-side .kd-bubble { flex: none; width: 100%; }
+.kd-side .kd-under-board { grid-column: 2; grid-row: 3; max-height: none; padding-bottom: 14px; }
+.kd-side .kd-under-board, .kd-side .kd-under-board.kd-two { display: flex; flex-direction: column; gap: 8px; }
+.kd-side .kd-under-board button { flex: none; width: 100%; }
+.kd-stage.kd-side .kd-under-board .kd-plain, .kd-stage.kd-side .kd-under-board .kd-go { height: 56px; }
+.kd-stage .kd-two .kd-plain { font-size: 20px; gap: 8px; white-space: nowrap; }
+.kd-stage .kd-two .kd-go { font-size: 28px; }
 .kd-stars { display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
 
 .kd-stage .kd-pad { position: absolute; width: 88px; height: 80px; padding: 0; border: 0; background: none; border-radius: 40px; }

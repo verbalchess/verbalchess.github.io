@@ -1,5 +1,5 @@
 <template>
-  <div class="kd-screen">
+  <div class="kd-screen" :class="{ 'kd-playing' : round >= 0 }">
     <KidsWater />
     <div class="kd-top">
       <button class="kd-back" aria-label="Back to the pond" @click="emit('back')"><KidsIcon name="back" /></button>
@@ -14,8 +14,9 @@
         <svg :viewBox="scene.box" preserveAspectRatio="xMidYMid slice" aria-hidden="true" :style="{ background : scene.sky }" v-html="scene.svg"></svg>
         <div class="kd-tale">
           <p>{{ lesson.tale }}</p>
-          <button class="kd-speaker" aria-label="Read to me" @click="readAloud(lesson.tale)"><KidsIcon name="speaker" :size="32" /></button>
+          <button class="kd-speaker" aria-label="Read to me" @click="readAloud([lesson.tale, lesson.board].filter(Boolean).join(' '))"><KidsIcon name="speaker" :size="32" /></button>
         </div>
+        <div v-if="lesson.board" class="kd-meet"><span :style="{ background : colour('a2') }"><KidsPiece :id="'w' + lesson.piece" :width="56" /></span><p>{{ lesson.board }}</p></div>
       </div>
       <button class="kd-go kd-bottom" @click="begin(0)">{{ lesson.go }}</button>
     </template>
@@ -23,9 +24,9 @@
     <template v-else>
       <KidsBubble :say="say"><KidsFigure :name="figure" :width="figure == 'hop' ? 98 : 88" /></KidsBubble>
       <KidsBoard :cells="cells" :mover="mover" :shake="shake" :shout="shout" :shoutLow="Number(at[1]) > 4" @tap="tap" />
-      <div v-if="!won" class="kd-under-board"><button class="kd-plain" @click="showWay"><KidsIcon name="bulb" :size="44" />Show me</button></div>
+      <div v-if="!won" class="kd-under-board"><button class="kd-plain" @click="showWay"><KidsIcon name="bulb" :size="36" />Show me</button></div>
       <div v-else class="kd-under-board">
-        <div class="kd-stars"><KidsIcon name="star" :size="46" /><KidsIcon name="star" :size="62" /><KidsIcon name="star" :size="46" /></div>
+        <div class="kd-stars"><KidsIcon name="star" :size="34" /><KidsIcon name="star" :size="46" /><KidsIcon name="star" :size="34" /></div>
         <button class="kd-go" @click="emit('next')">Next<KidsIcon name="next" /></button>
       </div>
     </template>
@@ -40,15 +41,16 @@
   import KidsBubble from './KidsBubble.vue'
   import KidsFigure from './KidsFigure.vue'
   import KidsIcon from './KidsIcon.vue'
+  import KidsPiece from './KidsPiece.vue'
   import KidsWater from './KidsWater.vue'
-  import { LESSONS, FRIENDS, FOES, WORDS } from '@/kids/stories.js'
+  import { LESSONS, WORDS } from '@/kids/stories.js'
   import { sceneOf } from '@/kids/cast.js'
   import { ORDER, isDark, colour, HINT, smooth, between, squash, useMotion } from '@/kids/board.js'
   import { readAloud, stopReading } from '@/kids/readAloud.js'
   import { reach, attacked } from '@/composables/firstSteps.js'
 
   const props = defineProps({ step : { type : String, required : true } })
-  const emit = defineEmits(['back', 'done', 'next'])      // done: finished, for the stars; next: on to the pond
+  const emit = defineEmits(['back', 'done', 'next', 'board'])      // board: it's on the screen now; done: finished, for the stars; next: on to the pond
   const lesson = LESSONS[props.step]
   const scene = lesson.tale ? sceneOf(props.step) : null
   const { run, later } = useMotion()
@@ -59,6 +61,7 @@
   const crowned = ref(false)                              // a pawn that has got to the end
   const now = computed(() => lesson.rounds[Math.max(0, round.value)])
   const kind = computed(() => crowned.value || now.value.as == "queenPenny" ? "q" : lesson.piece)
+  // who talks in the bubble; the board has the usual pieces
   const figure = computed(() => crowned.value ? "queenPenny" : now.value.as || lesson.figure)
   const friends = computed(() => now.value.friends || {})
   const foes = computed(() => Object.fromEntries(Object.entries(now.value.foes || {}).filter(([s]) => !got.value.includes(s))))
@@ -72,6 +75,7 @@
   function begin(n) {
     stopReading()
     round.value = n
+    emit('board')
     at.value = to.value = now.value.at
     t.value = bonk.value = landing.value = 1
     got.value = []
@@ -173,30 +177,29 @@
     const open = busy.value || won.value ? [] : moves(at.value), g = now.value
     return ORDER.map((s) => {
       const foe = foes.value[s], friend = s != at.value && friends.value[s], star = !foe && !got.value.includes(s) && g.goals.includes(s) && !(g.foes || {})[s]
-      const danger = !won.value && watched.value.includes(s) && !foe, foot = steps.value.indexOf(s), frog = lesson.piece == "n"
-      return { square : s, star, figure : foe ? FOES[foe] : friend ? FRIENDS[friend] : "",
-               pad : frog && open.includes(s), dot : !frog && open.includes(s) && !star && !foe,
+      const danger = !won.value && watched.value.includes(s) && !foe, foot = steps.value.indexOf(s)
+      return { square : s, star, piece : foe ? "b" + foe : friend ? "w" + friend : "",
+               dot : open.includes(s) && !star && !foe,
                bg : danger ? (isDark(s) ? "#e8705c" : "#ffb3a3") : colour(s),
                ring : foot >= 0 ? (foot == 2 ? HINT : "#0b3440") : s == hint.value ? HINT : "",
                foot : foot < 0 || star || (friend && foot < 2) ? "" : ["1", "2", "1"][foot], footFill : foot == 2 ? "#ff9a3c" : "#fff",
-               label : s + (s == at.value ? ", " + (g.as == "knight" ? "the knight" : lesson.name) : foe ? ", black " + WORDS[foe] : friend ? ", a friend, " + WORDS[friend] : star ? ", star" : "") +
+               label : s + (s == at.value ? ", " + "your " + WORDS[kind.value] : foe ? ", black " + WORDS[foe] : friend ? ", a friend, " + WORDS[friend] : star ? ", star" : "") +
                        (danger ? ", danger" : open.includes(s) ? ", can go here" : "") }
     })
   })
   const mover = computed(() => {
-    const flying = t.value < 1, k = kind.value, hop = figure.value == "hop"
-    let far = flying ? smooth(t.value) : 0, lift = flying ? { p : 22, k : 12 }[k] * Math.sin(Math.PI * t.value) || 0 : 0, tall = 1, air = false
+    const flying = t.value < 1, k = kind.value
+    let far = flying ? smooth(t.value) : 0, lift = flying ? { p : 22, k : 12 }[k] * Math.sin(Math.PI * t.value) || 0 : 0, tall = 1
     if (k == "n" && flying) {                              // crouch, then jump
       far = Math.max(0, (t.value - 0.18) / 0.82)
-      air = far > 0
       lift = 260 * far * (1 - far)
-      tall = air ? 1 + 0.12 * Math.sin(Math.PI * far) : 1 - 0.28 * Math.sin(Math.PI / 2 * t.value / 0.18)
+      tall = far > 0 ? 1 + 0.12 * Math.sin(Math.PI * far) : 1 - 0.28 * Math.sin(Math.PI / 2 * t.value / 0.18)
     }
     else if (flying) tall = 1 + 0.12 * Math.sin(Math.PI * t.value)
     else if (landing.value < 1) tall = 1 - 0.25 * Math.sin(Math.PI * landing.value)
     else if (bonk.value < 1) tall = 1 - 0.16 * Math.sin(Math.PI * bonk.value)
     const [x, y] = between(at.value, to.value, far)
-    return { figure : hop && air ? "hopLeap" : figure.value, label : "", x, y : y - lift, width : hop ? 62 : 50, up : hop ? 34 : 27, squash : squash(tall) }
+    return { piece : "w" + k, x, y : y - lift, squash : squash(tall) }
   })
   const shake = computed(() => bonk.value < 1 ? `translateX(${(6 * Math.sin(bonk.value * 22) * (1 - bonk.value)).toFixed(1)}px)` : "none")
 

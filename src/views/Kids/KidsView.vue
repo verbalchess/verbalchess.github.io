@@ -2,12 +2,12 @@
   <ion-page id="kids-page">
     <ion-content :scroll-y="false">
       <div ref="room" class="kd-room" :class="{ 'kd-room-grown' : screen == 'grownups' }">
-        <div class="kd-stage" :style="{ width : WIDE + 'px', height : height + 'px', transform : `translate(-50%, -50%) scale(${scale})` }">
+        <div class="kd-stage" :class="{ 'kd-side' : side }" :style="{ width : width + 'px', height : height + 'px', transform : `translate(-50%, -50%) scale(${scale})` }">
           <KidsPond v-if="screen == 'pond'" :height="height" :from="from" @open="open" @play="screen = 'play'" @grownups="screen = 'grownups'" />
           <KidsPlay v-else-if="screen == 'play'" @race="(i) => { rival = i; screen = 'race' }" />
           <KidsHop v-else-if="screen == 'hop'" :height="height" />
           <KidsRace v-else-if="screen == 'race'" :rival="rival" @back="screen = 'play'" @done="markDone" />
-          <KidsLesson v-else-if="screen == 'lesson'" :key="step" :step="step" @back="toPond" @done="markDone" @next="toPond" />
+          <KidsLesson v-else-if="screen == 'lesson'" :key="step" :step="step" @board="onBoard = true" @back="toPond" @done="markDone" @next="toPond" />
           <KidsGrownups v-else @back="toPond" @preferences="emit('where-next', '/accountmenu')" @version="emit('where-next', '/kidsversion')" />
 
           <nav v-if="['pond', 'play', 'hop'].includes(screen)" class="kd-tabs" aria-label="Places">
@@ -54,15 +54,29 @@
     from.value = screen.value == "lesson" ? was : -1
     screen.value = "pond"
   }
-  watch(screen, stopReading)
 
-  // Every screen is drawn 390 wide and 744 to 900 tall, and made to fit: phones, tablets, either way up
-  const WIDE = 390, room = ref(null), scale = ref(1), height = ref(844)
+  // Every screen is drawn 390 wide and 744 to 900 tall, and made to fit: phones, tablets, either way up.
+  // With a board, the board comes first (Henry, Dec 25: as big as possible, a child's finger isn't that
+  // accurate): it fills the width of a phone, and what's around it gets smaller. On a screen that's
+  // wider than tall it fills the height, with the words beside it
+  const room = ref(null), scale = ref(1), width = ref(390), height = ref(844), side = ref(false)
+  const onBoard = ref(false)
+  watch(screen, (now) => { stopReading(); onBoard.value = now == "race" })
+  watch(onBoard, () => fit(), { flush : "sync" })
   function fit() {
     const box = room.value
     if (!box || !box.clientWidth || !box.clientHeight) return
     const style = getComputedStyle(box), tall = box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
-    scale.value = Math.min(box.clientWidth / WIDE, tall / 744)
+    const wide = box.clientWidth
+    side.value = onBoard.value && wide > 1.15 * tall
+    if (side.value) {
+      scale.value = Math.min(tall / 398, wide / 640)
+      width.value = Math.min(760, wide / scale.value)
+    }
+    else {
+      scale.value = Math.min(wide / 390, tall / (onBoard.value ? 592 : 744))
+      width.value = 390
+    }
     height.value = Math.round(Math.min(900, tall / scale.value))
   }
   let watcher = null

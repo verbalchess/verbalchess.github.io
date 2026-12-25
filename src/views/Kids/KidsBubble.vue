@@ -3,7 +3,7 @@
   <div class="kd-says">
     <slot />
     <div class="kd-bubble">
-      <div class="kd-line" aria-live="polite">{{ say }}</div>
+      <div class="kd-line" :class="{ 'kd-long' : say.length > 28 }" aria-live="polite">{{ say }}</div>
       <button class="kd-speaker" aria-label="Read to me" @click="readAloud(say)"><KidsIcon name="speaker" :size="32" /></button>
     </div>
   </div>

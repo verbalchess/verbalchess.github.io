@@ -1,9 +1,10 @@
 <template>
-  <div class="kd-screen">
+  <div class="kd-screen kd-playing">
     <KidsWater />
     <div class="kd-top">
       <button class="kd-back" aria-label="Back" @click="emit('back')"><KidsIcon name="back" /></button>
-      <h1 class="kd-big">The Pawn Game</h1>
+      <h1>The Pawn Game</h1>
+      <div v-if="end == 'won'" class="kd-stars"><KidsIcon name="star" :size="30" /><KidsIcon name="star" :size="40" /><KidsIcon name="star" :size="30" /></div>
     </div>
     <KidsBubble :say="say"><KidsFigure :name="him.kind" :width="98" /></KidsBubble>
     <KidsBoard :cells="cells" :mover="mover" :shake="shake" :shout="shout" @tap="(s) => tap(number(s))" />
@@ -11,18 +12,15 @@
       <button class="kd-plain" @click="showWay"><KidsIcon name="bulb" :size="36" />Show me</button>
       <button class="kd-plain" @click="oops"><KidsIcon name="undo" />Oops!</button>
     </div>
-    <div v-else class="kd-under-board">
-      <div v-if="end == 'won'" class="kd-stars"><KidsIcon name="star" :size="42" /><KidsIcon name="star" :size="54" /><KidsIcon name="star" :size="42" /></div>
-      <div class="kd-two">
-        <button class="kd-go" @click="start">Again!</button>
-        <button class="kd-plain" @click="emit('back')">Somebody else</button>
-      </div>
+    <div v-else class="kd-under-board kd-two">
+      <button class="kd-go" @click="start">Again!</button>
+      <button class="kd-plain" @click="emit('back')">Somebody else</button>
     </div>
   </div>
 </template>
 
 <script setup>
-  // The Pawn Game of Fun Screen (kids/pawnRace.js): the child is White, and Penny is one of the pawns
+  // The Pawn Game of Fun Screen (kids/pawnRace.js): the child is White
   import { ref, computed } from 'vue'
   import KidsBoard from './KidsBoard.vue'
   import KidsBubble from './KidsBubble.vue'
@@ -71,7 +69,7 @@
       shown.value = []
       if (mine.some((m) => m[0] == i)) {
         from.value = from.value == i ? -1 : i
-        say.value = from.value < 0 ? "Pick a pawn." : there == "p" ? "Go, Penny! Tap a dot." : "Good pick! Tap a dot."
+        say.value = from.value < 0 ? "Pick a pawn." : "Good pick! Tap a dot."
         return
       }
       from.value = -1
@@ -113,7 +111,7 @@
     }
     turn.value = other
     shouting(ate != "." ? "MUNCH!" : "", 1000)
-    say.value = ate == "p" ? "Penny is out! Her friends keep running!" : mine ? (ate != "." ? him.ouch : any(him.think)) : ate != "." ? him.munch : any(him.move)
+    say.value = mine ? (ate != "." ? him.ouch : any(him.think)) : ate != "." ? him.munch : any(him.move)
     if (mine) later(ate != "." ? 1500 : 1100, () => go(choose(pos.value, "b", props.rival)), "his")
   }
   function oops() {
@@ -129,12 +127,12 @@
     say.value = pos.value[m[1]] != "." ? "Psst! There is a snack!" : "Psst! Try this one."
   }
 
-  const LOOKS = { w : "pawn", p : "penny", b : "black" }, SAID = { w : ", your pawn", p : ", Penny", b : ", black pawn" }
+  const SAID = { w : ", your pawn", b : ", black pawn" }
   const cells = computed(() => {
     const mine = from.value < 0 ? [] : movesOf(pos.value, "w").filter((m) => m[0] == from.value).map((m) => m[1])
     return ORDER.map((square) => {
       const i = number(square), c = move.value?.[0] == i ? "." : pos.value[i], can = mine.includes(i)
-      return { square, figure : i == crowned.value && white(c) ? (c == "p" ? "queenPenny" : "goldQueen") : LOOKS[c] || "", dot : can && c == ".",
+      return { square, piece : c == "." ? "" : c + (i == crowned.value ? "q" : "p"), dot : can && c == ".",
                bg : last.value.includes(i) ? (isDark(square) ? "#d9b93c" : "#fbe58f") : colour(square),
                ring : shown.value.includes(i) || can && c != "." ? HINT : i == from.value ? "#ffd23f" : "",
                label : square + (SAID[c] || "") + (can ? ", you can go here" : "") }
@@ -143,7 +141,7 @@
   const mover = computed(() => {
     if (!move.value) return null
     const [x, y] = between(nameOf(move.value[0]), nameOf(move.value[1]), smooth(t.value))
-    return { figure : LOOKS[pos.value[move.value[0]]], x, y : y - 18 * Math.sin(Math.PI * t.value), width : 50, up : 27 }
+    return { piece : pos.value[move.value[0]] + "p", x, y : y - 18 * Math.sin(Math.PI * t.value) }
   })
   const shake = computed(() => bonk.value < 1 ? `translateX(${(6 * Math.sin(bonk.value * 22) * (1 - bonk.value)).toFixed(1)}px)` : "none")
 </script>

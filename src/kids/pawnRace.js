@@ -1,9 +1,9 @@
 // The Pawn Game of the kids' version (Fun Screen): pawns only, and no kings, so there is no check to
 // explain. The first pawn across wins; when nobody can move it's a tie. (First Steps has its own,
 // with kings: composables/pawnGame.js.)
-// A position is a string of 64 (a1, b1 ... h8): w, p (Penny, a white pawn too), b, or a dot.
-export const START = '.'.repeat(8) + 'wwwwpwww' + '.'.repeat(32) + 'bbbbbbbb' + '.'.repeat(8);
-export const white = (c) => c == 'w' || c == 'p';
+// A position is a string of 64 (a1, b1 ... h8): w, b, or a dot.
+export const START = '.'.repeat(8) + 'wwwwwwww' + '.'.repeat(32) + 'bbbbbbbb' + '.'.repeat(8);
+export const white = (c) => c == 'w';
 export function movesOf(pos, side) {
   const out = [], up = side == 'w' ? 8 : -8, home = side == 'w' ? 1 : 6;
   for (let i = 0; i < 64; i++) {

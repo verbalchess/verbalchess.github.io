@@ -5,6 +5,7 @@
 //
 // A round: at (where the piece stands), goals (squares to get to; one with a black piece on it is a
 // snack, the others have a star), friends and foes { square : piece }, say, yes, cheer.
+//   board: how the piece looks on the usual board, said under the story.
 //   slow: a pawn's first step is only one square. flee: any safe square will do. as: another piece
 //   for this round. shout: a word as the round starts.
 
@@ -13,6 +14,7 @@ const PAWNS = { a2 : "p", b2 : "p", c2 : "p", d2 : "p", e2 : "p", f2 : "p", g2 :
 export const LESSONS = {
   penny : { title : "Little Penny", name : "Penny", piece : "p", figure : "penny", go : "Go, Penny!",
     tale : "This is Penny the pawn. Pawns are the smallest pieces on the board.\nBut Penny has a BIG dream. She wants to be a queen!",
+    board : "On the board, Penny takes off her bow. She looks like this!",
     rounds : [
       { at : "e2", goals : ["e3"], slow : true, say : "Help Penny take her first step!", yes : "She did it! One tiny step." },
       { at : "e2", goals : ["e4"], say : "On her first move, she can zoom TWO!", yes : "Zoom, zoom! Look at her go!" },
@@ -21,6 +23,7 @@ export const LESSONS = {
 
   rook : { title : "Rumble the Rook", name : "Rumble", piece : "r", figure : "rook", go : "Beep beep!",
     tale : "BEEP BEEP! Here comes Rumble the rook. He's a truck!\nTrucks go straight, as far as they like. But no turning on the way!",
+    board : "On the board, Rumble hides his wheels. He looks like this!",
     no : { way : "Trucks only drive straight!", blocked : "SCREECH! Trucks can't jump over friends.", shout : "SCREECH!" },
     rounds : [
       { at : "d2", goals : ["d7"], say : "Straight up the road. Vroom!", yes : "Beep beep! What a drive!", cheer : "VROOM!" },
@@ -30,6 +33,7 @@ export const LESSONS = {
 
   bishop : { title : "Slink the Bishop", name : "Slink", piece : "b", figure : "bishop", go : "Shhh... go!",
     tale : "Shhh! This is Slink the bishop. He's very sneaky.\nHe never walks straight. He only sneaks on the slant. Nobody sees him coming!",
+    board : "On the board, Slink wears a disguise. He looks like this!",
     no : { way : "Shhh! Slink only sneaks on the slant.", blocked : "Oops! Slink can't sneak past a friend.", shout : "OOPS!" },
     rounds : [
       { at : "c1", goals : ["g5"], say : "Sneak on the slant. Shhh!", yes : "Nobody saw a thing!", cheer : "SNEAK!" },
@@ -39,6 +43,7 @@ export const LESSONS = {
 
   queen : { title : "The Queen", name : "The queen", piece : "q", figure : "queen", go : "Make way!",
     tale : "Make way! Here comes the queen.\nShe drives straight like a truck. She sneaks on the slant. She can do almost anything. And she KNOWS it!",
+    board : "On the board, she looks like this. \"Perfect,\" said the queen.",
     no : { way : "Hmph! Queens don't jump like knights.", blocked : "Hmph! Somebody is in the queen's way.", shout : "HMPH!", munch : "MINE!" },
     rounds : [
       { at : "d1", goals : ["d8"], say : "Straight, like a truck. Easy!", yes : "\"Of course,\" said the queen.", cheer : "EASY!" },
@@ -48,6 +53,7 @@ export const LESSONS = {
 
   king : { title : "The Scaredy King", name : "The king", piece : "k", figure : "king", go : "Be brave!",
     tale : "Eek! This is the king. He's the most important piece!\nBut he's a scaredy-cat. He only takes tiny steps. And he never steps into danger.",
+    board : "On the board, he looks like this. You can't see him shaking!",
     no : { way : "Tiny steps only! He has short legs.", blocked : "EEK! Not there! The truck will get him!", shout : "EEK!" },
     rounds : [
       { at : "e1", goals : ["e3"], say : "Tiny steps. Tip... toe...", yes : "Phew! That was far. For him.", cheer : "PHEW!" },
@@ -56,12 +62,12 @@ export const LESSONS = {
       { at : "d4", goals : ["e5"], foes : { e5 : "r" }, say : "That truck drove too close. Nobody is guarding it...", yes : "The scaredy-cat ate a TRUCK!" }] },
 
   knight : { title : "The Knight", name : "Hop", piece : "n", figure : "hop",
-    no : { way : "Two, then one. Tap a lily pad!", blocked : "A friend is there. Tap a lily pad!", shout : "" },
+    no : { way : "Two, then one. Tap a dot!", blocked : "A friend is there. Tap a dot!", shout : "" },
     rounds : [
-      { at : "d4", goals : ["e6"], say : "Hop jumps two, then one. Tap the star!", yes : "Yes! You got it!", cheer : "BOING!" },
+      { at : "d4", goals : ["e6"], say : "On the board, Hop is a horse! Two, then one.", yes : "Yes! You got it!", cheer : "BOING!" },
       { at : "b1", goals : ["c3"], friends : { a1 : "r", c1 : "b", d1 : "q", e1 : "k", f1 : "b", h1 : "r", ...PAWNS }, say : "Friends in the way? Hop jumps over them!", yes : "BOING! Right over their heads!", cheer : "BOING!" },
       { at : "c3", goals : ["f4"], say : "This star is two jumps away.", yes : "Two big jumps! Good legs, Hop!", cheer : "BOING!" },
-      { at : "g1", goals : ["f3"], as : "knight", friends : { a1 : "r", b1 : "n", c1 : "b", d1 : "q", e1 : "k", f1 : "b", h1 : "r", ...PAWNS }, say : "This is the knight. It jumps just like Hop!", yes : "You know the knight!", cheer : "BOING!" }] },
+      { at : "g1", goals : ["f3"], friends : { a1 : "r", b1 : "n", c1 : "b", d1 : "q", e1 : "k", f1 : "b", h1 : "r", ...PAWNS }, say : "Real games start like this. Jump to the star!", yes : "You know the knight!", cheer : "BOING!" }] },
 
   crown : { title : "Queen Penny", name : "Penny", piece : "p", figure : "penny", go : "Go, Penny!",
     tale : "Penny the pawn walked all the way across. Her feet hurt. Her bow is crooked.\nBut look! Just ONE more step...",
@@ -70,7 +76,4 @@ export const LESSONS = {
       { at : "e8", goals : ["a4", "h4", "e2"], as : "queenPenny", say : "Now she can zoom anywhere! Get all the stars.", yes : "Long live Queen Penny!", cheer : "TA-DA!" }] }
 }
 
-// how a white friend or a black piece looks
-export const FRIENDS = { p : "pawn", r : "rook", b : "bishop", q : "queen", k : "king", n : "knight" }
-export const FOES = { p : "black", r : "blackRook" }
 export const WORDS = { p : "pawn", r : "rook", b : "bishop", q : "queen", k : "king", n : "knight" }

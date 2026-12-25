@@ -1,10 +1,13 @@
-// What the boards of Fun Screen share: squares of 45, their colours, and movement
+// What the boards of Fun Screen share: squares of 48 (with the edge, all of the 390 of a phone), their colours, and movement
 import { onBeforeUnmount } from 'vue'
+import { boardColorScheme } from '@/composables/boardColors.js'
+import { useConnectionStore } from '@/stores/connectionStore'
 
-export const SQUARE = 45
+export const SQUARE = 48
 export const ORDER = [..."87654321"].flatMap((r) => [..."abcdefgh"].map((f) => f + r))
 export const isDark = (s) => ("abcdefgh".indexOf(s[0]) + Number(s[1])) % 2 == 1
-export const colour = (s) => isDark(s) ? "#6dbb62" : "#e3f6d5"
+// the board colors picked in Preferences
+export const colour = (s) => boardColorScheme(useConnectionStore().getBoardColors)[isDark(s) ? "dark" : "light"]
 export const HINT = "#ff5a1f"
 // the middle of a square, on the board
 export const middle = (s) => [SQUARE * ("abcdefgh".indexOf(s[0]) + 0.5), SQUARE * (8 - Number(s[1]) + 0.5)]
