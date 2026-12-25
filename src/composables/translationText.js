@@ -16764,6 +16764,38 @@ const phraseJson =
         "de": "jede Wertung",
         "it": "qualsiasi livello",
         "pt": "qualquer nível"
+    },
+    {
+        "en": "Intermediate",
+        "es": "Intermedio",
+        "fr": "Intermédiaire",
+        "de": "Fortgeschrittene",
+        "it": "Intermedio",
+        "pt": "Intermediário"
+    },
+    {
+        "en": "Advanced",
+        "es": "Avanzado",
+        "fr": "Avancé",
+        "de": "Fortgeschritten",
+        "it": "Avanzato",
+        "pt": "Avançado"
+    },
+    {
+        "en": "Expert",
+        "es": "Experto",
+        "fr": "Expert",
+        "de": "Experte",
+        "it": "Esperto",
+        "pt": "Especialista"
+    },
+    {
+        "en": "Master",
+        "es": "Maestro",
+        "fr": "Maître",
+        "de": "Meister",
+        "it": "Maestro",
+        "pt": "Mestre"
     }
 ]
 
