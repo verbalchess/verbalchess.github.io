@@ -4,6 +4,10 @@
 // scripts/book_texts.py lists the texts and checks a translation. A book is offered in a
 // language when its file is there. Only that one file is downloaded.
 
+// Fun Text (Preferences > Kids' Version) is one more translation, from English to kids' words:
+// src/lessons/kids/<book>.json. A book without one stays as it is.
+import { kidsWordsOn } from '@/kids/kidsText.js'
+
 const FILES = import.meta.glob("./*/*.json")
 const FIELDS = ["title", "name", "label", "intro", "ask", "hint", "say", "leadSay", "end", "by"]      // (as book_texts.py)
 
@@ -11,8 +15,8 @@ export const bookIsIn = (bookId, language) => language == "en" || `./${language}
 
 // the book with its texts translated (a text without a translation stays in English)
 export async function translatedBook(book, bookId, language) {
-  const load = FILES[`./${language}/${bookId}.json`]
-  if (language == "en" || !load) return book
+  const load = FILES[`./${language != "en" ? language : kidsWordsOn() ? "kids" : ""}/${bookId}.json`]
+  if (!load) return book
   const texts = (await load()).default
   const t = (text) => texts[text] || text
   const walk = (o) => {
