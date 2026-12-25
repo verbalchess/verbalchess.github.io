@@ -13,11 +13,17 @@
 //     something (a game, a lesson, a code being fetched from the email)
 //   - on the way back after an hour away, whatever the screen
 // If the app is closed first, the next time it's opened is the new version.
+//
+// An old copy can still be running when its files are gone from the site and from the
+// device: the screens that load when they're first opened (the lessons) then can't, and a
+// tap did nothing. The page is loaded again, which brings the new version.
 import { registerSW } from 'virtual:pwa-register'
 
 const LOOK_GAP_MS = 5 * 60 * 1000
 const LOOK_EVERY_MS = 30 * 60 * 1000
 const LONG_AWAY_MS = 60 * 60 * 1000
+const FILES_GONE = "filesGoneReload"       // when the page was last loaded again for that
+const FILES_GONE_GAP_MS = 60 * 1000    // not over and over: then the error is reported
 const MENU_PAUSE_MS = 1000            // on the menu this long: not just passing through
 
 let updateApp = null
@@ -50,7 +56,28 @@ function look() {
   registration.update().catch(() => {})       // no connection: the next time
 }
 
+// A screen's file couldn't be loaded (Vite's own event). Without a connection a reload
+// wouldn't help. preventDefault: it's dealt with, so it isn't reported as an error.
+function filesGone(event) {
+  if (navigator.onLine === false)
+    return
+  try {
+    if (Date.now() - Number(sessionStorage.getItem(FILES_GONE) || 0) < FILES_GONE_GAP_MS)
+      return
+    sessionStorage.setItem(FILES_GONE, String(Date.now()))
+  } catch (e) {
+    return                              // can't tell whether it has just been tried
+  }
+  event.preventDefault()
+  if (waiting)
+    switchNow()
+  else
+    location.reload()
+}
+
 export function startAppUpdates() {
+  window.addEventListener('vite:preloadError', filesGone)
+
   updateApp = registerSW({
     onNeedRefresh() {
       waiting = true
