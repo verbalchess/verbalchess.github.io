@@ -88,6 +88,9 @@ of the app on any other site speaks with the device's own voices.
   repository's `speech-models` release, or from Alpha Cephei if that's
   missing. The *Speech models* workflow (run by hand from the Actions tab)
   refreshes the release.
+- **Kids' versions** (a trial, English only): `?ui=fun` opens Fun Screen,
+  `?ui=fun_text` the usual screens with kids' words, `?ui=original` the usual
+  program. The choice is saved, as in Preferences > Kids' Version.
 - **Preview**: features not public yet (now: Visualization and Puzzles)
   are in the published build but hidden from the main menu. Open the app
   once with `?preview=on` to see them on that device; `?preview=off` hides

@@ -29,7 +29,7 @@ import { storage, isReadOnly } from '@/composables/profileStorage.js'
 
 // localStorage keys logged as "option.<key>" / "secret.<key>" (connectionStore.js)
 export const SYNCED_OPTIONS = ["engineOptions", "lichessOptions", "friendOptions", "languageInUse",
-  "languageIncludingSystem", "dark", "pieceStyle", "boardColors", "coordinateLocation", "fileWords"]
+  "languageIncludingSystem", "dark", "pieceStyle", "boardColors", "coordinateLocation", "fileWords", "kidsLook"]
 export const SYNCED_SECRETS = ["lichessAccessToken", "lichessUserid"]
 
 function storeItem(key, value) {

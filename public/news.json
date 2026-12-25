@@ -1,6 +1,13 @@
 {
   "items": [
     {
+      "id": "2026-12-books-six-languages",
+      "date": "2026-12-25",
+      "audience": "standalone",
+      "title": "The two interactive books, now in six languages",
+      "text": "Chess Fundamentals by Capablanca and Common Sense in Chess by Lasker are now in French, German, Italian and Portuguese, as well as English and Spanish. That's 128 lessons by two World Champions. You find the moves on the board, and you see why they work. They're free.\n\nYou'll find them under Learn & My Games, then Interactive Books."
+    },
+    {
       "id": "2026-12-first-openings",
       "date": "2026-12-24",
       "audience": "standalone",

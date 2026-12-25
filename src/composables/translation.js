@@ -3,6 +3,7 @@ import { getLanguageString } from "@/composables/translationText";
 import { brand, IS_CHESSVIS } from "@/composables/appFlavour.js";
 import { storage } from "@/composables/profileStorage.js";
 import { VOICE_POSSIBLE } from "@/composables/voicePossible.js";
+import { kidsWords } from "@/kids/kidsText.js";
 
 // Button labels are translated word by word ("Give Up": "rendir arriba"), the words a
 // voice user says (Henry: a compromise, for the other languages). With voice off (the
@@ -152,7 +153,7 @@ export function translateEnglishWords(string,isWordList,asIs) {
 
 export function translatePhrase(string) {
   if (languageInUse == "en")
-    return brand(string)
+    return brand(kidsWords(string))         // (Fun Text, when it's on)
   const oneString = phraseMap.get(string)
   if (oneString == null)
       return brand(string.toUpperCase())
