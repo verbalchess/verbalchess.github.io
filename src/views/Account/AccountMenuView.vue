@@ -191,7 +191,7 @@
   const kidsHere = !useServer && kidsOffered(connectionStore.getLanguageInUse)
   const look = ref(kidsLook(connectionStore.getLanguageInUse))
   const lookName = (which) => translatePhrase({ original : "Original", text : "Fun Text", screen : "Fun Screen" }[which])
-  const LOOK_SAYS = { original : "", text : ": " + translatePhrase("the same screens, with kids' words (First Steps, for now)"), screen : ": " + translatePhrase("Hop's pond, for ages 6 to 9") }
+  const LOOK_SAYS = { original : "", text : ": " + translatePhrase("the same screens, with kids' words (First Steps and First Openings, for now)"), screen : ": " + translatePhrase("Hop's pond, for ages 6 to 9") }
   const kidsTitle = translatePhrase("Kids' Version")
   const kidsChoices = LOOKS.map((which, index) => ({ index, id : which, radio : which, name : index + 1 + " - " + lookName(which) + LOOK_SAYS[which], words : ["one", "two", "three"][index] }))
   const kidsWordsSpoken = ref(""), kidsWordsSpokenTrigger = ref(0)

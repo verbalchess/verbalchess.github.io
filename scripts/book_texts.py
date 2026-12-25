@@ -4,6 +4,7 @@ The books' texts (Learn > Chess Fundamentals, Common Sense in Chess), for transl
 
 A translation is src/lessons/<language>/<book>.json: { "English text" : "the translation" }.
 The app shows a book in a language when its file is there (LessonsView.vue, LearnMenuView.vue).
+src/lessons/kids/<book>.json is the same for Fun Text: kids' words, in English (--check kids).
 Moves and positions aren't in it: they stay with the English book, so correcting a move needs
 no new translation, and correcting a sentence needs just that sentence.
 

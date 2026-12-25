@@ -37,6 +37,7 @@
           <div id="lesson-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <!-- the moves so far stay at the top while the text scrolls (Henry, Dec 23) -->
             <div class="le-top">
+              <ReadAloudButton :text="newWords" />
               <div class="le-heading">{{ heading }}</div>
               <div v-if="soFar.length && mode != ALONE" id="lesson-moves" role="group" :aria-label="movesSoFar">
                 <template v-for="(m, i) in soFar" :key="i"><span :class="{ 'le-m-line' : m.line, 'le-m-last' : i == soFar.length - 1 }">{{ m.text }}</span>{{ " " }}</template>
@@ -106,6 +107,7 @@
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
+  import ReadAloudButton from '@/kids/ReadAloudButton.vue'
   import MoveList from '@/components/MoveList.vue'
   import ScoresPanel from '@/components/ScoresPanel.vue'
   import { useConnectionStore } from '@/stores/connectionStore'
@@ -298,6 +300,13 @@
   // (paler: all before the last answer, and every question but the last)
   const isOld = (x) => x.n < nowAt.value - 1 || (x.kind == "le-ask" && x != record.value.findLast((y) => y.kind == "le-ask"))
   const lastAsk = (list) => list.findLastIndex((x) => x.kind == "le-ask")
+  // what the speaker of Fun Text reads: what came after the last right answer, without bare moves ("Nf3")
+  const newWords = computed(() => {
+    if (mode.value == ALONE) return [told.value, feedback.value, hintText.value].filter(Boolean).join(" ")
+    const list = (aside.value ? aside.value.said : record.value).filter((x) => !x.line), right = list.findLastIndex((x) => /^✓/.test(x.text))
+    const texts = list.slice(right + 1).map((x) => x.text.replace(/^[✓✗] /, "")).filter((text) => !/^(\d+\.+ ?)?(O-O(-O)?|[KQRBN]?[a-h1-8]{0,2}x?[a-h][1-8](=[QRBN])?)[+#]?$/.test(text))
+    return [aside.value && right < 0 && aside.value.line.ask, ...texts].filter(Boolean).join(" ")
+  })
   const yourMove = ref("")             // whose move it is, over the question
   function explain(text) {
     told.value = text
@@ -1082,7 +1091,7 @@
 .le-count { font-weight: 400; opacity: 0.75; }
 .le-choices { display: flex; justify-content: center; gap: 14px; margin: 16px 8px; }
 .le-heading { font-weight: 600; font-size: 17px; margin: 6px 0; opacity: 0.9; }
-.le-top { position: sticky; top: 0; z-index: 3; padding-bottom: 6px; background: var(--ion-background-color, #fff); border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+.le-top { display: flow-root; position: sticky; top: 0; z-index: 3; padding-bottom: 6px; background: var(--ion-background-color, #fff); border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
 #lesson-moves { max-height: 96px; overflow-y: auto; margin: 0 12px; font-size: 16px; line-height: 24px; text-align: left; }
 @media (max-width: 600px) { #lesson-moves { max-height: 44px; font-size: 15px; line-height: 22px; } }
 #lesson-moves span { white-space: nowrap; }

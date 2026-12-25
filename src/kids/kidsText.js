@@ -172,6 +172,18 @@ const KIDS = {
   "The same position came up three times. It's a draw." : "Didn't we see this before? Three times! It's a tie.",
   "Fifty moves each without a capture or a pawn move. It's a draw." : "Fifty moves and nobody munched anything! It's a tie.",
 
+  // ---- the lessons of the books (LessonsView; the First Openings themselves: lessons/kids)
+  "Not that one. Try again." : "Oops, not that one. Try again!",
+  "There is a better move. Try again." : "Ooh, there's an even better one! Try again.",
+  "That can be played too." : "Good one! That works, too.",
+  "That works too." : "Good one! That works, too.",
+  "That gives too much away." : "Careful! He gets a big snack.",
+  "That's stalemate: a draw." : "Oops! He's stuck. That's a tie.",
+  "Now it's only a draw." : "Oops! Now it's only a tie.",
+  "Let's follow the book's move" : "Let's do the book's move",
+  "Play it on, against the computer." : "Now keep playing! The computer moves for him.",
+  "Added. You'll practice it in the Daily Drill." : "Got it! You can practice it in the Daily Drill.",
+
   // ---- the names in the menus. (Not short words such as Easy or Draw: other screens use them too)
   "Set Up the Board" : "Line Everybody Up",
   "Find the Square" : "Who Lives Where?",
