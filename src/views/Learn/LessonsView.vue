@@ -37,7 +37,7 @@
           <div id="lesson-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <!-- the moves so far stay at the top while the text scrolls (Henry, Dec 23) -->
             <div class="le-top">
-              <ReadAloudButton :text="newWords" />
+              <ReadAloudButton :text="showState == SHOW_LESSON ? newWords : ''" />
               <div class="le-heading">{{ heading }}</div>
               <div v-if="soFar.length && mode != ALONE" id="lesson-moves" role="group" :aria-label="movesSoFar">
                 <template v-for="(m, i) in soFar" :key="i"><span :class="{ 'le-m-line' : m.line, 'le-m-last' : i == soFar.length - 1 }">{{ m.text }}</span>{{ " " }}</template>
