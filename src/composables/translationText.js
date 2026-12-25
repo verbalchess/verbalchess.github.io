@@ -16740,6 +16740,14 @@ const phraseJson =
         "de": "Erste Eröffnungen",
         "it": "Prime aperture",
         "pt": "Primeiras aberturas"
+    },
+    {
+        "en": "Added. You'll practice it in the Daily Drill.",
+        "es": "Añadida. La practicarás en la Práctica diaria.",
+        "fr": "Ajoutée. Vous la travaillerez dans l'Entraînement du jour.",
+        "de": "Hinzugefügt. Du übst sie im Täglichen Training.",
+        "it": "Aggiunta. La eserciterai nell'Allenamento quotidiano.",
+        "pt": "Adicionada. Você vai praticá-la no Treino diário."
     }
 ]
 

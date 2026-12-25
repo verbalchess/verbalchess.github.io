@@ -14,6 +14,7 @@
 //   beginner for new players: side lines are "Extra" and play by themselves. It's in the First
 //            Steps menu, not in Interactive Books
 //   own      it has a button of its own in Learn
+//   repertoire  its lessons are openings: each can be added to the repertoires (toRepertoire.js)
 //   openKey  where the chapters left open are kept
 // Only the book that's opened is loaded.
 
@@ -27,7 +28,7 @@ export const BOOKS = [
   { id : "first_steps", menu : "First Lessons", words : ["lessons", "first"], beginner : true,
     where : "/firststeps", help : "first_steps", openKey : "lessonsOpen.first_steps",
     load : () => import('./first_steps.json') },
-  { id : "first_openings", menu : "First Openings", words : ["openings"], beginner : true, own : true,
+  { id : "first_openings", menu : "First Openings", words : ["openings"], beginner : true, own : true, repertoire : true,
     where : "/firstopenings", help : "first_openings", openKey : "lessonsOpen.first_openings",
     load : () => import('./first_openings.json') },
 ]

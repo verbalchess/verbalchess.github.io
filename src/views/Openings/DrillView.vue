@@ -61,6 +61,7 @@
   // Voice: moves as in a game ("e4", "knight f3"), "command hint",
   // "command next", "command explain", "command done".
 
+  import { menuToReturnTo } from '@/composables/menuReturn.js'      // (First Openings opens it too)
   import { IonPage, IonContent, IonIcon } from '@ionic/vue'
   import { thumbsUp, star } from 'ionicons/icons'
   import { ref, watch, nextTick } from 'vue'
@@ -276,7 +277,7 @@ import { storage } from '@/composables/profileStorage.js'
       busy = true
       availableMoves.value = []
       setTimeout(() => {
-        if (line.moves[ply] != m)
+        if (line?.moves[ply] != m)               // (Done, meanwhile)
           return
         const before = chess.fen()
         const move = chess.move({ from : m.uci.slice(0, 2), to : m.uci.slice(2, 4), promotion : m.uci[4] })
@@ -470,7 +471,7 @@ import { storage } from '@/composables/profileStorage.js'
   function done() {
     line = null
     finished = true
-    emit("where-next", "/openingsmenu")
+    emit("where-next", menuToReturnTo("/repertoiredrill", "/openingsmenu"))
   }
 
   function toplineClick(what) {
