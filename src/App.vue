@@ -489,6 +489,9 @@
     >
     </PasswordResetView>
   </div>
+  <div v-if="showState == SHOW_EYEGAZE_LANDING || showState == SHOW_EYEGAZE_LANDING_FROM_MAIN" :key="showTrigger">
+    <EyeGazeLandingView @where-next="whereNext" :fromMainPage="showState == SHOW_EYEGAZE_LANDING_FROM_MAIN" />
+  </div>
   <div v-if="showState == SHOW_NEW_LANDING_PAGE || showState == SHOW_NEW_LANDING_PAGE_FROM_MAIN" :key="showTrigger">
     <ChessVisLandingView v-if="IS_CHESSVIS" @where-next="whereNext"
                   :fromMainPage="showState == SHOW_NEW_LANDING_PAGE_FROM_MAIN">
@@ -611,6 +614,7 @@
   import DisplayLandingPageView from '@/views/DisplayLandingPageView.vue';
   import NewLandingPageView from '@/views/NewLandingPageView.vue';
   import ChessVisLandingView from '@/views/ChessVisLandingView.vue';   // the ChessVis build's
+  import EyeGazeLandingView from '@/views/EyeGazeLandingView.vue';     // EyeGaze Chess's (?a=eyegaze)
   import { IS_CHESSVIS } from '@/composables/appFlavour.js'
   import { autoPullOldChessvis, autoPullRunning, movedNoticeDue } from '@/composables/chessvisImport.js'
   import ChessvisMovedNotice from '@/components/ChessvisMovedNotice.vue'
@@ -631,7 +635,7 @@
   import { verifyMp3NameLanguage } from '@/composables/mp3Support.js'
   import { openMicrophone, setAudioSessionType } from '@/composables/micAudioRoute.js'
   import { tellVoiceMissing } from '@/composables/voicePossible.js'
-  import { isEyeGaze } from '@/composables/eyegaze.js'
+  import { isEyeGaze, eyeGazeLandingDue } from '@/composables/eyegaze.js'
   import DeleteAccountView from '@/views/Account/DeleteAccountView.vue';
   import EmailVerifyView from '@/views/Account/EmailVerifyView.vue';
 
@@ -713,6 +717,8 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_LANDING_PAGE = 31
   const SHOW_NEW_LANDING_PAGE = 32
   const SHOW_NEW_LANDING_PAGE_FROM_MAIN = 33
+  const SHOW_EYEGAZE_LANDING = 330
+  const SHOW_EYEGAZE_LANDING_FROM_MAIN = 331
 
   const SHOW_PASSWORD_RESET = 40
   const SHOW_EMAIL_VERIFIED = 43
@@ -2166,6 +2172,9 @@ import { storage } from '@/composables/profileStorage.js'
         //console.log("show landing page")
         showState.value = SHOW_NEW_LANDING_PAGE_FROM_MAIN
         break
+      case "/eyegazelanding" :           // EyeGaze Overview on its main menu
+        showState.value = SHOW_EYEGAZE_LANDING_FROM_MAIN
+        break
       default :
         console.log("******************** unknown route -> ",destination)
         break
@@ -2462,8 +2471,8 @@ import { storage } from '@/composables/profileStorage.js'
     // in the Android app, never the landing page, also after a reload (no ?a= then)
     if (inNativeApp())
       startOnLandingPage = "no"
-    // EyeGaze Chess (?a=eyegaze, composables/eyegaze.js): straight to its short menu. The
-    // landing pages have small things to click; its own landing page comes later
+    // EyeGaze Chess (?a=eyegaze, composables/eyegaze.js): never these landing pages, which
+    // have small things to click. It has its own (EyeGazeLandingView), shown below
     if (isEyeGaze())
       startOnLandingPage = "no"
     
@@ -2491,7 +2500,10 @@ import { storage } from '@/composables/profileStorage.js'
       // a button on the ChessVis landing page asked for a screen (Set Up Dropbox: /datamenu)
       let afterLanding = null
       try { afterLanding = sessionStorage.getItem("afterLanding"); sessionStorage.removeItem("afterLanding") } catch (e) {}
-      whereNext(afterLanding == "/datamenu" ? afterLanding : "/main_or_urlaction")
+      if (eyeGazeLandingDue())          // EyeGaze Chess, the first time (or ?a=eyegazelanding)
+        showState.value = SHOW_EYEGAZE_LANDING
+      else
+        whereNext(afterLanding == "/datamenu" ? afterLanding : "/main_or_urlaction")
     }
     else if (nativeListens(languageInUse)) {
       // the Android app listens (nativeBridge.js): straight in, as with touch only; the

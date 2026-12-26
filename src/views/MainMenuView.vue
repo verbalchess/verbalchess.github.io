@@ -587,7 +587,8 @@ const mainTiles = computed(() => {
     return [
       { label : translatePhrase("Play Computer"), sub : translatePhrase("Play Stockfish and Maia"), go : "/enginemenu" },
       { label : translatePhrase("Play Lichess"), sub : translatePhrase("Challenge Players Everywhere"), go : "/lichessmenu" },
-      { label : translateEnglishWords("Preferences"), sub : profileLabel(), go : "/accountmenu" }
+      { label : translateEnglishWords("Preferences"), sub : profileLabel(), go : "/accountmenu" },
+      { label : translatePhrase("EyeGaze Overview"), sub : translatePhrase("What it is and how it works"), go : "/eyegazelanding" }
     ]
   // Puzzles and Visualization first (Standalone; the server version's link to it is last)
   if (preview) {

@@ -95,7 +95,9 @@ of the app on any other site speaks with the device's own voices.
   turns it on and keeps it on that device, for people who play with an eye
   tracker. The toolbar is twice as high and has Done, and Up and Down under
   a long list; lists are big blocks; the menus are short; there is no voice.
-  Preferences > Board & Pieces > EyeGaze Chess turns it off. The code starts in `src/composables/eyegaze.js`.
+  Preferences > Board & Pieces > EyeGaze Chess turns it off. The first visit
+  shows its landing page (`EyeGazeLandingView.vue`); `?a=eyegazelanding`
+  always shows it. The code starts in `src/composables/eyegaze.js`.
 - **Preview**: features not public yet (now: Visualization and Puzzles)
   are in the published build but hidden from the main menu. Open the app
   once with `?preview=on` to see them on that device; `?preview=off` hides
