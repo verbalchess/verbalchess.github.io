@@ -715,11 +715,11 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setLichessAccessToken(token) {
       this.lichessAccessToken = token
-      keepSynced("secret.lichessAccessToken", "lichessAccessToken", token)
+      storage.setItem("lichessAccessToken", token)      // on this device only: never logged or synced
     },
     setLichessUserid(userid) {
       this.lichessUserid = userid
-      keepSynced("secret.lichessUserid", "lichessUserid", userid)
+      storage.setItem("lichessUserid", userid)          // (the same)
     },
     setPlayComputerGameId(playComputerGameId) {
       this.playComputerGameId = playComputerGameId

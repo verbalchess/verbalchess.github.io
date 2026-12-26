@@ -20,7 +20,7 @@
 // until the user disconnects it. The tokens stay on this device; they aren't
 // part of the synced data.
 
-import { thisDevice, allChanges, mergeChanges, flushLog, onLocalChange } from '@/composables/userData.js'
+import { thisDevice, allChanges, mergeChanges, flushLog, onLocalChange, removeKeptSignIns, monthsToResend, monthsResent } from '@/composables/userData.js'
 import { storage, isReadOnly, asReceived, removeFromAllProfiles } from '@/composables/profileStorage.js'
 import { profileSyncFolder, mergeProfileList, forgetProfileLinks } from '@/composables/profiles.js'
 
@@ -339,6 +339,11 @@ async function doSync() {
     // ours: each month whose count of changes isn't what was last sent
     await flushLog()
     const sentCounts = readJson(SENT_KEY, {})
+    // and the months that held a sign-in, sent again without it (userData.js removeKeptSignIns)
+    await removeKeptSignIns()
+    const again = monthsToResend()
+    for (const month of again)
+      delete sentCounts[month]
     const byMonth = {}
     for (const change of await allChanges())
       if (change.d == device.id)
@@ -353,6 +358,8 @@ async function doSync() {
       sentCounts[month] = changes.length
       writeJson(SENT_KEY, sentCounts)
     }
+    if (again.length)
+      monthsResent()
     const now = Date.now()
     if (sent > 0 || !lastSyncTime())
       await upload(folder + "/" + device.id + "/device.json", JSON.stringify({ name : device.name, synced : new Date(now).toISOString() }))

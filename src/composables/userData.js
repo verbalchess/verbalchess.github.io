@@ -29,6 +29,20 @@ let applying = false                // applying another device's change: don't l
 let queue = Promise.resolve()       // writes to the log, in order
 
 const setAppliers = []              // [prefix, apply(rest, value)]
+
+// Sign-ins are never in the log (Henry, Dec 26): it goes to the person's Dropbox and into
+// their backup file, and a sign-in belongs on the device where it was made. Until 4.1.66
+// the Lichess sign-in was logged as "secret.lichessAccessToken" and "secret.lichessUserid".
+// A change at such a path is kept without its value, so each device's numbering stays whole:
+// the ones already here are emptied once (removeKeptSignIns), and one that arrives from a
+// device with an older version, or from an old backup file, is emptied as it comes in.
+// None is applied. (privacy.html: "Sign-ins to Lichess and Dropbox stay on your device.")
+const NOT_KEPT = ["secret."]
+const notKept = (change) => change.op == "set" && NOT_KEPT.some((prefix) => change.p.startsWith(prefix))
+const withoutValue = (change) => notKept(change) && change.v != null ? { ...change, v : null } : change
+const EMPTIED_KEY = "dataSignInsRemoved"   // removeKeptSignIns has run, for this profile
+const RESEND_KEY = "dataResend"            // months of this device's log to send to Dropbox again
+const month = (time) => new Date(time).toISOString().slice(0, 7)      // (as dropboxSync.js monthOf)
 const localChangeListeners = []     // told after this device records a change (sync uses it)
 const addAppliers = {}              // collection -> apply(id, value)
 
@@ -110,6 +124,8 @@ function transactionDone(tx) {
 
 function record(change) {
   if (applying || isReadOnly())       // a profile opened only to look: nothing goes in its log
+    return
+  if (notKept(change))                // a sign-in: never logged
     return
   let full
   try {
@@ -231,7 +247,8 @@ export async function mergeChanges(changes) {
   const db = await openDb()
   const sorted = changes.filter(isChange).sort((a, b) => a.t - b.t || (a.d < b.d ? -1 : a.d > b.d ? 1 : a.n - b.n))
   let applied = 0, skipped = 0, settingsChanged = false
-  for (const change of sorted) {
+  for (const received of sorted) {
+    const change = withoutValue(received)
     const tx = db.transaction([CHANGES, REGISTERS], "readwrite")
     const changesStore = tx.objectStore(CHANGES), registers = tx.objectStore(REGISTERS)
     const known = await requestPromise(changesStore.get([change.d, change.n]))
@@ -249,9 +266,9 @@ export async function mergeChanges(changes) {
         registers.put({ p : change.p, t : change.t, d : change.d, n : change.n })
     }
     await transactionDone(tx)
-    if (use) {
+    if (use && !notKept(change)) {
       asReceived(() => applyOne(change))
-      if (change.op == "set" && (change.p.startsWith("option.") || change.p.startsWith("secret.")))
+      if (change.op == "set" && change.p.startsWith("option."))
         settingsChanged = true
     }
     applied++
@@ -262,6 +279,46 @@ export async function mergeChanges(changes) {
 function isChange(c) {
   return c && typeof c.d == "string" && Number.isInteger(c.n) && typeof c.t == "number" &&
          (c.op == "set" || c.op == "add") && typeof c.p == "string"
+}
+
+// Once per profile: the sign-ins logged by earlier versions lose their values, on this
+// device. The months of this device's own log that held one are noted, so the Dropbox sync
+// sends those files again without them (monthsToResend). Another device's files are its own
+// to send again, which it does when it has this version.
+let emptying = null
+export function removeKeptSignIns() {
+  if (!emptying)
+    emptying = (async () => {
+      if (isReadOnly() || storage.getItem(EMPTIED_KEY))
+        return
+      await queue
+      const db = await openDb()
+      const all = await requestPromise(db.transaction(CHANGES).objectStore(CHANGES).getAll())
+      const found = all.filter((change) => notKept(change) && change.v != null)
+      if (found.length) {
+        const tx = db.transaction(CHANGES, "readwrite")
+        for (const change of found)
+          tx.objectStore(CHANGES).put(withoutValue(change))
+        await transactionDone(tx)
+        const mine = thisDevice().id
+        const months = new Set(monthsToResend())
+        for (const change of found)
+          if (change.d == mine)
+            months.add(month(change.t))
+        storage.setItem(RESEND_KEY, JSON.stringify([...months]))
+      }
+      storage.setItem(EMPTIED_KEY, "" + Date.now())
+    })().catch(() => { emptying = null })
+  return emptying
+}
+export function monthsToResend() {
+  try {
+    const months = JSON.parse(storage.getItem(RESEND_KEY))
+    return Array.isArray(months) ? months : []
+  } catch (e) { return [] }
+}
+export function monthsResent() {
+  try { storage.removeItem(RESEND_KEY) } catch (e) {}
 }
 
 export async function allChanges() {
