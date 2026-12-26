@@ -16,25 +16,18 @@ The iOS and Android apps and the Verbal Chess server are separate projects.
 [henryfeldman.substack.com](https://henryfeldman.substack.com).
 Questions, ideas, something missing? Just email me (see Contact in the app).
 
-## Two modes
+## Everything on the device
 
-| | **Server mode** | **Standalone mode** |
-|---|---|---|
-| Used by | verbalchess.fun | anyone, offline too |
-| Account, subscription | on the Verbal Chess server | none |
-| Engine games, history, review | server | Stockfish in the browser; games kept on the device |
-| Voices | mp3 voices made on the server | the device's own voices |
-| Lichess | token kept on the server too | token kept on the device |
-| Speech recognition | Vosk, in the browser | Vosk, in the browser |
+There is no account and no server to set up. Stockfish runs in the browser,
+games and history are kept on the device, the Lichess sign-in stays on the
+device, and speech recognition (Vosk) runs in the browser.
 
-Contributors work in **standalone mode**: it needs no server.
+The program used to have a second mode, "Classic", which kept accounts, games
+and voices on the Verbal Chess server. It came out in 4.2.0. The tag
+`archive/classic-4.1.68` is the last version with it.
 
-A production build has one mode for good. **Standalone is the default**
-(December 26, 2026): `npm run build` and `npm run dev` give the free version,
-as at verbalchess.github.io. Classic (server mode) is only built or run on
-purpose, with `npm run build:classic` and `npm run dev:classic`, so it can't
-be uploaded by accident. During development, add `?a=standalone` or
-`?a=server` to the address to switch.
+The few calls still made to the ChessVis server are listed under
+[What still talks to a server](#what-still-talks-to-a-server).
 
 ## Getting started
 
@@ -43,7 +36,7 @@ You need Node.js 20.19 or later (or 22.12+).
 ```
 npm install
 npm run get-models        # the speech models, about 250 MB, into public/
-npm run dev:standalone    # http://localhost:5173
+npm run dev               # http://localhost:5173
 ```
 
 Speech recognition needs the microphone, so open the app on `localhost` or
@@ -53,13 +46,11 @@ over https (browsers only allow the microphone there).
 
 | | |
 |---|---|
-| `npm run dev` | development server, standalone mode (`dev:standalone` is the same) |
-| `npm run dev:classic` | development server, server mode (see below) |
+| `npm run dev` | development server (`dev:standalone` is the same) |
 | `npm run devhost` | development server reachable from a phone on your network |
-| `npm run build` | production build of the standalone version into `dist/` (`build:standalone` is the same) |
+| `npm run build` | production build into `dist/` (`build:standalone` is the same) |
 | `npm run build:fun` | the same, for www.verbalchess.fun |
 | `npm run build:chessvis` | the ChessVis build, into `dist-chessvis/` |
-| `npm run build:classic` | Classic (server mode), on purpose only; uploads source maps to Honeybadger |
 | `npm run get-models` | download the Vosk speech models into `public/` |
 | `npm run check:translations` | check the translation tables |
 
@@ -69,8 +60,6 @@ Settings for your own machine go in `.env.development.local`, which git
 ignores:
 
 ```
-# server mode: the server to send requests to (default https://www.verbalchess.fun)
-VITE_SERVER=http://your-test-server:8888
 # other host names allowed to reach the dev server, e.g. a tunnel for a phone
 VITE_ALLOWED_HOSTS=your-name.ngrok-free.dev
 # the cloud voices (Verbal Chess's recordings) on this machine; without it, the
@@ -107,14 +96,14 @@ three things:
 | `vite.config.js`, `hbOptions.apiKey` | your key, for uploading the source maps during a build, so a report shows the real file and line |
 
 Source maps are uploaded only when a build is run with
-`HONEYBADGER_UPLOAD=yes`. That's set in `npm run build:fun`,
-`npm run build:classic` and the GitHub publish step
+`HONEYBADGER_UPLOAD=yes`. That's set in `npm run build:fun`
+and the GitHub publish step
 (`.github/workflows/publish.yml`). **In a fork, take it out of the workflow
 unless you've put in your own key**; without it a build uploads nothing.
 
 ## Publishing
 
-- **verbalchess.github.io** (standalone): `.github/workflows/publish.yml`
+- **verbalchess.github.io**: `.github/workflows/publish.yml`
   builds with `npm run build:standalone` and publishes on every push to
   `main`. Nothing to do by hand.
 - **Speech models**: `npm run get-models` downloads them from this
@@ -144,15 +133,16 @@ unless you've put in your own key**; without it a build uploads nothing.
   them again. To make them public, remove the `v-if="preview"` from the
   two main menu items (MainMenuView.vue) and the `if (preview)` checks
   under them.
-- **verbalchess.fun** (server mode, Classic, until the switch below): `npm run build:classic`, then upload
-  `dist/` to the server. Only on purpose: `npm run build` now makes the free version.
+- **www.verbalchess.fun**: until the switch below it still shows Classic, from files
+  uploaded before 4.2.0. This repository no longer builds Classic.
 
 ### Switching www.verbalchess.fun to the free version (January 2027)
 
 Rehearsed on December 23, 2026 with both builds at one address in the same browser.
 
 1. On the server, copy `public_html` to `public_html/old` for old.verbalchess.fun (Classic).
-   That copy is also the way back.
+   That copy is also the way back: Classic can't be built from `main` any more (to build
+   it, check out the tag `archive/classic-4.1.68` and run `npm run build:classic`).
 2. `npm run build:fun`, then upload `dist/` over `public_html`, **without deleting what's
    already there**. These aren't in the build and are still needed: `redirect.php`
    (Classic's last visits, below), `say/` (the recordings), the speech models
@@ -166,7 +156,7 @@ downloads, and gets the new one from then on. Dropbox already accepts
 `https://www.verbalchess.fun/`; the address without www doesn't show Verbal Chess.
 Each address keeps its own data in the browser, so verbalchess.github.io isn't redirected.
 
-To go back: upload Classic's files over `public_html` again.
+To go back: upload Classic's files (the copy from step 1) over `public_html` again.
 
 ## How it fits together
 
@@ -176,21 +166,21 @@ To go back: upload Classic's files over `public_html` again.
   localStorage.
 - `src/views/` the screens: `Engines/` (play the computer, history, review),
   `Lichess/`, `Account/`.
-- `src/composables/` the logic shared by screens. Standalone mode lives in:
+- `src/composables/` the logic shared by screens:
 
   | | |
   |---|---|
-  | `localGame.js` | games against Stockfish, answering like the server's PHP |
+  | `localGame.js` | games against Stockfish |
   | `stockfishEngine.js` | Stockfish in a Web Worker |
-  | `localLichess.js`, `lichessLogin.js` | Lichess without the server (OAuth with PKCE) |
+  | `localLichess.js`, `lichessLogin.js` | Lichess (OAuth with PKCE) |
   | `lichessBots.js` | Robot Challenge opponents |
   | `localTour.js` | explanation pages from `public/assets/doc_html/` |
   | `deviceVoices.js` | the device's voices |
   | `pieceOdds.js`, `pgnExport.js` | piece odds, game export |
-  | `boardColors.js`, `pieceSprites.js` | board color schemes, piece styles (both modes) |
-  | `whoGuardsWhom.js`, `visualizationProgress.js` | the Visualization exercises (both modes): Who's Guarding Whom, ported from ChessVis; progress on the device |
+  | `boardColors.js`, `pieceSprites.js` | board color schemes, piece styles |
+  | `whoGuardsWhom.js`, `visualizationProgress.js` | the Visualization exercises: Who's Guarding Whom, ported from ChessVis; progress on the device |
   | `puzzleData.js` | Puzzles: Lichess puzzles (CC0) chosen on the device by category and rating, the player's Glicko-2 rating, and the history (IndexedDB) so none repeat. The files come from `cli_build_puzzles.php` in the server repo, published as the `verbalchess/puzzles` repo; `public/puzzles_sample` is a small sample for development |
-  | `userData.js`, `dataRules.js` | the user's data as a change log on each device (IndexedDB), and what follows the user between devices (both modes). See the doc "Your data in one place you own" |
+  | `userData.js`, `dataRules.js` | the user's data as a change log on each device (IndexedDB), and what follows the user between devices. See the doc "Your data in one place you own" |
   | `dropboxSync.js` | sync through the user's own Dropbox: each device's log as files in `Apps/Verbal Chess/.sync/devices/`, PKCE sign-in with offline access |
   | `boardRebuild.js`, `moveFollowing.js` | Static Board and Move Following: putting pieces back (tap or voice), and the games to follow, including Specific Pieces made up on the device. Their data, `public/static_boards`, `public/move_games` and `public/move_random`, comes from `cli_export_visualization.php` in the server repo |
 

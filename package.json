@@ -1,15 +1,13 @@
 {
   "name": "verbal",
-  "version": "4.1.68",
+  "version": "4.2.0",
   "private": true,
   "scripts": {
     "preview": "vite preview",
     "dev": "vite",
     "dev:standalone": "vite",
-    "dev:classic": "BUILD_CLASSIC=yes vite",
     "devhost": "npm run dev -- --host",
     "build": "vite build",
-    "build:classic": "BUILD_CLASSIC=yes HONEYBADGER_UPLOAD=yes vite build",
     "build:standalone": "vite build",
     "build:fun": "HONEYBADGER_UPLOAD=yes VITE_SITE_URL=https://www.verbalchess.fun/ vite build",
     "build:chessvis": "VITE_FLAVOUR=chessvis vite build",
