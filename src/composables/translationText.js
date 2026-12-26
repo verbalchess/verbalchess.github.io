@@ -16922,6 +16922,22 @@ const phraseJson =
         "de": "Wenn der Blockierungsmodus eingeschaltet ist, kannst du ihn in Safari für diese Website ausschalten.",
         "it": "Se la modalità di isolamento è attiva, puoi disattivarla per questo sito in Safari.",
         "pt": "Se o Modo de Isolamento estiver ativado, você pode desativá-lo para este site no Safari."
+    },
+    {
+        "en": "EyeGaze Chess",
+        "es": "EyeGaze Chess",
+        "fr": "EyeGaze Chess",
+        "de": "EyeGaze Chess",
+        "it": "EyeGaze Chess",
+        "pt": "EyeGaze Chess"
+    },
+    {
+        "en": "This visit only",
+        "es": "Solo esta visita",
+        "fr": "Cette visite seulement",
+        "de": "Nur dieser Besuch",
+        "it": "Solo questa visita",
+        "pt": "Só esta visita"
     }
 ]
 

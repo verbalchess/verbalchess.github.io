@@ -2,8 +2,12 @@
 
 import { useConnectionStore } from '@/stores/connectionStore';
 import { useWindowSizeStore } from '@/stores/windowSizeStore';
+import { isEyeGaze, EYEGAZE_TOOLBAR_SCALE } from '@/composables/eyegaze.js'
 
 const LEFT_RIGHT_MARGIN = 5
+
+// the toolbar along the bottom: 50 high, and twice that for EyeGaze Chess (eyegaze.js)
+export const toolbarHeight = () => 50 * (isEyeGaze() ? EYEGAZE_TOOLBAR_SCALE : 1)
 
 function calculateIOSHeights() {
 
@@ -71,7 +75,7 @@ export const availableWidthHeight = () => {
 
   // console.log("******************* Device type ",deviceType)
   
-  var bottomToolbarHeight = 50
+  var bottomToolbarHeight = toolbarHeight()
   var topMenuHeight = 56
   var leftIndent = 0
   var topIndent = 0
@@ -215,9 +219,18 @@ export const scrollElement = (id,direction) => {
   element.scrollTo(0,scrollTop)
 }
 
+// The toolbar's Up and Down (EyeGaze Chess): a little less than a full screen, so the
+// last block seen is still in view, and moving, so the eye can follow it
+export const scrollPage = (element, direction) => {
+  if (element == null)
+    return
+  const step = Math.max(60, Math.floor(element.clientHeight * 0.8))
+  element.scrollBy({ top : direction == "up" ? -step : step, behavior : "smooth" })
+}
+
 export const buildStyleToolbar = (availableSpace) => {
   const top = availableSpace.topIndent + availableSpace.height
-  const height = 50
+  const height = toolbarHeight()
   const styleToolbar = {
     position : "absolute",
     top : top + "px",
@@ -243,7 +256,7 @@ export const buildStyleTopline = (availableSpace) => {
 
 export const buildStyleMiddle = (availableSpace) => {
   const topline = 56 + availableSpace.topIndent
-  const toolbar = 50
+  const toolbar = toolbarHeight()
   const height =  window.innerHeight  - topline - toolbar - (availableSpace.bottomIndent || 0) -1
   const styleMiddle = {
     position : "absolute",
@@ -286,7 +299,7 @@ export const buildStyleFullScreen = () => {
 
 export const middleRect = (availableSpace) => {
   const topline = 56 + availableSpace.topIndent
-  const toolbar = 50
+  const toolbar = toolbarHeight()
   const height =  window.innerHeight  - topline - toolbar - (availableSpace.bottomIndent || 0) -1
   const rect = { top : topline , left : 0, width : availableSpace.width, 
                 height : height }

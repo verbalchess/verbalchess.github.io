@@ -148,6 +148,7 @@ import { SITE_HOST } from '@/composables/siteAddress.js'
 import { translateEnglishWords, translatePhrase } from '@/composables/translation';
 import { doStartupCheck } from '@/composables/startupCheck.js'
 import TopLine from '@/components/TopLine.vue'
+import { isEyeGaze } from '@/composables/eyegaze.js'
 import { voiceAddMicrophoneSupport } from '@/composables/voicesSupport.js'
 import { watchNextDeviceSpeech } from '@/composables/deviceVoices.js'
 import { getURLContents } from '@/composables/getData.js'
@@ -556,7 +557,8 @@ function afterStartupCallbackRoutine(stuffChanged) {
 function checkForForceTour() {
     showState.value = SHOW_MAINMENU
 
-    if (seenTour != "y") {
+    // (not in EyeGaze Chess: the tour is small text to scroll, about screens it leaves out)
+    if (seenTour != "y" && !isEyeGaze()) {
       connectionStore.setSeenTour("y")
       connectionStore.setPreviouslySeenProgramVersion(verbalVersion)
       seenTour = "y"
@@ -579,6 +581,14 @@ function checkForForceTour() {
 const mainTiles = computed(() => {
   const useServer = connectionStore.getUseServer
   const tiles = []
+  // EyeGaze Chess: only what works by eye (handoffs/eyegaze-chess.md), so nobody ends up
+  // on a screen with small things to click
+  if (isEyeGaze())
+    return [
+      { label : translatePhrase("Play Computer"), sub : translatePhrase("Play Stockfish and Maia"), go : "/enginemenu" },
+      { label : translatePhrase("Play Lichess"), sub : translatePhrase("Challenge Players Everywhere"), go : "/lichessmenu" },
+      { label : translateEnglishWords("Preferences"), sub : profileLabel(), go : "/accountmenu" }
+    ]
   // Puzzles and Visualization first (Standalone; the server version's link to it is last)
   if (preview) {
     if (standaloneOnly) {

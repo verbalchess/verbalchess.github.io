@@ -91,6 +91,12 @@ of the app on any other site speaks with the device's own voices.
 - **Kids' versions** (a trial, English only): `?ui=fun` opens Fun Screen,
   `?ui=fun_text` the usual screens with kids' words, `?ui=original` the usual
   program. The choice is saved, as in Preferences > Kids' Version.
+- **EyeGaze Chess** (being built; nothing shows without the link): `?a=eyegaze`
+  turns it on for that visit, for people who play with an eye tracker. The
+  toolbar is twice as high and has Done, and Up and Down under a long list;
+  lists are big blocks; the main menu is short; there is no voice. While it
+  is on, Preferences > Board & Pieces > EyeGaze Chess keeps it on that
+  device or turns it off. The code starts in `src/composables/eyegaze.js`.
 - **Preview**: features not public yet (now: Visualization and Puzzles)
   are in the published build but hidden from the main menu. Open the app
   once with `?preview=on` to see them on that device; `?preview=off` hides

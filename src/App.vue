@@ -631,6 +631,7 @@
   import { verifyMp3NameLanguage } from '@/composables/mp3Support.js'
   import { openMicrophone, setAudioSessionType } from '@/composables/micAudioRoute.js'
   import { tellVoiceMissing } from '@/composables/voicePossible.js'
+  import { isEyeGaze } from '@/composables/eyegaze.js'
   import DeleteAccountView from '@/views/Account/DeleteAccountView.vue';
   import EmailVerifyView from '@/views/Account/EmailVerifyView.vue';
 
@@ -1919,7 +1920,8 @@ import { storage } from '@/composables/profileStorage.js'
         }
         if (urlAction == null) {
           // voice off: back to the screen it was left on (the main menu when its tour is due)
-          const resume = voiceIsOn() || mainMenuTourDue() || openedInKids || lookAsked ? "/" : screenToResume()
+          // (EyeGaze Chess: always its menu, never a screen left earlier that doesn't work by eye)
+          const resume = voiceIsOn() || mainMenuTourDue() || openedInKids || lookAsked || isEyeGaze() ? "/" : screenToResume()
           if (resume != "/") {
             whereNext(resume)
             return
@@ -2459,6 +2461,10 @@ import { storage } from '@/composables/profileStorage.js'
       startOnLandingPage = "no"
     // in the Android app, never the landing page, also after a reload (no ?a= then)
     if (inNativeApp())
+      startOnLandingPage = "no"
+    // EyeGaze Chess (?a=eyegaze, composables/eyegaze.js): straight to its short menu. The
+    // landing pages have small things to click; its own landing page comes later
+    if (isEyeGaze())
       startOnLandingPage = "no"
     
     if (nativeSwitchesLanguages() && voiceIsOn())

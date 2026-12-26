@@ -3,7 +3,7 @@
   <div id="explain-tour" :style="styleMiddle" class="container" >
     <div v-html="currentText"></div>
   </div>
-  <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
+  <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" scroll="explain-tour" @toolbar-click="toolbarClick" />
 </template>
 
 <script setup>

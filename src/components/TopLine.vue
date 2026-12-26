@@ -16,7 +16,8 @@
     <!-- <ion-header> -->
       <ion-toolbar>
         <ion-buttons v-show="props.showDone" slot="start">
-          <ion-button size="small" @click="onDoneClick">&lt;{{ doneString }}</ion-button>
+          <!-- "topline-done": EyeGaze Chess's toolbar has a big Done that presses this one (ToolBar.vue) -->
+          <ion-button size="small" class="topline-done" @click="onDoneClick">&lt;{{ doneString }}</ion-button>
         </ion-buttons>
         <ion-title class="ion-text-center">{{ title }}</ion-title>
         <ion-buttons v-show="props.showMute && voiceOn" slot="end">
