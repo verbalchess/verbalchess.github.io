@@ -142,7 +142,7 @@
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
   import { translateEnglishWords,translatePhrase } from '@/composables/translation.js';
-  import { isEyeGaze, eyeGazeSetting, keepEyeGaze } from '@/composables/eyegaze.js'
+  import { isEyeGaze, keepEyeGaze } from '@/composables/eyegaze.js'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
 
@@ -232,23 +232,21 @@
     ...(isEyeGaze() ? [{ label : eyeGazeOptionHeading, sub : eyeGazeString.value, option : "eyegaze" }] : []),
   ])
 
-  // EyeGaze Chess (composables/eyegaze.js). The link (?a=eyegaze) turns it on for one visit.
-  // Yes keeps it on this device, for a bookmark or the installed program, which open
-  // without the link; No turns it off. A change starts the program again, on Done.
+  // EyeGaze Chess (composables/eyegaze.js): the link (?a=eyegaze) turns it on and keeps it
+  // on this device; No here turns it off. A change starts the program again, on Done.
   const eyeGazeOptionHeading = translatePhrase("EyeGaze Chess")
   const eyeGazeOptionArray = ref([
     { index : 0, name : translateEnglishWords("Yes"), id : "yes", radio : "yes", words : "yes" },
     { index : 1, name : translateEnglishWords("No"), id : "no", radio : "no", words : "no" }
   ])
-  const eyeGazeName = (which) => which == "visit" ? translatePhrase("This visit only") : translateEnglishWords(which == "yes" ? "Yes" : "No")
-  const eyeGazeOptionSelected = ref(eyeGazeSetting())           // ("visit": neither is marked)
-  const eyeGazeString = ref(eyeGazeName(eyeGazeSetting()))
+  const eyeGazeOptionSelected = ref(isEyeGaze() ? "yes" : "no")
+  const eyeGazeString = ref(translateEnglishWords(isEyeGaze() ? "Yes" : "No"))
   var eyeGazeChanged = false
   function eyeGazeOptionClick(selected) {
     const oneValue = eyeGazeOptionArray.value[selected]
     eyeGazeChanged = keepEyeGaze(oneValue.radio == "yes")
     eyeGazeOptionSelected.value = oneValue.radio
-    eyeGazeString.value = eyeGazeName(oneValue.radio)
+    eyeGazeString.value = oneValue.name
   }
   function eyeGazeOptionToolbarClick(selected) {
     if (selected != "done")

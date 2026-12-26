@@ -16930,14 +16930,6 @@ const phraseJson =
         "de": "EyeGaze Chess",
         "it": "EyeGaze Chess",
         "pt": "EyeGaze Chess"
-    },
-    {
-        "en": "This visit only",
-        "es": "Solo esta visita",
-        "fr": "Cette visite seulement",
-        "de": "Nur dieser Besuch",
-        "it": "Solo questa visita",
-        "pt": "Só esta visita"
     }
 ]
 

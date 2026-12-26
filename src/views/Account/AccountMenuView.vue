@@ -132,6 +132,7 @@
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
   import { translateEnglishWords , translatePhrase } from '@/composables/translation.js';
   import { IS_CHESSVIS } from '@/composables/appFlavour.js'
+  import { isEyeGaze } from '@/composables/eyegaze.js'
   import { inNativeApp } from '@/composables/nativeBridge.js'
   import { usePwaStore } from '@/stores/pwaStore'
   import { storeToRefs } from 'pinia'
@@ -226,6 +227,13 @@
 
   const accountTiles = computed(() => {
     const list = []
+    // EyeGaze Chess: only the two that work by eye (Henry, Dec 26). Board & Pieces has the
+    // setting that turns EyeGaze Chess off
+    if (isEyeGaze())
+      return [
+        { label : translatePhrase("Board & Pieces"), type : "route", go : "/boardpreferences" },
+        { label : translateEnglishWords("Language"), type : "route", go : "/selectlanguage" }
+      ]
     if (useServer && dummyRef.value != 0) {
       list.push({ label : translateEnglishWords("Sign in"), type : "route", go : "/login" })
       list.push({ label : translateEnglishWords("Register"), type : "route", go : "/register" })
