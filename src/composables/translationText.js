@@ -11700,6 +11700,30 @@ const phraseJson =
         "pt": "Para a melhor experiência no iPhone e iPad, abra verbalchess.github.io no Safari e adicione-o ao ecrã principal."
     },
     {
+        "en": "Use it where you want: Android, iOS, web",
+        "es": "Úsalo donde quieras: Android, iOS, web",
+        "fr": "Utilisez-le où vous voulez : Android, iOS, web",
+        "de": "Nutze es, wo du willst: Android, iOS, Web",
+        "it": "Usalo dove vuoi: Android, iOS, web",
+        "pt": "Use onde quiser: Android, iOS, web"
+    },
+    {
+        "en": "Free, by voice or touch, in six languages",
+        "es": "Gratis, con la voz o tocando, en seis idiomas",
+        "fr": "Gratuit, à la voix ou au toucher, en six langues",
+        "de": "Kostenlos, per Stimme oder Tippen, in sechs Sprachen",
+        "it": "Gratis, con la voce o toccando, in sei lingue",
+        "pt": "Grátis, por voz ou toque, em seis línguas"
+    },
+    {
+        "en": "On the web, start right here:",
+        "es": "En la web, empieza aquí mismo:",
+        "fr": "Sur le web, commencez ici :",
+        "de": "Im Web gleich hier starten:",
+        "it": "Sul web, inizia da qui:",
+        "pt": "Na web, comece aqui:"
+    },
+    {
         "en": "We recommend this web version: it gets the newest features first.",
         "es": "Recomendamos esta versión web: recibe primero las novedades.",
         "fr": "Nous recommandons cette version web : elle reçoit les nouveautés en premier.",

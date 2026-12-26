@@ -63,7 +63,8 @@
           {{ heroSubheading }}
         </div>
         <!-- the way in: with voice, or touch only (from the main menu: back) -->
-        <div v-if="!fromMainPage" class="start-buttons">
+        <LandingChoices v-if="!fromMainPage && newApps" :key="languageInUse" @choose="onClick" />
+        <div v-else-if="!fromMainPage" class="start-buttons">
           <ion-button shape="round" size="small" class="tall-button" @click="onClick('voice')">
             <ion-icon :icon="micOutline"></ion-icon>
             {{ playWithVoice }}
@@ -83,7 +84,7 @@
           </ion-button>
         </div>
         <!-- the Android and iOS apps, which many people look for; the note recommends this version -->
-        <div v-if="!fromMainPage" class="store-links">
+        <div v-if="!fromMainPage && !newApps" class="store-links">
           <div class="store-buttons">
             <ion-button shape="round" size="small" class="tall-button" @click="onClick('android')">
               <ion-icon :icon="downloadOutline"></ion-icon>
@@ -110,7 +111,8 @@
         </div>
         
         <!-- the way in: with voice, or touch only (from the main menu: back) -->
-        <div v-if="!fromMainPage" class="start-buttons">
+        <LandingChoices v-if="!fromMainPage && newApps" :key="languageInUse" @choose="onClick" />
+        <div v-else-if="!fromMainPage" class="start-buttons">
           <ion-button shape="round" size="small" class="smaller_font tall-button" @click="onClick('voice')">
             <ion-icon :icon="micOutline"></ion-icon>
             {{ playWithVoice }}
@@ -129,7 +131,7 @@
             {{ goBack }}
           </ion-button>
         </div>
-        <div v-if="!fromMainPage" class="store-links">
+        <div v-if="!fromMainPage && !newApps" class="store-links">
           <div class="store-buttons">
             <ion-button shape="round" size="small" class="smaller_font tall-button" @click="onClick('android')">
               <ion-icon :icon="downloadOutline"></ion-icon>
@@ -561,7 +563,8 @@
 
       <div v-show="isWide">
         <!-- the way in: with voice, or touch only (from the main menu: back) -->
-        <div v-if="!fromMainPage" class="start-buttons">
+        <LandingChoices v-if="!fromMainPage && newApps" :key="languageInUse" onBlack @choose="onClick" />
+        <div v-else-if="!fromMainPage" class="start-buttons">
           <ion-button shape="round" size="small" class="tall-button" @click="onClick('voice')">
             <ion-icon :icon="micOutline"></ion-icon>
             {{ playWithVoice }}
@@ -586,7 +589,8 @@
 
       <div v-show="!isWide">
         <!-- the way in: with voice, or touch only (from the main menu: back) -->
-        <div v-if="!fromMainPage" class="start-buttons">
+        <LandingChoices v-if="!fromMainPage && newApps" :key="languageInUse" onBlack @choose="onClick" />
+        <div v-else-if="!fromMainPage" class="start-buttons">
           <ion-button shape="round" size="small" class="tall-button" @click="onClick('voice')">
             <ion-icon :icon="micOutline"></ion-icon>
             {{ playWithVoice }}
@@ -608,7 +612,7 @@
       </div>
 
       <div class="smaller_font margin_between_video_rows">
-        <p class="small-links">
+        <p v-if="!newApps && !inApp" class="small-links">
           {{ stillNative }}
           <a href="https://play.google.com/store/apps/details?id=com.conceptual.verbalchess">Google Play</a> ·
           <a href="https://apps.apple.com/us/app/verbal-chess/id1602860192">App Store</a>
@@ -662,10 +666,13 @@
   import { useGetData, generateErrorAlertText } from '@/composables/getData.js'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
+  import LandingChoices from '@/components/LandingChoices.vue'
+  import { newApps, inStoreApp } from '@/composables/newApps.js'
 
 // import bootstrap from 'bootstrap/dist/js/bootstrap.bundle.js';
 
   const connectionStore = useConnectionStore()
+  const inApp = inStoreApp()
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
 
