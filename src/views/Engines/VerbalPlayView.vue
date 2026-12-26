@@ -35,8 +35,10 @@
                       @topline-click="toplineClick"/>
         <div :style="styleMiddle">
 
-          <div id="the-board"  :style="styleBoard">
-              <CMChessboard :fen="forceFen" :validMoves="availableMoves" 
+          <!-- EyeGaze Chess: the board takes no clicks, so it can be stared at to think;
+               the moves are the big buttons beside it (EyeGazeMoves) -->
+          <div id="the-board"  :style="styleBoard" :class="{ 'eg-board' : eyeGaze }">
+              <CMChessboard :fen="forceFen" :validMoves="eyeGaze ? [] : availableMoves" 
                         :orientation="orientation" 
                         :boardSize="boardSize" 
                         :animateOnePly="animateFen"
@@ -47,6 +49,10 @@
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark,'text-light' : !isDark }">
                 <div v-html="textareaMessage"></div>
                 <div v-if="maiaDownloading != null" role="status">{{ maiaDownloadingText }} {{ maiaDownloading }}%</div>
+          </div>
+          <div v-if="eyeGaze" :style="styleMoves">
+            <EyeGazeMoves :moves="gazeMoves" :height="gazeHeight" :trigger="gazeTrigger"
+                          @move="(index) => boardMove(index,0,0)" @choosing="gazeChoosing" />
           </div>
         </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
@@ -71,6 +77,8 @@
 
   import { ref, watch , onMounted, onBeforeUnmount, onUnmounted } from 'vue'
   import ToolBar from '@/components/ToolBar.vue'
+  import EyeGazeMoves from '@/components/EyeGazeMoves.vue'
+  import { isEyeGaze } from '@/composables/eyegaze.js'
   import MultiOptions from '@/components/MultiOptions.vue'
   import SingleOption from '@/components/SingleOption.vue'
 
@@ -186,6 +194,7 @@ const props = defineProps({
   const TOOLBAR_BLINDFOLD_REVEAL = 3
   const TOOLBAR_BLINDFOLD_EXPLAIN = 4
   const TOOLBAR_COMPUTER_EXPLAIN = 3
+  const TOOLBAR_EYEGAZE_UNDO = 20       // (after Explain, which EyeGaze Chess's toolbar leaves out)
 
   const toolbarBlindElements = [
     { index : TOOLBAR_START_GAME, label : translateEnglishWords("Start Game") ,disabled : false},
@@ -201,6 +210,23 @@ const props = defineProps({
     { index : TOOLBAR_REPLAY_REVIEW, label : translateEnglishWords("Replay") ,disabled : true},
     { index : TOOLBAR_COMPUTER_EXPLAIN, label : translateEnglishWords("Explain") ,disabled : false},
   ]
+
+  // EyeGaze Chess (composables/eyegaze.js): the legal moves as big buttons (EyeGazeMoves).
+  // Green plays its move; red opens a smaller set, and Undo on the toolbar goes back to
+  // the first set.
+  const eyeGaze = isEyeGaze()
+  const gazeMoves = computed(() => availableMoves.value.map((move, arrayIndex) => ({ ...move.chessJS, arrayIndex })))
+  const gazeTrigger = ref(0)
+  const gazeHeight = ref(400)
+  const styleMoves = ref({ position : "absolute", top : "0px", left : "0px", width : "0px", height : "0px" })
+  if (eyeGaze)
+    toolbarComputerElements.push({ index : TOOLBAR_EYEGAZE_UNDO, label : translateEnglishWords("Undo"), disabled : true })
+  function gazeChoosing(open) {
+    const undo = toolbarElements.value.find((element) => element.index == TOOLBAR_EYEGAZE_UNDO)
+    if (undo)
+      undo.disabled = !open
+    toolbarTrigger.value++
+  }
 
   const toolbarElements = ref((playType == "blindfold") ? toolbarBlindElements : toolbarComputerElements)
   // continuing a game: Start Game and Options don't apply, and the game's own
@@ -234,6 +260,7 @@ const props = defineProps({
   const INITIAL_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
   const TEXTAREA_FONTSIZE = 16
+  const GAZE_FONTSIZE = 22              // EyeGaze Chess: the messages, read from further away
 
   const windowSizeStore = useWindowSizeStore()
   const windowSizeRef = ref({ width : windowSizeStore.getWindowSize['width'],
@@ -414,7 +441,7 @@ const props = defineProps({
     left : "0px",
     width: "0px",
     height : "0px",
-    "font-size" : TEXTAREA_FONTSIZE + "px",
+    "font-size" : (eyeGaze ? GAZE_FONTSIZE : TEXTAREA_FONTSIZE) + "px",
     "text-align" : "center",
     "line-height" : "1.2em"
   })
@@ -459,10 +486,42 @@ const props = defineProps({
     styleTopline.value = buildStyleTopline(availableSpace)
     styleMiddle.value = buildStyleMiddle(availableSpace)
 
-    const boundaries = (isPortrait) ? calculatePortraitWidthHeights(availableSpace) :
+    const boundaries = eyeGaze ? calculateEyeGazeWidthHeights(availableSpace, isPortrait) :
+                       (isPortrait) ? calculatePortraitWidthHeights(availableSpace) :
                                       calculateLandscapeWidthHeights(availableSpace)
     
     updateStyleObjects(boundaries)
+    if (eyeGaze) {
+      gazeHeight.value = boundaries.moves.height
+      styleMoves.value = { position : "absolute", top : boundaries.moves.top + "px", left : boundaries.moves.left + "px",
+                           width : boundaries.moves.width + "px", height : boundaries.moves.height + "px" }
+    }
+}
+
+// EyeGaze Chess: on a monitor the board has the left half, with the messages and then the
+// move buttons on the right. On an upright screen the board is on top, at most 45% of the
+// height, with the messages and the buttons under it.
+function calculateEyeGazeWidthHeights(availableSpace, isPortrait) {
+  const indent = availableSpace.leftRightIndent
+  const middleHeight = availableSpace.height - availableSpace.topIndent - 56
+  const lines = Math.ceil(GAZE_FONTSIZE * 1.2 * 4)    // room for four lines of messages
+  if (isPortrait) {
+    const size = Math.floor(Math.min(availableSpace.width, middleHeight * 0.45) / 8) * 8
+    const under = size + 6
+    return {
+      board : { width : size, height : size, left : indent + (availableSpace.width - size) / 2, top : 0 },
+      textArea : { width : availableSpace.width, height : lines, left : indent, top : under },
+      moves : { width : availableSpace.width, height : middleHeight - under - lines, left : indent, top : under + lines }
+    }
+  }
+  const size = Math.floor(Math.min(availableSpace.width * 0.5, middleHeight) / 8) * 8
+  const left = indent + size + 10
+  const width = availableSpace.width - size - 10
+  return {
+    board : { width : size, height : size, left : indent, top : 0 },
+    textArea : { width : width, height : lines, left : left, top : 0 },
+    moves : { width : width, height : middleHeight - lines, left : left, top : lines }
+  }
 }
 
 function calculatePortraitWidthHeights(availableSpace) {
@@ -857,6 +916,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
       useIndex = 10
 
     switch (useIndex) {
+      case TOOLBAR_EYEGAZE_UNDO :
+        gazeTrigger.value++             // (the first set of buttons again)
+        break
       case TOOLBAR_START_GAME :
         if (gameState == GAME_ENDED)
           processWords("command new game")
@@ -1681,7 +1743,8 @@ function calculateLandscapeWidthHeights(availableSpace) {
 
     toolbarElements.value[TOOLBAR_REPLAY_REVIEW].label = translateEnglishWords("Review")
     // (a game ended before its first move isn't kept: nothing to review)
-    toolbarElements.value[TOOLBAR_REPLAY_REVIEW].disabled = moveHistorySans.length == 0
+    // (EyeGaze Chess: no Review yet, its screen has small things to click)
+    toolbarElements.value[TOOLBAR_REPLAY_REVIEW].disabled = moveHistorySans.length == 0 || eyeGaze
 
     if (playType == "blindfold") {
       toolbarElements.value[TOOLBAR_BLINDFOLD_REVEAL].disabled = true
@@ -1708,5 +1771,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
 
 <style scoped>
 
+/* EyeGaze Chess: the board takes no clicks */
+.eg-board {
+  pointer-events: none;
+}
 
 </style>

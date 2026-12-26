@@ -16930,6 +16930,14 @@ const phraseJson =
         "de": "EyeGaze Chess",
         "it": "EyeGaze Chess",
         "pt": "EyeGaze Chess"
+    },
+    {
+        "en": "Move buttons",
+        "es": "Botones de jugadas",
+        "fr": "Boutons de coups",
+        "de": "Zugtasten",
+        "it": "Pulsanti delle mosse",
+        "pt": "Botões de lances"
     }
 ]
 
