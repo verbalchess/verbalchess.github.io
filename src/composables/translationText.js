@@ -11404,12 +11404,12 @@ const phraseJson =
         "pt": "Guardar os meus dados num ficheiro"
     },
     {
-        "en": "A backup, or to move your data to another device. It includes your Lichess sign-in, so keep it private.",
-        "es": "Una copia de seguridad, o para pasar tus datos a otro dispositivo. Incluye tu inicio de sesión de Lichess, así que mantenlo en privado.",
-        "fr": "Une sauvegarde, ou pour déplacer vos données vers un autre appareil. Il contient votre connexion Lichess : gardez-le privé.",
-        "de": "Eine Sicherung oder um deine Daten auf ein anderes Gerät zu bringen. Sie enthält deine Lichess-Anmeldung, also halte sie privat.",
-        "it": "Un backup, o per spostare i tuoi dati su un altro dispositivo. Contiene il tuo accesso a Lichess, quindi tienilo privato.",
-        "pt": "Uma cópia de segurança, ou para passar os seus dados para outro dispositivo. Inclui o seu início de sessão no Lichess, por isso mantenha-a privada."
+        "en": "A backup, or to move your data to another device.",
+        "es": "Una copia de seguridad, o para pasar tus datos a otro dispositivo.",
+        "fr": "Une sauvegarde, ou pour déplacer vos données vers un autre appareil.",
+        "de": "Eine Sicherung oder um deine Daten auf ein anderes Gerät zu bringen.",
+        "it": "Un backup, o per spostare i tuoi dati su un altro dispositivo.",
+        "pt": "Uma cópia de segurança, ou para passar os seus dados para outro dispositivo."
     },
     {
         "en": "Load data from a file",

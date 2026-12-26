@@ -10,7 +10,7 @@
 // its own), the server sign-in, screen layout, open games and tours.
 
 import { mergeSyncedGame, mergePulled, seedMyGames } from '@/composables/userGames.js'
-import { onSet, onAdd, onBeforeMerge, onSeed, logSet, logAdd, seedOnce, applyLogged, allChanges } from '@/composables/userData.js'
+import { onSet, onAdd, onBeforeMerge, onSeed, logSet, logAdd, seedOnce, applyLogged, allChanges, removeKeptSignIns } from '@/composables/userData.js'
 import { savePuzzleSettings, saveRating, saveFavorites, loadDoOver, savedPuzzleData,
          addHistory, allHistory, historyKey, readHistoryKeys, isInHistory } from '@/composables/puzzleData.js'
 import { saveSettings, insertRun, savedProgress } from '@/composables/visualizationProgress.js'
@@ -30,7 +30,8 @@ import { storage, isReadOnly } from '@/composables/profileStorage.js'
 // localStorage keys logged as "option.<key>" / "secret.<key>" (connectionStore.js)
 export const SYNCED_OPTIONS = ["engineOptions", "lichessOptions", "friendOptions", "languageInUse",
   "languageIncludingSystem", "dark", "pieceStyle", "boardColors", "coordinateLocation", "fileWords", "kidsLook"]
-export const SYNCED_SECRETS = ["lichessAccessToken", "lichessUserid"]
+// (The Lichess sign-in was synced too, as "secret.<key>", until 4.1.66. It stays on the
+// device now: userData.js, NOT_KEPT.)
 
 function storeItem(key, value) {
   try {
@@ -44,7 +45,6 @@ function storeItem(key, value) {
 // ---- applying
 
 onSet("option.", (key, value) => { if (SYNCED_OPTIONS.includes(key)) storeItem(key, value) })
-onSet("secret.", (key, value) => { if (SYNCED_SECRETS.includes(key)) storeItem(key, value) })
 
 onSet("puzzle.settings.", (exercise, settings) => { if (settings) savePuzzleSettings(exercise, settings) })
 onSet("puzzle.rating.", (exercise, rating) => { if (rating) saveRating(exercise, rating) })
@@ -149,9 +149,6 @@ onSeed(async () => {
   for (const key of SYNCED_OPTIONS)
     if (storage.getItem(key) != null)
       logSet("option." + key, storage.getItem(key))
-  for (const key of SYNCED_SECRETS)
-    if (storage.getItem(key) != null)
-      logSet("secret." + key, storage.getItem(key))
 
   const puzzle = savedPuzzleData()
   for (const [exercise, settings] of Object.entries(puzzle.settings || {}))
@@ -220,5 +217,5 @@ async function bringBackGames() {
 
 // call once at startup
 export function startUserData() {
-  return seedOnce().then(catchUpTrainers).then(bringBackGames).catch(() => {})
+  return seedOnce().then(removeKeptSignIns).then(catchUpTrainers).then(bringBackGames).catch(() => {})
 }
