@@ -56,6 +56,11 @@
             <p>{{ loadFileDetail }}</p>
             <ion-button expand="block" fill="outline" @click="open('load')">{{ loadFileLabel }}</ion-button>
           </template>
+          <template v-if="panel == 'reports'">
+            <p>{{ reportsDetail }}</p>
+            <p><b>{{ reportsLabel }}: {{ reportsState }}</b></p>
+            <ion-button expand="block" :fill="sending ? 'outline' : 'solid'" @click="open('reports')">{{ reportsButton }}</ion-button>
+          </template>
           <template v-if="panel == 'dropbox'">
             <p>{{ connectDetail }}</p>
             <template v-if="!connected">
@@ -123,6 +128,13 @@
             <ion-label class="ion-text-wrap">
               {{ loadFileLabel }}
               <div class="indent">{{ loadFileDetail }}</div>
+            </ion-label>
+          </ion-item>
+          <!-- the daily count and error reports: Yes or No, on this device (reportsSetting.js) -->
+          <ion-item button @click="open('reports')">
+            <ion-label class="ion-text-wrap">
+              {{ reportsLabel }}: {{ reportsState }}
+              <div class="indent">{{ reportsDetail }}</div>
             </ion-label>
           </ion-item>
           <ion-item v-if="!connected" button @click="open('connect')">
@@ -216,6 +228,7 @@
   import { chessvisSignIn, chessvisSignOut, chessvisEmail, isChessvisSignedIn,
            pullChessvisData } from '@/composables/chessvisImport.js'
   import { savedGames } from '@/composables/localGame.js'
+  import { reportsOn, setReportsOn } from '@/composables/reportsSetting.js'
   import { isDropboxConnected, dropboxAccountName, lastSyncTime, startDropboxConnect, finishDropboxConnect,
            dropboxUsesCode, finishDropboxCodeConnect,
            isReturnFromDropbox, disconnectDropbox, syncNow, linkedDevices } from '@/composables/dropboxSync.js'
@@ -275,6 +288,19 @@
     file : translatePhrase("Save/Load User Data File"),
     dropbox : translatePhrase("Dropbox Sync"),
     chessvis : translatePhrase("Get my ChessVis data"),
+    reports : translatePhrase("Count & Error Reports"),
+  }
+  // the daily count and error reports, on this device (reportsSetting.js): said as "send"
+  const sending = ref(reportsOn())
+  const reportsLabel = translatePhrase("Send the daily count and error reports")
+  const reportsDetail = translatePhrase("On days you use it, the app sends a count with no name and nothing that says which device. If something goes wrong, it sends a report of the error. Choose No to send neither from this device.")
+  const reportsState = computed(() => translateEnglishWords(sending.value ? "Yes" : "No"))
+  const reportsButton = computed(() => sending.value ? translatePhrase("Stop sending them") : translatePhrase("Send them again"))
+  function toggleReports() {
+    sending.value = !sending.value
+    setReportsOn(sending.value)
+    message.value = sending.value ? translatePhrase("The daily count and error reports are sent from this device again.")
+                                  : translatePhrase("The daily count and error reports are no longer sent from this device.")
   }
   const signInFirst = translatePhrase("Sign in with your ChessVis or Verbal Chess Classic account.")
   const signInAndGet = translatePhrase("Sign in and get my data")
@@ -283,6 +309,7 @@
     { label : panelTitles.file, sub : translatePhrase("Make a backup or manually move results to another device"), go : "file" },
     { label : panelTitles.dropbox, sub : connected.value ? translatePhrase("Connected to Dropbox") : translatePhrase("Keeps your devices up to date"), go : "dropbox" },
     { label : panelTitles.chessvis, sub : translatePhrase("Import repertoires and history files"), go : "chessvis" },
+    { label : panelTitles.reports, sub : reportsLabel + ": " + reportsState.value, go : "reports" },
   ])
   function openPanel(which) {
     panel.value = which
@@ -292,8 +319,8 @@
   }
 
   // numbered like the other lists ("command two"); the names work too
-  // chosen by the first word of each line (this, save, load, sync, disconnect, get); no numbers
-  const wordlistMenu = "command scroll up down done explain ignore mute listen this device name save load file dropbox sync connect disconnect get chessvis"
+  // chosen by the first word of each line (this, save, load, send, sync, disconnect, get); no numbers
+  const wordlistMenu = "command scroll up down done explain ignore mute listen this device name save load file send dropbox sync connect disconnect get chessvis"
   emit("word-list", wordlistMenu)
 
   const deviceName = ref(thisDevice().name)
@@ -491,6 +518,8 @@
       if (renaming.value)
         nextTick(() => nameInput.value && nameInput.value.$el.setFocus())
     }
+    else if (key == "reports")
+      toggleReports()
     else if (key == "save")
       saveToFile()
     else if (key == "connect") {
@@ -720,6 +749,7 @@
     const has = (word) => said.includes(word)
     if (has("this") || has("device") || has("name")) open("device")
     else if (has("save")) open("save")
+    else if (has("send")) open("reports")
     else if (has("load")) {
       // a browser opens the file chooser only from a tap
       message.value = translatePhrase("Tap Load data from a file, then choose the file.")
