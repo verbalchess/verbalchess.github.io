@@ -81,6 +81,30 @@ VITE_CLOUD_VOICES=yes
 The cloud voices are only for verbalchess.github.io and verbalchess.fun. A copy
 of the app on any other site speaks with the device's own voices.
 
+### Error reports (Honeybadger), if you run your own copy
+
+A production build reports errors to [Honeybadger](https://www.honeybadger.io),
+to the Verbal Chess project. `npm run dev` reports nothing.
+
+**If you publish a copy of the app, please use your own key,** so your
+visitors' errors come to you and not to us. Honeybadger has a free plan:
+make an account, add a JavaScript project, and copy its API key. The key
+is in two places:
+
+| File | What it's for |
+|---|---|
+| `src/main.js`, `honeybadgerConfig.apiKey` | the errors the app reports while it runs |
+| `vite.config.js`, `hbOptions.apiKey` | uploading the source maps during a build, so a report shows the real file and line |
+
+To report nothing at all, remove `app.use(HoneybadgerVue, honeybadgerConfig)`
+from `src/main.js`.
+
+Source maps are uploaded only when a build is run with
+`HONEYBADGER_UPLOAD=yes`. That's set in `npm run build:fun`,
+`npm run build:classic` and the GitHub publish step
+(`.github/workflows/publish.yml`); take it out of the workflow in your fork
+unless you've put in your own key. Without it a build uploads nothing.
+
 ## Publishing
 
 - **verbalchess.github.io** (standalone): `.github/workflows/publish.yml`
