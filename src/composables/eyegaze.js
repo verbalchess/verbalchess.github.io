@@ -36,3 +36,9 @@ export function keepEyeGaze(yes) {
 
 // how many times the usual height the toolbar is (the old ChessVis let this be 1 to 4)
 export const EYEGAZE_TOOLBAR_SCALE = 2
+
+// The browser tab shows the ChessVis icon in this mode, in the Verbal Chess build too
+// (Henry, Dec 26): EyeGaze Chess has no icon of its own, and its address goes to ChessVis.
+// (The ChessVis build has that icon already.)
+if (on)
+  try { document.querySelector('link[rel="icon"]')?.setAttribute("href", "/chessvis/favicon.png") } catch (e) {}
