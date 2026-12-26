@@ -70,7 +70,13 @@ const honeybadgerConfig = {
   apiKey: 'hbp_Wko63RgGZzhwHwL2LbOKXl01ZUVhf01rXQyU',
   // "development" under npm run dev, which Honeybadger doesn't report
   environment: import.meta.env.MODE,
-  revision : version
+  revision : version,
+  // No trail of what happened before the error. Honeybadger keeps one by default: the last
+  // console lines, clicks, page changes and network requests. The console has every phrase
+  // the recognizer heard and every line to be spoken (App.vue), so a report could carry
+  // what the player said, though the privacy policy says speech isn't recorded or sent to
+  // us. A report still has the error, where it happened in the code, the page and the version.
+  breadcrumbsEnabled : false
 }
 
 // Which errors are reported. Honeybadger takes this as honeybadger.beforeNotify(reportThis),
