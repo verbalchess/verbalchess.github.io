@@ -63,7 +63,7 @@ onBeforeMerge(readHistoryKeys)
 onAdd("puzzles", (id, entry) => { if (entry && !isInHistory(entry)) addHistory(entry) })
 
 onSet("vis.settings.", (exercise, values) => { if (values) saveSettings(exercise, values) })
-for (const exercise of ["guarding", "static", "moves"])
+for (const exercise of ["guarding", "attacking", "static", "moves"])
   onAdd("vis." + exercise, (id, run) => { if (run) insertRun(exercise, run) })
 
 onAdd("games", (id, game) => mergeGame(game))

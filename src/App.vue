@@ -43,6 +43,13 @@
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
     </WhoGuardsWhomView>
   </div>
+  <div v-if="showState == SHOW_WHO_ATTACKS_WHOM" :key="showTrigger">
+    <WhoAttacksWhomView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  @string-to-speak="stringToSpeak"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger">
+    </WhoAttacksWhomView>
+  </div>
   <div v-if="showState == SHOW_STATIC_BOARD" :key="showTrigger">
     <StaticBoardView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
                   @where-next="whereNext"
@@ -558,6 +565,7 @@
   import EngineMenuView from '@/views/Engines/EngineMenuView.vue';
   import VisualizationMenuView from '@/views/Visualization/VisualizationMenuView.vue';
   import WhoGuardsWhomView from '@/views/Visualization/WhoGuardsWhomView.vue';
+  import WhoAttacksWhomView from '@/views/Visualization/WhoAttacksWhomView.vue';
   import StaticBoardView from '@/views/Visualization/StaticBoardView.vue';
   import MoveFollowingView from '@/views/Visualization/MoveFollowingView.vue';
   import PuzzleView from '@/views/Puzzles/PuzzleView.vue';
@@ -768,6 +776,7 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_REPERTOIRE_IMPORT = 96   // PGN files into repertoires
   const SHOW_PROFILES = 97            // player profiles (Preferences)
   const SHOW_REPERTOIRE_CHECK = 98    // My Games: the games against the repertoires
+  const SHOW_WHO_ATTACKS_WHOM = 99    // Visualization: Who's Attacking Whom
   const puzzleExercise = ref("puzzles")           // which puzzle exercise: puzzles (more to come)
 
   const showState = ref(SHOW_START_ASR)
@@ -1270,7 +1279,7 @@ import { storage } from '@/composables/profileStorage.js'
   // dropped here, except an answer to something the player asked for (Describe,
   // Repeat), which the screen marks with asked. To bring a line back, pass asked
   // (true) where the screen says it, or take its screen out of this list.
-  const QUIET_SCREENS = [SHOW_VISUALIZATION_MENU, SHOW_WHO_GUARDS_WHOM, SHOW_STATIC_BOARD, SHOW_MOVE_FOLLOWING,
+  const QUIET_SCREENS = [SHOW_VISUALIZATION_MENU, SHOW_WHO_GUARDS_WHOM, SHOW_WHO_ATTACKS_WHOM, SHOW_STATIC_BOARD, SHOW_MOVE_FOLLOWING,
         SHOW_PUZZLES, SHOW_PUZZLE_MENU, SHOW_PUZZLE_HISTORY,
         SHOW_EXPLORER, SHOW_OPENINGS_MENU, SHOW_REPERTOIRES, SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL,
         SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_REPERTOIRE_IMPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS,
@@ -1901,7 +1910,7 @@ import { storage } from '@/composables/profileStorage.js'
   // Puzzles, Visualization, Openings and Learn With Coach are only in Standalone
   // (the server version links to it)
   const STANDALONE_ONLY_SCREENS = [ "/puzzlemenu", "/puzzlehistory", "/puzzles/puzzles", "/puzzles/timed",
-        "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
+        "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/whoattackswhom", "/staticboard",
         "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
         "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
         "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/firststepsmenu", "/piecesmenu", "/booksmenu", "/firststeps_setup", "/firststeps_notation", "/firststeps_ends", "/firststeps_firstgame", "/firststeps_squares", "/firststeps_rook", "/firststeps_bishop", "/firststeps_queen", "/firststeps_king", "/firststeps_pawn", "/firststeps_values", "/firststeps_game", "/firststeps_knight", "/exercises", "/freepieces", "/endgames", ...BOOKS.map((b) => b.where) ]
@@ -1995,6 +2004,9 @@ import { storage } from '@/composables/profileStorage.js'
         break
       case "/whoguardswhom" :
         showState.value = SHOW_WHO_GUARDS_WHOM
+        break
+      case "/whoattackswhom" :
+        showState.value = SHOW_WHO_ATTACKS_WHOM
         break
       case "/staticboard" :
         showState.value = SHOW_STATIC_BOARD

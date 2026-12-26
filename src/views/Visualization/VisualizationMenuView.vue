@@ -71,12 +71,14 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   // chosen by the first word of the name ("command who", "command static", ...); no numbers
-  const wordlistMenu = "command scroll up down done explain ignore mute listen who guarding static random game follow"
+  const wordlistMenu = "command scroll up down done explain ignore mute listen who guarding attacking static random game follow"
   emit("word-list", wordlistMenu)
 
   const menuItems = [
     { key : "guarding", label : translatePhrase("Who's Guarding Whom"),
       detail : translatePhrase("Four pieces, then moves you follow in your head: which pieces guard which?") },
+    { key : "attacking", label : translatePhrase("Who's Attacking Whom"),
+      detail : translatePhrase("Three white pieces against three black ones, then moves you follow in your head: which pieces attack which?") },
     { key : "static", label : translatePhrase("Static Board"),
       detail : translatePhrase("Look at a real position, then put the pieces back from memory.") },
     { key : "random", label : translatePhrase("Random Location Moves"),
@@ -116,6 +118,8 @@
   function open(key) {
     if (key == "guarding")
       emit("where-next", "/whoguardswhom")
+    else if (key == "attacking")
+      emit("where-next", "/whoattackswhom")
     else if (key == "static")
       emit("where-next", "/staticboard")
     else if (["random", "beginning", "specific"].includes(key))
@@ -166,7 +170,9 @@
       return
     const said = words.slice(at + 1)
     const has = (word) => said.includes(word)
-    if (has("who") || has("guarding")) open("guarding")
+    // "who's attacking whom" has "who" in it too, so attacking is looked for first
+    if (has("attacking")) open("attacking")
+    else if (has("who") || has("guarding")) open("guarding")
     else if (has("static")) open("static")
     else if (has("random")) open("random")
     else if (has("game")) open("beginning")

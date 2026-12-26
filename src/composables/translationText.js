@@ -2467,6 +2467,30 @@ const rawJson = [
         "pt": "proteger"
     },
     {
+        "en": "attacks",
+        "es": "ataca",
+        "fr": "attaque",
+        "de": "attackiert",
+        "it": "attacca",
+        "pt": "ataca"
+    },
+    {
+        "en": "attack",
+        "es": "atacar",
+        "fr": "attaquer",
+        "de": "attackieren",
+        "it": "attaccare",
+        "pt": "atacar"
+    },
+    {
+        "en": "attacking",
+        "es": "atacando",
+        "fr": "attaquant",
+        "de": "angreift",
+        "it": "attaccando",
+        "pt": "atacando"
+    },
+    {
         "en": "guards",
         "es": "protege",
         "fr": "protège",
@@ -17226,6 +17250,54 @@ const phraseJson =
         "de": "Was es ist und wie es funktioniert",
         "it": "Cos'è e come funziona",
         "pt": "O que é e como funciona"
+    },
+    {
+        "en": "Who's Attacking Whom",
+        "es": "Quién ataca a quién",
+        "fr": "Qui attaque qui",
+        "de": "Wer greift wen an",
+        "it": "Chi attacca chi",
+        "pt": "Quem ataca quem"
+    },
+    {
+        "en": "Three white pieces against three black ones, then moves you follow in your head: which pieces attack which?",
+        "es": "Tres piezas blancas contra tres negras, y luego jugadas que sigues de memoria: ¿qué piezas atacan a cuáles?",
+        "fr": "Trois pièces blanches contre trois noires, puis des coups à suivre de tête : quelles pièces attaquent lesquelles ?",
+        "de": "Drei weiße Figuren gegen drei schwarze, dann Züge, die Sie im Kopf verfolgen: Welche Figuren greifen welche an?",
+        "it": "Tre pezzi bianchi contro tre neri, poi mosse da seguire a mente: quali pezzi attaccano quali?",
+        "pt": "Três peças brancas contra três pretas, depois lances que segue de cabeça: que peças atacam quais?"
+    },
+    {
+        "en": "Find Initial Attacks",
+        "es": "Encuentra los ataques iniciales",
+        "fr": "Trouvez les attaques initiales",
+        "de": "Finden Sie die Angriffe am Anfang",
+        "it": "Trova gli attacchi iniziali",
+        "pt": "Encontre os ataques iniciais"
+    },
+    {
+        "en": "Which pieces attack which?",
+        "es": "¿Qué piezas atacan a cuáles?",
+        "fr": "Quelles pièces attaquent lesquelles ?",
+        "de": "Welche Figuren greifen welche an?",
+        "it": "Quali pezzi attaccano quali?",
+        "pt": "Que peças atacam quais?"
+    },
+    {
+        "en": "Not an attack",
+        "es": "No es un ataque",
+        "fr": "Pas une attaque",
+        "de": "Kein Angriff",
+        "it": "Non è un attacco",
+        "pt": "Não é um ataque"
+    },
+    {
+        "en": "Say color, piece, attacks, pieces.",
+        "es": "Di color, pieza, ataca, piezas.",
+        "fr": "Dites couleur, pièce, attaque, pièces.",
+        "de": "Sagen Sie Farbe, Figur, attackiert, Figuren.",
+        "it": "Di' colore, pezzo, attacca, pezzi.",
+        "pt": "Diga cor, peça, ataca, peças."
     }
 ]
 

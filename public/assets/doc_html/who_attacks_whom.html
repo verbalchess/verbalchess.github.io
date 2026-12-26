@@ -1,0 +1,48 @@
+<html>
+   <head>
+    <style>
+      .title {
+        font-weight: bold;
+        font-size: 20px;
+        border: 5px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+      .all {
+        border: 2px solid red; /* Sets a 5px solid red border */
+        padding: 5px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+<body>
+<section class="title">
+Who's Attacking Whom
+</section>
+<section class="all">
+<h3>Follow both sides in your head</h3>
+<p>The next step after Who's Guarding Whom: now there's an opponent. Three white pieces and three black ones start on the board, a ~rook~, a ~knight~ and a ~bishop~ each. A piece <b>attacks</b> an enemy piece when it could capture it: the rook and bishop along an open line, the knight with its jump. Any piece in the way, of either color, blocks the line.</p>
+<p>Mark every attack you see, for both sides, then ~Check~. Then ~Next~ ~Move~: one piece moves, White and Black in turn. Nothing is ever captured. The move is announced and shown above the board (for example "Move 2: Black knight to e4"), but the board keeps showing the starting position: you follow the new position in your head and mark the attacks again. Keep going as long as you like.</p>
+<p>With voice on, the screen says only a few things: how to start when it opens, your result after ~Check~ ("Correct!" or how many are wrong), and each move.</p>
+</section>
+<section class="all">
+<h3>By voice</h3>
+<ul>
+  <li><b>"~white~ ~rook~ ~attacks~ ~bishop~ ~knight~"</b> - turns on (or off) the white rook attacking the black bishop and the black knight. The pieces it attacks are always the other side's, so you don't say their color.</li>
+  <li><b>"~black~ ~knight~ ~attacks~ ~nothing~"</b> - clears everything marked for the black knight.</li>
+  <li>The color you say stays until you say the other one: "~white~ ~rook~ ~attacks~ ~knight~ ~bishop~ ~attacks~ ~rook~" is the white rook and the white bishop.</li>
+  <li><b>"~command~ ~check~"</b> - checks your answer: what you missed, and what isn't an attack. "~command~ ~repeat~" then says the whole list.</li>
+  <li><b>"~command~ ~next~ ~move~"</b> - after checking, a piece moves and the move is announced.</li>
+  <li><b>"~command~ ~starting~ ~position~"</b> - repeats where the pieces started.</li>
+  <li><b>"~command~ ~list~"</b> - shows and says the starting position and every move so far.</li>
+  <li><b>"~command~ ~reveal~"</b> - shows the current position; "~command~ ~hide~" goes back to the start.</li>
+  <li><b>"~command~ ~repeat~"</b> - says the last thing again. "~command~ ~restart~" starts a new position.</li>
+</ul>
+</section>
+<section class="all">
+<h3>By tapping</h3>
+<p>There's a block for White and a block for Black. Each column is one piece and the enemy pieces it attacks: tap a piece name to mark it, tap again to clear it. The buttons at the bottom do the same as the voice commands. After ~Check~, an attack you missed is outlined in yellow and a wrong one in red.</p>
+<p>One button goes round three steps: ~List~ shows the moves so far, ~Reveal~ then shows the current position, and ~Hide~ goes back to the start. On a phone held upright, ~Next~ ~Move~ is just ~Next~.</p>
+</section>
+</body>
+</html>
