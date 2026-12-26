@@ -38,6 +38,17 @@
         <p class="hero-tagline">{{ T("Train smarter. Prepare deeper. Play better.") }}</p>
         <p class="hero-sub">{{ T("Visualization training, 5 million puzzles, and opening preparation built on games at your rating. Free, with no account.") }}</p>
         <ion-button expand="block" class="hero-cta" @click="start">{{ T("Start Training") }}</ion-button>
+        <template v-if="newApps && !inApp">
+          <h2 class="everywhere">{{ T("Use it where you want: Android, iOS, web") }}</h2>
+          <div class="store-buttons">
+            <ion-button fill="outline" class="store-btn" @click="openStore('ios')">
+              <ion-icon :icon="logoApple" slot="start" />App Store
+            </ion-button>
+            <ion-button fill="outline" class="store-btn" @click="openStore('android')">
+              <ion-icon :icon="logoGooglePlaystore" slot="start" />Google Play
+            </ion-button>
+          </div>
+        </template>
       </section>
 
       <!-- Origin story (its question in <em>) -->
@@ -79,18 +90,23 @@
         <ion-button expand="block" class="final-cta-btn" @click="start">{{ T("Start Training") }}</ion-button>
       </section>
 
-      <!-- Stores -->
-      <p class="also-available">{{ T("Also available on") }}</p>
-      <p class="install-note not-updated before-stores">{{ T("Not yet updated: the App Store and Google Play apps are still the earlier ChessVis.") }}</p>
-      <div class="store-buttons">
-        <ion-button fill="outline" class="store-btn" @click="openStore('ios')">
-          <ion-icon :icon="logoApple" slot="start" />App Store
-        </ion-button>
-        <ion-button fill="outline" class="store-btn" @click="openStore('android')">
-          <ion-icon :icon="logoGooglePlaystore" slot="start" />Google Play
-        </ion-button>
-      </div>
-      <p class="install-note">{{ T("Tip: add ChessVis to your home screen from your browser's menu. It then opens like an app.") }}</p>
+      <!-- Stores (never inside the store apps: composables/newApps.js) -->
+      <template v-if="!inApp">
+        <template v-if="!newApps">
+          <p class="also-available">{{ T("Also available on") }}</p>
+          <p class="install-note not-updated before-stores">{{ T("Not yet updated: the App Store and Google Play apps are still the earlier ChessVis.") }}</p>
+        </template>
+        <h2 v-else class="everywhere">{{ T("Use it where you want: Android, iOS, web") }}</h2>
+        <div class="store-buttons">
+          <ion-button fill="outline" class="store-btn" @click="openStore('ios')">
+            <ion-icon :icon="logoApple" slot="start" />App Store
+          </ion-button>
+          <ion-button fill="outline" class="store-btn" @click="openStore('android')">
+            <ion-icon :icon="logoGooglePlaystore" slot="start" />Google Play
+          </ion-button>
+        </div>
+        <p class="install-note">{{ T("Tip: add ChessVis to your home screen from your browser's menu. It then opens like an app.") }}</p>
+      </template>
     </ion-content>
   </ion-page>
 </template>
@@ -102,6 +118,7 @@
   import { translateEnglishWords, translatePhrase } from '@/composables/translation.js'
   import { ref } from 'vue'
   import { oldChessvisUser, autoPullOldChessvis } from '@/composables/chessvisImport.js'
+  import { newApps, inStoreApp } from '@/composables/newApps.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
   const props = defineProps({
@@ -113,6 +130,7 @@
   const doneLabel = translateEnglishWords("Done")
 
   const T = translatePhrase
+  const inApp = inStoreApp()
 
   const ORIGIN = "ChessVis started as a visualization app. It's in the name. While other apps were adding more puzzles, we were asking a harder question: <em>what does it actually take to see the board better?</em> That question never went away. It just grew into something bigger."
   const cards = [
@@ -189,6 +207,7 @@
 
 <style scoped>
 .cv-landing { --background: #1a1a2e; color: #e8e8f0; }
+.everywhere { text-wrap: balance; font-size: 18px; font-weight: 600; color: #ffffff; text-align: center; margin: 24px 16px 14px; }
 .back-row { display: flex; padding: 4px 8px; }
 .back-btn { --color: #AFA9EC; }
 .returning-section { padding: 18px 24px; border-bottom: 0.5px solid #2a2a4a; }
