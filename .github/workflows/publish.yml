@@ -41,9 +41,13 @@ jobs:
 
       # GOOGLE_SITE_VERIFICATION (Settings -> Secrets and variables -> Actions
       # -> Variables): the code from Google Search Console's "HTML tag" method.
+      # HONEYBADGER_UPLOAD: the source maps go to Honeybadger, so the errors it gets from
+      # verbalchess.github.io show the real file and line (vite.config.js, hbOptions).
+      # It needs no secret, and a failed upload doesn't stop the publish.
       - run: npm run build:standalone
         env:
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          HONEYBADGER_UPLOAD: "yes"
 
       - uses: actions/upload-pages-artifact@v3
         with:

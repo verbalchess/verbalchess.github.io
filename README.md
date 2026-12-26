@@ -29,10 +29,11 @@ Questions, ideas, something missing? Just email me (see Contact in the app).
 
 Contributors work in **standalone mode**: it needs no server.
 
-A production build has one mode for good: `npm run build` is server only
-(verbalchess.fun), `npm run build:standalone` is standalone only (the free
-version at verbalchess.github.io). During development, `npm run dev` starts in
-server mode and `npm run dev:standalone` in standalone; add `?a=standalone` or
+A production build has one mode for good. **Standalone is the default**
+(December 26, 2026): `npm run build` and `npm run dev` give the free version,
+as at verbalchess.github.io. Classic (server mode) is only built or run on
+purpose, with `npm run build:classic` and `npm run dev:classic`, so it can't
+be uploaded by accident. During development, add `?a=standalone` or
 `?a=server` to the address to switch.
 
 ## Getting started
@@ -52,12 +53,13 @@ over https (browsers only allow the microphone there).
 
 | | |
 |---|---|
-| `npm run dev:standalone` | development server, standalone mode |
-| `npm run dev` | development server, server mode (see below) |
+| `npm run dev` | development server, standalone mode (`dev:standalone` is the same) |
+| `npm run dev:classic` | development server, server mode (see below) |
 | `npm run devhost` | development server reachable from a phone on your network |
-| `npm run build` | production build into `dist/` |
-| `npm run build:release` | the same, and uploads source maps to Honeybadger (for verbalchess.fun) |
-| `npm run build:standalone` | production build of the standalone version |
+| `npm run build` | production build of the standalone version into `dist/` (`build:standalone` is the same) |
+| `npm run build:fun` | the same, for www.verbalchess.fun |
+| `npm run build:chessvis` | the ChessVis build, into `dist-chessvis/` |
+| `npm run build:classic` | Classic (server mode), on purpose only; uploads source maps to Honeybadger |
 | `npm run get-models` | download the Vosk speech models into `public/` |
 | `npm run check:translations` | check the translation tables |
 
@@ -78,6 +80,30 @@ VITE_CLOUD_VOICES=yes
 
 The cloud voices are only for verbalchess.github.io and verbalchess.fun. A copy
 of the app on any other site speaks with the device's own voices.
+
+### Error reports (Honeybadger), if you run your own copy
+
+A production build reports errors to [Honeybadger](https://www.honeybadger.io),
+to the Verbal Chess project, **but only when it runs at our addresses**
+(verbalchess.github.io, verbalchess.fun, chessvis.com) or inside the
+ChessVis store apps. A copy you publish anywhere else reports nothing, and
+neither does `npm run dev`.
+
+To get error reports from your own copy, Honeybadger has a free plan: make
+an account, add a JavaScript project, and copy its API key. Then change
+three things:
+
+| File | What to change |
+|---|---|
+| `src/composables/errorReports.js` | `OUR_SITE`: your site's address |
+| `src/main.js`, `honeybadgerConfig.apiKey` | your key, for the errors the app reports while it runs |
+| `vite.config.js`, `hbOptions.apiKey` | your key, for uploading the source maps during a build, so a report shows the real file and line |
+
+Source maps are uploaded only when a build is run with
+`HONEYBADGER_UPLOAD=yes`. That's set in `npm run build:fun`,
+`npm run build:classic` and the GitHub publish step
+(`.github/workflows/publish.yml`). **In a fork, take it out of the workflow
+unless you've put in your own key**; without it a build uploads nothing.
 
 ## Publishing
 
@@ -105,8 +131,8 @@ of the app on any other site speaks with the device's own voices.
   them again. To make them public, remove the `v-if="preview"` from the
   two main menu items (MainMenuView.vue) and the `if (preview)` checks
   under them.
-- **verbalchess.fun** (server mode, Classic, until the switch below): `npm run build:release`, then upload
-  `dist/` to the server.
+- **verbalchess.fun** (server mode, Classic, until the switch below): `npm run build:classic`, then upload
+  `dist/` to the server. Only on purpose: `npm run build` now makes the free version.
 
 ### Switching www.verbalchess.fun to the free version (January 2027)
 
