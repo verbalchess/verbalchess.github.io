@@ -29,7 +29,8 @@
           </template>
           <ion-button id="language-cancel" fill="outline" @click="cancelLanguage">{{ translatePhrase("Cancel") }}</ion-button>
         </div>
-        <ion-list v-else id="select-language" :style="styleLanguagesAvailable">
+        <!-- (eg-languages: EyeGaze Chess, each language a big block) -->
+        <ion-list v-else id="select-language" :style="styleLanguagesAvailable" :class="{ 'eg-languages' : eyeGaze }">
           
           <ion-item>
             <ion-label color="danger">
@@ -61,7 +62,7 @@
             </ion-label>
           </ion-item>
         </div>
-        <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
+        <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" scroll="select-language" @toolbar-click="toolbarClick" />
       </div>
     </ion-content>
   </ion-page>
@@ -89,6 +90,8 @@
   import { parseWordsSaid , buildWordListFromChoiceList, parseNumberWords } from '@/composables/wordlistSupport.js'
 import { translateEnglishWords , translatePhrase } from '@/composables/translation';
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
+  import { isEyeGaze } from '@/composables/eyegaze.js'
+  const eyeGaze = isEyeGaze()
 import { inNativeApp, nativeSwitchesLanguages, deviceLocale } from '@/composables/nativeBridge.js'
   import { requestNativeLanguage, setLanguageDeclined, nativeLanguageError } from '@/composables/nativeLanguage.js'
   import { SPEECH_MODELS, supportedLanguage, modelMegabytes } from '@/composables/speechModels.mjs'
@@ -199,7 +202,8 @@ import { inNativeApp, nativeSwitchesLanguages, deviceLocale } from '@/composable
     styleLanguagesAvailable.value = buildStyleMiddle(availableWidthHeight())
     styleLanguageSelected.value = buildStyleMiddle(availableWidthHeight())
 
-    const availableHeight = (availableSpace.height - heightOfSelected)
+    // (EyeGaze Chess: the list stops above the "Current Language" line, so no block is half under it)
+    const availableHeight = (availableSpace.height - heightOfSelected) - (eyeGaze ? 56 : 0)
     const selectedTop = (availableSpace.topIndent + availableSpace.height - heightOfSelected)
     styleLanguagesAvailable.value.height = availableHeight + "px"
     styleLanguageSelected.value.top =  selectedTop+ "px"
@@ -473,6 +477,13 @@ ion-label {
     padding : 0px;
  }
 
+
+/* EyeGaze Chess: each language is a big block */
+.eg-languages ion-item {
+  --min-height: 84px;
+  font-size: 1.5em;
+  cursor: pointer;
+}
 
 .app-note {
   padding: 16px;

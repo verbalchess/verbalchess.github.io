@@ -1,10 +1,12 @@
 <template>
   <TopLine :style="styleTopline" :title="props.descriptionHeading" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
-  <ion-list id="single-option" :style="styleMiddle">
+  <!-- EyeGaze Chess (eg-list): each choice is a big block, and the toolbar has Up and Down -->
+  <ion-list id="single-option" :style="styleMiddle" :class="{ 'eg-list' : eyeGaze }">
 
      <ion-radio-group :value="selectedItem" @ionChange="onClick($event)" >
+      <div class="option-grid">
       <div v-for="(item,i) in props.displayArray" :key="item.radio">
-      <ion-radio :value="item.radio" :aria-label="item.radio" label-placement="end" class="custom-radio-item">
+      <ion-radio :value="item.radio" :aria-label="item.radio" label-placement="end" :justify="eyeGaze ? 'start' : undefined" class="custom-radio-item">
         <!-- optional picture after each label (e.g. board colors): the
              screen using this passes a "preview" slot; without one, just the label -->
         <span v-if="$slots.preview" class="option-with-preview">
@@ -14,9 +16,10 @@
         <span v-else class="ion-text-wrap">{{ item.name }}</span>
       </ion-radio>
       </div>
+      </div>
     </ion-radio-group>
   </ion-list>
-  <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
+  <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" scroll="single-option" @toolbar-click="toolbarClick" />
 
 </template>
 
@@ -37,6 +40,9 @@
 
   import { ref, watch, onMounted } from 'vue'
 import { translateEnglishWords } from '@/composables/translation';
+  import { isEyeGaze } from '@/composables/eyegaze.js'
+
+  const eyeGaze = isEyeGaze()
 
   const connectionStore = useConnectionStore()
   const windowSizeStore = useWindowSizeStore()
@@ -208,6 +214,41 @@ https://stackoverflow.com/questions/10980822/scrollbar-without-fixed-height-dyna
 
 .custom-radio-item {
   margin-bottom: 10px; /* Add 10px of space below each item */
+}
+
+/* EyeGaze Chess: big blocks to look at, two across on a monitor; the one chosen has a gold edge */
+.eg-list .option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  gap: 12px;
+  padding: 10px;
+}
+.eg-list .custom-radio-item {
+  display: block;
+  width: 100%;
+  min-height: 100px;
+  margin: 0;
+  padding: 10px 22px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #1b1b6b;
+  color: #fff;
+  font-size: 1.5em;
+  --color: #fff;
+  --color-checked: #f5c542;
+}
+.eg-list .custom-radio-item::part(container) {
+  width: 30px;
+  height: 30px;
+}
+.eg-list .custom-radio-item::part(label) {
+  margin-left: 18px;
+}
+.eg-list .custom-radio-item:hover {
+  filter: brightness(1.35);
+}
+.eg-list .custom-radio-item.radio-checked {
+  box-shadow: inset 0 0 0 4px #f5c542;
 }
 
 /* label first, then the preview; previews line up in one column */

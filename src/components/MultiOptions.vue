@@ -15,7 +15,8 @@
       </ion-label>
     </ion-item>
   </ion-list>
-  <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
+  <!-- (scroll: EyeGaze Chess's Up and Down, when there are more options than fit) -->
+  <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" scroll="multiple-option" @toolbar-click="toolbarClick" />
 </template>
 
 <script setup>

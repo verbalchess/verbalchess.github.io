@@ -4,6 +4,7 @@ import { storage } from '@/composables/profileStorage.js'
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 import { inNativeApp } from '@/composables/nativeBridge.js'
 import { VOICE_POSSIBLE, askedForVoice } from '@/composables/voicePossible.js'
+import { isEyeGaze } from '@/composables/eyegaze.js'
 
 // The voices are kept apart for each mode: standalone can use the device's
 // own voices, which the server has no mp3 files for. Server mode keeps the
@@ -252,6 +253,8 @@ export const useConnectionStore = defineStore('connectionStore', {
         this.useVoice = "no"                            // ChessVis has no voice (Henry, Dec 20)
       if (!VOICE_POSSIBLE)
         return "no"                                      // (the setting is kept: voicePossible.js)
+      if (isEyeGaze())
+        return "no"                                      // EyeGaze Chess is by eye only (the setting is kept: eyegaze.js)
       return this.useVoice
     },
     getRunRequestFromLandingPage() {

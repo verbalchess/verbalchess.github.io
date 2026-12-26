@@ -56,6 +56,15 @@
                         @item-selected="fileWordsOptionClick" />
       </div>
 
+      <!-- EyeGaze Chess: Yes / No, only while it is on (composables/eyegaze.js) -->
+      <div v-if="showState == SHOW_EYEGAZE">
+        <SingleOption :displayArray="eyeGazeOptionArray"
+                        :descriptionHeading="eyeGazeOptionHeading"
+                        :initialSelected="eyeGazeOptionSelected"
+                        @item-selected="eyeGazeOptionClick"
+                        @toolbar-click="eyeGazeOptionToolbarClick" />
+      </div>
+
       <div v-if="showState == SHOW_EXPLAINTOUR">
           <ExplainTour :screen="explainTourScreen"
                   :wordsSpoken="explainTourWordsSpoken"
@@ -133,6 +142,7 @@
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
   import { translateEnglishWords,translatePhrase } from '@/composables/translation.js';
+  import { isEyeGaze, keepEyeGaze } from '@/composables/eyegaze.js'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
 
@@ -181,6 +191,7 @@
   const SHOW_COORDINATES = 3
   const SHOW_FILEWORDS = 4
   const SHOW_PIECE_STYLE = 5
+  const SHOW_EYEGAZE = 6
   
   const showState = ref(SHOW_MENU)
 
@@ -217,7 +228,36 @@
     { label : translateEnglishWords("Piece Style"), sub : plain(pieceStyleString.value), option : "piecestyle" },
     { label : translateEnglishWords("Board Coordinates"), sub : plain(coordinateLocationString.value), option : "coordinates" },
     // File Words are for saying moves: voice only (tiles are voice off)
+    // EyeGaze Chess: only while it is on, so nobody else sees it
+    ...(isEyeGaze() ? [{ label : eyeGazeOptionHeading, sub : eyeGazeString.value, option : "eyegaze" }] : []),
   ])
+
+  // EyeGaze Chess (composables/eyegaze.js): the link (?a=eyegaze) turns it on and keeps it
+  // on this device; No here turns it off. A change starts the program again, on Done.
+  const eyeGazeOptionHeading = translatePhrase("EyeGaze Chess")
+  const eyeGazeOptionArray = ref([
+    { index : 0, name : translateEnglishWords("Yes"), id : "yes", radio : "yes", words : "yes" },
+    { index : 1, name : translateEnglishWords("No"), id : "no", radio : "no", words : "no" }
+  ])
+  const eyeGazeOptionSelected = ref(isEyeGaze() ? "yes" : "no")
+  const eyeGazeString = ref(translateEnglishWords(isEyeGaze() ? "Yes" : "No"))
+  var eyeGazeChanged = false
+  function eyeGazeOptionClick(selected) {
+    const oneValue = eyeGazeOptionArray.value[selected]
+    eyeGazeChanged = keepEyeGaze(oneValue.radio == "yes")
+    eyeGazeOptionSelected.value = oneValue.radio
+    eyeGazeString.value = oneValue.name
+  }
+  function eyeGazeOptionToolbarClick(selected) {
+    if (selected != "done")
+      return
+    if (eyeGazeChanged) {
+      location.reload()
+      return
+    }
+    showState.value = SHOW_MENU
+    toolbarTrigger.value++
+  }
   const pieceStyleOptionHeading = ref("")
   const pieceStyleOptionArray = ref([])
   var pieceStyleOptionDisplayWordsArray = []
@@ -290,6 +330,10 @@
         break;
       case "filewords" :
         doFileWords();
+        break;
+      case "eyegaze" :
+        toolbarTrigger.value++
+        showState.value = SHOW_EYEGAZE
         break;
     }
   }
