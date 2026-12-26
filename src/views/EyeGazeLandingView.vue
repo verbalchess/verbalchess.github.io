@@ -42,6 +42,9 @@
 
         <section class="block center">
           <p class="part-of">{{ T("EyeGaze Chess is part of Verbal Chess. It is free, with no account.") }}</p>
+          <!-- where the code is (the same phrase and address as Verbal Chess's landing page) -->
+          <p class="part-of">{{ T("Verbal Chess is open source (MIT license):") }}
+            <a :href="SOURCE" target="_blank" rel="noopener" class="source-link">{{ SOURCE.replace("https://", "") }}</a></p>
         </section>
 
         <section class="block">
@@ -79,6 +82,7 @@
 
   const T = translatePhrase
   const EMAIL = "henry@chessvis.com"            // (as on Stay in Touch)
+  const SOURCE = "https://github.com/verbalchess/verbalchess.github.io"
 
   // the sections of cards: [ heading, text ]
   const parts = [
@@ -194,6 +198,12 @@
   margin: 0 0 8px;
 }
 .part-of { color: #a8a8c8; }
+.source-link {
+  display: inline-block;
+  padding: 10px 6px;
+  color: #f5c542;
+  overflow-wrap: anywhere;
+}
 /* big enough to look at and hold */
 .big-btn {
   display: inline-block;
