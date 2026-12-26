@@ -49,7 +49,7 @@
   import { useWindowSizeStore } from '@/stores/windowSizeStore';
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import TopLine from '@/components/TopLine.vue'
-  import { useGetData, generateErrorAlertText } from '../../composables/getData.js'
+  import { generateErrorAlertText } from '../../composables/getData.js'
   import { localGameInProgress } from '@/composables/localGame.js'
   import { parseWordsSaid , buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation';
@@ -89,8 +89,7 @@
   const isDark = ref(connectionStore.getDarkmode != "light")
   // on this device: Continue Previous Game only when a game is open here (its own id; the
   // separately kept playComputerGameId can be out of step after a data load, Henry Dec 20)
-  var openGameId = connectionStore.getUseServer ? connectionStore.getPlayComputerGameId
-                 : ((connectionStore.getEngineOpenGame || {}).gameid || 0)
+  var openGameId = (connectionStore.getEngineOpenGame || {}).gameid || 0
 
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted",microphoneIsMuted.value)
@@ -106,7 +105,7 @@
   emit("word-list",wordlist.value)
 
   const standaloneMessage = translatePhrase("The Stockfish and Maia engines run on this device. Both can give piece odds when needed.")
-  const textMessage = ref(!connectionStore.getUseServer ? standaloneMessage : "")
+  const textMessage = ref(standaloneMessage)
 
   const stringsOpenGame = [
           translateEnglishWords("Continue Previous Game"),
@@ -365,10 +364,7 @@
       verbal : 1
     }
 
-    if (connectionStore.getUseServer)
-      useGetData("get18_game_in_progress.php", formData, processJsonResponse)
-    else
-      localGameInProgress(formData, processJsonResponse)     // standalone: the game on this device
+    localGameInProgress(formData, processJsonResponse)     // the game on this device
   }
 
 </script>

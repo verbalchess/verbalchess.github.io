@@ -73,7 +73,7 @@
 
   import { IonPage, IonContent,IonList,IonItem,IonLabel,IonButton,IonProgressBar  } from '@ionic/vue';
   import { computed } from "@vue/reactivity"
-  import { useGetData , generateErrorAlertText } from '../../composables/getData.js'
+  import { generateErrorAlertText } from '../../composables/getData.js'
 
   import { ref, watch, onUnmounted } from 'vue'
   import ExplainTour from '@/components/ExplainTour.vue'
@@ -449,10 +449,8 @@ import { inNativeApp, nativeSwitchesLanguages, deviceLocale } from '@/composable
     }
 
     //console.log("Set language ",formData)
-    if (connectionStore.getUseServer)
-      useGetData("set_verbal_language.php", formData,processLanguageJsonResponse)
-    else     // standalone: the language is already saved on this device
-      setTimeout(() => processLanguageJsonResponse({}), 0)
+    // the language is already saved on this device
+    setTimeout(() => processLanguageJsonResponse({}), 0)
   }
 
 </script>

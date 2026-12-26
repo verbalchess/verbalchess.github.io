@@ -92,7 +92,7 @@
 
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import { v4 as uuidv4 } from 'uuid';
-  import { useGetData , getLichessData, generateErrorAlertText, Utf8ArrayToStr } from '../../composables/getData.js'
+  import { getLichessData, generateErrorAlertText, Utf8ArrayToStr } from '../../composables/getData.js'
   import { localLichessOptions, localSetLichessOption } from '@/composables/localLichess.js'
   import { BOT_CHOICES, DEFAULT_BOT, botChoice, isBotAccount, botAccountName, botAccountsOnline } from '@/composables/lichessBots.js'
   import { buildWordListFromChoiceList , matchValue, parseGeneralWordsSaid } from '@/composables/wordlistSupport.js'
@@ -1120,10 +1120,8 @@
     var formData = {
     }
 
-    if (connectionStore.getUseServer)
-      useGetData("getweb2_verbal_lichess_options.php", formData, processOptionsJsonResponse)
-    else     // standalone: the options kept on this device
-      setTimeout(() => localLichessOptions(formData, processOptionsJsonResponse), 0)
+    // the options kept on this device
+    setTimeout(() => localLichessOptions(formData, processOptionsJsonResponse), 0)
   }
 
   function processSetOptionJsonResponse (json) {
@@ -1148,10 +1146,7 @@
       setTimeout(() => getChallengeOptions(), 0)
       return
     }
-    if (connectionStore.getUseServer)
-      useGetData("set17_verbal_lichess_options_ios.php", formData,processSetOptionJsonResponse)
-    else
-      setTimeout(() => localSetLichessOption(formData, processSetOptionJsonResponse), 0)
+    setTimeout(() => localSetLichessOption(formData, processSetOptionJsonResponse), 0)
   }
 
   function processRapidGameJsonResponse (json) {

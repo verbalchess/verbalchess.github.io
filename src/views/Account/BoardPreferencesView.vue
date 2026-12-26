@@ -129,7 +129,7 @@
   import { useConnectionStore } from '@/stores/connectionStore';
   import { useWindowSizeStore } from '@/stores/windowSizeStore';
   import { doStartupCheck } from '@/composables/startupCheck.js'
-  import { useGetData, generateErrorAlertText } from '../../composables/getData.js'
+  import { generateErrorAlertText } from '../../composables/getData.js'
   import { parseWordsSaid , buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import SingleOption from '@/components/SingleOption.vue'
   import MenuTiles from '@/components/MenuTiles.vue'
@@ -326,7 +326,7 @@
         doPieceStyle();
         break;
       case "coordinates" :
-        getCoordinateValueFromServer()
+        getCoordinateValue()
         break;
       case "filewords" :
         doFileWords();
@@ -569,7 +569,6 @@ function toplineClick(whatClicked) {
 
     connectionStore.setCoordinateLocation(oneValue.radio)
     coordinatesOptionSelected.value = oneValue.radio
-    setCoordinateValueOnServer("coordinate",oneValue.radio)
     coordinateLocationString.value = oneValue.name
   }
 
@@ -835,12 +834,9 @@ function processCoordinateJsonResponse (json) {
   doCoordinates();
 }
 
-function getCoordinateValueFromServer() {
-  var formData = { }
-  if (connectionStore.getUseServer)
-    useGetData("get_verbal_account_preferences.php", formData, processCoordinateJsonResponse)
-  else     // standalone: the setting kept on this device
-    setTimeout(() => processCoordinateJsonResponse({ coordinate_initial : connectionStore.getCoordinateLocation }), 0)
+// the setting kept on this device
+function getCoordinateValue() {
+  setTimeout(() => processCoordinateJsonResponse({ coordinate_initial : connectionStore.getCoordinateLocation }), 0)
 }
 
  function processSetOptionJsonResponse (json) {
@@ -851,16 +847,6 @@ function getCoordinateValueFromServer() {
     }
   }
 
-  function setCoordinateValueOnServer(fieldName,value) {
-    var formData = {
-      name : fieldName,
-      value : value
-    }
-
-    //console.log("Set Option ",formData)
-    if (connectionStore.getUseServer)     // standalone: already saved on this device
-      useGetData("set17_verbal_lichess_options_ios.php", formData,processSetOptionJsonResponse)
-  }
 
 </script>
 

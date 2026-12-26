@@ -79,7 +79,7 @@
   import { useWindowSizeStore } from '@/stores/windowSizeStore';
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import TopLine from '@/components/TopLine.vue'
-  import { useGetData, generateErrorAlertText } from '../../composables/getData.js'
+  import { generateErrorAlertText } from '../../composables/getData.js'
   import { parseWordsSaid } from '@/composables/wordlistSupport.js'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation';
   import { verifyMp3NameLanguage, getMp3Voices , findMp3Entry } from '@/composables/mp3Support.js'

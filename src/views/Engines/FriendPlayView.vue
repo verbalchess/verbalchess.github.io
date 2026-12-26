@@ -101,7 +101,7 @@
 
   import { useWindowSizeStore } from '../../stores/windowSizeStore';
   import TopLine from '@/components/TopLine.vue'
-  import { useGetData , generateErrorAlertText } from '../../composables/getData.js'
+  import { generateErrorAlertText } from '../../composables/getData.js'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-speak'])
 

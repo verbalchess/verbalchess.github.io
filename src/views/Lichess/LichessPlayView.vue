@@ -112,7 +112,7 @@
 
   import { buildStyleToolbar, buildStyleTopline, availableWidthHeight, buildStyleMiddle,
               calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
-  import { useGetData , generateErrorAlertText, getLichessData, doAxiosAbort, Utf8ArrayToStr } from '@/composables/getData.js'
+  import { generateErrorAlertText, getLichessData, doAxiosAbort, Utf8ArrayToStr } from '@/composables/getData.js'
   import { localLichessProcessMoves } from '@/composables/localLichess.js'
   import { translateEnglishWords , translatePhrase} from '@/composables/translation';
   import { buildPieceLocationStrings, getPieceSetName , columnToNumber, 
@@ -923,13 +923,11 @@ function calculateLandscapeWidthHeights(availableSpace) {
       availableMoves.value = buildAvailableMoves(moves,false)
 
       //console.log("available moves",availableMoves.value)
-      trackLichessUsage()
       //getAvailableMoves(moves)
     }
     else {
       // if (processingGameFull)
       //   getAvailableMoves(moves)
-      trackLichessUsage()
       availableMoves.value = []
       statusDisplay.value = translateEnglishWords("Waiting") + "..."
     }
@@ -1482,23 +1480,8 @@ function calculateLandscapeWidthHeights(availableSpace) {
     }
 
     //console.log("getAvailableMoves formdata",formData)
-    if (connectionStore.getUseServer)
-      useGetData("getweb4_verbal_lichess_process_moves.php", formData, processAvailableMovesResponse)
-    else     // standalone: worked out on the device
-      setTimeout(() => localLichessProcessMoves(formData, processAvailableMovesResponse), 0)
-  }
-
-   function processJsonResponse (json) {
-  }
-
-  // track usage since everything is done in 
-  function trackLichessUsage() {
-    var formData = {
-    }
-
-    //console.log("Set track of lichess usage ",formData)
-    if (connectionStore.getUseServer)      // standalone: nothing to count
-      useGetData("getweb5_verbal_lichess_process_moves.php", formData,processJsonResponse)
+    // worked out on the device
+    setTimeout(() => localLichessProcessMoves(formData, processAvailableMovesResponse), 0)
   }
 
   function processLichessPlayerMoveJson(json) {

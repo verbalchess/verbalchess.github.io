@@ -60,7 +60,7 @@ export function readNews(again = false) {
       if (!response.ok)
         return newsItems.value
       const json = await response.json()
-      const version = useConnectionStore().getUseServer ? "server" : "standalone"
+      const version = "standalone"         // ("server" was Classic, gone in 4.2.0)
       newsItems.value = (Array.isArray(json.items) ? json.items : [])
         .filter((item) => item && item.id && item.title)
         .filter((item) => !item.audience || item.audience == "all" || item.audience == version)

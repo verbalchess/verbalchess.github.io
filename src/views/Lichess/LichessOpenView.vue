@@ -59,7 +59,7 @@
   import { useConnectionStore } from '@/stores/connectionStore';
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import TopLine from '@/components/TopLine.vue'
-  import { useGetData , generateErrorAlertText, getLichessData } from '../../composables/getData.js'
+  import { generateErrorAlertText, getLichessData } from '../../composables/getData.js'
   import { parseWordsSaid , buildWordListFromChoiceList, parseNumberWords } from '@/composables/wordlistSupport.js'
 
   import { useWindowSizeStore } from '../../stores/windowSizeStore.js';

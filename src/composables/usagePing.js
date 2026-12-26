@@ -42,9 +42,8 @@ function chessvisApp() {
 // where it runs, as the server names it: web, android or ios
 export const appPlatform = () => nativeApp() || chessvisApp() || "web"
 
-// (never Classic, the server build, which was at verbalchess.fun)
 // (nor when they're turned off in Preferences, on this device: reportsSetting.js)
-export const pingsAllowed = () => reportsOn() && import.meta.env.VITE_STANDALONE == "yes" &&
+export const pingsAllowed = () => reportsOn() &&
   ((OUR_SITE.test(location.hostname) && !!CLOUD_VOICES_HOST) || chessvisApp() != null)
 function read() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} }

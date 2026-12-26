@@ -23,22 +23,6 @@
                    @pick="(i) => onClick(accountTiles[i].type, accountTiles[i].go)" />
         <ion-list v-else id="account-menu" :style="styleMiddle">
 
-        <ion-item v-if="useServer && dummyRef != 0">
-          <ion-label @click="onClick('route','/login')">
-            {{ translateEnglishWords("Sign in") }}
-          </ion-label>
-        </ion-item>
-        <ion-item v-if="useServer && dummyRef != 0">
-          <ion-label @click="onClick('route','/register')">
-            {{ translateEnglishWords("Register") }}
-          </ion-label>
-        </ion-item>
-        <ion-item v-if="useServer && dummyRef == 0">
-          <ion-label @click="onClick('route','/logoff')">
-            {{ translateEnglishWords("Sign off") }}
-          </ion-label>
-        </ion-item>
-
         <ion-item>
           <ion-label @click="onClick('route','/boardpreferences')">
             {{ translateEnglishWords("Board & Play Preferences") }}
@@ -57,7 +41,7 @@
           </ion-label>
         </ion-item>
 
-        <ion-item v-if="!useServer">
+        <ion-item>
           <ion-label @click="onClick('route','/profiles')">
             {{ translatePhrase("Player Profiles") }}
           </ion-label>
@@ -69,14 +53,8 @@
           </ion-label>
         </ion-item>
 
-        <ion-item v-if="useServer">
-          <ion-label @click="onClick('route','/delete_account')">
-            {{ translateEnglishWords("Delete Account") }}
-          </ion-label>
-        </ion-item>
 
-
-        <ion-item v-if="!useServer">
+        <ion-item>
           <ion-label @click="onClick('route','/stayintouch')">
             {{ translatePhrase("Stay in Touch") }}
           </ion-label>
@@ -85,12 +63,6 @@
         <ion-item v-if="installOffered">
           <ion-label @click="onClick('install','')">
             {{ translateEnglishWords("Install App") }}
-          </ion-label>
-        </ion-item>
-
-        <ion-item v-if="useServer">
-          <ion-label @click="onClick('list','contact')">
-            {{ translateEnglishWords("Contact") }}
           </ion-label>
         </ion-item>
 
@@ -120,7 +92,7 @@
   import { useConnectionStore } from '@/stores/connectionStore';
   import { useWindowSizeStore } from '@/stores/windowSizeStore';
   import { doStartupCheck } from '@/composables/startupCheck.js'
-  import { useGetData, generateErrorAlertText } from '../../composables/getData.js'
+  import { generateErrorAlertText } from '../../composables/getData.js'
   import { parseWordsSaid , buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
   import SingleOption from '@/components/SingleOption.vue'
   import MenuTiles from '@/components/MenuTiles.vue'
@@ -164,17 +136,11 @@
   
   const wordlistTrigger = ref(0)
 
-  // standalone mode has no accounts: those items and words are left out
-  const useServer = connectionStore.getUseServer
-
-
   // the same choices as tiles (voice off), with shorter names
   const tiles = connectionStore.getUseVoice == "no"
 
-  // Standalone has no accounts: Preferences, as on the main menu (voice on or off)
-  // with 2+ profiles: "Preferences: Sarah"
-  const accountMenuString = !useServer ? translateEnglishWords("Preferences") + (profileLabel() ? ": " + profileLabel() : "")
-                                       : translatePhrase("Account Menu")
+  // Preferences, as on the main menu (voice on or off); with 2+ profiles: "Preferences: Sarah"
+  const accountMenuString = translateEnglishWords("Preferences") + (profileLabel() ? ": " + profileLabel() : "")
   // Install App (moved from the main menu, Henry Dec 21): in a browser only, never in
   // the store apps (the Verbal Chess apps' web view, the ChessVis app's Capacitor)
   const pwaStore = usePwaStore()
@@ -189,7 +155,7 @@
 
   // Kids' Version (kids/look.js): the usual program, the usual look with kids' words, or the pond.
   // Only here, not in the address (Henry, Dec 24); kept with the profile
-  const kidsHere = !useServer && kidsOffered(connectionStore.getLanguageInUse)
+  const kidsHere = kidsOffered(connectionStore.getLanguageInUse)
   const look = ref(kidsLook(connectionStore.getLanguageInUse))
   const lookName = (which) => translatePhrase({ original : "Original", text : "Fun Text", screen : "Fun Screen" }[which])
   const LOOK_SAYS = { original : "", text : ": " + translatePhrase("the same screens, with kids' words (First Steps, First Lessons, First Openings, Chess Fundamentals and Exercises, for now)"), screen : ": " + translatePhrase("Hop's pond, for ages 6 to 9") }
@@ -234,12 +200,6 @@
         { label : translatePhrase("Board & Pieces"), type : "route", go : "/boardpreferences" },
         { label : translateEnglishWords("Language"), type : "route", go : "/selectlanguage" }
       ]
-    if (useServer && dummyRef.value != 0) {
-      list.push({ label : translateEnglishWords("Sign in"), type : "route", go : "/login" })
-      list.push({ label : translateEnglishWords("Register"), type : "route", go : "/register" })
-    }
-    if (useServer && dummyRef.value == 0)
-      list.push({ label : translateEnglishWords("Sign off"), type : "route", go : "/logoff" })
     list.push({ label : translatePhrase("Board & Pieces"), type : "route", go : "/boardpreferences" })
     // ChessVis offers no voice (Henry, Dec 20): just the language, straight to its list
     if (IS_CHESSVIS)
@@ -247,28 +207,20 @@
     else
       list.push({ label : translatePhrase("Language & Toggle Speech Recognition"), type : "route", go : "/voicesmenu" })
     list.push({ label : translatePhrase("Your Data, Sync & Connections"), type : "route", go : "/datamenu" })
-    if (!useServer)
-      list.push({ label : translatePhrase("Player Profiles"), sub : profileLabel(), type : "route", go : "/profiles" })
+    list.push({ label : translatePhrase("Player Profiles"), sub : profileLabel(), type : "route", go : "/profiles" })
     if (kidsHere)
       list.push({ label : translatePhrase("Kids' Version"), sub : lookName(look.value), type : "list", go : "kids" })
-    if (useServer) {
-      list.push({ label : translateEnglishWords("Delete Account"), type : "route", go : "/delete_account" })
-    }
-    // V4: the Lichess team, the newsletter and email (Classic keeps its Contact page)
-    if (!useServer)
-      list.push({ label : translatePhrase("Stay in Touch"), type : "route", go : "/stayintouch" })
+    // the Lichess team, the newsletter and email
+    list.push({ label : translatePhrase("Stay in Touch"), type : "route", go : "/stayintouch" })
     if (installOffered.value)
       list.push({ label : translateEnglishWords("Install App"), type : "install", go : "" })
-    if (useServer)
-      list.push({ label : translateEnglishWords("Contact"), type : "list", go : "contact" })
     list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
     // here rather than on the main menu (voice off), which keeps to 8 tiles (the ChessVis
     // build shows its own landing page)
     list.push({ label : translateEnglishWords("Show Landing Page"), type : "route", go : "/landingpage" })
     return list
   })
-  const wordlistMenu = useServer ?
-        "command log sign in register off contact terms board language your data sync connections explain ignore done delete mute listen scroll down up" :
+  const wordlistMenu =
         "command stay terms board language your data sync connections player profiles kids install explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
@@ -338,9 +290,6 @@
       case "kids" :
         openKidsVersion()
         break;
-      case "contact" :
-        explainTourInitialize("contact",null)
-        break;
       case "terms" :
         explainTourInitialize(termsPage,null)
         break;
@@ -349,8 +298,8 @@
 
   // START Explain Tour Routines
 
-  // Standalone: its own short, friendly terms (free, the data stays on the device)
-  const termsPage = useServer ? "terms_of_service" : "terms_standalone"
+  // short, friendly terms (free, the data stays on the device)
+  const termsPage = "terms_standalone"
 
   function explainTourInitialize(page,html) {
     showState.value = SHOW_EXPLAINTOUR
@@ -437,26 +386,10 @@ function processWords(text) {
           emit("mic-is-muted",microphoneIsMuted.value)
           connectionStore.setMicrophoneIsMuted(false)
           break
-        case "contact" :
-          if (useServer)
-            explainTourInitialize("contact",null)
-          break
         case "terms" :
           explainTourInitialize(termsPage,null)
           break
           break
-        case "delete" :
-          emit("where-next","/delete_account")
-          break
-        case "login" :
-          emit("where-next","/login")
-          break         
-       case "logoff" :
-          emit("where-next","/logoff")
-          break 
-       case "register" :
-          emit("where-next","/register")
-          break 
        case "language" :
           emit("where-next","/voicesmenu")
           break
@@ -467,16 +400,14 @@ function processWords(text) {
           emit("where-next","/datamenu")
           break
         case "profiles" :
-          if (!useServer)
-            emit("where-next","/profiles")
+          emit("where-next","/profiles")
           break
         case "kids" :
           if (kidsHere)
             openKidsVersion()
           break
         case "stay" :
-          if (!useServer)
-            emit("where-next","/stayintouch")
+          emit("where-next","/stayintouch")
           break
         case "install" :
           if (installOffered.value)
@@ -510,14 +441,6 @@ function parseMenuCommands(words,currentWordIndex) {
               return ["scroll", "down"]
           }
       }
-      if (currentWord == "log" || currentWord == "sign") {
-        if (nextWord == "in")
-          return ["login",""]
-        if (nextWord == "off")
-          return ["logoff",""]
-      }
-      if (currentWord == "register")
-        return ["register",""]
       if (currentWord == "board")
         return ["board",""]
       if (currentWord == "language")
@@ -534,10 +457,6 @@ function parseMenuCommands(words,currentWordIndex) {
         return ["stay",""]
       if (currentWord == "install")
         return ["install",""]
-      if (currentWord == "contact")
-        return ["contact",""]
-     if (currentWord == "delete")
-        return ["delete",""]
       if (currentWord == "terms")
         return ["terms",""]
       currentWord = nextWord;

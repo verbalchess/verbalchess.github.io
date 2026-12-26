@@ -80,7 +80,7 @@
   import { useWindowSizeStore } from '@/stores/windowSizeStore';
 
   import { doStartupCheck } from '@/composables/startupCheck.js'
-  import { useGetData , getLichessData, generateErrorAlertText } from '../../composables/getData.js'
+  import { getLichessData, generateErrorAlertText } from '../../composables/getData.js'
   import { parseWordsSaid , buildWordListFromChoiceList, parseNumberWords } from '@/composables/wordlistSupport.js'
 import { translateEnglishWords, translatePhrase } from '@/composables/translation.js';
 

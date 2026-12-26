@@ -663,7 +663,7 @@
   import { translateEnglishWords , translatePhrase , setTranslationLanguage } from '@/composables/translation';
   import { parseWordsSaid , buildWordListFromChoiceList, parseNumberWords } from '@/composables/wordlistSupport.js'
 
-  import { useGetData, generateErrorAlertText } from '@/composables/getData.js'
+  import { generateErrorAlertText } from '@/composables/getData.js'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
   import LandingChoices from '@/components/LandingChoices.vue'
