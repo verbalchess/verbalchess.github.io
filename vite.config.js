@@ -90,8 +90,20 @@ const hbOptions = {
 // Settings from the command line or from .env files (e.g. VITE_SERVER in
 // .env.development.local); Vite doesn't put .env values in process.env
 // while it reads this file, so they're loaded here.
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
 const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
+
+// The free version is the default (Henry, Dec 26): what was called "standalone". A plain
+// `npm run build` or `npm run dev` used to make Classic (the server version), and uploading
+// that by accident would put Classic where the free version belongs. Classic is now only
+// built or run on purpose: `npm run build:classic`, `npm run dev:classic` (BUILD_CLASSIC=yes).
+// (process.env too: Vite reads the program's VITE_ values from it after this file.)
+if (env.BUILD_CLASSIC == "yes") {
+  if (env.VITE_STANDALONE == "yes" || env.VITE_FLAVOUR == "chessvis")
+    throw new Error("BUILD_CLASSIC=yes can't go with VITE_STANDALONE=yes or the ChessVis build: Classic is the server version.")
+}
+else
+  process.env.VITE_STANDALONE = env.VITE_STANDALONE = "yes"
 
 // The standalone build is "Verbal Chess" (free, everything on the device), with the
 // same artwork on a green tile; the server version is now "Verbal Chess Classic".
