@@ -1094,7 +1094,9 @@
         feedback.value = result[1]; say(result[2])
         // what was heard, then not possible (castling, when either side could be meant: ambiguous)
         if (result[1].startsWith("Castle")) sayAloud(translateEnglishWords("Castle") + ". " + translatePhrase("Ambiguous") + ".")
-        else sayAloud(String(result[2]).split("\t").pop() + ". " + translatePhrase("Not possible."))
+        // (the move as heard is "No", a tab, then the move, which has a tab of its own when a
+        // rank or file was said: "rook on rank eight", tab, "to E seven". All of it but the "No")
+        else sayAloud(String(result[2]).split("\t").slice(1).join(" ") + ". " + translatePhrase("Not possible."))
         break
       case "describe" :
         say(processDescribe(result[1], result[2], result[3], result[4], result[5], result[6], fileWords, frozen.value ? shownFen : chess.fen()), true)
