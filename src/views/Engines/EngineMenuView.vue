@@ -59,6 +59,7 @@
 
   import ExplainTour from '@/components/ExplainTour.vue'
   import MenuTiles from '@/components/MenuTiles.vue'
+  import { isEyeGaze } from '@/composables/eyegaze.js'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
 
@@ -123,6 +124,11 @@
 
   const menuKeyWordsOpenGame = ["continue","computer", "blindfold", "friend", "history"]
   const menuKeyWordsNoOpenGame = ["computer", "blindfold", "friend", "history"]
+  // EyeGaze Chess: only the computer, and the game left open (the others don't work by eye yet)
+  if (isEyeGaze()) {
+    stringsOpenGame.length = menuKeyWordsOpenGame.length = 2
+    stringsNoOpenGame.length = menuKeyWordsNoOpenGame.length = 1
+  }
   const menuUseKeyWords = ( openGameId > 0) ? menuKeyWordsOpenGame : menuKeyWordsNoOpenGame
   const SHOW_MENU = 0
   const SHOW_EXPLAINTOUR = 1
