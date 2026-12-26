@@ -15,6 +15,7 @@ import { version } from '../package.json'
 
 import HoneybadgerVue from '@honeybadger-io/vue'
 import { startAppUpdates } from '@/composables/appUpdate.js'
+import { errorReportsAllowed } from '@/composables/errorReports.js'
 
 import { IonicVue } from '@ionic/vue';
 
@@ -69,25 +70,37 @@ const honeybadgerConfig = {
   apiKey: 'hbp_Wko63RgGZzhwHwL2LbOKXl01ZUVhf01rXQyU',
   // "development" under npm run dev, which Honeybadger doesn't report
   environment: import.meta.env.MODE,
-  revision : version,
-    beforeNotify: (notice) => {
-      // Use self instead of window so it safely resolves in Web/Service Workers
-      const ua = (typeof self !== 'undefined' && self.navigator)
-          ? self.navigator.userAgent
-          : ''
-      if (/googlebot|bingbot|playstore-google|bot|crawler|spider/i.test(ua)) return false
-      if (notice.message === '{}') return false
-      if (notice.message.includes('network error')) return false
-      if (notice.message.includes('Error: Rejected')) return false
-      if (notice.message.includes('Failed to register a ServiceWorker')) return false
+  revision : version
+}
 
-      return true;
-    }
+// Which errors are reported. Honeybadger takes this as honeybadger.beforeNotify(reportThis),
+// below. It used to be a "beforeNotify" entry in the config above, which Honeybadger
+// doesn't read, so it never ran (found Dec 26).
+// OLD_FILTERS: the checks that were in that entry (bots, "network error", "{}",
+// "Error: Rejected", a service worker that didn't register). They never ran, so they stay
+// off until Henry says to turn them on: they would change which errors he sees.
+const OLD_FILTERS = false
+function reportThis(notice) {
+  // only from our sites and the ChessVis apps, never from a copy elsewhere (errorReports.js)
+  if (!errorReportsAllowed()) return false
+  if (!OLD_FILTERS) return true
+  // Use self instead of window so it safely resolves in Web/Service Workers
+  const ua = (typeof self !== 'undefined' && self.navigator)
+      ? self.navigator.userAgent
+      : ''
+  const message = String(notice?.message || "")
+  if (/googlebot|bingbot|playstore-google|bot|crawler|spider/i.test(ua)) return false
+  if (message === '{}') return false
+  if (message.includes('network error')) return false
+  if (message.includes('Error: Rejected')) return false
+  if (message.includes('Failed to register a ServiceWorker')) return false
+  return true
 }
 
 if (import.meta.env.MODE === 'production') {
   console.log("**** this is production with HoneyBadger Error Trapping")
   app.use(HoneybadgerVue, honeybadgerConfig)
+  app.config.globalProperties.$honeybadger?.beforeNotify(reportThis)
 }
 else {
   console.log("**** this is DEVELOPMENT")

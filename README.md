@@ -84,26 +84,26 @@ of the app on any other site speaks with the device's own voices.
 ### Error reports (Honeybadger), if you run your own copy
 
 A production build reports errors to [Honeybadger](https://www.honeybadger.io),
-to the Verbal Chess project. `npm run dev` reports nothing.
+to the Verbal Chess project, **but only when it runs at our addresses**
+(verbalchess.github.io, verbalchess.fun, chessvis.com) or inside the
+ChessVis store apps. A copy you publish anywhere else reports nothing, and
+neither does `npm run dev`.
 
-**If you publish a copy of the app, please use your own key,** so your
-visitors' errors come to you and not to us. Honeybadger has a free plan:
-make an account, add a JavaScript project, and copy its API key. The key
-is in two places:
+To get error reports from your own copy, Honeybadger has a free plan: make
+an account, add a JavaScript project, and copy its API key. Then change
+three things:
 
-| File | What it's for |
+| File | What to change |
 |---|---|
-| `src/main.js`, `honeybadgerConfig.apiKey` | the errors the app reports while it runs |
-| `vite.config.js`, `hbOptions.apiKey` | uploading the source maps during a build, so a report shows the real file and line |
-
-To report nothing at all, remove `app.use(HoneybadgerVue, honeybadgerConfig)`
-from `src/main.js`.
+| `src/composables/errorReports.js` | `OUR_SITE`: your site's address |
+| `src/main.js`, `honeybadgerConfig.apiKey` | your key, for the errors the app reports while it runs |
+| `vite.config.js`, `hbOptions.apiKey` | your key, for uploading the source maps during a build, so a report shows the real file and line |
 
 Source maps are uploaded only when a build is run with
 `HONEYBADGER_UPLOAD=yes`. That's set in `npm run build:fun`,
 `npm run build:classic` and the GitHub publish step
-(`.github/workflows/publish.yml`); take it out of the workflow in your fork
-unless you've put in your own key. Without it a build uploads nothing.
+(`.github/workflows/publish.yml`). **In a fork, take it out of the workflow
+unless you've put in your own key**; without it a build uploads nothing.
 
 ## Publishing
 
