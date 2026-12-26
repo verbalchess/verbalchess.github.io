@@ -90,6 +90,7 @@
   import ExplainTour from '@/components/ExplainTour.vue'
   import SingleOption from '@/components/SingleOption.vue'
   import MenuTiles from '@/components/MenuTiles.vue'
+  import { isEyeGaze } from '@/composables/eyegaze.js'
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
 
   const emit = defineEmits(['where-next','word-list','mic-is-muted'])
@@ -215,10 +216,11 @@
 
   // as tiles (voice off): each option with its value; the voice ones greyed out, as in the list
   const voiceTiles = computed(() => [
-    { label : translatePhrase("Use Voice"), sub : useVoiceString.value },
+    // (EyeGaze Chess is by eye only: Use Voice can't be changed, and the two below say nothing about it)
+    { label : translatePhrase("Use Voice"), sub : useVoiceString.value, disabled : isEyeGaze() },
     { label : translateEnglishWords("Language"), sub : languageString.value },
-    { label : translateEnglishWords("Speaking Voices"), sub : turnOnVoice, disabled : !voiceOn },
-    { label : translateEnglishWords("Speech Recognizer Practice"), sub : turnOnVoice, disabled : !voiceOn },
+    { label : translateEnglishWords("Speaking Voices"), sub : isEyeGaze() ? "" : turnOnVoice, disabled : !voiceOn },
+    { label : translateEnglishWords("Speech Recognizer Practice"), sub : isEyeGaze() ? "" : turnOnVoice, disabled : !voiceOn },
   ])
   function voiceTilePicked(i) {
     if (i == 0) doUseVoice()
