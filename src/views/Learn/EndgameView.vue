@@ -73,11 +73,17 @@
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :flagBadMove="availableMoves.length > 0" :canPromoteToAnyPiece="false"
                           :earlyPick="phase == THINKING"
+                          :pieceSet="pieceSet"
                           :setSquareColor="squareMarks" :arrows="arrows" @board-move="(i) => boardMove(i)" />
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
             <div class="eg-heading">{{ heading }}</div>
             <div v-if="progressText" class="eg-progress">{{ progressText }}</div>
+            <!-- a Blindfold Level: where the pieces started, as in Blindfold Puzzles -->
+            <div v-if="pieceLines.length && pieceSet != 'regular'" class="eg-pieces">
+              <div class="eg-pieces-label">{{ startingText }}:</div>
+              <div v-for="(line, i) in pieceLines" :key="i">{{ line }}</div>
+            </div>
             <!-- solved or not, big; one line once the player plays on -->
             <VerdictBox v-if="verdict" :verdict="verdict" :next="over ? '' : playOnText" :small="verdictSmall" />
             <!-- the task, then how the player stands -->
@@ -159,7 +165,7 @@
   import { buildStyleToolbar, buildStyleTopline, availableWidthHeight, buildStyleMiddle,
            calculateChessBoardRect, isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
   import { buildWordList, parseGameWordsSaid, processDescribe } from '@/composables/parsePlay.js'
-  import { buildAvailableMoves, buildVerbalSan } from '@/composables/blindfoldSupport.js'
+  import { buildAvailableMoves, buildVerbalSan, buildPieceLocationStrings } from '@/composables/blindfoldSupport.js'
   import { fenToPosition, positionWords } from '@/composables/boardRebuild.js'
   import { numberFromWords, wordsForNumber, NUMBER_WORD_LIST, ratingFromWords, RATING_WORD_LIST } from '@/composables/numberWords.js'
   import { useOptionScreens } from '@/composables/optionScreens.js'
@@ -237,7 +243,8 @@
                       { name : historyTitle, tried : 0 }]
     ratingLine.value = player ? ratingTitle + ": " + ratingText(player.r) : ""
     settingsLine.value = translatePhrase("Opponent is") + ": " +
-                         ENGINE_NAMES[settings.value.engine] + " " + translatePhrase("at Skill") + " " + settings.value.skill
+                         ENGINE_NAMES[settings.value.engine] + " " + translatePhrase("at Skill") + " " + settings.value.skill +
+                         (blindLevel() == "regular" ? "" : " · " + translatePhrase("Blindfold Level") + ": " + blindName(blindLevel()))
   }
   function pickRow(i) {
     if (i < CHOICES.length) openFamily(i)
@@ -316,6 +323,26 @@
     emit("word-list", LIST_WORDS)
   }
 
+  // ---- Blindfold Level (Henry, Dec 26, 2026): the same endgames with less of the board to
+  // see, as Play Blindfold's and Blindfold Puzzles' stepping stones. While a position is
+  // played the pieces are shown at the level chosen in Options; where they started is listed
+  // beside the board, and "command read" still says where they are now. Once the game has
+  // ended (checkmate, a draw) the real pieces are shown. The rating works as it always does.
+  const BLIND_SETS = ["regular", "one_color", "two_disks", "one_disk", "invisible"]
+  const BLIND_NAMES = { regular : "Regular Pieces", one_color : "One Color Pieces", two_disks : "Two Color Discs", one_disk : "One Color Disc", invisible : "Empty Board" }
+  const BLIND_WORDS = { regular : "regular pieces piece", one_color : "one color pieces piece", two_disks : "two color discs disc disks disk", one_disk : "one color disc disk", invisible : "empty board" }
+  const blindLevel = () => BLIND_SETS.includes(settings.value.pieces) ? settings.value.pieces : "regular"
+  const blindName = (level) => translatePhrase(BLIND_NAMES[level])
+  const pieceSet = computed(() => over.value ? "regular" : blindLevel())
+  const pieceLines = ref([])
+  const startingText = translatePhrase("Starting position")
+  // the pieces' squares in a position, the player's first ("White: Kg1 Qd1 ...")
+  function listPieces(fen) {
+    const lists = buildPieceLocationStrings(new Chess(fen).board(), playerColour == "w")
+    const line = (text) => text.replace(/^White : /, colourName("w") + ": ").replace(/^Black : /, colourName("b") + ": ")
+    pieceLines.value = [line(lists.your), line(lists.opponent)]
+  }
+
   // ---- Options, the Verbal Chess way: the options, then a list for the one chosen
   const optionsWordsSpoken = ref("")
   const optionsWordsSpokenTrigger = ref(0)
@@ -334,6 +361,9 @@
       { heading : translatePhrase("Skill"), headingWords : "skill", key : "skill", values : skills, current : settings.value.skill,
         display : skills.map(skillName), displayWords : skills.map((n) => "skill " + (n ? wordsForNumber(n) : "zero")),
         currentString : skillName(settings.value.skill) },
+      { heading : translatePhrase("Blindfold Level"), headingWords : "blindfold level blind pieces", key : "pieces", values : BLIND_SETS, current : blindLevel(),
+        display : BLIND_SETS.map(blindName), displayWords : BLIND_SETS.map((level) => BLIND_WORDS[level]),
+        currentString : blindName(blindLevel()) },
     ]
   }
   const options = useOptionScreens({
@@ -685,6 +715,7 @@
     }
     playerColour = chess.turn()
     orientation.value = playerColour == "w" ? "white" : "black"
+    listPieces(record.fen)
     heading.value = (combo ? comboName(combo) : familyName(record.family)) + " · " + (record.rating ? ratingText(record.rating) : bandName(record.band))
     standing = record.task == "win" ? 2 : 1
     setTask()
@@ -1414,6 +1445,8 @@
 </script>
 
 <style scoped>
+.eg-pieces { font-size: 17px; margin: 8px 0; word-spacing: 2px; line-height: 1.5; }
+.eg-pieces-label { font-size: 0.85em; opacity: 0.75; }
 .eg-row { white-space: normal; }
 .eg-name { font-size: 18px; font-weight: 600; }
 .eg-tried { font-weight: 400; opacity: 0.75; }
