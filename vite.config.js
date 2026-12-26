@@ -81,17 +81,24 @@ function maiaFiles() {
   }
 }
 
-const hbOptions = {
-  apiKey: 'hbp_Wko63RgGZzhwHwL2LbOKXl01ZUVhf01rXQyU',
-  assetsUrl: 'https://www.verbalchess.fun/',
-  revision: version
-}
 
 // Settings from the command line or from .env files (e.g. VITE_SERVER in
 // .env.development.local); Vite doesn't put .env values in process.env
 // while it reads this file, so they're loaded here.
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
 const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
+
+// The free version is the default (Henry, Dec 26): what was called "standalone". A plain
+// `npm run build` or `npm run dev` used to make Classic (the server version), and uploading
+// that by accident would put Classic where the free version belongs. Classic is now only
+// built or run on purpose: `npm run build:classic`, `npm run dev:classic` (BUILD_CLASSIC=yes).
+// (process.env too: Vite reads the program's VITE_ values from it after this file.)
+if (env.BUILD_CLASSIC == "yes") {
+  if (env.VITE_STANDALONE == "yes" || env.VITE_FLAVOUR == "chessvis")
+    throw new Error("BUILD_CLASSIC=yes can't go with VITE_STANDALONE=yes or the ChessVis build: Classic is the server version.")
+}
+else
+  process.env.VITE_STANDALONE = env.VITE_STANDALONE = "yes"
 
 // The standalone build is "Verbal Chess" (free, everything on the device), with the
 // same artwork on a green tile; the server version is now "Verbal Chess Classic".
@@ -123,6 +130,31 @@ const APP = CHESSVIS ? {
 // Actions variable (see .github/workflows/publish.yml).
 // VITE_SITE_URL: the address it's built for, when it isn't verbalchess.github.io (npm run build:fun)
 const SITE_URL = CHESSVIS ? "https://www.chessvis.com/" : (env.VITE_SITE_URL || "https://verbalchess.github.io/")
+
+// Source maps for Honeybadger (HONEYBADGER_UPLOAD=yes), so an error it reports shows the
+// real file and line and not a column in a compressed file. They go with the address the
+// build is for: verbalchess.github.io from the GitHub publish step (Henry, Dec 26: it's
+// the center, and the phone apps load it), www.verbalchess.fun from build:fun and
+// build:classic. The key is the project's public one, the same one the program reports
+// errors with (src/main.js), so no secret is needed.
+const hbOptions = {
+  apiKey: 'hbp_Wko63RgGZzhwHwL2LbOKXl01ZUVhf01rXQyU',
+  assetsUrl: STANDALONE ? SITE_URL : 'https://www.verbalchess.fun/',
+  revision: version
+}
+// A failed upload (Honeybadger down, no network) is said in the build's output and doesn't
+// stop the build: the site must still publish. (The plugin itself stops the build.)
+function honeybadgerSourceMaps() {
+  const plugin = honeybadgerRollupPlugin(hbOptions)
+  const upload = plugin.writeBundle
+  return { ...plugin, async writeBundle(...args) {
+    try { await upload.apply(this, args) }
+    catch (error) {
+      console.warn("\n*** The source maps did not reach Honeybadger: " + String(error.message).split("\n")[0] +
+                   "\n*** The build is fine. Errors from this version will show compressed locations.\n")
+    }
+  } }
+}
 const SEO_TITLE = CHESSVIS ? "ChessVis (free): visualization training, puzzles and openings"
                            : "Verbal Chess (free): play chess by voice"
 const SEO_DESCRIPTION = CHESSVIS ?
@@ -194,10 +226,11 @@ return {
     sourcemap: true,
     chunkSizeWarningLimit: 10000,
     rollupOptions: {
-      // Source maps go to Honeybadger only for a release build
-      // (npm run build:release), not for every contributor's build.
+      // Source maps go to Honeybadger from the builds Henry uploads (npm run
+      // build:fun, build:classic) and from the GitHub publish step, not from
+      // every contributor's build (hbOptions, above).
       plugins: (env.HONEYBADGER_UPLOAD == "yes") ? [
-        honeybadgerRollupPlugin(hbOptions)  // ← here, not top level
+        honeybadgerSourceMaps()  // ← here, not top level
       ] : []
     }
   },

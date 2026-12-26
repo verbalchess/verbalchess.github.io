@@ -1,7 +1,7 @@
 // Downloads the Vosk speech models into public/, where the app loads them from
 // (App.vue asks for "/" + the model's file name). They're about 245 MB in all,
 // so they aren't kept in git (see .gitignore); run this once before
-// `npm run dev` or `npm run build` on a new copy of the repo:
+// `npm run dev` or `npm run build:standalone` on a new copy of the repo:
 //
 //     npm run get-models
 //
