@@ -8,10 +8,14 @@
 //   the ChessVis apps: they carry their own copy, at capacitor://localhost or
 //                      https://localhost, so they are known by Capacitor
 // Someone who runs a copy puts in their own key and their own address (README).
+import { reportsOn } from '@/composables/reportsSetting.js'
+
 const OUR_SITE = /^verbalchess\.github\.io$|(^|\.)verbalchess\.fun$|^(www\.)?chessvis\.com$/
 
 export function errorReportsAllowed() {
   try {
+    if (!reportsOn())                 // turned off in Preferences, on this device
+      return false
     if (typeof location != "undefined" && OUR_SITE.test(location.hostname))
       return true
     return typeof window != "undefined" && !!window.Capacitor?.isNativePlatform?.()

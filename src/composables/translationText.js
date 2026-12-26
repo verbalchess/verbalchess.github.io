@@ -11412,6 +11412,62 @@ const phraseJson =
         "pt": "Uma cópia de segurança, ou para passar os seus dados para outro dispositivo."
     },
     {
+        "en": "Count & Error Reports",
+        "es": "Recuento e informes de errores",
+        "fr": "Comptage et rapports d'erreurs",
+        "de": "Zählung & Fehlerberichte",
+        "it": "Conteggio e segnalazioni di errori",
+        "pt": "Contagem e relatórios de erros"
+    },
+    {
+        "en": "Send the daily count and error reports",
+        "es": "Enviar el recuento diario y los informes de errores",
+        "fr": "Envoyer le comptage quotidien et les rapports d'erreurs",
+        "de": "Tägliche Zählung und Fehlerberichte senden",
+        "it": "Invia il conteggio giornaliero e le segnalazioni di errori",
+        "pt": "Enviar a contagem diária e os relatórios de erros"
+    },
+    {
+        "en": "On days you use it, the app sends a count with no name and nothing that says which device. If something goes wrong, it sends a report of the error. Choose No to send neither from this device.",
+        "es": "Los días que la usas, la aplicación envía un recuento sin nombre y sin nada que indique qué dispositivo es. Si algo falla, envía un informe del error. Elige No para no enviar ninguno de los dos desde este dispositivo.",
+        "fr": "Les jours où vous l'utilisez, l'application envoie un comptage sans nom et sans rien qui indique de quel appareil il s'agit. En cas de problème, elle envoie un rapport de l'erreur. Choisissez Non pour n'envoyer ni l'un ni l'autre depuis cet appareil.",
+        "de": "An Tagen, an denen du sie benutzt, sendet die App eine Zählung ohne Namen und ohne Hinweis darauf, welches Gerät es ist. Wenn etwas schiefgeht, sendet sie einen Bericht über den Fehler. Wähle Nein, um von diesem Gerät keines von beiden zu senden.",
+        "it": "Nei giorni in cui la usi, l'app invia un conteggio senza nome e senza nulla che indichi quale dispositivo sia. Se qualcosa va storto, invia una segnalazione dell'errore. Scegli No per non inviare nessuno dei due da questo dispositivo.",
+        "pt": "Nos dias em que a usa, a aplicação envia uma contagem sem nome e sem nada que indique qual é o dispositivo. Se algo correr mal, envia um relatório do erro. Escolha Não para não enviar nenhum dos dois a partir deste dispositivo."
+    },
+    {
+        "en": "Stop sending them",
+        "es": "Dejar de enviarlos",
+        "fr": "Ne plus les envoyer",
+        "de": "Nicht mehr senden",
+        "it": "Non inviarli più",
+        "pt": "Deixar de os enviar"
+    },
+    {
+        "en": "Send them again",
+        "es": "Volver a enviarlos",
+        "fr": "Les envoyer à nouveau",
+        "de": "Wieder senden",
+        "it": "Inviarli di nuovo",
+        "pt": "Voltar a enviá-los"
+    },
+    {
+        "en": "The daily count and error reports are sent from this device again.",
+        "es": "El recuento diario y los informes de errores vuelven a enviarse desde este dispositivo.",
+        "fr": "Le comptage quotidien et les rapports d'erreurs sont de nouveau envoyés depuis cet appareil.",
+        "de": "Die tägliche Zählung und die Fehlerberichte werden von diesem Gerät wieder gesendet.",
+        "it": "Il conteggio giornaliero e le segnalazioni di errori vengono di nuovo inviati da questo dispositivo.",
+        "pt": "A contagem diária e os relatórios de erros voltam a ser enviados a partir deste dispositivo."
+    },
+    {
+        "en": "The daily count and error reports are no longer sent from this device.",
+        "es": "El recuento diario y los informes de errores ya no se envían desde este dispositivo.",
+        "fr": "Le comptage quotidien et les rapports d'erreurs ne sont plus envoyés depuis cet appareil.",
+        "de": "Die tägliche Zählung und die Fehlerberichte werden von diesem Gerät nicht mehr gesendet.",
+        "it": "Il conteggio giornaliero e le segnalazioni di errori non vengono più inviati da questo dispositivo.",
+        "pt": "A contagem diária e os relatórios de erros já não são enviados a partir deste dispositivo."
+    },
+    {
         "en": "Load data from a file",
         "es": "Cargar datos desde un archivo",
         "fr": "Charger des données depuis un fichier",

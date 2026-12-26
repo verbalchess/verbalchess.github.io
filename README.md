@@ -89,6 +89,13 @@ to the Verbal Chess project, **but only when it runs at our addresses**
 ChessVis store apps. A copy you publish anywhere else reports nothing, and
 neither does `npm run dev`.
 
+A report has the error, where it happened in the code, the page and the
+version. It has no trail of what came before (`breadcrumbsEnabled : false`),
+because the console holds what the player said. A player can turn the
+reports, and the daily count, off for a device: Preferences > Your Data,
+Sync & Connections > Send the daily count and error reports
+(`src/composables/reportsSetting.js`).
+
 To get error reports from your own copy, Honeybadger has a free plan: make
 an account, add a JavaScript project, and copy its API key. Then change
 three things:

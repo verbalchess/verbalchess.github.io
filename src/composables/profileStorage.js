@@ -26,6 +26,7 @@ const DEVICE_KEYS = new Set([
   "dataDevice",                            // this device's id and name in the change log
   "deviceType", "toolbarHeight", "safariTipDismissed",
   "preview", "kidsLink", "espeakTest", "welcomeMp3URL",
+  "sendReports",                           // the daily count and error reports: off on this device (reportsSetting.js)
   "startOnLandingPage", "runRequestFromLandingPage",
   "peerServer", "learnRelay",
   // the server sign-in (Classic)

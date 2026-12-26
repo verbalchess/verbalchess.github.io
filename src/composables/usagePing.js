@@ -18,6 +18,7 @@
 import { CLOUD_VOICES_HOST } from '@/stores/connectionStore'
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 import { nativeApp } from '@/composables/nativeBridge.js'
+import { reportsOn } from '@/composables/reportsSetting.js'
 
 const KEY = "usagePing"                       // { last : "YYYY-MM-DD", screens : [] }
 const ENDPOINT = "https://www.chessvis.com/app_usage_ping.php"
@@ -42,7 +43,8 @@ function chessvisApp() {
 export const appPlatform = () => nativeApp() || chessvisApp() || "web"
 
 // (never Classic, the server build, which was at verbalchess.fun)
-export const pingsAllowed = () => import.meta.env.VITE_STANDALONE == "yes" &&
+// (nor when they're turned off in Preferences, on this device: reportsSetting.js)
+export const pingsAllowed = () => reportsOn() && import.meta.env.VITE_STANDALONE == "yes" &&
   ((OUR_SITE.test(location.hostname) && !!CLOUD_VOICES_HOST) || chessvisApp() != null)
 function read() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} }
