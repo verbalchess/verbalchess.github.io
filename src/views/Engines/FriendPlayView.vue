@@ -67,6 +67,7 @@
 
 <script setup>
 
+  import { IS_CHESSVIS } from '@/composables/appFlavour.js'
   import { IonPage, IonContent  } from '@ionic/vue';
 
   import CMChessboard from '@/components/CMChessboard.vue'
@@ -1180,6 +1181,7 @@ updateWidthHeights()
   }
   
   function buildFirstMoveNote() {
+    if (IS_CHESSVIS) return ""                // (how to say a move)
 
     var firstMoveNote1 = ""
     var firstMoveNote2 = ""
@@ -1270,7 +1272,7 @@ updateWidthHeights()
     orientationCurrentValueString = translatePhrase(orientationChoiceStrings[orientationIndex])
     
     textareaMessage.value = blindnessCurrentValueString + "<br>" + colorCurrentValueString + "<br>" + 
-            orientationCurrentValueString + "<br>" +playKeywordCurrentValueString
+            orientationCurrentValueString + (IS_CHESSVIS ? "" : "<br>" + playKeywordCurrentValueString)
 
     coordinatesBothSides.value = friendOptions.orientation == "rotate"
     console.log("coordinatesBothSides",coordinatesBothSides.value)
@@ -1452,8 +1454,10 @@ updateWidthHeights()
    
     multipleOptionsArray.value = []
     for (var i = 0; i < optionDisplay.length; i++) {
+      if (IS_CHESSVIS && friendVarnames[i] == "play_keyword")      // (touch only: nobody says "play")
+        continue
       const oneOption = {
-          index : i,
+          index : multipleOptionsArray.value.length,
           heading : translateEnglishWords(friendHeadings[i]),
           headingWords : friendHeadingWords[i],
           varname : friendVarnames[i],

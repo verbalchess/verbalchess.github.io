@@ -60,6 +60,7 @@
 
 <script setup>
 
+  import { IS_CHESSVIS } from '@/composables/appFlavour.js'
   import { IonPage, IonContent  } from '@ionic/vue';
   import { showConfetti } from '@/composables/celebrate.js'
 
@@ -1082,6 +1083,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
   }
   
   function buildFirstMoveNote() {
+    if (IS_CHESSVIS) return ""                // (how to say a move)
 
     var firstMoveNote1 = ""
     var firstMoveNote2 = ""
@@ -1419,12 +1421,12 @@ function calculateLandscapeWidthHeights(availableSpace) {
     // (loaded during a continued game: keep the game's text until it ends)
     if (gameState != NO_GAME)
       return
+    const keywordLine = IS_CHESSVIS ? "" : "<br>" + playKeywordCurrentValueString
     if (playType == "computer")
-      textareaMessage.value = colorCurrentValueString + "<br>" + engineString + "<br>" + skillCurrentValueString 
-                    + "<br>" + playKeywordCurrentValueString
+      textareaMessage.value = colorCurrentValueString + "<br>" + engineString + "<br>" + skillCurrentValueString + keywordLine
     else
       textareaMessage.value = blindnessCurrentValueString + "<br>" + colorCurrentValueString + "<br>" 
-                    + engineString + "<br>" + skillCurrentValueString + "<br>" + playKeywordCurrentValueString
+                    + engineString + "<br>" + skillCurrentValueString + keywordLine
     if (!useServer)
       textareaMessage.value += "<br>" + translateEnglishWords("Piece Odds") + ": " + oddsCurrentValueString
     // Maia downloads the first time it's chosen (about 35 MB); started now, so
@@ -1609,8 +1611,10 @@ function calculateLandscapeWidthHeights(availableSpace) {
     
     multipleOptionsArray.value = []
     for (var i = 0; i < optionDisplay.length; i++) {
+      if (IS_CHESSVIS && useOptionVarnames[i] == "play_keyword")      // (touch only: nobody says "play")
+        continue
       const oneOption = {
-          index : i,
+          index : multipleOptionsArray.value.length,
           heading : translateEnglishWords(useOptionHeadings[i]),
           headingWords : useOptionHeadingWords[i],
           varname : useOptionVarnames[i],
