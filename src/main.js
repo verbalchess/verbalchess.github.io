@@ -75,25 +75,28 @@ const honeybadgerConfig = {
 
 // Which errors are reported. Honeybadger takes this as honeybadger.beforeNotify(reportThis),
 // below. It used to be a "beforeNotify" entry in the config above, which Honeybadger
-// doesn't read, so it never ran (found Dec 26).
-// OLD_FILTERS: the checks that were in that entry (bots, "network error", "{}",
-// "Error: Rejected", a service worker that didn't register). They never ran, so they stay
-// off until Henry says to turn them on: they would change which errors he sees.
-const OLD_FILTERS = false
+// doesn't read, so until Dec 26 none of these checks ran.
+// Counted on the 30 days before then (398 errors): 188 were one burst from a visitor's
+// Chrome extension, 21 were bots, 3 a bad connection or a service worker that didn't register.
+const EXTENSION = /^(chrome|moz|safari|safari-web|ms-browser)-extension:\/\//
 function reportThis(notice) {
   // only from our sites and the ChessVis apps, never from a copy elsewhere (errorReports.js)
   if (!errorReportsAllowed()) return false
-  if (!OLD_FILTERS) return true
   // Use self instead of window so it safely resolves in Web/Service Workers
   const ua = (typeof self !== 'undefined' && self.navigator)
       ? self.navigator.userAgent
       : ''
   const message = String(notice?.message || "")
   if (/googlebot|bingbot|playstore-google|bot|crawler|spider/i.test(ua)) return false
-  if (message === '{}') return false
+  // (an empty error: "{}", or "UnhandledPromiseRejectionWarning: {}")
+  if (message === '{}' || message.endsWith(': {}')) return false
   if (message.includes('network error')) return false
   if (message.includes('Error: Rejected')) return false
   if (message.includes('Failed to register a ServiceWorker')) return false
+  // an error inside a browser extension, not in the program: every place in its trace
+  // is one of the extension's own files
+  const files = (Array.isArray(notice?.backtrace) ? notice.backtrace : []).map((frame) => String(frame?.file || "")).filter(Boolean)
+  if (files.length > 0 && files.every((file) => EXTENSION.test(file))) return false
   return true
 }
 
