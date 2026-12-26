@@ -81,11 +81,6 @@ function maiaFiles() {
   }
 }
 
-const hbOptions = {
-  apiKey: 'hbp_Wko63RgGZzhwHwL2LbOKXl01ZUVhf01rXQyU',
-  assetsUrl: 'https://www.verbalchess.fun/',
-  revision: version
-}
 
 // Settings from the command line or from .env files (e.g. VITE_SERVER in
 // .env.development.local); Vite doesn't put .env values in process.env
@@ -135,6 +130,31 @@ const APP = CHESSVIS ? {
 // Actions variable (see .github/workflows/publish.yml).
 // VITE_SITE_URL: the address it's built for, when it isn't verbalchess.github.io (npm run build:fun)
 const SITE_URL = CHESSVIS ? "https://www.chessvis.com/" : (env.VITE_SITE_URL || "https://verbalchess.github.io/")
+
+// Source maps for Honeybadger (HONEYBADGER_UPLOAD=yes), so an error it reports shows the
+// real file and line and not a column in a compressed file. They go with the address the
+// build is for: verbalchess.github.io from the GitHub publish step (Henry, Dec 26: it's
+// the center, and the phone apps load it), www.verbalchess.fun from build:fun and
+// build:classic. The key is the project's public one, the same one the program reports
+// errors with (src/main.js), so no secret is needed.
+const hbOptions = {
+  apiKey: 'hbp_Wko63RgGZzhwHwL2LbOKXl01ZUVhf01rXQyU',
+  assetsUrl: STANDALONE ? SITE_URL : 'https://www.verbalchess.fun/',
+  revision: version
+}
+// A failed upload (Honeybadger down, no network) is said in the build's output and doesn't
+// stop the build: the site must still publish. (The plugin itself stops the build.)
+function honeybadgerSourceMaps() {
+  const plugin = honeybadgerRollupPlugin(hbOptions)
+  const upload = plugin.writeBundle
+  return { ...plugin, async writeBundle(...args) {
+    try { await upload.apply(this, args) }
+    catch (error) {
+      console.warn("\n*** The source maps did not reach Honeybadger: " + String(error.message).split("\n")[0] +
+                   "\n*** The build is fine. Errors from this version will show compressed locations.\n")
+    }
+  } }
+}
 const SEO_TITLE = CHESSVIS ? "ChessVis (free): visualization training, puzzles and openings"
                            : "Verbal Chess (free): play chess by voice"
 const SEO_DESCRIPTION = CHESSVIS ?
@@ -206,11 +226,11 @@ return {
     sourcemap: true,
     chunkSizeWarningLimit: 10000,
     rollupOptions: {
-      // Source maps go to Honeybadger only for the builds Henry uploads
-      // (npm run build:fun, build:classic), not for every contributor's build
-      // or for what GitHub publishes.
+      // Source maps go to Honeybadger from the builds Henry uploads (npm run
+      // build:fun, build:classic) and from the GitHub publish step, not from
+      // every contributor's build (hbOptions, above).
       plugins: (env.HONEYBADGER_UPLOAD == "yes") ? [
-        honeybadgerRollupPlugin(hbOptions)  // ← here, not top level
+        honeybadgerSourceMaps()  // ← here, not top level
       ] : []
     }
   },
