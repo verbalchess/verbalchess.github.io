@@ -26,8 +26,10 @@
                           @topline-click="toplineClick"/>
         <div :style="styleMiddle">
 
-          <div id="the-board" :style="styleBoard">
-            <CMChessboard :fen="forceFen" :validMoves="availableMoves" 
+          <!-- EyeGaze Chess: the board takes no clicks, so it can be stared at to think;
+               the moves are the big buttons beside it (EyeGazeMoves) -->
+          <div id="the-board" :style="styleBoard" :class="{ 'eg-board' : eyeGaze }">
+            <CMChessboard :fen="forceFen" :validMoves="eyeGaze ? [] : availableMoves" 
                         :orientation="orientation" 
                         :boardSize="boardSize" 
                         :animateOnePly="animateFen"
@@ -52,6 +54,10 @@
                 <i>{{ translatePhrase("Claim Win in") }} {{ claimWinInSeconds }} {{ translateEnglishWords("seconds") }}</i>
               </div>
             </div>
+          </div>
+          <div v-if="eyeGaze" :style="styleMoves">
+            <EyeGazeMoves :moves="gazeMoves" :height="gazeHeight" :trigger="gazeTrigger"
+                          @move="(index) => boardMove(index,0,0)" @choosing="gazeChoosing" />
           </div>
           <div  :style="styleOpponent">
             <div class="name-text">{{  opponentNameDisplay }}</div>
@@ -85,6 +91,8 @@
   import Explain from '@/components/Explain.vue'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
+  import EyeGazeMoves from '@/components/EyeGazeMoves.vue'
+  import { isEyeGaze } from '@/composables/eyegaze.js'
 
   import { Chess } from 'chess.js'
 
@@ -223,6 +231,26 @@ const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-spe
     { index : TOOLBAR_EXPLAINTOUR, label : translateEnglishWords("Explain") ,disabled : false},
   ])
 
+  // EyeGaze Chess (composables/eyegaze.js): the legal moves as big buttons (EyeGazeMoves),
+  // as in Play Computer. Green plays its move; red opens a smaller set, and Undo on the
+  // toolbar goes back to the first set. (Explain is left out by the toolbar in this mode.)
+  const eyeGaze = isEyeGaze()
+  const TOOLBAR_EYEGAZE_UNDO = 20
+  const GAZE_FONTSIZE = 22              // the messages, names and clocks, read from further away
+  const gazeMoves = computed(() => availableMoves.value.filter((move) => move.chessJS)
+                                        .map((move) => ({ ...move.chessJS, arrayIndex : availableMoves.value.indexOf(move) })))
+  const gazeTrigger = ref(0)
+  const gazeHeight = ref(400)
+  const styleMoves = ref({ position : "absolute", top : "0px", left : "0px", width : "0px", height : "0px" })
+  if (eyeGaze)
+    toolbarElements.value.push({ index : TOOLBAR_EYEGAZE_UNDO, label : translateEnglishWords("Undo"), disabled : true })
+  function gazeChoosing(open) {
+    const undo = toolbarElements.value.find((element) => element.index == TOOLBAR_EYEGAZE_UNDO)
+    if (undo)
+      undo.disabled = !open
+    toolbarTrigger.value++
+  }
+
   const toolbarTrigger = ref(0)
 
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
@@ -300,7 +328,7 @@ const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-spe
     left : "100px",
     width: "100px",
     height : "100px",
-    "font-size" : TEXTAREA_FONTSIZE + "px",
+    "font-size" : (eyeGaze ? GAZE_FONTSIZE : TEXTAREA_FONTSIZE) + "px",
     "text-align" : "center",
     "line-height" : "1.2em"
   })
@@ -377,11 +405,44 @@ const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-spe
     styleTopline.value = buildStyleTopline(availableWidthHeight())
     styleMiddle.value = buildStyleMiddle(availableWidthHeight())
 
-    const boundaries = (isPortrait) ? 
+    const boundaries = eyeGaze ? calculateEyeGazeWidthHeights(availableSpace, isPortrait) :
+                (isPortrait) ? 
                 calculatePortraitWidthHeights(availableSpace) :  
                 calculateLandscapeWidthHeights(availableSpace)
     
     updateStyleObjects(boundaries)
+    if (eyeGaze) {
+      gazeHeight.value = boundaries.moves.height
+      styleMoves.value = { position : "absolute", top : boundaries.moves.top + "px", left : boundaries.moves.left + "px",
+                           width : boundaries.moves.width + "px", height : boundaries.moves.height + "px" }
+      for (const style of [styleOpponent, stylePlayer]) {
+        style.value["font-size"] = GAZE_FONTSIZE + "px"
+        style.value["overflow-y"] = "hidden"
+      }
+    }
+}
+
+// EyeGaze Chess: on a monitor the board has the left half. On the right, from the top: the
+// opponent's name and clock, the messages, the move buttons, then the player's line and
+// clock. On an upright screen the board is on top, at most 45% of the height, with the
+// same four under it.
+function calculateEyeGazeWidthHeights(availableSpace, isPortrait) {
+  const indent = availableSpace.leftRightIndent
+  const middleHeight = availableSpace.height - availableSpace.topIndent - 56
+  const line = Math.ceil(GAZE_FONTSIZE * 1.5)         // a name and its clock
+  const lines = Math.ceil(GAZE_FONTSIZE * 1.2 * 3)    // room for three lines of messages
+  const size = Math.floor((isPortrait ? Math.min(availableSpace.width, middleHeight * 0.45)
+                                      : Math.min(availableSpace.width * 0.5, middleHeight)) / 8) * 8
+  const left = isPortrait ? indent : indent + size + 10
+  const width = isPortrait ? availableSpace.width : availableSpace.width - size - 10
+  const top = isPortrait ? size + 6 : 0
+  return {
+    board : { width : size, height : size, left : isPortrait ? indent + (availableSpace.width - size) / 2 : indent, top : 0 },
+    opponent : { width : width, height : line, left : left, top : top },
+    textArea : { width : width, height : lines, left : left, top : top + line },
+    moves : { width : width, height : middleHeight - top - line * 2 - lines, left : left, top : top + line + lines },
+    player : { width : width, height : line, left : left, top : middleHeight - line }
+  }
 }
 
 function calculatePortraitWidthHeights(availableSpace) {
@@ -981,6 +1042,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
           case TOOLBAR_EXPLAINTOUR :
             processWords("command explain")
             break;
+          case TOOLBAR_EYEGAZE_UNDO :
+            gazeTrigger.value++           // (the first set of buttons again)
+            break
         }
         break
     }
@@ -1350,7 +1414,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
   }
 
   function buildfirstMoveNote() {
-    if (IS_CHESSVIS) return ""                // (how to say a move)
+    if (IS_CHESSVIS || eyeGaze) return ""     // (how to say a move)
     var firstMoveNote1 = ""
     var firstMoveNote2 = ""
     switch (playKeyword) {
@@ -1494,6 +1558,11 @@ function calculateLandscapeWidthHeights(availableSpace) {
 </script>
 
 <style scoped>
+
+/* EyeGaze Chess: the board takes no clicks */
+.eg-board {
+  pointer-events: none;
+}
 
 .name-text {
   display: inline-block;
