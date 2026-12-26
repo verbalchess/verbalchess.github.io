@@ -3,8 +3,8 @@
 // has Done (and Up / Down for a long list), lists are big blocks, menus are big tiles, and
 // there is no voice. The plan is in handoffs/eyegaze-chess.md (verbalchess-docs).
 //
-// Turned on by ?a=eyegaze (or ?a=eyegazelanding), which is where www.eyegazechess.com
-// sends people, and kept on this device from then on (Henry, Dec 26), so a bookmark or
+// Turned on by ?a=eyegaze (or ?a=eyegazelanding, which also shows the landing page again),
+// which is where www.eyegazechess.com sends people, and kept on this device from then on (Henry, Dec 26), so a bookmark or
 // the installed program stays in it. The EyeGaze Chess setting in Preferences > Board &
 // Pieces, which shows only while the mode is on, turns it off. Read once, when the program
 // starts: changing the setting starts the program again.
@@ -27,6 +27,20 @@ if (asked)
 const on = asked || read() == "yes"
 
 export const isEyeGaze = () => on
+
+// The landing page (views/EyeGazeLandingView.vue): the first time on this device, and
+// every time with ?a=eyegazelanding. Start Playing marks it seen.
+const SEEN = "seenEyeGazeLanding"
+let forced = false
+try { forced = new URLSearchParams(window.location.search).get("a") == "eyegazelanding" } catch (e) {}
+let seen = false
+try { seen = localStorage.getItem(SEEN) == "yes" } catch (e) {}
+export const eyeGazeLandingDue = () => on && (forced || !seen)
+export function eyeGazeLandingSeen() {
+  forced = false
+  seen = true
+  try { localStorage.setItem(SEEN, "yes") } catch (e) {}
+}
 
 // the setting (Yes / No). true when it changed what is on now, so the program must start again
 export function keepEyeGaze(yes) {

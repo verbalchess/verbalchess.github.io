@@ -16938,6 +16938,294 @@ const phraseJson =
         "de": "Zugtasten",
         "it": "Pulsanti delle mosse",
         "pt": "Botões de lances"
+    },
+    {
+        "en": "Chess doesn't stop. Neither do you.",
+        "es": "El ajedrez no se detiene. Tú tampoco.",
+        "fr": "Les échecs ne s'arrêtent pas. Vous non plus.",
+        "de": "Schach hört nicht auf. Sie auch nicht.",
+        "it": "Gli scacchi non si fermano. Nemmeno tu.",
+        "pt": "O xadrez não para. Você também não."
+    },
+    {
+        "en": "Play chess against the computer or against people around the world, using only your eyes. Free, with no account.",
+        "es": "Juega al ajedrez contra la computadora o contra personas de todo el mundo, usando solo los ojos. Gratis y sin cuenta.",
+        "fr": "Jouez aux échecs contre l'ordinateur ou contre des joueurs du monde entier, avec vos yeux seulement. Gratuit, sans compte.",
+        "de": "Spielen Sie Schach gegen den Computer oder gegen Menschen in aller Welt, nur mit den Augen. Kostenlos und ohne Konto.",
+        "it": "Gioca a scacchi contro il computer o contro persone di tutto il mondo, usando solo gli occhi. Gratis e senza account.",
+        "pt": "Jogue xadrez contra o computador ou contra pessoas do mundo todo, usando só os olhos. Grátis e sem conta."
+    },
+    {
+        "en": "Start Playing",
+        "es": "Empezar a jugar",
+        "fr": "Commencer à jouer",
+        "de": "Jetzt spielen",
+        "it": "Inizia a giocare",
+        "pt": "Começar a jogar"
+    },
+    {
+        "en": "Works with any eye tracker that clicks the mouse where you look.",
+        "es": "Funciona con cualquier seguidor ocular que haga clic con el ratón donde miras.",
+        "fr": "Fonctionne avec tout système de suivi du regard qui clique avec la souris là où vous regardez.",
+        "de": "Funktioniert mit jeder Augensteuerung, die dort mit der Maus klickt, wohin Sie schauen.",
+        "it": "Funziona con qualsiasi puntatore oculare che fa clic con il mouse dove guardi.",
+        "pt": "Funciona com qualquer rastreador ocular que clique com o mouse onde você olha."
+    },
+    {
+        "en": "Chess was made for the mind.",
+        "es": "El ajedrez se hizo para la mente.",
+        "fr": "Les échecs sont faits pour l'esprit.",
+        "de": "Schach ist für den Geist gemacht.",
+        "it": "Gli scacchi sono fatti per la mente.",
+        "pt": "O xadrez foi feito para a mente."
+    },
+    {
+        "en": "ALS and other conditions take so much. But they can't take the ability to think three moves ahead, to see a combination, to outplay an opponent. Chess belongs to the mind, and the mind doesn't stop.",
+        "es": "La ELA y otras enfermedades quitan mucho. Pero no pueden quitar la capacidad de pensar tres jugadas por delante, de ver una combinación, de superar a un rival. El ajedrez pertenece a la mente, y la mente no se detiene.",
+        "fr": "La SLA et d'autres maladies prennent beaucoup. Mais elles ne peuvent pas prendre la capacité de penser trois coups à l'avance, de voir une combinaison, de surpasser un adversaire. Les échecs appartiennent à l'esprit, et l'esprit ne s'arrête pas.",
+        "de": "ALS und andere Erkrankungen nehmen so viel. Aber sie nehmen nicht die Fähigkeit, drei Züge vorauszudenken, eine Kombination zu sehen, einen Gegner zu überspielen. Schach gehört dem Geist, und der Geist hört nicht auf.",
+        "it": "La SLA e altre malattie tolgono tanto. Ma non possono togliere la capacità di pensare tre mosse avanti, di vedere una combinazione, di superare un avversario. Gli scacchi appartengono alla mente, e la mente non si ferma.",
+        "pt": "A ELA e outras doenças tiram muito. Mas não conseguem tirar a capacidade de pensar três lances à frente, de ver uma combinação, de superar um adversário. O xadrez pertence à mente, e a mente não para."
+    },
+    {
+        "en": "What stops is the ability to reach the board, to click the mouse, to tap the screen. That's the problem EyeGaze Chess solves.",
+        "es": "Lo que se detiene es la capacidad de alcanzar el tablero, de hacer clic con el ratón, de tocar la pantalla. Ese es el problema que resuelve EyeGaze Chess.",
+        "fr": "Ce qui s'arrête, c'est la capacité d'atteindre l'échiquier, de cliquer avec la souris, de toucher l'écran. C'est le problème que résout EyeGaze Chess.",
+        "de": "Was aufhört, ist die Fähigkeit, das Brett zu erreichen, mit der Maus zu klicken, den Bildschirm zu berühren. Dieses Problem löst EyeGaze Chess.",
+        "it": "Quello che si ferma è la capacità di raggiungere la scacchiera, di fare clic con il mouse, di toccare lo schermo. È il problema che EyeGaze Chess risolve.",
+        "pt": "O que para é a capacidade de alcançar o tabuleiro, de clicar com o mouse, de tocar na tela. Esse é o problema que o EyeGaze Chess resolve."
+    },
+    {
+        "en": "Henry Feldman has spent years making chess accessible, first with Verbal Chess, chess played by voice for blind players and players who can't use their hands. EyeGaze Chess is the next step.",
+        "es": "Henry Feldman lleva años haciendo accesible el ajedrez, primero con Verbal Chess, ajedrez jugado con la voz para jugadores ciegos y para quienes no pueden usar las manos. EyeGaze Chess es el siguiente paso.",
+        "fr": "Henry Feldman rend les échecs accessibles depuis des années, d'abord avec Verbal Chess, les échecs joués à la voix pour les joueurs aveugles et ceux qui ne peuvent pas utiliser leurs mains. EyeGaze Chess est l'étape suivante.",
+        "de": "Henry Feldman macht Schach seit Jahren zugänglich, zuerst mit Verbal Chess, Schach per Stimme für blinde Spieler und für Spieler, die ihre Hände nicht benutzen können. EyeGaze Chess ist der nächste Schritt.",
+        "it": "Henry Feldman rende gli scacchi accessibili da anni, prima con Verbal Chess, scacchi giocati con la voce per giocatori ciechi e per chi non può usare le mani. EyeGaze Chess è il passo successivo.",
+        "pt": "Henry Feldman passou anos tornando o xadrez acessível, primeiro com o Verbal Chess, xadrez jogado por voz para jogadores cegos e para quem não pode usar as mãos. O EyeGaze Chess é o próximo passo."
+    },
+    {
+        "en": "Stay connected. Stay competitive.",
+        "es": "Sigue conectado. Sigue compitiendo.",
+        "fr": "Restez connecté. Restez compétitif.",
+        "de": "Bleiben Sie verbunden. Bleiben Sie im Spiel.",
+        "it": "Resta connesso. Resta competitivo.",
+        "pt": "Continue conectado. Continue competindo."
+    },
+    {
+        "en": "Play Anyone in the World",
+        "es": "Juega con cualquiera en el mundo",
+        "fr": "Jouez contre le monde entier",
+        "de": "Gegen die ganze Welt spielen",
+        "it": "Gioca con chiunque nel mondo",
+        "pt": "Jogue com qualquer pessoa no mundo"
+    },
+    {
+        "en": "EyeGaze Chess connects to Lichess.org: millions of players and real opponents around the clock. It is the same Lichess everyone else plays. You need a free Lichess account.",
+        "es": "EyeGaze Chess se conecta a Lichess.org: millones de jugadores y rivales reales a cualquier hora. Es el mismo Lichess en el que juegan todos. Necesitas una cuenta gratuita de Lichess.",
+        "fr": "EyeGaze Chess se connecte à Lichess.org : des millions de joueurs et de vrais adversaires à toute heure. C'est le même Lichess que celui de tout le monde. Il vous faut un compte Lichess gratuit.",
+        "de": "EyeGaze Chess verbindet sich mit Lichess.org: Millionen Spieler und echte Gegner rund um die Uhr. Es ist dasselbe Lichess, auf dem alle spielen. Sie brauchen ein kostenloses Lichess-Konto.",
+        "it": "EyeGaze Chess si collega a Lichess.org: milioni di giocatori e avversari veri a ogni ora. È lo stesso Lichess su cui giocano tutti. Serve un account Lichess gratuito.",
+        "pt": "O EyeGaze Chess se conecta ao Lichess.org: milhões de jogadores e adversários reais a qualquer hora. É o mesmo Lichess em que todos jogam. Você precisa de uma conta gratuita do Lichess."
+    },
+    {
+        "en": "Play the Computer, Anytime",
+        "es": "Juega contra la computadora, a cualquier hora",
+        "fr": "Jouez contre l'ordinateur, à toute heure",
+        "de": "Gegen den Computer, jederzeit",
+        "it": "Gioca contro il computer, a ogni ora",
+        "pt": "Jogue contra o computador, a qualquer hora"
+    },
+    {
+        "en": "At 3 in the morning, when sleep won't come but the mind is sharp. Play Stockfish at the level you choose, or Maia, which plays like a person. There is no clock, and nobody is waiting.",
+        "es": "A las 3 de la madrugada, cuando el sueño no llega pero la mente está despierta. Juega contra Stockfish en el nivel que elijas, o contra Maia, que juega como una persona. No hay reloj y nadie espera.",
+        "fr": "À 3 heures du matin, quand le sommeil ne vient pas mais que l'esprit est vif. Jouez contre Stockfish au niveau de votre choix, ou contre Maia, qui joue comme une personne. Pas de pendule, et personne n'attend.",
+        "de": "Um 3 Uhr morgens, wenn der Schlaf nicht kommt, aber der Geist wach ist. Spielen Sie gegen Stockfish in der Stärke Ihrer Wahl oder gegen Maia, die wie ein Mensch spielt. Keine Uhr, und niemand wartet.",
+        "it": "Alle 3 di notte, quando il sonno non arriva ma la mente è lucida. Gioca contro Stockfish al livello che scegli, o contro Maia, che gioca come una persona. Non c'è orologio e nessuno aspetta.",
+        "pt": "Às 3 da manhã, quando o sono não vem mas a mente está afiada. Jogue contra o Stockfish no nível que escolher, ou contra o Maia, que joga como uma pessoa. Não há relógio e ninguém está esperando."
+    },
+    {
+        "en": "The board problem, solved.",
+        "es": "El problema del tablero, resuelto.",
+        "fr": "Le problème de l'échiquier, résolu.",
+        "de": "Das Problem mit dem Brett, gelöst.",
+        "it": "Il problema della scacchiera, risolto.",
+        "pt": "O problema do tabuleiro, resolvido."
+    },
+    {
+        "en": "No Small Squares to Hit",
+        "es": "Sin casillas pequeñas que acertar",
+        "fr": "Pas de petites cases à viser",
+        "de": "Keine kleinen Felder zu treffen",
+        "it": "Niente piccole case da centrare",
+        "pt": "Sem casas pequenas para acertar"
+    },
+    {
+        "en": "You don't click on the board. Your legal moves are big buttons beside it, easy to look at and hold.",
+        "es": "No haces clic en el tablero. Tus jugadas legales son botones grandes a su lado, fáciles de mirar y mantener.",
+        "fr": "Vous ne cliquez pas sur l'échiquier. Vos coups légaux sont de gros boutons à côté, faciles à regarder et à fixer.",
+        "de": "Sie klicken nicht auf das Brett. Ihre erlaubten Züge sind große Tasten daneben, leicht anzusehen und zu halten.",
+        "it": "Non fai clic sulla scacchiera. Le tue mosse legali sono grandi pulsanti accanto, facili da guardare e fissare.",
+        "pt": "Você não clica no tabuleiro. Seus lances legais são botões grandes ao lado, fáceis de olhar e fixar."
+    },
+    {
+        "en": "Think Without Moving",
+        "es": "Piensa sin mover",
+        "fr": "Réfléchissez sans jouer",
+        "de": "Denken, ohne zu ziehen",
+        "it": "Pensa senza muovere",
+        "pt": "Pense sem mover"
+    },
+    {
+        "en": "In other programs, staring at the board to think can play a move by accident. Here the board takes no clicks. Look at it as long as you want. When you're ready, look at the move buttons.",
+        "es": "En otros programas, mirar fijamente el tablero para pensar puede hacer una jugada por accidente. Aquí el tablero no acepta clics. Míralo todo el tiempo que quieras. Cuando estés listo, mira los botones de jugadas.",
+        "fr": "Dans d'autres programmes, fixer l'échiquier pour réfléchir peut jouer un coup par accident. Ici, l'échiquier n'accepte aucun clic. Regardez-le aussi longtemps que vous voulez. Quand vous êtes prêt, regardez les boutons de coups.",
+        "de": "In anderen Programmen kann das Anstarren des Bretts beim Nachdenken versehentlich einen Zug ausführen. Hier nimmt das Brett keine Klicks an. Schauen Sie es an, so lange Sie wollen. Wenn Sie bereit sind, schauen Sie auf die Zugtasten.",
+        "it": "In altri programmi, fissare la scacchiera per pensare può giocare una mossa per sbaglio. Qui la scacchiera non accetta clic. Guardala quanto vuoi. Quando sei pronto, guarda i pulsanti delle mosse.",
+        "pt": "Em outros programas, olhar fixamente para o tabuleiro para pensar pode fazer um lance por acidente. Aqui o tabuleiro não aceita cliques. Olhe para ele o quanto quiser. Quando estiver pronto, olhe para os botões de lances."
+    },
+    {
+        "en": "Never More Than 8 Buttons",
+        "es": "Nunca más de 8 botones",
+        "fr": "Jamais plus de 8 boutons",
+        "de": "Nie mehr als 8 Tasten",
+        "it": "Mai più di 8 pulsanti",
+        "pt": "Nunca mais de 8 botões"
+    },
+    {
+        "en": "A green button plays its move. A red button opens a smaller set. A move takes 2 or 3 choices, and almost always 3 or fewer. Undo goes back to the first set.",
+        "es": "Un botón verde hace su jugada. Un botón rojo abre un grupo más pequeño. Una jugada necesita 2 o 3 elecciones, y casi siempre 3 o menos. Deshacer vuelve al primer grupo.",
+        "fr": "Un bouton vert joue son coup. Un bouton rouge ouvre un groupe plus petit. Un coup demande 2 ou 3 choix, et presque toujours 3 ou moins. Annuler revient au premier groupe.",
+        "de": "Eine grüne Taste führt ihren Zug aus. Eine rote Taste öffnet eine kleinere Auswahl. Ein Zug braucht 2 oder 3 Schritte, fast immer 3 oder weniger. Rückgängig führt zur ersten Auswahl zurück.",
+        "it": "Un pulsante verde gioca la sua mossa. Un pulsante rosso apre un gruppo più piccolo. Una mossa richiede 2 o 3 scelte, e quasi sempre 3 o meno. Annulla torna al primo gruppo.",
+        "pt": "Um botão verde faz o seu lance. Um botão vermelho abre um grupo menor. Um lance leva 2 ou 3 escolhas, e quase sempre 3 ou menos. Desfazer volta ao primeiro grupo."
+    },
+    {
+        "en": "Made for eye gaze.",
+        "es": "Hecho para la mirada.",
+        "fr": "Conçu pour le regard.",
+        "de": "Für die Augensteuerung gemacht.",
+        "it": "Fatto per lo sguardo.",
+        "pt": "Feito para o olhar."
+    },
+    {
+        "en": "Big Tiles and Blocks",
+        "es": "Mosaicos y bloques grandes",
+        "fr": "Grandes tuiles et grands blocs",
+        "de": "Große Kacheln und Blöcke",
+        "it": "Riquadri e blocchi grandi",
+        "pt": "Blocos e quadros grandes"
+    },
+    {
+        "en": "Every menu is a few big tiles, and every list is big blocks.",
+        "es": "Cada menú son unos pocos mosaicos grandes, y cada lista son bloques grandes.",
+        "fr": "Chaque menu se compose de quelques grandes tuiles, et chaque liste de grands blocs.",
+        "de": "Jedes Menü besteht aus wenigen großen Kacheln, jede Liste aus großen Blöcken.",
+        "it": "Ogni menu è fatto di pochi riquadri grandi, e ogni elenco di blocchi grandi.",
+        "pt": "Cada menu tem poucos quadros grandes, e cada lista tem blocos grandes."
+    },
+    {
+        "en": "Up and Down Buttons",
+        "es": "Botones Arriba y Abajo",
+        "fr": "Boutons Haut et Bas",
+        "de": "Tasten für Auf und Ab",
+        "it": "Pulsanti Su e Giù",
+        "pt": "Botões Para cima e Para baixo"
+    },
+    {
+        "en": "Scrolling by eye is very hard. A long list gets big Up and Down buttons on the toolbar.",
+        "es": "Desplazarse con la mirada es muy difícil. Una lista larga tiene botones grandes de Arriba y Abajo en la barra.",
+        "fr": "Faire défiler avec le regard est très difficile. Une longue liste reçoit de gros boutons Haut et Bas dans la barre.",
+        "de": "Mit den Augen zu scrollen ist sehr schwer. Eine lange Liste bekommt große Tasten für Auf und Ab in der Leiste.",
+        "it": "Scorrere con lo sguardo è molto difficile. Un elenco lungo ha grandi pulsanti Su e Giù nella barra.",
+        "pt": "Rolar com o olhar é muito difícil. Uma lista longa ganha botões grandes Para cima e Para baixo na barra."
+    },
+    {
+        "en": "Done, Always in the Same Corner",
+        "es": "Listo, siempre en la misma esquina",
+        "fr": "Terminé, toujours dans le même coin",
+        "de": "Fertig, immer in derselben Ecke",
+        "it": "Fatto, sempre nello stesso angolo",
+        "pt": "Concluído, sempre no mesmo canto"
+    },
+    {
+        "en": "The toolbar along the bottom is twice as high, and Done is always its last button.",
+        "es": "La barra de abajo es el doble de alta, y Listo es siempre su último botón.",
+        "fr": "La barre du bas est deux fois plus haute, et Terminé est toujours son dernier bouton.",
+        "de": "Die Leiste unten ist doppelt so hoch, und Fertig ist immer ihre letzte Taste.",
+        "it": "La barra in basso è alta il doppio, e Fatto è sempre il suo ultimo pulsante.",
+        "pt": "A barra de baixo tem o dobro da altura, e Concluído é sempre o seu último botão."
+    },
+    {
+        "en": "Works With Your Eye Tracker",
+        "es": "Funciona con tu seguidor ocular",
+        "fr": "Fonctionne avec votre suivi du regard",
+        "de": "Funktioniert mit Ihrer Augensteuerung",
+        "it": "Funziona con il tuo puntatore oculare",
+        "pt": "Funciona com o seu rastreador ocular"
+    },
+    {
+        "en": "It works with any eye tracker that clicks the mouse where you look, such as the Tobii PCEye. It is made for a monitor.",
+        "es": "Funciona con cualquier seguidor ocular que haga clic con el ratón donde miras, como el Tobii PCEye. Está hecho para un monitor.",
+        "fr": "Il fonctionne avec tout système de suivi du regard qui clique avec la souris là où vous regardez, comme le Tobii PCEye. Il est conçu pour un écran d'ordinateur.",
+        "de": "Es funktioniert mit jeder Augensteuerung, die dort mit der Maus klickt, wohin Sie schauen, zum Beispiel dem Tobii PCEye. Es ist für einen Monitor gemacht.",
+        "it": "Funziona con qualsiasi puntatore oculare che fa clic con il mouse dove guardi, come il Tobii PCEye. È fatto per un monitor.",
+        "pt": "Funciona com qualquer rastreador ocular que clique com o mouse onde você olha, como o Tobii PCEye. É feito para um monitor."
+    },
+    {
+        "en": "EyeGaze Chess is part of Verbal Chess. It is free, with no account.",
+        "es": "EyeGaze Chess es parte de Verbal Chess. Es gratis y sin cuenta.",
+        "fr": "EyeGaze Chess fait partie de Verbal Chess. Il est gratuit, sans compte.",
+        "de": "EyeGaze Chess ist Teil von Verbal Chess. Es ist kostenlos und ohne Konto.",
+        "it": "EyeGaze Chess fa parte di Verbal Chess. È gratis e senza account.",
+        "pt": "O EyeGaze Chess faz parte do Verbal Chess. É grátis e sem conta."
+    },
+    {
+        "en": "Tell Henry How It Works for You",
+        "es": "Cuéntale a Henry cómo te funciona",
+        "fr": "Dites à Henry comment cela marche pour vous",
+        "de": "Sagen Sie Henry, wie es für Sie funktioniert",
+        "it": "Di' a Henry come funziona per te",
+        "pt": "Conte ao Henry como funciona para você"
+    },
+    {
+        "en": "EyeGaze Chess is new here. If something is hard to do by eye, please write. It helps.",
+        "es": "EyeGaze Chess es nuevo aquí. Si algo es difícil de hacer con la mirada, por favor escribe. Ayuda.",
+        "fr": "EyeGaze Chess est nouveau ici. Si quelque chose est difficile à faire avec le regard, écrivez-nous. Cela aide.",
+        "de": "EyeGaze Chess ist hier neu. Wenn etwas mit den Augen schwer zu tun ist, schreiben Sie bitte. Das hilft.",
+        "it": "EyeGaze Chess è nuovo qui. Se qualcosa è difficile da fare con lo sguardo, scrivi. Aiuta.",
+        "pt": "O EyeGaze Chess é novo aqui. Se algo for difícil de fazer com o olhar, por favor escreva. Ajuda."
+    },
+    {
+        "en": "Send Email",
+        "es": "Enviar correo",
+        "fr": "Envoyer un e-mail",
+        "de": "E-Mail senden",
+        "it": "Invia email",
+        "pt": "Enviar e-mail"
+    },
+    {
+        "en": "Two eyes on either side of a glowing chess king",
+        "es": "Dos ojos a cada lado de un rey de ajedrez que brilla",
+        "fr": "Deux yeux de part et d'autre d'un roi d'échecs lumineux",
+        "de": "Zwei Augen links und rechts von einem leuchtenden Schachkönig",
+        "it": "Due occhi ai lati di un re degli scacchi luminoso",
+        "pt": "Dois olhos, um de cada lado de um rei de xadrez brilhante"
+    },
+    {
+        "en": "EyeGaze Overview",
+        "es": "Sobre EyeGaze",
+        "fr": "À propos d'EyeGaze",
+        "de": "Über EyeGaze",
+        "it": "Informazioni su EyeGaze",
+        "pt": "Sobre o EyeGaze"
+    },
+    {
+        "en": "What it is and how it works",
+        "es": "Qué es y cómo funciona",
+        "fr": "Ce que c'est et comment ça marche",
+        "de": "Was es ist und wie es funktioniert",
+        "it": "Cos'è e come funziona",
+        "pt": "O que é e como funciona"
     }
 ]
 
