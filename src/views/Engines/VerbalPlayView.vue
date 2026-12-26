@@ -124,6 +124,9 @@ const props = defineProps({
   const wordsSaidTrigger = computed({get() {return props.wordsSaidTrigger}})
 
   const connectionStore = useConnectionStore()
+  // nobody says a move when voice is off (touch only, ChessVis, EyeGaze Chess): no Play
+  // Keyword line or option, and no "Just say e4"
+  const noVoiceWords = IS_CHESSVIS || connectionStore.getUseVoice == "no"
 
   // once we play, don't start on landing page
   connectionStore.setStartOnLandingPage("no")
@@ -1145,7 +1148,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
   }
   
   function buildFirstMoveNote() {
-    if (IS_CHESSVIS || eyeGaze) return ""     // (how to say a move)
+    if (noVoiceWords) return ""                // (how to say a move)
 
     var firstMoveNote1 = ""
     var firstMoveNote2 = ""
@@ -1483,7 +1486,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     // (loaded during a continued game: keep the game's text until it ends)
     if (gameState != NO_GAME)
       return
-    const keywordLine = IS_CHESSVIS || eyeGaze ? "" : "<br>" + playKeywordCurrentValueString
+    const keywordLine = noVoiceWords ? "" : "<br>" + playKeywordCurrentValueString
     if (playType == "computer")
       textareaMessage.value = colorCurrentValueString + "<br>" + engineString + "<br>" + skillCurrentValueString + keywordLine
     else
@@ -1673,7 +1676,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     
     multipleOptionsArray.value = []
     for (var i = 0; i < optionDisplay.length; i++) {
-      if ((IS_CHESSVIS || eyeGaze) && useOptionVarnames[i] == "play_keyword")      // (touch only: nobody says "play")
+      if (noVoiceWords && useOptionVarnames[i] == "play_keyword")
         continue
       const oneOption = {
           index : multipleOptionsArray.value.length,
