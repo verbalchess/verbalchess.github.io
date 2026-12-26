@@ -22,7 +22,6 @@
     <MainMenuView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
                   @where-next="whereNext" @attempt-audio-resume="attemptAudioResume" @string-to-speak="stringToSpeak"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-                  :welcomeMessage="mainScreenMessage"
                   >
     </MainMenuView>
   </div>
@@ -796,7 +795,6 @@ import { storage } from '@/composables/profileStorage.js'
   const startASRStatusTrigger = ref(0)
 
   // show login, register message when coming back to main screen
-  const mainScreenMessage = ref("")
 
   var recognizer = null
   // Vosk must be told the rate the audio really arrives at, which is the AudioContext's
@@ -1854,22 +1852,12 @@ import { storage } from '@/composables/profileStorage.js'
       case "initAudio" :
         startAudioContext();
         break
-      case "/main_from_login" :
-        mainScreenMessage.value = "login"
-        showState.value = mainScreen()
-        break
-      case "/main_from_register" :
-        mainScreenMessage.value = "register"
-        showState.value = mainScreen()
-        break
       case "/" :
-        mainScreenMessage.value = ""
         showState.value = mainScreen()
         break
       case "/main_or_urlaction" :
         // ASR is up, was there an action on the URL?  (This is used first time through)
         console.log("*** ASR is done ****")
-        mainScreenMessage.value = ""
         // Verbal Chess, someone who used the old apps or Classic: their data has moved (until OK;
         // ChessVis shows its own notice over any screen). Not on the way back from a sign-in.
         if (!IS_CHESSVIS && movedNoticeDue() && ![LICHESS_RETURN_ACTION, DROPBOX_RETURN_ACTION,

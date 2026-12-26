@@ -184,12 +184,27 @@ To go back: upload Classic's files (the copy from step 1) over `public_html` aga
   | `dropboxSync.js` | sync through the user's own Dropbox: each device's log as files in `Apps/Verbal Chess/.sync/devices/`, PKCE sign-in with offline access |
   | `boardRebuild.js`, `moveFollowing.js` | Static Board and Move Following: putting pieces back (tap or voice), and the games to follow, including Specific Pieces made up on the device. Their data, `public/static_boards`, `public/move_games` and `public/move_random`, comes from `cli_export_visualization.php` in the server repo |
 
-- Server calls go through `useGetData()` in `getData.js`. In standalone mode
-  each screen calls the matching `local...` function instead, which answers
-  with the same JSON.
 - Everything said and shown is translated (English, Spanish, French, German,
   Italian, Portuguese) from `translationText.js`. Every word the app listens
   for must be in it.
+
+## What still talks to a server
+
+Playing, training and saving all happen on the device. These are the only calls the
+program makes to the ChessVis server (the PHP is in a separate, private repository):
+
+| Program | Called from | What for |
+|---|---|---|
+| `chessvis_export_user_data.php` | `chessvisImport.js` | brings an old ChessVis or Verbal Chess player's data over, once |
+| `chessvis_login.php`, `chessvis_password_reset_code.php`, `chessvis_password_reset_verify_check.php`, `chessvis_password_reset_with_code.php` | `chessvisImport.js` | the sign-in form shown when that data can't be fetched without one |
+| `get_mp3_cached.php` | `App.vue` (`requestMp3`) | the recorded voices, on our own addresses only |
+| `app_usage_ping.php` | `usagePing.js` | one count a day: a device used the program (no name, no id) |
+| `app_import_ping.php` | `importPing.js` | how the move of old data went (counts only) |
+| `/redirect.php` (`process8a_password_reset.php`, `process_email_verification.php`) | `getData.js`, `views/Urlactions/` | links in the old phone apps' emails, at www.verbalchess.fun only; they go when the old apps do |
+
+The recorded voices and the two reports run only on our own addresses; a copy of the
+program somewhere else uses the device's voices and reports nothing. Lichess and Dropbox
+are reached directly from the browser.
 
 ## Board colors and piece styles
 
@@ -232,7 +247,7 @@ style works with them automatically.
 ## Contributing
 
 Contributions are by invitation for now. Please open an issue before a large
-change. Test in standalone mode, and if you change words the app listens for,
+change. If you change words the app listens for,
 run `npm run check:translations`.
 
 ## License

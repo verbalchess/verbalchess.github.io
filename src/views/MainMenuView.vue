@@ -16,16 +16,7 @@
      <TopLine :style="styleTopline" :showDone="showDone" :title="mainTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
 
       <ion-list id="mainmenu" :style="styleMiddle">
-        <div v-if="props.welcomeMessage != ''" class="myheading">
-          <span v-if="props.welcomeMessage == 'login'">
-            {{ translateEnglishWords("Welcome Back !") }}
-          </span>
-          <span v-if="props.welcomeMessage == 'register'">
-            {{ translateEnglishWords("Welcome !") }}
-          </span>
-        </div>
-
-        <!-- standalone on an iPhone/iPad in Chrome, Edge or Firefox: suggest Safari, once -->
+        <!-- on an iPhone/iPad in Chrome, Edge or Firefox: suggest Safari, once -->
         <ion-item v-if="showSafariTip" lines="none" aria-live="polite">
           <ion-label class="ion-text-wrap">
             <p>{{ safariTipText }}</p>
@@ -56,8 +47,7 @@
           </ion-label>
         </ion-item>
         <!-- public from 4.0 (they were behind ?preview=on).
-             Visualization, Puzzles, Openings and Learn With Coach are only in Standalone (the new Verbal Chess);
-             the server version links to it -->
+             Visualization, Puzzles, Openings and Learn With Coach -->
         <ion-item v-if="preview">
           <ion-label @click="onClick('/puzzlemenu')">
             {{ puzzlesString }}
@@ -164,10 +154,6 @@ const props = defineProps({
       wordsSaidTrigger : {
         type : Number,
         default : 0
-      },
-      welcomeMessage : {
-        type : String,
-        default : ""
       },
     })
 
@@ -561,7 +547,7 @@ const mainTiles = computed(() => {
       { label : translateEnglishWords("Preferences"), sub : profileLabel(), go : "/accountmenu" },
       { label : translatePhrase("EyeGaze Overview"), sub : translatePhrase("What it is and how it works"), go : "/eyegazelanding" }
     ]
-  // Puzzles and Visualization first (Standalone; the server version's link to it is last)
+  // Puzzles and Visualization first
   if (preview) {
     if (preview) {
       tiles.push({ label : puzzlesString.value, sub : translatePhrase("5M Puzzles From Lichess"), go : "/puzzlemenu" })

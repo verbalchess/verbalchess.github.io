@@ -3523,14 +3523,6 @@ const rawJson = [
         "pt": "ou"
     },
     {
-        "en": "registering",
-        "es": "registrándose",
-        "fr": "inscription",
-        "de": "registrieren",
-        "it": "registrazione",
-        "pt": "registrando"
-    },
-    {
         "en": "verify",
         "es": "verificar",
         "fr": "vérifier",
@@ -8578,14 +8570,6 @@ const phraseJson =
         "pt": "Termos de Serviço"
     },
     {
-        "en": "Account Menu",
-        "es": "Menú de cuenta",
-        "fr": "Menu du compte",
-        "de": "Konto-Menü",
-        "it": "Menu account",
-        "pt": "Menu da conta"
-    },
-    {
         "en": "When you ' Update ' the language, the program will restart!",
         "es": "Cuando 'actualices' el idioma, el programa se reiniciará!",
         "fr": "Quand vous 'mettez à jour' la langue, le programme redémarrera !",
@@ -8674,30 +8658,6 @@ const phraseJson =
         "pt": "Por favor, faça login — (Obs.: Email\/Senha igual ao Chessvis)"
     },
     {
-        "en": "Email is not in the system",
-        "es": "El correo no está en el sistema",
-        "fr": "L'email n'est pas dans le système",
-        "de": "E-Mail ist nicht im System",
-        "it": "Email non presente nel sistema",
-        "pt": "Email não está no sistema"
-    },
-    {
-        "en": "Password is incorrect",
-        "es": "Contraseña incorrecta",
-        "fr": "Mot de passe incorrect",
-        "de": "Passwort ist falsch",
-        "it": "Password non corretta",
-        "pt": "Senha incorreta"
-    },
-    {
-        "en": "Please enter your email address",
-        "es": "Por favor ingresa tu correo electrénico",
-        "fr": "Veuillez entrer votre email",
-        "de": "Bitte E-Mail-Adresse eingeben",
-        "it": "Inserisci la tua email",
-        "pt": "Por favor, insira seu endereço de email"
-    },
-    {
         "en": "Password Reset Email Sent",
         "es": "Correo de restablecimiento de contraseña enviado",
         "fr": "Email de réinitialisation du mot de passe envoyé",
@@ -8714,28 +8674,12 @@ const phraseJson =
         "pt": "Por favor, insira sua senha"
     },
     {
-        "en": "Email is already in the system. Please Login",
-        "es": "El correo ya está registrado. Por favor inicia sesión",
-        "fr": "Email déjà enregistré. Veuillez vous connecter",
-        "de": "E-Mail ist bereits registriert. Bitte anmelden",
-        "it": "Email già registrata. Accedi per favore",
-        "pt": "Email já consta no sistema. Por favor, faça login"
-    },
-    {
         "en": "Passwords don't match",
         "es": "Las contraseñas no coinciden",
         "fr": "Les mots de passe ne correspondent pas",
         "de": "Passwörter stimmen nicht überein",
         "it": "Le password non coincidono",
         "pt": "As senhas não coincidem"
-    },
-    {
-        "en": "Please Register",
-        "es": "Por favor regístrate",
-        "fr": "Veuillez vous inscrire",
-        "de": "Bitte registrieren",
-        "it": "Registrati per favore",
-        "pt": "Por favor, registre-se"
     },
     {
         "en": "Sending Verification Email",
@@ -8760,38 +8704,6 @@ const phraseJson =
         "de": "Nachdem du auf einen der folgenden Buttons geklickt hast oder gesagt hast",
         "it": "Dopo aver cliccato uno dei seguenti pulsanti o detto",
         "pt": "Depois de clicar em um dos botões abaixo, ou dizer"
-    },
-    {
-        "en": "Password Reset Request",
-        "es": "Solicitud de restablecimiento de contraseña",
-        "fr": "Demande de réinitialisation du mot de passe",
-        "de": "Anforderung zum Zurücksetzen des Passworts",
-        "it": "Richiesta di reimpostazione della password",
-        "pt": "Solicitação de redefinição de senha"
-    },
-    {
-        "en": "To reset your password within the 'Verbal Chess' website, either click on the link below or copy it into your browser and it will take you to a password reset page.",
-        "es": "Para restablecer tu contraseña en el sitio 'Verbal Chess', haz clic en el enlace de abajo o cópialo en tu navegador y te llevará a la página para cambiar la contraseña.",
-        "fr": "Pour réinitialiser votre mot de passe sur le site 'Verbal Chess', cliquez sur le lien ci-dessous ou copiez-le dans votre navigateur et vous serez dirigé vers la page de réinitialisation du mot de passe.",
-        "de": "Um Ihr Passwort auf der Website 'Verbal Chess' zurückzusetzen, klicken Sie auf den untenstehenden Link oder kopieren Sie ihn in Ihren Browser, um zur Passwort-Zurücksetzungsseite zu gelangen.",
-        "it": "Per reimpostare la tua password sul sito 'Verbal Chess', clicca sul link qui sotto oppure copialo nel tuo browser e verrai portato alla pagina di reimpostazione della password.",
-        "pt": "Para redefinir sua senha no site 'Verbal Chess', clique no link abaixo ou copie-o no navegador; ele levará você a uma página de redefinição de senha."
-    },
-    {
-        "en": "If that doesn't work, this is the old link that does the same thing but uses the Chessvis.com site. Then you can manually go back to the new web site.",
-        "es": "Si eso no funciona, este es el enlace antiguo que hace lo mismo pero usa el sitio Chessvis.com. Luego puedes volver manualmente al nuevo sitio web.",
-        "fr": "Si cela ne fonctionne pas, voici l'ancien lien qui fait la même chose mais utilise le site Chessvis.com. Ensuite, vous pouvez revenir manuellement sur le nouveau site.",
-        "de": "Falls das nicht funktioniert, ist dies der alte Link, der dasselbe tut, aber die Chessvis.com-Seite verwendet. Dann können Sie manuell zur neuen Website zurückkehren.",
-        "it": "Se non funziona, questo è il vecchio link che fa la stessa cosa ma utilizza il sito Chessvis.com. Poi puoi tornare manualmente al nuovo sito web.",
-        "pt": "Se isso não funcionar, este é o link antigo que faz a mesma coisa, mas usa o site Chessvis.com. Depois você pode voltar manualmente para o novo site."
-    },
-    {
-        "en": "If you have any questions, please email me at",
-        "es": "Si tienes alguna pregunta, envíame un correo a",
-        "fr": "Si vous avez des questions, envoyez-moi un email à",
-        "de": "Wenn Sie Fragen haben, senden Sie mir bitte eine E-Mail an",
-        "it": "Se hai domande, inviami un'email a",
-        "pt": "Se tiver alguma dúvida, por favor me envie um email para"
     },
     {
         "en": "Cancel any open sessions on other devices. (Not needed if you only forgot your password)",
@@ -9498,70 +9410,6 @@ const phraseJson =
     "pt": "Bem-vindo à web"
   },
   {
-    "en": "To reset your password for Chessvis, Verbal Chess and Chessvis AI, enter this code on the screen.",
-    "es": "Para restablecer tu contraseña de Chessvis, Verbal Chess y Chessvis AI, introduce este código en la pantalla.",
-    "fr": "Pour réinitialiser votre mot de passe Chessvis, Verbal Chess et Chessvis AI, saisissez ce code à l’écran.",
-    "de": "Um dein Passwort für Chessvis, Verbal Chess und Chessvis AI zurückzusetzen, gib diesen Code auf dem Bildschirm ein.",
-    "it": "Per reimpostare la password di Chessvis, Verbal Chess e Chessvis AI, inserisci questo codice nella schermata.",
-    "pt": "Para redefinir sua senha do Chessvis, Verbal Chess e Chessvis AI, digite este código na tela."
-  },
-  {
-    "en": "Note: code expires in 10 minutes.",
-    "es": "Nota: el código caduca en 10 minutos.",
-    "fr": "Remarque : le code expire dans 10 minutes.",
-    "de": "Hinweis: Der Code läuft in 10 Minuten ab.",
-    "it": "Nota: il codice scade tra 10 minuti.",
-    "pt": "Observação: o código expira em 10 minutos."
-  },
-  {
-    "en": "Thanks for using my program.",
-    "es": "Gracias por usar mi programa.",
-    "fr": "Merci d’utiliser mon programme.",
-    "de": "Danke, dass du mein Programm nutzt.",
-    "it": "Grazie per aver utilizzato il mio programma.",
-    "pt": "Obrigado por usar meu programa."
-  },
-  {
-    "en": "Password reset email containing code sent",
-    "es": "Se ha enviado el correo para restablecer la contraseña con el código.",
-    "fr": "E-mail de réinitialisation du mot de passe contenant le code envoyé.",
-    "de": "E-Mail zum Zurücksetzen des Passworts mit Code wurde gesendet.",
-    "it": "E-mail per il ripristino della password con codice inviata.",
-    "pt": "E-mail de redefinição de senha com código enviada."
-  },
-  {
-    "en": "Enter New Password",
-    "es": "Introduce la nueva contraseña",
-    "fr": "Saisissez un nouveau mot de passe",
-    "de": "Neues Passwort eingeben",
-    "it": "Inserisci una nuova password",
-    "pt": "Digite a nova senha"
-  },
-  {
-    "en": "Reset request code is wrong",
-    "es": "El código de restablecimiento es incorrecto.",
-    "fr": "Le code de réinitialisation est incorrect.",
-    "de": "Der Code zum Zurücksetzen ist falsch.",
-    "it": "Il codice di ripristino non è corretto.",
-    "pt": "O código de redefinição está incorreto."
-  },
-  {
-    "en": "Reset request code has expired",
-    "es": "El código de restablecimiento ha caducado.",
-    "fr": "Le code de réinitialisation a expiré.",
-    "de": "Der Code zum Zurücksetzen ist abgelaufen.",
-    "it": "Il codice di ripristino è scaduto.",
-    "pt": "O código de redefinição expirou."
-  },
-  {
-    "en": "Password Reset. Please sign in with the new password.",
-    "es": "Contraseña restablecida. Inicia sesión con la nueva contraseña.",
-    "fr": "Mot de passe réinitialisé. Veuillez vous connecter avec le nouveau mot de passe.",
-    "de": "Passwort zurückgesetzt. Bitte melde dich mit dem neuen Passwort an.",
-    "it": "Password reimpostata. Accedi con la nuova password.",
-    "pt": "Senha redefinida. Faça login com a nova senha."
-  },
-  {
     "en": "Note: no voice recognition will be available",
     "es": "Nota: el reconocimiento de voz no estará disponible.",
     "fr": "Remarque : la reconnaissance vocale ne sera pas disponible.",
@@ -9576,30 +9424,6 @@ const phraseJson =
     "de": "Wenn du Probleme hast, kontaktiere mich bitte.",
     "it": "Se riscontri problemi, contattami.",
     "pt": "Se estiver tendo problemas, entre em contato comigo."
-  },
-  {
-    "en": "Send Delete Account Request Email",
-    "es": "Enviar correo para solicitar la eliminación de la cuenta",
-    "fr": "Envoyer un e-mail de demande de suppression du compte",
-    "de": "E-Mail zum Löschen des Kontos senden",
-    "it": "Invia e-mail per richiedere l'eliminazione dell'account",
-    "pt": "Enviar e-mail de solicitação de exclusão da conta"
-  },
-  {
-    "en": "If you wish to have your Chessvis and Verbal Chess account deleted, the button below will send you an email which you can then reply to. Upon receipt of your reply, I will delete your account.",
-    "es": "Si deseas eliminar tu cuenta de Chessvis y Verbal Chess, el botón de abajo te enviará un correo al que podrás responder. Cuando reciba tu respuesta, eliminaré tu cuenta.",
-    "fr": "Si vous souhaitez supprimer votre compte Chessvis et Verbal Chess, le bouton ci-dessous vous enverra un e-mail auquel vous pourrez répondre. Dès réception de votre réponse, je supprimerai votre compte.",
-    "de": "Wenn du dein Chessvis- und Verbal-Chess-Konto löschen möchtest, sendet dir die Schaltfläche unten eine E-Mail, auf die du antworten kannst. Nach Erhalt deiner Antwort werde ich dein Konto löschen.",
-    "it": "Se desideri eliminare il tuo account Chessvis e Verbal Chess, il pulsante qui sotto ti invierà un'e-mail a cui potrai rispondere. Dopo aver ricevuto la tua risposta, eliminerò il tuo account.",
-    "pt": "Se desejar excluir sua conta do Chessvis e Verbal Chess, o botão abaixo enviará um e-mail ao qual você poderá responder. Assim que eu receber sua resposta, excluirei sua conta."
-  },
-  {
-    "en": "Sending Delete Request Email",
-    "es": "Enviando correo de solicitud de eliminación",
-    "fr": "Envoi de l’e-mail de demande de suppression",
-    "de": "E-Mail zur Löschanfrage wird gesendet",
-    "it": "Invio dell'e-mail di richiesta eliminazione",
-    "pt": "Enviando e-mail de solicitação de exclusão"
   },
   {
     "en": "To verify your email, click the send button below. You'll receive a 6 digit code to enter on the next line",
@@ -9852,36 +9676,12 @@ const phraseJson =
         "pt": "O roque é ambíguo"
     },
     {
-        "en": "Verify Reset Code",
-        "es": "Verificar código de restablecimiento",
-        "fr": "Vérifier le code de réinitialisation",
-        "de": "Code zum Zurücksetzen prüfen",
-        "it": "Verifica il codice di reimpostazione",
-        "pt": "Verificar código de redefinição"
-    },
-    {
-        "en": "Password Reset Code",
-        "es": "Código para restablecer la contraseña",
-        "fr": "Code de réinitialisation du mot de passe",
-        "de": "Code zum Zurücksetzen des Passworts",
-        "it": "Codice per reimpostare la password",
-        "pt": "Código de redefinição de senha"
-    },
-    {
         "en": "Shared Pieces",
         "es": "Piezas compartidas",
         "fr": "Pièces partagées",
         "de": "Gemeinsame Figuren",
         "it": "Pezzi condivisi",
         "pt": "Peças compartilhadas"
-    },
-    {
-        "en": "Please enter your email address",
-        "es": "Introduce tu dirección de correo electrónico",
-        "fr": "Veuillez saisir votre adresse email",
-        "de": "Bitte gib deine E-Mail-Adresse ein",
-        "it": "Inserisci il tuo indirizzo email",
-        "pt": "Digite seu endereço de email"
     },
     {
         "en": "Speak Words for File?",
@@ -10620,14 +10420,6 @@ const phraseJson =
         "pt": "Amigos, partidas abertas, arena"
     },
     {
-        "en": "The computer, friends, blindfold",
-        "es": "El ordenador, amigos, a ciegas",
-        "fr": "L'ordinateur, des amis, à l'aveugle",
-        "de": "Der Computer, Freunde, blind",
-        "it": "Il computer, amici, alla cieca",
-        "pt": "O computador, amigos, às cegas"
-    },
-    {
         "en": "Static board, guarding, moves",
         "es": "Tablero fijo, defensas, jugadas",
         "fr": "Échiquier fixe, protections, coups",
@@ -11012,14 +10804,6 @@ const phraseJson =
         "pt": "Problemas e visualização"
     },
     {
-        "en": "Free in the new Verbal Chess",
-        "es": "Gratis en el nuevo Verbal Chess",
-        "fr": "Gratuit dans le nouveau Verbal Chess",
-        "de": "Kostenlos im neuen Verbal Chess",
-        "it": "Gratis nel nuovo Verbal Chess",
-        "pt": "Grátis no novo Verbal Chess"
-    },
-    {
         "en": "Play Lichess",
         "es": "Jugar en Lichess",
         "fr": "Jouer sur Lichess",
@@ -11234,22 +11018,6 @@ const phraseJson =
         "de": "Mit Dropbox verbunden",
         "it": "Connesso a Dropbox",
         "pt": "Ligado ao Dropbox"
-    },
-    {
-        "en": "Puzzles, Visualization, Openings & Coach",
-        "es": "Problemas, visualización, aperturas y entrenador",
-        "fr": "Problèmes, visualisation, ouvertures et coach",
-        "de": "Aufgaben, Visualisierung, Eröffnungen & Trainer",
-        "it": "Problemi, visualizzazione, aperture e coach",
-        "pt": "Problemas, visualização, aberturas e treinador"
-    },
-    {
-        "en": "Puzzles, Visualization, Openings & Repertoires: free in the new Verbal Chess",
-        "es": "Problemas, visualización, aperturas y repertorios: gratis en el nuevo Verbal Chess",
-        "fr": "Problèmes, visualisation, ouvertures et répertoires : gratuits dans le nouveau Verbal Chess",
-        "de": "Aufgaben, Visualisierung, Eröffnungen & Repertoires: kostenlos im neuen Verbal Chess",
-        "it": "Problemi, visualizzazione, aperture e repertori: gratis nel nuovo Verbal Chess",
-        "pt": "Problemas, visualização, aberturas e repertórios: grátis no novo Verbal Chess"
     },
     {
         "en": "Take Back",
@@ -14066,14 +13834,6 @@ const phraseJson =
         "de": "Keine Antwort",
         "it": "Nessuna risposta",
         "pt": "Sem resposta"
-    },
-    {
-        "en": "Delete Account",
-        "es": "Eliminar cuenta",
-        "fr": "Supprimer le compte",
-        "de": "Konto löschen",
-        "it": "Elimina account",
-        "pt": "Excluir conta"
     },
     {
         "en": "White Make Move",
