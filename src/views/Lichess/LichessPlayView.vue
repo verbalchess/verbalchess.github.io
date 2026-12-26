@@ -71,6 +71,7 @@
 
 <script setup>
 
+  import { IS_CHESSVIS } from '@/composables/appFlavour.js'
   import { IonPage, IonContent  } from '@ionic/vue';
   import { showConfetti } from '@/composables/celebrate.js'
   import { computed } from "@vue/reactivity"
@@ -1349,6 +1350,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
   }
 
   function buildfirstMoveNote() {
+    if (IS_CHESSVIS) return ""                // (how to say a move)
     var firstMoveNote1 = ""
     var firstMoveNote2 = ""
     switch (playKeyword) {

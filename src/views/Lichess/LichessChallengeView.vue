@@ -43,7 +43,7 @@
               <h2>{{ parameterString1 }}</h2>
               <h2>{{ parameterString2 }}</h2>
               <h2>{{ parameterString3 }}</h2>
-              <h2>{{ parameterString4 }}</h2>
+              <h2 v-if="parameterString4 != ''">{{ parameterString4 }}</h2>
               <h2 v-if="parameterString5 != ''">{{ parameterString5 }}</h2>
               <p>&nbsp;</p>
             </ion-label>
@@ -70,6 +70,7 @@
 
 <script setup>
 
+  import { IS_CHESSVIS } from '@/composables/appFlavour.js'
   import { IonPage, IonContent,IonList,IonItem,IonLabel  } from '@ionic/vue';
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
@@ -974,7 +975,7 @@
   function displayStatus() {
     parameterString1.value = colorCurrentValueString
     parameterString3.value = translateEnglishWords("Rated") + ": " + ratedCurrentValueString
-    parameterString4.value = playKeywordCurrentValueString
+    parameterString4.value = IS_CHESSVIS ? "" : playKeywordCurrentValueString
     parameterString2.value = (challengeType == "correspondence") ? 
                 correspondenceCurrentValueString : timeControlCurrentValueString
     if (challengeType == "friend" && friendDaysCurrentValue > 0)
@@ -1022,8 +1023,10 @@
     
     multipleOptionsArray.value = []
     for (var i = 0; i < optionDisplay.length; i++) {
+      if (IS_CHESSVIS && useOptionVarnames[i] == "play_keyword")      // (touch only: nobody says "play")
+        continue
       const oneOption = {
-          index : i,
+          index : multipleOptionsArray.value.length,
           heading : translateEnglishWords(useOptionHeadings[i]),
           headingWords : useOptionHeadingWords[i],
           varname : useOptionVarnames[i],
