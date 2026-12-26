@@ -22,9 +22,16 @@ let asked = false
 try { asked = LINKS.includes(new URLSearchParams(window.location.search).get("a")) } catch (e) {}
 if (asked)
   write("yes")
+// ?a=chessvis (App.vue: touch only, the whole program) turns this mode off on the device,
+// so somebody who came by www.eyegazechess.com sees every menu again (Henry, Dec 26)
+export const TOUCH_ONLY_LINK = "chessvis"
+let touchAsked = false
+try { touchAsked = new URLSearchParams(window.location.search).get("a") == TOUCH_ONLY_LINK } catch (e) {}
+if (touchAsked)
+  write(null)
 
 // (asked: also where nothing can be kept, as in a private window)
-const on = asked || read() == "yes"
+const on = !touchAsked && (asked || read() == "yes")
 
 export const isEyeGaze = () => on
 
