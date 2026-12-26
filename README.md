@@ -91,7 +91,8 @@ of the app on any other site speaks with the device's own voices.
 - **Kids' versions** (a trial, English only): `?ui=fun` opens Fun Screen,
   `?ui=fun_text` the usual screens with kids' words, `?ui=original` the usual
   program. The choice is saved, as in Preferences > Kids' Version.
-- **EyeGaze Chess** (being built; nothing shows without the link): `?a=eyegaze`
+- **EyeGaze Chess** (nothing shows without the link; www.eyegazechess.com
+  sends people here with it): `?a=eyegaze`
   turns it on and keeps it on that device, for people who play with an eye
   tracker. The toolbar is twice as high and has Done, and Up and Down under
   a long list; lists are big blocks; the menus are short; there is no voice.

@@ -48,7 +48,12 @@
               <p>&nbsp;</p>
             </ion-label>
           </ion-item>
-          <ion-item>
+          <!-- "Issue Challenge ?" looked like a link but wasn't one. With voice off it's a big
+               button that does what Challenge on the toolbar does -->
+          <div v-if="statusAsks" class="ask-row">
+            <button type="button" class="ask-btn" @click="toolbarClick(TOOLBAR_CHALLENGE)">{{ statusString }}</button>
+          </div>
+          <ion-item v-else>
             <ion-label class="ion-text-center  overline-label" color="danger">
               <h1>
             <b>{{ statusString }}</b>
@@ -71,7 +76,6 @@
 <script setup>
 
   import { IS_CHESSVIS } from '@/composables/appFlavour.js'
-  import { isEyeGaze } from '@/composables/eyegaze.js'
   import { IonPage, IonContent,IonList,IonItem,IonLabel  } from '@ionic/vue';
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
@@ -116,6 +120,9 @@
   const wordsSaidTrigger = computed({get() {return props.wordsSaidTrigger}})
 
   const connectionStore = useConnectionStore()
+  // nobody says a move when voice is off (touch only, ChessVis, EyeGaze Chess): no Play
+  // Keyword line or option, and no "Just say e4"
+  const noVoiceWords = IS_CHESSVIS || connectionStore.getUseVoice == "no"
   const windowSizeStore = useWindowSizeStore()
 
   const singleOptionWordsSpokenTrigger = ref(0)
@@ -199,6 +206,11 @@
     { index : TOOLBAR_OPTIONS, label : translateEnglishWords("Options") ,disabled : false},
     { index : TOOLBAR_EXPLAIN, label : translateEnglishWords("Explain") ,disabled : false},
   ])
+
+  // the status asks whether to send ("Issue Challenge ?", "Send Challenge Again ?",
+  // "Challenge Expired. Send Again ?") and Challenge can be pressed
+  const statusAsks = computed(() => noVoiceWords && statusString.value.includes("?")
+                                    && !toolbarElements.value[TOOLBAR_CHALLENGE].disabled)
 
   const toolbarTrigger = ref(0)
 
@@ -976,7 +988,7 @@
   function displayStatus() {
     parameterString1.value = colorCurrentValueString
     parameterString3.value = translateEnglishWords("Rated") + ": " + ratedCurrentValueString
-    parameterString4.value = IS_CHESSVIS || isEyeGaze() ? "" : playKeywordCurrentValueString
+    parameterString4.value = noVoiceWords ? "" : playKeywordCurrentValueString
     parameterString2.value = (challengeType == "correspondence") ? 
                 correspondenceCurrentValueString : timeControlCurrentValueString
     if (challengeType == "friend" && friendDaysCurrentValue > 0)
@@ -1024,7 +1036,7 @@
     
     multipleOptionsArray.value = []
     for (var i = 0; i < optionDisplay.length; i++) {
-      if ((IS_CHESSVIS || isEyeGaze()) && useOptionVarnames[i] == "play_keyword")      // (touch or eyes only: nobody says "play")
+      if (noVoiceWords && useOptionVarnames[i] == "play_keyword")
         continue
       const oneOption = {
           index : multipleOptionsArray.value.length,
@@ -1461,6 +1473,24 @@
 </script>
 
 <style scoped>
+
+.ask-row {
+  text-align: center;
+  padding: 24px 16px;
+}
+.ask-btn {
+  min-width: min(100%, 520px);
+  min-height: 110px;
+  padding: 16px 32px;
+  border: none;
+  border-radius: 12px;
+  background: #1b1b6b;
+  color: #fff;
+  font-size: 1.8em;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ask-btn:hover { filter: brightness(1.35); }
 
 .overline-label {
   text-decoration-line: underline; /* Applies an overline to the text */
