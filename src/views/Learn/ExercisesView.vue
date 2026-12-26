@@ -63,7 +63,7 @@
                           :reportFromTo="tapping" :resetFromTo="resetFromTo" @board-from-to-tap="squareTap" />
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
-            <ReadAloudButton :text="toRead" />
+            <ReadAloudButton :text="showState == SHOW_EXERCISE ? toRead : ''" />
             <div class="ex-heading" aria-live="polite">{{ heading }}</div>
             <!-- the player's rating in this exercise: a tap sets it -->
             <button v-if="ratingLine" type="button" class="ex-rating" @click="showSlider(false)">{{ ratingLine }} ›</button>

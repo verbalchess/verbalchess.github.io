@@ -14,7 +14,7 @@
         <svg :viewBox="scene.box" preserveAspectRatio="xMidYMid slice" aria-hidden="true" :style="{ background : scene.sky }" v-html="scene.svg"></svg>
         <div class="kd-tale">
           <p>{{ lesson.tale }}</p>
-          <button class="kd-speaker" aria-label="Read to me" @click="readAloud([lesson.tale, lesson.board].filter(Boolean).join(' '))"><KidsIcon name="speaker" :size="32" /></button>
+          <button v-if="canReadAloud()" class="kd-speaker" aria-label="Read to me" @click="readAloud([lesson.tale, lesson.board].filter(Boolean).join(' '))"><KidsIcon name="speaker" :size="32" /></button>
         </div>
         <div v-if="lesson.board" class="kd-meet"><span :style="{ background : colour('a2') }"><KidsPiece :id="'w' + lesson.piece" :width="56" /></span><p>{{ lesson.board }}</p></div>
       </div>
@@ -46,7 +46,7 @@
   import { LESSONS, WORDS } from '@/kids/stories.js'
   import { sceneOf } from '@/kids/cast.js'
   import { ORDER, isDark, colour, HINT, smooth, between, squash, useMotion } from '@/kids/board.js'
-  import { readAloud, stopReading } from '@/kids/readAloud.js'
+  import { readAloud, stopReading, canReadAloud } from '@/kids/readAloud.js'
   import { reach, attacked } from '@/composables/firstSteps.js'
 
   const props = defineProps({ step : { type : String, required : true } })

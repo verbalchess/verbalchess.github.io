@@ -10,7 +10,7 @@
       </div>
       <div class="kd-tale">
         <p>{{ GAMES[game].tale }}</p>
-        <button class="kd-speaker" aria-label="Read to me" @click="readAloud(GAMES[game].tale)"><KidsIcon name="speaker" :size="32" /></button>
+        <button v-if="canReadAloud()" class="kd-speaker" aria-label="Read to me" @click="readAloud(GAMES[game].tale)"><KidsIcon name="speaker" :size="32" /></button>
       </div>
       <div class="kd-rivals">
         <button v-for="(v, i) in RIVALS" :key="v.kind" :data-rival="v.kind" :style="{ background : ['#e3f6d5', '#fff3c4', '#ffd9c2'][i] }" @click="emit('against', i)">
@@ -29,7 +29,7 @@
   import { sceneOf } from '@/kids/cast.js'
   import { RIVALS } from '@/kids/pawnRace.js'
   import { doneSteps } from '@/kids/progress.js'
-  import { readAloud } from '@/kids/readAloud.js'
+  import { readAloud, canReadAloud } from '@/kids/readAloud.js'
   defineProps({ game : { type : String, required : true } })       // pawns or big
   const emit = defineEmits(['game', 'against'])
   const scene = sceneOf("race"), done = doneSteps()
