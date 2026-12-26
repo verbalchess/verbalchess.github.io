@@ -206,8 +206,9 @@ return {
     sourcemap: true,
     chunkSizeWarningLimit: 10000,
     rollupOptions: {
-      // Source maps go to Honeybadger only for a release build
-      // (npm run build:release), not for every contributor's build.
+      // Source maps go to Honeybadger only for the builds Henry uploads
+      // (npm run build:fun, build:classic), not for every contributor's build
+      // or for what GitHub publishes.
       plugins: (env.HONEYBADGER_UPLOAD == "yes") ? [
         honeybadgerRollupPlugin(hbOptions)  // ← here, not top level
       ] : []
