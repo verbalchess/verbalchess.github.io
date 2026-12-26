@@ -5,11 +5,17 @@
     <div v-for="(row, r) in rows" :key="trigger + '-' + level + '-' + r" class="eg-row">
       <template v-for="(item, c) in row" :key="c">
         <button v-if="item" type="button" class="eg-button" :class="item.single ? 'eg-move' : 'eg-group'"
-                :style="{ height : buttonHeight + 'px', 'font-size' : fontSize + 'px' }" @click="choose(item)">
+                :style="{ height : buttonHeight + 'px' }" @click="choose(item)">
+          <span class="eg-inside">
           <svg class="eg-piece" viewBox="0 0 40 40" aria-hidden="true">
             <use :href="'#' + item.color + item.piece" />
           </svg>
-          <span class="eg-label">{{ item.label }}</span>
+          <!-- the move or squares, with the piece's own square small under it: "Na3" over "(b1a3)" -->
+          <span class="eg-label">
+            <span class="eg-main">{{ parts(item.label).main }}</span>
+            <span v-if="parts(item.label).sub" class="eg-sub">{{ parts(item.label).sub }}</span>
+          </span>
+          </span>
         </button>
         <span v-else class="eg-button eg-empty" :style="{ height : buttonHeight + 'px' }"></span>
       </template>
@@ -53,8 +59,11 @@
     }
   }
   watch(() => [props.moves, props.trigger], reset)
-  // the sizes follow the buttons' height, so fewer buttons have bigger words
-  const fontSize = computed(() => Math.max(18, Math.min(40, Math.floor(buttonHeight.value * 0.3))))
+  // "Na3 (b1a3)" -> Na3 and (b1a3); "e3 & e4  (e2)" -> e3 & e4 and (e2); "Knights" -> Knights
+  function parts(label) {
+    const m = String(label).match(/^(.*?)\s*(\(.*\))$/)
+    return m && m[1] ? { main : m[1], sub : m[2] } : { main : label, sub : "" }
+  }
 
   function choose(item) {
     if (item.single) {
@@ -86,11 +95,19 @@
   border-radius: 6px;
   color: black;
   font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  /* the words and the piece are sized from the button (cqw, cqh), so they always fit */
+  container-type: size;
+}
+.eg-inside {
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  cursor: pointer;
+  gap: 0.25em;
+  font-size: clamp(14px, min(12cqw, 30cqh), 44px);
 }
 .eg-move { background: #66b266; }
 .eg-move:hover { background: #84c184; }
@@ -98,5 +115,6 @@
 .eg-group:hover { background: #ff6f6f; }
 .eg-empty { visibility: hidden; }
 .eg-piece { width: 1.9em; height: 1.9em; flex: none; }
-.eg-label { white-space: nowrap; }
+.eg-label { display: flex; flex-direction: column; align-items: center; line-height: 1.15; white-space: nowrap; }
+.eg-sub { font-size: 0.6em; font-weight: 500; }
 </style>

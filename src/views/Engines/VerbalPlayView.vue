@@ -1145,7 +1145,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
   }
   
   function buildFirstMoveNote() {
-    if (IS_CHESSVIS) return ""                // (how to say a move)
+    if (IS_CHESSVIS || eyeGaze) return ""     // (how to say a move)
 
     var firstMoveNote1 = ""
     var firstMoveNote2 = ""
@@ -1483,7 +1483,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     // (loaded during a continued game: keep the game's text until it ends)
     if (gameState != NO_GAME)
       return
-    const keywordLine = IS_CHESSVIS ? "" : "<br>" + playKeywordCurrentValueString
+    const keywordLine = IS_CHESSVIS || eyeGaze ? "" : "<br>" + playKeywordCurrentValueString
     if (playType == "computer")
       textareaMessage.value = colorCurrentValueString + "<br>" + engineString + "<br>" + skillCurrentValueString + keywordLine
     else
@@ -1673,7 +1673,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     
     multipleOptionsArray.value = []
     for (var i = 0; i < optionDisplay.length; i++) {
-      if (IS_CHESSVIS && useOptionVarnames[i] == "play_keyword")      // (touch only: nobody says "play")
+      if ((IS_CHESSVIS || eyeGaze) && useOptionVarnames[i] == "play_keyword")      // (touch only: nobody says "play")
         continue
       const oneOption = {
           index : multipleOptionsArray.value.length,
