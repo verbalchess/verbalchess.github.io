@@ -7,8 +7,7 @@
 // the next start. The same outcome isn't sent twice in a day.
 
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
-import { nativeApp } from '@/composables/nativeBridge.js'
-import { pingsAllowed, installId } from '@/composables/usagePing.js'
+import { pingsAllowed, installId, appPlatform } from '@/composables/usagePing.js'
 
 const ENDPOINT = "https://www.chessvis.com/app_import_ping.php"
 const KEY = "importPing"                      // { last : "day outcome", waiting : fields }
@@ -28,7 +27,7 @@ export function reportImport(result) {
   if (state.last == last) return
   const count = (n) => String(Math.min(n || 0, 9999999))
   write({ last, waiting : {
-    id : installId(), app : IS_CHESSVIS ? "chessvis" : "verbal", platform : nativeApp() || "web",
+    id : installId(), app : IS_CHESSVIS ? "chessvis" : "verbal", platform : appPlatform(),
     version : String(import.meta.env.VITE_APP_VERSION || "").slice(0, 16), guest : result.guest ? "1" : "0", outcome,
     repertoires : count((result.added || 0) + (result.updated || 0)), puzzles : count(result.puzzles),
     games : count(result.games), visualization : count(result.visualization), seconds : count(result.seconds) } })
