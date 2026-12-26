@@ -979,6 +979,8 @@
                  time : timed ? timeText(settings.value.timeControl) : undefined,
                  visualize : visualizing ? settings.value.visualize : undefined,
                  doOver : !!puzzle.doOver,
+                 // blindfold: which board it was solved on (one_color ... invisible), for Blindfold Trainer
+                 blind : exercise == "blindfold" ? settings.value.pieces : undefined,
                  puzzle : { fen : puzzle.fen, moves : puzzle.moves, themes : puzzle.themes, openings : puzzle.openings, pieces : puzzle.pieces } })
   }
 

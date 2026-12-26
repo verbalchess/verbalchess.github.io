@@ -71,10 +71,12 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   // chosen by the first word of the name ("command who", "command static", ...); no numbers
-  const wordlistMenu = "command scroll up down done explain ignore mute listen who guarding static random game follow"
+  const wordlistMenu = "command scroll up down done explain ignore mute listen who guarding static random game follow blindfold trainer"
   emit("word-list", wordlistMenu)
 
   const menuItems = [
+    { key : "trainer", label : translatePhrase("Blindfold Trainer"),
+      detail : translatePhrase("These exercises as seven steps, from four pieces to a whole game without a board.") },
     { key : "guarding", label : translatePhrase("Who's Guarding Whom"),
       detail : translatePhrase("Four pieces, then moves you follow in your head: which pieces guard which?") },
     { key : "static", label : translatePhrase("Static Board"),
@@ -114,7 +116,9 @@
   })
 
   function open(key) {
-    if (key == "guarding")
+    if (key == "trainer")
+      emit("where-next", "/blindfoldtrainer")
+    else if (key == "guarding")
       emit("where-next", "/whoguardswhom")
     else if (key == "static")
       emit("where-next", "/staticboard")
@@ -166,7 +170,8 @@
       return
     const said = words.slice(at + 1)
     const has = (word) => said.includes(word)
-    if (has("who") || has("guarding")) open("guarding")
+    if (has("blindfold") || has("trainer")) open("trainer")
+    else if (has("who") || has("guarding")) open("guarding")
     else if (has("static")) open("static")
     else if (has("random")) open("random")
     else if (has("game")) open("beginning")

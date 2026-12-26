@@ -17226,6 +17226,118 @@ const phraseJson =
         "de": "Was es ist und wie es funktioniert",
         "it": "Cos'è e come funziona",
         "pt": "O que é e como funciona"
+    },
+    {
+        "en": "Blindfold Trainer",
+        "es": "Entrenador a ciegas",
+        "fr": "Entraîneur à l'aveugle",
+        "de": "Blindtrainer",
+        "it": "Allenatore alla cieca",
+        "pt": "Treinador às cegas"
+    },
+    {
+        "en": "Seven steps to a whole game without a board. Nothing is locked.",
+        "es": "Siete pasos hasta una partida entera sin tablero. Nada está bloqueado.",
+        "fr": "Sept étapes jusqu'à une partie entière sans échiquier. Rien n'est verrouillé.",
+        "de": "Sieben Schritte bis zu einer ganzen Partie ohne Brett. Nichts ist gesperrt.",
+        "it": "Sette passi fino a una partita intera senza scacchiera. Niente è bloccato.",
+        "pt": "Sete passos até uma partida inteira sem tabuleiro. Nada está bloqueado."
+    },
+    {
+        "en": "These exercises as seven steps, from four pieces to a whole game without a board.",
+        "es": "Estos ejercicios en siete pasos, de cuatro piezas a una partida entera sin tablero.",
+        "fr": "Ces exercices en sept étapes, de quatre pièces à une partie entière sans échiquier.",
+        "de": "Diese Übungen in sieben Schritten, von vier Figuren bis zu einer ganzen Partie ohne Brett.",
+        "it": "Questi esercizi in sette passi, da quattro pezzi a una partita intera senza scacchiera.",
+        "pt": "Estes exercícios em sete passos, de quatro peças a uma partida inteira sem tabuleiro."
+    },
+    {
+        "en": "10 positions with at most 1 error",
+        "es": "10 posiciones con 1 error como máximo",
+        "fr": "10 positions avec 1 erreur au plus",
+        "de": "10 Stellungen mit höchstens 1 Fehler",
+        "it": "10 posizioni con 1 errore al massimo",
+        "pt": "10 posições com 1 erro no máximo"
+    },
+    {
+        "en": "8 pieces or more, with no errors",
+        "es": "8 piezas o más, sin errores",
+        "fr": "8 pièces ou plus, sans erreur",
+        "de": "8 Figuren oder mehr, ohne Fehler",
+        "it": "8 pezzi o più, senza errori",
+        "pt": "8 peças ou mais, sem erros"
+    },
+    {
+        "en": "4 moves at a time or more, with no errors",
+        "es": "4 jugadas a la vez o más, sin errores",
+        "fr": "4 coups à la fois ou plus, sans erreur",
+        "de": "4 Züge auf einmal oder mehr, ohne Fehler",
+        "it": "4 mosse alla volta o più, senza errori",
+        "pt": "4 lances de cada vez ou mais, sem erros"
+    },
+    {
+        "en": "6 moves at a time or more, with no errors",
+        "es": "6 jugadas a la vez o más, sin errores",
+        "fr": "6 coups à la fois ou plus, sans erreur",
+        "de": "6 Züge auf einmal oder mehr, ohne Fehler",
+        "it": "6 mosse alla volta o più, senza errori",
+        "pt": "6 lances de cada vez ou mais, sem erros"
+    },
+    {
+        "en": "5 puzzles solved in a day",
+        "es": "5 problemas resueltos en un día",
+        "fr": "5 problèmes résolus en un jour",
+        "de": "5 Aufgaben an einem Tag gelöst",
+        "it": "5 problemi risolti in un giorno",
+        "pt": "5 problemas resolvidos num dia"
+    },
+    {
+        "en": "A whole game on Empty Board",
+        "es": "Una partida entera con Tablero vacío",
+        "fr": "Une partie entière avec Plateau vide",
+        "de": "Eine ganze Partie mit Leeres Brett",
+        "it": "Una partita intera con Scacchiera vuota",
+        "pt": "Uma partida inteira com Tabuleiro vazio"
+    },
+    {
+        "en": "on two different days",
+        "es": "en dos días distintos",
+        "fr": "sur deux jours différents",
+        "de": "an zwei verschiedenen Tagen",
+        "it": "in due giorni diversi",
+        "pt": "em dois dias diferentes"
+    },
+    {
+        "en": "Passed",
+        "es": "Superado",
+        "fr": "Réussi",
+        "de": "Bestanden",
+        "it": "Superato",
+        "pt": "Superado"
+    },
+    {
+        "en": "Your step",
+        "es": "Tu paso",
+        "fr": "Votre étape",
+        "de": "Ihr Schritt",
+        "it": "Il tuo passo",
+        "pt": "O seu passo"
+    },
+    {
+        "en": "One day done",
+        "es": "Un día hecho",
+        "fr": "Un jour fait",
+        "de": "Ein Tag geschafft",
+        "it": "Un giorno fatto",
+        "pt": "Um dia feito"
+    },
+    {
+        "en": "Every step passed.",
+        "es": "Todos los pasos superados.",
+        "fr": "Toutes les étapes réussies.",
+        "de": "Alle Schritte bestanden.",
+        "it": "Tutti i passi superati.",
+        "pt": "Todos os passos superados."
     }
 ]
 
