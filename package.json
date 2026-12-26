@@ -1,6 +1,6 @@
 {
   "name": "verbal",
-  "version": "4.1.62",
+  "version": "4.1.64",
   "private": true,
   "scripts": {
     "preview": "vite preview",
