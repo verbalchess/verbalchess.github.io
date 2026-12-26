@@ -879,6 +879,10 @@ import { storage } from '@/composables/profileStorage.js'
   const currentWordlist = ref("")
   var voskModel = null
   var isInitialized = false  // ← add this flag
+  // true once the recognizer's audio is connected (startRecognizerAudio). Until then,
+  // hiding the page must not stop Vosk: see the visibilitychange handler.
+  var recognizerAudioStarted = false
+  var stoppedWhileHidden = false     // the page was hidden and Vosk stopped; restart it when shown
   // In the Android app (nativeBridge.js), its own recognizer listens (English): no model
   // to download, no microphone here. Set when the app starts.
   var nativeListening = false
@@ -1455,6 +1459,17 @@ import { storage } from '@/composables/profileStorage.js'
   async function startRecognizerAudio(firstCall) {
       console.log("****************************** init audio context",firstCall,audioContext.state)
 
+      // The page was hidden and shown again before this ran (a tab switch during the
+      // start screen, Dec 26): the recognizer may be gone and the microphone closed.
+      // "Cannot read properties of null (reading 'id')" came from here.
+      if (recognizer == null) {
+        recognizer = new voskModel.KaldiRecognizer(recognizerSampleRate(), JSON.stringify(["",'[unk]']))
+        recognizer.setWords(true)
+        recognizer.on("result", handleResult)
+      }
+      if (!mediaStream || !mediaStream.active)
+        mediaStream = await openMicrophone()
+
       await audioContext.audioWorklet.addModule(RECOGNIZER_PROCESSOR)
 
       console.log("after add module")
@@ -1485,8 +1500,16 @@ import { storage } from '@/composables/profileStorage.js'
 
       startASRStatus.value = "audioDone"
       startASRStatusTrigger.value++
+      recognizerAudioStarted = true
 
       console.log("Audio Done")
+
+      // started while the page was hidden: stop as a hidden page does, so the microphone
+      // isn't left on in a tab nobody is looking at; it restarts when the page is shown
+      if (document.visibilityState === 'hidden' && !nativeListening) {
+        stoppedWhileHidden = true
+        stopVosk()
+      }
   }
 
   // taken from the chessvis code for voice within the learn with coach
@@ -2372,11 +2395,18 @@ import { storage } from '@/composables/profileStorage.js'
       }
       if (!isInitialized) 
         return  // ← skip if first init hasn't completed yet
+      // Also until the recognizer's audio is connected, which waits for the player's tap
+      // on the start screen. Stopping Vosk before that took the recognizer away, and the
+      // restart then raced with the tap: an error, or the audio connected twice.
+      if (!recognizerAudioStarted)
+        return
 
       if (document.visibilityState === 'hidden') {
         console.log('--- HIDDEN: stopping VOSK')
+        stoppedWhileHidden = true
         stopVosk()
-      } else {
+      } else if (stoppedWhileHidden) {           // (only what was stopped is restarted)
+        stoppedWhileHidden = false
         console.log('--- VISIBLE: restarting VOSK')
         await restartVosk()
       }
