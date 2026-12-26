@@ -635,7 +635,7 @@
   import { verifyMp3NameLanguage } from '@/composables/mp3Support.js'
   import { openMicrophone, setAudioSessionType } from '@/composables/micAudioRoute.js'
   import { tellVoiceMissing } from '@/composables/voicePossible.js'
-  import { isEyeGaze, eyeGazeLandingDue } from '@/composables/eyegaze.js'
+  import { isEyeGaze, eyeGazeLandingDue, TOUCH_ONLY_LINK } from '@/composables/eyegaze.js'
   import DeleteAccountView from '@/views/Account/DeleteAccountView.vue';
   import EmailVerifyView from '@/views/Account/EmailVerifyView.vue';
 
@@ -775,6 +775,17 @@ import { storage } from '@/composables/profileStorage.js'
   const currentUrl = window.location.href;
   //console.log("**** CURRENT URL ",currentUrl)
    const urlParams =  new URLSearchParams(window.location.search)
+  // ?a=chessvis: touch only, as ChessVis is, kept on this device: voice off (the same as
+  // Touch Only on the landing page, or Use Voice: No), straight in with no landing page, now
+  // and on later visits (a bookmark, a reload), and EyeGaze Chess off (composables/eyegaze.js).
+  // For showing somebody the whole program, the learning screens too, without a microphone
+  // question (Henry, Dec 26). The name stays Verbal Chess: ChessVis itself is a build of its
+  // own (appFlavour.js), where this does nothing.
+  const touchOnlyAsked = !IS_CHESSVIS && urlParams.get("a") == TOUCH_ONLY_LINK
+  if (touchOnlyAsked) {
+    connectionStore.setUseVoice("no")
+    connectionStore.setStartOnLandingPage("no")
+  }
   // ?preview=on / ?preview=off: show or hide the features not public yet (on this device)
   if (urlParams.get("preview") == "on" || urlParams.get("preview") == "off")
     connectionStore.setPreview(urlParams.get("preview") == "on")

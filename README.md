@@ -125,6 +125,12 @@ unless you've put in your own key**; without it a build uploads nothing.
   Preferences > Board & Pieces > EyeGaze Chess turns it off. The first visit
   shows its landing page (`EyeGazeLandingView.vue`); `?a=eyegazelanding`
   always shows it. The code starts in `src/composables/eyegaze.js`.
+- **Touch only, straight in**: `?a=chessvis` turns voice off on that device
+  (the same as Touch Only on the landing page), skips the landing page from
+  then on and turns EyeGaze Chess off, so every menu shows as big tiles with
+  no microphone question. The name stays Verbal Chess; ChessVis itself is a
+  build of its own. Preferences > Language & Voices > Use Voice turns voice
+  back on.
 - **Preview**: features not public yet (now: Visualization and Puzzles)
   are in the published build but hidden from the main menu. Open the app
   once with `?preview=on` to see them on that device; `?preview=off` hides
