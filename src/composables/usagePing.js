@@ -1,17 +1,25 @@
 // A daily "opened" count for the free app, which GitHub Pages can't count (Henry, Dec 20).
 // Once a day, when the app starts or comes back to the front, it sends one ping to
-// app_usage_ping.php (cook=2: the free app, in the server's platform numbering): an anonymous random id kept on this device, the app, version,
-// where it runs (platform: web, or the android or ios app, Verbal Chess's or ChessVis's), language, whether voice is on, and the screens used since the last ping. Nothing else:
-// no account, no name, no Lichess user. It fails silently, and copies of the app on other
-// sites (or on a development machine) don't send it. The ChessVis store apps do (chessvisApp).
+// app_usage_ping.php (cook=2: the free app, in the server's platform numbering): the app, its
+// version, where it runs (platform: web, or the android or ios app, Verbal Chess's or
+// ChessVis's), language, whether voice is on, and the screens used since the last ping.
+// No account, no name, no Lichess user, and nothing that says which device it is (below).
+// It fails silently, and copies of the app on other sites (or on a development machine)
+// don't send it. The ChessVis store apps do (chessvisApp).
 //
-// Kept per device, not per profile and not synced: it counts installs, not people.
+// No number for the device (Henry, Dec 26: "I just want to know how many devices are using
+// the program every day and what type. I have no interest in tracking to a person."). Until
+// 4.1.67 a random id was made once and kept, so the server could tell that two days' pings
+// came from one device. Now nothing is kept: the "id" field holds a new random number each
+// time, only because the server's script won't take a ping without one, and its table has
+// one row for each id and day. One device sends one ping a day, so the rows of a day are
+// still the devices of that day. The kept id is removed from the device with the next ping.
 
 import { CLOUD_VOICES_HOST } from '@/stores/connectionStore'
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 import { nativeApp } from '@/composables/nativeBridge.js'
 
-const KEY = "usagePing"                       // { id, last : "YYYY-MM-DD", screens : [] }
+const KEY = "usagePing"                       // { last : "YYYY-MM-DD", screens : [] }
 const ENDPOINT = "https://www.chessvis.com/app_usage_ping.php"
 const OUR_SITE = /^verbalchess\.github\.io$|^(www\.)?verbalchess\.fun$|^(www\.)?chessvis\.com$/   // the free app (two addresses); the ChessVis build
 const MAX_SCREENS = 30
@@ -33,24 +41,17 @@ function chessvisApp() {
 // where it runs, as the server names it: web, android or ios
 export const appPlatform = () => nativeApp() || chessvisApp() || "web"
 
-// (the import's report, importPing.js, carries the same random id)
 // (never Classic, the server build, which was at verbalchess.fun)
 export const pingsAllowed = () => import.meta.env.VITE_STANDALONE == "yes" &&
   ((OUR_SITE.test(location.hostname) && !!CLOUD_VOICES_HOST) || chessvisApp() != null)
-export function installId() {
-  const state = read()
-  if (!state.id)
-    write({ ...state, id : newId() })
-  return read().id || newId()
-}
-
 function read() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} }
 }
 function write(state) {
   try { localStorage.setItem(KEY, JSON.stringify(state)) } catch (e) {}
 }
-function newId() {
+// a random number, as the server wants it (16 to 32 letters and digits)
+export function pingNumber() {
   const bytes = new Uint8Array(12)
   crypto.getRandomValues(bytes)
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")
@@ -68,7 +69,7 @@ export function noteScreen(path) {
   const screens = state.screens || []
   if (!screens.includes(name) && screens.length < MAX_SCREENS) {
     screens.push(name)
-    write({ ...state, screens })
+    write({ last : state.last, screens })     // (not ...state: the id kept before 4.1.67 goes)
   }
 }
 
@@ -78,11 +79,10 @@ export function pingIfNewDay({ language = "en", voiceOn = false, standalone = tr
   const state = read()
   const day = today()
   if (state.last == day) return
-  const id = state.id || newId()
-  const fields = { id, cook : "2", app : IS_CHESSVIS ? "chessvis" : "verbal", platform : appPlatform(), version : String(import.meta.env.VITE_APP_VERSION || "").slice(0, 16),
+  const fields = { id : pingNumber(), cook : "2", app : IS_CHESSVIS ? "chessvis" : "verbal", platform : appPlatform(), version : String(import.meta.env.VITE_APP_VERSION || "").slice(0, 16),
                    lang : String(language || "en").slice(0, 2), voice : voiceOn ? "1" : "0",
                    standalone : standalone ? "1" : "0", screens : (state.screens || []).join(",").slice(0, 400) }
-  write({ id, last : day, screens : [] })     // (sent or not, once a day: a failed ping isn't retried)
+  write({ last : day, screens : [] })         // (sent or not, once a day: a failed ping isn't retried. The id kept before 4.1.67 goes)
   try {
     fetch(ENDPOINT, { method : "POST", body : new URLSearchParams(fields), keepalive : true }).catch(() => {})
   } catch (e) {}
