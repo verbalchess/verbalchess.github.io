@@ -7546,6 +7546,86 @@ const phraseJson =
         "pt": "Não às cegas"
     },
     {
+        "en": "Your puzzles, repertoires and games stay on your device, not on our servers. Nothing about you is collected to sell or to show you ads.",
+        "es": "Tus problemas, repertorios y partidas se quedan en tu dispositivo, no en nuestros servidores. No se recoge nada sobre ti para venderlo ni para mostrarte anuncios.",
+        "fr": "Vos problèmes, répertoires et parties restent sur votre appareil, pas sur nos serveurs. Rien n'est collecté sur vous pour être vendu ou pour vous montrer de la publicité.",
+        "de": "Ihre Aufgaben, Repertoires und Partien bleiben auf Ihrem Gerät, nicht auf unseren Servern. Über Sie wird nichts gesammelt, um es zu verkaufen oder Ihnen Werbung zu zeigen.",
+        "it": "I tuoi problemi, repertori e partite restano sul tuo dispositivo, non sui nostri server. Non viene raccolto nulla su di te da vendere o per mostrarti pubblicità.",
+        "pt": "Os seus problemas, repertórios e partidas ficam no seu aparelho, não nos nossos servidores. Nada sobre você é coletado para vender ou para mostrar anúncios."
+    },
+    {
+        "en": "ChessVis is in English, Spanish, French, German, Italian and Portuguese.",
+        "es": "ChessVis está en inglés, español, francés, alemán, italiano y portugués.",
+        "fr": "ChessVis existe en anglais, espagnol, français, allemand, italien et portugais.",
+        "de": "ChessVis gibt es auf Englisch, Spanisch, Französisch, Deutsch, Italienisch und Portugiesisch.",
+        "it": "ChessVis è in inglese, spagnolo, francese, tedesco, italiano e portoghese.",
+        "pt": "O ChessVis está em inglês, espanhol, francês, alemão, italiano e português."
+    },
+    {
+        "en": "ChessVis is the same program as Verbal Chess, which is played by voice. ChessVis is the part you use by touch.",
+        "es": "ChessVis es el mismo programa que Verbal Chess, que se juega con la voz. ChessVis es la parte que se usa con el dedo.",
+        "fr": "ChessVis est le même programme que Verbal Chess, qui se joue à la voix. ChessVis en est la partie qui s'utilise au toucher.",
+        "de": "ChessVis ist dasselbe Programm wie Verbal Chess, das per Stimme gespielt wird. ChessVis ist der Teil, den man per Berührung bedient.",
+        "it": "ChessVis è lo stesso programma di Verbal Chess, che si gioca con la voce. ChessVis è la parte che si usa con il tocco.",
+        "pt": "O ChessVis é o mesmo programa que o Verbal Chess, que se joga com a voz. O ChessVis é a parte que se usa com o toque."
+    },
+    {
+        "en": "And more · Learn & Endgames",
+        "es": "Y más · Aprender y finales",
+        "fr": "Et plus · Apprendre et finales",
+        "de": "Und mehr · Lernen & Endspiele",
+        "it": "E altro · Imparare e finali",
+        "pt": "E mais · Aprender e finais"
+    },
+    {
+        "en": "Learn from the first move, or from the classics",
+        "es": "Aprende desde la primera jugada, o de los clásicos",
+        "fr": "Apprenez dès le premier coup, ou avec les classiques",
+        "de": "Lernen Sie vom ersten Zug an oder von den Klassikern",
+        "it": "Impara dalla prima mossa, o dai classici",
+        "pt": "Aprenda desde o primeiro lance, ou com os clássicos"
+    },
+    {
+        "en": "New to chess? First Steps shows you the board, the pieces and how moves are written. Further on, play through two classic books by World Champions, and win or hold endgames taken from real games.",
+        "es": "¿Nuevo en el ajedrez? Primeros pasos te muestra el tablero, las piezas y cómo se escriben las jugadas. Más adelante, juega dos libros clásicos de campeones del mundo, y gana o salva finales tomados de partidas reales.",
+        "fr": "Vous débutez aux échecs ? Premiers pas vous montre l'échiquier, les pièces et la notation des coups. Ensuite, jouez deux livres classiques de champions du monde, et gagnez ou tenez des finales tirées de vraies parties.",
+        "de": "Neu beim Schach? Erste Schritte zeigt Ihnen das Brett, die Figuren und wie Züge geschrieben werden. Später spielen Sie zwei klassische Bücher von Weltmeistern durch und gewinnen oder halten Endspiele aus echten Partien.",
+        "it": "Nuovo agli scacchi? Primi passi ti mostra la scacchiera, i pezzi e come si scrivono le mosse. Più avanti, gioca due libri classici di campioni del mondo, e vinci o tieni finali presi da partite vere.",
+        "pt": "Novo no xadrez? Primeiros passos mostra o tabuleiro, as peças e como os lances são escritos. Mais adiante, jogue dois livros clássicos de campeões mundiais, e ganhe ou segure finais tirados de partidas reais."
+    },
+    {
+        "en": "First Steps, short lessons and five first openings",
+        "es": "Primeros pasos, lecciones cortas y cinco primeras aperturas",
+        "fr": "Premiers pas, courtes leçons et cinq premières ouvertures",
+        "de": "Erste Schritte, kurze Lektionen und fünf erste Eröffnungen",
+        "it": "Primi passi, brevi lezioni e cinque prime aperture",
+        "pt": "Primeiros passos, lições curtas e cinco primeiras aberturas"
+    },
+    {
+        "en": "Capablanca and Lasker, as 128 lessons you play",
+        "es": "Capablanca y Lasker, en 128 lecciones que se juegan",
+        "fr": "Capablanca et Lasker, en 128 leçons à jouer",
+        "de": "Capablanca und Lasker, als 128 Lektionen zum Spielen",
+        "it": "Capablanca e Lasker, in 128 lezioni da giocare",
+        "pt": "Capablanca e Lasker, em 128 lições para jogar"
+    },
+    {
+        "en": "Endgames from real games, blindfold if you like",
+        "es": "Finales de partidas reales, a ciegas si quieres",
+        "fr": "Des finales de vraies parties, à l'aveugle si vous voulez",
+        "de": "Endspiele aus echten Partien, auf Wunsch blind",
+        "it": "Finali di partite vere, alla cieca se vuoi",
+        "pt": "Finais de partidas reais, às cegas se quiser"
+    },
+    {
+        "en": "Exercises on real positions",
+        "es": "Ejercicios con posiciones reales",
+        "fr": "Des exercices sur des positions réelles",
+        "de": "Übungen mit echten Stellungen",
+        "it": "Esercizi su posizioni reali",
+        "pt": "Exercícios com posições reais"
+    },
+    {
         "en": "Why Is It Free?",
         "es": "¿Por qué es gratis?",
         "fr": "Pourquoi est-ce gratuit ?",
@@ -13730,22 +13810,6 @@ const phraseJson =
         "de": "Die Meister zu studieren ist eine schöne Theorie. In Wirklichkeit spielen sie nicht wie wir. Der ChessVis-Explorer beruht auf 200 Millionen echten Partien, nach Wertung sortiert, damit du dich auf die Züge vorbereitest, die deine Gegner wirklich spielen.",
         "it": "Studiare i maestri è una bella teoria. In realtà, non giocano come noi. L'esploratore di ChessVis si basa su 200 milioni di partite vere, ordinate per punteggio, così ti prepari alle mosse che i tuoi avversari giocheranno davvero.",
         "pt": "Estudar os mestres é uma bela teoria. Na prática, eles não jogam como nós. O explorador do ChessVis é feito com 200 milhões de partidas reais, separadas por rating, para você se preparar para os lances que seus adversários vão jogar de verdade."
-    },
-    {
-        "en": "No subscription. No cost. No account.",
-        "es": "Sin suscripción. Sin coste. Sin cuenta.",
-        "fr": "Pas d'abonnement. Aucun coût. Pas de compte.",
-        "de": "Kein Abo. Keine Kosten. Kein Konto.",
-        "it": "Nessun abbonamento. Nessun costo. Nessun account.",
-        "pt": "Sem assinatura. Sem custo. Sem conta."
-    },
-    {
-        "en": "Your puzzles, repertoires and games are kept on your device, not on our servers. Want them on your other devices too? Dropbox sync keeps them in step.",
-        "es": "Tus problemas, repertorios y partidas se guardan en tu dispositivo, no en nuestros servidores. ¿Los quieres también en tus otros dispositivos? La sincronización con Dropbox los mantiene al día.",
-        "fr": "Vos problèmes, répertoires et parties sont conservés sur votre appareil, pas sur nos serveurs. Vous les voulez aussi sur vos autres appareils ? La synchronisation Dropbox les garde à jour.",
-        "de": "Deine Aufgaben, Repertoires und Partien bleiben auf deinem Gerät, nicht auf unseren Servern. Du willst sie auch auf deinen anderen Geräten? Die Dropbox-Synchronisierung hält sie auf demselben Stand.",
-        "it": "I tuoi problemi, repertori e partite restano sul tuo dispositivo, non sui nostri server. Li vuoi anche sugli altri tuoi dispositivi? La sincronizzazione Dropbox li tiene allineati.",
-        "pt": "Seus problemas, repertórios e partidas ficam no seu dispositivo, não nos nossos servidores. Quer tê-los também nos seus outros dispositivos? A sincronização com o Dropbox mantém tudo em dia."
     },
     {
         "en": "Start where you are.",

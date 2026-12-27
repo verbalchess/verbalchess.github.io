@@ -37,6 +37,7 @@
       <section class="hero hero-pitch">
         <p class="hero-tagline">{{ T("Train smarter. Prepare deeper. Play better.") }}</p>
         <p class="hero-sub">{{ T("Visualization training, 5 million puzzles, and opening preparation built on games at your rating. Free, with no account.") }}</p>
+        <p class="hero-free">{{ T("Free. No ads. No registration. Open source (MIT license).") }}</p>
         <ion-button expand="block" class="hero-cta" @click="start">{{ T("Start Training") }}</ion-button>
         <template v-if="newApps && !inApp">
           <h2 class="everywhere">{{ T("Use it where you want: Android, iOS, web") }}</h2>
@@ -54,6 +55,23 @@
       <!-- Origin story (its question in <em>) -->
       <section class="origin-section">
         <p class="origin-text" v-html="T(ORIGIN)"></p>
+      </section>
+
+      <!-- Free, no ads, no registration, open source, and why (Henry, Dec 27: the same as the
+           Verbal Chess landing page; ChessVis is the same program without voice) -->
+      <section class="confidence-section">
+        <h2 class="confidence-title">{{ T("Free. No Ads. No Registration. Open Source.") }}</h2>
+        <div class="fact-grid">
+          <div class="confidence-card" v-for="fact in facts" :key="fact[0]">
+            <h3>{{ T(fact[0]) }}</h3>
+            <p>{{ T(fact[1]) }}</p>
+          </div>
+        </div>
+        <div class="why-free">
+          <h3>{{ T("Why Is It Free?") }}</h3>
+          <p v-for="para in whyFree" :key="para">{{ T(para, true) }}</p>
+          <p class="why-free-signed">Henry Feldman · <a href="mailto:henry@chessvis.com">henry@chessvis.com</a></p>
+        </div>
       </section>
 
       <!-- The journey -->
@@ -113,7 +131,7 @@
 
 <script setup>
   import { IonPage, IonContent, IonIcon, IonButton } from '@ionic/vue'
-  import { barbellOutline, libraryOutline, trophyOutline, checkmarkOutline, logoApple, logoGooglePlaystore } from 'ionicons/icons'
+  import { barbellOutline, schoolOutline, libraryOutline, trophyOutline, checkmarkOutline, logoApple, logoGooglePlaystore } from 'ionicons/icons'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation.js'
   import { ref } from 'vue'
@@ -146,13 +164,32 @@
       body : "Play Stockfish or Maia on your device, or anyone on Lichess. Then bring in your Lichess and Chess.com games, see where each one turned, and check them against your repertoire.",
       features : ["Stockfish and Maia on your device", "Lichess games and challenges",
                   "Your games' turning points, explained", "Your games checked against your repertoire"] },
+    { colour : "teal", icon : schoolOutline, label : "And more · Learn & Endgames", title : "Learn from the first move, or from the classics",
+      body : "New to chess? First Steps shows you the board, the pieces and how moves are written. Further on, play through two classic books by World Champions, and win or hold endgames taken from real games.",
+      features : ["First Steps, short lessons and five first openings", "Capablanca and Lasker, as 128 lessons you play",
+                  "Endgames from real games, blindfold if you like", "Exercises on real positions"] },
+  ]
+  const facts = [
+    ["Free", "All of it. Nothing to buy, no subscription, and no daily limit on puzzles, endgames or openings."],
+    ["No Ads", "None, anywhere. Nothing between you and the board."],
+    ["No Registration", "No account, no email and no password. Open it and play."],
+    ["Open Source", "The code is public under the MIT license. Anyone can read it, check it or build on it."],
+    ["Private", "Your puzzles, repertoires and games stay on your device, not on our servers. Nothing about you is collected to sell or to show you ads."],
+    ["Six Languages", "ChessVis is in English, Spanish, French, German, Italian and Portuguese."],
+  ]
+  // Henry's own words, Dec 27. The second line is only here: the next one speaks of Verbal Chess
+  // (shown with T(para, true), so that name isn't turned into ChessVis)
+  const whyFree = [
+    "I got tired of trying to work out how to make money writing chess programs. I enjoy writing them far more than designing a freemium plan that makes sense.",
+    "ChessVis is the same program as Verbal Chess, which is played by voice. ChessVis is the part you use by touch.",
+    "For some people, Verbal Chess is the only way they can play chess. I don't want them cut off from the game if the day comes when I can no longer work on it. That is why the code is public, under the MIT license.",
+    "And frankly, if being free and open gets these programs the community of players they deserve, I will be very happy.",
   ]
   const whys = [
     ["Built different from the start", "ChessVis didn't start by copying other chess apps. It started by asking what visualization training should actually look like, and built the tools to answer that question. No other app has Visualized Puzzles or Who's Guarding Whom, because no other app started from the same place."],
     ["Real games, at your rating", "Studying the masters is a nice theory. In reality, they don't play like us. The ChessVis explorer is built from 200 million real games, sorted by rating, so you prepare for the moves your opponents will actually play."],
     // (Henry, Dec 27: talk up the blindfold stepping stones. The wording is in outreach/blindfold-wording.md)
     ["Blindfold training in five steps", "Blindfold chess is a skill you build a step at a time: every piece the same color, then plain discs, then an empty board. Use the same steps for puzzles, endgames, your openings and whole games."],
-    ["No subscription. No cost. No account.", "Your puzzles, repertoires and games are kept on your device, not on our servers. Want them on your other devices too? Dropbox sync keeps them in step."],
   ]
   const capital = (w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w
   // the menu names as the app shows them, in the person's language
@@ -308,6 +345,45 @@
   color: #9FE1CB;
   font-style: normal;
   font-weight: 500;
+}
+
+/* ── Free, and why ── */
+.hero-free {
+  font-size: 14px;
+  font-weight: 600;
+  color: #9FE1CB;
+  margin: -12px 0 20px;
+}
+@media (min-width: 640px) {
+  .fact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 10px;
+  }
+}
+.why-free {
+  border-left: 3px solid #9FE1CB;
+  padding: 2px 0 2px 14px;
+  margin: 14px 0 20px;
+}
+.why-free h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #e0e0f0;
+  margin: 0 0 6px;
+}
+.why-free p {
+  font-size: 13px;
+  color: #b0b0bc;
+  line-height: 1.6;
+  margin: 0 0 8px;
+}
+.why-free-signed {
+  font-style: italic;
+  text-align: right;
+}
+.why-free-signed a {
+  color: #9FE1CB;
 }
 
 /* ── Journey ── */

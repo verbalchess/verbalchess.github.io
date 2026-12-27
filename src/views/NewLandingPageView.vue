@@ -164,7 +164,7 @@
       <div class="why_free">
         <div class="medium_font stacked_item_heading_spacing">{{ whyFreeHeading }}</div>
         <p class="small_font" v-for="para in whyFree" :key="para">{{ para }}</p>
-        <div class="small_font why_free_signed">Henry Feldman</div>
+        <div class="small_font why_free_signed">Henry Feldman · <a href="mailto:henry@chessvis.com">henry@chessvis.com</a></div>
       </div>
     </div>
 
