@@ -160,6 +160,12 @@
           <div class="small_font">{{ fact[1] }}</div>
         </div>
       </div>
+      <!-- why it is free, in Henry's own words (Dec 27), right under the claims, where the question comes up -->
+      <div class="why_free">
+        <div class="medium_font stacked_item_heading_spacing">{{ whyFreeHeading }}</div>
+        <p class="small_font" v-for="para in whyFree" :key="para">{{ para }}</p>
+        <div class="small_font why_free_signed">Henry Feldman</div>
+      </div>
     </div>
 
     <!-- What you can do with Verbal Chess: every part of the program, as cards (Dec 27: the page had
@@ -702,6 +708,8 @@
   const whatYouCanDoSubHeading = ref("")
   const whatYouCanDo = ref([])        // [title, text] for each card
   const factsHeading = ref("")
+  const whyFreeHeading = ref("")
+  const whyFree = ref([])
   const facts = ref([])
   const heroFree = ref("")
   // blindfold training (the wording is in outreach/blindfold-wording.md, verbalchess-docs)
@@ -840,6 +848,12 @@
         [T("Open Source"), T("The code is public under the MIT license. Anyone can read it, check it or build on it.")],
         [T("Private"), T("What you say to play is understood on your device. It isn't recorded or sent to us. Your games and progress stay on your device too.")],
         [T("Six Languages"), T("Verbal Chess listens and speaks in English, Spanish, French, German, Italian and Portuguese.")],
+      ]
+      whyFreeHeading.value = T("Why Is It Free?")
+      whyFree.value = [
+        T("I got tired of trying to work out how to make money writing chess programs. I enjoy writing them far more than designing a freemium plan that makes sense."),
+        T("For some people, Verbal Chess is the only way they can play chess. I don't want them cut off from the game if the day comes when I can no longer work on it. That is why the code is public, under the MIT license."),
+        T("And frankly, if being free and open gets these programs the community of players they deserve, I will be very happy."),
       ]
       heroFree.value = T("Free. No ads. No registration. Open source (MIT license).")
       blindfold.value = {
@@ -1168,6 +1182,21 @@ function processWords(text) {
 .fact_cards {
   grid-template-columns : repeat(auto-fit, minmax(280px, 1fr));
 }
+.why_free {
+  max-width : 760px;
+  margin : 0 auto 30px auto;
+  padding : 0 20px;
+  text-align : left;
+  border-left : 4px solid #AE8968;
+}
+.why_free p {
+  margin : 0 0 10px 0;
+}
+.why_free_signed {
+  font-style : italic;
+  text-align : right;
+}
+
 .hero_free {
   margin-top : 6px;
   font-weight : bold;

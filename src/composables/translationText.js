@@ -7546,6 +7546,38 @@ const phraseJson =
         "pt": "Não às cegas"
     },
     {
+        "en": "Why Is It Free?",
+        "es": "¿Por qué es gratis?",
+        "fr": "Pourquoi est-ce gratuit ?",
+        "de": "Warum ist es kostenlos?",
+        "it": "Perché è gratis?",
+        "pt": "Por que é grátis?"
+    },
+    {
+        "en": "I got tired of trying to work out how to make money writing chess programs. I enjoy writing them far more than designing a freemium plan that makes sense.",
+        "es": "Me cansé de intentar averiguar cómo ganar dinero escribiendo programas de ajedrez. Disfruto mucho más escribiéndolos que diseñando un plan freemium que tenga sentido.",
+        "fr": "J'en ai eu assez de chercher comment gagner de l'argent en écrivant des programmes d'échecs. J'ai bien plus de plaisir à les écrire qu'à concevoir une formule freemium qui tienne debout.",
+        "de": "Ich war es leid, herauszufinden, wie man mit dem Schreiben von Schachprogrammen Geld verdient. Mir macht das Schreiben viel mehr Freude als das Austüfteln eines Freemium-Modells, das Sinn ergibt.",
+        "it": "Mi sono stancato di cercare di capire come guadagnare scrivendo programmi di scacchi. Mi piace molto di più scriverli che progettare un piano freemium che abbia senso.",
+        "pt": "Cansei de tentar descobrir como ganhar dinheiro escrevendo programas de xadrez. Gosto muito mais de escrevê-los do que de desenhar um plano freemium que faça sentido."
+    },
+    {
+        "en": "For some people, Verbal Chess is the only way they can play chess. I don't want them cut off from the game if the day comes when I can no longer work on it. That is why the code is public, under the MIT license.",
+        "es": "Para algunas personas, Verbal Chess es la única forma de jugar al ajedrez. No quiero que se queden sin el juego si llega el día en que yo ya no pueda trabajar en él. Por eso el código es público, con licencia MIT.",
+        "fr": "Pour certaines personnes, Verbal Chess est la seule façon de jouer aux échecs. Je ne veux pas qu'elles soient privées du jeu le jour où je ne pourrai plus y travailler. C'est pourquoi le code est public, sous licence MIT.",
+        "de": "Für manche Menschen ist Verbal Chess die einzige Möglichkeit, Schach zu spielen. Ich möchte nicht, dass sie vom Spiel abgeschnitten werden, wenn ich eines Tages nicht mehr daran arbeiten kann. Deshalb ist der Code öffentlich, unter der MIT-Lizenz.",
+        "it": "Per alcune persone, Verbal Chess è l'unico modo per giocare a scacchi. Non voglio che restino senza il gioco se arriverà il giorno in cui non potrò più lavorarci. Per questo il codice è pubblico, con licenza MIT.",
+        "pt": "Para algumas pessoas, o Verbal Chess é a única forma de jogar xadrez. Não quero que fiquem sem o jogo se chegar o dia em que eu não puder mais trabalhar nele. Por isso o código é público, com licença MIT."
+    },
+    {
+        "en": "And frankly, if being free and open gets these programs the community of players they deserve, I will be very happy.",
+        "es": "Y, sinceramente, si ser gratis y abierto les da a estos programas la comunidad de jugadores que merecen, seré muy feliz.",
+        "fr": "Et franchement, si le fait d'être gratuits et ouverts donne à ces programmes la communauté de joueurs qu'ils méritent, j'en serai très heureux.",
+        "de": "Und ehrlich gesagt: Wenn kostenlos und offen diesen Programmen die Spielergemeinschaft bringt, die sie verdienen, bin ich sehr glücklich.",
+        "it": "E francamente, se essere gratuiti e aperti darà a questi programmi la comunità di giocatori che meritano, ne sarò molto felice.",
+        "pt": "E, francamente, se ser grátis e aberto der a estes programas a comunidade de jogadores que merecem, ficarei muito feliz."
+    },
+    {
         "en": "Free. No ads. No registration. Open source (MIT license).",
         "es": "Gratis. Sin anuncios. Sin registro. Código abierto (licencia MIT).",
         "fr": "Gratuit. Sans publicité. Sans inscription. Code source ouvert (licence MIT).",
