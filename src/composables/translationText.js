@@ -11220,6 +11220,30 @@ const phraseJson =
         "pt": "Voltar a enviá-los"
     },
     {
+        "en": "Verify Move ?",
+        "es": "¿Verificar la jugada?",
+        "fr": "Vérifier le coup ?",
+        "de": "Zug bestätigen?",
+        "it": "Verificare la mossa?",
+        "pt": "Verificar a jogada?"
+    },
+    {
+        "en": "Verify Move",
+        "es": "Verificar la jugada",
+        "fr": "Vérifier le coup",
+        "de": "Zug bestätigen",
+        "it": "Verificare la mossa",
+        "pt": "Verificar a jogada"
+    },
+    {
+        "en": "Not sent",
+        "es": "No enviada",
+        "fr": "Non envoyé",
+        "de": "Nicht gesendet",
+        "it": "Non inviata",
+        "pt": "Não enviada"
+    },
+    {
         "en": "Usage and error reports are sent from this device again.",
         "es": "Los informes de uso y de errores vuelven a enviarse desde este dispositivo.",
         "fr": "Les rapports d'utilisation et d'erreurs sont de nouveau envoyés depuis cet appareil.",
