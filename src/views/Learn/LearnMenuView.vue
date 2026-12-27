@@ -45,6 +45,7 @@
   import { bookIsIn } from '@/lessons/translate.js'
   import { PIECES, stepsDone, addressOf } from '@/composables/firstSteps.js'
   import { openedFrom } from '@/composables/menuReturn.js'
+  import { isEyeGaze } from '@/composables/eyegaze.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
@@ -62,7 +63,8 @@
   emit("mic-is-muted", microphoneIsMuted.value)
 
   // a phone held upright: the short title, so it isn't cut off
-  const topLineTitle = computed(() => menu.title ? menu.title : windowSizeStore.getWindowSize.width < 500 ? translateEnglishWords("Learn") :
+  // (and in EyeGaze Chess, which leaves My Games out)
+  const topLineTitle = computed(() => menu.title ? menu.title : (windowSizeStore.getWindowSize.width < 500 || isEyeGaze()) ? translateEnglishWords("Learn") :
                                       tiles ? translatePhrase("Learn & My Games") : translatePhrase("Learn and My Games"))
   const narrow = windowSizeStore.getWindowSize.width < 500
   // the same item, and the same name, as in Openings
@@ -91,7 +93,9 @@
       ...books.filter((b) => b.own),
       // (not in a language that has none of them yet)
       ...(books.some((b) => !b.beginner) ? [{ label : translatePhrase("Interactive Books"), words : ["books"], where : "/booksmenu" }] : []),
-      exercises, endgames, coach, myGames] },
+      exercises, endgames,
+      // (EyeGaze Chess: not the two that start with typing, a room name or a user name)
+      ...(isEyeGaze() ? [] : [coach, myGames])] },
     firststeps : { here : "/firststepsmenu", back : "/learnmenu", remember : "firststeps", title : translatePhrase("First Steps"), items : [
       step("setup", "Set Up the Board", ["set", "board"]),
       step("squares", "Find the Square", ["square", "squares", "find"]),

@@ -12,9 +12,10 @@
       <!-- the kinds of ending, the easiest first, and the history -->
       <div v-show="showState == SHOW_LIST">
         <TopLine :style="styleTopline" :title="listTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="listTopline"/>
-        <ion-list id="endgame-list" :style="styleMiddle">
+        <!-- (EyeGaze Chess, css/eyegaze.css: the rows are big blocks, and the toolbar has Up and Down) -->
+        <ion-list id="endgame-list" :style="styleMiddle" class="eg-rows">
           <!-- the rating and its level (a tap: the slider), and the opponent -->
-          <ion-item id="endgame-rating" lines="none" button detail="true" @click="showSlider(false)">
+          <ion-item id="endgame-rating" class="eg-wide eg-press" lines="none" button detail="true" @click="showSlider(false)">
             <ion-label class="eg-settings"><b>{{ ratingLine }}</b><br>{{ settingsLine }}</ion-label>
           </ion-item>
           <!-- the kind, and how many have been tried -->
@@ -22,13 +23,13 @@
             <ion-label class="eg-row"><div class="eg-name">{{ row.name }} <span v-if="row.tried" class="eg-tried">· {{ row.tried }} {{ triedWord }}</span></div></ion-label>
           </ion-item>
         </ion-list>
-        <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="listToolbarTrigger" @toolbar-click="listToolbarClick" />
+        <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="listToolbarTrigger" scroll="endgame-list" @toolbar-click="listToolbarClick" />
       </div>
 
       <!-- Choose the Pieces: the exact material, by number, under the kind of ending -->
       <div v-show="showState == SHOW_COMBOS">
         <TopLine :style="styleTopline" :title="combosTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="historyTopline"/>
-        <ion-list id="endgame-combos" :style="styleMiddle">
+        <ion-list id="endgame-combos" :style="styleMiddle" class="eg-rows">
           <template v-for="(row, i) in comboRows" :key="row.key">
             <ion-item-divider v-if="row.kind"><ion-label>{{ row.kind }}</ion-label></ion-item-divider>
             <ion-item button @click="openCombo(i)">
@@ -36,7 +37,7 @@
             </ion-item>
           </template>
         </ion-list>
-        <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
+        <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" scroll="endgame-combos" @toolbar-click="explainTourInitialize" />
       </div>
 
       <!-- Your rating: a slider, as in Puzzles, with the level's name; or said -->
@@ -62,7 +63,7 @@
       <div v-show="showState == SHOW_HISTORY">
         <TopLine :style="styleTopline" :title="historyTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="historyTopline"/>
         <AttemptList id="endgame-history" :style="styleMiddle" :rows="historyRows" :empty="noHistory" @open="openGame" />
-        <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
+        <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" scroll="endgame-history" @toolbar-click="explainTourInitialize" />
       </div>
 
       <!-- one position -->

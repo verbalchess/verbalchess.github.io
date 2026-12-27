@@ -1,0 +1,63 @@
+/* EyeGaze Chess (composables/eyegaze.js puts "eyegaze" on <html> while the mode is on).
+   Things to click inside a screen, made big enough to dwell on. The toolbar, the menus'
+   tiles and the options screens have their own (ToolBar.vue, MenuTiles.vue,
+   MultiOptions.vue, SingleOption.vue). Nothing here applies outside the mode. */
+
+/* eg-rows: a list of rows to choose from, as big blocks. Two across on a monitor; add
+   eg-rows-one to keep one under another (a list with levels, or with pictures).
+   eg-wide on a row: the full width (a heading, or a line that only tells something). */
+html.eyegaze .eg-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* (a row is as high as it needs: without this the rows of a long list are squeezed to fit) */
+  grid-auto-rows: max-content;
+  gap: 12px;
+  padding: 10px;
+  align-content: start;
+  box-sizing: border-box;
+  background: transparent;
+  overflow-y: auto;
+}
+html.eyegaze .eg-rows.eg-rows-one { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 700px) {
+  html.eyegaze .eg-rows { grid-template-columns: minmax(0, 1fr); }
+}
+html.eyegaze .eg-rows > ion-item {
+  --background: #1b1b6b;
+  --color: #fff;
+  --min-height: 100px;
+  min-height: 100px;
+  --inner-border-width: 0;
+  --border-width: 0;
+  --padding-start: 22px;
+  border-radius: 12px;
+  font-size: 22px;
+}
+html.eyegaze .eg-rows > ion-item ion-label,
+html.eyegaze .eg-rows > ion-item ion-label * { font-size: 22px !important; white-space: normal; color: #fff; }
+html.eyegaze .eg-rows > ion-item:hover { filter: brightness(1.35); }
+html.eyegaze .eg-rows > ion-item.item-disabled { --background: #6b6b85; }
+html.eyegaze .eg-rows > .eg-wide,
+html.eyegaze .eg-rows > ion-item-divider { grid-column: 1 / -1; }
+/* a line that only tells something: not a block */
+html.eyegaze .eg-rows > ion-item.eg-wide:not(.eg-press) {
+  --background: transparent;
+  --color: inherit;
+  --min-height: 40px;
+  min-height: 40px;
+  --padding-start: 6px;
+}
+html.eyegaze .eg-rows > ion-item.eg-wide:not(.eg-press) ion-label,
+html.eyegaze .eg-rows > ion-item.eg-wide:not(.eg-press) ion-label * { color: inherit; font-size: 18px !important; }
+html.eyegaze .eg-rows > ion-item-divider { font-size: 20px; min-height: 44px; }
+/* eg-big: buttons in the text beside a board (a choice of answers, Easy / Medium / Hard) */
+html.eyegaze .eg-big ion-button,
+html.eyegaze ion-button.eg-big,
+html.eyegaze button.eg-big {
+  min-height: 96px;
+  min-width: 190px;
+  font-size: 24px;
+  --padding-start: 24px;
+  --padding-end: 24px;
+}
+html.eyegaze button.eg-big { border-radius: 10px; padding: 0 24px; }

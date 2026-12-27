@@ -20,7 +20,7 @@
             <div class="fs-progress">{{ progress }}</div>
             <div v-if="told" class="fs-told" :class="{ 'fs-page' : reading }">{{ told }}</div>
             <div v-if="ask" class="fs-ask" aria-live="polite">{{ ask }}</div>
-            <div v-if="choices.length" class="fs-choices">
+            <div v-if="choices.length" class="fs-choices eg-big">
               <ion-button v-for="c in choices" :key="c.value" size="large" @click="answer(c.value)">{{ c.label }}</ion-button>
             </div>
             <div v-if="feedback" class="fs-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>

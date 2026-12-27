@@ -544,6 +544,9 @@ const mainTiles = computed(() => {
     return [
       { label : translatePhrase("Play Computer"), sub : translatePhrase("Play Stockfish and Maia"), go : "/enginemenu" },
       { label : translatePhrase("Play Lichess"), sub : translatePhrase("Challenge Players Everywhere"), go : "/lichessmenu" },
+      // Learn (Henry, Dec 27): for someone with ALS who wants to learn the game, and so it
+      // can be tried by eye and reported on. Its boards still take clicks on their squares.
+      { label : translateEnglishWords("Learn"), sub : translatePhrase("First steps, books, exercises and endgames"), go : "/learnmenu" },
       { label : translateEnglishWords("Preferences"), sub : profileLabel(), go : "/accountmenu" },
       { label : translatePhrase("EyeGaze Overview"), sub : translatePhrase("What it is and how it works"), go : "/eyegazelanding" }
     ]

@@ -35,6 +35,10 @@ const on = !touchAsked && (asked || read() == "yes")
 
 export const isEyeGaze = () => on
 
+// for the styles that only apply in this mode (css/eyegaze.css)
+if (on)
+  try { document.documentElement.classList.add("eyegaze") } catch (e) {}
+
 // The landing page (views/EyeGazeLandingView.vue): the first time on this device, and
 // every time with ?a=eyegazelanding. Start Playing marks it seen.
 const SEEN = "seenEyeGazeLanding"
