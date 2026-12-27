@@ -68,7 +68,7 @@
 
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import { v4 as uuidv4 } from 'uuid';
-  import { useGetData ,getLichessData , generateErrorAlertText} from '../../composables/getData.js'
+  import { getLichessData , generateErrorAlertText} from '../../composables/getData.js'
   import { localLichessDisconnect } from '@/composables/localLichess.js'
   import SingleOption from '@/components/SingleOption.vue'
   import { buildWordListFromChoiceList , matchValue, parseGeneralWordsSaid } from '@/composables/wordlistSupport.js'
@@ -650,10 +650,8 @@ const props = defineProps({
   function getDisconnect() {
     var formData = {
     }
-    if (connectionStore.getUseServer)
-      useGetData("get_lichess_disconnect.php", formData, processDisconnectJsonResponse)
-    else     // standalone: forget the token on this device
-      setTimeout(() => localLichessDisconnect(formData, processDisconnectJsonResponse), 0)
+    // forget the token on this device
+    setTimeout(() => localLichessDisconnect(formData, processDisconnectJsonResponse), 0)
   }
 
 </script>

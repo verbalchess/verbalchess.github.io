@@ -88,44 +88,24 @@ function maiaFiles() {
 export default defineConfig(({ mode, command }) => {
 const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
 
-// The free version is the default (Henry, Dec 26): what was called "standalone". A plain
-// `npm run build` or `npm run dev` used to make Classic (the server version), and uploading
-// that by accident would put Classic where the free version belongs. Classic is now only
-// built or run on purpose: `npm run build:classic`, `npm run dev:classic` (BUILD_CLASSIC=yes).
-// (process.env too: Vite reads the program's VITE_ values from it after this file.)
-if (env.BUILD_CLASSIC == "yes") {
-  if (env.VITE_STANDALONE == "yes" || env.VITE_FLAVOUR == "chessvis")
-    throw new Error("BUILD_CLASSIC=yes can't go with VITE_STANDALONE=yes or the ChessVis build: Classic is the server version.")
-}
-else
-  process.env.VITE_STANDALONE = env.VITE_STANDALONE = "yes"
-
-// The standalone build is "Verbal Chess" (free, everything on the device), with the
-// same artwork on a green tile; the server version is now "Verbal Chess Classic".
-// The ChessVis build (npm run build:chessvis, Henry Dec 20): the free app under the
-// ChessVis name and icon, for chessvis.com, starting with voice off. It's the standalone
-// build with another identity; everything else is the same code.
+// The program is "Verbal Chess": free, everything on the device. (Classic, the version
+// that ran on the server, came out in 4.2.0; the tag archive/classic-4.1.68 has it.)
+// The ChessVis build (npm run build:chessvis, Henry Dec 20): the same program under the
+// ChessVis name and icon, for chessvis.com, starting with voice off.
 const CHESSVIS = (env.VITE_FLAVOUR == "chessvis")
-const STANDALONE = (env.VITE_STANDALONE == "yes") || CHESSVIS
 const APP = CHESSVIS ? {
   name : "ChessVis", short_name : "ChessVis",
   description : "Train smarter. Prepare deeper. Play better.",
   icon192 : "/chessvis/icon_192.png", icon512 : "/chessvis/icon_512.png", appleIcon : "/chessvis/icon_180.png",
   appleTitle : "ChessVis", favicon : "/chessvis/favicon.png", themeColor : "#12122a"
-} : STANDALONE ? {
+} : {
   name : "Verbal Chess", short_name : "Verbal Chess",
   description : "Play chess entirely by voice. Free, and works offline.",
   icon192 : "/verbal_free_192.png", icon512 : "/verbal_free_512.png", appleIcon : "/verbal_free_180.png",
   appleTitle : "Verbal Chess", favicon : "/verbal_icon.png", themeColor : "#1a1a1a"
-} : {
-  name : "Verbal Chess Classic", short_name : "Verbal Classic",
-  description : "Play chess entirely by voice",
-  icon192 : "/verbal_chess_two_kings_black_web_192.png", icon512 : "/verbal_chess_two_kings_black_web_512.png",
-  appleIcon : "/verbal_chess_two_kings_black_web_192.png",
-  appleTitle : "Verbal Classic", favicon : "/verbal_icon.png", themeColor : "#1a1a1a"
 }
 
-// Search engines and link previews (free version only). Google's
+// Search engines and link previews. Google's
 // verification code, if one is set, comes from the GOOGLE_SITE_VERIFICATION
 // Actions variable (see .github/workflows/publish.yml).
 // VITE_SITE_URL: the address it's built for, when it isn't verbalchess.github.io (npm run build:fun)
@@ -134,12 +114,12 @@ const SITE_URL = CHESSVIS ? "https://www.chessvis.com/" : (env.VITE_SITE_URL || 
 // Source maps for Honeybadger (HONEYBADGER_UPLOAD=yes), so an error it reports shows the
 // real file and line and not a column in a compressed file. They go with the address the
 // build is for: verbalchess.github.io from the GitHub publish step (Henry, Dec 26: it's
-// the center, and the phone apps load it), www.verbalchess.fun from build:fun and
-// build:classic. The key is the project's public one, the same one the program reports
+// the center, and the phone apps load it), www.verbalchess.fun from build:fun.
+// The key is the project's public one, the same one the program reports
 // errors with (src/main.js), so no secret is needed.
 const hbOptions = {
   apiKey: 'hbp_Wko63RgGZzhwHwL2LbOKXl01ZUVhf01rXQyU',
-  assetsUrl: STANDALONE ? SITE_URL : 'https://www.verbalchess.fun/',
+  assetsUrl: SITE_URL,
   revision: version
 }
 // A failed upload (Honeybadger down, no network) is said in the build's output and doesn't
@@ -203,17 +183,6 @@ return {
     // phone): VITE_ALLOWED_HOSTS=name1,name2 in .env.development.local
     allowedHosts: (env.VITE_ALLOWED_HOSTS || "").split(",").filter((h) => h != ""),
     proxy: {
-      '/redirect.php': {
-        target: env.VITE_SERVER || 'https://www.verbalchess.fun',
-        changeOrigin: true,
-        secure: false
-      },
-      '/prod/redirect.php': {
-        target: 'https://www.verbalchess.fun',
-        changeOrigin: true,
-        secure: true,
-        rewrite: (path) => path.replace(/^\/prod/, '')
-      },
       // /vosk.js is in public/, so the dev server serves it itself
       // The speech models: from public/ when `npm run get-models` has put them
       // there, otherwise from the live site.
@@ -227,7 +196,7 @@ return {
     chunkSizeWarningLimit: 10000,
     rollupOptions: {
       // Source maps go to Honeybadger from the builds Henry uploads (npm run
-      // build:fun, build:classic) and from the GitHub publish step, not from
+      // build:fun) and from the GitHub publish step, not from
       // every contributor's build (hbOptions, above).
       plugins: (env.HONEYBADGER_UPLOAD == "yes") ? [
         honeybadgerSourceMaps()  // ← here, not top level
@@ -266,18 +235,17 @@ return {
       name : "versioned-public-scripts",
       transformIndexHtml : (html) => html.replace('src="/vosk.js"', `src="/vosk.js?v=${version}"`)
     },
-    // What search engines and link previews read, for the free version only
-    // (the server build, verbalchess.fun, is left as it was).
+    // What search engines and link previews read.
     {
       name : "search-engines",
       apply : "build",
-      transformIndexHtml : (html) => STANDALONE ? html
+      transformIndexHtml : (html) => html
         .replace('<html lang="">', '<html lang="en">')
         .replace(`<title>${APP.name}</title>`, `<title>${SEO_TITLE}</title>`)
         .replace('</head>', SEO_HEAD + '\n</head>')
-        .replace('<div id="app"></div>', '<div id="app"></div>\n    ' + SEO_NOSCRIPT) : html,
+        .replace('<div id="app"></div>', '<div id="app"></div>\n    ' + SEO_NOSCRIPT),
       generateBundle() {
-        if (!STANDALONE || CHESSVIS)
+        if (CHESSVIS)
           return
         this.emitFile({ type : "asset", fileName : "robots.txt",
           source : `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n` })

@@ -16,16 +16,7 @@
      <TopLine :style="styleTopline" :showDone="showDone" :title="mainTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
 
       <ion-list id="mainmenu" :style="styleMiddle">
-        <div v-if="props.welcomeMessage != ''" class="myheading">
-          <span v-if="props.welcomeMessage == 'login'">
-            {{ translateEnglishWords("Welcome Back !") }}
-          </span>
-          <span v-if="props.welcomeMessage == 'register'">
-            {{ translateEnglishWords("Welcome !") }}
-          </span>
-        </div>
-
-        <!-- standalone on an iPhone/iPad in Chrome, Edge or Firefox: suggest Safari, once -->
+        <!-- on an iPhone/iPad in Chrome, Edge or Firefox: suggest Safari, once -->
         <ion-item v-if="showSafariTip" lines="none" aria-live="polite">
           <ion-label class="ion-text-wrap">
             <p>{{ safariTipText }}</p>
@@ -56,24 +47,23 @@
           </ion-label>
         </ion-item>
         <!-- public from 4.0 (they were behind ?preview=on).
-             Visualization, Puzzles, Openings and Learn With Coach are only in Standalone (the new Verbal Chess);
-             the server version links to it -->
-        <ion-item v-if="standaloneOnly">
+             Visualization, Puzzles, Openings and Learn With Coach -->
+        <ion-item v-if="preview">
           <ion-label @click="onClick('/puzzlemenu')">
             {{ puzzlesString }}
           </ion-label>
         </ion-item>
-        <ion-item v-if="standaloneOnly">
+        <ion-item v-if="preview">
           <ion-label @click="onClick('/visualizationmenu')">
             {{ visualizationString }}
           </ion-label>
         </ion-item>
-        <ion-item v-if="standaloneOnly">
+        <ion-item v-if="preview">
           <ion-label @click="onClick('/openingsmenu')">
             {{ openingsString }}
           </ion-label>
         </ion-item>
-        <ion-item v-if="standaloneOnly">
+        <ion-item v-if="preview">
           <ion-label @click="onClick('/learnmenu')">
             {{ learnString }}
           </ion-label>
@@ -98,14 +88,6 @@
         <ion-item v-if="isUrlFromIOS">
           <ion-label @click="onClick('IOS')">
             {{ translatePhrase("Return To IOS Version") }}
-          </ion-label>
-        </ion-item>
-        <!-- the server version: a link to the new Verbal Chess, last, in italics, marked as
-             going somewhere else (it opens verbalchess.github.io in the browser) -->
-        <ion-item v-if="preview && connectionStore.getUseServer">
-          <ion-label class="ion-text-wrap" @click="onClick('standalone')">
-            <i>{{ inStandaloneString }}</i> <span aria-hidden="true">&#x2197;</span>
-            <br><small>{{ translatePhrase("Opens in your browser") }}</small>
           </ion-label>
         </ion-item>
         </template>
@@ -152,7 +134,6 @@ import { isEyeGaze } from '@/composables/eyegaze.js'
 import { voiceAddMicrophoneSupport } from '@/composables/voicesSupport.js'
 import { watchNextDeviceSpeech } from '@/composables/deviceVoices.js'
 import { getURLContents } from '@/composables/getData.js'
-import { useGetData } from '@/composables/getData.js'
 
 import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
@@ -173,10 +154,6 @@ const props = defineProps({
       wordsSaidTrigger : {
         type : Number,
         default : 0
-      },
-      welcomeMessage : {
-        type : String,
-        default : ""
       },
     })
 
@@ -202,9 +179,7 @@ const wordsSaidTrigger = computed({get() {return props.wordsSaidTrigger}})
 
 const connectionStore = useConnectionStore()
 
-// the free version, everything on the device, is "Verbal Chess"; the server
-// version is now "Verbal Chess Classic"
-const mainTitle = connectionStore.getUseServer ? "Verbal Chess Classic" : APP_NAME     // (ChessVis in that build)
+const mainTitle = APP_NAME     // (ChessVis in that build)
 const windowSizeStore = useWindowSizeStore()
 
 var url_a = storage.getItem("url_a")
@@ -215,9 +190,8 @@ const welcomeMp3URL = connectionStore.getWelcomeMp3URL
 const audioCanBeHeard = ref(connectionStore.audioCanBeHeard)
 const enableSpeechButton = ref(translatePhrase("For this device, you must click this button to allow program to speak"))
 
-const wordlistMainMenu = connectionStore.getUseServer ?
-  "command scroll up down sign log in register my account explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done" :
-  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done"   // standalone: no accounts
+const wordlistMainMenu =
+  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done"
 const wordlistTrigger = ref(0)
 
 const disableAudioCanBeHeard = ref(false)
@@ -235,7 +209,7 @@ const SAFARI_TIP_KEY = "safariTipDismissed"
 function safariTipDismissed() {
   try { return storage.getItem(SAFARI_TIP_KEY) == "yes" } catch (e) { return false }
 }
-const showSafariTip = ref(!connectionStore.getUseServer && IOS_OTHER_BROWSER && !safariTipDismissed())
+const showSafariTip = ref(IOS_OTHER_BROWSER && !safariTipDismissed())
 const safariTipText = translatePhrase("For the best experience on iPhone and iPad, open verbalchess.github.io in Safari and add it to your Home Screen.")
   .replace("verbalchess.github.io", SITE_HOST)
 function dismissSafariTip() {
@@ -248,11 +222,6 @@ const playEnginesString = ref(translateEnglishWords("Play Engines & Friends"))
 // Everything that was behind ?preview=on is public from 4.0; the switch itself
 // (connectionStore getPreview) stays for features to come.
 const preview = true
-// Puzzles, Visualization, Openings and Learn With Coach: only in Standalone (still preview);
-// the server version has Play Computer and Lichess, and a link to Standalone
-const standaloneOnly = preview && !connectionStore.getUseServer
-const STANDALONE_URL = "https://verbalchess.github.io/"
-const inStandaloneString = ref(translatePhrase("Puzzles, Visualization, Openings & Repertoires: free in the new Verbal Chess"))
 const whatsNewString = ref(translatePhrase("What's New"))
 // after What's New: the newest headline not seen yet, in bold (composables/news.js),
 // or else the date of the latest news
@@ -276,8 +245,6 @@ const voiceOn = connectionStore.getUseVoice != "no"
 const part1ofInfoLine = ref(translatePhrase("Say"))
 const part2ofInfoLine = ref(translateEnglishWords("Command Explain"))
 const part3ofInfoLine = ref(translatePhrase("for help on any screen"))
-const registerSigninString = ref(translateEnglishWords("Register / Signin , Preferences & Support"))
-const myAccountString = ref(translateEnglishWords("My Account -- Preferences & Support"))
 const explainString = ref(translateEnglishWords("Explain & Show New Info"))
 
 // show "done" if IOS
@@ -321,7 +288,6 @@ const explainTourWordsSpoken = ref("")
 const explainTourScreen = ref("")
 const explainTourWordsSpokenTrigger = ref(0)
 
-const dummyRef = ref(connectionStore.getDummy)
 
 // with 2+ player profiles: "Preferences: Sarah" (said by its first word, as before)
 function preferencesText() {
@@ -329,13 +295,7 @@ function preferencesText() {
   return translateEnglishWords("Preferences") + (name ? ": " + name : "")
 }
 
-// standalone has no accounts: only preferences
-function accountMenuText() {
-  if (!connectionStore.getUseServer)
-    return preferencesText()
-  return (dummyRef.value == 0) ? myAccountString.value : registerSigninString.value
-}
-const youLoginRegisterText = ref(accountMenuText())
+const youLoginRegisterText = ref(preferencesText())
 
 const welcomeMessageSaid = false
 
@@ -427,11 +387,11 @@ var playerVoiceNumber = -1
     // welcome is said through App.vue like all other speech, and watchNextDeviceSpeech
     // tells whether it started. The tap speaks at once (an empty phrase, which unlocks
     // speech for the session) and then the welcome.
-    // The cloud voices, in both versions: the welcome clip, below; play() says whether
+    // The cloud voices: the welcome clip, below; play() says whether
     // the browser allowed it, and a tap's play is what lets the page's audio player play
     // clips later (iOS needs a tap for that too).
     const serverVoice = connectionStore.getSpeechSource == "cloud"
-    if (!connectionStore.getUseServer && !serverVoice) {
+    if (!serverVoice) {
       if (firstTry) {
         watchNextDeviceSpeech((allowed) => {
           if (!allowed)
@@ -547,9 +507,7 @@ function afterStartupCallbackRoutine(stuffChanged) {
   //   toolbarTrigger.value++
   // }
   
-  dummyRef.value = connectionStore.getDummy
-  
-  youLoginRegisterText.value = accountMenuText()
+  youLoginRegisterText.value = preferencesText()
 
   checkForForceTour()
 }
@@ -579,7 +537,6 @@ function checkForForceTour() {
 // the same choices as the list, as tiles (voice off), with a line under the main ones.
 // Tiles have their own names and order: with voice on, the list's names are the words said.
 const mainTiles = computed(() => {
-  const useServer = connectionStore.getUseServer
   const tiles = []
   // EyeGaze Chess: only what works by eye (handoffs/eyegaze-chess.md), so nobody ends up
   // on a screen with small things to click
@@ -590,26 +547,23 @@ const mainTiles = computed(() => {
       { label : translateEnglishWords("Preferences"), sub : profileLabel(), go : "/accountmenu" },
       { label : translatePhrase("EyeGaze Overview"), sub : translatePhrase("What it is and how it works"), go : "/eyegazelanding" }
     ]
-  // Puzzles and Visualization first (Standalone; the server version's link to it is last)
+  // Puzzles and Visualization first
   if (preview) {
-    if (standaloneOnly) {
+    if (preview) {
       tiles.push({ label : puzzlesString.value, sub : translatePhrase("5M Puzzles From Lichess"), go : "/puzzlemenu" })
       tiles.push({ label : visualizationString.value, sub : translatePhrase("Who's Guarding Whom"), go : "/visualizationmenu" })
     }
   }
   // Maia is on the device with preview (composables/maiaEngine.js)
   tiles.push({ label : translatePhrase("Play Computer"),
-               sub : useServer ? translatePhrase("The computer, friends, blindfold") :
-                     preview ? translatePhrase("Play Stockfish and Maia") : translatePhrase("Play Stockfish - even or with odds"),
+               sub : preview ? translatePhrase("Play Stockfish and Maia") : translatePhrase("Play Stockfish - even or with odds"),
                go : "/enginemenu" })
   tiles.push({ label : translatePhrase("Play Lichess"), sub : translatePhrase("Challenge Players Everywhere"), go : "/lichessmenu" })
-  if (standaloneOnly) {
+  if (preview) {
     tiles.push({ label : translatePhrase("Openings & Repertoires"), sub : translatePhrase("Explore and Build Repertoires"), go : "/openingsmenu" })
     tiles.push({ label : learnString.value, sub : translatePhrase("Exercises, endgames and your own games"), go : "/learnmenu" })
   }
-  // standalone: "Preferences" (no accounts); with the server, sign-in is there too
-  tiles.push({ label : useServer ? youLoginRegisterText.value : translateEnglishWords("Preferences"),
-               sub : useServer ? "" : profileLabel(), go : "/accountmenu" })
+  tiles.push({ label : translateEnglishWords("Preferences"), sub : profileLabel(), go : "/accountmenu" })
   if (preview)
     tiles.push({ label : whatsNewString.value, sub : unseenTitle.value || lastNewsDate.value,
                  subBold : !!unseenTitle.value, go : "/whatsnew" })
@@ -619,10 +573,6 @@ const mainTiles = computed(() => {
     tiles.push({ label : translatePhrase("Return To Android Version"), go : "android" })
   if (isUrlFromIOS.value)
     tiles.push({ label : translatePhrase("Return To IOS Version"), go : "IOS" })
-  // the server version: the new Verbal Chess, last, marked as opening somewhere else
-  if (preview && useServer)
-    tiles.push({ label : translatePhrase("Puzzles, Visualization, Openings & Coach"), sub : translatePhrase("Free in the new Verbal Chess"),
-                 external : translatePhrase("Opens in your browser"), go : "standalone" })
   return tiles
 })
 
@@ -642,12 +592,6 @@ function onClick(path,puzzleOption) {
       console.log("Install APP")
       pwaStore.installApp()
     }
-    return
-  }
-
-  // the server version: Puzzles and Visualization are in Standalone
-  if (path == "standalone") {
-    window.open(STANDALONE_URL, "_blank", "noopener")
     return
   }
 
@@ -786,11 +730,8 @@ function mainMenuProcessWord(returnArray) {
       break
     case "visualization" :
     case "puzzles" :
-      if (standaloneOnly)
-        emit("where-next", (returnArray[0] == "puzzles") ? "/puzzlemenu" : "/visualizationmenu")
-      else
       if (preview)
-        onClick("standalone")
+        emit("where-next", (returnArray[0] == "puzzles") ? "/puzzlemenu" : "/visualizationmenu")
       break
     case "news" :
       if (preview)
@@ -798,11 +739,8 @@ function mainMenuProcessWord(returnArray) {
       break
     case "explorer" :
     case "learn" :
-      if (standaloneOnly)
-        emit("where-next", (returnArray[0] == "explorer") ? "/openingsmenu" : "/learnmenu")
-      else
       if (preview)
-        onClick("standalone")
+        emit("where-next", (returnArray[0] == "explorer") ? "/openingsmenu" : "/learnmenu")
       break
     case "lichess" :
       //console.log("LICHESS MENU")
@@ -890,8 +828,7 @@ function parseCommands(words,currentWordIndex) {
           }
       }
       
-      if (currentWord == "my" || currentWord == "account" || currentWord == "register" || currentWord == "preferences" ||
-                      ((currentWord == "log" || currentWord == "sign") && (nextWord == "in" || nextWord == "off")))  {
+      if (currentWord == "my" || currentWord == "account" || currentWord == "preferences") {
           return ["account", ""]
       }
       if (currentWord == "lee" && nextWord == "chess") {

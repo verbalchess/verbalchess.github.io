@@ -1,14 +1,14 @@
-// Playing on Lichess without the Verbal Chess server (connectionStore.useServer false).
+// Playing on Lichess: what the Lichess screens need besides Lichess itself.
 //
-// The Lichess screens already talk to Lichess directly from the browser. What
-// they asked the server for, the device now does, with the same JSON replies:
+// The screens talk to Lichess directly from the browser. These functions do the rest on
+// the device, each answering through a callback with a JSON object. The field names are
+// the ones the old server version ("Classic", gone in 4.2.0) used; comments below that
+// say "as the server" explain where a format comes from.
 //
-//   localLichessProcessMoves  getweb4_verbal_lichess_process_moves.php
-//   localLichessOptions       getweb2_verbal_lichess_options.php
-//   localSetLichessOption     set17_verbal_lichess_options_ios.php
-//   localLichessDisconnect    get_lichess_disconnect.php
-//
-// (getweb5_verbal_lichess_process_moves.php only counted usage; standalone skips it.)
+//   localLichessProcessMoves  the moves that can be made, and how they're said
+//   localLichessOptions       the challenge options
+//   localSetLichessOption     changes one option
+//   localLichessDisconnect    forgets the Lichess token on this device
 
 import { Chess } from 'chess.js'
 import { useConnectionStore } from '@/stores/connectionStore'

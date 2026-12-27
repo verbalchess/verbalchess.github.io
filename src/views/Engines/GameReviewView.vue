@@ -37,7 +37,7 @@
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
-  import { useGetData, generateErrorAlertText } from '@/composables/getData.js'
+  import { generateErrorAlertText } from '@/composables/getData.js'
   import { localGetGame } from '@/composables/localGame.js'
   import { oddsTitle } from '@/composables/pieceOdds.js'
   import { evalsFromScoreText } from '@/composables/gameReview.js'
@@ -161,10 +161,8 @@
 
   function getGame(id) {
     const formData = { id }
-    if (connectionStore.getUseServer)
-      useGetData("get39_blind_game.php", formData, processJsonResponse)
-    else     // standalone: the games kept on this device
-      setTimeout(() => localGetGame(formData, processJsonResponse), 0)
+    // the games kept on this device
+    setTimeout(() => localGetGame(formData, processJsonResponse), 0)
   }
 
   // ---- layout (the panel lays out the rest)

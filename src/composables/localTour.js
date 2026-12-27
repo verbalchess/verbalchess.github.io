@@ -1,10 +1,8 @@
-// The Explanation Tour without the server (connectionStore.useServer false).
+// The Explanation Tour (the Explain pages).
 //
-// The tour pages already ship with the app (public/assets/doc_html, with
-// translations in deepl/). get5_verbal_tour.php reads those same files and
-// splits them at their <section> tags; this does the same in the browser and
-// answers with the same JSON fields, so ExplainTour.vue's processing is unchanged.
-// As in the PHP (in_array on the section's attribute values):
+// The tour pages ship with the app (public/assets/doc_html, with translations in
+// deepl/). Each file is split at its <section> tags and handed to ExplainTour.vue as a
+// JSON object:
 //   an attribute whose value is exactly "title" (class="title")  the tour's title
 //   an attribute whose value is exactly "new"   (class="new")    a "new" page -> new0, ...
 //   anything else, including class="all" and class="new all"     a page       -> page0, ...
@@ -28,7 +26,7 @@ async function fetchPage(url) {
   return response.ok ? await response.text() : null
 }
 
-// formData: screen, language (as sent to get5_verbal_tour.php).
+// formData: screen, language.
 export async function localTourPages(formData, callback) {
   const screen = String(formData.screen || "")
   const language = String(formData.language || "en")
@@ -46,7 +44,7 @@ export async function localTourPages(formData, callback) {
   if (source == null && /^[A-Za-z0-9_]+$/.test(screen)) {
     if (language != "en")
       source = await fetchPage(DOC_DIRECTORY + "/deepl/" + screen + "_" + language + ".html")
-    if (source == null)          // no translation yet: the English page, as the server does
+    if (source == null)          // no translation yet: the English page
       source = await fetchPage(DOC_DIRECTORY + "/" + screen + ".html")
   }
 

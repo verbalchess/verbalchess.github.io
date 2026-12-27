@@ -37,7 +37,6 @@
   import { startLichessLogin, finishLichessLogin, isReturnFromLichess } from '@/composables/lichessLogin.js'
   import { brand } from '@/composables/appFlavour.js'      // "Verbal Chess" -> "ChessVis" in the ChessVis build
   import { pendingLichessInvite, lichessInviteDestination, clearLichessInvite } from '@/composables/lichessInvite.js'
-  import { useGetData, getWebSiteURL } from '../../composables/getData.js'
   import SingleOption from '@/components/SingleOption.vue'
   import { parseWordsSaid , parseGeneralWordsSaid } from '@/composables/wordlistSupport.js'
 
@@ -245,22 +244,10 @@
     connectionStore.setLichessAccessToken(result.token)
     connectionStore.setLichessUserid(result.lichessUserid)
 
-    // The hosted version also keeps it with the user's account, so the
-    // other devices and apps they sign in on are connected too.
-    // Standalone stops here: the token stays on this device.
-    if (!connectionStore.getUseServer) {
-      title.value = "Connected"
-      message.value = "Verbal Chess is connected to your Lichess account '" + result.lichessUserid + "'."
-      emit("where-next",whereAfterConnecting())
-      return
-    }
-    useGetData("getweb_verbal_lichess_save_token.php", { t: result.token }, (json) => {
-      if (json.hasOwnProperty('error'))
-        console.log("Lichess token not saved on the server", json)
-      title.value = "Connected"
-      message.value = "Verbal Chess is connected to your Lichess account '" + result.lichessUserid + "'."
-      emit("where-next",whereAfterConnecting())
-    })
+    // The token stays on this device.
+    title.value = "Connected"
+    message.value = "Verbal Chess is connected to your Lichess account '" + result.lichessUserid + "'."
+    emit("where-next",whereAfterConnecting())
   }
 
 </script>

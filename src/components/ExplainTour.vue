@@ -16,7 +16,7 @@
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
     calculateChessBoardRect, isScreenPortraitOrientation } from '@/composables/screenSize'
 
-  import { useGetData, generateErrorAlertText } from '@/composables/getData.js'
+  import { generateErrorAlertText } from '@/composables/getData.js'
   import { localTourPages } from '@/composables/localTour.js'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
@@ -112,7 +112,7 @@
 
   function createFakeErrorPage(errorString) {
       var json = [];
-      json['programRun'] = "get1_verbal_tour.php"
+      json['programRun'] = "tour"
       json['page_count'] = 1
       json['new_count'] = 0
       json['page0'] = "<h3>*** ERROR ALERT ***</h3><p>" + errorString.substring(6).replace("\n","<p>")
@@ -122,7 +122,7 @@
 
   function createFakeHtmlPage(htmlString) {
       var json = [];
-      json['programRun'] = "get1_verbal_tour.php"
+      json['programRun'] = "tour"
       json['page_count'] = 1
       json['new_count'] = 0
       json['page0'] = htmlString.substring(5)
@@ -350,7 +350,7 @@
 
     // fake the page using the error
     if (json.hasOwnProperty('error')) {
-      json['programRun'] = "getxyz_verbal_tour.php"
+      json['programRun'] = "tour"
       json['page_count'] = 1
       json['new_count'] = 0
       json['page0'] = "<h3>*** ERROR ALERT ***</h3><p>" + generateErrorAlertText(json)
@@ -411,10 +411,7 @@
     }
     
     //console.log("*** get tour formdata",formData)
-    if (connectionStore.getUseServer)
-      useGetData("get5_verbal_tour.php", formData,processTourJsonResponse)
-    else
-      localTourPages(formData,processTourJsonResponse)    // standalone: the pages that ship with the app
+    localTourPages(formData,processTourJsonResponse)    // the pages that ship with the app
   }
 
 </script>

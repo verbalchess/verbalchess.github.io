@@ -1,4 +1,4 @@
-// Stockfish in the browser, for standalone mode (connectionStore.useServer false).
+// Stockfish in the browser.
 //
 // The engine (public/stockfish/, GPL-3) runs in its own Web Worker, so speech
 // recognition and the board stay responsive while it thinks. We talk to it

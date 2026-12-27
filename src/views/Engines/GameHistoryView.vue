@@ -58,7 +58,7 @@
   import { useWindowSizeStore } from '@/stores/windowSizeStore';
 
   import { doStartupCheck } from '@/composables/startupCheck.js'
-  import { useGetData, generateErrorAlertText } from '../../composables/getData.js'
+  import { generateErrorAlertText } from '../../composables/getData.js'
   import { localGameHistory, localGamesForExport } from '@/composables/localGame.js'
   import { gamesToPgn, exportFileName, saveGamesFile } from '@/composables/pgnExport.js'
   import { oddsTitle } from '@/composables/pieceOdds.js'
@@ -90,10 +90,6 @@
   const stringStore = useStringStore()
 
   const wordlistTrigger = ref(0)
-  // standalone keeps the games on this device; the server keeps them in the
-  // tables ChessVis uses too. Either way they can be exported as PGN.
-  const useServer = connectionStore.getUseServer
-
   const wordlistHistory = "export command scroll up down game explain done ignore mute listen one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety";
   const wordlist = ref(wordlistHistory)
   emit("word-list",wordlistHistory)
@@ -332,23 +328,6 @@
   async function exportGames() {
     const fileName = exportFileName()
 
-    if (useServer) {
-      // the same file ChessVis's Game History exports
-      useGetData("chessvis_engine_pgn.php", { time : Math.floor(Date.now() / 1000) }, async (response) => {
-        if (typeof response == "object" && response != null && response.hasOwnProperty("error")) {
-          explainTourInitialize(generateErrorAlertText(response))
-          return
-        }
-        if (typeof response != "string" || !response.includes("[Event "))
-          return                       // no games with more than two moves each
-        const gameCount = response.split("[Event ").length - 1
-        const outcome = await saveGamesFile(response, fileName)
-        if (outcome != "cancelled")
-          gameHistoryInfo.value = fileName + " (" + gameCount + ")"
-      })
-      return
-    }
-
     const games = await localGamesForExport()
     if (games.length == 0)
       return
@@ -410,13 +389,8 @@
       time : timeNow
     }
 
-    if (connectionStore.getUseServer)
-
-      useGetData("chessvis_engine_history.php", formData, processJsonResponse)
-
-    else     // standalone: the games kept on this device
-
-      setTimeout(() => localGameHistory(formData, processJsonResponse), 0)
+    // the games kept on this device
+    setTimeout(() => localGameHistory(formData, processJsonResponse), 0)
   }
 
 </script>

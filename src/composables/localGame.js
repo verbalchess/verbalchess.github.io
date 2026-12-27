@@ -1,21 +1,22 @@
-// Verbal Play against the computer without the server (connectionStore.useServer false).
+// Verbal Play against the computer, on the device.
 //
-// Each function stands in for one server program and calls back with the
-// same JSON fields that program returns, so VerbalPlayView's processing
-// functions work unchanged:
+// Each function is given the request's fields and a callback, and answers with a JSON
+// object that VerbalPlayView, Game History and Game Review read. The field names and
+// formats are the ones the old server version ("Classic", gone in 4.2.0) used; comments
+// below that say "as the server" explain where a format comes from.
 //
-//   localUserInfo        get9_verbal_blind_user_info.php
-//   localSetOption       set1_blind_options_ios.php
-//   localCreateGame      get19_verbal_create_game.php
-//   localEngineMove      getweb4_verbal_engine_move.php   (Stockfish in the browser)
-//   localLoadOpenGame    getweb6_load_open_game.php
-//   localTakeBack        get_verbal_do_takeback.php
-//   localGameEnded       set18_game_ended.php
-//   localGameInProgress  get18_game_in_progress.php
-//   localGameHistory     chessvis_engine_history.php      (Game History)
-//   localGetGame         get39_blind_game.php             (Game Review)
+//   localUserInfo        the options and the player
+//   localSetOption       changes one option
+//   localCreateGame      starts a game
+//   localEngineMove      the engine's move (Stockfish or Maia in the browser)
+//   localLoadOpenGame    the game left open
+//   localTakeBack        takes a move back
+//   localGameEnded       closes a game
+//   localGameInProgress  is a game open?
+//   localGameHistory     the list for Game History
+//   localGetGame         one game, for Game Review
 //
-// Standalone adds one option the server doesn't have: piece odds
+// One option is piece odds
 // (composables/pieceOdds.js). A game keeps its odds and its starting
 // position (start_fen), and passes them to Game History and Game Review.
 //

@@ -147,13 +147,10 @@ const AUTO_KEY = "chessvisAutoPulled"         // "yes" once the automatic pull h
 // Verbal Chess (Henry, Dec 21) the same, where the old sign-in can be: the new Android and
 // iPhone apps, which hand over the old apps' sign-in (?c=&d=), and verbalchess.fun, which
 // gets the free version in January (Classic's sign-in is in that browser). Not at
-// verbalchess.github.io: no old sign-in can be there, only a guest one the server handed
-// this version. Never in Classic (the server build), whose sign-in is its own.
+// verbalchess.github.io: no old sign-in can be there.
 function oldSignInPossible() {
   if (IS_CHESSVIS)
     return true
-  if (import.meta.env.VITE_STANDALONE != "yes")
-    return false
   return inNativeApp() || /(^|\.)verbalchess\.fun$/.test(location.hostname)
 }
 

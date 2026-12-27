@@ -100,7 +100,7 @@
 
   import { useWindowSizeStore } from '../../stores/windowSizeStore';
   import TopLine from '@/components/TopLine.vue'
-  import { useGetData , generateErrorAlertText } from '../../composables/getData.js'
+  import { generateErrorAlertText } from '../../composables/getData.js'
   import { localUserInfo, localSetOption, localCreateGame, localEngineMove,
            localLoadOpenGame, localTakeBack, localGameEnded } from '@/composables/localGame.js'
   import { ODDS_NONE, ODDS_VALUES, ODDS_LABELS, ODDS_WORDS } from '@/composables/pieceOdds.js'
@@ -159,9 +159,8 @@ const props = defineProps({
       // On this device, the game to continue is the one open here; its own id, not the
       // separately kept playComputerGameId, which another screen can reset (Henry, Dec 20:
       // "This game isn't open on this device any more" on Continue Previous Game)
-      openGameId = connectionStore.getUseServer ? connectionStore.getPlayComputerGameId
-                 : ((connectionStore.getEngineOpenGame || {}).gameid || connectionStore.getPlayComputerGameId)
-      if (!connectionStore.getUseServer && openGameId)
+      openGameId = (connectionStore.getEngineOpenGame || {}).gameid || connectionStore.getPlayComputerGameId
+      if (openGameId)
         connectionStore.setPlayComputerGameId(openGameId)
       playTitle.value = translatePhrase("Continue Game")
       break
@@ -306,25 +305,14 @@ const props = defineProps({
 
   // OPTIONS
 
-  // standalone mode has only Stockfish, running on the device, and adds piece odds
-  const useServer = connectionStore.getUseServer
-    
-  const blindnessHeadings = ["Blindness Difficulty","Engine for Opponent Moves", "Engine Strength", "Color You Play", "Play Keyword Required ?"]
-  const blindnessHeadingWords = ["blindness difficulty blind","engine for opponent moves","engine strength skill","color","play"]
-  const blindnessVarnames = ["blindness", "engine", "skill", "color", "play_keyword"]
+  // the engines run on the device; piece odds is the last option
+  const blindnessHeadings = ["Blindness Difficulty","Engine for Opponent Moves", "Engine Strength", "Color You Play", "Play Keyword Required ?", "Piece Odds"]
+  const blindnessHeadingWords = ["blindness difficulty blind","engine for opponent moves","engine strength skill","color","play","piece odds"]
+  const blindnessVarnames = ["blindness", "engine", "skill", "color", "play_keyword", "odds"]
 
-  const computerHeadings = ["Engine for Opponent Moves", "Engine Strength", "Color You Play", "Play Keyword Required ?"]
-  const computerHeadingWords = ["engine for opponent moves","engine strength skill","color","play"]
-  const computerVarnames = ["engine", "skill", "color", "play_keyword"]
-
-  if (!useServer) {
-    for (const headings of [blindnessHeadings, computerHeadings])
-      headings.push("Piece Odds")
-    for (const headingWords of [blindnessHeadingWords, computerHeadingWords])
-      headingWords.push("piece odds")
-    for (const varnames of [blindnessVarnames, computerVarnames])
-      varnames.push("odds")
-  }
+  const computerHeadings = ["Engine for Opponent Moves", "Engine Strength", "Color You Play", "Play Keyword Required ?", "Piece Odds"]
+  const computerHeadingWords = ["engine for opponent moves","engine strength skill","color","play","piece odds"]
+  const computerVarnames = ["engine", "skill", "color", "play_keyword", "odds"]
 
   // the option lists for the play type ("continue" becomes "computer" or
   // "blindfold" once the game is loaded: see processOpenGameJsonResponse)
@@ -349,15 +337,12 @@ const props = defineProps({
   var colorCurrentValue = 1
   var colorCurrentValueString = colorChoiceStrings[0]
 
-  // standalone: Stockfish, and Maia (plays like a person; preview, composables/maiaEngine.js)
-  const maiaOnDevice = !useServer               // Maia on the device (public from 4.0)
-  const engineChoiceStrings = useServer ?
-            [ "1 : Komodo - Best To Start", "2 : Stockfish", "3 : Maia - Tuned to Lichess Ratings"] :
-            maiaOnDevice ? [ "1 : Stockfish", "2 : Maia - Tuned to Lichess Ratings" ] : [ "1 : Stockfish" ]
-  const engineChoiceWords = useServer ? [ "one" , "two","three"] : maiaOnDevice ? [ "one", "two maia" ] : [ "one" ]
-  const engineChoiceValues = useServer ? [ "komodo", "stockfish", "maia"] : maiaOnDevice ? [ "stockfish", "maia" ] : [ "stockfish" ]
-  if (!useServer)
-    warmUpStockfish()     // load the engine now, so the first move doesn't wait for it
+  // Stockfish, and Maia (plays like a person; composables/maiaEngine.js)
+  const maiaOnDevice = true                     // Maia on the device (public from 4.0)
+  const engineChoiceStrings = maiaOnDevice ? [ "1 : Stockfish", "2 : Maia - Tuned to Lichess Ratings" ] : [ "1 : Stockfish" ]
+  const engineChoiceWords = maiaOnDevice ? [ "one", "two maia" ] : [ "one" ]
+  const engineChoiceValues = maiaOnDevice ? [ "stockfish", "maia" ] : [ "stockfish" ]
+  warmUpStockfish()     // load the engine now, so the first move doesn't wait for it
   var engineCurrentValue = "komodo"
   var engineCurrentValueString = engineChoiceStrings[0]
 
@@ -367,31 +352,10 @@ const props = defineProps({
   var playKeywordCurrentValue = "no"
   var playKeywordCurrentValueString = playKeywordChoiceStrings[2]
 
-  // standalone only: the engine gives a piece (composables/pieceOdds.js)
+  // the engine gives a piece (composables/pieceOdds.js)
   var oddsCurrentValue = ODDS_NONE
   var oddsCurrentValueString = ODDS_LABELS[0]
 
-  const serverSkillChoiceStrings = ["Skill 0 - Komo (150), SFish (1350), Maia (600)",
-                              "Skill 1 - Komo (300), SFish (1430), Maia (700)",
-                              "Skill 2 - Komo (450), SFish (1510), Maia (800)",
-                              "Skill 3 - Komo (600), SFish (1590), Maia (900)",
-                              "Skill 4 - Komo (750), SFish (1670), Maia (1000)",
-                              "Skill 5 - Komo (900), SFish (1750), Maia (1100)",
-                              "Skill 6 - Komo (1050), SFish (1830), Maia (1200)",
-                              "Skill 7 - Komo (1200), SFish (1910), Maia (1300)",
-                              "Skill 8 - Komo (1350), SFish (1990), Maia (1400)",
-                              "Skill 9 - Komo (1500), SFish (2070), Maia (1500)",
-                              "Skill 10 - Komo (1650), SFish (2150), Maia (1600)",
-                              "Skill 11 - Komo (1800), SFish (2230), Maia (1700)",
-                              "Skill 12 - Komo (1950), SFish (2310), Maia (1800)",
-                              "Skill 13 - Komo (2100), SFish (2390), Maia (1900)",
-                              "Skill 14 - Komo (2250), SFish (2470), Maia (2000)",
-                              "Skill 15 - Komo (2400), SFish (2550), Maia (2100)",
-                              "Skill 16 - Komo (2550), SFish (2630), Maia (2200)",
-                              "Skill 17 - Komo (2700), SFish (2710), Maia (2300)",
-                              "Skill 18 - Komo (2850), SFish (2790), Maia (2400)",
-                              "Skill 19 - Komo (3000), SFish (2870), Maia (2500)",
-                              "Skill 20 - Maximum, Maia (2600)"]
   // standalone has only Stockfish: its rating at each level (the server list's SFish column)
   const STOCKFISH_RATINGS = [1350,1430,1510,1590,1670,1750,1830,1910,1990,2070,
                              2150,2230,2310,2390,2470,2550,2630,2710,2790,2870]
@@ -401,7 +365,7 @@ const props = defineProps({
                            .concat(["Skill 20 - Stockfish (Maximum), Maia (" + maiaRating(20) + ")"]) :
           STOCKFISH_RATINGS.map((rating, skill) => "Skill " + skill + " - Stockfish (" + rating + ")")
                            .concat(["Skill 20 - Stockfish (Maximum)"])
-  const skillChoiceStrings = useServer ? serverSkillChoiceStrings : standaloneSkillChoiceStrings
+  const skillChoiceStrings = standaloneSkillChoiceStrings
   const skillChoiceWords = ["skill zero","skill one","skill two","skill three","skill four","skill five","skill six","skill seven",
                               "skill eight","skill nine","skill ten","skill eleven","skill twelve","skill thirteen","skill fourteen",
                               "skill fifteen","skill sixteen","skill seventeen","skill eighteen","skill nineteen","skill twenty maximum"]
@@ -1282,14 +1246,10 @@ function calculateLandscapeWidthHeights(availableSpace) {
   function processOpenGameJsonResponse (json) {
     //console.log(" in open game callback",json)
     if (json.hasOwnProperty('error')) {
-      // on this device: no open game after all, which isn't a bug to report
-      if (!useServer) {
-        connectionStore.setPlayComputerGameId("0")
-        explainTourInitialize(null, translatePhrase("That game is no longer open on this device. Start a new one."))
-        return
-      }
-      explainTourInitialize(null,generateErrorAlertText(json))
-      return;
+      // no open game on this device after all, which isn't a bug to report
+      connectionStore.setPlayComputerGameId("0")
+      explainTourInitialize(null, translatePhrase("That game is no longer open on this device. Start a new one."))
+      return
     }
 
     blindnessLevel = Math.floor(json["level"])
@@ -1354,33 +1314,20 @@ function calculateLandscapeWidthHeights(availableSpace) {
     getAvailableMoves(forceFen.value)
   }
 
-  // The hosted version asks the server; standalone mode (useServer false)
-  // does the same on the device (composables/localGame.js), with the same replies.
-  const localPrograms = {
-    "get9_verbal_blind_user_info.php" : localUserInfo,
-    "set1_blind_options_ios.php" : localSetOption,
-    "get19_verbal_create_game.php" : localCreateGame,
-    "getweb4_verbal_engine_move.php" : localEngineMove,
-    "getweb6_load_open_game.php" : localLoadOpenGame,
-    "get_verbal_do_takeback.php" : localTakeBack,
-    "set18_game_ended.php" : localGameEnded
-  }
-  function getGameData(programName, formData, processJsonResponse) {
-    if (useServer)
-      useGetData(programName, formData, processJsonResponse)
-    else
-      // Answer a moment later, as the server does. Some calls come while the
-      // screen is still being set up (getUserInfo from the startup check),
-      // before the code below them has run; an immediate answer would reach
-      // processing functions and variables that don't exist yet.
-      setTimeout(() => localPrograms[programName](formData, processJsonResponse), 0)
+  // The game is kept and played on this device (composables/localGame.js). Each of its
+  // functions answers through processJsonResponse.
+  function getGameData(localFunction, formData, processJsonResponse) {
+    // Answer a moment later. Some calls come while the screen is still being set up
+    // (getUserInfo from the startup check), before the code below them has run; an
+    // immediate answer would reach processing functions and variables that don't exist yet.
+    setTimeout(() => localFunction(formData, processJsonResponse), 0)
   }
 
   function getOpenGame() {
     var formData = {
       gameid : openGameId
     }
-    getGameData("getweb6_load_open_game.php", formData, processOpenGameJsonResponse)
+    getGameData(localLoadOpenGame, formData, processOpenGameJsonResponse)
   }
 
   function processTakeBackJsonResponse (json) {
@@ -1396,7 +1343,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     var formData = {
       gameid : openGameId,
     }
-    getGameData("get_verbal_do_takeback.php", formData, processTakeBackJsonResponse)
+    getGameData(localTakeBack, formData, processTakeBackJsonResponse)
   }
 
   function getArrayIndexFromValueMatch(choiceValues,current) {
@@ -1442,9 +1389,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     colorCurrentValueString = translatePhrase(colorChoiceStrings[colorIndex])
     playKeywordCurrentValueString = translatePhrase(playKeywordChoiceStrings[playKeywordIndex])
     engineCurrentValueString = translatePhrase(engineChoiceStrings[engineIndex])
-    // the server's labels are translated phrases; standalone's, word by word
-    skillCurrentValueString = useServer ? translatePhrase(skillChoiceStrings[skillIndex])
-                                        : translateEnglishWords(skillChoiceStrings[skillIndex])
+    skillCurrentValueString = translateEnglishWords(skillChoiceStrings[skillIndex])
     const oddsIndex = getArrayIndexFromValueMatch(ODDS_VALUES,oddsCurrentValue)
     oddsCurrentValueString = translateEnglishWords(ODDS_LABELS[oddsIndex])
     
@@ -1492,8 +1437,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     else
       textareaMessage.value = blindnessCurrentValueString + "<br>" + colorCurrentValueString + "<br>" 
                     + engineString + "<br>" + skillCurrentValueString + keywordLine
-    if (!useServer)
-      textareaMessage.value += "<br>" + translateEnglishWords("Piece Odds") + ": " + oddsCurrentValueString
+    textareaMessage.value += "<br>" + translateEnglishWords("Piece Odds") + ": " + oddsCurrentValueString
     // Maia downloads the first time it's chosen (about 35 MB); started now, so
     // the first move doesn't wait for all of it
     if (maiaOnDevice && engineCurrentValue == "maia")
@@ -1504,7 +1448,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     var formData = {
       blah : "blah"
     }
-    getGameData("get9_verbal_blind_user_info.php", formData,processUserInfoJsonResponse)
+    getGameData(localUserInfo, formData,processUserInfoJsonResponse)
   }
 
   function setPieces(blindnessLevel) {
@@ -1608,7 +1552,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     var formData = {
       blindfold : (playType == "blindfold") ? 1 : 0
     }
-    getGameData("get19_verbal_create_game.php", formData,
+    getGameData(localCreateGame, formData,
                         processCreateGameJsonResponse)
   }
 
@@ -1646,7 +1590,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
       san : san
     }
     //console.log("in get engine move ",formData)
-    getGameData("getweb4_verbal_engine_move.php", formData,processEngineMoveJsonResponse)
+    getGameData(localEngineMove, formData,processEngineMoveJsonResponse)
   }
 
   function buildMultipleOptionsDisplay() {
@@ -1666,13 +1610,11 @@ function calculateLandscapeWidthHeights(availableSpace) {
       optionCurrent = [blindnessCurrentValue,engineCurrentValue,skillCurrentValue,colorCurrentValue,playKeywordCurrentValue]
       optionValueStrings = [blindnessCurrentValueString,engineCurrentValueString,skillCurrentValueString,colorCurrentValueString,playKeywordCurrentValueString]
     }
-    if (!useServer) {
-      optionDisplay.push(ODDS_LABELS)
-      optionDisplayWords.push(ODDS_WORDS)
-      optionValue.push(ODDS_VALUES)
-      optionCurrent.push(oddsCurrentValue)
-      optionValueStrings.push(oddsCurrentValueString)
-    }
+    optionDisplay.push(ODDS_LABELS)
+    optionDisplayWords.push(ODDS_WORDS)
+    optionValue.push(ODDS_VALUES)
+    optionCurrent.push(oddsCurrentValue)
+    optionValueStrings.push(oddsCurrentValueString)
     
     multipleOptionsArray.value = []
     for (var i = 0; i < optionDisplay.length; i++) {
@@ -1730,7 +1672,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     }
 
     console.log("Set Option ",formData)
-    getGameData("set1_blind_options_ios.php", formData,processSetOptionJsonResponse)
+    getGameData(localSetOption, formData,processSetOptionJsonResponse)
   }
 
   function processSetEndGameJsonResponse (json) {
@@ -1767,7 +1709,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     var formData = {
       gameid : openGameId
     }
-    getGameData("set18_game_ended.php", formData, processSetEndGameJsonResponse)
+    getGameData(localGameEnded, formData, processSetEndGameJsonResponse)
   }
 
 </script>

@@ -22,7 +22,6 @@
     <MainMenuView @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
                   @where-next="whereNext" @attempt-audio-resume="attemptAudioResume" @string-to-speak="stringToSpeak"
                   :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-                  :welcomeMessage="mainScreenMessage"
                   >
     </MainMenuView>
   </div>
@@ -346,50 +345,6 @@
       >
     </VoicesMenuView>
   </div>
-  <div v-if="showState == SHOW_LOG_ON" :key="showTrigger">
-    <LoginView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-      >
-    </LoginView>
-  </div>
-  <div v-if="showState == SHOW_LOG_OFF" :key="showTrigger">
-    <LogoffView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-      >
-    </LogoffView>
-  </div>
-  <div v-if="showState == SHOW_REGISTER" :key="showTrigger">
-    <RegisterView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-    >
-    </RegisterView>
-  </div>
-
-
-  <div v-if="showState == SHOW_DELETE_ACCOUNT" :key="showTrigger">
-    <DeleteAccountView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-      >
-    </DeleteAccountView>
-  </div>
-
-   <div v-if="showState == SHOW_EMAIL_VERIFY" :key="showTrigger">
-    <EmailVerifyView 
-                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
-                  @where-next="whereNext"
-                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
-      >
-    </EmailVerifyView>
-  </div>
-
   <div v-if="showState == SHOW_SELECT_VOICES" :key="showTrigger">
     <SelectVoicesView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" 
@@ -532,7 +487,7 @@
   import { LICHESS_INVITE_ACTION, isLichessUsername, setLichessInvite, lichessInviteDestination } from '@/composables/lichessInvite.js'
 
   import { setInterval, setTimeout, clearInterval, clearTimeout } from 'requestanimationframe-timer';
-  import { useGetData, generateErrorAlertText } from '@/composables/getData.js'
+  import { generateErrorAlertText } from '@/composables/getData.js'
 
     import { IonApp, IonRouterOutlet , IonPage, menuController } from '@ionic/vue';
 
@@ -577,9 +532,6 @@
   import LichessPlayView from '@/views/Lichess/LichessPlayView.vue';
   import LichessConnectView from '@/views/Lichess/LichessConnectView.vue';
 
-  import LoginView from '@/views/Account/LoginView.vue';
-  import LogoffView from '@/views/Account/LogoffView.vue';
-  import RegisterView from '@/views/Account/RegisterView.vue';
   import SelectVoicesView from '@/views/Account/SelectVoicesView.vue';
   import VoicesMenuView from '@/views/Account/VoicesMenuView.vue';
   import DataMenuView from '@/views/Account/DataMenuView.vue';
@@ -636,8 +588,6 @@
   import { openMicrophone, setAudioSessionType } from '@/composables/micAudioRoute.js'
   import { tellVoiceMissing } from '@/composables/voicePossible.js'
   import { isEyeGaze, eyeGazeLandingDue, TOUCH_ONLY_LINK } from '@/composables/eyegaze.js'
-  import DeleteAccountView from '@/views/Account/DeleteAccountView.vue';
-  import EmailVerifyView from '@/views/Account/EmailVerifyView.vue';
 
   // (its book is big: loaded when it's opened)
   const KidsView = defineAsyncComponent(() => import('@/views/Kids/KidsView.vue'))
@@ -704,15 +654,10 @@ import { storage } from '@/composables/profileStorage.js'
 
   const SHOW_ACCOUNT_MENU = 10
   const SHOW_SELECT_VOICES = 11
-  const SHOW_LOG_ON = 12
-  const SHOW_REGISTER = 13
-  const SHOW_LOG_OFF = 14
   const SHOW_BOARD_PREFERENCES = 15
   const SHOW_VOICES_MENU = 16
   const SHOW_SELECT_LANGUAGE = 17
   const SHOW_RECOGNIZER_DEMO = 18
-  const SHOW_DELETE_ACCOUNT = 20
-  const SHOW_EMAIL_VERIFY = 21
 
   const SHOW_LANDING_PAGE = 31
   const SHOW_NEW_LANDING_PAGE = 32
@@ -796,7 +741,7 @@ import { storage } from '@/composables/profileStorage.js'
   const lookAsked = lookInLink(urlParams.get("ui"))
   if (lookAsked)
     connectionStore.setKidsLook(lookAsked)
-  const kidsLookNow = () => connectionStore.getUseServer ? "original" : kidsLook(connectionStore.getLanguageInUse)
+  const kidsLookNow = () => kidsLook(connectionStore.getLanguageInUse)
   const openedInKids = kidsLookNow() == "screen"
   setKidsWords(kidsLookNow() != "original")
   // Testing eSpeak (a line with no cloud clip), for this visit only, while it's in the
@@ -835,15 +780,6 @@ import { storage } from '@/composables/profileStorage.js'
       urlAction = LICHESS_INVITE_ACTION
     }
 
-    // ?a=server / ?a=standalone switch between the hosted version and the one
-    // that works on the device alone, in development only (a production build
-    // has one mode). The choice is saved (connectionStore.useServer).
-    if (import.meta.env.DEV && (urlAction == "server" || urlAction == "standalone")) {
-      connectionStore.setUseServer(urlAction == "server")
-      // the voices were checked above for the old mode; check this mode's
-      verifyMp3NameLanguage(languageInUse)
-    }
-
     // clear the browser line
     const subdir = (import.meta.env.MODE === 'production') ? "/" : "/"
     history.replaceState(null, "", subdir);
@@ -859,7 +795,6 @@ import { storage } from '@/composables/profileStorage.js'
   const startASRStatusTrigger = ref(0)
 
   // show login, register message when coming back to main screen
-  const mainScreenMessage = ref("")
 
   var recognizer = null
   // Vosk must be told the rate the audio really arrives at, which is the AudioContext's
@@ -1202,9 +1137,8 @@ import { storage } from '@/composables/profileStorage.js'
   }
 
   // Asks get_mp3_cached.php for the clips: only clips already made, so an answer is
-  // quick; with none in MP3_ANSWER_TIMEOUT_MS the line is said by the system voice. The
-  // hosted version asks through its own /redirect.php; standalone (on
-  // verbalchess.github.io) asks ChessVis directly, as chessvisImport.js does.
+  // quick; with none in MP3_ANSWER_TIMEOUT_MS the line is said by the system voice. It
+  // asks ChessVis directly, as chessvisImport.js does.
   // A piece without a clip is said by the system voice of the same side (player or
   // opponent), as chosen in Select Voices.
   const MP3_SERVER = "https://www.chessvis.com/"
@@ -1223,10 +1157,6 @@ import { storage } from '@/composables/profileStorage.js'
     const system = systemVoice(forOpponent)
     const request = { text : formData.text, lang : system.lang, name : system.name, forOpponent, answered : false }
     request.timer = setTimeout(() => processMp3JsonResponse({ error : "no answer" }, request), MP3_ANSWER_TIMEOUT_MS)
-    if (connectionStore.getUseServer) {
-      useGetData("get_mp3_cached.php", formData, (json) => processMp3JsonResponse(json, request))
-      return
-    }
     const fields = { vendor : formData.vendor, voice : formData.voice, language : formData.language, text : formData.text }
     fetch(MP3_SERVER + "get_mp3_cached.php", { method : "POST", body : new URLSearchParams(fields) })
       .then((response) => response.json())
@@ -1908,22 +1838,9 @@ import { storage } from '@/composables/profileStorage.js'
     return connectionStore.getSeenTour != "y"
   }
 
-  const SERVER_ONLY_SCREENS = [ "/login", "/logoff", "/register", "/delete_account" ]
-  // Puzzles, Visualization, Openings and Learn With Coach are only in Standalone
-  // (the server version links to it)
-  const STANDALONE_ONLY_SCREENS = [ "/puzzlemenu", "/puzzlehistory", "/puzzles/puzzles", "/puzzles/timed",
-        "/puzzles/visualized", "/puzzles/blindfold", "/visualizationmenu", "/whoguardswhom", "/staticboard",
-        "/movefollowing", "/movefollowing/beginning", "/movefollowing/random", "/movefollowing/specific",
-        "/openingsmenu", "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
-        "/repertoirepractice", "/repertoireexport", "/mygames", "/mygamesanalysis", "/repertoirecheck", "/reviewgames", "/learnwithcoach", "/learnmenu", "/firststepsmenu", "/piecesmenu", "/booksmenu", "/firststeps_setup", "/firststeps_notation", "/firststeps_ends", "/firststeps_firstgame", "/firststeps_squares", "/firststeps_rook", "/firststeps_bishop", "/firststeps_queen", "/firststeps_king", "/firststeps_pawn", "/firststeps_values", "/firststeps_game", "/firststeps_knight", "/exercises", "/freepieces", "/endgames", ...BOOKS.map((b) => b.where) ]
-
   const mainScreen = () => kidsLookNow() == "screen" ? SHOW_KIDS : SHOW_MAIN
   function whereNext(destination) {
     //console.log("******* Destination ",destination)
-    if (!connectionStore.getUseServer && SERVER_ONLY_SCREENS.includes(destination))
-      destination = "/"         // standalone has no accounts: the main menu
-    if (connectionStore.getUseServer && STANDALONE_ONLY_SCREENS.includes(destination))
-      destination = "/"
     rememberScreen(destination)
     noteScreen(destination)              // for the day's usage ping (usagePing.js)
     const book = bookAt(destination)
@@ -1935,22 +1852,12 @@ import { storage } from '@/composables/profileStorage.js'
       case "initAudio" :
         startAudioContext();
         break
-      case "/main_from_login" :
-        mainScreenMessage.value = "login"
-        showState.value = mainScreen()
-        break
-      case "/main_from_register" :
-        mainScreenMessage.value = "register"
-        showState.value = mainScreen()
-        break
       case "/" :
-        mainScreenMessage.value = ""
         showState.value = mainScreen()
         break
       case "/main_or_urlaction" :
         // ASR is up, was there an action on the URL?  (This is used first time through)
         console.log("*** ASR is done ****")
-        mainScreenMessage.value = ""
         // Verbal Chess, someone who used the old apps or Classic: their data has moved (until OK;
         // ChessVis shows its own notice over any screen). Not on the way back from a sign-in.
         if (!IS_CHESSVIS && movedNoticeDue() && ![LICHESS_RETURN_ACTION, DROPBOX_RETURN_ACTION,
@@ -1985,7 +1892,9 @@ import { storage } from '@/composables/profileStorage.js'
             showState.value = SHOW_DATA_MENU
             break
 
-          // need to keep these for the native versions to reset password and verify email
+          // The links in the old phone apps' emails (reset a password, verify an email
+          // address) open these two screens at www.verbalchess.fun. They are all that is
+          // left of Classic here, and go when the old apps do (composables/getData.js).
           case "emailverified" :
             showState.value = SHOW_EMAIL_VERIFIED
             break
@@ -2147,23 +2056,8 @@ import { storage } from '@/composables/profileStorage.js'
       case "/recognizerdemo" :
         showState.value = SHOW_RECOGNIZER_DEMO
         break
-      case "/login" :
-        showState.value = SHOW_LOG_ON
-        break
-      case "/logoff" :
-        showState.value = SHOW_LOG_OFF
-        break
-      case "/register" :
-        showState.value = SHOW_REGISTER
-        break
       case "/selectvoices" :
         showState.value = SHOW_SELECT_VOICES
-        break
-      case "/delete_account" :
-        showState.value = SHOW_DELETE_ACCOUNT
-        break
-      case "/email_verify" :
-        showState.value = SHOW_EMAIL_VERIFY
         break
 
       case "/restartasr" :
@@ -2224,7 +2118,7 @@ import { storage } from '@/composables/profileStorage.js'
         SHOW_PUZZLES, SHOW_MOVE_FOLLOWING, SHOW_EXERCISES, SHOW_ENDGAMES, SHOW_LESSONS, SHOW_FIRST_STEPS,
         SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL, SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_IMPORT,
         SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_MY_GAMES_ANALYSIS, SHOW_LEARN_WITH_COACH,
-        SHOW_DATA_MENU, SHOW_LOG_ON, SHOW_REGISTER, SHOW_PASSWORD_RESET, SHOW_EMAIL_VERIFY,
+        SHOW_DATA_MENU, SHOW_PASSWORD_RESET,
         SHOW_NATIVE_LANGUAGE, SHOW_SELECT_LANGUAGE ]      // (a language may be downloading)
   // In a browser that has been tapped, a reload with voice on needs another tap before
   // it can speak, which someone playing hands-free can't see coming: not on the menu then.
@@ -2391,8 +2285,7 @@ import { storage } from '@/composables/profileStorage.js'
 
     // the day's usage ping
     const usagePing = () => pingIfNewDay({ language : connectionStore.getLanguageInUse,
-                                           voiceOn : connectionStore.getUseVoice != "no",
-                                           standalone : !connectionStore.getUseServer })
+                                           voiceOn : connectionStore.getUseVoice != "no" })
     usagePing()
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') usagePing() })
 
