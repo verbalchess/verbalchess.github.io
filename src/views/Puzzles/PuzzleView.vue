@@ -225,8 +225,7 @@
   emit("word-list", wordlistExercise)
 
   // ---- settings and rating (per exercise)
-  // EyeGaze Chess has no Options, so it doesn't use what Options saved (the usual default is
-  // a fixed range, 600 to 1100): always all puzzles, at the player's own rating, which starts
+  // EyeGaze Chess has no Options, so it doesn't use what Options saved: always all puzzles, at the player's own rating, which starts
   // at 1200 and drifts with success (Henry, Dec 27). That rating is kept apart ("eyegaze"),
   // so it does start at 1200 on a device where puzzles were done before, and the settings
   // and rating of the ordinary puzzles are left as they are.
