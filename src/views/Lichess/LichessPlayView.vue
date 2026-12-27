@@ -38,10 +38,10 @@
           </div>
           <div  :style="styleTextArea">
             <!-- Verify Move: the move waits here for Yes or No before it goes to Lichess -->
-            <div v-if="pendingMove" class="send-ask" role="group" :aria-label="pendingQuestion">
+            <!-- (EyeGaze Chess: the question, Yes and No take the place of the move buttons, below) -->
+            <div v-if="pendingMove && !eyeGaze" class="send-ask" role="group" :aria-label="pendingQuestion">
               <div class="send-question" role="status" aria-live="polite">{{ pendingQuestion }}</div>
-              <!-- (EyeGaze Chess: Yes and No take the place of the move buttons, below) -->
-              <div v-if="!eyeGaze" class="send-buttons">
+              <div class="send-buttons">
                 <ion-button class="send-button" color="success" @click="sendPendingMove">{{ yesLabel }}</ion-button>
                 <ion-button class="send-button" color="medium" @click="dropPendingMove(true)">{{ noLabel }}</ion-button>
               </div>
@@ -66,10 +66,13 @@
             </div>
           </div>
           <div v-if="eyeGaze" :style="styleMoves">
-            <!-- Verify Move: Yes and No, as big as the move buttons they stand in for -->
-            <div v-if="pendingMove" class="send-gaze" :style="{ height : gazeHeight + 'px' }">
-              <button type="button" class="send-gaze-button send-gaze-yes" @click="sendPendingMove">{{ yesLabel }}</button>
-              <button type="button" class="send-gaze-button send-gaze-no" @click="dropPendingMove(true)">{{ noLabel }}</button>
+            <!-- Verify Move: "Send Nf3?" right above Yes and No, as big as the move buttons they stand in for -->
+            <div v-if="pendingMove" class="send-gaze" :style="{ height : gazeHeight + 'px' }" role="group" :aria-label="pendingQuestion">
+              <div class="send-gaze-question" role="status" aria-live="polite">{{ pendingQuestion }}</div>
+              <div class="send-gaze-buttons">
+                <button type="button" class="send-gaze-button send-gaze-yes" @click="sendPendingMove">{{ yesLabel }}</button>
+                <button type="button" class="send-gaze-button send-gaze-no" @click="dropPendingMove(true)">{{ noLabel }}</button>
+              </div>
             </div>
             <EyeGazeMoves v-show="!pendingMove" :moves="gazeMoves" :height="gazeHeight" :trigger="gazeTrigger"
                           @move="(index) => boardMove(index,0,0)" @choosing="gazeChoosing" />
@@ -1314,7 +1317,8 @@ function calculateLandscapeWidthHeights(availableSpace) {
 
   // ---- Verify Move (the Lichess options; Henry, Dec 27). A slip of the finger, a misheard
   // move or a wrong dwell would otherwise go straight to Lichess, where it can't be taken back.
-  // The chosen move waits: the board stays as it was with a yellow arrow for the move, the
+  // The chosen move waits: the board stays as it was with a yellow arrow for the move (yellow
+  // is "the move you chose" elsewhere too: Game Review, the Endgame Trainer), the
   // text area asks "Send Nf3?" with Yes and No, and with voice the move is said back after
   // "Send" and "command yes" or "command no" answers. Choosing another move asks about that
   // one instead. The clock keeps running while it waits.
@@ -1671,13 +1675,24 @@ function calculateLandscapeWidthHeights(availableSpace) {
    Yes is the green of a move button (EyeGazeMoves.vue); No is grey, since red there opens a group. */
 .send-gaze {
   display : flex;
-  gap : 2%;
+  flex-direction : column;
+  justify-content : center;
   padding : 0 2%;
-  align-items : center;
+}
+.send-gaze-question {
+  text-align : center;
+  font-size : 40px;
+  font-weight : 700;
+  line-height : 1.2;
+  margin-bottom : 10px;
+}
+.send-gaze-buttons {
+  display : flex;
+  gap : 2%;
+  height : 60%;
 }
 .send-gaze-button {
   flex : 1 1 0;
-  height : 60%;
   border : none;
   border-radius : 6px;
   font-size : 40px;
