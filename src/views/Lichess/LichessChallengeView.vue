@@ -45,6 +45,7 @@
               <h2>{{ parameterString3 }}</h2>
               <h2 v-if="parameterString4 != ''">{{ parameterString4 }}</h2>
               <h2 v-if="parameterString5 != ''">{{ parameterString5 }}</h2>
+              <h2 v-if="parameterString6 != ''">{{ parameterString6 }}</h2>
               <p>&nbsp;</p>
             </ion-label>
           </ion-item>
@@ -157,6 +158,7 @@
   const parameterString3 = ref("")
   const parameterString4 = ref("")
   const parameterString5 = ref("")     // the robot opponent, for a bot challenge
+  const parameterString6 = ref("")     // "Verify Move: Yes", when it's on
 
   const statusString = ref("")
 
@@ -282,6 +284,15 @@
   var friendDaysCurrentValue = 0
   var friendDaysCurrentValueString = ""
 
+  // Verify Move (Henry, Dec 27): before a move goes to Lichess the play screen asks "Send Nf3?",
+  // for a slip of the finger, a misheard move or a wrong dwell. For every Lichess game, the
+  // ones opened from the Open Games List too. Kept with the Lichess options (lichessOptions.verify_move).
+  const verifyChoiceStrings = ["Yes","No"]
+  const verifyChoiceWords = ["yes","no"]
+  const verifyChoiceValues = [ 1, 0 ]
+  var verifyCurrentValue = 0
+  var verifyCurrentValueString = ""
+
   // the robot opponent (composables/lichessBots.js), kept on this device in both modes
   var botCurrentValue = DEFAULT_BOT
   var botCurrentValueString = ""
@@ -297,18 +308,18 @@
   var optionCurrent = []
   var optionValueStrings = []
 
-  const rapidHeadings = ["Color You Play","Time Control", "Rated Game ?","Play Keyword Required ?"]
-  const rapidHeadingWords = ["color you play","time control","rated game","play keyword"]
-  const rapidVarnames = ["color", "time_control","rated","play_keyword"]
+  const rapidHeadings = ["Color You Play","Time Control", "Rated Game ?","Play Keyword Required ?","Verify Move ?"]
+  const rapidHeadingWords = ["color you play","time control","rated game","play keyword","verify move"]
+  const rapidVarnames = ["color", "time_control","rated","play_keyword","verify_move"]
 
-  const correspondenceHeadings = ["Color You Play","Time Control", "Rated Game ?","Play Keyword Required ?"]
-  const correspondenceHeadingWords = ["color you play","time control","rated game","play keyword"]
-  const correspondenceVarnames = ["color", "correspondence","rated","play_keyword"]
+  const correspondenceHeadings = ["Color You Play","Time Control", "Rated Game ?","Play Keyword Required ?","Verify Move ?"]
+  const correspondenceHeadingWords = ["color you play","time control","rated game","play keyword","verify move"]
+  const correspondenceVarnames = ["color", "correspondence","rated","play_keyword","verify_move"]
 
   // days per move after the time control: one or the other is sent
-  const friendHeadings = ["Color You Play","Time Control","Days per Move","Rated Game ?","Play Keyword Required ?"]
-  const friendHeadingWords = ["color you play","time control","days","rated game","play keyword"]
-  const friendVarnames = ["color", "time_control","friend_days","rated","play_keyword"]
+  const friendHeadings = ["Color You Play","Time Control","Days per Move","Rated Game ?","Play Keyword Required ?","Verify Move ?"]
+  const friendHeadingWords = ["color you play","time control","days","rated game","play keyword","verify move"]
+  const friendVarnames = ["color", "time_control","friend_days","rated","play_keyword","verify_move"]
 
   const botHeadings = ["Robot Opponent", ...rapidHeadings]
   const botHeadingWords = ["robot opponent", ...rapidHeadingWords]
@@ -998,6 +1009,7 @@
       if (!isBotAccount(botCurrentValue))   // Lichess AI games are never rated
         parameterString3.value = translateEnglishWords("Rated") + ": " + translateEnglishWords("No")
     }
+    parameterString6.value = verifyCurrentValue ? translateEnglishWords("Verify Move") + ": " + verifyCurrentValueString : ""
     statusString.value = translatePhrase("Issue Challenge ?")
   }
     
@@ -1017,6 +1029,12 @@
       optionCurrent = [colorCurrentValue,timeControlCurrentValue,ratedCurrentValue,playKeywordCurrentValue]
       optionValueStrings = [colorCurrentValueString,timeControlCurrentValueString,ratedCurrentValueString,playKeywordCurrentValueString]
     }
+    // last in every list
+    optionDisplay.push(verifyChoiceStrings)
+    optionDisplayWords.push(verifyChoiceWords)
+    optionValue.push(verifyChoiceValues)
+    optionCurrent.push(verifyCurrentValue)
+    optionValueStrings.push(verifyCurrentValueString)
     if (challengeType == "bot") {
       // the opponent first; a bot account Lichess says is offline is marked
       optionDisplay.unshift(BOT_CHOICES.map((c) => 
@@ -1111,6 +1129,10 @@
     friendDaysCurrentValue = friendDaysChoiceValues[friendDaysIndex]
     friendDaysCurrentValueString = translateEnglishWords(friendDaysChoiceStrings[friendDaysIndex])
 
+    const verifyIndex = (connectionStore.getLichessOptions.verify_move == 1) ? 0 : 1      // No unless it says Yes
+    verifyCurrentValue = verifyChoiceValues[verifyIndex]
+    verifyCurrentValueString = translateEnglishWords(verifyChoiceStrings[verifyIndex])
+
     displayStatus()
     isLoading.value = false
   }
@@ -1140,7 +1162,7 @@
     }
 
     //console.log("Set Option ",formData)
-    if (fieldName == "bot" || fieldName == "friend_days") {            // kept on the device in both modes
+    if (fieldName == "bot" || fieldName == "friend_days" || fieldName == "verify_move") {       // kept on the device
       connectionStore.setLichessOptions({ ...connectionStore.getLichessOptions,
                                           [fieldName] : (fieldName == "bot") ? value : parseInt(value) })
       setTimeout(() => getChallengeOptions(), 0)

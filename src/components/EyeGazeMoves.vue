@@ -5,7 +5,8 @@
     <div v-for="(row, r) in rows" :key="trigger + '-' + level + '-' + r" class="eg-row">
       <template v-for="(item, c) in row" :key="c">
         <button v-if="item" type="button" class="eg-button" :class="item.single ? 'eg-move' : 'eg-group'"
-                :style="{ height : buttonHeight + 'px' }" @click="choose(item)">
+                :style="{ height : buttonHeight + 'px' }" @click="choose(item)"
+                @pointerenter="pointerOn(item)" @pointermove="pointerOn(item)" @pointerleave="pointerOff">
           <span class="eg-inside">
           <svg class="eg-piece" viewBox="0 0 40 40" aria-hidden="true">
             <use :href="'#' + item.color + item.piece" />
@@ -28,7 +29,11 @@
   // index in the screen's availableMoves). Emits "move" with that index, and
   // "choosing" (true while a group is open, so the screen can offer Undo).
   // trigger: change it to show the full list again (a new position, or Undo).
-  import { ref, computed, watch } from 'vue'
+  // Also emits "hover" (Henry, Dec 27) with the move of the green button being looked at, so
+  // the screen can show it as an arrow on the board, and with null when the buttons change.
+  // The arrow isn't taken away when the pointer leaves the button: with an eye tracker the
+  // pointer is where the eyes are, and they go to the board to look at the arrow.
+  import { ref, computed, watch, onBeforeUnmount } from 'vue'
   import { buildEyegazeButtons } from '@/composables/eyegazeButtons.js'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
 
@@ -38,7 +43,40 @@
     height : { type : Number, default : 400 },         // the panel's height in px
     trigger : { type : Number, default : 0 }
   })
-  const emit = defineEmits(['move', 'choosing'])
+  const emit = defineEmits(['move', 'choosing', 'hover'])
+
+  // How long the pointer rests on a green button before its move is shown: long enough that
+  // sweeping across the buttons shows nothing. Longer just after the buttons change: opening
+  // a red group puts a green button under the pointer at once, before it has been chosen,
+  // and the eyes need time to go back to the board without an arrow flashing up.
+  const HOVER_REST_MS = 250
+  const HOVER_AFTER_CHANGE_MS = 1000
+  let hoverTimer = null
+  let restingOn = null                     // the button the pointer is on
+  let changedAt = 0
+  // (pointermove too: when the buttons change under a pointer that is already there, the
+  // browser reports it entering the new button only once it moves)
+  function pointerOn(item) {
+    if (item === restingOn)
+      return
+    clearTimeout(hoverTimer)
+    restingOn = item
+    if (!item.single || props.blind)       // (blindfold: nothing on the board gives the move away)
+      return
+    const wait = Math.max(HOVER_REST_MS, changedAt + HOVER_AFTER_CHANGE_MS - Date.now())
+    hoverTimer = setTimeout(() => emit('hover', item.moves[0]), wait)
+  }
+  function pointerOff() {
+    clearTimeout(hoverTimer)
+    restingOn = null
+  }
+  function buttonsChanged() {
+    clearTimeout(hoverTimer)
+    restingOn = null
+    changedAt = Date.now()
+    emit('hover', null)
+  }
+  onBeforeUnmount(() => clearTimeout(hoverTimer))
 
   const shown = ref(props.moves)         // the moves the buttons are made from (all, or an open group)
   const level = ref(0)                   // 0 = all the moves; 1, 2 = inside a group
@@ -52,6 +90,7 @@
   })
 
   function reset() {
+    buttonsChanged()
     shown.value = props.moves
     if (level.value != 0) {
       level.value = 0
@@ -70,6 +109,7 @@
       emit('move', item.moves[0].arrayIndex)
       return
     }
+    buttonsChanged()
     shown.value = item.moves
     level.value++
     emit('choosing', true)

@@ -44,6 +44,7 @@
                         :animateOnePly="animateFen"
                         :animateSequence="animateSequeneOfFens"
                         :pieceSet="pieceSet"
+                        :arrows="gazeArrows"
                         @board-move="boardMove" />
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark,'text-light' : !isDark }">
@@ -52,7 +53,7 @@
           </div>
           <div v-if="eyeGaze" :style="styleMoves">
             <EyeGazeMoves :moves="gazeMoves" :height="gazeHeight" :trigger="gazeTrigger"
-                          @move="(index) => boardMove(index,0,0)" @choosing="gazeChoosing" />
+                          @move="(index) => boardMove(index,0,0)" @choosing="gazeChoosing" @hover="gazeHover" />
           </div>
         </div>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
@@ -219,6 +220,12 @@ const props = defineProps({
   const eyeGaze = isEyeGaze()
   const gazeMoves = computed(() => availableMoves.value.map((move, arrayIndex) => ({ ...move.chessJS, arrayIndex })))
   const gazeTrigger = ref(0)
+  // the move of the button being looked at, as a yellow arrow on the board (EyeGazeMoves
+  // "hover"). Not in Play Blindfold, where the pieces are hidden or changed.
+  const gazeArrows = ref([])
+  function gazeHover(move) {
+    gazeArrows.value = (move && pieceSet.value == "regular") ? [ move.from + "-" + move.to + "-yellow" ] : []
+  }
   const gazeHeight = ref(400)
   const styleMoves = ref({ position : "absolute", top : "0px", left : "0px", width : "0px", height : "0px" })
   if (eyeGaze)

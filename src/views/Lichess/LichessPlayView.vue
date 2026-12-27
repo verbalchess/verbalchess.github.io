@@ -33,10 +33,20 @@
                         :orientation="orientation" 
                         :boardSize="boardSize" 
                         :animateOnePly="animateFen"
+                        :arrows="boardArrows"
                         @board-move="boardMove" />
           </div>
           <div  :style="styleTextArea">
-            <div v-html="textareaMessage"></div>
+            <!-- Verify Move: the move waits here for Yes or No before it goes to Lichess -->
+            <!-- (EyeGaze Chess: the question, Yes and No take the place of the move buttons, below) -->
+            <div v-if="pendingMove && !eyeGaze" class="send-ask" role="group" :aria-label="pendingQuestion">
+              <div class="send-question" role="status" aria-live="polite">{{ pendingQuestion }}</div>
+              <div class="send-buttons">
+                <ion-button class="send-button" color="success" @click="sendPendingMove">{{ yesLabel }}</ion-button>
+                <ion-button class="send-button" color="medium" @click="dropPendingMove(true)">{{ noLabel }}</ion-button>
+              </div>
+            </div>
+            <div v-else v-html="textareaMessage"></div>
             <div v-show="claimWinFailed">
               <b>Claim Win failed with error : {{ claimResponseError }}</b>
             </div>
@@ -56,8 +66,16 @@
             </div>
           </div>
           <div v-if="eyeGaze" :style="styleMoves">
-            <EyeGazeMoves :moves="gazeMoves" :height="gazeHeight" :trigger="gazeTrigger"
-                          @move="(index) => boardMove(index,0,0)" @choosing="gazeChoosing" />
+            <!-- Verify Move: "Send Nf3?" right above Yes and No, as big as the move buttons they stand in for -->
+            <div v-if="pendingMove" class="send-gaze" :style="{ height : gazeHeight + 'px' }" role="group" :aria-label="pendingQuestion">
+              <div class="send-gaze-question" role="status" aria-live="polite">{{ pendingQuestion }}</div>
+              <div class="send-gaze-buttons">
+                <button type="button" class="send-gaze-button send-gaze-yes" @click="sendPendingMove">{{ yesLabel }}</button>
+                <button type="button" class="send-gaze-button send-gaze-no" @click="dropPendingMove(true)">{{ noLabel }}</button>
+              </div>
+            </div>
+            <EyeGazeMoves v-show="!pendingMove" :moves="gazeMoves" :height="gazeHeight" :trigger="gazeTrigger"
+                          @move="(index) => boardMove(index,0,0)" @choosing="gazeChoosing" @hover="gazeHover" />
           </div>
           <div  :style="styleOpponent">
             <div class="name-text">{{  opponentNameDisplay }}</div>
@@ -78,7 +96,7 @@
 <script setup>
 
   import { IS_CHESSVIS } from '@/composables/appFlavour.js'
-  import { IonPage, IonContent  } from '@ionic/vue';
+  import { IonPage, IonContent, IonButton } from '@ionic/vue';
   import { showConfetti } from '@/composables/celebrate.js'
   import { computed } from "@vue/reactivity"
 
@@ -247,6 +265,12 @@ const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-spe
   const styleMoves = ref({ position : "absolute", top : "0px", left : "0px", width : "0px", height : "0px" })
   if (eyeGaze)
     toolbarElements.value.push({ index : TOOLBAR_EYEGAZE_UNDO, label : translateEnglishWords("Undo"), disabled : true })
+  // the move of the button being looked at, as an arrow on the board (EyeGazeMoves "hover").
+  // Yellow, as a move waiting for Yes or No is (Verify Move), which keeps its own arrow.
+  function gazeHover(move) {
+    if (pendingMove.value == null)
+      boardArrows.value = move ? [ move.from + "-" + move.to + "-yellow" ] : []
+  }
   function gazeChoosing(open) {
     const undo = toolbarElements.value.find((element) => element.index == TOOLBAR_EYEGAZE_UNDO)
     if (undo)
@@ -267,6 +291,7 @@ const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-spe
   const explainTourWordsSpokenTrigger = ref(0)
 
   const wordlistPlay = buildWordList("lichess",languageInUse)
+  const wordlistVerify = wordlistPlay + " yes no"     // while a move waits for Yes or No
   const wordlistExplain = "command done scroll up down mute listen"
   const wordlistTrigger = ref(0)
   const wordlist = ref(wordlistPlay)
@@ -1155,6 +1180,20 @@ function calculateLandscapeWidthHeights(availableSpace) {
   }
 
   function processWordsForPlay(text) {
+    // a move is waiting for Yes or No: "command yes", "command no". Anything else is
+    // taken as usual, so another move can be said instead.
+    if (pendingMove.value != null) {
+      const words = text.split(" ")
+      const command = words.indexOf("command")
+      if (command >= 0 && words.includes("yes", command + 1)) {
+        sendPendingMove()
+        return
+      }
+      if (command >= 0 && words.includes("no", command + 1)) {
+        dropPendingMove(true)
+        return
+      }
+    }
     const returnArray = parseGameWordsSaid(text,gameState != GAME_ENDED,true,availableMoves,playKeyword)
     console.log("command found",returnArray)
 
@@ -1169,11 +1208,8 @@ function calculateLandscapeWidthHeights(availableSpace) {
           saySomething(true,returnArray[2])
         break;
       case "play" :
-        if (showState.value == SHOW_PLAY) {
-          const arrayIndex = returnArray[1]
-          forceFen.value = availableMoves.value[arrayIndex].fen
-          boardMove(arrayIndex,0,0)
-        }
+        if (showState.value == SHOW_PLAY)
+          boardMove(returnArray[1],0,0)
         break
       case "describe" :
         const describeString = processDescribe(returnArray[1],returnArray[2],returnArray[3],returnArray[4], 
@@ -1266,16 +1302,91 @@ function calculateLandscapeWidthHeights(availableSpace) {
   }
 
 
+  // A move chosen on the board, by voice or with an EyeGaze button.
   function boardMove(arrayIndex,from,to) {
     //console.log("board move ",arguments)
     const oneMove = availableMoves.value[arrayIndex]
     //console.log("**** onemove in board move",arrayIndex,oneMove)
+    if (oneMove == null)
+      return
+
+    if (verifyMoves) {
+      askBeforeSending(oneMove)
+      return
+    }
 
     //saySomething(true,oneMove.verbalSan)
 
     forceFen.value = oneMove.fen
     processValidMove(arrayIndex)
   }
+
+  // ---- Verify Move (the Lichess options; Henry, Dec 27). A slip of the finger, a misheard
+  // move or a wrong dwell would otherwise go straight to Lichess, where it can't be taken back.
+  // The chosen move waits: the board stays as it was with a yellow arrow for the move (yellow
+  // is "the move you chose" elsewhere too: Game Review, the Endgame Trainer), the
+  // text area asks "Send Nf3?" with Yes and No, and with voice the move is said back after
+  // "Send" and "command yes" or "command no" answers. Choosing another move asks about that
+  // one instead. The clock keeps running while it waits.
+  const verifyMoves = connectionStore.getLichessOptions.verify_move == 1
+  const pendingMove = ref(null)          // the move waiting (one of availableMoves), or null
+  const boardArrows = ref([])
+  const yesLabel = translateEnglishWords("Yes")
+  const noLabel = translateEnglishWords("No")
+  const pendingQuestion = computed(() => pendingMove.value ? translateEnglishWords("Send") + " " + pendingMove.value.san + "?" : "")
+  const squareName = (square) => "abcdefgh"[square % 8] + (8 - Math.floor(square / 8))
+
+  function askBeforeSending(oneMove) {
+    pendingMove.value = oneMove
+    // the board as it was (a piece moved by hand goes back), with the move as an arrow
+    blankAppendTrigger = (blankAppendTrigger == "") ? " " : ""
+    forceFen.value = displayFen + blankAppendTrigger
+    boardArrows.value = [ squareName(oneMove.from) + "-" + squareName(oneMove.to) + "-yellow" ]
+    saySomething(true, translateEnglishWords("send") + " " + oneMove.verbalSan)
+    wordlist.value = wordlistVerify
+    emit("word-list",wordlist.value)
+    wordlistTrigger.value++
+  }
+
+  // no longer waiting: sent, turned down, or the position changed under it
+  function dropPendingMove(saidNo) {
+    if (pendingMove.value == null)
+      return
+    pendingMove.value = null
+    boardArrows.value = []
+    if (showState.value == SHOW_PLAY) {
+      wordlist.value = wordlistPlay
+      emit("word-list",wordlist.value)
+      wordlistTrigger.value++
+    }
+    if (saidNo) {
+      gazeTrigger.value++             // (EyeGaze Chess: the first set of move buttons again)
+      saySomething(true, translatePhrase("Not sent"))
+    }
+  }
+
+  function sendPendingMove() {
+    const oneMove = pendingMove.value
+    const arrayIndex = availableMoves.value.indexOf(oneMove)
+    dropPendingMove(false)
+    if (arrayIndex < 0)
+      return
+    forceFen.value = oneMove.fen
+    processValidMove(arrayIndex)
+  }
+
+  // The list of moves is made again whenever Lichess sends the game's state (a draw offer
+  // does that too). The same move in the new list goes on waiting; otherwise it's dropped.
+  watch(availableMoves, (moves) => {
+    const waiting = pendingMove.value
+    if (waiting == null)
+      return
+    const same = moves.find((move) => move.from == waiting.from && move.to == waiting.to && move.promotion == waiting.promotion)
+    if (same)
+      pendingMove.value = same
+    else
+      dropPendingMove(false)
+  })
 
   function incrementAppendTrigger() {
     if (blankAppendTrigger.length > 64)
@@ -1544,6 +1655,58 @@ function calculateLandscapeWidthHeights(availableSpace) {
 </script>
 
 <style scoped>
+
+/* Verify Move: "Send Nf3?" with Yes and No, in the text area */
+.send-ask {
+  text-align : center;
+}
+.send-question {
+  font-size : 1.3em;
+  font-weight : 600;
+  margin : 4px 0 6px 0;
+}
+.send-buttons {
+  display : flex;
+  gap : 12px;
+  justify-content : center;
+}
+.send-button {
+  flex : 1 1 0;
+  max-width : 220px;
+  min-height : 48px;
+  font-size : 1.1em;
+  margin : 0;
+}
+/* EyeGaze Chess: Yes and No where the move buttons are, big enough to dwell on.
+   Yes is the green of a move button (EyeGazeMoves.vue); No is grey, since red there opens a group. */
+.send-gaze {
+  display : flex;
+  flex-direction : column;
+  justify-content : center;
+  padding : 0 2%;
+}
+.send-gaze-question {
+  text-align : center;
+  font-size : 40px;
+  font-weight : 700;
+  line-height : 1.2;
+  margin-bottom : 10px;
+}
+.send-gaze-buttons {
+  display : flex;
+  gap : 2%;
+  height : 60%;
+}
+.send-gaze-button {
+  flex : 1 1 0;
+  border : none;
+  border-radius : 6px;
+  font-size : 40px;
+  font-weight : 700;
+  color : #000;
+}
+.send-gaze-yes { background : #66b266; }
+.send-gaze-no { background : #b8bcc4; }
 
 /* EyeGaze Chess: the board takes no clicks */
 .eg-board {
