@@ -122,6 +122,7 @@
   import { categoryName } from '@/composables/puzzleCategories.js'
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
 
+  import { isEyeGaze } from '@/composables/eyegaze.js'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
@@ -155,6 +156,11 @@
         SHOW_RATING_SLIDER = 5
   const showState = ref(SHOW_EXERCISE)
   const exercise = props.exercise
+  // EyeGaze Chess (Henry, Dec 27): the main menu's Puzzles comes straight here. The first
+  // puzzle starts by itself, Done goes back to the main menu, and there is no Options (its
+  // rating slider and category list are small things to drag and scroll) and fewer buttons.
+  // The shared toolbar makes them big, adds Done and leaves out Explain.
+  const eyeGaze = isEyeGaze()
   const TITLES = { puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Visualization Puzzles", blindfold : "Blindfold Puzzles" }
   // blindfold: the same puzzles, with the pieces shown as discs (or not at all)
   // and their squares listed; Reveal, Explore and the end of the puzzle show
@@ -441,7 +447,11 @@
   const toolbarTrigger = ref(0)
   var busy = false                     // an opponent move is on its way
   function setToolbar() {
-    const list = (phase.value == READY) ? [T_START, T_OPTIONS, T_EXPLAIN]
+    const list = eyeGaze ? ((phase.value == READY) ? [T_START]
+                           : (phase.value == SOLVING) ? [T_HINT, T_REVEAL, T_GIVE_UP]
+                           : (phase.value == EXPLORE) ? [T_NEXT, T_BACK, T_EXPLORE_HINT]
+                           : [T_NEXT, T_EXPLORE])
+               : (phase.value == READY) ? [T_START, T_OPTIONS, T_EXPLAIN]
                : (phase.value == SOLVING) ? [T_GIVE_UP, T_HINT, T_REVEAL, T_EXPLORE, T_EXPLAIN]
                : (phase.value == EXPLORE) ? [T_NEXT, T_BACK, T_EXPLORE_HINT, T_EXPLAIN]
                : [T_NEXT, T_EXPLORE, T_EXPLAIN]
@@ -1127,7 +1137,7 @@
 
   function done_() {
     clockStop()
-    emit("where-next", "/puzzlemenu")
+    emit("where-next", eyeGaze ? "/" : "/puzzlemenu")
   }
 
   function toplineClick(whatClicked) {
@@ -1471,7 +1481,7 @@
   }
   onMounted(() => nextTick(() => {
     showFen(boardFen.value)
-    loadIndex().then((loaded) => { index = loaded; ready(); maybeIntro() })
+    loadIndex().then((loaded) => { index = loaded; ready(); maybeIntro(); if (eyeGaze) startPuzzle() })
       .catch(() => { feedback.value = translatePhrase("The puzzles could not be loaded."); setToolbar() })
   }))
   doStartupCheck(false, () => {

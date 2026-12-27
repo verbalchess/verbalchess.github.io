@@ -546,6 +546,9 @@ const mainTiles = computed(() => {
     return [
       { label : translatePhrase("Play Computer"), sub : translatePhrase("Play Stockfish and Maia"), go : "/enginemenu" },
       { label : translatePhrase("Play Lichess"), sub : translatePhrase("Challenge Players Everywhere"), go : "/lichessmenu" },
+      // Puzzles (Henry, Dec 27, as the old EyeGaze had): straight to the regular puzzles, with
+      // no menu between. Not the visualized, timed or blindfold ones. The board takes clicks.
+      { label : puzzlesString.value, sub : translatePhrase("5M Puzzles From Lichess"), go : "/puzzles/puzzles" },
       // Learn (Henry, Dec 27): for someone with ALS who wants to learn the game, and so it
       // can be tried by eye and reported on. Its boards still take clicks on their squares.
       { label : translateEnglishWords("Learn"), sub : translatePhrase("First steps, books, exercises and endgames"), go : "/learnmenu" },
