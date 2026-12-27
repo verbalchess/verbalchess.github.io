@@ -205,7 +205,9 @@ export function ratePuzzle(player, puzzleRating, solved) {
 
 // ---- settings and ratings, per exercise (localStorage)
 const SETTINGS_KEY = "puzzleSettings"
-const DEFAULT_SETTINGS = { categories : ["all"], ratingMode : "range", low : 600, high : 1100, start : 1200,
+// Everyone starts with all puzzles at a rating of 1200 that floats with success (Henry,
+// Dec 27; it was a fixed range, 600 to 1100, which is still what Options offers first as a range)
+const DEFAULT_SETTINGS = { categories : ["all"], ratingMode : "drift", low : 600, high : 1100, start : 1200,
                            timeControl : 500, timerStarts : 1,     // (timed) 5 seconds, after the first move
                            visualize : 2,                          // (visualized) half moves: one full move
                            pieces : "two_disks" }                  // (blindfold) the pieces' look
