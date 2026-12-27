@@ -75,7 +75,7 @@
               </div>
             </div>
             <EyeGazeMoves v-show="!pendingMove" :moves="gazeMoves" :height="gazeHeight" :trigger="gazeTrigger"
-                          @move="(index) => boardMove(index,0,0)" @choosing="gazeChoosing" />
+                          @move="(index) => boardMove(index,0,0)" @choosing="gazeChoosing" @hover="gazeHover" />
           </div>
           <div  :style="styleOpponent">
             <div class="name-text">{{  opponentNameDisplay }}</div>
@@ -265,6 +265,12 @@ const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-spe
   const styleMoves = ref({ position : "absolute", top : "0px", left : "0px", width : "0px", height : "0px" })
   if (eyeGaze)
     toolbarElements.value.push({ index : TOOLBAR_EYEGAZE_UNDO, label : translateEnglishWords("Undo"), disabled : true })
+  // the move of the button being looked at, as an arrow on the board (EyeGazeMoves "hover").
+  // Yellow, as a move waiting for Yes or No is (Verify Move), which keeps its own arrow.
+  function gazeHover(move) {
+    if (pendingMove.value == null)
+      boardArrows.value = move ? [ move.from + "-" + move.to + "-yellow" ] : []
+  }
   function gazeChoosing(open) {
     const undo = toolbarElements.value.find((element) => element.index == TOOLBAR_EYEGAZE_UNDO)
     if (undo)
