@@ -152,7 +152,7 @@
 
     <!-- free, no ads, no registration, open source: said first, right under the top of the page
          (Henry, Dec 27: play it up), and then "And it has": every part of the program -->
-    <div class="white_background">
+    <div id="features" class="white_background">
       <div :class="isWide ? 'big_font' : 'big_font_small_screen'" class="text_centered section_padding_top">{{ factsHeading }}</div>
       <div class="feature_cards fact_cards">
         <div class="feature_card fact_card" v-for="fact in facts" :key="fact[0]">
@@ -178,7 +178,7 @@
 
     <!-- Play While Doing Other Things -->
 
-    <div id="features" class="dark_tan_background">
+    <div class="dark_tan_background">
 
       <!-- WIDE -->
 
