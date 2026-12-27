@@ -7538,6 +7538,22 @@ const phraseJson =
         "pt": "Nível às cegas"
     },
     {
+        "en": "Show Board",
+        "es": "Mostrar el tablero",
+        "fr": "Montrer l'échiquier",
+        "de": "Brett zeigen",
+        "it": "Mostra la scacchiera",
+        "pt": "Mostrar o tabuleiro"
+    },
+    {
+        "en": "Hide Board",
+        "es": "Ocultar el tablero",
+        "fr": "Cacher l'échiquier",
+        "de": "Brett verbergen",
+        "it": "Nascondi la scacchiera",
+        "pt": "Ocultar o tabuleiro"
+    },
+    {
         "en": "The pieces are shown as discs, or not at all, with their squares listed.",
         "es": "Las piezas se muestran como discos, o no se muestran, con sus casillas en una lista.",
         "fr": "Les pièces sont montrées comme des disques, ou pas du tout, avec la liste de leurs cases.",
