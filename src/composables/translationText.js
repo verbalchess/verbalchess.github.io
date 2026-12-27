@@ -7546,6 +7546,198 @@ const phraseJson =
         "pt": "Não às cegas"
     },
     {
+        "en": "Play, learn and train. All free: no ads and no account.",
+        "es": "Juega, aprende y entrena. Todo gratis: sin anuncios y sin cuenta.",
+        "fr": "Jouez, apprenez et entraînez-vous. Tout est gratuit : sans publicité et sans compte.",
+        "de": "Spielen, lernen und trainieren. Alles kostenlos: ohne Werbung und ohne Konto.",
+        "it": "Gioca, impara e allenati. Tutto gratis: senza pubblicità e senza account.",
+        "pt": "Jogue, aprenda e treine. Tudo grátis: sem anúncios e sem conta."
+    },
+    {
+        "en": "Verbal Chess isn't just voice-controlled. It's a complete chess program: play, learn and train, by voice, by touch, or both.",
+        "es": "Verbal Chess no es solo control por voz. Es un programa de ajedrez completo: juega, aprende y entrena, con la voz, con el dedo o con ambos.",
+        "fr": "Verbal Chess n'est pas seulement commandé par la voix. C'est un programme d'échecs complet : jouez, apprenez et entraînez-vous, à la voix, au toucher ou les deux.",
+        "de": "Verbal Chess ist nicht nur sprachgesteuert. Es ist ein vollständiges Schachprogramm: spielen, lernen und trainieren, per Stimme, per Berührung oder beides.",
+        "it": "Verbal Chess non è solo controllo vocale. È un programma di scacchi completo: gioca, impara e allenati, con la voce, con il tocco o con entrambi.",
+        "pt": "O Verbal Chess não é só controle por voz. É um programa de xadrez completo: jogue, aprenda e treine, com a voz, com o toque ou com os dois."
+    },
+    {
+        "en": "Play Stockfish at the strength you choose, or Maia, which plays the way people do at your level.",
+        "es": "Juega contra Stockfish con la fuerza que elijas, o contra Maia, que juega como la gente de tu nivel.",
+        "fr": "Jouez contre Stockfish à la force que vous choisissez, ou contre Maia, qui joue comme les gens de votre niveau.",
+        "de": "Spielen Sie gegen Stockfish in der Stärke Ihrer Wahl oder gegen Maia, die so spielt wie Menschen auf Ihrem Niveau.",
+        "it": "Gioca contro Stockfish alla forza che scegli, o contro Maia, che gioca come le persone del tuo livello.",
+        "pt": "Jogue contra o Stockfish com a força que escolher, ou contra a Maia, que joga como as pessoas do seu nível."
+    },
+    {
+        "en": "Learn from the Very Beginning",
+        "es": "Aprende desde el principio",
+        "fr": "Apprenez depuis le tout début",
+        "de": "Lernen Sie von Anfang an",
+        "it": "Impara dall'inizio",
+        "pt": "Aprenda desde o começo"
+    },
+    {
+        "en": "First Steps shows you the board, how each piece moves and how moves are written. Then come short lessons, your first whole game and five first openings.",
+        "es": "Primeros pasos te muestra el tablero, cómo se mueve cada pieza y cómo se escriben las jugadas. Después vienen lecciones cortas, tu primera partida completa y cinco primeras aperturas.",
+        "fr": "Premiers pas vous montre l'échiquier, le déplacement de chaque pièce et la notation des coups. Viennent ensuite de courtes leçons, votre première partie entière et cinq premières ouvertures.",
+        "de": "Erste Schritte zeigt Ihnen das Brett, wie jede Figur zieht und wie Züge geschrieben werden. Dann folgen kurze Lektionen, Ihre erste ganze Partie und fünf erste Eröffnungen.",
+        "it": "Primi passi ti mostra la scacchiera, come si muove ogni pezzo e come si scrivono le mosse. Poi arrivano brevi lezioni, la tua prima partita intera e cinque prime aperture.",
+        "pt": "Primeiros passos mostra o tabuleiro, como cada peça se move e como os lances são escritos. Depois vêm lições curtas, a sua primeira partida inteira e cinco primeiras aberturas."
+    },
+    {
+        "en": "Books You Play Through",
+        "es": "Libros que se juegan",
+        "fr": "Des livres que l'on joue",
+        "de": "Bücher zum Durchspielen",
+        "it": "Libri da giocare",
+        "pt": "Livros que se jogam"
+    },
+    {
+        "en": "Two classics by World Champions: Capablanca's Chess Fundamentals and Lasker's Common Sense in Chess. You find the moves on the board, and you see why they work.",
+        "es": "Dos clásicos de campeones del mundo: Fundamentos del ajedrez, de Capablanca, y Sentido común en ajedrez, de Lasker. Encuentras las jugadas en el tablero y ves por qué funcionan.",
+        "fr": "Deux classiques de champions du monde : Les fondements des échecs de Capablanca et Le bon sens aux échecs de Lasker. Vous trouvez les coups sur l'échiquier et vous voyez pourquoi ils marchent.",
+        "de": "Zwei Klassiker von Weltmeistern: Capablancas Grundzüge der Schachstrategie und Laskers Gesunder Menschenverstand im Schach. Sie finden die Züge auf dem Brett und sehen, warum sie funktionieren.",
+        "it": "Due classici di campioni del mondo: I fondamenti degli scacchi di Capablanca e Il buon senso negli scacchi di Lasker. Trovi le mosse sulla scacchiera e vedi perché funzionano.",
+        "pt": "Dois clássicos de campeões mundiais: Fundamentos do xadrez, de Capablanca, e Senso comum no xadrez, de Lasker. Você encontra os lances no tabuleiro e vê por que funcionam."
+    },
+    {
+        "en": "Over 5 Million Puzzles",
+        "es": "Más de 5 millones de problemas",
+        "fr": "Plus de 5 millions de problèmes",
+        "de": "Über 5 Millionen Aufgaben",
+        "it": "Oltre 5 milioni di problemi",
+        "pt": "Mais de 5 milhões de problemas"
+    },
+    {
+        "en": "From Lichess, matched to your rating and never repeated. Solve them at your own pace, against the clock, visualized or blindfold.",
+        "es": "De Lichess, ajustados a tu puntuación y nunca repetidos. Resuélvelos a tu ritmo, contra el reloj, visualizados o a ciegas.",
+        "fr": "Venus de Lichess, adaptés à votre classement et jamais répétés. Résolvez-les à votre rythme, contre la montre, en visualisation ou à l'aveugle.",
+        "de": "Von Lichess, passend zu Ihrer Wertung und nie wiederholt. Lösen Sie sie in Ihrem Tempo, gegen die Uhr, visualisiert oder blind.",
+        "it": "Da Lichess, adatti al tuo punteggio e mai ripetuti. Risolvili al tuo ritmo, contro il tempo, visualizzati o alla cieca.",
+        "pt": "Do Lichess, ajustados à sua pontuação e nunca repetidos. Resolva-os no seu ritmo, contra o relógio, visualizados ou às cegas."
+    },
+    {
+        "en": "Train Your Board Vision",
+        "es": "Entrena tu visión del tablero",
+        "fr": "Entraînez votre vision de l'échiquier",
+        "de": "Trainieren Sie Ihren Blick fürs Brett",
+        "it": "Allena la tua visione della scacchiera",
+        "pt": "Treine a sua visão do tabuleiro"
+    },
+    {
+        "en": "Visualization training to see the board without looking at it, exercises on real positions, and endgames from real games to win or hold.",
+        "es": "Entrenamiento de visualización para ver el tablero sin mirarlo, ejercicios con posiciones reales y finales de partidas reales para ganar o salvar.",
+        "fr": "Un entraînement à la visualisation pour voir l'échiquier sans le regarder, des exercices sur des positions réelles et des finales de vraies parties à gagner ou à tenir.",
+        "de": "Visualisierungstraining, um das Brett zu sehen, ohne hinzuschauen, Übungen mit echten Stellungen und Endspiele aus echten Partien, die Sie gewinnen oder halten.",
+        "it": "Allenamento di visualizzazione per vedere la scacchiera senza guardarla, esercizi su posizioni reali e finali di partite vere da vincere o da tenere.",
+        "pt": "Treino de visualização para ver o tabuleiro sem olhar para ele, exercícios com posições reais e finais de partidas reais para ganhar ou segurar."
+    },
+    {
+        "en": "Build Your Openings",
+        "es": "Construye tus aperturas",
+        "fr": "Construisez vos ouvertures",
+        "de": "Bauen Sie Ihre Eröffnungen auf",
+        "it": "Costruisci le tue aperture",
+        "pt": "Construa as suas aberturas"
+    },
+    {
+        "en": "See what players at your level really play, build your own repertoire, and keep it fresh with a daily drill.",
+        "es": "Mira lo que juegan de verdad los jugadores de tu nivel, construye tu propio repertorio y mantenlo fresco con un repaso diario.",
+        "fr": "Voyez ce que jouent vraiment les joueurs de votre niveau, construisez votre propre répertoire et entretenez-le par un exercice quotidien.",
+        "de": "Sehen Sie, was Spieler auf Ihrem Niveau wirklich spielen, bauen Sie Ihr eigenes Repertoire auf und halten Sie es mit einer täglichen Übung frisch.",
+        "it": "Guarda cosa giocano davvero i giocatori del tuo livello, costruisci il tuo repertorio e tienilo fresco con un ripasso quotidiano.",
+        "pt": "Veja o que os jogadores do seu nível realmente jogam, construa o seu próprio repertório e mantenha-o em dia com um treino diário."
+    },
+    {
+        "en": "Learn from Your Own Games",
+        "es": "Aprende de tus propias partidas",
+        "fr": "Apprenez de vos propres parties",
+        "de": "Lernen Sie aus Ihren eigenen Partien",
+        "it": "Impara dalle tue partite",
+        "pt": "Aprenda com as suas próprias partidas"
+    },
+    {
+        "en": "Bring in your games from Lichess and Chess.com and see where each one turned. Or share a board with your coach and talk as you play.",
+        "es": "Trae tus partidas de Lichess y Chess.com y mira dónde cambió cada una. O comparte un tablero con tu entrenador y hablad mientras jugáis.",
+        "fr": "Importez vos parties de Lichess et de Chess.com et voyez où chacune a basculé. Ou partagez un échiquier avec votre entraîneur et parlez en jouant.",
+        "de": "Holen Sie Ihre Partien von Lichess und Chess.com und sehen Sie, wo jede einzelne gekippt ist. Oder teilen Sie ein Brett mit Ihrem Trainer und sprechen Sie beim Spielen.",
+        "it": "Importa le tue partite da Lichess e Chess.com e guarda dove ognuna è cambiata. Oppure condividi una scacchiera con il tuo allenatore e parlate mentre giocate.",
+        "pt": "Traga as suas partidas do Lichess e do Chess.com e veja onde cada uma virou. Ou compartilhe um tabuleiro com o seu treinador e conversem enquanto jogam."
+    },
+    {
+        "en": "Free, Private and Open",
+        "es": "Gratis, privado y abierto",
+        "fr": "Gratuit, privé et ouvert",
+        "de": "Kostenlos, privat und offen",
+        "it": "Gratuito, privato e aperto",
+        "pt": "Grátis, privado e aberto"
+    },
+    {
+        "en": "Free",
+        "es": "Gratis",
+        "fr": "Gratuit",
+        "de": "Kostenlos",
+        "it": "Gratis",
+        "pt": "Grátis"
+    },
+    {
+        "en": "No ads, nothing to buy and no account to create.",
+        "es": "Sin anuncios, nada que comprar y ninguna cuenta que crear.",
+        "fr": "Pas de publicité, rien à acheter et aucun compte à créer.",
+        "de": "Keine Werbung, nichts zu kaufen und kein Konto anzulegen.",
+        "it": "Niente pubblicità, niente da comprare e nessun account da creare.",
+        "pt": "Sem anúncios, nada para comprar e nenhuma conta para criar."
+    },
+    {
+        "en": "Private",
+        "es": "Privado",
+        "fr": "Privé",
+        "de": "Privat",
+        "it": "Privato",
+        "pt": "Privado"
+    },
+    {
+        "en": "What you say to play is understood on your device. It isn't recorded or sent to us. Your games and progress stay on your device too.",
+        "es": "Lo que dices para jugar se entiende en tu dispositivo. No se graba ni se nos envía. Tus partidas y tu progreso también se quedan en tu dispositivo.",
+        "fr": "Ce que vous dites pour jouer est compris sur votre appareil. Ce n'est ni enregistré ni envoyé. Vos parties et vos progrès restent aussi sur votre appareil.",
+        "de": "Was Sie zum Spielen sagen, wird auf Ihrem Gerät verstanden. Es wird weder aufgezeichnet noch an uns gesendet. Auch Ihre Partien und Ihr Fortschritt bleiben auf Ihrem Gerät.",
+        "it": "Quello che dici per giocare viene capito sul tuo dispositivo. Non viene registrato né inviato a noi. Anche le tue partite e i tuoi progressi restano sul tuo dispositivo.",
+        "pt": "O que você diz para jogar é entendido no seu aparelho. Não é gravado nem enviado para nós. As suas partidas e o seu progresso também ficam no seu aparelho."
+    },
+    {
+        "en": "Six Languages",
+        "es": "Seis idiomas",
+        "fr": "Six langues",
+        "de": "Sechs Sprachen",
+        "it": "Sei lingue",
+        "pt": "Seis idiomas"
+    },
+    {
+        "en": "Verbal Chess listens and speaks in English, Spanish, French, German, Italian and Portuguese.",
+        "es": "Verbal Chess escucha y habla en inglés, español, francés, alemán, italiano y portugués.",
+        "fr": "Verbal Chess écoute et parle en anglais, espagnol, français, allemand, italien et portugais.",
+        "de": "Verbal Chess hört und spricht Englisch, Spanisch, Französisch, Deutsch, Italienisch und Portugiesisch.",
+        "it": "Verbal Chess ascolta e parla in inglese, spagnolo, francese, tedesco, italiano e portoghese.",
+        "pt": "O Verbal Chess ouve e fala em inglês, espanhol, francês, alemão, italiano e português."
+    },
+    {
+        "en": "Open Source",
+        "es": "Código abierto",
+        "fr": "Code source ouvert",
+        "de": "Quelloffen",
+        "it": "Open source",
+        "pt": "Código aberto"
+    },
+    {
+        "en": "The code is public under the MIT license. Anyone can read it, check it or build on it.",
+        "es": "El código es público, con licencia MIT. Cualquiera puede leerlo, revisarlo o construir sobre él.",
+        "fr": "Le code est public, sous licence MIT. Chacun peut le lire, le vérifier ou s'en servir.",
+        "de": "Der Code ist öffentlich, unter der MIT-Lizenz. Jeder kann ihn lesen, prüfen oder darauf aufbauen.",
+        "it": "Il codice è pubblico, con licenza MIT. Chiunque può leggerlo, controllarlo o partire da lì.",
+        "pt": "O código é público, com licença MIT. Qualquer pessoa pode ler, conferir ou construir a partir dele."
+    },
+    {
         "en": "Show Board",
         "es": "Mostrar el tablero",
         "fr": "Montrer l'échiquier",
@@ -9202,28 +9394,12 @@ const phraseJson =
     "pt": "O que você pode fazer com o Verbal Chess"
   },
   {
-    "en": "Verbal Chess isn't just voice-controlled -- it's a complete chess experience. Play your way.",
-    "es": "Verbal Chess no es solo control por voz — es una experiencia completa de ajedrez. Juega a tu manera.",
-    "fr": "Verbal Chess n’est pas seulement contrôlé par la voix — c’est une expérience d’échecs complète. Jouez à votre façon.",
-    "de": "Verbal Chess ist nicht nur sprachgesteuert — es ist ein komplettes Schacherlebnis. Spiel auf deine Art.",
-    "it": "Verbal Chess non è solo controllo vocale — è un’esperienza di scacchi completa. Gioca come vuoi.",
-    "pt": "O Verbal Chess não é apenas controlado por voz — é uma experiência completa de xadrez. Jogue do seu jeito."
-  },
-  {
     "en": "Play Against the Computer",
     "es": "Juega contra la computadora",
     "fr": "Jouez contre l’ordinateur",
     "de": "Spiel gegen den Computer",
     "it": "Gioca contro il computer",
     "pt": "Jogue contra o computador"
-  },
-  {
-    "en": "From beginner-friendly levels to world-champion strength engines -- train, practice, and grow at your pace",
-    "es": "Desde niveles para principiantes hasta motores con fuerza de campeón mundial: entrena, practica y mejora a tu ritmo",
-    "fr": "Des niveaux pour débutants aux moteurs dignes d’un champion du monde — entraînez-vous, progressez et grandissez à votre rythme",
-    "de": "Von einsteigerfreundlichen Stufen bis hin zu Weltmeister-Engines – trainiere, übe und wachse in deinem Tempo",
-    "it": "Dai livelli per principianti ai motori di forza da campione del mondo: allenati, esercitati e cresci al tuo ritmo",
-    "pt": "De níveis para iniciantes a motores com força de campeão mundial — treine, pratique e evolua no seu ritmo"
   },
   {
     "en": "Play Online with the World",
