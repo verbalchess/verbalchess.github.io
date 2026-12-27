@@ -467,6 +467,28 @@
       </ion-grid>
     </div>
 
+     <!-- blindfold training: the five stepping stones and where they are (Henry, Dec 27:
+          "We need to talk this up!"). One block for wide and narrow screens. -->
+    <div class="blindfold_section">
+      <div :class="isWide ? 'big_font' : 'big_font_small_screen'" class="text_centered section_padding_top">{{ blindfold.heading }}</div>
+      <div class="small_font text_centered wide_margin">{{ blindfold.intro }}</div>
+      <div class="blindfold_columns">
+        <div class="blindfold_column">
+          <div class="medium_font">{{ blindfold.stepsTitle }}</div>
+          <ol>
+            <li v-for="step in blindfold.steps" :key="step[0]"><b>{{ step[0] }}.</b> {{ step[1] }}</li>
+          </ol>
+        </div>
+        <div class="blindfold_column">
+          <div class="medium_font">{{ blindfold.waysTitle }}</div>
+          <ul>
+            <li v-for="way in blindfold.ways" :key="way">{{ way }}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="small_font text_centered wide_margin">{{ blindfold.lost }} {{ blindfold.voice }}</div>
+    </div>
+
      <!-- why verbal chess is unique -->
 
     <div class="very_light_background">
@@ -763,6 +785,8 @@
   const whatYouCanDo2detail = ref("")
   const whatYouCanDo3 = ref("")
   const whatYouCanDo3detail = ref("")
+  // blindfold training (the wording is in outreach/blindfold-wording.md, verbalchess-docs)
+  const blindfold = ref({ heading : "", intro : "", stepsTitle : "", steps : [], waysTitle : "", ways : [], lost : "", voice : "" })
  
   const whyUniqueHeading = ref("")
   const whyUniqueSubheading = ref("")
@@ -883,6 +907,21 @@
       whatYouCanDo2detail.value =translatePhrase("Integrated with Lichess.org for 24/7 games. Find opponents worldwide, play fast or slow games, join tournaments or challenge friends.")
       whatYouCanDo3.value =translatePhrase("Play Blindfold Chess")
       whatYouCanDo3detail.value =translatePhrase("The original idea behind Verbal Chess. Close your eyes, say your move, and hear your opponent's response. Step-by-step training makes it achievable for everyone.")
+      blindfold.value = {
+        heading : translatePhrase("Learn to Play Without Seeing the Board"),
+        intro : translatePhrase("Blindfold chess isn't a trick for masters. It's a skill you build a step at a time, and it helps you see further in every game you play."),
+        stepsTitle : translatePhrase("Five steps, at your own pace"),
+        // (the steps' names as the options show them)
+        steps : [ [translatePhrase("Regular Pieces"), translatePhrase("The board as usual.")],
+                  [translatePhrase("One Color Pieces"), translatePhrase("Every piece the same color. You remember whose is whose.")],
+                  [translatePhrase("Two Color Discs"), translatePhrase("A disc for each piece. You remember what each one is.")],
+                  [translatePhrase("One Color Disc"), translatePhrase("You see which squares are taken, and nothing more.")],
+                  [translatePhrase("Empty Board"), translatePhrase("Only the squares.")] ],
+        waysTitle : translatePhrase("Four ways to train"),
+        ways : [ translatePhrase("Puzzles, with a blindfold rating of their own"), translatePhrase("Endgames from real games, played all the way out"), translatePhrase("Your openings, drilled from memory"), translatePhrase("Whole games against Stockfish, Maia or a friend") ],
+        lost : translatePhrase("Lost the position? The pieces' squares are listed beside the board."),
+        voice : translatePhrase("Say your moves and hear the replies. At the last step you don't need the screen at all.")
+      }
     
       whyUniqueHeading.value =translatePhrase("Why Verbal Chess is Unique")
       whyUniqueSubheading.value =translatePhrase("Voice control allows you to focus on your game without being distracted by touching the screen. Perfect for multitaskers, users with disabilities, and anyone looking for a more immersive chess experience.")
@@ -1141,6 +1180,34 @@ function processWords(text) {
   background-color: black;
   color : white;
   margin : 0px;
+}
+
+/* blindfold training: two lists side by side, one under the other on a phone */
+.blindfold_section {
+  background-color: #FFFFFF;
+  color : black;
+  margin : 0px;
+  padding-bottom : 24px;
+}
+.blindfold_columns {
+  display : flex;
+  flex-wrap : wrap;
+  justify-content : center;
+  gap : 12px 48px;
+  max-width : 1000px;
+  margin : 12px auto;
+  padding : 0 16px;
+  text-align : left;
+}
+.blindfold_column {
+  flex : 1 1 320px;
+  max-width : 460px;
+}
+.blindfold_column ol, .blindfold_column ul {
+  margin : 8px 0;
+  padding-left : 24px;
+  font-size : 18px;
+  line-height : 1.5;
 }
 
 .very_light_background {

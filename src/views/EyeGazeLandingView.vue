@@ -88,7 +88,9 @@
   const parts = [
     { title : "Stay connected. Stay competitive.", cards : [
       [ "Play the Computer, Anytime", "At 3 in the morning, when sleep won't come but the mind is sharp. Play Stockfish at the level you choose, or Maia, which plays like a person. There is no clock, and nobody is waiting." ],
-      [ "Play Anyone in the World", "EyeGaze Chess connects to Lichess.org: millions of players and real opponents around the clock. It is the same Lichess everyone else plays. You need a free Lichess account." ] ] },
+      [ "Play Anyone in the World", "EyeGaze Chess connects to Lichess.org: millions of players and real opponents around the clock. It is the same Lichess everyone else plays. You need a free Lichess account." ],
+      // (the Endgame Trainer's Blindfold Level, under Learn: the only blindfold training this mode has so far)
+      [ "Train Without Seeing the Board", "Endgames from real games can be played with the pieces hidden, a step at a time: every piece the same color, then plain discs, then an empty board." ] ] },
     { title : "The board problem, solved.", highlight : true, cards : [
       [ "No Small Squares to Hit", "You don't click on the board. Your legal moves are big buttons beside it, easy to look at and hold." ],
       [ "Think Without Moving", "In other programs, staring at the board to think can play a move by accident. Here the board takes no clicks. Look at it as long as you want. When you're ready, look at the move buttons." ],

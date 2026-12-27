@@ -9242,6 +9242,158 @@ const phraseJson =
     "pt": "Jogue xadrez às cegas"
   },
   {
+    "en": "Learn to Play Without Seeing the Board",
+    "es": "Aprende a jugar sin ver el tablero",
+    "fr": "Apprenez à jouer sans voir l'échiquier",
+    "de": "Lerne zu spielen, ohne das Brett zu sehen",
+    "it": "Impara a giocare senza vedere la scacchiera",
+    "pt": "Aprenda a jogar sem ver o tabuleiro"
+  },
+  {
+    "en": "Blindfold chess isn't a trick for masters. It's a skill you build a step at a time, and it helps you see further in every game you play.",
+    "es": "El ajedrez a ciegas no es un truco de maestros. Es una habilidad que se construye paso a paso, y te ayuda a ver más lejos en cada partida que juegas.",
+    "fr": "Les échecs à l'aveugle ne sont pas un tour de maître. C'est une compétence qui se construit pas à pas, et qui vous aide à voir plus loin dans chacune de vos parties.",
+    "de": "Blindschach ist kein Kunststück für Meister. Es ist eine Fähigkeit, die du Schritt für Schritt aufbaust, und sie hilft dir, in jeder Partie weiter zu sehen.",
+    "it": "Gli scacchi alla cieca non sono un trucco da maestri. Sono un'abilità che si costruisce un passo alla volta, e ti aiuta a vedere più lontano in ogni partita.",
+    "pt": "O xadrez às cegas não é um truque de mestres. É uma capacidade que se constrói passo a passo, e ajuda a ver mais longe em cada partida."
+  },
+  {
+    "en": "Five steps, at your own pace",
+    "es": "Cinco pasos, a tu ritmo",
+    "fr": "Cinq étapes, à votre rythme",
+    "de": "Fünf Schritte, in deinem Tempo",
+    "it": "Cinque passi, al tuo ritmo",
+    "pt": "Cinco passos, ao seu ritmo"
+  },
+  {
+    "en": "The board as usual.",
+    "es": "El tablero de siempre.",
+    "fr": "L'échiquier habituel.",
+    "de": "Das Brett wie immer.",
+    "it": "La scacchiera di sempre.",
+    "pt": "O tabuleiro de sempre."
+  },
+  {
+    "en": "Every piece the same color. You remember whose is whose.",
+    "es": "Todas las piezas del mismo color. Tú recuerdas de quién es cada una.",
+    "fr": "Toutes les pièces de la même couleur. À vous de retenir à qui elles sont.",
+    "de": "Alle Figuren in derselben Farbe. Du merkst dir, wem welche gehört.",
+    "it": "Tutti i pezzi dello stesso colore. Sei tu a ricordare di chi sono.",
+    "pt": "Todas as peças da mesma cor. Cabe-lhe lembrar de quem é cada uma."
+  },
+  {
+    "en": "A disc for each piece. You remember what each one is.",
+    "es": "Una ficha por cada pieza. Tú recuerdas qué es cada una.",
+    "fr": "Un pion pour chaque pièce. À vous de retenir ce qu'est chacune.",
+    "de": "Ein Stein für jede Figur. Du merkst dir, welche es ist.",
+    "it": "Una pedina per ogni pezzo. Sei tu a ricordare che cos'è.",
+    "pt": "Um disco por cada peça. Cabe-lhe lembrar o que é cada uma."
+  },
+  {
+    "en": "You see which squares are taken, and nothing more.",
+    "es": "Ves qué casillas están ocupadas, y nada más.",
+    "fr": "Vous voyez quelles cases sont occupées, et rien de plus.",
+    "de": "Du siehst, welche Felder besetzt sind, und sonst nichts.",
+    "it": "Vedi quali case sono occupate, e nient'altro.",
+    "pt": "Vê quais as casas ocupadas, e nada mais."
+  },
+  {
+    "en": "Only the squares.",
+    "es": "Solo las casillas.",
+    "fr": "Seulement les cases.",
+    "de": "Nur die Felder.",
+    "it": "Solo le case.",
+    "pt": "Só as casas."
+  },
+  {
+    "en": "Four ways to train",
+    "es": "Cuatro formas de entrenar",
+    "fr": "Quatre façons de s'entraîner",
+    "de": "Vier Arten zu trainieren",
+    "it": "Quattro modi di allenarsi",
+    "pt": "Quatro formas de treinar"
+  },
+  {
+    "en": "Puzzles, with a blindfold rating of their own",
+    "es": "Problemas, con su propia puntuación a ciegas",
+    "fr": "Des problèmes, avec leur propre classement à l'aveugle",
+    "de": "Taktikaufgaben mit eigener Blindwertung",
+    "it": "Problemi, con un punteggio alla cieca tutto loro",
+    "pt": "Problemas, com a sua própria pontuação às cegas"
+  },
+  {
+    "en": "Endgames from real games, played all the way out",
+    "es": "Finales de partidas reales, jugados hasta el final",
+    "fr": "Des finales de vraies parties, jouées jusqu'au bout",
+    "de": "Endspiele aus echten Partien, bis zum Ende gespielt",
+    "it": "Finali da partite vere, giocati fino in fondo",
+    "pt": "Finais de partidas reais, jogados até ao fim"
+  },
+  {
+    "en": "Your openings, drilled from memory",
+    "es": "Tus aperturas, practicadas de memoria",
+    "fr": "Vos ouvertures, répétées de mémoire",
+    "de": "Deine Eröffnungen, aus dem Gedächtnis geübt",
+    "it": "Le tue aperture, ripassate a memoria",
+    "pt": "As suas aberturas, praticadas de memória"
+  },
+  {
+    "en": "Whole games against Stockfish, Maia or a friend",
+    "es": "Partidas enteras contra Stockfish, Maia o un amigo",
+    "fr": "Des parties entières contre Stockfish, Maia ou un ami",
+    "de": "Ganze Partien gegen Stockfish, Maia oder einen Freund",
+    "it": "Partite intere contro Stockfish, Maia o un amico",
+    "pt": "Partidas inteiras contra o Stockfish, o Maia ou um amigo"
+  },
+  {
+    "en": "Lost the position? The pieces' squares are listed beside the board.",
+    "es": "¿Has perdido la posición? Las casillas de las piezas aparecen junto al tablero.",
+    "fr": "Vous avez perdu la position ? Les cases des pièces sont indiquées à côté de l'échiquier.",
+    "de": "Die Stellung verloren? Die Felder der Figuren stehen neben dem Brett.",
+    "it": "Hai perso la posizione? Le case dei pezzi sono elencate accanto alla scacchiera.",
+    "pt": "Perdeu a posição? As casas das peças aparecem ao lado do tabuleiro."
+  },
+  {
+    "en": "Say your moves and hear the replies. At the last step you don't need the screen at all.",
+    "es": "Di tus jugadas y escucha las respuestas. En el último paso no necesitas la pantalla.",
+    "fr": "Dites vos coups et écoutez les réponses. À la dernière étape, vous n'avez plus besoin de l'écran.",
+    "de": "Sag deine Züge und hör die Antworten. Beim letzten Schritt brauchst du den Bildschirm gar nicht mehr.",
+    "it": "Di' le tue mosse e ascolta le risposte. All'ultimo passo lo schermo non serve più.",
+    "pt": "Diga as suas jogadas e ouça as respostas. No último passo já não precisa do ecrã."
+  },
+  {
+    "en": "Blindfold training in five steps",
+    "es": "Entrenamiento a ciegas en cinco pasos",
+    "fr": "L'entraînement à l'aveugle en cinq étapes",
+    "de": "Blindtraining in fünf Schritten",
+    "it": "Allenamento alla cieca in cinque passi",
+    "pt": "Treino às cegas em cinco passos"
+  },
+  {
+    "en": "Blindfold chess is a skill you build a step at a time: every piece the same color, then plain discs, then an empty board. Use the same steps for puzzles, endgames, your openings and whole games.",
+    "es": "El ajedrez a ciegas es una habilidad que se construye paso a paso: todas las piezas del mismo color, luego fichas lisas, luego un tablero vacío. Usa los mismos pasos en problemas, finales, tus aperturas y partidas enteras.",
+    "fr": "Les échecs à l'aveugle sont une compétence qui se construit pas à pas : toutes les pièces de la même couleur, puis de simples pions, puis un échiquier vide. Utilisez les mêmes étapes pour les problèmes, les finales, vos ouvertures et des parties entières.",
+    "de": "Blindschach ist eine Fähigkeit, die du Schritt für Schritt aufbaust: alle Figuren in derselben Farbe, dann einfache Steine, dann ein leeres Brett. Nutze dieselben Schritte für Taktikaufgaben, Endspiele, deine Eröffnungen und ganze Partien.",
+    "it": "Gli scacchi alla cieca sono un'abilità che si costruisce un passo alla volta: tutti i pezzi dello stesso colore, poi semplici pedine, poi una scacchiera vuota. Usa gli stessi passi per problemi, finali, le tue aperture e partite intere.",
+    "pt": "O xadrez às cegas é uma capacidade que se constrói passo a passo: todas as peças da mesma cor, depois discos simples, depois um tabuleiro vazio. Use os mesmos passos em problemas, finais, nas suas aberturas e em partidas inteiras."
+  },
+  {
+    "en": "Train Without Seeing the Board",
+    "es": "Entrena sin ver el tablero",
+    "fr": "Entraînez-vous sans voir l'échiquier",
+    "de": "Trainiere, ohne das Brett zu sehen",
+    "it": "Allenati senza vedere la scacchiera",
+    "pt": "Treine sem ver o tabuleiro"
+  },
+  {
+    "en": "Endgames from real games can be played with the pieces hidden, a step at a time: every piece the same color, then plain discs, then an empty board.",
+    "es": "Los finales de partidas reales se pueden jugar con las piezas ocultas, paso a paso: todas las piezas del mismo color, luego fichas lisas, luego un tablero vacío.",
+    "fr": "Les finales de vraies parties peuvent se jouer avec les pièces cachées, pas à pas : toutes les pièces de la même couleur, puis de simples pions, puis un échiquier vide.",
+    "de": "Endspiele aus echten Partien lassen sich mit verborgenen Figuren spielen, Schritt für Schritt: alle Figuren in derselben Farbe, dann einfache Steine, dann ein leeres Brett.",
+    "it": "I finali da partite vere si possono giocare con i pezzi nascosti, un passo alla volta: tutti i pezzi dello stesso colore, poi semplici pedine, poi una scacchiera vuota.",
+    "pt": "Os finais de partidas reais podem ser jogados com as peças escondidas, passo a passo: todas as peças da mesma cor, depois discos simples, depois um tabuleiro vazio."
+  },
+  {
     "en": "The original idea behind Verbal Chess. Close your eyes, say your move, and hear your opponent's response. Step-by-step training makes it achievable for everyone.",
     "es": "La idea original detrás de Verbal Chess. Cierra los ojos, di tu jugada y escucha la respuesta del rival. El entrenamiento paso a paso lo hace posible para todos.",
     "fr": "L’idée originale derrière Verbal Chess. Fermez les yeux, dites votre coup et écoutez la réponse de votre adversaire. Un entraînement progressif le rend accessible à tous.",
