@@ -72,15 +72,22 @@
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted"
                       @topline-click="toplineClick"/>
         <div :style="styleMiddle">
-          <div :style="styleBoard" aria-hidden="true">
-            <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
+          <!-- EyeGaze Chess: the board takes no clicks (looking at it would make moves); the
+               moves are the big green and red buttons beside it (EyeGazeMoves) -->
+          <div :style="styleBoard" aria-hidden="true" :class="{ 'eg-board' : eyeGaze }">
+            <CMChessboard :fen="boardFen" :validMoves="eyeGaze ? [] : availableMoves" :orientation="orientation" :boardSize="boardSize"
                           :animateOnePly="animateFen" :animateSequence="animateSequence" :hint="hintFens" @move-animated="moveAnimated"
                           :flagBadMove="true" :canPromoteToAnyPiece="false" :setSquareColor="squareMarks" @board-move="boardMove"
-                          :reportFromTo="frozen" :resetFromTo="resetFromTo" @board-from-to-tap="fromToTap" :arrows="hintArrows"
+                          :reportFromTo="frozen" :resetFromTo="resetFromTo" @board-from-to-tap="fromToTap" :arrows="gazeArrows.length ? gazeArrows : hintArrows"
                           :pieceSet="pieceSet" />
           </div>
 
-          <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+          <div v-if="eyeGaze" :style="styleMoves">
+            <EyeGazeMoves :moves="gazeMoves" :height="gazeHeight" :trigger="gazeTrigger"
+                          @move="(i) => boardMove(i)" @choosing="gazeChoosing" @hover="gazeHover" />
+          </div>
+
+          <div :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark, 'pz-gaze' : eyeGaze }">
             <div v-if="timed && clockText" class="pz-clock" :class="{ 'pz-clock-low' : clockLow }" role="timer">{{ clockText }}</div>
             <div class="pz-heading" aria-live="polite">{{ heading }}</div>
             <div class="pz-line" v-for="(line, i) in infoLines" :key="i">{{ line }}</div>
@@ -114,6 +121,7 @@
   import CMChessboard from '@/components/CMChessboard.vue'
   import { buildPieceLocationStrings } from '@/composables/blindfoldSupport.js'
   import ToolBar from '@/components/ToolBar.vue'
+  import EyeGazeMoves from '@/components/EyeGazeMoves.vue'
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
   import MultiOptions from '@/components/MultiOptions.vue'
@@ -122,6 +130,7 @@
   import { categoryName } from '@/composables/puzzleCategories.js'
   import { buildWordListFromChoiceList } from '@/composables/wordlistSupport.js'
 
+  import { isEyeGaze } from '@/composables/eyegaze.js'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
@@ -155,6 +164,31 @@
         SHOW_RATING_SLIDER = 5
   const showState = ref(SHOW_EXERCISE)
   const exercise = props.exercise
+  // EyeGaze Chess (Henry, Dec 27): the main menu's Puzzles comes straight here. Done goes
+  // back to the main menu, and there is no Options (its
+  // rating slider and category list are small things to drag and scroll) and fewer buttons.
+  // The shared toolbar makes them big, adds Done and leaves out Explain.
+  // Moves are made with the green and red buttons, as in Play Computer and Lichess, and the
+  // board takes no clicks: nobody can study a puzzle's board by eye without making moves on
+  // it by accident (Henry, Dec 27). No "verify" step. Green plays its move; red opens a
+  // smaller set, and Undo on the toolbar goes back to the first set.
+  // The first puzzle waits for Start, on the toolbar: the eyes are still where the main
+  // menu's Puzzles tile was, which is where the move buttons come up, and a puzzle that
+  // started by itself could have a move played on it before it was seen.
+  const eyeGaze = isEyeGaze()
+  const gazeTrigger = ref(0)
+  const gazeHeight = ref(400)
+  const styleMoves = ref({ position : "absolute", top : "0px", left : "0px", width : "0px", height : "0px" })
+  var gazeOpen = false                 // a red group is open: Undo can close it
+  // the move of the button being looked at, as a yellow arrow on the board
+  const gazeArrows = ref([])
+  function gazeHover(move) {
+    gazeArrows.value = move ? [move.from + "-" + move.to + "-yellow"] : []
+  }
+  function gazeChoosing(open) {
+    gazeOpen = open
+    setToolbar()
+  }
   const TITLES = { puzzles : "Puzzles", timed : "Timed Puzzles", visualized : "Visualization Puzzles", blindfold : "Blindfold Puzzles" }
   // blindfold: the same puzzles, with the pieces shown as discs (or not at all)
   // and their squares listed; Reveal, Explore and the end of the puzzle show
@@ -211,6 +245,7 @@
   const boardFen = ref("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
   const orientation = ref("white")
   const availableMoves = ref([])
+  const gazeMoves = computed(() => availableMoves.value.map((move, arrayIndex) => ({ ...move.chessJS, arrayIndex })))
   const animateFen = ref(null)
   const animateSequence = ref(null)
   const hintFens = ref(null)
@@ -433,22 +468,27 @@
   //   RESULT   Next Puzzle          Explore   Explain
   //   EXPLORE  Next Puzzle          Back      Hint      Explain
   const T_START = 0, T_OPTIONS = 1, T_EXPLAIN = 2, T_GIVE_UP = 3, T_HINT = 4, T_NEXT = 5, T_REVEAL = 6,
-        T_EXPLORE = 7, T_BACK = 8, T_EXPLORE_HINT = 9
+        T_EXPLORE = 7, T_BACK = 8, T_EXPLORE_HINT = 9, T_UNDO = 10
   const LABELS = { [T_START] : "Start", [T_OPTIONS] : "Options", [T_EXPLAIN] : "Explain",
                    [T_GIVE_UP] : "Give Up", [T_HINT] : "Hint", [T_NEXT] : "Next Puzzle", [T_REVEAL] : "Reveal",
-                   [T_EXPLORE] : "Explore", [T_BACK] : "Back", [T_EXPLORE_HINT] : "Hint" }
+                   [T_EXPLORE] : "Explore", [T_BACK] : "Back", [T_EXPLORE_HINT] : "Hint", [T_UNDO] : "Undo" }
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
   var busy = false                     // an opponent move is on its way
   function setToolbar() {
-    const list = (phase.value == READY) ? [T_START, T_OPTIONS, T_EXPLAIN]
+    const list = eyeGaze ? ((phase.value == READY) ? [T_START]
+                           : (phase.value == SOLVING) ? [T_HINT, T_REVEAL, T_GIVE_UP, T_UNDO]
+                           : (phase.value == EXPLORE) ? [T_NEXT, T_BACK, T_EXPLORE_HINT, T_UNDO]
+                           : [T_NEXT, T_EXPLORE])
+               : (phase.value == READY) ? [T_START, T_OPTIONS, T_EXPLAIN]
                : (phase.value == SOLVING) ? [T_GIVE_UP, T_HINT, T_REVEAL, T_EXPLORE, T_EXPLAIN]
                : (phase.value == EXPLORE) ? [T_NEXT, T_BACK, T_EXPLORE_HINT, T_EXPLAIN]
                : [T_NEXT, T_EXPLORE, T_EXPLAIN]
     toolbarElements.value = list.map((i) => ({ index : i, label : translateEnglishWords(LABELS[i]),
       disabled : (i == T_START && !index) || ((i == T_GIVE_UP || i == T_HINT || i == T_REVEAL || i == T_EXPLORE) && busy) ||
                  (i == T_HINT && puzzle && ply >= puzzle.moves.length) ||
-                 (i == T_BACK && (!explore || explore.sans.length == 0)) }))
+                 (i == T_BACK && (!explore || explore.sans.length == 0)) ||
+                 (i == T_UNDO && !gazeOpen) }))
     toolbarTrigger.value++
   }
 
@@ -463,6 +503,7 @@
       case T_EXPLORE : startExplore(); break
       case T_BACK : exploreBack(); break
       case T_EXPLORE_HINT : exploreHint(); break
+      case T_UNDO : gazeTrigger.value++; break            // (the first set of buttons again)
     }
   }
 
@@ -1127,7 +1168,7 @@
 
   function done_() {
     clockStop()
-    emit("where-next", "/puzzlemenu")
+    emit("where-next", eyeGaze ? "/" : "/puzzlemenu")
   }
 
   function toplineClick(whatClicked) {
@@ -1440,6 +1481,24 @@
     styleTopline.value = buildStyleTopline(space)
     styleMiddle.value = buildStyleMiddle(space)
     const portrait = isScreenPortraitOrientation(space)
+    if (eyeGaze) {
+      // as Play Computer's (VerbalPlayView): on a monitor the board has the left half, with
+      // the messages and then the move buttons on the right; on an upright screen the board
+      // is on top, at most 45% of the height, with the messages and the buttons under it
+      const px = (box) => ({ top : box.top + "px", left : box.left + "px", width : box.width + "px", height : box.height + "px" })
+      const indent = space.leftRightIndent
+      const middle = space.height - space.topIndent - 56
+      const text = 150
+      const size = Math.floor((portrait ? Math.min(space.width, middle * 0.45) : Math.min(space.width * 0.5, middle)) / 8) * 8
+      const side = portrait ? { left : indent, top : size + 6, width : space.width }
+                            : { left : indent + size + 10, top : 0, width : space.width - size - 10 }
+      boardSize.value = size
+      styleBoard.value = { ...styleBoard.value, ...px({ top : 0, left : portrait ? indent + (space.width - size) / 2 : indent, width : size, height : size }) }
+      styleTextArea.value = { ...styleTextArea.value, ...px({ ...side, height : text }), "font-size" : "22px" }
+      gazeHeight.value = middle - side.top - text
+      styleMoves.value = { position : "absolute", ...px({ ...side, top : side.top + text, height : gazeHeight.value }) }
+      return
+    }
     const boardSpace = portrait
       ? { width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }
       : { width : space.width * 0.55, height : space.height - space.topIndent - 56, isPortrait : false }
@@ -1482,6 +1541,12 @@
 
 <style scoped>
 .pz-heading { font-weight: 600; font-size: 18px; margin: 6px 0 2px; }
+/* EyeGaze Chess: read from further away, and the board takes no clicks */
+.pz-gaze .pz-heading { font-size: 24px; }
+.pz-gaze .pz-line { font-size: 20px; }
+.pz-gaze .pz-feedback { font-size: 20px; }
+.pz-gaze .pz-moves { font-size: 22px; margin: 6px 0; }
+.eg-board { pointer-events: none; }
 .pz-clock { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; }
 .pz-clock-low { color: #e05252; }
 .pz-line { font-size: 15px; margin: 2px 0; }
