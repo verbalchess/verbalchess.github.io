@@ -870,6 +870,13 @@
       revealing = null
       setTimeout(() => {
         busy = false
+        // EyeGaze Chess: the puzzle ends here, with Next Puzzle on the toolbar, to save
+        // looking at Give Up first (Henry, Dec 27). It can't be watched again, but Explore
+        // is there.
+        if (eyeGaze) {
+          giveUp()
+          return
+        }
         setToolbar()
         say(translatePhrase("Say command reveal to see it again, or command give up for the next puzzle."))
       }, 750)

@@ -4,8 +4,8 @@
       <!-- EyeGaze Chess's landing page (composables/eyegaze.js): shown the first time someone
            arrives with ?a=eyegaze, always with ?a=eyegazelanding, and from EyeGaze Overview
            on the main menu. The look and most of the words are from the old ChessVis
-           (EyeGazeChessLanding.vue), rewritten for what this program has: Play Computer and
-           Play Lichess, both free. Every line through T (translatePhrase), in 6 languages.
+           (EyeGazeChessLanding.vue), rewritten for what this program has: Play Computer,
+           Play Lichess, Puzzles and Learn, all free. Every line through T (translatePhrase), in 6 languages.
            The page scrolls with the toolbar's Up and Down. -->
       <TopLine :style="styleTopline" title="EyeGaze Chess" :showDone="fromMainPage" :showMute="false"
                @topline-click="start" />
@@ -17,7 +17,7 @@
           <div class="hero-text">
             <h1 class="hero-title">EyeGaze Chess</h1>
             <p class="hero-tagline">{{ T("Chess doesn't stop. Neither do you.") }}</p>
-            <p class="hero-sub">{{ T("Play chess against the computer or against people around the world, using only your eyes. Free, with no account.") }}</p>
+            <p class="hero-sub">{{ T("Play chess against the computer or against people around the world, and solve puzzles, using only your eyes. Free, with no account.") }}</p>
             <button type="button" class="big-btn" @click="start">{{ T("Start Playing") }}</button>
             <p class="hero-note">{{ T("Works with any eye tracker that clicks the mouse where you look.") }}</p>
           </div>
@@ -89,6 +89,8 @@
     { title : "Stay connected. Stay competitive.", cards : [
       [ "Play the Computer, Anytime", "At 3 in the morning, when sleep won't come but the mind is sharp. Play Stockfish at the level you choose, or Maia, which plays like a person. There is no clock, and nobody is waiting." ],
       [ "Play Anyone in the World", "EyeGaze Chess connects to Lichess.org: millions of players and real opponents around the clock. It is the same Lichess everyone else plays. You need a free Lichess account." ],
+      // (Henry, Dec 27: Puzzles and Learn are on the EyeGaze menu now. Said as it is: Learn's boards take clicks)
+      [ "Solve Puzzles, Learn the Game", "Over 5 million puzzles from Lichess, matched to your rating, with the same big move buttons. And under Learn: first steps, two classic books, exercises and endgames. In Learn you click on the board's squares." ],
       // (the Endgame Trainer's Blindfold Level, under Learn: the only blindfold training this mode has so far)
       [ "Train Without Seeing the Board", "Endgames from real games can be played with the pieces hidden, a step at a time: every piece the same color, then plain discs, then an empty board." ] ] },
     { title : "The board problem, solved.", highlight : true, cards : [

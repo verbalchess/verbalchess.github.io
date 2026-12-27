@@ -17268,12 +17268,28 @@ const phraseJson =
         "pt": "O xadrez não para. Você também não."
     },
     {
-        "en": "Play chess against the computer or against people around the world, using only your eyes. Free, with no account.",
-        "es": "Juega al ajedrez contra la computadora o contra personas de todo el mundo, usando solo los ojos. Gratis y sin cuenta.",
-        "fr": "Jouez aux échecs contre l'ordinateur ou contre des joueurs du monde entier, avec vos yeux seulement. Gratuit, sans compte.",
-        "de": "Spielen Sie Schach gegen den Computer oder gegen Menschen in aller Welt, nur mit den Augen. Kostenlos und ohne Konto.",
-        "it": "Gioca a scacchi contro il computer o contro persone di tutto il mondo, usando solo gli occhi. Gratis e senza account.",
-        "pt": "Jogue xadrez contra o computador ou contra pessoas do mundo todo, usando só os olhos. Grátis e sem conta."
+        "en": "Play chess against the computer or against people around the world, and solve puzzles, using only your eyes. Free, with no account.",
+        "es": "Juega al ajedrez contra la computadora o contra personas de todo el mundo, y resuelve problemas, usando solo los ojos. Gratis y sin cuenta.",
+        "fr": "Jouez aux échecs contre l'ordinateur ou contre des joueurs du monde entier, et résolvez des problèmes, avec vos yeux seulement. Gratuit, sans compte.",
+        "de": "Spielen Sie Schach gegen den Computer oder gegen Menschen in aller Welt und lösen Sie Aufgaben, nur mit den Augen. Kostenlos und ohne Konto.",
+        "it": "Gioca a scacchi contro il computer o contro persone di tutto il mondo, e risolvi problemi, usando solo gli occhi. Gratis e senza account.",
+        "pt": "Jogue xadrez contra o computador ou contra pessoas do mundo todo, e resolva problemas, usando só os olhos. Grátis e sem conta."
+    },
+    {
+        "en": "Solve Puzzles, Learn the Game",
+        "es": "Resuelve problemas, aprende el juego",
+        "fr": "Résolvez des problèmes, apprenez le jeu",
+        "de": "Aufgaben lösen, das Spiel lernen",
+        "it": "Risolvi problemi, impara il gioco",
+        "pt": "Resolva problemas, aprenda o jogo"
+    },
+    {
+        "en": "Over 5 million puzzles from Lichess, matched to your rating, with the same big move buttons. And under Learn: first steps, two classic books, exercises and endgames. In Learn you click on the board's squares.",
+        "es": "Más de 5 millones de problemas de Lichess, ajustados a tu puntuación, con los mismos botones grandes de jugadas. Y en Aprender: primeros pasos, dos libros clásicos, ejercicios y finales. En Aprender se hace clic en las casillas del tablero.",
+        "fr": "Plus de 5 millions de problèmes de Lichess, adaptés à votre classement, avec les mêmes grands boutons de coups. Et dans Apprendre : premiers pas, deux livres classiques, exercices et finales. Dans Apprendre, on clique sur les cases de l'échiquier.",
+        "de": "Über 5 Millionen Aufgaben von Lichess, passend zu Ihrer Wertung, mit denselben großen Zugtasten. Und unter Lernen: erste Schritte, zwei klassische Bücher, Übungen und Endspiele. In Lernen klickt man auf die Felder des Bretts.",
+        "it": "Oltre 5 milioni di problemi da Lichess, adatti al tuo punteggio, con gli stessi grandi pulsanti delle mosse. E in Impara: primi passi, due libri classici, esercizi e finali. In Impara si fa clic sulle case della scacchiera.",
+        "pt": "Mais de 5 milhões de problemas do Lichess, ajustados à sua pontuação, com os mesmos botões grandes de lances. E em Aprender: primeiros passos, dois livros clássicos, exercícios e finais. Em Aprender, clica-se nas casas do tabuleiro."
     },
     {
         "en": "Start Playing",
