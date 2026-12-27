@@ -250,8 +250,8 @@
     ratingLine.value = player ? ratingTitle + ": " + ratingText(player.r) : ""
     settingsLine.value = translatePhrase("Opponent is") + ": " +
                          ENGINE_NAMES[settings.value.engine] + " " + translatePhrase("at Skill") + " " + settings.value.skill +
-                         // (always said, "Not Blindfold" too, so the option is seen to be there: Henry, Dec 27)
-                         " · " + (blindLevel() == "regular" ? translatePhrase("Not Blindfold")
+                         // (always said, "No Blindfold" too, so the option is seen to be there: Henry, Dec 27)
+                         " · " + (blindLevel() == "regular" ? translatePhrase("No Blindfold")
                                                             : translatePhrase("Blindfold Level") + ": " + blindName(blindLevel()))
   }
   function pickRow(i) {

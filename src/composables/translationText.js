@@ -7538,7 +7538,7 @@ const phraseJson =
         "pt": "Nível às cegas"
     },
     {
-        "en": "Not Blindfold",
+        "en": "No Blindfold",
         "es": "No a ciegas",
         "fr": "Pas à l'aveugle",
         "de": "Nicht blind",
