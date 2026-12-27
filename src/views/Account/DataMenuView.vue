@@ -130,13 +130,6 @@
               <div class="indent">{{ loadFileDetail }}</div>
             </ion-label>
           </ion-item>
-          <!-- the daily count and error reports: Yes or No, on this device (reportsSetting.js) -->
-          <ion-item button @click="open('reports')">
-            <ion-label class="ion-text-wrap">
-              {{ reportsLabel }}: {{ reportsState }}
-              <div class="indent">{{ reportsDetail }}</div>
-            </ion-label>
-          </ion-item>
           <ion-item v-if="!connected" button @click="open('connect')">
             <ion-label class="ion-text-wrap">
               {{ connectLabel }}
@@ -192,6 +185,13 @@
               <ion-button fill="clear" :disabled="busy" @click="forgotPassword">{{ forgotLabel }}</ion-button>
             </ion-item>
           </template>
+          <!-- last: the anonymous usage and error reports: Yes or No, on this device (reportsSetting.js) -->
+          <ion-item button @click="open('reports')">
+            <ion-label class="ion-text-wrap">
+              {{ reportsLabel }}: {{ reportsState }}
+              <div class="indent">{{ reportsDetail }}</div>
+            </ion-label>
+          </ion-item>
           <ion-item class="text-message">
             <ion-label class="ion-text-wrap" role="status" aria-live="polite">{{ message }}</ion-label>
           </ion-item>
@@ -288,19 +288,19 @@
     file : translatePhrase("Save/Load User Data File"),
     dropbox : translatePhrase("Dropbox Sync"),
     chessvis : translatePhrase("Get my ChessVis data"),
-    reports : translatePhrase("Count & Error Reports"),
+    reports : translatePhrase("Usage & Error Reports"),
   }
   // the daily count and error reports, on this device (reportsSetting.js): said as "send"
   const sending = ref(reportsOn())
-  const reportsLabel = translatePhrase("Send the daily count and error reports")
-  const reportsDetail = translatePhrase("On days you use it, the app sends a count with no name and nothing that says which device. If something goes wrong, it sends a report of the error. Choose No to send neither from this device.")
+  const reportsLabel = translatePhrase("Send anonymous usage and error reports")
+  const reportsDetail = translatePhrase("Anonymous usage reports show me which parts of the program are used most, so I can spend my time there. They have no name and nothing that says which device. Error reports help me find the last obscure problems. You can turn both off here at any time.")
   const reportsState = computed(() => translateEnglishWords(sending.value ? "Yes" : "No"))
   const reportsButton = computed(() => sending.value ? translatePhrase("Stop sending them") : translatePhrase("Send them again"))
   function toggleReports() {
     sending.value = !sending.value
     setReportsOn(sending.value)
-    message.value = sending.value ? translatePhrase("The daily count and error reports are sent from this device again.")
-                                  : translatePhrase("The daily count and error reports are no longer sent from this device.")
+    message.value = sending.value ? translatePhrase("Usage and error reports are sent from this device again.")
+                                  : translatePhrase("Usage and error reports are no longer sent from this device.")
   }
   const signInFirst = translatePhrase("Sign in with your ChessVis or Verbal Chess Classic account.")
   const signInAndGet = translatePhrase("Sign in and get my data")
@@ -319,7 +319,7 @@
   }
 
   // numbered like the other lists ("command two"); the names work too
-  // chosen by the first word of each line (this, save, load, send, sync, disconnect, get); no numbers
+  // chosen by the first word of each line (this, save, load, sync, disconnect, get, send); no numbers
   const wordlistMenu = "command scroll up down done explain ignore mute listen this device name save load file send dropbox sync connect disconnect get chessvis"
   emit("word-list", wordlistMenu)
 
