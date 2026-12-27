@@ -298,14 +298,10 @@
     <div class="white_background">
       <div :class="isWide ? 'big_font' : 'big_font_small_screen'" class="text_centered section_padding_top">{{ whatYouCanDoHeading }}</div>
       <div class="small_font text_centered wide_margin">{{ whatYouCanDoSubHeading }}</div>
-      <!-- the big picture stays (Henry, Dec 27): beside the cards on a wide screen, above them on a phone -->
-      <div class="feature_with_picture" :class="{ feature_narrow : !isWide }">
-        <img class="feature_picture" alt="chess king on the beach" src="/img/landing_page/chess_board.png" />
-        <div class="feature_cards feature_cards_beside">
-          <div class="feature_card" v-for="card in whatYouCanDo" :key="card[0]">
-            <div class="medium_font stacked_item_heading_spacing">{{ card[0] }}</div>
-            <div class="small_font">{{ card[1] }}</div>
-          </div>
+      <div class="feature_cards">
+        <div class="feature_card" v-for="card in whatYouCanDo" :key="card[0]">
+          <div class="medium_font stacked_item_heading_spacing">{{ card[0] }}</div>
+          <div class="small_font">{{ card[1] }}</div>
         </div>
       </div>
     </div>
@@ -1155,38 +1151,6 @@ function processWords(text) {
   margin : 16px auto 0 auto;
   padding : 0 16px 28px 16px;
 }
-.feature_with_picture {
-  display : flex;
-  align-items : center;
-  gap : 8px;
-  max-width : 1250px;
-  margin : 16px auto 0 auto;
-  padding : 0 0 28px 16px;
-}
-.feature_picture {
-  flex : 0 0 38%;
-  width : 38%;
-  min-width : 0;
-  border-radius : 8px;
-}
-.feature_cards_beside {
-  flex : 1 1 0;
-  min-width : 0;
-  margin-top : 0;
-  padding-bottom : 0;
-  grid-template-columns : repeat(auto-fit, minmax(200px, 1fr));
-}
-.feature_narrow {
-  display : block;
-  padding-left : 0;
-  text-align : center;
-}
-.feature_narrow .feature_picture {
-  width : 200px;
-  height : 200px;
-  margin-top : 8px;
-}
-
 .feature_card {
   background-color : #AE8968;
   color : white;
