@@ -225,8 +225,15 @@
   emit("word-list", wordlistExercise)
 
   // ---- settings and rating (per exercise)
-  const settings = ref(loadPuzzleSettings(exercise))
-  var player = loadRating(exercise) || NEW_RATING(settings.value.ratingMode == "drift" ? settings.value.start : 1500)
+  // EyeGaze Chess has no Options, so it doesn't use what Options saved (the usual default is
+  // a fixed range, 600 to 1100): always all puzzles, at the player's own rating, which starts
+  // at 1200 and drifts with success (Henry, Dec 27). That rating is kept apart ("eyegaze"),
+  // so it does start at 1200 on a device where puzzles were done before, and the settings
+  // and rating of the ordinary puzzles are left as they are.
+  const ratingKey = eyeGaze ? "eyegaze" : exercise
+  const settings = ref(eyeGaze ? { ...loadPuzzleSettings(exercise), categories : ["all"], ratingMode : "drift", start : 1200 }
+                               : loadPuzzleSettings(exercise))
+  var player = loadRating(ratingKey) || NEW_RATING(settings.value.ratingMode == "drift" ? settings.value.start : 1500)
   var index = null
   const favorites = ref(loadFavorites())
   var done = null                      // ids of every puzzle in the history
@@ -1011,7 +1018,7 @@
     // a puzzle done over doesn't change the rating (its solution has been seen)
     if (!puzzle.doOver) {
       player = ratePuzzle(player, puzzle.rating, solved)
-      saveRating(exercise, player)
+      saveRating(ratingKey, player)
     }
     lastChange = Math.round(player.r) - before
     done.add(puzzle.id)
@@ -1427,7 +1434,7 @@
     s.ratingMode = "drift"
     s.start = Math.max(LOWEST_RATING, Math.min(HIGHEST_RATING, rating))
     player = NEW_RATING(s.start)
-    saveRating(exercise, player)
+    saveRating(ratingKey, player)
     savePuzzleSettings(exercise, s)
     if (phase.value == READY) infoLines.value = settingsLines()
     if (speak) say(infoLines.value.join(". "))
