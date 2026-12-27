@@ -7546,12 +7546,180 @@ const phraseJson =
         "pt": "Não às cegas"
     },
     {
-        "en": "Play, learn and train. All free: no ads and no account.",
-        "es": "Juega, aprende y entrena. Todo gratis: sin anuncios y sin cuenta.",
-        "fr": "Jouez, apprenez et entraînez-vous. Tout est gratuit : sans publicité et sans compte.",
-        "de": "Spielen, lernen und trainieren. Alles kostenlos: ohne Werbung und ohne Konto.",
-        "it": "Gioca, impara e allenati. Tutto gratis: senza pubblicità e senza account.",
-        "pt": "Jogue, aprenda e treine. Tudo grátis: sem anúncios e sem conta."
+        "en": "Your puzzles, repertoires and games stay on your device, not on our servers. Nothing about you is collected to sell or to show you ads.",
+        "es": "Tus problemas, repertorios y partidas se quedan en tu dispositivo, no en nuestros servidores. No se recoge nada sobre ti para venderlo ni para mostrarte anuncios.",
+        "fr": "Vos problèmes, répertoires et parties restent sur votre appareil, pas sur nos serveurs. Rien n'est collecté sur vous pour être vendu ou pour vous montrer de la publicité.",
+        "de": "Ihre Aufgaben, Repertoires und Partien bleiben auf Ihrem Gerät, nicht auf unseren Servern. Über Sie wird nichts gesammelt, um es zu verkaufen oder Ihnen Werbung zu zeigen.",
+        "it": "I tuoi problemi, repertori e partite restano sul tuo dispositivo, non sui nostri server. Non viene raccolto nulla su di te da vendere o per mostrarti pubblicità.",
+        "pt": "Os seus problemas, repertórios e partidas ficam no seu aparelho, não nos nossos servidores. Nada sobre você é coletado para vender ou para mostrar anúncios."
+    },
+    {
+        "en": "ChessVis is in English, Spanish, French, German, Italian and Portuguese.",
+        "es": "ChessVis está en inglés, español, francés, alemán, italiano y portugués.",
+        "fr": "ChessVis existe en anglais, espagnol, français, allemand, italien et portugais.",
+        "de": "ChessVis gibt es auf Englisch, Spanisch, Französisch, Deutsch, Italienisch und Portugiesisch.",
+        "it": "ChessVis è in inglese, spagnolo, francese, tedesco, italiano e portoghese.",
+        "pt": "O ChessVis está em inglês, espanhol, francês, alemão, italiano e português."
+    },
+    {
+        "en": "ChessVis is the same program as Verbal Chess, which is played by voice. ChessVis is the part you use by touch.",
+        "es": "ChessVis es el mismo programa que Verbal Chess, que se juega con la voz. ChessVis es la parte que se usa con el dedo.",
+        "fr": "ChessVis est le même programme que Verbal Chess, qui se joue à la voix. ChessVis en est la partie qui s'utilise au toucher.",
+        "de": "ChessVis ist dasselbe Programm wie Verbal Chess, das per Stimme gespielt wird. ChessVis ist der Teil, den man per Berührung bedient.",
+        "it": "ChessVis è lo stesso programma di Verbal Chess, che si gioca con la voce. ChessVis è la parte che si usa con il tocco.",
+        "pt": "O ChessVis é o mesmo programa que o Verbal Chess, que se joga com a voz. O ChessVis é a parte que se usa com o toque."
+    },
+    {
+        "en": "And more · Learn & Endgames",
+        "es": "Y más · Aprender y finales",
+        "fr": "Et plus · Apprendre et finales",
+        "de": "Und mehr · Lernen & Endspiele",
+        "it": "E altro · Imparare e finali",
+        "pt": "E mais · Aprender e finais"
+    },
+    {
+        "en": "Learn from the first move, or from the classics",
+        "es": "Aprende desde la primera jugada, o de los clásicos",
+        "fr": "Apprenez dès le premier coup, ou avec les classiques",
+        "de": "Lernen Sie vom ersten Zug an oder von den Klassikern",
+        "it": "Impara dalla prima mossa, o dai classici",
+        "pt": "Aprenda desde o primeiro lance, ou com os clássicos"
+    },
+    {
+        "en": "New to chess? First Steps shows you the board, the pieces and how moves are written. Further on, play through two classic books by World Champions, and win or hold endgames taken from real games.",
+        "es": "¿Nuevo en el ajedrez? Primeros pasos te muestra el tablero, las piezas y cómo se escriben las jugadas. Más adelante, juega dos libros clásicos de campeones del mundo, y gana o salva finales tomados de partidas reales.",
+        "fr": "Vous débutez aux échecs ? Premiers pas vous montre l'échiquier, les pièces et la notation des coups. Ensuite, jouez deux livres classiques de champions du monde, et gagnez ou tenez des finales tirées de vraies parties.",
+        "de": "Neu beim Schach? Erste Schritte zeigt Ihnen das Brett, die Figuren und wie Züge geschrieben werden. Später spielen Sie zwei klassische Bücher von Weltmeistern durch und gewinnen oder halten Endspiele aus echten Partien.",
+        "it": "Nuovo agli scacchi? Primi passi ti mostra la scacchiera, i pezzi e come si scrivono le mosse. Più avanti, gioca due libri classici di campioni del mondo, e vinci o tieni finali presi da partite vere.",
+        "pt": "Novo no xadrez? Primeiros passos mostra o tabuleiro, as peças e como os lances são escritos. Mais adiante, jogue dois livros clássicos de campeões mundiais, e ganhe ou segure finais tirados de partidas reais."
+    },
+    {
+        "en": "First Steps, short lessons and five first openings",
+        "es": "Primeros pasos, lecciones cortas y cinco primeras aperturas",
+        "fr": "Premiers pas, courtes leçons et cinq premières ouvertures",
+        "de": "Erste Schritte, kurze Lektionen und fünf erste Eröffnungen",
+        "it": "Primi passi, brevi lezioni e cinque prime aperture",
+        "pt": "Primeiros passos, lições curtas e cinco primeiras aberturas"
+    },
+    {
+        "en": "Capablanca and Lasker, as 128 lessons you play",
+        "es": "Capablanca y Lasker, en 128 lecciones que se juegan",
+        "fr": "Capablanca et Lasker, en 128 leçons à jouer",
+        "de": "Capablanca und Lasker, als 128 Lektionen zum Spielen",
+        "it": "Capablanca e Lasker, in 128 lezioni da giocare",
+        "pt": "Capablanca e Lasker, em 128 lições para jogar"
+    },
+    {
+        "en": "Endgames from real games, blindfold if you like",
+        "es": "Finales de partidas reales, a ciegas si quieres",
+        "fr": "Des finales de vraies parties, à l'aveugle si vous voulez",
+        "de": "Endspiele aus echten Partien, auf Wunsch blind",
+        "it": "Finali di partite vere, alla cieca se vuoi",
+        "pt": "Finais de partidas reais, às cegas se quiser"
+    },
+    {
+        "en": "Exercises on real positions",
+        "es": "Ejercicios con posiciones reales",
+        "fr": "Des exercices sur des positions réelles",
+        "de": "Übungen mit echten Stellungen",
+        "it": "Esercizi su posizioni reali",
+        "pt": "Exercícios com posições reais"
+    },
+    {
+        "en": "Why Is It Free?",
+        "es": "¿Por qué es gratis?",
+        "fr": "Pourquoi est-ce gratuit ?",
+        "de": "Warum ist es kostenlos?",
+        "it": "Perché è gratis?",
+        "pt": "Por que é grátis?"
+    },
+    {
+        "en": "I got tired of trying to work out how to make money writing chess programs. I enjoy writing them far more than designing a freemium plan that makes sense.",
+        "es": "Me cansé de intentar averiguar cómo ganar dinero escribiendo programas de ajedrez. Disfruto mucho más escribiéndolos que diseñando un plan freemium que tenga sentido.",
+        "fr": "J'en ai eu assez de chercher comment gagner de l'argent en écrivant des programmes d'échecs. J'ai bien plus de plaisir à les écrire qu'à concevoir une formule freemium qui tienne debout.",
+        "de": "Ich war es leid, herauszufinden, wie man mit dem Schreiben von Schachprogrammen Geld verdient. Mir macht das Schreiben viel mehr Freude als das Austüfteln eines Freemium-Modells, das Sinn ergibt.",
+        "it": "Mi sono stancato di cercare di capire come guadagnare scrivendo programmi di scacchi. Mi piace molto di più scriverli che progettare un piano freemium che abbia senso.",
+        "pt": "Cansei de tentar descobrir como ganhar dinheiro escrevendo programas de xadrez. Gosto muito mais de escrevê-los do que de desenhar um plano freemium que faça sentido."
+    },
+    {
+        "en": "For some people, Verbal Chess is the only way they can play chess. I don't want them cut off from the game if the day comes when I can no longer work on it. That is why the code is public, under the MIT license.",
+        "es": "Para algunas personas, Verbal Chess es la única forma de jugar al ajedrez. No quiero que se queden sin el juego si llega el día en que yo ya no pueda trabajar en él. Por eso el código es público, con licencia MIT.",
+        "fr": "Pour certaines personnes, Verbal Chess est la seule façon de jouer aux échecs. Je ne veux pas qu'elles soient privées du jeu le jour où je ne pourrai plus y travailler. C'est pourquoi le code est public, sous licence MIT.",
+        "de": "Für manche Menschen ist Verbal Chess die einzige Möglichkeit, Schach zu spielen. Ich möchte nicht, dass sie vom Spiel abgeschnitten werden, wenn ich eines Tages nicht mehr daran arbeiten kann. Deshalb ist der Code öffentlich, unter der MIT-Lizenz.",
+        "it": "Per alcune persone, Verbal Chess è l'unico modo per giocare a scacchi. Non voglio che restino senza il gioco se arriverà il giorno in cui non potrò più lavorarci. Per questo il codice è pubblico, con licenza MIT.",
+        "pt": "Para algumas pessoas, o Verbal Chess é a única forma de jogar xadrez. Não quero que fiquem sem o jogo se chegar o dia em que eu não puder mais trabalhar nele. Por isso o código é público, com licença MIT."
+    },
+    {
+        "en": "And frankly, if being free and open gets these programs the community of players they deserve, I will be very happy.",
+        "es": "Y, sinceramente, si ser gratis y abierto les da a estos programas la comunidad de jugadores que merecen, seré muy feliz.",
+        "fr": "Et franchement, si le fait d'être gratuits et ouverts donne à ces programmes la communauté de joueurs qu'ils méritent, j'en serai très heureux.",
+        "de": "Und ehrlich gesagt: Wenn kostenlos und offen diesen Programmen die Spielergemeinschaft bringt, die sie verdienen, bin ich sehr glücklich.",
+        "it": "E francamente, se essere gratuiti e aperti darà a questi programmi la comunità di giocatori che meritano, ne sarò molto felice.",
+        "pt": "E, francamente, se ser grátis e aberto der a estes programas a comunidade de jogadores que merecem, ficarei muito feliz."
+    },
+    {
+        "en": "Free. No ads. No registration. Open source (MIT license).",
+        "es": "Gratis. Sin anuncios. Sin registro. Código abierto (licencia MIT).",
+        "fr": "Gratuit. Sans publicité. Sans inscription. Code source ouvert (licence MIT).",
+        "de": "Kostenlos. Keine Werbung. Keine Registrierung. Quelloffen (MIT-Lizenz).",
+        "it": "Gratis. Senza pubblicità. Senza registrazione. Open source (licenza MIT).",
+        "pt": "Grátis. Sem anúncios. Sem cadastro. Código aberto (licença MIT)."
+    },
+    {
+        "en": "Free. No Ads. No Registration. Open Source.",
+        "es": "Gratis. Sin anuncios. Sin registro. Código abierto.",
+        "fr": "Gratuit. Sans publicité. Sans inscription. Code ouvert.",
+        "de": "Kostenlos. Keine Werbung. Keine Registrierung. Quelloffen.",
+        "it": "Gratis. Senza pubblicità. Senza registrazione. Open source.",
+        "pt": "Grátis. Sem anúncios. Sem cadastro. Código aberto."
+    },
+    {
+        "en": "All of it. Nothing to buy, no subscription, and no daily limit on puzzles, endgames or openings.",
+        "es": "Todo. Nada que comprar, sin suscripción y sin límite diario de problemas, finales o aperturas.",
+        "fr": "Tout. Rien à acheter, pas d'abonnement et aucune limite quotidienne de problèmes, de finales ou d'ouvertures.",
+        "de": "Alles. Nichts zu kaufen, kein Abo und kein Tageslimit für Aufgaben, Endspiele oder Eröffnungen.",
+        "it": "Tutto. Niente da comprare, nessun abbonamento e nessun limite giornaliero di problemi, finali o aperture.",
+        "pt": "Tudo. Nada para comprar, sem assinatura e sem limite diário de problemas, finais ou aberturas."
+    },
+    {
+        "en": "No Ads",
+        "es": "Sin anuncios",
+        "fr": "Sans publicité",
+        "de": "Keine Werbung",
+        "it": "Senza pubblicità",
+        "pt": "Sem anúncios"
+    },
+    {
+        "en": "None, anywhere. Nothing between you and the board.",
+        "es": "Ninguno, en ningún sitio. Nada entre tú y el tablero.",
+        "fr": "Aucune, nulle part. Rien entre vous et l'échiquier.",
+        "de": "Keine, nirgends. Nichts zwischen Ihnen und dem Brett.",
+        "it": "Nessuna, da nessuna parte. Niente tra te e la scacchiera.",
+        "pt": "Nenhum, em lugar nenhum. Nada entre você e o tabuleiro."
+    },
+    {
+        "en": "No Registration",
+        "es": "Sin registro",
+        "fr": "Sans inscription",
+        "de": "Keine Registrierung",
+        "it": "Senza registrazione",
+        "pt": "Sem cadastro"
+    },
+    {
+        "en": "No account, no email and no password. Open it and play.",
+        "es": "Sin cuenta, sin correo y sin contraseña. Ábrelo y juega.",
+        "fr": "Pas de compte, pas d'e-mail, pas de mot de passe. Ouvrez et jouez.",
+        "de": "Kein Konto, keine E-Mail, kein Passwort. Öffnen und spielen.",
+        "it": "Nessun account, nessuna email, nessuna password. Apri e gioca.",
+        "pt": "Sem conta, sem e-mail e sem senha. Abra e jogue."
+    },
+    {
+        "en": "And It Has All of This",
+        "es": "Y tiene todo esto",
+        "fr": "Et il y a tout cela",
+        "de": "Und das alles ist drin",
+        "it": "E ha tutto questo",
+        "pt": "E tem tudo isto"
     },
     {
         "en": "Verbal Chess isn't just voice-controlled. It's a complete chess program: play, learn and train, by voice, by touch, or both.",
@@ -7666,28 +7834,12 @@ const phraseJson =
         "pt": "Traga as suas partidas do Lichess e do Chess.com e veja onde cada uma virou. Ou compartilhe um tabuleiro com o seu treinador e conversem enquanto jogam."
     },
     {
-        "en": "Free, Private and Open",
-        "es": "Gratis, privado y abierto",
-        "fr": "Gratuit, privé et ouvert",
-        "de": "Kostenlos, privat und offen",
-        "it": "Gratuito, privato e aperto",
-        "pt": "Grátis, privado e aberto"
-    },
-    {
         "en": "Free",
         "es": "Gratis",
         "fr": "Gratuit",
         "de": "Kostenlos",
         "it": "Gratis",
         "pt": "Grátis"
-    },
-    {
-        "en": "No ads, nothing to buy and no account to create.",
-        "es": "Sin anuncios, nada que comprar y ninguna cuenta que crear.",
-        "fr": "Pas de publicité, rien à acheter et aucun compte à créer.",
-        "de": "Keine Werbung, nichts zu kaufen und kein Konto anzulegen.",
-        "it": "Niente pubblicità, niente da comprare e nessun account da creare.",
-        "pt": "Sem anúncios, nada para comprar e nenhuma conta para criar."
     },
     {
         "en": "Private",
@@ -9384,14 +9536,6 @@ const phraseJson =
     "de": "Spiel eine schnelle Partie in deiner Arbeitspause",
     "it": "Fai una partita veloce durante la pausa al lavoro",
     "pt": "Aproveite o intervalo no trabalho para jogar uma partida rápida"
-  },
-  {
-    "en": "What you can do with Verbal Chess",
-    "es": "Lo que puedes hacer con Verbal Chess",
-    "fr": "Ce que vous pouvez faire avec Verbal Chess",
-    "de": "Was du mit Verbal Chess machen kannst",
-    "it": "Cosa puoi fare con Verbal Chess",
-    "pt": "O que você pode fazer com o Verbal Chess"
   },
   {
     "en": "Play Against the Computer",
@@ -13666,22 +13810,6 @@ const phraseJson =
         "de": "Die Meister zu studieren ist eine schöne Theorie. In Wirklichkeit spielen sie nicht wie wir. Der ChessVis-Explorer beruht auf 200 Millionen echten Partien, nach Wertung sortiert, damit du dich auf die Züge vorbereitest, die deine Gegner wirklich spielen.",
         "it": "Studiare i maestri è una bella teoria. In realtà, non giocano come noi. L'esploratore di ChessVis si basa su 200 milioni di partite vere, ordinate per punteggio, così ti prepari alle mosse che i tuoi avversari giocheranno davvero.",
         "pt": "Estudar os mestres é uma bela teoria. Na prática, eles não jogam como nós. O explorador do ChessVis é feito com 200 milhões de partidas reais, separadas por rating, para você se preparar para os lances que seus adversários vão jogar de verdade."
-    },
-    {
-        "en": "No subscription. No cost. No account.",
-        "es": "Sin suscripción. Sin coste. Sin cuenta.",
-        "fr": "Pas d'abonnement. Aucun coût. Pas de compte.",
-        "de": "Kein Abo. Keine Kosten. Kein Konto.",
-        "it": "Nessun abbonamento. Nessun costo. Nessun account.",
-        "pt": "Sem assinatura. Sem custo. Sem conta."
-    },
-    {
-        "en": "Your puzzles, repertoires and games are kept on your device, not on our servers. Want them on your other devices too? Dropbox sync keeps them in step.",
-        "es": "Tus problemas, repertorios y partidas se guardan en tu dispositivo, no en nuestros servidores. ¿Los quieres también en tus otros dispositivos? La sincronización con Dropbox los mantiene al día.",
-        "fr": "Vos problèmes, répertoires et parties sont conservés sur votre appareil, pas sur nos serveurs. Vous les voulez aussi sur vos autres appareils ? La synchronisation Dropbox les garde à jour.",
-        "de": "Deine Aufgaben, Repertoires und Partien bleiben auf deinem Gerät, nicht auf unseren Servern. Du willst sie auch auf deinen anderen Geräten? Die Dropbox-Synchronisierung hält sie auf demselben Stand.",
-        "it": "I tuoi problemi, repertori e partite restano sul tuo dispositivo, non sui nostri server. Li vuoi anche sugli altri tuoi dispositivi? La sincronizzazione Dropbox li tiene allineati.",
-        "pt": "Seus problemas, repertórios e partidas ficam no seu dispositivo, não nos nossos servidores. Quer tê-los também nos seus outros dispositivos? A sincronização com o Dropbox mantém tudo em dia."
     },
     {
         "en": "Start where you are.",

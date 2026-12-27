@@ -151,13 +151,16 @@ export function translateEnglishWords(string,isWordList,asIs) {
   return (outputString)
 }
 
-export function translatePhrase(string) {
+// keepName: leave "Verbal Chess" as it is in the ChessVis build too, for the few lines that
+// speak of Verbal Chess itself (the ChessVis landing page's "Why Is It Free?")
+export function translatePhrase(string, keepName) {
+  const named = keepName ? (text) => text : brand
   if (languageInUse == "en")
-    return brand(kidsWords(string))         // (Fun Text, when it's on)
+    return named(kidsWords(string))         // (Fun Text, when it's on)
   const oneString = phraseMap.get(string)
   if (oneString == null)
-      return brand(string.toUpperCase())
-  return brand(oneString)
+      return named(string.toUpperCase())
+  return named(oneString)
 }
 
 export function setTranslationLanguage(language) {
