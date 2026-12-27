@@ -150,6 +150,32 @@
       </div>
     </div>
 
+    <!-- free, no ads, no registration, open source: said first, right under the top of the page
+         (Henry, Dec 27: play it up), and then "And it has": every part of the program -->
+    <div class="white_background">
+      <div :class="isWide ? 'big_font' : 'big_font_small_screen'" class="text_centered section_padding_top">{{ factsHeading }}</div>
+      <div class="feature_cards fact_cards">
+        <div class="feature_card fact_card" v-for="fact in facts" :key="fact[0]">
+          <div class="medium_font stacked_item_heading_spacing">{{ fact[0] }}</div>
+          <div class="small_font">{{ fact[1] }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- What you can do with Verbal Chess: every part of the program, as cards (Dec 27: the page had
+         only the three ways to play, from before Learn, Puzzles, Openings and Visualization came in).
+         One block for wide and narrow screens. -->
+    <div class="white_background">
+      <div :class="isWide ? 'big_font' : 'big_font_small_screen'" class="text_centered section_padding_top">{{ whatYouCanDoHeading }}</div>
+      <div class="small_font text_centered wide_margin">{{ whatYouCanDoSubHeading }}</div>
+      <div class="feature_cards">
+        <div class="feature_card" v-for="card in whatYouCanDo" :key="card[0]">
+          <div class="medium_font stacked_item_heading_spacing">{{ card[0] }}</div>
+          <div class="small_font">{{ card[1] }}</div>
+        </div>
+      </div>
+    </div>
+
     <!-- Play While Doing Other Things -->
 
     <div id="features" class="dark_tan_background">
@@ -291,20 +317,6 @@
         </div>
       </div>
     </div> -->
-
-    <!-- What you can do with Verbal Chess: every part of the program, as cards (Dec 27: the page had
-         only the three ways to play, from before Learn, Puzzles, Openings and Visualization came in).
-         One block for wide and narrow screens. -->
-    <div class="white_background">
-      <div :class="isWide ? 'big_font' : 'big_font_small_screen'" class="text_centered section_padding_top">{{ whatYouCanDoHeading }}</div>
-      <div class="small_font text_centered wide_margin">{{ whatYouCanDoSubHeading }}</div>
-      <div class="feature_cards">
-        <div class="feature_card" v-for="card in whatYouCanDo" :key="card[0]">
-          <div class="medium_font stacked_item_heading_spacing">{{ card[0] }}</div>
-          <div class="small_font">{{ card[1] }}</div>
-        </div>
-      </div>
-    </div>
 
     <!-- see verbal chess in action -->
     <div id="videos" class="dark_tan_background">
@@ -482,17 +494,6 @@
       </div>
 
     </div> -->
-
-    <!-- free, private, six languages, open source -->
-    <div class="white_background">
-      <div :class="isWide ? 'big_font' : 'big_font_small_screen'" class="text_centered section_padding_top">{{ factsHeading }}</div>
-      <div class="feature_cards fact_cards">
-        <div class="feature_card fact_card" v-for="fact in facts" :key="fact[0]">
-          <div class="medium_font stacked_item_heading_spacing">{{ fact[0] }}</div>
-          <div class="small_font">{{ fact[1] }}</div>
-        </div>
-      </div>
-    </div>
 
     <!-- last bit -->
 
@@ -817,7 +818,7 @@
       chessForAllDetail3.value =translatePhrase("Bring chess to players who previously couldn't enjoy it")
       chessForAllDetail4.value =translatePhrase("Play chess anywhere your hands are busy")
 
-      whatYouCanDoHeading.value =translatePhrase("What you can do with Verbal Chess")
+      whatYouCanDoHeading.value = translatePhrase("And It Has All of This")
       whatYouCanDoSubHeading.value =translatePhrase("Verbal Chess isn't just voice-controlled. It's a complete chess program: play, learn and train, by voice, by touch, or both.")
       const T = translatePhrase
       whatYouCanDo.value = [
@@ -831,14 +832,16 @@
         [T("Build Your Openings"), T("See what players at your level really play, build your own repertoire, and keep it fresh with a daily drill.")],
         [T("Learn from Your Own Games"), T("Bring in your games from Lichess and Chess.com and see where each one turned. Or share a board with your coach and talk as you play.")],
       ]
-      factsHeading.value = T("Free, Private and Open")
+      factsHeading.value = T("Free. No Ads. No Registration. Open Source.")
       facts.value = [
-        [T("Free"), T("No ads, nothing to buy and no account to create.")],
+        [T("Free"), T("All of it. Nothing to buy, no subscription, and no daily limit on puzzles, endgames or openings.")],
+        [T("No Ads"), T("None, anywhere. Nothing between you and the board.")],
+        [T("No Registration"), T("No account, no email and no password. Open it and play.")],
+        [T("Open Source"), T("The code is public under the MIT license. Anyone can read it, check it or build on it.")],
         [T("Private"), T("What you say to play is understood on your device. It isn't recorded or sent to us. Your games and progress stay on your device too.")],
         [T("Six Languages"), T("Verbal Chess listens and speaks in English, Spanish, French, German, Italian and Portuguese.")],
-        [T("Open Source"), T("The code is public under the MIT license. Anyone can read it, check it or build on it.")],
       ]
-      heroFree.value = T("Play, learn and train. All free: no ads and no account.")
+      heroFree.value = T("Free. No ads. No registration. Open source (MIT license).")
       blindfold.value = {
         heading : translatePhrase("Learn to Play Without Seeing the Board"),
         intro : translatePhrase("Blindfold chess isn't a trick for masters. It's a skill you build a step at a time, and it helps you see further in every game you play."),
@@ -1163,7 +1166,7 @@ function processWords(text) {
   color : black;
 }
 .fact_cards {
-  grid-template-columns : repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns : repeat(auto-fit, minmax(280px, 1fr));
 }
 .hero_free {
   margin-top : 6px;

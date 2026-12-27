@@ -7546,12 +7546,68 @@ const phraseJson =
         "pt": "Não às cegas"
     },
     {
-        "en": "Play, learn and train. All free: no ads and no account.",
-        "es": "Juega, aprende y entrena. Todo gratis: sin anuncios y sin cuenta.",
-        "fr": "Jouez, apprenez et entraînez-vous. Tout est gratuit : sans publicité et sans compte.",
-        "de": "Spielen, lernen und trainieren. Alles kostenlos: ohne Werbung und ohne Konto.",
-        "it": "Gioca, impara e allenati. Tutto gratis: senza pubblicità e senza account.",
-        "pt": "Jogue, aprenda e treine. Tudo grátis: sem anúncios e sem conta."
+        "en": "Free. No ads. No registration. Open source (MIT license).",
+        "es": "Gratis. Sin anuncios. Sin registro. Código abierto (licencia MIT).",
+        "fr": "Gratuit. Sans publicité. Sans inscription. Code source ouvert (licence MIT).",
+        "de": "Kostenlos. Keine Werbung. Keine Registrierung. Quelloffen (MIT-Lizenz).",
+        "it": "Gratis. Senza pubblicità. Senza registrazione. Open source (licenza MIT).",
+        "pt": "Grátis. Sem anúncios. Sem cadastro. Código aberto (licença MIT)."
+    },
+    {
+        "en": "Free. No Ads. No Registration. Open Source.",
+        "es": "Gratis. Sin anuncios. Sin registro. Código abierto.",
+        "fr": "Gratuit. Sans publicité. Sans inscription. Code ouvert.",
+        "de": "Kostenlos. Keine Werbung. Keine Registrierung. Quelloffen.",
+        "it": "Gratis. Senza pubblicità. Senza registrazione. Open source.",
+        "pt": "Grátis. Sem anúncios. Sem cadastro. Código aberto."
+    },
+    {
+        "en": "All of it. Nothing to buy, no subscription, and no daily limit on puzzles, endgames or openings.",
+        "es": "Todo. Nada que comprar, sin suscripción y sin límite diario de problemas, finales o aperturas.",
+        "fr": "Tout. Rien à acheter, pas d'abonnement et aucune limite quotidienne de problèmes, de finales ou d'ouvertures.",
+        "de": "Alles. Nichts zu kaufen, kein Abo und kein Tageslimit für Aufgaben, Endspiele oder Eröffnungen.",
+        "it": "Tutto. Niente da comprare, nessun abbonamento e nessun limite giornaliero di problemi, finali o aperture.",
+        "pt": "Tudo. Nada para comprar, sem assinatura e sem limite diário de problemas, finais ou aberturas."
+    },
+    {
+        "en": "No Ads",
+        "es": "Sin anuncios",
+        "fr": "Sans publicité",
+        "de": "Keine Werbung",
+        "it": "Senza pubblicità",
+        "pt": "Sem anúncios"
+    },
+    {
+        "en": "None, anywhere. Nothing between you and the board.",
+        "es": "Ninguno, en ningún sitio. Nada entre tú y el tablero.",
+        "fr": "Aucune, nulle part. Rien entre vous et l'échiquier.",
+        "de": "Keine, nirgends. Nichts zwischen Ihnen und dem Brett.",
+        "it": "Nessuna, da nessuna parte. Niente tra te e la scacchiera.",
+        "pt": "Nenhum, em lugar nenhum. Nada entre você e o tabuleiro."
+    },
+    {
+        "en": "No Registration",
+        "es": "Sin registro",
+        "fr": "Sans inscription",
+        "de": "Keine Registrierung",
+        "it": "Senza registrazione",
+        "pt": "Sem cadastro"
+    },
+    {
+        "en": "No account, no email and no password. Open it and play.",
+        "es": "Sin cuenta, sin correo y sin contraseña. Ábrelo y juega.",
+        "fr": "Pas de compte, pas d'e-mail, pas de mot de passe. Ouvrez et jouez.",
+        "de": "Kein Konto, keine E-Mail, kein Passwort. Öffnen und spielen.",
+        "it": "Nessun account, nessuna email, nessuna password. Apri e gioca.",
+        "pt": "Sem conta, sem e-mail e sem senha. Abra e jogue."
+    },
+    {
+        "en": "And It Has All of This",
+        "es": "Y tiene todo esto",
+        "fr": "Et il y a tout cela",
+        "de": "Und das alles ist drin",
+        "it": "E ha tutto questo",
+        "pt": "E tem tudo isto"
     },
     {
         "en": "Verbal Chess isn't just voice-controlled. It's a complete chess program: play, learn and train, by voice, by touch, or both.",
@@ -7666,28 +7722,12 @@ const phraseJson =
         "pt": "Traga as suas partidas do Lichess e do Chess.com e veja onde cada uma virou. Ou compartilhe um tabuleiro com o seu treinador e conversem enquanto jogam."
     },
     {
-        "en": "Free, Private and Open",
-        "es": "Gratis, privado y abierto",
-        "fr": "Gratuit, privé et ouvert",
-        "de": "Kostenlos, privat und offen",
-        "it": "Gratuito, privato e aperto",
-        "pt": "Grátis, privado e aberto"
-    },
-    {
         "en": "Free",
         "es": "Gratis",
         "fr": "Gratuit",
         "de": "Kostenlos",
         "it": "Gratis",
         "pt": "Grátis"
-    },
-    {
-        "en": "No ads, nothing to buy and no account to create.",
-        "es": "Sin anuncios, nada que comprar y ninguna cuenta que crear.",
-        "fr": "Pas de publicité, rien à acheter et aucun compte à créer.",
-        "de": "Keine Werbung, nichts zu kaufen und kein Konto anzulegen.",
-        "it": "Niente pubblicità, niente da comprare e nessun account da creare.",
-        "pt": "Sem anúncios, nada para comprar e nenhuma conta para criar."
     },
     {
         "en": "Private",
@@ -9384,14 +9424,6 @@ const phraseJson =
     "de": "Spiel eine schnelle Partie in deiner Arbeitspause",
     "it": "Fai una partita veloce durante la pausa al lavoro",
     "pt": "Aproveite o intervalo no trabalho para jogar uma partida rápida"
-  },
-  {
-    "en": "What you can do with Verbal Chess",
-    "es": "Lo que puedes hacer con Verbal Chess",
-    "fr": "Ce que vous pouvez faire avec Verbal Chess",
-    "de": "Was du mit Verbal Chess machen kannst",
-    "it": "Cosa puoi fare con Verbal Chess",
-    "pt": "O que você pode fazer com o Verbal Chess"
   },
   {
     "en": "Play Against the Computer",
