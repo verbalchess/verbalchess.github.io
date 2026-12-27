@@ -36,7 +36,7 @@ import { importRun } from '@/composables/visualizationProgress.js'
 import { storage } from '@/composables/profileStorage.js'
 import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 import { inNativeApp } from '@/composables/nativeBridge.js'
-import { reportImport } from '@/composables/importPing.js'
+import { reportCaughtError } from '@/composables/errorReports.js'
 
 const SERVER = "https://www.chessvis.com/"
 const COOKIE_KEY = "chessvisCookie"          // this device only (not synced)
@@ -195,9 +195,7 @@ export function autoPullOldChessvis() {
     return null
   try { if (storage.getItem(AUTO_KEY) == "yes") return null } catch (e) { return null }
   if (!autoPull) {
-    const guest = oldChessvisUser().guest, started = Date.now()
     autoPull = pullChessvisData(true).then((result) => {
-      reportImport({ ...result, guest, seconds : Math.round((Date.now() - started) / 1000) })
       if (!result.error)
         try {
           storage.setItem(AUTO_KEY, "yes")
@@ -541,6 +539,7 @@ export async function pullChessvisData(automatic = false) {
     return await pullData(automatic)
   } catch (e) {
     console.warn("ChessVis data:", e)
+    reportCaughtError(e, "ChessvisImportError")     // an ordinary error report: there is no other word of it
     return { error : "app" }
   }
 }

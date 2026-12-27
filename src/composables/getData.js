@@ -9,8 +9,8 @@ import axios from "axios";
 // /redirect.php. When the old apps are wound down, those two screens and useGetData() go.
 //
 // The other calls to a server don't come through here: the old players' data
-// (chessvisImport.js), the recorded voices (App.vue requestMp3) and the two reports
-// (usagePing.js, importPing.js). The rest of this file is for Lichess.
+// (chessvisImport.js), the recorded voices (App.vue requestMp3) and the daily count
+// (usagePing.js). The rest of this file is for Lichess.
 
 export function useGetData(programName, fieldData, processJsonResponse) {
 

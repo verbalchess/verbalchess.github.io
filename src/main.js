@@ -15,7 +15,7 @@ import { version } from '../package.json'
 
 import HoneybadgerVue from '@honeybadger-io/vue'
 import { startAppUpdates } from '@/composables/appUpdate.js'
-import { errorReportsAllowed } from '@/composables/errorReports.js'
+import { errorReportsAllowed, setErrorReporter } from '@/composables/errorReports.js'
 
 import { IonicVue } from '@ionic/vue';
 
@@ -110,6 +110,7 @@ if (import.meta.env.MODE === 'production') {
   console.log("**** this is production with HoneyBadger Error Trapping")
   app.use(HoneybadgerVue, honeybadgerConfig)
   app.config.globalProperties.$honeybadger?.beforeNotify(reportThis)
+  setErrorReporter(app.config.globalProperties.$honeybadger)
 }
 else {
   console.log("**** this is DEVELOPMENT")

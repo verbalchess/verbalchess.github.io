@@ -199,10 +199,9 @@ program makes to the ChessVis server (the PHP is in a separate, private reposito
 | `chessvis_login.php`, `chessvis_password_reset_code.php`, `chessvis_password_reset_verify_check.php`, `chessvis_password_reset_with_code.php` | `chessvisImport.js` | the sign-in form shown when that data can't be fetched without one |
 | `get_mp3_cached.php` | `App.vue` (`requestMp3`) | the recorded voices, on our own addresses only |
 | `app_usage_ping.php` | `usagePing.js` | one count a day: a device used the program (no name, no id) |
-| `app_import_ping.php` | `importPing.js` | how the move of old data went (counts only) |
 | `/redirect.php` (`process8a_password_reset.php`, `process_email_verification.php`) | `getData.js`, `views/Urlactions/` | links in the old phone apps' emails, at www.verbalchess.fun only; they go when the old apps do |
 
-The recorded voices and the two reports run only on our own addresses; a copy of the
+The recorded voices and the daily count run only on our own addresses; a copy of the
 program somewhere else uses the device's voices and reports nothing. Lichess and Dropbox
 are reached directly from the browser.
 
