@@ -150,6 +150,8 @@
   const whys = [
     ["Built different from the start", "ChessVis didn't start by copying other chess apps. It started by asking what visualization training should actually look like, and built the tools to answer that question. No other app has Visualized Puzzles or Who's Guarding Whom, because no other app started from the same place."],
     ["Real games, at your rating", "Studying the masters is a nice theory. In reality, they don't play like us. The ChessVis explorer is built from 200 million real games, sorted by rating, so you prepare for the moves your opponents will actually play."],
+    // (Henry, Dec 27: talk up the blindfold stepping stones. The wording is in outreach/blindfold-wording.md)
+    ["Blindfold training in five steps", "Blindfold chess is a skill you build a step at a time: every piece the same color, then plain discs, then an empty board. Use the same steps for puzzles, endgames, your openings and whole games."],
     ["No subscription. No cost. No account.", "Your puzzles, repertoires and games are kept on your device, not on our servers. Want them on your other devices too? Dropbox sync keeps them in step."],
   ]
   const capital = (w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w

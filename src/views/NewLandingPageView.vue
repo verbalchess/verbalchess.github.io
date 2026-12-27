@@ -62,6 +62,7 @@
         <div class="small_font small_font_extra_margin">
           {{ heroSubheading }}
         </div>
+        <div class="small_font hero_free">{{ heroFree }}</div>
         <!-- the way in: with voice, or touch only (from the main menu: back) -->
         <LandingChoices v-if="!fromMainPage && newApps" :key="languageInUse" @choose="onClick" />
         <div v-else-if="!fromMainPage" class="start-buttons">
@@ -109,6 +110,7 @@
         <div class="smaller_font small_font_extra_margin">
           {{ heroSubheading }}
         </div>
+        <div class="smaller_font hero_free">{{ heroFree }}</div>
         
         <!-- the way in: with voice, or touch only (from the main menu: back) -->
         <LandingChoices v-if="!fromMainPage && newApps" :key="languageInUse" @choose="onClick" />
@@ -290,109 +292,16 @@
       </div>
     </div> -->
 
-    <!-- What you can do with Verbal Chess, Chess Board -->
+    <!-- What you can do with Verbal Chess: every part of the program, as cards (Dec 27: the page had
+         only the three ways to play, from before Learn, Puzzles, Openings and Visualization came in).
+         One block for wide and narrow screens. -->
     <div class="white_background">
-
-      <!-- WIDE -->
-
-      <div v-show="isWide">
-
-        <div class="big_font text_centered section_padding_top">
-          {{ whatYouCanDoHeading }}
-        </div>
-        <div class="small_font text_centered">
-          {{ whatYouCanDoSubHeading }}
-        </div>
-        <ion-grid>
-          <ion-row>    
-            <ion-col size="5">
-              <img alt="chess king on the beach" src="/img/landing_page/chess_board.png" />
-            </ion-col>
-            <ion-col size="7">
-              <div>
-                <ion-grid>
-                  <ion-row class="dark_tan_background stacked_item_spacing">
-                    <ion-col size="2">
-                      <img alt="icon play computer" src="/img/landing_page/icon_play_against_computer.png" />
-                    </ion-col>
-                    <ion-col>
-                      <div class="medium_font stacked_item_heading_spacing">
-                        {{ whatYouCanDo1 }}
-                      </div>
-                      <div class="smaller_font">
-                        {{ whatYouCanDo1detail }}
-                      </div>
-                    </ion-col>
-                  </ion-row>
-                  <ion-row class="dark_tan_background stacked_item_spacing">
-                    <ion-col size="2">
-                      <img alt="icon play lichess" src="/img/landing_page/icon_play_lichess.png" />
-                    </ion-col>
-                    <ion-col>
-                      <div class="medium_font stacked_item_heading_spacing">
-                        {{ whatYouCanDo2 }}
-                      </div>
-                      <div class="smaller_font">
-                        {{ whatYouCanDo2detail }}
-                      </div>
-                    </ion-col>
-                  </ion-row>
-                  <ion-row class="dark_tan_background stacked_item_spacing">
-                    <ion-col size="2">
-                      <img alt="icon play lichess" src="/img/landing_page/icon_blindfold_no_hearts.png" />
-                    </ion-col>
-                    <ion-col>
-                      <div class="medium_font stacked_item_heading_spacing">
-                        {{ whatYouCanDo3 }}
-                      </div>
-                      <div class="smaller_font">
-                        {{ whatYouCanDo3detail }}
-                      </div>
-                    </ion-col>
-                  </ion-row>
-                </ion-grid>
-              </div>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
-      </div>
-
-      <!-- NARROW -->
-
-      <div v-show="!isWide" class="padding_extra_bottom text_centered">
-        <div class="big_font_small_screen text_centered section_padding_top">
-          {{ whatYouCanDoHeading }}
-        </div>
-        <div class="smaller_font ">
-          {{ whatYouCanDoSubHeading }}
-        </div>
-        <img width="200" height="200" alt="chess king on the beach" src="/img/landing_page/chess_board.png" />
-        <div class="dark_tan_background stacked_item_spacing text_centered litte_extra_top_bottom not_wide_margins">
-            <img width="50" height="50" alt="icon play computer" src="/img/landing_page/icon_play_against_computer.png" />
-            <div class="medium_font stacked_item_heading_spacing">
-              {{ whatYouCanDo1 }}
-            </div>
-            <div class="smaller_font">
-              {{ whatYouCanDo1detail }}
-            </div>
-        </div>
-        <div class="dark_tan_background stacked_item_spacing text_centered litte_extra_top_bottom not_wide_margins">
-            <img width="50" height="50" alt="icon play lichess" src="/img/landing_page/icon_play_lichess.png" />
-            <div class="medium_font stacked_item_heading_spacing">
-              {{ whatYouCanDo2 }}
-            </div>
-            <div class="smaller_font">
-              {{ whatYouCanDo2detail }}
-            </div>
-        </div>
-        <div class="dark_tan_background stacked_item_spacing text_centered litte_extra_top_bottom not_wide_margins">
-            <img width="50" height="50" alt="icon play lichess" src="/img/landing_page/icon_blindfold_no_hearts.png" />
-            <div class="medium_font stacked_item_heading_spacing">
-              {{ whatYouCanDo3 }}
-            </div>
-            <div class="smaller_font">
-              {{ whatYouCanDo3detail }}
-            </div>
+      <div :class="isWide ? 'big_font' : 'big_font_small_screen'" class="text_centered section_padding_top">{{ whatYouCanDoHeading }}</div>
+      <div class="small_font text_centered wide_margin">{{ whatYouCanDoSubHeading }}</div>
+      <div class="feature_cards">
+        <div class="feature_card" v-for="card in whatYouCanDo" :key="card[0]">
+          <div class="medium_font stacked_item_heading_spacing">{{ card[0] }}</div>
+          <div class="small_font">{{ card[1] }}</div>
         </div>
       </div>
     </div>
@@ -465,6 +374,28 @@
           </ion-col>
         </ion-row>
       </ion-grid>
+    </div>
+
+     <!-- blindfold training: the five stepping stones and where they are (Henry, Dec 27:
+          "We need to talk this up!"). One block for wide and narrow screens. -->
+    <div class="blindfold_section">
+      <div :class="isWide ? 'big_font' : 'big_font_small_screen'" class="text_centered section_padding_top">{{ blindfold.heading }}</div>
+      <div class="small_font text_centered wide_margin">{{ blindfold.intro }}</div>
+      <div class="blindfold_columns">
+        <div class="blindfold_column">
+          <div class="medium_font">{{ blindfold.stepsTitle }}</div>
+          <ol>
+            <li v-for="step in blindfold.steps" :key="step[0]"><b>{{ step[0] }}.</b> {{ step[1] }}</li>
+          </ol>
+        </div>
+        <div class="blindfold_column">
+          <div class="medium_font">{{ blindfold.waysTitle }}</div>
+          <ul>
+            <li v-for="way in blindfold.ways" :key="way">{{ way }}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="small_font text_centered wide_margin">{{ blindfold.lost }} {{ blindfold.voice }}</div>
     </div>
 
      <!-- why verbal chess is unique -->
@@ -551,6 +482,17 @@
       </div>
 
     </div> -->
+
+    <!-- free, private, six languages, open source -->
+    <div class="white_background">
+      <div :class="isWide ? 'big_font' : 'big_font_small_screen'" class="text_centered section_padding_top">{{ factsHeading }}</div>
+      <div class="feature_cards fact_cards">
+        <div class="feature_card fact_card" v-for="fact in facts" :key="fact[0]">
+          <div class="medium_font stacked_item_heading_spacing">{{ fact[0] }}</div>
+          <div class="small_font">{{ fact[1] }}</div>
+        </div>
+      </div>
+    </div>
 
     <!-- last bit -->
 
@@ -757,12 +699,12 @@
 
   const whatYouCanDoHeading = ref("")
   const whatYouCanDoSubHeading = ref("")
-  const whatYouCanDo1 = ref("")
-  const whatYouCanDo1detail = ref("")
-  const whatYouCanDo2 = ref("")
-  const whatYouCanDo2detail = ref("")
-  const whatYouCanDo3 = ref("")
-  const whatYouCanDo3detail = ref("")
+  const whatYouCanDo = ref([])        // [title, text] for each card
+  const factsHeading = ref("")
+  const facts = ref([])
+  const heroFree = ref("")
+  // blindfold training (the wording is in outreach/blindfold-wording.md, verbalchess-docs)
+  const blindfold = ref({ heading : "", intro : "", stepsTitle : "", steps : [], waysTitle : "", ways : [], lost : "", voice : "" })
  
   const whyUniqueHeading = ref("")
   const whyUniqueSubheading = ref("")
@@ -876,13 +818,42 @@
       chessForAllDetail4.value =translatePhrase("Play chess anywhere your hands are busy")
 
       whatYouCanDoHeading.value =translatePhrase("What you can do with Verbal Chess")
-      whatYouCanDoSubHeading.value =translatePhrase("Verbal Chess isn't just voice-controlled -- it's a complete chess experience. Play your way.")
-      whatYouCanDo1.value =translatePhrase("Play Against the Computer")
-      whatYouCanDo1detail.value =translatePhrase("From beginner-friendly levels to world-champion strength engines -- train, practice, and grow at your pace")
-      whatYouCanDo2.value =translatePhrase("Play Online with the World")
-      whatYouCanDo2detail.value =translatePhrase("Integrated with Lichess.org for 24/7 games. Find opponents worldwide, play fast or slow games, join tournaments or challenge friends.")
-      whatYouCanDo3.value =translatePhrase("Play Blindfold Chess")
-      whatYouCanDo3detail.value =translatePhrase("The original idea behind Verbal Chess. Close your eyes, say your move, and hear your opponent's response. Step-by-step training makes it achievable for everyone.")
+      whatYouCanDoSubHeading.value =translatePhrase("Verbal Chess isn't just voice-controlled. It's a complete chess program: play, learn and train, by voice, by touch, or both.")
+      const T = translatePhrase
+      whatYouCanDo.value = [
+        [T("Play Against the Computer"), T("Play Stockfish at the strength you choose, or Maia, which plays the way people do at your level.")],
+        [T("Play Online with the World"), T("Integrated with Lichess.org for 24/7 games. Find opponents worldwide, play fast or slow games, join tournaments or challenge friends.")],
+        [T("Play Blindfold Chess"), T("The original idea behind Verbal Chess. Close your eyes, say your move, and hear your opponent's response. Step-by-step training makes it achievable for everyone.")],
+        [T("Learn from the Very Beginning"), T("First Steps shows you the board, how each piece moves and how moves are written. Then come short lessons, your first whole game and five first openings.")],
+        [T("Books You Play Through"), T("Two classics by World Champions: Capablanca's Chess Fundamentals and Lasker's Common Sense in Chess. You find the moves on the board, and you see why they work.")],
+        [T("Over 5 Million Puzzles"), T("From Lichess, matched to your rating and never repeated. Solve them at your own pace, against the clock, visualized or blindfold.")],
+        [T("Train Your Board Vision"), T("Visualization training to see the board without looking at it, exercises on real positions, and endgames from real games to win or hold.")],
+        [T("Build Your Openings"), T("See what players at your level really play, build your own repertoire, and keep it fresh with a daily drill.")],
+        [T("Learn from Your Own Games"), T("Bring in your games from Lichess and Chess.com and see where each one turned. Or share a board with your coach and talk as you play.")],
+      ]
+      factsHeading.value = T("Free, Private and Open")
+      facts.value = [
+        [T("Free"), T("No ads, nothing to buy and no account to create.")],
+        [T("Private"), T("What you say to play is understood on your device. It isn't recorded or sent to us. Your games and progress stay on your device too.")],
+        [T("Six Languages"), T("Verbal Chess listens and speaks in English, Spanish, French, German, Italian and Portuguese.")],
+        [T("Open Source"), T("The code is public under the MIT license. Anyone can read it, check it or build on it.")],
+      ]
+      heroFree.value = T("Play, learn and train. All free: no ads and no account.")
+      blindfold.value = {
+        heading : translatePhrase("Learn to Play Without Seeing the Board"),
+        intro : translatePhrase("Blindfold chess isn't a trick for masters. It's a skill you build a step at a time, and it helps you see further in every game you play."),
+        stepsTitle : translatePhrase("Five steps, at your own pace"),
+        // (the steps' names as the options show them)
+        steps : [ [translatePhrase("Regular Pieces"), translatePhrase("The board as usual.")],
+                  [translatePhrase("One Color Pieces"), translatePhrase("Every piece the same color. You remember whose is whose.")],
+                  [translatePhrase("Two Color Discs"), translatePhrase("A disc for each piece. You remember what each one is.")],
+                  [translatePhrase("One Color Disc"), translatePhrase("You see which squares are taken, and nothing more.")],
+                  [translatePhrase("Empty Board"), translatePhrase("Only the squares.")] ],
+        waysTitle : translatePhrase("Four ways to train"),
+        ways : [ translatePhrase("Puzzles, with a blindfold rating of their own"), translatePhrase("Endgames from real games, played all the way out"), translatePhrase("Your openings, drilled from memory"), translatePhrase("Whole games against Stockfish, Maia or a friend") ],
+        lost : translatePhrase("Lost the position? The pieces' squares are listed beside the board."),
+        voice : translatePhrase("Say your moves and hear the replies. At the last step you don't need the screen at all.")
+      }
     
       whyUniqueHeading.value =translatePhrase("Why Verbal Chess is Unique")
       whyUniqueSubheading.value =translatePhrase("Voice control allows you to focus on your game without being distracted by touching the screen. Perfect for multitaskers, users with disabilities, and anyone looking for a more immersive chess experience.")
@@ -1141,6 +1112,62 @@ function processWords(text) {
   background-color: black;
   color : white;
   margin : 0px;
+}
+
+/* blindfold training: two lists side by side, one under the other on a phone */
+.blindfold_section {
+  background-color: #FFFFFF;
+  color : black;
+  margin : 0px;
+  padding-bottom : 24px;
+}
+.blindfold_columns {
+  display : flex;
+  flex-wrap : wrap;
+  justify-content : center;
+  gap : 12px 48px;
+  max-width : 1000px;
+  margin : 12px auto;
+  padding : 0 16px;
+  text-align : left;
+}
+.blindfold_column {
+  flex : 1 1 320px;
+  max-width : 460px;
+}
+.blindfold_column ol, .blindfold_column ul {
+  margin : 8px 0;
+  padding-left : 24px;
+  font-size : 18px;
+  line-height : 1.5;
+}
+
+/* the parts of the program, and the four facts: cards, three across on a wide screen, one on a phone */
+.feature_cards {
+  display : grid;
+  grid-template-columns : repeat(auto-fit, minmax(260px, 1fr));
+  gap : 14px;
+  max-width : 1100px;
+  margin : 16px auto 0 auto;
+  padding : 0 16px 28px 16px;
+}
+.feature_card {
+  background-color : #AE8968;
+  color : white;
+  border-radius : 8px;
+  padding : 14px 16px;
+  text-align : left;
+}
+.fact_card {
+  background-color : #F1E9E0;
+  color : black;
+}
+.fact_cards {
+  grid-template-columns : repeat(auto-fit, minmax(220px, 1fr));
+}
+.hero_free {
+  margin-top : 6px;
+  font-weight : bold;
 }
 
 .very_light_background {
