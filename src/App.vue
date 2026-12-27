@@ -504,7 +504,6 @@
   import { rememberScreen, screenToResume } from '@/composables/resumeScreen.js'
   import { noteScreen, pingIfNewDay } from '@/composables/usagePing.js'
   import { BOOKS, bookAt } from '@/lessons/books.js'
-  import { sendWaitingReport } from '@/composables/importPing.js'
 
   import { translateEnglishWords, translateForeignWords, setTranslationLanguage, translatePhrase } from '@/composables/translation';
   import { getCompleteWordlist } from "@/composables/translationText";
@@ -2281,7 +2280,10 @@ import { storage } from '@/composables/profileStorage.js'
       autoPullOldChessvis()           // an old user's data (ChessVis, the Verbal apps, verbalchess.fun), once
     })
 
-    sendWaitingReport()               // how the old data's import went, if that didn't get through
+    // Until 4.2.1 a separate report said how the move of old data went, with a number kept
+    // here for it (importPing.js). The server's own record of the request is enough, so
+    // the report is gone; this removes what it kept.
+    try { localStorage.removeItem("importPing") } catch (e) {}
 
     // the day's usage ping
     const usagePing = () => pingIfNewDay({ language : connectionStore.getLanguageInUse,
