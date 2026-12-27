@@ -10,8 +10,9 @@
       <!-- the book as a tree: chapters, sections, examples. All have the book's own numbers -->
       <div v-show="showState == SHOW_LIST">
         <TopLine :style="styleTopline" :title="bookTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="topline"/>
-        <ion-list id="lesson-list" :style="styleMiddle">
-          <ion-item lines="none"><ion-label class="le-by">{{ bookBy }}</ion-label></ion-item>
+        <!-- (EyeGaze Chess, css/eyegaze.css: the rows are big blocks, and the toolbar has Up and Down) -->
+        <ion-list id="lesson-list" :style="styleMiddle" class="eg-rows eg-rows-one">
+          <ion-item lines="none" class="eg-wide"><ion-label class="le-by">{{ bookBy }}</ion-label></ion-item>
           <ion-item v-for="row in treeRows" :key="row.key" :button="!row.later" :disabled="row.later" :class="'le-level' + row.level"
                     :aria-expanded="row.open == null ? undefined : row.open" @click="pickRow(row)">
             <ion-label class="le-row">
@@ -21,7 +22,7 @@
             </ion-label>
           </ion-item>
         </ion-list>
-        <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
+        <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="0" scroll="lesson-list" @toolbar-click="explainTourInitialize" />
       </div>
 
       <!-- one lesson -->
@@ -48,13 +49,13 @@
             <div v-if="aside" role="log" class="le-aside">
               <div class="le-aside-title"><small>{{ sideLine }}</small> {{ aside.line.ask }}<span v-if="aside.line.ours" class="le-ours">{{ notInBook }}</span></div>
               <template v-for="(x, i) in aside.said" :key="i">
-                <ion-button v-if="x.line" class="le-whatif" fill="outline" @click="openLine(x)"><span><small>{{ sideLine }}</small> {{ x.text }}{{ x.seen ? " ✓" : "" }}</span></ion-button>
+                <ion-button v-if="x.line" class="le-whatif eg-big" fill="outline" @click="openLine(x)"><span><small>{{ sideLine }}</small> {{ x.text }}{{ x.seen ? " ✓" : "" }}</span></ion-button>
                 <div v-else :class="x.kind"><div v-if="x.kind == 'le-ask' && aside.find && i == lastAsk(aside.said)" class="le-tomove">{{ yourMove }}</div>{{ x.text }}</div>
               </template>
             </div>
             <div v-else-if="mode != ALONE" role="log">
               <template v-for="(x, i) in record" :key="i">
-                <ion-button v-if="x.line" class="le-whatif" fill="outline" @click="openLine(x)"><span><small>{{ sideLine }}</small> {{ x.text }}{{ x.seen ? " ✓" : "" }}</span></ion-button>
+                <ion-button v-if="x.line" class="le-whatif eg-big" fill="outline" @click="openLine(x)"><span><small>{{ sideLine }}</small> {{ x.text }}{{ x.seen ? " ✓" : "" }}</span></ion-button>
                 <div v-else :class="[x.kind, { 'le-old' : isOld(x) }]"><div v-if="x.kind == 'le-ask' && mode == GUIDED && !choices.length && i == lastAsk(record)" class="le-tomove">{{ yourMove }}</div>{{ x.text }}</div>
               </template>
             </div>
@@ -64,7 +65,7 @@
               <div v-if="hintText" class="le-hint">{{ hintText }}</div>
             </template>
             <!-- a question without a move: the answer is one of two -->
-            <div v-if="choices.length && !aside" class="le-choices">
+            <div v-if="choices.length && !aside" class="le-choices eg-big">
               <ion-button v-for="(c, i) in choices" :key="c" size="large" @click="choose(i)">{{ c }}</ion-button>
             </div>
             <MoveList v-if="mode == ALONE" :rows="moveRows" :now="cursor" @go="po.goToMove" />

@@ -17060,6 +17060,14 @@ const phraseJson =
         "pt": "Sobre o EyeGaze"
     },
     {
+        "en": "First steps, books, exercises and endgames",
+        "es": "Primeros pasos, libros, ejercicios y finales",
+        "fr": "Premiers pas, livres, exercices et finales",
+        "de": "Erste Schritte, Bücher, Übungen und Endspiele",
+        "it": "Primi passi, libri, esercizi e finali",
+        "pt": "Primeiros passos, livros, exercícios e finais"
+    },
+    {
         "en": "What it is and how it works",
         "es": "Qué es y cómo funciona",
         "fr": "Ce que c'est et comment ça marche",

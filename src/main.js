@@ -36,6 +36,7 @@ import '@ionic/vue/css/flex-utils.css';
 import '@ionic/vue/css/display.css';
 
 import '@/css/henry.css'
+import '@/css/eyegaze.css'          // EyeGaze Chess: big rows and buttons inside the screens
 
 // for cm-chessboard
 import './css/chessboard.css';

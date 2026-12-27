@@ -158,7 +158,7 @@
   const parameterString3 = ref("")
   const parameterString4 = ref("")
   const parameterString5 = ref("")     // the robot opponent, for a bot challenge
-  const parameterString6 = ref("")     // "Verify Move: Yes", when it's on
+  const parameterString6 = ref("")     // "Verify Move: Yes" or "Verify Move: No"
 
   const statusString = ref("")
 
@@ -1009,7 +1009,7 @@
       if (!isBotAccount(botCurrentValue))   // Lichess AI games are never rated
         parameterString3.value = translateEnglishWords("Rated") + ": " + translateEnglishWords("No")
     }
-    parameterString6.value = verifyCurrentValue ? translateEnglishWords("Verify Move") + ": " + verifyCurrentValueString : ""
+    parameterString6.value = translateEnglishWords("Verify Move") + ": " + verifyCurrentValueString
     statusString.value = translatePhrase("Issue Challenge ?")
   }
     

@@ -1,8 +1,9 @@
 <template>
   <!-- A history: each game with a diagram of its first position (the Endgame Trainer,
        Exercises). rows: [{ id, fen, side, right : true | false | null, name, about }] -->
-  <ion-list>
-    <ion-item v-if="!rows.length" lines="none"><ion-label>{{ empty }}</ion-label></ion-item>
+  <!-- (EyeGaze Chess, css/eyegaze.css: the rows are big blocks, one under another) -->
+  <ion-list class="eg-rows eg-rows-one">
+    <ion-item v-if="!rows.length" lines="none" class="eg-wide"><ion-label>{{ empty }}</ion-label></ion-item>
     <ion-item v-for="(row, i) in rows" :key="row.id" button @click="emit('open', i)">
       <BoardDiagram class="diagram" :fen="row.fen" :side="row.side" />
       <ion-label class="row">

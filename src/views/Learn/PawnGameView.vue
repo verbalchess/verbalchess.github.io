@@ -18,7 +18,7 @@
             <ReadAloudButton :text="[told, news, ask].filter(Boolean).join(' ')" />
             <div v-if="told" class="pg-told">{{ told }}</div>
             <div v-if="phase == CHOOSE" class="pg-ask">{{ ask }}</div>
-            <div v-if="phase == CHOOSE" class="pg-choices">
+            <div v-if="phase == CHOOSE" class="pg-choices eg-big">
               <ion-button size="large" @click="start('easy')">{{ translatePhrase("Easy") }}</ion-button>
               <ion-button size="large" @click="start('medium')">{{ translatePhrase("Medium") }}</ion-button>
               <ion-button size="large" @click="start('hard')">{{ translatePhrase("Hard") }}</ion-button>

@@ -12,8 +12,9 @@
       <!-- the exercises, each with its rating, and the history -->
       <div v-show="showState == SHOW_LIST">
         <TopLine :style="styleTopline" :title="listTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="listTopline"/>
-        <ion-list id="exercise-list" :style="styleMiddle">
-          <ion-item lines="none">
+        <!-- (EyeGaze Chess, css/eyegaze.css: the rows are big blocks, and the toolbar has Up and Down) -->
+        <ion-list id="exercise-list" :style="styleMiddle" class="eg-rows">
+          <ion-item lines="none" class="eg-wide">
             <ion-label class="ex-settings">{{ settingsLine }}</ion-label>
           </ion-item>
           <ion-item v-for="(row, i) in listRows" :key="i" button @click="pickRow(i)">
@@ -22,7 +23,7 @@
             </ion-label>
           </ion-item>
         </ion-list>
-        <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="0" @toolbar-click="listToolbarClick" />
+        <ToolBar :style="styleToolbar" :elements="listToolbar" :trigger="0" scroll="exercise-list" @toolbar-click="listToolbarClick" />
       </div>
 
       <!-- this exercise's rating, by a slider or said -->
@@ -48,7 +49,7 @@
       <div v-show="showState == SHOW_HISTORY">
         <TopLine :style="styleTopline" :title="historyTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="historyTopline"/>
         <AttemptList id="exercise-history" :style="styleMiddle" :rows="historyRows" :empty="noHistory" @open="openAttempt" />
-        <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" @toolbar-click="explainTourInitialize" />
+        <ToolBar :style="styleToolbar" :elements="historyToolbar" :trigger="0" scroll="exercise-history" @toolbar-click="explainTourInitialize" />
       </div>
 
       <!-- one exercise -->
