@@ -46,7 +46,8 @@
 </template>
 
 <script setup>
-  // My Games, as ChessVis's download screen: the player's Lichess and
+  // My Online Games (it was "My Games" until the over-the-board games got a screen of
+  // their own, MyOtbGamesView.vue), as ChessVis's download screen: the player's Lichess and
   // Chess.com usernames, and Pull Games, which brings their games from both
   // sites onto this device, the two at once (all of them the first time, then the
   // new ones: userGames.js), how far each has been pulled, and how many games
@@ -71,6 +72,7 @@
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
+  import { setGamesSource } from '@/composables/otbGames.js'
   import { SITES, SPEEDS, loadUsernames, changeUsername, currentGames, downloadGames, siteMeta,
            scoreGames, stopScoring, unscoredCount } from '@/composables/userGames.js'
 
@@ -86,9 +88,11 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
+  setGamesSource("online")       // Review and Check Repertoire, opened from here, are on these games
+
   const SHOW_GAMES = 0, SHOW_EXPLAINTOUR = 1
   const showState = ref(SHOW_GAMES)
-  const title = translatePhrase("My Games")
+  const title = translatePhrase("My Online Games")
   const userNameText = translatePhrase("User Name")
   const waitingText = translatePhrase("Games waiting for a Stockfish score")
   const totalText = translateEnglishWords("Total")
@@ -223,9 +227,9 @@
 
   function toolbarClick(i) {
     if (i == T_PULL) download()
-    else if (i == T_REVIEW) emit("where-next", "/reviewgames")
+    else if (i == T_REVIEW) { setGamesSource("online"); emit("where-next", "/reviewgames") }
     else if (i == T_ANALYZE) emit("where-next", "/mygamesanalysis")
-    else if (i == T_CHECK) emit("where-next", "/repertoirecheck")
+    else if (i == T_CHECK) { setGamesSource("online"); emit("where-next", "/repertoirecheck") }
     else if (i == T_EXPLAIN) explainTourInitialize()
   }
 

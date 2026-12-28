@@ -19,7 +19,7 @@ const AS_ITSELF = [
   "/puzzles/puzzles", "/puzzles/timed", "/puzzles/visualized", "/puzzles/blindfold", "/puzzlehistory",
   "/gamehistory",
   "/explorer", "/repertoires", "/repertoirebuild", "/repertoiretree", "/repertoiredrill",
-  "/repertoirepractice", "/mygames",
+  "/repertoirepractice", "/mygames", "/otbgames",
   "/selectlanguage", "/selectvoices", "/whatsnew",
 ]
 

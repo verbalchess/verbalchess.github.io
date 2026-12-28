@@ -305,6 +305,14 @@
       >
     </LearnWithCoachView>
   </div>
+  <div v-if="showState == SHOW_OTB_GAMES" :key="showTrigger">
+    <MyOtbGamesView
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </MyOtbGamesView>
+  </div>
   <div v-if="showState == SHOW_MY_GAMES" :key="showTrigger">
     <MyGamesView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted" @string-to-speak="stringToSpeak"
@@ -548,6 +556,7 @@
   import RepertoireExportView from '@/views/Openings/RepertoireExportView.vue';
   import RepertoireImportView from '@/views/Openings/RepertoireImportView.vue';
   import MyGamesView from '@/views/Openings/MyGamesView.vue';
+  import MyOtbGamesView from '@/views/Openings/MyOtbGamesView.vue';
   import LearnWithCoachView from '@/views/Learn/LearnWithCoachView.vue';
   import LearnMenuView from '@/views/Learn/LearnMenuView.vue';
   import FirstStepsView from '@/views/Learn/FirstStepsView.vue';
@@ -707,6 +716,7 @@ import { storage } from '@/composables/profileStorage.js'
   const SHOW_REPERTOIRE_TREE = 90
   const SHOW_REPERTOIRE_EXPORT = 91
   const SHOW_MY_GAMES = 92
+  const SHOW_OTB_GAMES = 332
   const SHOW_MY_GAMES_ANALYSIS = 93
   const SHOW_LEARN_WITH_COACH = 94
   const SHOW_WHATS_NEW = 95
@@ -1232,7 +1242,7 @@ import { storage } from '@/composables/profileStorage.js'
   const QUIET_SCREENS = [SHOW_VISUALIZATION_MENU, SHOW_WHO_GUARDS_WHOM, SHOW_STATIC_BOARD, SHOW_MOVE_FOLLOWING,
         SHOW_PUZZLES, SHOW_PUZZLE_MENU, SHOW_PUZZLE_HISTORY,
         SHOW_EXPLORER, SHOW_OPENINGS_MENU, SHOW_REPERTOIRES, SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL,
-        SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_REPERTOIRE_IMPORT, SHOW_MY_GAMES, SHOW_MY_GAMES_ANALYSIS,
+        SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_REPERTOIRE_IMPORT, SHOW_MY_GAMES, SHOW_OTB_GAMES, SHOW_MY_GAMES_ANALYSIS,
         SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_GAME_REVIEW, SHOW_LEARN_MENU, SHOW_EXERCISES, SHOW_ENDGAMES, SHOW_LESSONS, SHOW_FIRST_STEPS, SHOW_KIDS]
 
   function stringToSpeak(usePlayerVoice,whatToSay,asked) {
@@ -2030,6 +2040,9 @@ import { storage } from '@/composables/profileStorage.js'
         break
       case "/mygames" :
         showState.value = SHOW_MY_GAMES
+        break
+      case "/otbgames" :
+        showState.value = SHOW_OTB_GAMES
         break
       case "/mygamesanalysis" :
         showState.value = SHOW_MY_GAMES_ANALYSIS

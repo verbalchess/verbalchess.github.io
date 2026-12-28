@@ -44,6 +44,10 @@
   // list, issues, Explore) is GameReviewPanel.vue, shared with Play the
   // Engine's Game Review.
   //
+  // Opened from My Over-the-Board Games (otbGames.js: gamesSource) it is on one of
+  // those games, the one picked there: no list, the whole game is already here,
+  // and Done goes back to that screen.
+  //
   // Voice: "command three" opens the third game; in a game, the panel's words,
   // and "command done" goes back to the list.
 
@@ -61,6 +65,7 @@
   import { currentGames } from '@/composables/userGames.js'
   import { recentGames } from '@/composables/repertoireCheck.js'
   import { fetchFullGame } from '@/composables/gameReview.js'
+  import { gamesSource, otbGames, otbDateText, otbOpponent } from '@/composables/otbGames.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -73,6 +78,10 @@
   const isDark = ref(connectionStore.getDarkmode != "light")
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
+
+  const source = gamesSource()
+  const otb = source.source == "otb"
+  const BACK = otb ? "/otbgames" : "/mygames"
 
   const SHOW_LIST = 0, SHOW_GAME = 1, SHOW_EXPLAINTOUR = 2
   const showState = ref(SHOW_LIST)
@@ -94,14 +103,23 @@
     if (game.result == "d") return translateEnglishWords("Draw")
     return translateEnglishWords(game.result == game.mine ? "Won" : "Lost")
   }
-  const gameTitle = (game) => [dateText(game.time), siteName(game.site) + " " + speedName(game.speed),
-                               translateEnglishWords(game.mine == "w" ? "White" : "Black"), resultText(game)].join(", ")
+  const gameTitle = (game) => game.site == "otb"
+    ? [otbDateText(game, connectionStore.languageInUse), translatePhrase("vs") + " " + (otbOpponent(game) || "?"),
+       translateEnglishWords(game.mine == "w" ? "White" : "Black"), game.result ? resultText(game) : ""].filter((s) => s).join(", ")
+    : [dateText(game.time), siteName(game.site) + " " + speedName(game.speed),
+       translateEnglishWords(game.mine == "w" ? "White" : "Black"), resultText(game)].join(", ")
   const openingText = (game) => game.sans.slice(0, 6).map((san, i) => i % 2 == 0 ? (i / 2 + 1) + ". " + san : san).join(" ")
 
   async function load() {
-    const games = recentGames(await currentGames())
+    const games = otb ? otbGames().filter((g) => g.mine) : recentGames(await currentGames())
     rows.value = games.map((game, i) => ({ game, number : i + 1 }))
-    listStatus.value = games.length == 0 ? translatePhrase("No games yet. Pull your games on My Games first.") :
+    // from My Over-the-Board Games: straight into the game picked there
+    const wanted = otb && rows.value.find((row) => row.game.id == source.gameId)
+    if (wanted) {
+      openGame(wanted)
+      return
+    }
+    listStatus.value = games.length == 0 ? translatePhrase("No games yet. Pull your games on My Online Games first.") :
                        translatePhrase("Pick a game to review.")
     say(listStatus.value)
   }
@@ -119,7 +137,7 @@
     picked.value = row
     reviewed.value = null
     gameHeading.value = gameTitle(row.game)
-    loadingText.value = translatePhrase("Getting the whole game...")
+    loadingText.value = otb ? "" : translatePhrase("Getting the whole game...")
     showState.value = SHOW_GAME
     emit("word-list", GAME_WORDS)
     say(row.number + ". " + gameTitle(row.game) + ". " + loadingText.value)
@@ -142,6 +160,10 @@
     opening++
     if (panel.value)
       panel.value.stop()
+    if (otb) {                       // its list is My Over-the-Board Games
+      emit("where-next", BACK)
+      return
+    }
     showState.value = SHOW_LIST
     picked.value = null
     emit("word-list", LIST_WORDS)
@@ -174,7 +196,7 @@
     connectionStore.setMicrophoneIsMuted(muted)
   }
   function toplineClick(what) {
-    if (what == "done") emit("where-next", "/mygames")
+    if (what == "done") emit("where-next", BACK)
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
   function gameTopline(what) {
@@ -250,7 +272,7 @@
     const [n] = numbersFromWords(said)
     if (n >= 1 && n <= rows.value.length) openGame(rows.value[n - 1])
     else if (has("scroll")) scrollElement("review-games-list", has("up") ? "up" : "down")
-    else if (has("done")) emit("where-next", "/mygames")
+    else if (has("done")) emit("where-next", BACK)
   })
 
   // ---- layout (the list; a game lays itself out)

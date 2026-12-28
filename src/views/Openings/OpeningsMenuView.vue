@@ -77,10 +77,12 @@
   const exportPgn = { label : translatePhrase("Export Repertoires"), words : ["export"], where : "/repertoireexport" }
   // PGN files (other sites', ChessVis's legacy repertoires) into repertoires
   const importPgn = { label : translatePhrase("Import Repertoires"), words : ["import"], where : "/repertoireimport" }
-  // the player's own games, for Slice & Dice
-  const myGames = { label : tiles ? translatePhrase("Analyze My Games") : translatePhrase("My Games"), words : ["games", "my"], where : "/mygames" }
-  const menuItems = [explorer, repertoires, build, tree, drill, practice, importPgn, exportPgn, myGames]
-  const WORDS = "command done explain mute listen scroll up down explorer opening repertoires manager build builder tree viewer practice drill daily import export games my"
+  // the player's own games: the online ones from Lichess and Chess.com (for Slice & Dice),
+  // and, apart from them, the ones from the board, out of PGN files
+  const myGames = { label : translatePhrase("My Online Games"), words : ["games", "my"], where : "/mygames" }
+  const otbGames = { label : translatePhrase("My Over-the-Board Games"), words : ["games", "board", "over"], where : "/otbgames" }
+  const menuItems = [explorer, repertoires, build, tree, drill, practice, importPgn, exportPgn, myGames, otbGames]
+  const WORDS = "command done explain mute listen scroll up down explorer opening repertoires manager build builder tree viewer practice drill daily import export games my board over"
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1
@@ -154,7 +156,10 @@
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
     else {
-      const i = menuItems.findIndex((m) => m.words.some(has))
+      // the item with the most of its words said ("games" is in two of them)
+      const said = (m) => m.words.filter(has).length
+      const most = Math.max(0, ...menuItems.map(said))
+      const i = most ? menuItems.findIndex((m) => said(m) == most) : -1
       if (i >= 0) go(i)
     }
   })

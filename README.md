@@ -189,6 +189,7 @@ no longer part of the plan (the ChessVis phone apps still use the ChessVis build
   | `localLichess.js`, `lichessLogin.js` | Lichess (OAuth with PKCE) |
   | `lichessBots.js` | Robot Challenge opponents |
   | `localTour.js` | explanation pages from `public/assets/doc_html/` |
+  | `otbGames.js` | the player's over-the-board games, read from PGN files (My Over-the-Board Games), kept apart from the online ones |
   | `deviceVoices.js` | the device's voices |
   | `pieceOdds.js`, `pgnExport.js` | piece odds, game export |
   | `boardColors.js`, `pieceSprites.js` | board color schemes, piece styles |
