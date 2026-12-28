@@ -137,6 +137,16 @@ unless you've put in your own key**; without it a build uploads nothing.
   Until they are switched they still show Classic and the old ChessVis, from files
   uploaded long ago. This repository no longer builds Classic.
 
+### Pages search engines can read
+
+The program draws everything with script, so its landing pages have no text of their
+own until the script has run. Two things are written into the build for readers that
+don't run it (search engines, link previews): the title, description and a short
+fallback in `index.html`, and **`/chessvis/`**, a full page of plain text for ChessVis,
+which has no address of its own now that there is one published copy. The page is made
+by `scripts/landingPages.mjs` from the same words as the landing page in the program
+(`src/landing/chessvisText.js`), and is listed in `sitemap.xml`. English only for now.
+
 ### Sending www.verbalchess.fun and www.chessvis.com here (January 2027)
 
 One published copy, at verbalchess.github.io (Henry, December 28, 2026). Each of the two

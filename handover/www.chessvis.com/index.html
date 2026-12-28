@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ChessVis</title>
-<link rel="canonical" href="https://verbalchess.github.io/">
+<link rel="canonical" href="https://verbalchess.github.io/chessvis/">
 <!--
   The hand-over page for www.chessvis.com (see handover/README.md in the Verbal Chess repository).
 
@@ -41,7 +41,8 @@
   // ChessVis is Verbal Chess played by touch, and this address is the one for touch
   // (as www.verbalchess.fun is the one for voice). Someone who used ChessVis here, or
   // who has come by this address before, goes straight in with voice off (?a=chessvis).
-  // A first-time visitor sees the landing page, which offers touch and voice.
+  // A first-time visitor sees ChessVis's own page (verbalchess.github.io/chessvis/, plain
+  // text made when the program is built), whose button starts the program in touch mode.
   var before = false
   try {
     before = window.localStorage.getItem("handedOver") == "yes"
@@ -60,12 +61,13 @@
   } catch (e) {}
 
   var rest = query.toString()
-  window.location.replace(NEW_ADDRESS + (rest ? "?" + rest : ""))
+  var page = (!cookie && !before && !rest) ? "chessvis/" : ""
+  window.location.replace(NEW_ADDRESS + page + (rest ? "?" + rest : ""))
 })()
 </script>
 </head>
 <body>
   <p>ChessVis has moved.</p>
-  <p><a href="https://verbalchess.github.io/">https://verbalchess.github.io/</a></p>
+  <p><a href="https://verbalchess.github.io/chessvis/">https://verbalchess.github.io/chessvis/</a></p>
 </body>
 </html>

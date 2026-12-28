@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
+import { chessvisPage, CHESSVIS_PATH } from './scripts/landingPages.mjs'
 import { fileURLToPath, URL } from 'node:url'
 
 import honeybadgerRollupPlugin from '@honeybadger-io/rollup-plugin'
@@ -253,7 +254,11 @@ return {
           source : '<?xml version="1.0" encoding="UTF-8"?>\n'
             + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + `  <url><loc>${SITE_URL}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n`
+            + `  <url><loc>${SITE_URL}${CHESSVIS_PATH}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n`
             + '</urlset>\n' })
+        // ChessVis's own page, in plain text (scripts/landingPages.mjs): it has no address of
+        // its own since there is one published copy (Henry, Dec 28)
+        this.emitFile({ type : "asset", fileName : CHESSVIS_PATH + "index.html", source : chessvisPage(SITE_URL) })
       }
     },
     VitePWA({
@@ -293,7 +298,8 @@ return {
         // (lichess_prod_callback.php) was answered with index.html, so the PHP
         // never ran, the token was never saved, and the app showed "connect" again.
         // So must the privacy policy and the terms, which the stores link to: always the real page.
-        navigateFallbackDenylist: [/\.php(\?|$)/, /^\/(privacy|tos)\.html/],
+        // and the plain-text landing pages (scripts/landingPages.mjs), which are pages of their own
+        navigateFallbackDenylist: [/\.php(\?|$)/, /^\/(privacy|tos)\.html/, /^\/chessvis\/(index\.html)?(\?|$)/],
         cleanupOutdatedCaches: true,
         // (no skipWaiting / clientsClaim: the new version waits for appUpdate.js)
         // The Vosk speech models (model.tar.gz for English, vosk-model-small-*.zip
