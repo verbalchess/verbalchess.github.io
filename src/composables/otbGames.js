@@ -175,6 +175,15 @@ function hash(text) {
   return (a >>> 0).toString(36) + (b >>> 0).toString(36)
 }
 
+// Two files' games are the same game when their moves are the same, whatever the
+// names, the event or the date say: the same game exported twice often has a name
+// spelled another way or a date filled in since. A very short game (under ten moves
+// each) could really have been played twice, so there the date must be the same too.
+const SHORT_GAME = 20
+function sameGameId(date, sans) {
+  return "o:" + hash((sans.length < SHORT_GAME ? date + "|" : "") + sans.join(" "))
+}
+
 function timeOf(date) {
   const m = (date || "").match(/^(\d{4})[.\-/](\d{1,2}|\?\?)[.\-/](\d{1,2}|\?\?)$/)
   if (!m)
@@ -198,13 +207,14 @@ export function gameFromPgn(pgn, userName = otbName()) {
   const white = given(tag(pgn, "White")), black = given(tag(pgn, "Black"))
   const date = given(tag(pgn, "Date")) || given(tag(pgn, "EventDate"))
   const result = { "1-0" : "w", "0-1" : "b", "1/2-1/2" : "d" }[tag(pgn, "Result")] || ""
-  return { id : "o:" + hash([date, white, black, sans.join(" ")].join("|")), site : "otb",
+  return { id : sameGameId(date, sans), site : "otb",
            mine : colourFor(white, black, userName), result, time : timeOf(date), date,
            white, black, whiteElo : parseInt(tag(pgn, "WhiteElo")) || null, blackElo : parseInt(tag(pgn, "BlackElo")) || null,
            event : given(tag(pgn, "Event")), place : given(tag(pgn, "Site")), round : given(tag(pgn, "Round")), sans }
 }
 
-// Adds a file's games. Resolves to { added, already (here before), skipped (not
+// Adds a file's games. A game already here (sameGameId) is left as it is, with its
+// colour as the player set it. Resolves to { added, already (here before), skipped (not
 // read: another starting position, or a move that can't be played), unknown (added
 // with the colour still to set) }.
 export function addOtbPgn(text) {
