@@ -1,0 +1,8 @@
+# Add to the .htaccess in the site's top folder (or make one), for both sites.
+# The browser must ask the server for these two each time, and not use a copy it kept:
+# that is how a change to them, or going back to the old program, reaches everyone.
+<IfModule mod_headers.c>
+  <FilesMatch "^(index\.html|sw\.js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

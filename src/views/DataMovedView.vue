@@ -9,7 +9,9 @@
                :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
 
       <div id="datamoved-text" class="dm-text" :style="styleMiddle">
-        <h2>{{ T("Verbal Chess has changed: your data is now kept on this device") }}</h2>
+        <!-- sent on from www.chessvis.com (handover/): first, where ChessVis went (Henry, Dec 28) -->
+        <h2 v-if="fromChessvis">{{ T("ChessVis has been merged into Verbal Chess", true) }}</h2>
+        <h2 v-else>{{ T("Verbal Chess has changed: your data is now kept on this device") }}</h2>
         <p>{{ T("Verbal Chess no longer keeps your puzzles, repertoires and games on its server. They now live on this device, in this app.") }}</p>
 
         <p v-if="state == 'working'" class="dm-working" aria-live="polite">{{ T("Bringing your data over...") }} {{ T("With years of history, this can take a few minutes. Please keep the app open.") }}</p>
@@ -44,11 +46,12 @@
   import { parseWordsSaid } from '@/composables/wordlistSupport.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation.js'
-  import { movedNoticeSeen } from '@/composables/chessvisImport.js'
+  import { movedNoticeSeen, cameFromChessvisSite } from '@/composables/chessvisImport.js'
   import { useOldDataNotice } from '@/composables/oldDataNotice.js'
   import OldDataProblem from '@/components/OldDataProblem.vue'
 
   const T = translatePhrase
+  const fromChessvis = cameFromChessvisSite()
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
   const props = defineProps({
     wordsSaid : { type : String, default : "" },

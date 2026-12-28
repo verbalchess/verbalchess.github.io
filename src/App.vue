@@ -587,6 +587,7 @@
   import { openMicrophone, setAudioSessionType } from '@/composables/micAudioRoute.js'
   import { tellVoiceMissing } from '@/composables/voicePossible.js'
   import { isEyeGaze, eyeGazeLandingDue, TOUCH_ONLY_LINK } from '@/composables/eyegaze.js'
+  import { VOICE_OFF_BY_LINK } from '@/stores/connectionStore'
 
   // (its book is big: loaded when it's opened)
   const KidsView = defineAsyncComponent(() => import('@/views/Kids/KidsView.vue'))
@@ -719,6 +720,7 @@ import { storage } from '@/composables/profileStorage.js'
   const currentUrl = window.location.href;
   //console.log("**** CURRENT URL ",currentUrl)
    const urlParams =  new URLSearchParams(window.location.search)
+  const VOICE_LINK = "voice"
   // ?a=chessvis: touch only, as ChessVis is, kept on this device: voice off (the same as
   // Touch Only on the landing page, or Use Voice: No), straight in with no landing page, now
   // and on later visits (a bookmark, a reload), and EyeGaze Chess off (composables/eyegaze.js).
@@ -727,8 +729,25 @@ import { storage } from '@/composables/profileStorage.js'
   // own (appFlavour.js), where this does nothing.
   const touchOnlyAsked = !IS_CHESSVIS && urlParams.get("a") == TOUCH_ONLY_LINK
   if (touchOnlyAsked) {
+    // (noted when it is this link that turns voice off, for ?a=voice below)
+    let voiceWasOn = true
+    try { voiceWasOn = storage.getItem("useVoice") != "no" } catch (e) {}
     connectionStore.setUseVoice("no")
     connectionStore.setStartOnLandingPage("no")
+    if (voiceWasOn)
+      try { storage.setItem(VOICE_OFF_BY_LINK, "yes") } catch (e) {}
+  }
+  // ?a=voice: the other half (Henry, Dec 28). www.chessvis.com sends people here with
+  // ?a=chessvis and www.verbalchess.fun with ?a=voice (handover/), so somebody can use one
+  // address for silence and the other for voice, with the same data. Softened: voice comes
+  // back on only if it was the chessvis link that turned it off. Someone who turned voice
+  // off themselves (Preferences, or Touch Only on the landing page) keeps it off: any
+  // change of the setting forgets the link (connectionStore.setUseVoice).
+  else if (!IS_CHESSVIS && urlParams.get("a") == VOICE_LINK) {
+    let offByLink = false
+    try { offByLink = storage.getItem(VOICE_OFF_BY_LINK) == "yes" } catch (e) {}
+    if (offByLink)
+      connectionStore.setUseVoice("yes")
   }
   // ?preview=on / ?preview=off: show or hide the features not public yet (on this device)
   if (urlParams.get("preview") == "on" || urlParams.get("preview") == "off")

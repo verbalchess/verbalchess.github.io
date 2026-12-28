@@ -145,19 +145,29 @@ const AUTO_KEY = "chessvisAutoPulled"         // "yes" once the automatic pull h
 // { email, guest } when the old ChessVis's sign-in is (now) this import's, else null
 //
 // Verbal Chess (Henry, Dec 21) the same, where the old sign-in can be: the new Android and
-// iPhone apps, which hand over the old apps' sign-in (?c=&d=), and verbalchess.fun, which
-// gets the free version in January (Classic's sign-in is in that browser). Not at
-// verbalchess.github.io: no old sign-in can be there.
+// iPhone apps, which hand over the old apps' sign-in (?c=&d=), and verbalchess.fun, if the
+// program is ever served there (Classic's sign-in is in that browser).
+//
+// On the web at verbalchess.github.io (Henry, Dec 28): www.verbalchess.fun and
+// www.chessvis.com no longer hold a copy of the program. A small page at each (handover/
+// in this repository) reads the sign-in the old program kept in that browser and sends the
+// person here with it, as ?c=&d=, the same way the apps do. So a sign-in that came in the
+// address counts here too. App.vue keeps the address's parameters as "url_c" and "url_d"
+// and clears the address line.
+function handedOver() {
+  try { return !!localStorage.getItem("url_c") } catch (e) { return false }
+}
 function oldSignInPossible() {
   if (IS_CHESSVIS)
     return true
-  return inNativeApp() || /(^|\.)verbalchess\.fun$/.test(location.hostname)
+  return inNativeApp() || /(^|\.)verbalchess\.fun$/.test(location.hostname) || handedOver()
 }
 
-// the old sign-in: as kept ("cookie", "dummy"), or as the app handed it over this time
+// the old sign-in: as kept ("cookie", "dummy"), or as the app or the hand-over page
+// passed it this time
 function oldSignIn() {
   let cookie = localStorage.getItem("cookie") || "", dummy = localStorage.getItem("dummy")
-  if (!cookie && inNativeApp()) {
+  if (!cookie && (inNativeApp() || handedOver())) {
     try {
       cookie = decodeURIComponent(localStorage.getItem("url_c") || "")
       dummy = decodeURIComponent(localStorage.getItem("url_d") || "1")
@@ -177,6 +187,10 @@ export function oldChessvisUser() {
         storage.setItem(COOKIE_KEY, cookie)
         storage.setItem(EMAIL_KEY, guest ? "" : (localStorage.getItem("email") || ""))
         storage.setItem("chessvisGuest", guest ? "yes" : "no")
+        // sent on from www.chessvis.com (its hand-over page adds ?a=chessvis for someone
+        // who used ChessVis there): the notice says where ChessVis went
+        if (handedOver() && !inNativeApp() && localStorage.getItem("url_a") == "chessvis")
+          storage.setItem(FROM_CHESSVIS_KEY, "yes")
       }
     }
     if (!storage.getItem(COOKIE_KEY))
@@ -185,6 +199,13 @@ export function oldChessvisUser() {
   } catch (e) {
     return null
   }
+}
+
+// Whether this person was sent here from www.chessvis.com, where the old ChessVis was
+// (Henry, Dec 28: "ChessVis has been merged into Verbal Chess", on the moved notice)
+const FROM_CHESSVIS_KEY = "chessvisMerged"
+export function cameFromChessvisSite() {
+  try { return storage.getItem(FROM_CHESSVIS_KEY) == "yes" } catch (e) { return false }
 }
 
 // The automatic first pull: a promise of pullChessvisData's result, or null when there's
