@@ -18,6 +18,9 @@ function keepSynced(path, key, value) {
 
 // The system voices (the device's own) as a choice in Select Voices: off, only the cloud
 // voices. They're still the last resort, if eSpeak can't speak a line (App.vue sayInstead).
+// "yes" while voice is off because the ?a=chessvis link turned it off, and not the person
+// (App.vue: ?a=voice turns it back on only then)
+export const VOICE_OFF_BY_LINK = "voiceOffByLink"
 export const SYSTEM_VOICES_OFFERED = false
 
 // The cloud voices (our recordings) are for our own sites, the only ones the clip server
@@ -592,6 +595,9 @@ export const useConnectionStore = defineStore('connectionStore', {
     setUseVoice(useVoice) {
       this.useVoice = useVoice
       storage.setItem("useVoice", useVoice)
+      // however it was changed, it's no longer "off because of the ?a=chessvis link"
+      // (App.vue sets that again itself, right after this, when it is the link)
+      try { storage.removeItem(VOICE_OFF_BY_LINK) } catch (e) {}
       if (useVoice == "yes")
         askedForVoice()
     },

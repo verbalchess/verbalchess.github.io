@@ -38,10 +38,16 @@
     query.set("d", dummy == "0" ? "0" : "1")
   }
 
-  // ChessVis is Verbal Chess played by touch. Someone who used ChessVis here goes
-  // straight in, with voice off (?a=chessvis, which the device then remembers). A new
-  // visitor sees the landing page, which offers touch and voice.
-  if (cookie && !query.has("a"))
+  // ChessVis is Verbal Chess played by touch, and this address is the one for touch
+  // (as www.verbalchess.fun is the one for voice). Someone who used ChessVis here, or
+  // who has come by this address before, goes straight in with voice off (?a=chessvis).
+  // A first-time visitor sees the landing page, which offers touch and voice.
+  var before = false
+  try {
+    before = window.localStorage.getItem("handedOver") == "yes"
+    window.localStorage.setItem("handedOver", "yes")
+  } catch (e) {}
+  if ((cookie || before) && !query.has("a"))
     query.set("a", "chessvis")
 
   // an old program's service worker still registered here (sw.js replaces it; this is for

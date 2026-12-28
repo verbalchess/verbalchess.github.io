@@ -10,8 +10,8 @@ uploaded by hand to the old server, once.
 
 | File | Goes to | What it is |
 | --- | --- | --- |
-| `www.verbalchess.fun/index.html` | the top folder of www.verbalchess.fun | the hand-over page |
-| `www.chessvis.com/index.html` | the top folder of www.chessvis.com | the same, and someone who used ChessVis there arrives in touch mode (`?a=chessvis`) |
+| `www.verbalchess.fun/index.html` | the top folder of www.verbalchess.fun | the hand-over page. It adds `?a=voice` |
+| `www.chessvis.com/index.html` | the top folder of www.chessvis.com | the same, with `?a=chessvis` (touch mode) for someone who used ChessVis there or has come by that address before. A first-time visitor sees the landing page |
 | `sw.js` | the top folder of both | takes the place of the old program's service worker and removes the copy of the old program kept in the browser |
 | `htaccess.txt` | lines for `.htaccess`, both sites | makes browsers ask for the two files above each time |
 
@@ -23,6 +23,17 @@ uploaded by hand to the old server, once.
   can be changed or taken away at any time. **Don't use a 301 on either www address.**
 - Only the program's page moves. Everything else on the server stays: the PHP, the
   privacy policy and terms, the recordings, the links in the old apps' emails.
+
+## One address for voice, one for touch
+
+All the web versions share one set of saved data in a browser, since they are all
+verbalchess.github.io. Someone can still use www.verbalchess.fun when they want voice
+and www.chessvis.com when they want silence (Henry, December 28):
+
+- `?a=chessvis` turns voice off, and the device remembers it.
+- `?a=voice` turns voice back on, **only if it was the chessvis link that turned it
+  off.** Someone who turned voice off themselves, in Preferences or with Touch Only on
+  the landing page, keeps it off whichever address they use.
 
 ## What a person sees
 
@@ -67,7 +78,9 @@ Tested December 28 in Chrome against Classic built from the tag
 `archive/classic-4.1.68`: the old program used and signed in, the two files swapped,
 the same browser back with nothing cleared. It reached the new address with the
 sign-in on that visit, the old service worker and its stored copy were gone, a new
-visitor went straight across, and an email link kept its parameters. The program was
+visitor went straight across, and an email link kept its parameters. What each page
+adds to the address was checked for a new visitor, a second visit, an email link and an
+old guest, and the two links were checked in the program in each order. The program was
 tested receiving the sign-in, with a stand-in for the server.
 
 Not tested: the real server, Safari and Firefox, a phone, the old ChessVis itself (its

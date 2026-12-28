@@ -37,6 +37,11 @@
     query.set("c", cookie)
     query.set("d", dummy == "0" ? "0" : "1")
   }
+  // This address is the one for voice, as www.chessvis.com is the one for touch: the
+  // program turns voice back on if it was the chessvis.com link that turned it off
+  // (never over the person's own choice in Preferences).
+  if (!query.has("a"))
+    query.set("a", "voice")
 
   // an old program's service worker still registered here (sw.js replaces it; this is for
   // a browser that hasn't fetched the new sw.js yet)
