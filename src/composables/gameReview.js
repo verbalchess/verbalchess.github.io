@@ -40,6 +40,10 @@ const same = (a, b) => (a || "").toLowerCase() == (b || "").toLowerCase()
 // Resolves to { sans, white : { name, rating }, black : { ... }, evals, url }
 // (evals: White's view after each move, or null), or { error }.
 export async function fetchFullGame(game) {
+  // an over-the-board game (otbGames.js) is kept whole: nothing to fetch
+  if (game.site == "otb")
+    return { sans : game.sans, white : { name : game.white || "?", rating : game.whiteElo || null },
+             black : { name : game.black || "?", rating : game.blackElo || null }, evals : null, url : "" }
   const id = game.id.slice(2)
   try {
     if (game.site == "lichess") {

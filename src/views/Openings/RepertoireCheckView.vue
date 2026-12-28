@@ -104,6 +104,7 @@
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight,
            isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
   import { currentGames } from '@/composables/userGames.js'
+  import { gamesSource, otbGames, otbDateText, otbOpponent } from '@/composables/otbGames.js'
   import { loadRepertoires, loadMoves } from '@/composables/repertoireData.js'
   import { recentGames, checkGame, checkedRepertoires, moveText, drillMissedMove, addGapToRepertoire, seenThrough, setSeenThrough } from '@/composables/repertoireCheck.js'
   import { boardSvg } from '@/composables/miniBoard.js'
@@ -160,6 +161,11 @@
   }
   const status = ref("")
 
+  // from My Over-the-Board Games (otbGames.js: gamesSource): those games, all of them
+  // and all of each (they are kept whole), with nothing marked new or seen
+  const otb = gamesSource().source == "otb"
+  const BACK = otb ? "/otbgames" : "/mygames"
+
   const siteName = (site) => site == "lichess" ? "Lichess" : "Chess.com"
   const speedName = (speed) => translateEnglishWords(speed.charAt(0).toUpperCase() + speed.slice(1))
   function dateText(time) {
@@ -173,8 +179,11 @@
     if (game.result == "d") return translateEnglishWords("Draw")
     return translateEnglishWords(game.result == game.mine ? "Won" : "Lost")
   }
-  const gameTitle = (row) => [dateText(row.game.time), siteName(row.game.site) + " " + speedName(row.game.speed),
-                              translateEnglishWords(row.game.mine == "w" ? "White" : "Black"), resultText(row.game)].join(", ")
+  const gameTitle = (row) => row.game.site == "otb"
+    ? [otbDateText(row.game, connectionStore.languageInUse), translatePhrase("vs") + " " + (otbOpponent(row.game) || "?"),
+       translateEnglishWords(row.game.mine == "w" ? "White" : "Black"), row.game.result ? resultText(row.game) : ""].filter((s) => s).join(", ")
+    : [dateText(row.game.time), siteName(row.game.site) + " " + speedName(row.game.speed),
+       translateEnglishWords(row.game.mine == "w" ? "White" : "Black"), resultText(row.game)].join(", ")
 
   function noteText(row) {
     const c = row.check
@@ -185,7 +194,8 @@
     if (c.kind == "end")
       return translatePhrase("You followed your repertoire to its end.")
     if (c.kind == "through")
-      return translatePhrase("You followed your repertoire as far as the game is kept (move 15).")
+      return otb ? translatePhrase("You followed your repertoire to the end of the game.")
+                 : translatePhrase("You followed your repertoire as far as the game is kept (move 15).")
     return translatePhrase("None of your repertoires covers this game.")
   }
 
@@ -193,18 +203,20 @@
     const repertoires = loadRepertoires()
     const movesCache = {}
     const movesOf = (id) => movesCache[id] || (movesCache[id] = loadMoves(id))
-    const seenBefore = seenThrough()
-    const games = recentGames(await currentGames())
+    const seenBefore = otb ? Infinity : seenThrough()
+    const games = otb ? otbGames().filter((g) => g.mine) : recentGames(await currentGames())
     const checked = games.map((game) => {
       const check = checkGame(game, repertoires, movesOf)
       return { game, check, isNew : (game.time || 0) > seenBefore, moves : rowMoves(game, check), diagram : rowDiagram(game, check) }
     })
     // new ones first (they are, newest first), then the seen ones
     rows.value = checked
-    if (games.length)
+    if (games.length && !otb)
       setSeenThrough(Math.max(...games.map((g) => g.time || 0)))
     const fresh = checked.filter((r) => r.isNew).length
-    summary.value = games.length == 0 ? translatePhrase("No games yet. Pull your games on My Games first.") :
+    summary.value = games.length == 0 ? translatePhrase(otb ? "No games yet. Add your games on My Over-the-Board Games first." : "No games yet. Pull your games on My Online Games first.") :
+      otb ? games.length + " " + translateEnglishWords(games.length == 1 ? "game" : "games") + ". " +
+            checked.filter((r) => r.check.kind == "left").length + " " + translatePhrase("where you left your repertoire") + "." :
       fresh + " " + translatePhrase(fresh == 1 ? "new game" : "new games") + ", " + (games.length - fresh) + " " + translatePhrase("already seen") + ". " +
       checked.filter((r) => r.check.kind == "left").length + " " + translatePhrase("where you left your repertoire") + "."
     againstText.value = against(repertoires)
@@ -422,7 +434,7 @@
     connectionStore.setMicrophoneIsMuted(muted)
   }
   function toplineClick(what) {
-    if (what == "done") emit("where-next", "/mygames")
+    if (what == "done") emit("where-next", BACK)
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
   function gameTopline(what) {
@@ -496,7 +508,7 @@
     else if (has("only")) onlyLeft.value = true
     else if (has("all")) onlyLeft.value = false
     else if (has("scroll")) scrollElement("repertoire-check-list", has("up") ? "up" : "down")
-    else if (has("done")) emit("where-next", "/mygames")
+    else if (has("done")) emit("where-next", BACK)
   })
 
   // ---- layout: in a game, the board and the text beside it (landscape) or under it (portrait)

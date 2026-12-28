@@ -5,11 +5,12 @@
 // Visualization runs and settings; opening explorer settings, repertoires and
 // their drill schedules, drill and practice attempts; the lessons done; the
 // ratings, totals, settings and attempts of Exercises and the Endgame Trainer;
-// played games; what was pulled from ChessVis; board, play and language
+// played games; over-the-board games; what was pulled from ChessVis; board, play and language
 // options; the Lichess sign-in. Stays on each device: the ChessVis sign-in; voices (each device has
 // its own), the server sign-in, screen layout, open games and tours.
 
 import { mergeSyncedGame, mergePulled, seedMyGames } from '@/composables/userGames.js'
+import { mergeOtbGame, setOtbName, seedOtbGames } from '@/composables/otbGames.js'
 import { onSet, onAdd, onBeforeMerge, onSeed, logSet, logAdd, seedOnce, applyLogged, allChanges, removeKeptSignIns } from '@/composables/userData.js'
 import { savePuzzleSettings, saveRating, saveFavorites, loadDoOver, savedPuzzleData,
          addHistory, allHistory, historyKey, readHistoryKeys, isInHistory } from '@/composables/puzzleData.js'
@@ -138,6 +139,10 @@ onSet("drill.", (rest, value) => {
 // "mygames.pulled.<site>": how far each site has been pulled
 onAdd("myGames", (id, game) => { mergeSyncedGame(id, game) })
 onSet("mygames.pulled.", (site, value) => { mergePulled(site, value) })
+// "otb.game.<id>": an over-the-board game, or null once removed; "otb.name": the
+// player's name on them (otbGames.js)
+onSet("otb.game.", (id, game) => { mergeOtbGame(id, game) })
+onSet("otb.name", (rest, name) => { setOtbName(name || "", false) })
 
 // "repcheck.seen": the newest game Check Repertoire has shown (repertoireCheck.js)
 onSet("repcheck.seen", (rest, value) => { if (typeof value == "number") setSeenThrough(value, false) })
@@ -146,6 +151,7 @@ onSet("repcheck.seen", (rest, value) => { if (typeof value == "number") setSeenT
 
 onSeed(async () => {
   await seedMyGames()
+  seedOtbGames()
   for (const key of SYNCED_OPTIONS)
     if (storage.getItem(key) != null)
       logSet("option." + key, storage.getItem(key))

@@ -68,7 +68,8 @@
                                       tiles ? translatePhrase("Learn & My Games") : translatePhrase("Learn and My Games"))
   const narrow = windowSizeStore.getWindowSize.width < 500
   // the same item, and the same name, as in Openings
-  const myGames = { label : tiles ? translatePhrase("Analyze My Games") : translatePhrase("My Games"), words : ["games", "my"], where : "/mygames" }
+  const myGames = { label : translatePhrase("My Online Games"), words : ["games", "my"], where : "/mygames" }
+  const otbGames = { label : translatePhrase("My Over-the-Board Games"), words : ["games", "board", "over"], where : "/otbgames" }
   // a human coach: "your" coach, so it isn't read as the program coaching
   const coach = { label : narrow ? translatePhrase("Study With Coach") : translatePhrase("Study With Your Coach"),
                   words : ["study", "coach", "lesson"], where : "/learnwithcoach" }
@@ -95,7 +96,7 @@
       ...(books.some((b) => !b.beginner) ? [{ label : translatePhrase("Interactive Books"), words : ["books"], where : "/booksmenu" }] : []),
       exercises, endgames,
       // (EyeGaze Chess: not the two that start with typing, a room name or a user name)
-      ...(isEyeGaze() ? [] : [coach, myGames])] },
+      ...(isEyeGaze() ? [] : [coach, myGames, otbGames])] },
     firststeps : { here : "/firststepsmenu", back : "/learnmenu", remember : "firststeps", title : translatePhrase("First Steps"), items : [
       step("setup", "Set Up the Board", ["set", "board"]),
       step("squares", "Find the Square", ["square", "squares", "find"]),
@@ -186,7 +187,10 @@
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
     else {
-      const i = menuItems.findIndex((m) => m.words.some(has))
+      // the item with the most of its words said ("games" is in two of them)
+      const said = (m) => m.words.filter(has).length
+      const most = Math.max(0, ...menuItems.map(said))
+      const i = most ? menuItems.findIndex((m) => said(m) == most) : -1
       if (i >= 0) { go(i); return }
       const book = shortcuts.find((m) => m.words.some(has))
       if (book) { openedFrom(book.where, menu.here); emit("where-next", book.where) }
