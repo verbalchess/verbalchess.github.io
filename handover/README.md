@@ -11,7 +11,7 @@ uploaded by hand to the old server, once.
 | File | Goes to | What it is |
 | --- | --- | --- |
 | `www.verbalchess.fun/index.html` | the top folder of www.verbalchess.fun | the hand-over page. It adds `?a=voice` |
-| `www.chessvis.com/index.html` | the top folder of www.chessvis.com | the same, with `?a=chessvis` (touch mode) for someone who used ChessVis there or has come by that address before. A first-time visitor sees the landing page |
+| `www.chessvis.com/index.html` | the top folder of www.chessvis.com | the same, with `?a=chessvis` (touch mode) for someone who used ChessVis there or has come by that address before. A first-time visitor sees ChessVis's own page, `verbalchess.github.io/chessvis/` |
 | `sw.js` | the top folder of both | takes the place of the old program's service worker and removes the copy of the old program kept in the browser |
 | `htaccess.txt` | lines for `.htaccess`, both sites | makes browsers ask for the two files above each time |
 

@@ -5,6 +5,8 @@ import { IS_CHESSVIS } from '@/composables/appFlavour.js'
 // Turn each on once ITS new Android and iOS apps are BOTH in the stores. The landing page then offers
 // Android, iOS and web as equals (Henry, Dec 25). Until then the store buttons lead to the old apps, so
 // Verbal Chess recommends the web version, and ChessVis says the store apps are not yet updated.
+// The plain-text landing pages written at build time (scripts/landingPages.mjs) read these two
+// lines from this file, and get their store buttons from the same switches.
 const VERBAL_CHESS_APPS_OUT = false
 const CHESSVIS_APPS_OUT = false
 

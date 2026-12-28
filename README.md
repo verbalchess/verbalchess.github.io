@@ -137,6 +137,32 @@ unless you've put in your own key**; without it a build uploads nothing.
   Until they are switched they still show Classic and the old ChessVis, from files
   uploaded long ago. This repository no longer builds Classic.
 
+### Pages search engines can read
+
+The program draws everything with script, so its landing pages have no text of their
+own until the script has run. Some search engines, link previews and AI assistants
+don't run it. And with one published copy, ChessVis and EyeGaze Chess have no address
+of their own. So the build writes the landing pages' words as plain text
+(`scripts/landingPages.mjs`):
+
+| Address | What is there |
+| --- | --- |
+| `/` | the program. Verbal Chess's landing words are also in the page as plain text, where only a reader that runs no script sees them |
+| `/es/` `/fr/` `/de/` `/it/` `/pt/` | Verbal Chess's landing page in the other five languages |
+| `/chessvis/`, `/chessvis/es/` ... | ChessVis. Its button opens the program in touch mode (`?a=chessvis`) |
+| `/eyegaze/`, `/eyegaze/es/` ... | EyeGaze Chess. Its button opens the program with `?a=eyegaze` |
+
+Each page has its own title and description, names its other languages, and is in
+`sitemap.xml`. The words come from `src/landing/*.js`, which the landing pages in the
+program also use, through the same translation table. `npm run check:translations`
+reads those files, so a phrase changed there and not in the table is reported. The
+program's offline cache leaves these folders alone.
+
+These pages get store buttons from the same two switches as the landing pages in the
+program (`src/composables/newApps.js`): turn a program's switch on and the next build
+puts the buttons on its pages, in every language. To see them before:
+`LANDING_APPS=new npm run build`.
+
 ### Sending www.verbalchess.fun and www.chessvis.com here (January 2027)
 
 One published copy, at verbalchess.github.io (Henry, December 28, 2026). Each of the two
