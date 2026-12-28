@@ -7898,12 +7898,12 @@ const phraseJson =
         "pt": "Construa as suas aberturas"
     },
     {
-        "en": "See what players at your level really play, build your own repertoire, and keep it fresh with a daily drill.",
-        "es": "Mira lo que juegan de verdad los jugadores de tu nivel, construye tu propio repertorio y mantenlo fresco con un repaso diario.",
-        "fr": "Voyez ce que jouent vraiment les joueurs de votre niveau, construisez votre propre répertoire et entretenez-le par un exercice quotidien.",
-        "de": "Sehen Sie, was Spieler auf Ihrem Niveau wirklich spielen, bauen Sie Ihr eigenes Repertoire auf und halten Sie es mit einer täglichen Übung frisch.",
-        "it": "Guarda cosa giocano davvero i giocatori del tuo livello, costruisci il tuo repertorio e tienilo fresco con un ripasso quotidiano.",
-        "pt": "Veja o que os jogadores do seu nível realmente jogam, construa o seu próprio repertório e mantenha-o em dia com um treino diário."
+        "en": "See what players at your level really play, build your own repertoire, and keep it fresh with a daily drill. Then check your real games against it and see where you left it.",
+        "es": "Mira lo que juegan de verdad los jugadores de tu nivel, construye tu propio repertorio y mantenlo fresco con un repaso diario. Después, compara tus partidas reales con él y mira dónde te saliste.",
+        "fr": "Voyez ce que jouent vraiment les joueurs de votre niveau, construisez votre propre répertoire et entretenez-le par un exercice quotidien. Puis comparez-y vos vraies parties et voyez où vous en êtes sorti.",
+        "de": "Sehen Sie, was Spieler auf Ihrem Niveau wirklich spielen, bauen Sie Ihr eigenes Repertoire auf und halten Sie es mit einer täglichen Übung frisch. Prüfen Sie dann Ihre echten Partien dagegen und sehen Sie, wo Sie es verlassen haben.",
+        "it": "Guarda cosa giocano davvero i giocatori del tuo livello, costruisci il tuo repertorio e tienilo fresco con un ripasso quotidiano. Poi confronta le tue partite reali con il repertorio e vedi dove ne sei uscito.",
+        "pt": "Veja o que os jogadores do seu nível realmente jogam, construa o seu próprio repertório e mantenha-o em dia com um treino diário. Depois, compare as suas partidas reais com ele e veja onde saiu dele."
     },
     {
         "en": "Learn from Your Own Games",

@@ -57,7 +57,7 @@ export const WHAT_YOU_CAN_DO = [
   ["Books You Play Through", "Two classics by World Champions: Capablanca's Chess Fundamentals and Lasker's Common Sense in Chess. You find the moves on the board, and you see why they work."],
   ["Over 5 Million Puzzles", "From Lichess, matched to your rating and never repeated. Solve them at your own pace, against the clock, visualized or blindfold."],
   ["Train Your Board Vision", "Visualization training to see the board without looking at it, exercises on real positions, and endgames from real games to win or hold."],
-  ["Build Your Openings", "See what players at your level really play, build your own repertoire, and keep it fresh with a daily drill."],
+  ["Build Your Openings", "See what players at your level really play, build your own repertoire, and keep it fresh with a daily drill. Then check your real games against it and see where you left it."],
   ["Learn from Your Own Games", "Bring in your games from Lichess and Chess.com and see where each one turned. Or share a board with your coach and talk as you play."],
 ]
 
