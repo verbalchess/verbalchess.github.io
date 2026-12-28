@@ -75,6 +75,7 @@
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight } from '@/composables/screenSize'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { eyeGazeLandingSeen } from '@/composables/eyegaze.js'
+  import { PARTS } from '@/landing/eyegazeText.js'
 
   // fromMainPage: opened from EyeGaze Overview on the main menu (the top line has Done then)
   defineProps({ fromMainPage : { type : Boolean, default : false } })
@@ -84,25 +85,9 @@
   const EMAIL = "henry@chessvis.com"            // (as on Stay in Touch)
   const SOURCE = "https://github.com/verbalchess/verbalchess.github.io"
 
-  // the sections of cards: [ heading, text ]
-  const parts = [
-    { title : "Stay connected. Stay competitive.", cards : [
-      [ "Play the Computer, Anytime", "At 3 in the morning, when sleep won't come but the mind is sharp. Play Stockfish at the level you choose, or Maia, which plays like a person. There is no clock, and nobody is waiting." ],
-      [ "Play Anyone in the World", "EyeGaze Chess connects to Lichess.org: millions of players and real opponents around the clock. It is the same Lichess everyone else plays. You need a free Lichess account." ],
-      // (Henry, Dec 27: Puzzles and Learn are on the EyeGaze menu now. Said as it is: Learn's boards take clicks)
-      [ "Solve Puzzles, Learn the Game", "Over 5 million puzzles from Lichess, matched to your rating, with the same big move buttons. And under Learn: first steps, two classic books, exercises and endgames. In Learn you click on the board's squares." ],
-      // (the Endgame Trainer's Blindfold Level, under Learn: the only blindfold training this mode has so far)
-      [ "Train Without Seeing the Board", "Endgames from real games can be played with the pieces hidden, a step at a time: every piece the same color, then plain discs, then an empty board." ] ] },
-    { title : "The board problem, solved.", highlight : true, cards : [
-      [ "No Small Squares to Hit", "You don't click on the board. Your legal moves are big buttons beside it, easy to look at and hold." ],
-      [ "Think Without Moving", "In other programs, staring at the board to think can play a move by accident. Here the board takes no clicks. Look at it as long as you want. When you're ready, look at the move buttons." ],
-      [ "Never More Than 8 Buttons", "A green button plays its move. A red button opens a smaller set. A move takes 2 or 3 choices, and almost always 3 or fewer. Undo goes back to the first set." ] ] },
-    { title : "Made for eye gaze.", cards : [
-      [ "Big Tiles and Blocks", "Every menu is a few big tiles, and every list is big blocks." ],
-      [ "Up and Down Buttons", "Scrolling by eye is very hard. A long list gets big Up and Down buttons on the toolbar." ],
-      [ "Done, Always in the Same Corner", "The toolbar along the bottom is twice as high, and Done is always its last button." ],
-      [ "Works With Your Eye Tracker", "It works with any eye tracker that clicks the mouse where you look, such as the Tobii PCEye. It is made for a monitor." ] ] }
-  ]
+  // the sections of cards: src/landing/eyegazeText.js (also read when the program is built,
+  // for the plain page at /eyegaze/)
+  const parts = PARTS
 
   const toolbarElements = ref([ { index : 0, label : T("Start Playing"), disabled : false } ])
 

@@ -610,6 +610,8 @@
     buildStyleMiddleNoToolbar,
     calculateChessBoardRect, isScreenPortraitOrientation , buildStyleFullScreen } from '@/composables/screenSize'
   import { translateEnglishWords , translatePhrase , setTranslationLanguage } from '@/composables/translation';
+  // the page's words that are also written into the build as plain text (scripts/landingPages.mjs)
+  import * as V from '@/landing/verbalText.js'
   import { parseWordsSaid , buildWordListFromChoiceList, parseNumberWords } from '@/composables/wordlistSupport.js'
 
   import { generateErrorAlertText } from '@/composables/getData.js'
@@ -780,12 +782,13 @@
    })
 
    function translateText() {
+      const T = translatePhrase
       homeString.value =translatePhrase("Home")
       featureString.value =translatePhrase("Features")
       videoString.value =translatePhrase("Videos")
 
-      heroHeading.value =translatePhrase("The World's Only Fully Voice-Controlled Chess App")
-      heroSubheading.value =translatePhrase("Experience chess like never before - with your voice!")
+      heroHeading.value =translatePhrase(V.HERO_HEADING)
+      heroSubheading.value =translatePhrase(V.HERO_SUBHEADING)
       downloadAndroid.value =translatePhrase("Download For Android")
       downloadIOS.value =translatePhrase("Download For IOS")
       playWebNow.value =translatePhrase("Play Now on the Web (Where New Features Live)")
@@ -799,13 +802,13 @@
       openSource.value = translatePhrase("Verbal Chess is open source (MIT license):")
 
       startPlayingButton.value =translatePhrase("Start Playing Now")
-      playWhileHeading.value =translatePhrase("Play While You Do Other Things!")
-      playWhileItem1.value =translatePhrase("Why stop life to play chess? With Verbal Chess, your moves flow naturally through voice commands. Cook dinner, go for a walk, or relax on the beach -- all while staying fully engaged in your match. Chess becomes part of your lifestyle, not a disruption.")
+      playWhileHeading.value =translatePhrase(V.PLAY_WHILE_HEADING)
+      playWhileItem1.value =translatePhrase(V.PLAY_WHILE_ITEM_1)
       
-      playWhileLi1.value =translatePhrase("Cook dinner and call your moves hand-free")
-      playWhileLi2.value =translatePhrase("Stay active while keeping your mind sharp")
-      playWhileLi3.value =translatePhrase("Relax anywhere -- no screen tapping required")
-      playWhileLi4.value =translatePhrase("Sneak in a match during a break at work")
+      playWhileLi1.value =translatePhrase(V.PLAY_WHILE_LI_1)
+      playWhileLi2.value =translatePhrase(V.PLAY_WHILE_LI_2)
+      playWhileLi3.value =translatePhrase(V.PLAY_WHILE_LI_3)
+      playWhileLi4.value =translatePhrase(V.PLAY_WHILE_LI_4)
       
       inActionHeading.value =translatePhrase("See Verbal Chess in Action")
       inActionSubheading.value =translatePhrase("Want to see how Verbal Chess works in real-time? Watch these quick 30-second demos showcasing the power of voice control in action. Experience how playing chess can be easier, more fun, and more accessible.")
@@ -819,61 +822,31 @@
       inActionBlindfoldHeading.value =translatePhrase("Everyone Can Play Blindfold Chess")
       inActionBlindfoldSubheading.value =translatePhrase("Call out your moves while the board stays in your mind. Blindfold chess, made achievable for everyone.")
       
-      chessForAllHeading.value =translatePhrase("Chess for Everyone, Hands-Free!")
-      chessForAllSubheading.value =translatePhrase("Verbal Chess was built with inclusivity in mind. Whether you live with limited mobility, visual impairments, or simply prefer a hands-free experience, this app makes the timeless game of chess accessible to all. Every move, every option, and every feature is voice-enabled -- so no one is left behind.")
-      chessForAllDetail1.value =translatePhrase("Designed with accessibility first")
-      chessForAllDetail2.value =translatePhrase("Voice commands work across every game function")
-      chessForAllDetail3.value =translatePhrase("Bring chess to players who previously couldn't enjoy it")
-      chessForAllDetail4.value =translatePhrase("Play chess anywhere your hands are busy")
+      chessForAllHeading.value =translatePhrase(V.CHESS_FOR_ALL_HEADING)
+      chessForAllSubheading.value =translatePhrase(V.CHESS_FOR_ALL_SUBHEADING)
+      chessForAllDetail1.value =translatePhrase(V.CHESS_FOR_ALL_DETAIL_1)
+      chessForAllDetail2.value =translatePhrase(V.CHESS_FOR_ALL_DETAIL_2)
+      chessForAllDetail3.value =translatePhrase(V.CHESS_FOR_ALL_DETAIL_3)
+      chessForAllDetail4.value =translatePhrase(V.CHESS_FOR_ALL_DETAIL_4)
 
-      whatYouCanDoHeading.value = translatePhrase("And It Has All of This")
-      whatYouCanDoSubHeading.value =translatePhrase("Verbal Chess isn't just voice-controlled. It's a complete chess program: play, learn and train, by voice, by touch, or both.")
-      const T = translatePhrase
-      whatYouCanDo.value = [
-        [T("Play Against the Computer"), T("Play Stockfish at the strength you choose, or Maia, which plays the way people do at your level.")],
-        [T("Play Online with the World"), T("Integrated with Lichess.org for 24/7 games. Find opponents worldwide, play fast or slow games, join tournaments or challenge friends.")],
-        [T("Play Blindfold Chess"), T("The original idea behind Verbal Chess. Close your eyes, say your move, and hear your opponent's response. Step-by-step training makes it achievable for everyone.")],
-        [T("Learn from the Very Beginning"), T("First Steps shows you the board, how each piece moves and how moves are written. Then come short lessons, your first whole game and five first openings.")],
-        [T("Books You Play Through"), T("Two classics by World Champions: Capablanca's Chess Fundamentals and Lasker's Common Sense in Chess. You find the moves on the board, and you see why they work.")],
-        [T("Over 5 Million Puzzles"), T("From Lichess, matched to your rating and never repeated. Solve them at your own pace, against the clock, visualized or blindfold.")],
-        [T("Train Your Board Vision"), T("Visualization training to see the board without looking at it, exercises on real positions, and endgames from real games to win or hold.")],
-        [T("Build Your Openings"), T("See what players at your level really play, build your own repertoire, and keep it fresh with a daily drill.")],
-        [T("Learn from Your Own Games"), T("Bring in your games from Lichess and Chess.com and see where each one turned. Or share a board with your coach and talk as you play.")],
-      ]
-      factsHeading.value = T("Free. No Ads. No Registration. Open Source.")
-      facts.value = [
-        [T("Free"), T("All of it. Nothing to buy, no subscription, and no daily limit on puzzles, endgames or openings.")],
-        [T("No Ads"), T("None, anywhere. Nothing between you and the board.")],
-        [T("No Registration"), T("No account, no email and no password. Open it and play.")],
-        [T("Open Source"), T("The code is public under the MIT license. Anyone can read it, check it or build on it.")],
-        [T("Private"), T("What you say to play is understood on your device. It isn't recorded or sent to us. Your games and progress stay on your device too.")],
-        [T("Six Languages"), T("Verbal Chess listens and speaks in English, Spanish, French, German, Italian and Portuguese.")],
-      ]
-      whyFreeHeading.value = T("Why Is It Free?")
-      whyFree.value = [
-        T("I got tired of trying to work out how to make money writing chess programs. I enjoy writing them far more than designing a freemium plan that makes sense."),
-        T("For some people, Verbal Chess is the only way they can play chess. I don't want them cut off from the game if the day comes when I can no longer work on it. That is why the code is public, under the MIT license."),
-        T("And frankly, if being free and open gets these programs the community of players they deserve, I will be very happy."),
-      ]
-      heroFree.value = T("Free. No ads. No registration. Open source (MIT license).")
+      whatYouCanDoHeading.value = translatePhrase(V.WHAT_YOU_CAN_DO_HEADING)
+      whatYouCanDoSubHeading.value =translatePhrase(V.WHAT_YOU_CAN_DO_SUB_HEADING)
+      whatYouCanDo.value = V.WHAT_YOU_CAN_DO.map(([title, body]) => [T(title), T(body)])
+      factsHeading.value = T(V.FACTS_HEADING)
+      facts.value = V.FACTS.map(([title, body]) => [T(title), T(body)])
+      whyFreeHeading.value = T(V.WHY_FREE_HEADING)
+      whyFree.value = V.WHY_FREE.map((para) => T(para))
+      heroFree.value = T(V.HERO_FREE)
+      // (the steps' names as the options show them)
       blindfold.value = {
-        heading : translatePhrase("Learn to Play Without Seeing the Board"),
-        intro : translatePhrase("Blindfold chess isn't a trick for masters. It's a skill you build a step at a time, and it helps you see further in every game you play."),
-        stepsTitle : translatePhrase("Five steps, at your own pace"),
-        // (the steps' names as the options show them)
-        steps : [ [translatePhrase("Regular Pieces"), translatePhrase("The board as usual.")],
-                  [translatePhrase("One Color Pieces"), translatePhrase("Every piece the same color. You remember whose is whose.")],
-                  [translatePhrase("Two Color Discs"), translatePhrase("A disc for each piece. You remember what each one is.")],
-                  [translatePhrase("One Color Disc"), translatePhrase("You see which squares are taken, and nothing more.")],
-                  [translatePhrase("Empty Board"), translatePhrase("Only the squares.")] ],
-        waysTitle : translatePhrase("Four ways to train"),
-        ways : [ translatePhrase("Puzzles, with a blindfold rating of their own"), translatePhrase("Endgames from real games, played all the way out"), translatePhrase("Your openings, drilled from memory"), translatePhrase("Whole games against Stockfish, Maia or a friend") ],
-        lost : translatePhrase("Lost the position? The pieces' squares are listed beside the board."),
-        voice : translatePhrase("Say your moves and hear the replies. At the last step you don't need the screen at all.")
+        heading : T(V.BLINDFOLD.heading), intro : T(V.BLINDFOLD.intro), stepsTitle : T(V.BLINDFOLD.stepsTitle),
+        steps : V.BLINDFOLD.steps.map(([name, what]) => [T(name), T(what)]),
+        waysTitle : T(V.BLINDFOLD.waysTitle), ways : V.BLINDFOLD.ways.map((way) => T(way)),
+        lost : T(V.BLINDFOLD.lost), voice : T(V.BLINDFOLD.voice)
       }
     
-      whyUniqueHeading.value =translatePhrase("Why Verbal Chess is Unique")
-      whyUniqueSubheading.value =translatePhrase("Voice control allows you to focus on your game without being distracted by touching the screen. Perfect for multitaskers, users with disabilities, and anyone looking for a more immersive chess experience.")
+      whyUniqueHeading.value =translatePhrase(V.WHY_UNIQUE_HEADING)
+      whyUniqueSubheading.value =translatePhrase(V.WHY_UNIQUE_SUBHEADING)
       
       experienceHeading.value =translatePhrase("Experience Verbal Chess Anywhere, Anytime")
       experienceSubheading.value =translatePhrase("We are dedicated to broadening and developing chess as art, recreation, and as a significant element of culture.")

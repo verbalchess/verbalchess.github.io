@@ -27,6 +27,23 @@ const missingWords = new Map()   // word -> [where]
 const missingPhrases = new Map() // phrase -> [where]
 const add = (map, key, where) => map.set(key, [...(map.get(key) || []), where])
 
+// src/landing/*.js: plain data files of landing-page words (also written into the build as
+// plain text, scripts/landingPages.mjs). Every string in them is a phrase, except the keys
+// that only name a colour or an icon.
+const NOT_WORDS = new Set(["colour", "icon"])
+const landingStrings = (value, where, key) => {
+  if (typeof value == "string") { if (!NOT_WORDS.has(key) && !phraseSet.has(value)) add(missingPhrases, value, where) }
+  else if (Array.isArray(value)) value.forEach((v) => landingStrings(v, where, key))
+  else if (value && typeof value == "object") Object.entries(value).forEach(([k, v]) => landingStrings(v, where, k))
+}
+const landingDir = path.join(root, 'src/landing')
+if (fs.existsSync(landingDir))
+  for (const name of fs.readdirSync(landingDir).filter((n) => n.endsWith('.js'))) {
+    const module = await import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(landingDir, name), 'utf8')))
+    for (const [exported, value] of Object.entries(module))
+      landingStrings(value, `landing/${name} (${exported})`, exported)
+  }
+
 const walk = (dir) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, e.name)

@@ -140,12 +140,23 @@ unless you've put in your own key**; without it a build uploads nothing.
 ### Pages search engines can read
 
 The program draws everything with script, so its landing pages have no text of their
-own until the script has run. Two things are written into the build for readers that
-don't run it (search engines, link previews): the title, description and a short
-fallback in `index.html`, and **`/chessvis/`**, a full page of plain text for ChessVis,
-which has no address of its own now that there is one published copy. The page is made
-by `scripts/landingPages.mjs` from the same words as the landing page in the program
-(`src/landing/chessvisText.js`), and is listed in `sitemap.xml`. English only for now.
+own until the script has run. Some search engines, link previews and AI assistants
+don't run it. And with one published copy, ChessVis and EyeGaze Chess have no address
+of their own. So the build writes the landing pages' words as plain text
+(`scripts/landingPages.mjs`):
+
+| Address | What is there |
+| --- | --- |
+| `/` | the program. Verbal Chess's landing words are also in the page as plain text, where only a reader that runs no script sees them |
+| `/es/` `/fr/` `/de/` `/it/` `/pt/` | Verbal Chess's landing page in the other five languages |
+| `/chessvis/`, `/chessvis/es/` ... | ChessVis. Its button opens the program in touch mode (`?a=chessvis`) |
+| `/eyegaze/`, `/eyegaze/es/` ... | EyeGaze Chess. Its button opens the program with `?a=eyegaze` |
+
+Each page has its own title and description, names its other languages, and is in
+`sitemap.xml`. The words come from `src/landing/*.js`, which the landing pages in the
+program also use, through the same translation table. `npm run check:translations`
+reads those files, so a phrase changed there and not in the table is reported. The
+program's offline cache leaves these folders alone.
 
 ### Sending www.verbalchess.fun and www.chessvis.com here (January 2027)
 

@@ -1,7 +1,8 @@
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
-import { chessvisPage, CHESSVIS_PATH } from './scripts/landingPages.mjs'
+import { landingFiles, landingAddresses, verbalFallback, verbalAlternates, LANDING_FOLDERS,
+         VERBAL_TITLE, VERBAL_DESCRIPTION } from './scripts/landingPages.mjs'
 import { fileURLToPath, URL } from 'node:url'
 
 import honeybadgerRollupPlugin from '@honeybadger-io/rollup-plugin'
@@ -137,15 +138,12 @@ function honeybadgerSourceMaps() {
   } }
 }
 const SEO_TITLE = CHESSVIS ? "ChessVis (free): visualization training, puzzles and openings"
-                           : "Verbal Chess (free): play chess by voice"
+                           : VERBAL_TITLE
 const SEO_DESCRIPTION = CHESSVIS ?
     "Free chess training: 5 million puzzles, visualization tools like Who's Guarding Whom and "
   + "visualized puzzles, and opening preparation from games at your rating. Build and drill "
   + "your repertoire, play Stockfish or Lichess. No subscription, no cost, no account."
-  : "Play chess entirely by voice, free. Say your moves and hear your "
-  + "opponent's: play Stockfish or bots, practice blindfold chess, or play on Lichess. "
-  + "Made for blind and visually impaired players and anyone who wants hands-free chess. "
-  + "No account needed, and it works offline."
+  : VERBAL_DESCRIPTION
 const SEO_APP = CHESSVIS ? "ChessVis" : "Verbal Chess"
 const SEO_IMAGE = CHESSVIS ? "chessvis/icon_512.png" : "verbal_free_512.png"
 const htmlAttr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")
@@ -171,8 +169,10 @@ const SEO_HEAD = [
   })}</script>`
 ].filter((line) => line != "").map((line) => "  " + line).join("\n")
 // Shown if scripts are off, and read by crawlers that don't run the app.
-const SEO_NOSCRIPT = `<noscript><h1>${htmlAttr(SEO_TITLE)}</h1><p>${htmlAttr(SEO_DESCRIPTION)}</p>`
+const SEO_NOSCRIPT = CHESSVIS ? `<noscript><h1>${htmlAttr(SEO_TITLE)}</h1><p>${htmlAttr(SEO_DESCRIPTION)}</p>`
   + `<p>${SEO_APP} needs JavaScript turned on.</p></noscript>`
+  // Verbal Chess: the landing page's own words too (scripts/landingPages.mjs)
+  : verbalFallback()
 
 return {
   define: {
@@ -243,7 +243,7 @@ return {
       transformIndexHtml : (html) => html
         .replace('<html lang="">', '<html lang="en">')
         .replace(`<title>${APP.name}</title>`, `<title>${SEO_TITLE}</title>`)
-        .replace('</head>', SEO_HEAD + '\n</head>')
+        .replace('</head>', SEO_HEAD + (CHESSVIS ? '' : '\n    ' + verbalAlternates(SITE_URL)) + '\n</head>')
         .replace('<div id="app"></div>', '<div id="app"></div>\n    ' + SEO_NOSCRIPT),
       generateBundle() {
         if (CHESSVIS)
@@ -254,11 +254,15 @@ return {
           source : '<?xml version="1.0" encoding="UTF-8"?>\n'
             + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + `  <url><loc>${SITE_URL}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n`
-            + `  <url><loc>${SITE_URL}${CHESSVIS_PATH}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n`
+            + landingAddresses(SITE_URL).map((address) =>
+                `  <url><loc>${address}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n`).join("")
             + '</urlset>\n' })
-        // ChessVis's own page, in plain text (scripts/landingPages.mjs): it has no address of
-        // its own since there is one published copy (Henry, Dec 28)
-        this.emitFile({ type : "asset", fileName : CHESSVIS_PATH + "index.html", source : chessvisPage(SITE_URL) })
+        // The landing pages as plain text, for readers that don't run the program
+        // (scripts/landingPages.mjs): ChessVis and EyeGaze Chess, which have no address of
+        // their own since there is one published copy (Henry, Dec 28), and Verbal Chess in
+        // the other five languages
+        for (const file of landingFiles(SITE_URL))
+          this.emitFile({ type : "asset", fileName : file.fileName, source : file.source })
       }
     },
     VitePWA({
@@ -288,7 +292,9 @@ return {
         // assets/boards/: the Marble and Wood boards' textures (about 100 KB in all)
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm}', 'static_boards/*.json', 'assets/boards/*.jpg'],
         // Maia's runtime (12 MB): downloaded only by those who play Maia (preview)
-        globIgnores: ['**/ort-wasm-*.wasm', 'espeak/**', ...(CHESSVIS ? [] : ['chessvis/**'])],
+        // (the landing pages as plain text aren't part of the program: scripts/landingPages.mjs)
+        globIgnores: ['**/ort-wasm-*.wasm', 'espeak/**', ...(CHESSVIS ? [] : ['chessvis/**']),
+                      ...LANDING_FOLDERS.map((folder) => folder + '/**/*.html')],
         navigateFallback: '/index.html',
         // ?v=<version> on /vosk.js and recognizer-processor.js (see versioned-public-scripts):
         // the precached copy answers whatever the version in the address
@@ -299,7 +305,7 @@ return {
         // never ran, the token was never saved, and the app showed "connect" again.
         // So must the privacy policy and the terms, which the stores link to: always the real page.
         // and the plain-text landing pages (scripts/landingPages.mjs), which are pages of their own
-        navigateFallbackDenylist: [/\.php(\?|$)/, /^\/(privacy|tos)\.html/, /^\/chessvis\/(index\.html)?(\?|$)/],
+        navigateFallbackDenylist: [/\.php(\?|$)/, /^\/(privacy|tos)\.html/, new RegExp('^/(' + LANDING_FOLDERS.join('|') + ')(/|$)')],
         cleanupOutdatedCaches: true,
         // (no skipWaiting / clientsClaim: the new version waits for appUpdate.js)
         // The Vosk speech models (model.tar.gz for English, vosk-model-small-*.zip

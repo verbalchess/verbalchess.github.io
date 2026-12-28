@@ -5010,6 +5010,94 @@ const rawJson = [
 const phraseJson = 
 [
     {
+        "en": "Verbal Chess (free): play chess by voice",
+        "es": "Verbal Chess (gratis): juega al ajedrez con la voz",
+        "fr": "Verbal Chess (gratuit) : jouez aux échecs à la voix",
+        "de": "Verbal Chess (kostenlos): Schach per Sprache spielen",
+        "it": "Verbal Chess (gratis): gioca a scacchi con la voce",
+        "pt": "Verbal Chess (grátis): jogue xadrez com a voz"
+    },
+    {
+        "en": "Play chess entirely by voice, free. Say your moves and hear your opponent's: play Stockfish or bots, practice blindfold chess, or play on Lichess. Made for blind and visually impaired players and anyone who wants hands-free chess. No account needed, and it works offline.",
+        "es": "Juega al ajedrez solo con la voz, gratis. Di tus jugadas y escucha las de tu rival: juega contra Stockfish o bots, practica el ajedrez a ciegas o juega en Lichess. Hecho para jugadores ciegos o con baja visión y para cualquiera que quiera jugar sin usar las manos. No necesitas cuenta y funciona sin conexión.",
+        "fr": "Jouez aux échecs entièrement à la voix, gratuitement. Dites vos coups et écoutez ceux de votre adversaire : jouez contre Stockfish ou des bots, entraînez-vous aux échecs à l'aveugle ou jouez sur Lichess. Conçu pour les joueurs aveugles ou malvoyants et pour tous ceux qui veulent jouer sans les mains. Sans compte, et utilisable hors ligne.",
+        "de": "Spiele Schach komplett per Sprache, kostenlos. Sag deine Züge an und höre die deines Gegners: Spiele gegen Stockfish oder Bots, übe Blindschach oder spiele auf Lichess. Gemacht für blinde und sehbehinderte Spieler und für alle, die Schach ohne Hände spielen wollen. Kein Konto nötig, und es funktioniert offline.",
+        "it": "Gioca a scacchi interamente con la voce, gratis. Di' le tue mosse e ascolta quelle dell'avversario: gioca contro Stockfish o i bot, allenati agli scacchi alla cieca o gioca su Lichess. Pensato per giocatori ciechi o ipovedenti e per chiunque voglia giocare a mani libere. Non serve un account e funziona offline.",
+        "pt": "Jogue xadrez inteiramente com a voz, grátis. Diga os seus lances e ouça os do adversário: jogue contra o Stockfish ou bots, treine xadrez às cegas ou jogue no Lichess. Feito para jogadores cegos ou com baixa visão e para quem quer jogar sem usar as mãos. Não precisa de conta e funciona offline."
+    },
+    {
+        "en": "ChessVis (free): visualization training, puzzles and openings",
+        "es": "ChessVis (gratis): entrenamiento de visualización, problemas y aperturas",
+        "fr": "ChessVis (gratuit) : entraînement à la visualisation, problèmes et ouvertures",
+        "de": "ChessVis (kostenlos): Visualisierungstraining, Aufgaben und Eröffnungen",
+        "it": "ChessVis (gratis): allenamento alla visualizzazione, problemi e aperture",
+        "pt": "ChessVis (grátis): treino de visualização, problemas e aberturas"
+    },
+    {
+        "en": "Free chess training: 5 million puzzles, visualization tools like Who's Guarding Whom and visualized puzzles, and opening preparation from games at your rating. Build and drill your repertoire, play Stockfish or Lichess. No subscription, no cost, no account.",
+        "es": "Entrenamiento de ajedrez gratis: 5 millones de problemas, herramientas de visualización como Quién protege a quién y problemas visualizados, y preparación de aperturas a partir de partidas de tu nivel. Crea y practica tu repertorio, juega contra Stockfish o en Lichess. Sin suscripción, sin coste, sin cuenta.",
+        "fr": "Entraînement aux échecs gratuit : 5 millions de problèmes, des outils de visualisation comme Qui protège qui et les problèmes visualisés, et une préparation des ouvertures à partir de parties de votre niveau. Construisez et révisez votre répertoire, jouez contre Stockfish ou sur Lichess. Sans abonnement, sans frais, sans compte.",
+        "de": "Kostenloses Schachtraining: 5 Millionen Aufgaben, Visualisierungsübungen wie Wer deckt wen und visualisierte Aufgaben sowie Eröffnungsvorbereitung aus Partien auf deinem Niveau. Baue dein Repertoire auf und übe es, spiele gegen Stockfish oder auf Lichess. Kein Abo, keine Kosten, kein Konto.",
+        "it": "Allenamento di scacchi gratuito: 5 milioni di problemi, strumenti di visualizzazione come Chi protegge chi e i problemi visualizzati, e preparazione delle aperture dalle partite del tuo livello. Costruisci e ripassa il tuo repertorio, gioca contro Stockfish o su Lichess. Nessun abbonamento, nessun costo, nessun account.",
+        "pt": "Treino de xadrez grátis: 5 milhões de problemas, ferramentas de visualização como Quem protege quem e problemas visualizados, e preparação de aberturas a partir de partidas do seu nível. Construa e treine o seu repertório, jogue contra o Stockfish ou no Lichess. Sem assinatura, sem custos, sem conta."
+    },
+    {
+        "en": "EyeGaze Chess (free): play chess using only your eyes",
+        "es": "EyeGaze Chess (gratis): juega al ajedrez solo con los ojos",
+        "fr": "EyeGaze Chess (gratuit) : jouez aux échecs avec vos yeux seulement",
+        "de": "EyeGaze Chess (kostenlos): Schach spielen nur mit den Augen",
+        "it": "EyeGaze Chess (gratis): gioca a scacchi usando solo gli occhi",
+        "pt": "EyeGaze Chess (grátis): jogue xadrez usando apenas os olhos"
+    },
+    {
+        "en": "Free chess for people who play with an eye tracker. Play the computer or anyone on Lichess, and solve puzzles, using only your eyes. Big move buttons take the place of small squares. It works with the Tobii PCEye and other trackers that click where you look. No account needed.",
+        "es": "Ajedrez gratis para quienes juegan con un rastreador ocular. Juega contra el ordenador o contra cualquiera en Lichess y resuelve problemas usando solo los ojos. Unos botones grandes de jugadas sustituyen a las casillas pequeñas. Funciona con el Tobii PCEye y otros rastreadores que hacen clic donde miras. No necesitas cuenta.",
+        "fr": "Des échecs gratuits pour ceux qui jouent avec un système de suivi du regard. Jouez contre l'ordinateur ou contre n'importe qui sur Lichess, et résolvez des problèmes, avec vos yeux seulement. De grands boutons de coups remplacent les petites cases. Fonctionne avec le Tobii PCEye et les autres systèmes qui cliquent là où vous regardez. Sans compte.",
+        "de": "Kostenloses Schach für alle, die mit einer Augensteuerung spielen. Spiele gegen den Computer oder gegen jeden auf Lichess und löse Aufgaben, nur mit den Augen. Große Zugtasten ersetzen die kleinen Felder. Es funktioniert mit dem Tobii PCEye und anderen Geräten, die dort klicken, wo du hinschaust. Kein Konto nötig.",
+        "it": "Scacchi gratuiti per chi gioca con un puntatore oculare. Gioca contro il computer o contro chiunque su Lichess e risolvi problemi usando solo gli occhi. Grandi pulsanti per le mosse prendono il posto delle piccole case. Funziona con il Tobii PCEye e con altri puntatori che fanno clic dove guardi. Non serve un account.",
+        "pt": "Xadrez grátis para quem joga com um rastreador ocular. Jogue contra o computador ou contra qualquer pessoa no Lichess e resolva problemas usando apenas os olhos. Botões grandes de lances substituem as casas pequenas. Funciona com o Tobii PCEye e outros rastreadores que clicam onde você olha. Não precisa de conta."
+    },
+    {
+        "en": "ChessVis is Verbal Chess played by touch: the same program, with the voice off.",
+        "es": "ChessVis es Verbal Chess jugado con el tacto: el mismo programa, con la voz desactivada.",
+        "fr": "ChessVis, c'est Verbal Chess joué au toucher : le même programme, sans la voix.",
+        "de": "ChessVis ist Verbal Chess per Berührung gespielt: dasselbe Programm, ohne Sprache.",
+        "it": "ChessVis è Verbal Chess giocato con il tocco: lo stesso programma, con la voce disattivata.",
+        "pt": "O ChessVis é o Verbal Chess jogado por toque: o mesmo programa, com a voz desligada."
+    },
+    {
+        "en": "Privacy",
+        "es": "Privacidad",
+        "fr": "Confidentialité",
+        "de": "Datenschutz",
+        "it": "Privacy",
+        "pt": "Privacidade"
+    },
+    {
+        "en": "Terms",
+        "es": "Condiciones",
+        "fr": "Conditions",
+        "de": "Nutzungsbedingungen",
+        "it": "Condizioni",
+        "pt": "Termos"
+    },
+    {
+        "en": "Source code (MIT license)",
+        "es": "Código fuente (licencia MIT)",
+        "fr": "Code source (licence MIT)",
+        "de": "Quellcode (MIT-Lizenz)",
+        "it": "Codice sorgente (licenza MIT)",
+        "pt": "Código-fonte (licença MIT)"
+    },
+    {
+        "en": "Also made by Henry Feldman:",
+        "es": "También de Henry Feldman:",
+        "fr": "Aussi de Henry Feldman :",
+        "de": "Ebenfalls von Henry Feldman:",
+        "it": "Sempre di Henry Feldman:",
+        "pt": "Também de Henry Feldman:"
+    },
+    {
         "en": "Export Repertoires",
         "es": "Exportar repertorios",
         "fr": "Exporter les répertoires",
