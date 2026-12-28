@@ -133,30 +133,18 @@ unless you've put in your own key**; without it a build uploads nothing.
   them again. To make them public, remove the `v-if="preview"` from the
   two main menu items (MainMenuView.vue) and the `if (preview)` checks
   under them.
-- **www.verbalchess.fun**: until the switch below it still shows Classic, from files
-  uploaded before 4.2.0. This repository no longer builds Classic.
+- **www.verbalchess.fun and www.chessvis.com**: neither will hold a copy of the program.
+  Until they are switched they still show Classic and the old ChessVis, from files
+  uploaded long ago. This repository no longer builds Classic.
 
-### Switching www.verbalchess.fun to the free version (January 2027)
+### Sending www.verbalchess.fun and www.chessvis.com here (January 2027)
 
-Rehearsed on December 23, 2026 with both builds at one address in the same browser.
-
-1. On the server, copy `public_html` to `public_html/old` for old.verbalchess.fun (Classic).
-   That copy is also the way back: Classic can't be built from `main` any more (to build
-   it, check out the tag `archive/classic-4.1.68` and run `npm run build:classic`).
-2. `npm run build:fun`, then upload `dist/` over `public_html`, **without deleting what's
-   already there**. These aren't in the build and are still needed: `redirect.php`
-   (Classic's last visits, below), `say/` (the recordings), the speech models
-   (`vosk-model-small-*.zip`, unless `npm run get-models` put them in the build) and the
-   landing page's `*.mp4`.
-3. Check in a private window: voice, a Lichess sign-in, a Dropbox connection, and one
-   signed-in Classic browser (its data comes over at the first start).
-
-What to expect: someone who has Classic installed sees it once more while the new version
-downloads, and gets the new one from then on. Dropbox already accepts
-`https://www.verbalchess.fun/`; the address without www doesn't show Verbal Chess.
-Each address keeps its own data in the browser, so verbalchess.github.io isn't redirected.
-
-To go back: upload Classic's files (the copy from step 1) over `public_html` again.
+One published copy, at verbalchess.github.io (Henry, December 28, 2026). Each of the two
+older addresses gets a small page that sends people here with the sign-in the old
+program kept in their browser, so their old data comes over by itself. The pages, the
+steps and the way back are in [`handover/`](handover/README.md). No build is uploaded
+to either address: `npm run build:fun` and the web use of `npm run build:chessvis` are
+no longer part of the plan (the ChessVis phone apps still use the ChessVis build).
 
 ## How it fits together
 

@@ -1,0 +1,75 @@
+# The hand-over pages for www.verbalchess.fun and www.chessvis.com
+
+There is one published copy of the program: https://verbalchess.github.io/. The two
+older addresses don't hold a copy. Each has a small page that sends people on, and
+passes along the sign-in the old program kept in that browser, so their old data is
+brought over by itself (Henry, December 28, 2026).
+
+These files are not part of the build and are not published by GitHub. They are
+uploaded by hand to the old server, once.
+
+| File | Goes to | What it is |
+| --- | --- | --- |
+| `www.verbalchess.fun/index.html` | the top folder of www.verbalchess.fun | the hand-over page |
+| `www.chessvis.com/index.html` | the top folder of www.chessvis.com | the same, and someone who used ChessVis there arrives in touch mode (`?a=chessvis`) |
+| `sw.js` | the top folder of both | takes the place of the old program's service worker and removes the copy of the old program kept in the browser |
+| `htaccess.txt` | lines for `.htaccess`, both sites | makes browsers ask for the two files above each time |
+
+## Why a page and not a redirect
+
+- A browser keeps each address's saved data apart. The old sign-in is saved under the
+  old address, where the program at verbalchess.github.io can't read it. This page can.
+- A browser remembers a permanent redirect (301) and stops asking the server. A page
+  can be changed or taken away at any time. **Don't use a 301 on either www address.**
+- Only the program's page moves. Everything else on the server stays: the PHP, the
+  privacy policy and terms, the recordings, the links in the old apps' emails.
+
+## What a person sees
+
+- **Someone who used the old program in this browser:** the old program starts from the
+  browser's own copy, then within a few seconds the page loads again and goes to
+  verbalchess.github.io. Their data is brought over and "Your data has moved" shows
+  what came. From the next visit they go straight across.
+- **A new visitor:** straight to verbalchess.github.io.
+- **A link from one of the old apps' emails** (`?a=passwordreset...`): everything in the
+  address is kept.
+
+## Switching a site
+
+Only two files change, so the way back is to put two files back.
+
+1. On the server, in the site's top folder, keep the old two:
+   copy `index.html` to `index.old.html` and `sw.js` to `sw.old.js`.
+2. Add the lines in `htaccess.txt` to `.htaccess`.
+3. Upload that site's `index.html` and `sw.js` over the old ones. **Delete nothing else.**
+4. Check, in a browser that has used the old program there and is signed in, without
+   clearing anything: it should end at verbalchess.github.io with "Your data has moved".
+   Then in a private window: it should go straight there.
+5. Watch the server's record of old data being fetched (`li_post_activity`, the queries
+   are at the top of `chessvis_export_user_data.php`).
+
+**To go back:** copy `index.old.html` over `index.html` and `sw.old.js` over `sw.js`.
+The old program's other files were never removed, so it runs as before. People who
+were sent on keep what they did at verbalchess.github.io, there.
+
+Do www.verbalchess.fun first (the smaller of the two), then www.chessvis.com a day or
+two later.
+
+## What the program does with it
+
+`src/composables/chessvisImport.js`: a sign-in that arrives in the address (`?c=&d=`,
+kept by `App.vue` as `url_c` and `url_d`) is taken as the old sign-in, as it already
+was inside the phone apps. The address line is cleared at once.
+
+## Tested, and not
+
+Tested December 28 in Chrome against Classic built from the tag
+`archive/classic-4.1.68`: the old program used and signed in, the two files swapped,
+the same browser back with nothing cleared. It reached the new address with the
+sign-in on that visit, the old service worker and its stored copy were gone, a new
+visitor went straight across, and an email link kept its parameters. The program was
+tested receiving the sign-in, with a stand-in for the server.
+
+Not tested: the real server, Safari and Firefox, a phone, the old ChessVis itself (its
+code uses the same `sw.js` name and keeps the sign-in the same way), and the web
+edition inside the old phone apps.

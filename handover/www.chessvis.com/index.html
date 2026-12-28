@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChessVis</title>
+<link rel="canonical" href="https://verbalchess.github.io/">
+<!--
+  The hand-over page for www.chessvis.com (see handover/README.md in the Verbal Chess repository).
+
+  The program itself is at https://verbalchess.github.io/ and nowhere else. This page
+  sends people there. Someone who used the old program in this browser has its sign-in
+  saved here, where a page at another address can't read it; this page reads it and
+  passes it along as ?c=&d=, the way the phone apps do, so their old data is brought
+  over by itself.
+
+  Not a redirect on the server, on purpose: a browser remembers a permanent redirect
+  and stops asking, and this page can be changed or taken away at any time.
+-->
+<style>
+  body { font-family : system-ui, sans-serif; background : #1a1a1a; color : #f2f2f2; text-align : center; padding : 3rem 1rem; }
+  a { color : #8ecbff; font-size : 1.3rem; }
+</style>
+<script>
+(function () {
+  var NEW_ADDRESS = "https://verbalchess.github.io/"
+  var query = new URLSearchParams(window.location.search)
+  query.delete("moved")                    // (added by sw.js when it reloads the page)
+
+  // the old program's sign-in, kept in this browser: "dummy" is "0" for an account, "1" for a guest
+  var cookie = "", dummy = "1"
+  try {
+    cookie = window.localStorage.getItem("cookie") || ""
+    dummy = window.localStorage.getItem("dummy") || "1"
+  } catch (e) {}
+  if (cookie && !query.has("c")) {
+    query.set("c", cookie)
+    query.set("d", dummy == "0" ? "0" : "1")
+  }
+
+  // ChessVis is Verbal Chess played by touch. Someone who used ChessVis here goes
+  // straight in, with voice off (?a=chessvis, which the device then remembers). A new
+  // visitor sees the landing page, which offers touch and voice.
+  if (cookie && !query.has("a"))
+    query.set("a", "chessvis")
+
+  // an old program's service worker still registered here (sw.js replaces it; this is for
+  // a browser that hasn't fetched the new sw.js yet)
+  try {
+    if (navigator.serviceWorker)
+      navigator.serviceWorker.getRegistrations().then(function (all) {
+        all.forEach(function (one) { one.unregister() })
+      })
+  } catch (e) {}
+
+  var rest = query.toString()
+  window.location.replace(NEW_ADDRESS + (rest ? "?" + rest : ""))
+})()
+</script>
+</head>
+<body>
+  <p>ChessVis has moved.</p>
+  <p><a href="https://verbalchess.github.io/">https://verbalchess.github.io/</a></p>
+</body>
+</html>
