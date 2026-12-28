@@ -158,6 +158,11 @@ program also use, through the same translation table. `npm run check:translation
 reads those files, so a phrase changed there and not in the table is reported. The
 program's offline cache leaves these folders alone.
 
+These pages get store buttons from the same two switches as the landing pages in the
+program (`src/composables/newApps.js`): turn a program's switch on and the next build
+puts the buttons on its pages, in every language. To see them before:
+`LANDING_APPS=new npm run build`.
+
 ### Sending www.verbalchess.fun and www.chessvis.com here (January 2027)
 
 One published copy, at verbalchess.github.io (Henry, December 28, 2026). Each of the two

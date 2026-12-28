@@ -77,6 +77,37 @@ function translator(lang) {
   }
 }
 
+// ---- the store buttons: only once a program's new apps are in the stores
+//
+// The same two switches as the landing pages in the program (src/composables/newApps.js),
+// read from that file, so turning one on there is all there is to do: the next build
+// puts the buttons on that program's pages here, in every language. Until then a store
+// button would lead to the old app, which is not what these pages describe.
+// To see them before: LANDING_APPS=new npm run build
+const STORES = {
+  verbal : { on : "VERBAL_CHESS_APPS_OUT",
+             ios : "https://apps.apple.com/us/app/verbal-chess/id1602860192",
+             android : "https://play.google.com/store/apps/details?id=com.conceptual.verbalchess" },
+  chessvis : { on : "CHESSVIS_APPS_OUT",
+               ios : "https://itunes.apple.com/us/app/chessvis/id1229226444",
+               android : "https://play.google.com/store/apps/details?id=com.conceptual.chessvis" },
+}
+function appsOut(program) {
+  if (process.env.LANDING_APPS == "new")
+    return true
+  const src = fs.readFileSync(new URL("../src/composables/newApps.js", import.meta.url), "utf8")
+  const found = src.match(new RegExp("const " + STORES[program].on + "\\s*=\\s*(true|false)"))
+  if (!found)
+    console.warn("landing pages: " + STORES[program].on + " not found in newApps.js, so no store buttons")
+  return found?.[1] == "true"
+}
+function storeButtons(program, T) {
+  if (!appsOut(program))
+    return ""
+  return `<p class="everywhere">${text(T("Use it where you want: Android, iOS, web"))}</p>
+    <p><a class="store" href="${STORES[program].ios}">App Store</a> <a class="store" href="${STORES[program].android}">Google Play</a></p>`
+}
+
 const text = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 const attr = (s) => text(s).replace(/"/g, "&quot;")
 
@@ -129,6 +160,9 @@ ${LANGUAGES.map(([l]) => `<link rel="alternate" hreflang="${l}" href="${siteUrl}
   .box { border-radius : 0.8rem; padding : 1rem 1.1rem; }
   .box p:last-child { margin-bottom : 0; }
   .start { display : inline-block; font-weight : 700; text-decoration : none; border-radius : 0.7rem; margin : 0.6rem 0; }
+  .everywhere { font-weight : 600; margin : 1rem 0 0.5rem; }
+  .store { display : inline-block; text-decoration : none; font-weight : 600; border : 2px solid currentColor;
+           border-radius : 0.6rem; padding : 0.6rem 1.3rem; margin : 0.2rem 0.3rem; }
   footer { padding : 1.5rem; text-align : center; font-size : 0.9rem; }
   footer p { margin : 0 0 0.5rem; }
 ${css}
@@ -161,7 +195,8 @@ const signed = `<p>Henry Feldman · <a href="mailto:henry@chessvis.com">henry@ch
 // and as the body of the pages in the other languages
 function verbalWords(T, startLink) {
   const V = verbal
-  const start = startLink ? `<p class="center"><a class="start" href="${attr(startLink)}">${text(T("Start Playing Now"))}</a></p>` : ""
+  const start = (startLink ? `<p class="center"><a class="start" href="${attr(startLink)}">${text(T("Start Playing Now"))}</a></p>` : "")
+    + storeButtons("verbal", T).replace(/<p/g, '<p class="center"').replace('class="center" class="everywhere"', 'class="center everywhere"')
   return `<section class="hero center">
     <h1>${text(T(V.HERO_HEADING))}</h1>
     <p class="tagline">${text(T(V.HERO_SUBHEADING))}</p>
@@ -285,7 +320,7 @@ const CHESSVIS_CSS = `  body { background : #1a1a2e; color : #e8e8f0; }
 function chessvisPage(siteUrl, lang) {
   const T = translator(lang), C = chessvis
   const start = siteUrl + "?a=chessvis"
-  const button = `<p><a class="start" href="${attr(start)}">${text(T(C.START))}</a></p>`
+  const button = `<p><a class="start" href="${attr(start)}">${text(T(C.START))}</a></p>` + storeButtons("chessvis", T)
   const verbalLink = `<a href="${siteUrl}${pagePath("", lang)}">Verbal Chess</a>`
   return head({ siteUrl, name : "chessvis", lang, title : T(CHESSVIS_TITLE), description : T(CHESSVIS_DESCRIPTION),
                 appName : "ChessVis", image : "chessvis/icon_512.png", icon : "/chessvis/favicon.png",
