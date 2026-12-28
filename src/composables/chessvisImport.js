@@ -187,6 +187,10 @@ export function oldChessvisUser() {
         storage.setItem(COOKIE_KEY, cookie)
         storage.setItem(EMAIL_KEY, guest ? "" : (localStorage.getItem("email") || ""))
         storage.setItem("chessvisGuest", guest ? "yes" : "no")
+        // sent on from www.chessvis.com (its hand-over page adds ?a=chessvis for someone
+        // who used ChessVis there): the notice says where ChessVis went
+        if (handedOver() && !inNativeApp() && localStorage.getItem("url_a") == "chessvis")
+          storage.setItem(FROM_CHESSVIS_KEY, "yes")
       }
     }
     if (!storage.getItem(COOKIE_KEY))
@@ -195,6 +199,13 @@ export function oldChessvisUser() {
   } catch (e) {
     return null
   }
+}
+
+// Whether this person was sent here from www.chessvis.com, where the old ChessVis was
+// (Henry, Dec 28: "ChessVis has been merged into Verbal Chess", on the moved notice)
+const FROM_CHESSVIS_KEY = "chessvisMerged"
+export function cameFromChessvisSite() {
+  try { return storage.getItem(FROM_CHESSVIS_KEY) == "yes" } catch (e) { return false }
 }
 
 // The automatic first pull: a promise of pullChessvisData's result, or null when there's

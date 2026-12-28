@@ -14644,6 +14644,14 @@ const phraseJson =
         "pt": "O início de sessão da aplicação antiga já não funciona. Inicie sessão mais uma vez para trazer os seus dados."
     },
     {
+        "en": "ChessVis has been merged into Verbal Chess",
+        "es": "ChessVis se ha unido a Verbal Chess",
+        "fr": "ChessVis a été intégré à Verbal Chess",
+        "de": "ChessVis ist jetzt Teil von Verbal Chess",
+        "it": "ChessVis è stato unito a Verbal Chess",
+        "pt": "O ChessVis foi integrado no Verbal Chess"
+    },
+    {
         "en": "Your data has moved",
         "es": "Tus datos se han trasladado",
         "fr": "Vos données ont déménagé",
