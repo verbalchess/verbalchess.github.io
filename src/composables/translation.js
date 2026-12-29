@@ -15,6 +15,10 @@ function wholeLabels() {
 
 var languageInUse = "en"
 
+// One-word button labels whose whole-label translation is another phrase's (see
+// translateEnglishWords). With voice on, the label stays the word that is said.
+const BUTTON_SENSE = { "Check" : "Check Work" }
+
 const foreignLanguageToEnglishMap = new Map()
 
 // accumulate all the foreign words to make sure they are valid for the recognizer
@@ -58,6 +62,11 @@ export function translateEnglishWords(string,isWordList,asIs) {
   else if (!asIs && string.includes(" ") && phraseMap.has(string) && wholeLabels())
     return brand(phraseMap.get(string))
   else if (!asIs && !string.includes(" ") && /^[A-Z]/.test(string) && wholeLabels()) {
+    // a button's one word can mean something else as a spoken chess word: "Check" is
+    // "check my answer", and word by word it came out as the check on a king ("Jaque",
+    // "Schach"; Henry, Dec 29, seen in the store screenshots of Who's Guarding Whom)
+    if (BUTTON_SENSE[string] && phraseMap.has(BUTTON_SENSE[string]))
+      return brand(phraseMap.get(BUTTON_SENSE[string]))
     // a one-word label, capitalized as in English ("Preferencias", not "preferencias")
     const word = translateEnglishWords(string.toLowerCase(), false, true)
     return word.charAt(0).toUpperCase() + word.slice(1)
