@@ -342,7 +342,10 @@ const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-spe
 
   var firstAmbiguous = true
 
-  var playKeyword = ""
+  // "Play Keyword Required ?" in the challenge options. It is kept with the computer game's
+  // options (one setting for both). It used to come from the server with the list of moves;
+  // since the moves are worked out here it was never read, and "play" was always needed.
+  var playKeyword = connectionStore.getEngineOptions.play_keyword
 
   // string sent to lichess to report if there is an error
   var urlSentToLichess = ""
