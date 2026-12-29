@@ -1524,11 +1524,17 @@ function calculateLandscapeWidthHeights(availableSpace) {
   const pendingQuestion = computed(() => pendingMove.value ? translateEnglishWords("Send") + " " + pendingMove.value.san + "?" : "")
   const squareName = (square) => "abcdefgh"[square % 8] + (8 - Math.floor(square / 8))
 
+  // The board takes a position only when its text changes, so a blank on the end makes the
+  // same position new. (It used to add the blank every other time, whatever the board had:
+  // on the times in between, a piece moved by hand stayed where it was dropped.)
+  function putBoardBack() {
+    forceFen.value = (forceFen.value == displayFen) ? displayFen + " " : displayFen
+  }
+
   function askBeforeSending(oneMove) {
     pendingMove.value = oneMove
     // the board as it was (a piece moved by hand goes back), with the move as an arrow
-    blankAppendTrigger = (blankAppendTrigger == "") ? " " : ""
-    forceFen.value = displayFen + blankAppendTrigger
+    putBoardBack()
     boardArrows.value = [ squareName(oneMove.from) + "-" + squareName(oneMove.to) + "-yellow" ]
     // (the moves in the list have no spoken form of their own: it is made here, as for a
     // move that has been played. It used to say "send undefined".)
@@ -1550,6 +1556,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
       wordlistTrigger.value++
     }
     if (saidNo) {
+      putBoardBack()                  // (the piece is back already; this makes sure of it)
       gazeTrigger.value++             // (EyeGaze Chess: the first set of move buttons again)
       saySomething(true, translatePhrase("Not sent"))
     }
