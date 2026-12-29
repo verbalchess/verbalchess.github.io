@@ -336,7 +336,10 @@ const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-spe
 
   var firstAmbiguous = true
 
-  var playKeyword = ""
+  // "Play Keyword Required ?" in the challenge options. It is kept with the computer game's
+  // options (one setting for both). It used to come from the server with the list of moves;
+  // since the moves are worked out here it was never read, and "play" was always needed.
+  var playKeyword = connectionStore.getEngineOptions.play_keyword
 
   // string sent to lichess to report if there is an error
   var urlSentToLichess = ""
@@ -935,6 +938,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
       }
 
     const currentFen = (moves == "") ? INITIAL_FEN : lastMoveChessJS.after
+    // the position that "Send ...?" puts the board back to. (It was kept only when the game
+    // was opened, so after a few moves the board went back to that old position.)
+    displayFen = currentFen
     animateFen.value = [forceFen.value , currentFen]
     updateCurrentFenAfterDelay(currentFen)
     //forceFen.value = currentFen
@@ -1336,13 +1342,21 @@ function calculateLandscapeWidthHeights(availableSpace) {
   const pendingQuestion = computed(() => pendingMove.value ? translateEnglishWords("Send") + " " + pendingMove.value.san + "?" : "")
   const squareName = (square) => "abcdefgh"[square % 8] + (8 - Math.floor(square / 8))
 
+  // The board takes a position only when its text changes, so a blank on the end makes the
+  // same position new. (It used to add the blank every other time, whatever the board had:
+  // on the times in between, a piece moved by hand stayed where it was dropped.)
+  function putBoardBack() {
+    forceFen.value = (forceFen.value == displayFen) ? displayFen + " " : displayFen
+  }
+
   function askBeforeSending(oneMove) {
     pendingMove.value = oneMove
     // the board as it was (a piece moved by hand goes back), with the move as an arrow
-    blankAppendTrigger = (blankAppendTrigger == "") ? " " : ""
-    forceFen.value = displayFen + blankAppendTrigger
+    putBoardBack()
     boardArrows.value = [ squareName(oneMove.from) + "-" + squareName(oneMove.to) + "-yellow" ]
-    saySomething(true, translateEnglishWords("send") + " " + oneMove.verbalSan)
+    // (the moves in the list have no spoken form of their own: it is made here, as for a
+    // move that has been played. It used to say "send undefined".)
+    saySomething(true, translateEnglishWords("send") + " " + buildVerbalSan(oneMove.chessJS,fileWords))
     wordlist.value = wordlistVerify
     emit("word-list",wordlist.value)
     wordlistTrigger.value++
@@ -1360,6 +1374,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
       wordlistTrigger.value++
     }
     if (saidNo) {
+      putBoardBack()                  // (the piece is back already; this makes sure of it)
       gazeTrigger.value++             // (EyeGaze Chess: the first set of move buttons again)
       saySomething(true, translatePhrase("Not sent"))
     }
