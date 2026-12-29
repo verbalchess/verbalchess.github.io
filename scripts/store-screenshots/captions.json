@@ -1,0 +1,138 @@
+{
+ "verbal": [
+  [
+   "01_game",
+   {
+    "en": "Just say your move",
+    "es": "Solo di tu jugada",
+    "fr": "Dites simplement votre coup",
+    "de": "Sagen Sie einfach Ihren Zug",
+    "it": "Basta dire la tua mossa",
+    "pt": "Basta dizer o seu lance"
+   }
+  ],
+  [
+   "05_puzzle",
+   {
+    "en": "5 million puzzles at your level",
+    "es": "5 millones de problemas a tu nivel",
+    "fr": "5 millions de problèmes à votre niveau",
+    "de": "5 Millionen Aufgaben auf Ihrem Niveau",
+    "it": "5 milioni di problemi al tuo livello",
+    "pt": "5 milhões de problemas no seu nível"
+   }
+  ],
+  [
+   "06_blindfold",
+   {
+    "en": "Blindfold, one step at a time",
+    "es": "A ciegas, paso a paso",
+    "fr": "À l'aveugle, pas à pas",
+    "de": "Blind, Schritt für Schritt",
+    "it": "Alla cieca, un passo alla volta",
+    "pt": "Às cegas, passo a passo"
+   }
+  ],
+  [
+   "02_menu",
+   {
+    "en": "Play, learn and train",
+    "es": "Juega, aprende y entrena",
+    "fr": "Jouez, apprenez, entraînez-vous",
+    "de": "Spielen, lernen, trainieren",
+    "it": "Gioca, impara e allenati",
+    "pt": "Jogue, aprenda e treine"
+   }
+  ],
+  [
+   "03_lesson",
+   {
+    "en": "Learn from the very beginning",
+    "es": "Aprende desde el principio",
+    "fr": "Apprenez depuis le début",
+    "de": "Von Anfang an lernen",
+    "it": "Impara dall'inizio",
+    "pt": "Aprenda desde o começo"
+   }
+  ],
+  [
+   "04_book",
+   {
+    "en": "Classic books you play through",
+    "es": "Libros clásicos que se juegan",
+    "fr": "Des livres classiques à jouer",
+    "de": "Klassiker zum Durchspielen",
+    "it": "Libri classici da giocare",
+    "pt": "Livros clássicos que se jogam"
+   }
+  ]
+ ],
+ "chessvis": [
+  [
+   "01_follow",
+   {
+    "en": "Follow the moves in your head",
+    "es": "Sigue las jugadas en tu mente",
+    "fr": "Suivez les coups de tête",
+    "de": "Verfolge die Züge im Kopf",
+    "it": "Segui le mosse a mente",
+    "pt": "Siga os lances de cabeça"
+   }
+  ],
+  [
+   "02_guard",
+   {
+    "en": "See the board in your mind",
+    "es": "Ve el tablero en tu mente",
+    "fr": "Voyez l'échiquier en pensée",
+    "de": "Das Brett im Kopf sehen",
+    "it": "Vedi la scacchiera a mente",
+    "pt": "Veja o tabuleiro na mente"
+   }
+  ],
+  [
+   "03_blindfold",
+   {
+    "en": "Blindfold, one step at a time",
+    "es": "A ciegas, paso a paso",
+    "fr": "À l'aveugle, pas à pas",
+    "de": "Blind, Schritt für Schritt",
+    "it": "Alla cieca, un passo alla volta",
+    "pt": "Às cegas, passo a passo"
+   }
+  ],
+  [
+   "04_puzzle",
+   {
+    "en": "5 million puzzles at your level",
+    "es": "5 millones de problemas a tu nivel",
+    "fr": "5 millions de problèmes à votre niveau",
+    "de": "5 Millionen Aufgaben auf deinem Niveau",
+    "it": "5 milioni di problemi al tuo livello",
+    "pt": "5 milhões de problemas no seu nível"
+   }
+  ],
+  [
+   "05_menu",
+   {
+    "en": "Play, learn and train",
+    "es": "Juega, aprende y entrena",
+    "fr": "Jouez, apprenez, entraînez-vous",
+    "de": "Spielen, lernen, trainieren",
+    "it": "Gioca, impara e allenati",
+    "pt": "Jogue, aprenda e treine"
+   }
+  ],
+  [
+   "06_book",
+   {
+    "en": "Classic books you play through",
+    "es": "Libros clásicos que se juegan",
+    "fr": "Des livres classiques à jouer",
+    "de": "Klassiker zum Durchspielen",
+    "it": "Libri classici da giocare",
+    "pt": "Livros clássicos que se jogam"
+   }
+  ]
+ ]
+}
