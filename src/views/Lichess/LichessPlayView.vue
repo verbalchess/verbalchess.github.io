@@ -1031,6 +1031,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
   // that. Nothing pops up when the opponent offers: it is said after their move and shown
   // under the messages, and the player opens the list. So nobody offers or accepts a draw
   // without a Yes, in Verbal Chess, by touch or in EyeGaze Chess.
+  // (What is said to the player doesn't name Lichess: the voices say the name wrongly.)
   const drawNote = ref("")
   var yesNoListIsFor = ""           // what the Yes/No list is asking: "resign", "offer" or "accept"
   var gameOverAtLichess = false
@@ -1171,7 +1172,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
           return
         }
         const reason = json['error']?.response?.data?.error
-        drawNote.value = translatePhrase("Lichess refused the draw request")
+        drawNote.value = translatePhrase("The draw request was refused")
                           + ((typeof reason == "string" && reason != "") ? ": " + reason : "")
         saySomething(true, drawNote.value)
         return
@@ -1197,8 +1198,8 @@ function calculateLandscapeWidthHeights(availableSpace) {
           return
         if (answering && drawStatus != OPPONENT_OFFERED_DRAW)
           return                          // (their offer went away meanwhile)
-        drawNote.value = translatePhrase(answering ? "Lichess refused the draw request"
-                                                   : "Lichess did not take the draw offer. It may be too soon: Lichess wants 10 moves by each side between offers.")
+        drawNote.value = translatePhrase(answering ? "The draw request was refused"
+                                                   : "The draw offer was not sent. It may be too soon: 10 moves by each side are needed between offers.")
         saySomething(true, drawNote.value)
       }, DRAW_WAIT_MS)
     })

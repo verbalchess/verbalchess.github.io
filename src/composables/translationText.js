@@ -11902,20 +11902,20 @@ const phraseJson =
         "pt": "Empate recusado"
     },
     {
-        "en": "Lichess did not take the draw offer. It may be too soon: Lichess wants 10 moves by each side between offers.",
-        "es": "Lichess no aceptó la oferta de tablas. Puede ser demasiado pronto: Lichess pide 10 jugadas de cada bando entre ofertas.",
-        "fr": "Lichess n'a pas pris la proposition de nulle. C'est peut-être trop tôt : Lichess demande 10 coups de chaque côté entre deux propositions.",
-        "de": "Lichess hat das Remisangebot nicht angenommen. Vielleicht ist es zu früh: Lichess verlangt 10 Züge von jeder Seite zwischen zwei Angeboten.",
-        "it": "Lichess non ha preso l'offerta di patta. Forse è troppo presto: Lichess vuole 10 mosse per parte tra un'offerta e l'altra.",
-        "pt": "O Lichess não aceitou a oferta de empate. Pode ser cedo demais: o Lichess pede 10 lances de cada lado entre ofertas."
+        "en": "The draw offer was not sent. It may be too soon: 10 moves by each side are needed between offers.",
+        "es": "La oferta de tablas no se envió. Puede ser demasiado pronto: hacen falta 10 jugadas de cada bando entre ofertas.",
+        "fr": "La proposition de nulle n'a pas été envoyée. C'est peut-être trop tôt : il faut 10 coups de chaque côté entre deux propositions.",
+        "de": "Das Remisangebot wurde nicht gesendet. Vielleicht ist es zu früh: Zwischen zwei Angeboten sind 10 Züge von jeder Seite nötig.",
+        "it": "L'offerta di patta non è stata inviata. Forse è troppo presto: servono 10 mosse per parte tra un'offerta e l'altra.",
+        "pt": "A oferta de empate não foi enviada. Pode ser cedo demais: são necessários 10 lances de cada lado entre ofertas."
     },
     {
-        "en": "Lichess refused the draw request",
-        "es": "Lichess rechazó la solicitud de tablas",
-        "fr": "Lichess a refusé la demande de nulle",
-        "de": "Lichess hat die Remisanfrage abgelehnt",
-        "it": "Lichess ha rifiutato la richiesta di patta",
-        "pt": "O Lichess recusou o pedido de empate"
+        "en": "The draw request was refused",
+        "es": "La solicitud de tablas fue rechazada",
+        "fr": "La demande de nulle a été refusée",
+        "de": "Die Remisanfrage wurde abgelehnt",
+        "it": "La richiesta di patta è stata rifiutata",
+        "pt": "O pedido de empate foi recusado"
     },
     {
         "en": "Usage and error reports are sent from this device again.",
