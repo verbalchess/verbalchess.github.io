@@ -935,6 +935,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
       }
 
     const currentFen = (moves == "") ? INITIAL_FEN : lastMoveChessJS.after
+    // the position that "Send ...?" puts the board back to. (It was kept only when the game
+    // was opened, so after a few moves the board went back to that old position.)
+    displayFen = currentFen
     animateFen.value = [forceFen.value , currentFen]
     updateCurrentFenAfterDelay(currentFen)
     //forceFen.value = currentFen
