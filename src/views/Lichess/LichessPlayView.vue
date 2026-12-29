@@ -1342,7 +1342,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
     blankAppendTrigger = (blankAppendTrigger == "") ? " " : ""
     forceFen.value = displayFen + blankAppendTrigger
     boardArrows.value = [ squareName(oneMove.from) + "-" + squareName(oneMove.to) + "-yellow" ]
-    saySomething(true, translateEnglishWords("send") + " " + oneMove.verbalSan)
+    // (the moves in the list have no spoken form of their own: it is made here, as for a
+    // move that has been played. It used to say "send undefined".)
+    saySomething(true, translateEnglishWords("send") + " " + buildVerbalSan(oneMove.chessJS,fileWords))
     wordlist.value = wordlistVerify
     emit("word-list",wordlist.value)
     wordlistTrigger.value++
