@@ -1007,7 +1007,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     if (status == "started")
       sawGameInProgress = true
     // after the move has been said: a draw offer is heard with the position known
-    updateDrawStatus(json, status == "started", plyCount != lastPlyHeard)
+    updateDrawStatus(json, status == "started", plyCount != lastPlyHeard, plyCount)
     lastPlyHeard = plyCount
     if (status != "started") {
       isDoneWithLichessStream = true
@@ -1032,7 +1032,6 @@ function calculateLandscapeWidthHeights(availableSpace) {
   var yesNoListIsFor = ""           // what the Yes/No list is asking: "resign", "offer" or "accept"
   var gameOverAtLichess = false
   var lastPlyHeard = -1             // how many moves the last gameState had
-  var statesSeen = 0
 
   const drawListIsUp = () => showState.value == SHOW_SINGLE_OPTION && (yesNoListIsFor == "offer" || yesNoListIsFor == "accept")
   const drawListHeading = (isFor) => translatePhrase(isFor == "accept" ? "Accept Draw?" : "Offer Draw?")
@@ -1045,11 +1044,38 @@ function calculateLandscapeWidthHeights(availableSpace) {
     toolbarTrigger.value++
   }
 
-  function updateDrawStatus(json, gameIsOn, newMove) {
-    statesSeen++
+  // What Lichess's server does (read in its code, lichess-org/lila, Dec 29, 2026), which the
+  // flags alone don't show:
+  //  - A move by the other side declines an offer. But the state sent for that very move
+  //    still has the offer's flag set: Lichess sends the move first and declines after, and
+  //    sends no state for a decline. The flag is gone only in the state after that.
+  //    So an offer is over as soon as the other side has moved since it was first seen.
+  //  - An offer that Lichess won't take is answered "ok" all the same, and nothing follows.
+  //    Its rule: not within 20 moves (10 by each side) of the same player's last offer, and
+  //    not before each side has moved. So "sent" is only said when the state shows the offer;
+  //    if none comes, the player is told that Lichess didn't take it (sendDraw).
+  var offerSeenAt = { w : -1, b : -1 }      // how many moves the game had when the offer was first seen
+  var offerIsOver = { w : false, b : false }
+
+  function offerStands(color, flag, plyCount) {
+    if (!flag) {
+      offerSeenAt[color] = -1
+      offerIsOver[color] = false
+      return false
+    }
+    if (offerSeenAt[color] < 0)
+      offerSeenAt[color] = plyCount
+    // (move number i, counted from 0, is White's when i is even)
+    for (var i = offerSeenAt[color]; i < plyCount; i++)
+      if (((i % 2 == 0) ? "w" : "b") != color)
+        offerIsOver[color] = true
+    return !offerIsOver[color]
+  }
+
+  function updateDrawStatus(json, gameIsOn, newMove, plyCount) {
     gameOverAtLichess = !gameIsOn
-    const whiteOffers = json['wdraw'] === true
-    const blackOffers = json['bdraw'] === true
+    const whiteOffers = offerStands("w", json['wdraw'] === true, plyCount)
+    const blackOffers = offerStands("b", json['bdraw'] === true, plyCount)
     const playerOffers = (playingColorString == "w") ? whiteOffers : blackOffers
     const opponentOffers = (playingColorString == "w") ? blackOffers : whiteOffers
     const was = drawStatus
@@ -1079,7 +1105,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
           break
         case NO_DRAW_ON_TABLE :
           if (was == PLAYER_OFFERED_DRAW) {
-            // turned down, or the opponent just moved, which is the same
+            // turned down, or the opponent just moved, which is the same at Lichess
             drawNote.value = translatePhrase("Your draw offer was declined")
             saySomething(false, drawNote.value)
           }
@@ -1130,8 +1156,10 @@ function calculateLandscapeWidthHeights(availableSpace) {
       sendDraw(true, false)               // offer
   }
 
+  var drawTimer = null
+  const DRAW_WAIT_MS = 5000
+
   function sendDraw(yes, answering) {
-    const statesBefore = statesSeen
     const urlStr = "https://lichess.org/api/board/game/" + openGameId + "/draw/" + (yes ? "yes" : "no")
     getLichessData(urlStr, lichessAccessToken, {}, (json) => {
       if (json.hasOwnProperty('error')) {
@@ -1139,29 +1167,37 @@ function calculateLandscapeWidthHeights(availableSpace) {
           explainTourInitialize(null,json['error'])
           return
         }
-        // Lichess says why in its own words (for one, an offer made too soon after the last)
         const reason = json['error']?.response?.data?.error
         drawNote.value = translatePhrase("Lichess refused the draw request")
                           + ((typeof reason == "string" && reason != "") ? ": " + reason : "")
         saySomething(true, drawNote.value)
         return
       }
-      // Lichess's next gameState is what the button follows. Until it comes, show what was done.
-      const nothingNewYet = (statesSeen == statesBefore) && !gameOverAtLichess
+      if (gameOverAtLichess)
+        return
       if (!yes) {
+        // Lichess sends no state for a decline: the offer is over here and now
         saySomething(true, translatePhrase("Draw declined"))
-        if (nothingNewYet && drawStatus == OPPONENT_OFFERED_DRAW) {
+        if (drawStatus == OPPONENT_OFFERED_DRAW) {
+          offerIsOver[(playingColorString == "w") ? "b" : "w"] = true
           drawStatus = NO_DRAW_ON_TABLE
           drawNote.value = ""
           showDrawButton()
         }
+        return
       }
-      else if (!answering && nothingNewYet && drawStatus == NO_DRAW_ON_TABLE) {
-        drawStatus = PLAYER_OFFERED_DRAW
-        drawNote.value = translatePhrase("Draw offer sent")
+      // Yes. "ok" doesn't say that Lichess took it: the state that follows does (the offer
+      // shown as sent, or the game drawn). If nothing follows, say so.
+      clearTimeout(drawTimer)
+      drawTimer = setTimeout(() => {
+        if (gameOverAtLichess || isDoneWithLichessStream || drawStatus == PLAYER_OFFERED_DRAW)
+          return
+        if (answering && drawStatus != OPPONENT_OFFERED_DRAW)
+          return                          // (their offer went away meanwhile)
+        drawNote.value = translatePhrase(answering ? "Lichess refused the draw request"
+                                                   : "Lichess did not take the draw offer. It may be too soon: Lichess wants 10 moves by each side between offers.")
         saySomething(true, drawNote.value)
-        showDrawButton()
-      }
+      }, DRAW_WAIT_MS)
     })
   }
 
@@ -1708,6 +1744,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
   }
 
   onBeforeUnmount(() => {
+    clearTimeout(drawTimer)
     //console.log("**************** Lichess Game unmounted")
     stopWaiting = true
     timerCanStop = true

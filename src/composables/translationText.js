@@ -11902,6 +11902,14 @@ const phraseJson =
         "pt": "Empate recusado"
     },
     {
+        "en": "Lichess did not take the draw offer. It may be too soon: Lichess wants 10 moves by each side between offers.",
+        "es": "Lichess no aceptó la oferta de tablas. Puede ser demasiado pronto: Lichess pide 10 jugadas de cada bando entre ofertas.",
+        "fr": "Lichess n'a pas pris la proposition de nulle. C'est peut-être trop tôt : Lichess demande 10 coups de chaque côté entre deux propositions.",
+        "de": "Lichess hat das Remisangebot nicht angenommen. Vielleicht ist es zu früh: Lichess verlangt 10 Züge von jeder Seite zwischen zwei Angeboten.",
+        "it": "Lichess non ha preso l'offerta di patta. Forse è troppo presto: Lichess vuole 10 mosse per parte tra un'offerta e l'altra.",
+        "pt": "O Lichess não aceitou a oferta de empate. Pode ser cedo demais: o Lichess pede 10 lances de cada lado entre ofertas."
+    },
+    {
         "en": "Lichess refused the draw request",
         "es": "Lichess rechazó la solicitud de tablas",
         "fr": "Lichess a refusé la demande de nulle",
