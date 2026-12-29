@@ -1,6 +1,33 @@
 {
   "items": [
     {
+      "id": "2026-12-lichess-draw-offers",
+      "date": "2026-12-29",
+      "audience": "standalone",
+      "title": "Draw offers in Lichess games",
+      "text": "You can now offer a draw in a Lichess game, and accept or decline one from your opponent. Use the Draw button, or say \"command draw\". It always asks Yes or No first.\n\nWhen your opponent offers a draw, you hear it after their move, and the button changes to Draw - Accept?",
+      "es": {
+        "title": "Ofertas de tablas en las partidas de Lichess",
+        "text": "Ya puedes ofrecer tablas en una partida de Lichess, y aceptar o rechazar las de tu oponente. Usa el botón Tablas, o di «comando tablas». Siempre pregunta Sí o No antes.\n\nCuando tu oponente ofrece tablas, lo oyes después de su jugada, y el botón cambia a Tablas - ¿Aceptar?"
+      },
+      "fr": {
+        "title": "Propositions de nulle dans les parties Lichess",
+        "text": "Vous pouvez maintenant proposer la nulle dans une partie Lichess, et accepter ou refuser celle de votre adversaire. Utilisez le bouton Nul, ou dites « commande nul ». Il demande toujours Oui ou Non d'abord.\n\nQuand votre adversaire propose la nulle, vous l'entendez après son coup, et le bouton devient Nul - Accepter ?"
+      },
+      "de": {
+        "title": "Remisangebote in Lichess-Partien",
+        "text": "Du kannst jetzt in einer Lichess-Partie Remis anbieten und ein Angebot deines Gegners annehmen oder ablehnen. Nimm die Taste Remis oder sage „Befehl Remis“. Es wird immer zuerst Ja oder Nein gefragt.\n\nWenn dein Gegner Remis anbietet, hörst du es nach seinem Zug, und auf der Taste steht Remis - Annehmen?"
+      },
+      "it": {
+        "title": "Offerte di patta nelle partite su Lichess",
+        "text": "Ora puoi offrire la patta in una partita su Lichess, e accettare o rifiutare quella del tuo avversario. Usa il pulsante Patta, o di' «comando patta». Chiede sempre Sì o No prima.\n\nQuando il tuo avversario offre la patta, lo senti dopo la sua mossa, e il pulsante diventa Patta - Accettare?"
+      },
+      "pt": {
+        "title": "Ofertas de empate nas partidas do Lichess",
+        "text": "Agora você pode oferecer empate numa partida do Lichess, e aceitar ou recusar a do seu oponente. Use o botão Empate, ou diga \"comando empate\". Ele sempre pergunta Sim ou Não antes.\n\nQuando seu oponente oferece empate, você ouve isso depois do lance dele, e o botão muda para Empate - Aceitar?"
+      }
+    },
+    {
       "id": "2026-12-books-six-languages",
       "date": "2026-12-25",
       "audience": "standalone",

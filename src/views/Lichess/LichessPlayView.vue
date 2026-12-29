@@ -47,6 +47,9 @@
               </div>
             </div>
             <div v-else v-html="textareaMessage"></div>
+            <!-- a draw offer on the table, or what became of one. Nothing here takes a press:
+                 the Draw button on the toolbar opens the Yes/No list -->
+            <div v-show="drawNote != ''" class="draw-note" role="status" aria-live="polite"><b>{{ drawNote }}</b></div>
             <div v-show="claimWinFailed">
               <b>Claim Win failed with error : {{ claimResponseError }}</b>
             </div>
@@ -203,7 +206,7 @@ const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-spe
   var drawStatus = NO_DRAW_ON_TABLE
   var gameIsOver = 0
   var playerInCheck = 0
-  var opponentMoveToRepeat
+  var opponentMoveToRepeat = ""
   var processingGameFull = false
 
   var displayFen = INITIAL_FEN
@@ -246,9 +249,12 @@ const emit = defineEmits(['where-next','word-list','mic-is-muted','string-to-spe
 
   const TOOLBAR_RESIGN = 0
   const TOOLBAR_EXPLAINTOUR = 1
+  const TOOLBAR_DRAW = 2
 
+  // Resign stays first: its label is changed by its place in this list
   var toolbarElements = ref([
     { index : TOOLBAR_RESIGN, label : translateEnglishWords("Resign") ,disabled : false},
+    { index : TOOLBAR_DRAW, label : translatePhrase("Draw - Offer?") ,disabled : true},
     { index : TOOLBAR_EXPLAINTOUR, label : translateEnglishWords("Explain") ,disabled : false},
   ])
 
@@ -842,9 +848,11 @@ function calculateLandscapeWidthHeights(availableSpace) {
       showConfetti(true)
     }
 
-    saySomething(true,translateEnglishWords("Game Over"))
+    // a draw is said, and shown in the player's language; Lichess's other words are shown as they come
+    const isDraw = (status == "draw")
+    saySomething(true,translateEnglishWords("Game Over") + (isDraw ? ", " + translateEnglishWords("Draw") : ""))
     const displayWinner = (winner != "") ? "  " + translateEnglishWords("Winner") + ":" + winner : ""
-    statusDisplay.value = translateEnglishWords("Game Over") + ": " + status + displayWinner
+    statusDisplay.value = translateEnglishWords("Game Over") + ": " + (isDraw ? translateEnglishWords("Draw") : status) + displayWinner
   }
 
   function updateCurrentFenAfterDelay(currentFen) {
@@ -871,8 +879,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
     const wtime = json['wtime']
     const btime = json['btime']
 
-    const whiteDraw = json.hasOwnProperty('wdraw') ? json['wdraw'] : ""
-    const blackDraw = json.hasOwnProperty('bdraw') ? json['wdraw'] : ""
+    // (the draw flags, wdraw and bdraw, are read at the end: updateDrawStatus)
 
     // https://github.com/lichess-org/scalachess/blob/master/src/main/scala/Status.scala
 
@@ -921,18 +928,25 @@ function calculateLandscapeWidthHeights(availableSpace) {
       textareaMessage.value = pgnLast10 + "<br>" + firstMoveNote
       if (lastMoveChessJS != null) {
         const speakString = buildVerbalSan(lastMoveChessJS,fileWords)
+        if (colorToMove == playingColorString)       // (the opponent's move, for "command repeat")
+          opponentMoveToRepeat = speakString
         saySomething((colorToMove != playingColorString),speakString)
       }
 
     }
     else
-      if (lastMoveChessJS != null) {
+      // Lichess also sends the state when a draw is offered or turned down, with the same
+      // moves: the last move isn't shown and said a second time
+      if (lastMoveChessJS != null && plyCount != lastPlyHeard) {
         const moveDots = (moveArray.length % 2 == 1) ? ". " : "... "
         textareaMessage.value = moveNumber + moveDots + lastMoveChessJS.san
 
         const speakString = buildVerbalSan(lastMoveChessJS,fileWords)
         //console.log("SPEAK STRING",speakString)
-        if (colorToMove != playingColorString)
+        // the player to move: the last move was the opponent's, kept for "command repeat".
+        // (This test was the wrong way round: it kept the player's own move, and the
+        // opponent's was never kept.)
+        if (colorToMove == playingColorString)
           opponentMoveToRepeat = speakString
         saySomething((colorToMove != playingColorString),speakString)
       }
@@ -995,10 +1009,200 @@ function calculateLandscapeWidthHeights(availableSpace) {
     }
     if (status == "started")
       sawGameInProgress = true
+    // after the move has been said: a draw offer is heard with the position known
+    updateDrawStatus(json, status == "started", plyCount != lastPlyHeard, plyCount)
+    lastPlyHeard = plyCount
     if (status != "started") {
       isDoneWithLichessStream = true
       parseGameOver(status,winner)
     }
+  }
+
+  // ---- Draw offers (Henry, Dec 29, 2026). One button, one word and always a Yes/No list,
+  // the way Resign works:
+  //
+  //   on the table            the button         "command draw", or the button
+  //   nothing                 Draw - Offer?      the list "Offer Draw?": Yes sends the offer
+  //   the player's offer      Draw - Sent        (says that it was sent)
+  //   the opponent's offer    Draw - Accept?     the list "Accept Draw?": Yes accepts, No declines
+  //
+  // Lichess has one call for all of it: draw/yes offers or accepts, draw/no declines. Each
+  // gameState says who is offering (wdraw, bdraw: true, or left out), and the button follows
+  // that. Nothing pops up when the opponent offers: it is said after their move and shown
+  // under the messages, and the player opens the list. So nobody offers or accepts a draw
+  // without a Yes, in Verbal Chess, by touch or in EyeGaze Chess.
+  // (What is said to the player doesn't name Lichess: the voices say the name wrongly.)
+  const drawNote = ref("")
+  var yesNoListIsFor = ""           // what the Yes/No list is asking: "resign", "offer" or "accept"
+  var gameOverAtLichess = false
+  var lastPlyHeard = -1             // how many moves the last gameState had
+
+  const drawListIsUp = () => showState.value == SHOW_SINGLE_OPTION && (yesNoListIsFor == "offer" || yesNoListIsFor == "accept")
+  const drawListHeading = (isFor) => translatePhrase(isFor == "accept" ? "Accept Draw?" : "Offer Draw?")
+
+  function showDrawButton() {
+    const button = toolbarElements.value.find((element) => element.index == TOOLBAR_DRAW)
+    button.label = translatePhrase(drawStatus == PLAYER_OFFERED_DRAW ? "Draw - Sent"
+                                 : drawStatus == OPPONENT_OFFERED_DRAW ? "Draw - Accept?" : "Draw - Offer?")
+    button.disabled = gameOverAtLichess || playingColorString == "?" || drawStatus == PLAYER_OFFERED_DRAW
+    toolbarTrigger.value++
+  }
+
+  // What Lichess's server does (read in its code, lichess-org/lila, Dec 29, 2026), which the
+  // flags alone don't show:
+  //  - A move by the other side declines an offer. But the state sent for that very move
+  //    still has the offer's flag set: Lichess sends the move first and declines after, and
+  //    sends no state for a decline. The flag is gone only in the state after that.
+  //    So an offer is over as soon as the other side has moved since it was first seen.
+  //  - An offer that Lichess won't take is answered "ok" all the same, and nothing follows.
+  //    Its rule: not within 20 moves (10 by each side) of the same player's last offer, and
+  //    not before each side has moved. So "sent" is only said when the state shows the offer;
+  //    if none comes, the player is told that Lichess didn't take it (sendDraw).
+  var offerSeenAt = { w : -1, b : -1 }      // how many moves the game had when the offer was first seen
+  var offerIsOver = { w : false, b : false }
+
+  function offerStands(color, flag, plyCount) {
+    if (!flag) {
+      offerSeenAt[color] = -1
+      offerIsOver[color] = false
+      return false
+    }
+    if (offerSeenAt[color] < 0)
+      offerSeenAt[color] = plyCount
+    // (move number i, counted from 0, is White's when i is even)
+    for (var i = offerSeenAt[color]; i < plyCount; i++)
+      if (((i % 2 == 0) ? "w" : "b") != color)
+        offerIsOver[color] = true
+    return !offerIsOver[color]
+  }
+
+  function updateDrawStatus(json, gameIsOn, newMove, plyCount) {
+    gameOverAtLichess = !gameIsOn
+    const whiteOffers = offerStands("w", json['wdraw'] === true, plyCount)
+    const blackOffers = offerStands("b", json['bdraw'] === true, plyCount)
+    const playerOffers = (playingColorString == "w") ? whiteOffers : blackOffers
+    const opponentOffers = (playingColorString == "w") ? blackOffers : whiteOffers
+    const was = drawStatus
+    // (both at once is a draw agreed, and Lichess ends the game)
+    drawStatus = !gameIsOn ? NO_DRAW_ON_TABLE
+               : opponentOffers ? OPPONENT_OFFERED_DRAW
+               : playerOffers ? PLAYER_OFFERED_DRAW : NO_DRAW_ON_TABLE
+
+    if (!gameIsOn) {
+      drawNote.value = ""
+      if (drawListIsUp())               // the question is over: back to the board and "Game Over"
+        switchToPlay()
+    }
+    else if (drawStatus != was)
+      switch (drawStatus) {
+        case OPPONENT_OFFERED_DRAW :
+          drawNote.value = translatePhrase("Your opponent offers a draw")
+          saySomething(false, drawNote.value)
+          // asked "Offer Draw?" at that very moment: Yes is the same call at Lichess, and now it accepts
+          if (drawListIsUp())
+            setDrawList("accept")
+          break
+        case PLAYER_OFFERED_DRAW :
+          drawNote.value = translatePhrase("Draw offer sent")
+          if (!processingGameFull)        // (an offer from before the game was opened isn't news)
+            saySomething(true, drawNote.value)
+          break
+        case NO_DRAW_ON_TABLE :
+          if (was == PLAYER_OFFERED_DRAW) {
+            // turned down, or the opponent just moved, which is the same at Lichess
+            drawNote.value = translatePhrase("Your draw offer was declined")
+            saySomething(false, drawNote.value)
+          }
+          else {
+            // the opponent's offer is gone (the player moved, or declined): nothing is said
+            drawNote.value = ""
+            if (drawListIsUp())
+              setDrawList("offer")
+          }
+          break
+      }
+    else if (newMove && drawStatus == NO_DRAW_ON_TABLE)
+      drawNote.value = ""                 // (an old "declined" or a refusal: the game has moved on)
+
+    showDrawButton()
+  }
+
+  // "command draw", or the Draw button
+  function drawCommand() {
+    if (gameOverAtLichess || playingColorString == "?")
+      return
+    switch (drawStatus) {
+      case PLAYER_OFFERED_DRAW :
+        saySomething(true, translatePhrase("Draw offer sent"))
+        break
+      case OPPONENT_OFFERED_DRAW :
+        askYesNo("accept")
+        break
+      default :
+        askYesNo("offer")
+        break
+    }
+  }
+
+  // the list is up and what is on the table changed: the question changes with it
+  function setDrawList(isFor) {
+    yesNoListIsFor = isFor
+    singleOptionHeading.value = drawListHeading(isFor)
+  }
+
+  // Done on the "Offer Draw?" or "Accept Draw?" list
+  function answerDrawList(saidYes) {
+    if (gameOverAtLichess)
+      return
+    if (drawStatus == OPPONENT_OFFERED_DRAW)
+      sendDraw(saidYes, true)             // accept, or decline
+    else if (saidYes && drawStatus == NO_DRAW_ON_TABLE)
+      sendDraw(true, false)               // offer
+  }
+
+  var drawTimer = null
+  const DRAW_WAIT_MS = 5000
+
+  function sendDraw(yes, answering) {
+    const urlStr = "https://lichess.org/api/board/game/" + openGameId + "/draw/" + (yes ? "yes" : "no")
+    getLichessData(urlStr, lichessAccessToken, {}, (json) => {
+      if (json.hasOwnProperty('error')) {
+        if (json['lichessConnectionEnded'] == true) {
+          explainTourInitialize(null,json['error'])
+          return
+        }
+        const reason = json['error']?.response?.data?.error
+        drawNote.value = translatePhrase("The draw request was refused")
+                          + ((typeof reason == "string" && reason != "") ? ": " + reason : "")
+        saySomething(true, drawNote.value)
+        return
+      }
+      if (gameOverAtLichess)
+        return
+      if (!yes) {
+        // Lichess sends no state for a decline: the offer is over here and now
+        saySomething(true, translatePhrase("Draw declined"))
+        if (drawStatus == OPPONENT_OFFERED_DRAW) {
+          offerIsOver[(playingColorString == "w") ? "b" : "w"] = true
+          drawStatus = NO_DRAW_ON_TABLE
+          drawNote.value = ""
+          showDrawButton()
+        }
+        return
+      }
+      // Yes. "ok" doesn't say that Lichess took it: the state that follows does (the offer
+      // shown as sent, or the game drawn). If nothing follows, say so.
+      clearTimeout(drawTimer)
+      drawTimer = setTimeout(() => {
+        if (gameOverAtLichess || isDoneWithLichessStream || drawStatus == PLAYER_OFFERED_DRAW)
+          return
+        if (answering && drawStatus != OPPONENT_OFFERED_DRAW)
+          return                          // (their offer went away meanwhile)
+        drawNote.value = translatePhrase(answering ? "The draw request was refused"
+                                                   : "The draw offer was not sent. It may be too soon: 10 moves by each side are needed between offers.")
+        saySomething(true, drawNote.value)
+      }, DRAW_WAIT_MS)
+    })
   }
 
  function toplineClick(whatClicked) {
@@ -1074,6 +1278,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
           case TOOLBAR_EXPLAINTOUR :
             processWords("command explain")
             break;
+          case TOOLBAR_DRAW :
+            processWords("command draw")
+            break
           case TOOLBAR_EYEGAZE_UNDO :
             gazeTrigger.value++           // (the first set of buttons again)
             break
@@ -1105,13 +1312,13 @@ function calculateLandscapeWidthHeights(availableSpace) {
         break
       case "done" :
         //console.log("in done for single" ,singleOptionSelected.value)
-        if (singleOptionSelected.value == "1") {
-            //console.log("**** END GAME")
+        const saidYes = (singleOptionSelected.value == "1")
+        if (yesNoListIsFor == "resign") {
+          if (saidYes)
             setResign()
         }
-        else {
-         //console.log("**** NO END GAME")
-        }
+        else
+          answerDrawList(saidYes)
         switchToPlay()
         break
     }
@@ -1156,14 +1363,26 @@ function calculateLandscapeWidthHeights(availableSpace) {
   }
   function repeatOpponentMove() {
     //console.log("move to repeat",opponentMoveToRepeat)
-    if (opponentMoveToRepeat == "")
-      saySomething(false,translatePhrase("no opponent move to repeat"))
+    // (an offer on the table is said again too, after the move)
+    const offer = (drawStatus == OPPONENT_OFFERED_DRAW) ? translatePhrase("Your opponent offers a draw") : ""
+    if (opponentMoveToRepeat == "") {
+      if (offer == "")
+        saySomething(false,translatePhrase("no opponent move to repeat"))
+    }
     else
       saySomething(false,opponentMoveToRepeat)
+    if (offer != "")
+      saySomething(false,offer)
   }
   
   function verifyResign() {
-    singleOptionHeading.value = "Resign?"
+    askYesNo("resign")
+  }
+
+  // A Yes/No list of its own, with No chosen: "Resign?", "Offer Draw?" or "Accept Draw?"
+  function askYesNo(isFor) {
+    yesNoListIsFor = isFor
+    singleOptionHeading.value = (isFor == "resign") ? "Resign?" : drawListHeading(isFor)
     singleOptionArray.value = []
     singleOptionDisplayWordsArray = []
     singleOptionDisplayWordsArray.push("yes")
@@ -1237,6 +1456,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
             break
           case "repeat" :
             repeatOpponentMove()
+            break
+          case "draw" :
+            drawCommand()
             break
           case "explain" :
             explainTourInitialize("verbalplay",null)
@@ -1526,6 +1748,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
   }
 
   onBeforeUnmount(() => {
+    clearTimeout(drawTimer)
     //console.log("**************** Lichess Game unmounted")
     stopWaiting = true
     timerCanStop = true
@@ -1722,6 +1945,11 @@ function calculateLandscapeWidthHeights(availableSpace) {
 }
 .send-gaze-yes { background : #66b266; }
 .send-gaze-no { background : #b8bcc4; }
+
+/* a draw offer on the table, under the messages */
+.draw-note {
+  margin-top : 4px;
+}
 
 /* EyeGaze Chess: the board takes no clicks */
 .eg-board {

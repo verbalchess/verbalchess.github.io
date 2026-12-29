@@ -92,10 +92,10 @@ export function parseLichessCommands(words,currentWordIndex) {
         if (currentWord == "listen") {
             return ["command","listen"];
         }
-        if (currentWord == "offer" && nextWord == "draw") {
-            return ["command","draw"];
-        }
-        if (currentWord == "accept" && nextWord == "draw") {
+        // "command draw" is the whole of it: what it does depends on what is on the table,
+        // and the play screen always asks Yes or No first. ("offer draw" and "accept draw"
+        // have the word in them, so they mean the same.)
+        if (currentWord == "draw") {
             return ["command","draw"];
         }
         if (currentWord == "repeat") {

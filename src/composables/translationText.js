@@ -11827,6 +11827,96 @@ const phraseJson =
         "it": "Non inviata",
         "pt": "Não enviada"
     },
+    // draw offers on the Lichess play screen (LichessPlayView.vue). The first word of the three
+    // button labels is the word that is said: "command draw"
+    {
+        "en": "Draw - Offer?",
+        "es": "Tablas - ¿Ofrecer?",
+        "fr": "Nul - Proposer ?",
+        "de": "Remis - Anbieten?",
+        "it": "Patta - Offrire?",
+        "pt": "Empate - Oferecer?"
+    },
+    {
+        "en": "Draw - Sent",
+        "es": "Tablas - Ofrecidas",
+        "fr": "Nul - Proposé",
+        "de": "Remis - Angeboten",
+        "it": "Patta - Offerta",
+        "pt": "Empate - Oferecido"
+    },
+    {
+        "en": "Draw - Accept?",
+        "es": "Tablas - ¿Aceptar?",
+        "fr": "Nul - Accepter ?",
+        "de": "Remis - Annehmen?",
+        "it": "Patta - Accettare?",
+        "pt": "Empate - Aceitar?"
+    },
+    {
+        "en": "Offer Draw?",
+        "es": "¿Ofrecer tablas?",
+        "fr": "Proposer la nulle ?",
+        "de": "Remis anbieten?",
+        "it": "Offrire la patta?",
+        "pt": "Oferecer empate?"
+    },
+    {
+        "en": "Accept Draw?",
+        "es": "¿Aceptar las tablas?",
+        "fr": "Accepter la nulle ?",
+        "de": "Remis annehmen?",
+        "it": "Accettare la patta?",
+        "pt": "Aceitar o empate?"
+    },
+    {
+        "en": "Your opponent offers a draw",
+        "es": "Tu oponente ofrece tablas",
+        "fr": "Votre adversaire propose la nulle",
+        "de": "Dein Gegner bietet Remis an",
+        "it": "Il tuo avversario offre la patta",
+        "pt": "Seu oponente oferece empate"
+    },
+    {
+        "en": "Draw offer sent",
+        "es": "Oferta de tablas enviada",
+        "fr": "Proposition de nulle envoyée",
+        "de": "Remisangebot gesendet",
+        "it": "Offerta di patta inviata",
+        "pt": "Oferta de empate enviada"
+    },
+    {
+        "en": "Your draw offer was declined",
+        "es": "Tu oferta de tablas fue rechazada",
+        "fr": "Votre proposition de nulle a été refusée",
+        "de": "Dein Remisangebot wurde abgelehnt",
+        "it": "La tua offerta di patta è stata rifiutata",
+        "pt": "Sua oferta de empate foi recusada"
+    },
+    {
+        "en": "Draw declined",
+        "es": "Tablas rechazadas",
+        "fr": "Nulle refusée",
+        "de": "Remis abgelehnt",
+        "it": "Patta rifiutata",
+        "pt": "Empate recusado"
+    },
+    {
+        "en": "The draw offer was not sent. It may be too soon: 10 moves by each side are needed between offers.",
+        "es": "La oferta de tablas no se envió. Puede ser demasiado pronto: hacen falta 10 jugadas de cada bando entre ofertas.",
+        "fr": "La proposition de nulle n'a pas été envoyée. C'est peut-être trop tôt : il faut 10 coups de chaque côté entre deux propositions.",
+        "de": "Das Remisangebot wurde nicht gesendet. Vielleicht ist es zu früh: Zwischen zwei Angeboten sind 10 Züge von jeder Seite nötig.",
+        "it": "L'offerta di patta non è stata inviata. Forse è troppo presto: servono 10 mosse per parte tra un'offerta e l'altra.",
+        "pt": "A oferta de empate não foi enviada. Pode ser cedo demais: são necessários 10 lances de cada lado entre ofertas."
+    },
+    {
+        "en": "The draw request was refused",
+        "es": "La solicitud de tablas fue rechazada",
+        "fr": "La demande de nulle a été refusée",
+        "de": "Die Remisanfrage wurde abgelehnt",
+        "it": "La richiesta di patta è stata rifiutata",
+        "pt": "O pedido de empate foi recusado"
+    },
     {
         "en": "Usage and error reports are sent from this device again.",
         "es": "Los informes de uso y de errores vuelven a enviarse desde este dispositivo.",
