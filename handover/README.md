@@ -95,6 +95,11 @@ www.chessvis.com did, version 11.1.11.
 Checked December 29, 2026: Henry signed in at beta from a private window, with his own
 account, and it worked. Not checked: any other account.
 
+**beta.verbalchess.fun** is the same thing for Verbal Chess: Classic, version 4.0.26.
+Henry signed in there on December 30, 2026. Classic has no legacy repertoire screens, so
+for those it is beta.chessvis.com, with the same email and password. Leave this one
+alone during the switch too.
+
 ## What the program does with it
 
 `src/composables/chessvisImport.js`: a sign-in that arrives in the address (`?c=&d=`,
