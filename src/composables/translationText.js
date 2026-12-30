@@ -17883,6 +17883,14 @@ const phraseJson =
         "pt": "Partidas inteiras"
     },
     {
+        "en": "Substack Archive",
+        "es": "Archivo de Substack",
+        "fr": "Archives Substack",
+        "de": "Substack-Archiv",
+        "it": "Archivio Substack",
+        "pt": "Arquivo do Substack"
+    },
+    {
         "en": "Play Online: Lichess",
         "es": "Jugar online: Lichess",
         "fr": "Jouer en ligne : Lichess",
