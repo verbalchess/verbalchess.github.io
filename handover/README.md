@@ -66,6 +66,29 @@ were sent on keep what they did at verbalchess.github.io, there.
 Do www.verbalchess.fun first (the smaller of the two), then www.chessvis.com a day or
 two later.
 
+## If one person has trouble: beta.chessvis.com
+
+Going back (above) brings the old program back for everyone. For one person, there is
+beta.chessvis.com (Henry, December 29, 2026): it holds the same old ChessVis as
+www.chessvis.com did, version 11.1.11.
+
+- A browser treats beta and www as two places, so the replacement `sw.js` at www doesn't
+  reach it and the old program keeps running there.
+- **Someone with an account** signs in there with their email and password and sees
+  their old data, which is on the server.
+- **A guest** gets nothing there: a guest's only key is what the browser saved at www.
+  For a guest the way back is the two files.
+- It is for looking, not for carrying on. What a person does there after the switch is
+  saved on the old server and doesn't follow them to the new program.
+- **Leave beta alone during the switch.** None of these files go there.
+- Don't keep the old page beside the new one under a name like `index_old.html` for
+  this. It would be served, but the old program registers `/sw.js` as it starts, which
+  is now the replacement, and that loads the page again each time (not tested; it is
+  what the two files say). `index.old.html` is only there to be copied back.
+
+Not checked: that signing in at beta works today. Try it with a real account before
+the switch.
+
 ## What the program does with it
 
 `src/composables/chessvisImport.js`: a sign-in that arrives in the address (`?c=&d=`,
