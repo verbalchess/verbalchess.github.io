@@ -69,6 +69,10 @@ const canScroll = ref(false), atTop = ref(true), atBottom = ref(false)
 const EXPLAIN = translateEnglishWords("Explain")
 
 const shown = computed(() => {
+  // (the trigger is read so that this is worked out again when a screen changes a button in
+  // place, a label or whether it's off, and raises the trigger: the Explain tour does. Without
+  // it the buttons kept their first state: Next stayed off, the language button kept its name)
+  void props.trigger
   const list = (props.elements || []).map((item) => ({ ...item, key : "e" + item.index, own : true }))
   if (!eyeGaze)
     return list
