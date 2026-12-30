@@ -72,6 +72,12 @@ Going back (above) brings the old program back for everyone. For one person, the
 beta.chessvis.com (Henry, December 29, 2026): it holds the same old ChessVis as
 www.chessvis.com did, version 11.1.11.
 
+- **What it is mainly for: legacy repertoires.** The move of old data brings the newer
+  repertoires only (`opening_rep_info`). The older ones (`li_rep_info`, "legacy
+  repertoires" in the old ChessVis) aren't sent by `chessvis_export_user_data.php`. They
+  come across by hand: export them as a PGN file from the old ChessVis's legacy
+  repertoires, then Import in the new program, which knows that file. After the switch
+  the only place to do the export is beta.
 - A browser treats beta and www as two places, so the replacement `sw.js` at www doesn't
   reach it and the old program keeps running there.
 - **Someone with an account** signs in there with their email and password and sees
