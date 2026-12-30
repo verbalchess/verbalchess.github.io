@@ -86,8 +86,8 @@ www.chessvis.com did, version 11.1.11.
   is now the replacement, and that loads the page again each time (not tested; it is
   what the two files say). `index.old.html` is only there to be copied back.
 
-Not checked: that signing in at beta works today. Try it with a real account before
-the switch.
+Checked December 29, 2026: Henry signed in at beta from a private window, with his own
+account, and it worked. Not checked: any other account.
 
 ## What the program does with it
 
