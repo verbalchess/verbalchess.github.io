@@ -31,12 +31,6 @@
         <!-- voice off: big tiles to tap, as Chessvis AI; voice on: the list -->
         <MenuTiles remember="main" fit v-if="!voiceOn" :items="mainTiles" tone="red" @pick="mainTilePicked" />
         <template v-if="voiceOn">
-        <!-- the Beginner's Guide to Chess: only with ?preview=on, until it's turned on -->
-        <ion-item v-if="guideIsOn">
-          <ion-label @click="onClick('/guide')">
-            {{ guideString }}
-          </ion-label>
-        </ion-item>
         <ion-item>
           <ion-label @click="onClick('/accountmenu')">
             {{ youLoginRegisterText }}
@@ -69,9 +63,17 @@
             {{ openingsString }}
           </ion-label>
         </ion-item>
+        <!-- the Beginner's Guide to Chess, and the menu's new order (Henry, Dec 30): only with
+             ?preview=on, until they're turned on. Then Learn is "More Learning", and Show
+             Landing Page is in Preferences -->
+        <ion-item v-if="guideIsOn">
+          <ion-label @click="onClick('/guide')">
+            {{ guideShortString }}
+          </ion-label>
+        </ion-item>
         <ion-item v-if="preview">
           <ion-label @click="onClick('/learnmenu')">
-            {{ learnString }}
+            {{ guideIsOn ? moreLearningString : learnString }}
           </ion-label>
         </ion-item>
         <ion-item v-if="preview">
@@ -79,7 +81,7 @@
           {{ whatsNewString }}<span v-if="unseenTitle">: <b>{{ unseenTitle }}</b></span><span v-else-if="lastNewsDate"> ({{ lastNewsDate }})</span>
         </ion-label>
         </ion-item>
-        <ion-item>
+        <ion-item v-if="!guideIsOn">
         <ion-label @click="onClick('/landingpage')">
           {{ showLandingPageString }}
         </ion-label>
@@ -252,6 +254,8 @@ const showLandingPageString = ref(translateEnglishWords("Show Landing Page"))
 // Not in EyeGaze Chess until it has been tried by eye.
 const guideIsOn = connectionStore.getPreview && !isEyeGaze()
 const guideString = translatePhrase("Beginner's Guide to Chess")
+const guideShortString = translatePhrase("Beginner's Guide")
+const moreLearningString = translatePhrase("More Learning and My Games")
 
 // touch only: no "Say 'Command Explain'" line
 const voiceOn = connectionStore.getUseVoice != "no"
@@ -566,8 +570,24 @@ const mainTiles = computed(() => {
       { label : translateEnglishWords("Preferences"), sub : profileLabel(), go : "/accountmenu" },
       { label : translatePhrase("EyeGaze Overview"), sub : translatePhrase("What it is and how it works"), go : "/eyegazelanding" }
     ]
-  if (guideIsOn)
-    tiles.push({ label : guideString, sub : translatePhrase("New to chess? Start here"), go : "/guide" })
+  // The menu's new order (Henry, Dec 30), with the Beginner's Guide: only with ?preview=on for
+  // now. Preferences first, with whose profile it is; then playing, training, and learning.
+  if (guideIsOn) {
+    tiles.push({ label : translateEnglishWords("Preferences"), sub : profileLabel(), go : "/accountmenu" })
+    tiles.push({ label : playLichessString.value, sub : translatePhrase("Challenge Players Everywhere"), go : "/lichessmenu" })
+    tiles.push({ label : playEnginesString.value, sub : translatePhrase("Play Stockfish and Maia"), go : "/enginemenu" })
+    tiles.push({ label : puzzlesString.value, sub : translatePhrase("5M Puzzles From Lichess"), go : "/puzzlemenu" })
+    tiles.push({ label : visualizationString.value, sub : translatePhrase("Who's Guarding Whom"), go : "/visualizationmenu" })
+    tiles.push({ label : openingsString.value, sub : translatePhrase("Explore and Build Repertoires"), go : "/openingsmenu" })
+    tiles.push({ label : guideShortString, sub : translatePhrase("New to chess? Start here"), go : "/guide" })
+    tiles.push({ label : moreLearningString, sub : translatePhrase("Exercises, endgames and your own games"), go : "/learnmenu" })
+    tiles.push({ label : whatsNewString.value, sub : unseenTitle.value || lastNewsDate.value, subBold : !!unseenTitle.value, go : "/whatsnew" })
+    if (isUrlFromAndroid.value)
+      tiles.push({ label : translatePhrase("Return To Android Version"), go : "android" })
+    if (isUrlFromIOS.value)
+      tiles.push({ label : translatePhrase("Return To IOS Version"), go : "IOS" })
+    return tiles
+  }
   // Puzzles and Visualization first
   if (preview) {
     if (preview) {

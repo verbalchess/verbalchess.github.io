@@ -17875,6 +17875,14 @@ const phraseJson =
         "pt": "Partidas inteiras"
     },
     {
+        "en": "More Learning and My Games",
+        "es": "Más aprendizaje y mis partidas",
+        "fr": "Plus d'apprentissage et mes parties",
+        "de": "Mehr lernen und meine Partien",
+        "it": "Altro da imparare e le mie partite",
+        "pt": "Mais aprendizagem e as minhas partidas"
+    },
+    {
         "en": "Teaching a child? There are two versions for ages 6 to 9.",
         "es": "¿Enseñas a un niño? Hay dos versiones para edades de 6 a 9 años.",
         "fr": "Vous apprenez à un enfant ? Il y a deux versions pour les 6 à 9 ans.",

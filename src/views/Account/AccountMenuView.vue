@@ -71,6 +71,13 @@
             {{ translatePhrase("Terms of Service") }}
           </ion-label>
         </ion-item>
+
+        <!-- here with voice on too (Henry, Dec 30: it moves off the main menu) -->
+        <ion-item>
+          <ion-label @click="onClick('route','/landingpage')">
+            {{ translateEnglishWords("Show Landing Page") }}
+          </ion-label>
+        </ion-item>
       </ion-list>
       <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
     </div>
@@ -221,7 +228,7 @@
     return list
   })
   const wordlistMenu =
-        "command stay terms board language your data sync connections player profiles kids install explain ignore done mute listen scroll down up";
+        "command stay terms board language your data sync connections player profiles kids install show landing page explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
@@ -402,6 +409,9 @@ function processWords(text) {
         case "profiles" :
           emit("where-next","/profiles")
           break
+        case "landing" :
+          emit("where-next","/landingpage")
+          break
         case "kids" :
           if (kidsHere)
             openKidsVersion()
@@ -453,6 +463,8 @@ function parseMenuCommands(words,currentWordIndex) {
         return ["profiles",""]
       if (currentWord == "kids")
         return ["kids",""]
+      if (currentWord == "show" || currentWord == "landing")
+        return ["landing",""]
       if (currentWord == "stay")
         return ["stay",""]
       if (currentWord == "install")
