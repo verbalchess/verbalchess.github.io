@@ -58,6 +58,7 @@
   import ExplainTour from '@/components/ExplainTour.vue'
   import ReadAloudButton from '@/kids/ReadAloudButton.vue'
   import { guideReturn } from '@/composables/beginnersGuide.js'
+  import { speechBusy } from '@/composables/speechState.js'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
@@ -446,9 +447,15 @@
     return list.sort()
   }
 
+  // After a right answer: a pause, and then for as long as the praise is still being said
+  // (Henry, Dec 30: the screen went on while the voice was still talking). Not for ever:
+  // a voice that never reports its end doesn't hold the step up.
+  const PRAISE_WAIT_MS = 6000, LOOK_EVERY_MS = 150
   async function nextRound(wait = 1500) {
     busy = true
     if (!await pause(wait)) return
+    for (let waited = 0; waited < PRAISE_WAIT_MS && speechBusy(); waited += LOOK_EVERY_MS)
+      if (!await pause(LOOK_EVERY_MS)) return
     advance()
   }
   // Back: the round before this one (Henry, Dec 30)

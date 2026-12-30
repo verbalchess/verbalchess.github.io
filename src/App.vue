@@ -568,6 +568,7 @@
   import LearnWithCoachView from '@/views/Learn/LearnWithCoachView.vue';
   import LearnMenuView from '@/views/Learn/LearnMenuView.vue';
   import GuideView from '@/views/Learn/GuideView.vue';
+  import { setSpeechBusy } from '@/composables/speechState.js'
   import { GUIDE_HOME } from '@/composables/beginnersGuide.js'
   import FirstStepsView from '@/views/Learn/FirstStepsView.vue';
   import PawnGameView from '@/views/Learn/PawnGameView.vue';
@@ -1093,6 +1094,7 @@ import { storage } from '@/composables/profileStorage.js'
       if (request.answered)
         return                       // too late: already said with the device's voice
       request.answered = true
+      mp3RequestsWaiting = Math.max(0, mp3RequestsWaiting - 1)
       clearTimeout(request.timer)
     }
 
@@ -1188,7 +1190,13 @@ import { storage } from '@/composables/profileStorage.js'
     return { name, lang : lang || connectionStore.languageInUse }
   }
   var espeakPreloaded = false
+  // Still speaking (speechState.js): a line asked for and not answered yet, clips waiting
+  // or playing, or the device's voice at work
+  var mp3RequestsWaiting = 0
+  setSpeechBusy(() => mp3RequestsWaiting > 0 || whatToSayStack.length > 0 || androidSpeechWaiting.size > 0 ||
+                      !!(window.speechSynthesis?.speaking || window.speechSynthesis?.pending))
   function requestMp3(formData, forOpponent) {
+    mp3RequestsWaiting++
     if (!espeakPreloaded) {                        // ready before the first line with no clip
       espeakPreloaded = true
       setTimeout(preloadEspeak, 2000)
