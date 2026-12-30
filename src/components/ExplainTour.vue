@@ -35,13 +35,13 @@
 
   const TOOLBAR_NEXT= 0
   const TOOLBAR_BACK = 1
-  const TOOLBAR_NEW = 2
-  const TOOLBAR_TOGGLE_LANGUAGE = 3
+  // (no "New" button since 4.2.29, Henry, Dec 30: no help page has pages marked new any more;
+  // what's new is in What's New, news.json. The code that shows such pages is still below.)
+  const TOOLBAR_TOGGLE_LANGUAGE = 2
 
   const toolbarElements = [
     { index : TOOLBAR_NEXT, label : translateEnglishWords("Next") ,disabled : true},
-    { index : TOOLBAR_BACK, label : translateEnglishWords("Back") ,disabled : true},
-    { index : TOOLBAR_NEW, label : translateEnglishWords("New") ,disabled : true}
+    { index : TOOLBAR_BACK, label : translateEnglishWords("Back") ,disabled : true}
     ]
 
   const toolbarTrigger = ref(0)
@@ -135,8 +135,6 @@
     //console.log("update button states",buttonStates)
     toolbarElements[TOOLBAR_NEXT].disabled = (buttonStates.next == "disabled")
     toolbarElements[TOOLBAR_BACK].disabled = (buttonStates.back == "disabled")
-    toolbarElements[TOOLBAR_NEW].disabled = (buttonStates.new == "disabled")
-    toolbarElements[TOOLBAR_NEW].label = buttonStates.newLabel
 
     toolbarTrigger.value++;
   }
@@ -164,9 +162,6 @@
         break
       case TOOLBAR_BACK :
         processBack()
-        break
-      case TOOLBAR_NEW :
-        processNew()
         break
       case TOOLBAR_TOGGLE_LANGUAGE :
         processToggleLanguage()
@@ -296,11 +291,6 @@
             case "back" :
               if (!toolbarElements[TOOLBAR_BACK].disabled)
                 processBack()
-              break
-            case "general" :
-            case "new" :
-              if (!toolbarElements[TOOLBAR_NEW].disabled)
-                processNew()
               break
             case "done" :
               emit("toolbar-click","done")

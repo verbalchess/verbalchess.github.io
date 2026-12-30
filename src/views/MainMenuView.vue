@@ -299,16 +299,22 @@ const TOOLBAR_EXPLAIN = 0
 const toolbarElements = ref([
   { index : TOOLBAR_EXPLAIN, label : explainString.value + " V(" + verbalVersion + ")" ,disabled : false},
   ])
-// News not seen yet: a flag after the version number (Henry, Dec 30), now that What's New is
-// in Preferences. With the flag up, the button opens What's New, which takes the flag down;
-// after that it explains again. ("command explain" always explains.) With ?preview=on for now.
-const newsFlag = computed(() => guideIsOn && !!unseenTitle.value)
-watch(newsFlag, (up) => {
-  toolbarElements.value = [{ index : TOOLBAR_EXPLAIN, label : explainString.value + " V(" + verbalVersion + ")" + (up ? " ★ " + translateEnglishWords("New") : ""), disabled : false }]
-  toolbarTrigger.value++
-})
-
+// With ?preview=on for now (Henry, Dec 30): What's New is in Preferences, so the button is
+// "Explain" with the version (its "& Show New Info" was for help pages marked new, and none
+// is any more), and while there is news not seen yet a second button, "★ What's New", opens
+// it. Reading the news takes that button away again.
 const toolbarTrigger = ref(0)
+const TOOLBAR_NEWS = 1
+const newsFlag = computed(() => guideIsOn && !!unseenTitle.value)
+function setMainToolbar() {
+  if (!guideIsOn) return
+  toolbarElements.value = [{ index : TOOLBAR_EXPLAIN, label : translateEnglishWords("Explain") + " V(" + verbalVersion + ")", disabled : false },
+                           ...(newsFlag.value ? [{ index : TOOLBAR_NEWS, label : "★ " + whatsNewString.value, disabled : false }] : [])]
+  toolbarTrigger.value++
+}
+setMainToolbar()
+watch(newsFlag, setMainToolbar)
+
 
 const explainTourWordsSpoken = ref("")
 const explainTourScreen = ref("")
@@ -741,8 +747,11 @@ function toplineClick(whatClicked) {
 function toolbarClick(arrayIndex) {
   switch (arrayIndex) {
     case TOOLBAR_EXPLAIN :
-      if (newsFlag.value) { openedFrom("/whatsnew", "/"); emit("where-next", "/whatsnew") }
-      else processWords("command explain")
+      processWords("command explain")
+      break
+    case TOOLBAR_NEWS :
+      openedFrom("/whatsnew", "/")
+      emit("where-next", "/whatsnew")
       break
   }
 }

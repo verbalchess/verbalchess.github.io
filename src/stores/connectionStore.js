@@ -301,7 +301,7 @@ export const useConnectionStore = defineStore('connectionStore', {
       return (this.microphoneIsMuted)
     },
     getExplainTourWords() {
-      return ("command next back new general done scroll down up mute listen english translated")
+      return ("command next back done scroll down up mute listen english translated")
     },
     getVersion() {
       return (this.verbalVersion)
