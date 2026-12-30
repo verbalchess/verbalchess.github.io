@@ -47,7 +47,7 @@
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { bookOf } from '@/lessons/books.js'
   import { bookIsIn, translatedBook } from '@/lessons/translate.js'
-  import { GUIDE_HOME, chapterAddress, partAddress, guideNow, bookmark, readingFrom, askForLesson } from '@/composables/beginnersGuide.js'
+  import { GUIDE_HOME, chapterAddress, guideNow, bookmark, readingFrom, openPartOf } from '@/composables/beginnersGuide.js'
   import { NUMBER_WORD_LIST, numberFromWords } from '@/composables/numberWords.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
 
@@ -125,9 +125,7 @@
   // a part's own screen: its Done comes back to the page it's on (a chapter of one part has
   // no page: the contents page)
   function openPart(inChapter, part) {
-    readingFrom(inChapter.of == 1 ? GUIDE_HOME : chapterAddress(inChapter.no))
-    if (part.lesson) askForLesson(part.lesson)
-    emit("where-next", partAddress(part))
+    emit("where-next", openPartOf(chapters.value, lessonNames, inChapter, inChapter.parts.indexOf(part)))
   }
   function openChapter(c) {
     if (c.of == 1) openPart(c, c.parts[0])

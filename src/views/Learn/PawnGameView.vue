@@ -61,7 +61,7 @@
   import * as pawnGame from '@/composables/pawnGame.js'
   import * as firstGame from '@/composables/firstGame.js'
   import { addressOf, markStep, stepAfter } from '@/composables/firstSteps.js'
-  import { guideReturn } from '@/composables/beginnersGuide.js'
+  import { guideReturn, openNext } from '@/composables/beginnersGuide.js'
   import { bookIsIn } from '@/lessons/translate.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -229,7 +229,7 @@
   // opened from the Beginner's Guide (GuideView.vue): Done and Go On go back to its page
   const guidePage = guideReturn()
   const next = guidePage || (after ? addressOf(after) : "/freepieces")
-  const goOn = () => emit("where-next", next)
+  const goOn = () => emit("where-next", (guidePage && openNext()) || next)      // (the Guide: its next part)
   const toolbarElements = ref([]), toolbarTrigger = ref(0)
   function setToolbar() {
     const list = phase.value == CHOOSE ? [[T_EXPLAIN, "Explain"]] : phase.value == OVER ? [[T_AGAIN, "Again"], [T_BACK, "Take Back"], [T_EXPLAIN, "Explain"], [T_GO_ON, "Go On"]]

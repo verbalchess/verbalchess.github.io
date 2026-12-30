@@ -58,8 +58,44 @@ export function bookmark(chapters) {
 // The Guide page a screen was opened from: its Done and its Go On come back to that page.
 // The other menus (LearnMenuView.vue) clear it.
 let page = ""
-export function readingFrom(guidePage) { page = guidePage }
+export function readingFrom(guidePage) { page = guidePage; if (!guidePage) reading = null }
 export const guideReturn = () => page
+// Like a book: you keep reading (Henry, Dec 30). The part open now, and the one after it in
+// the Guide's order, in this chapter or the first of the next one: a part's Go On opens it,
+// with no trip back to the contents. reading: { chapters (guideNow), names, chapterNo, index }
+let reading = null
+export function nowReading(chapters, lessonNames, chapterNo, index) { reading = { chapters, names : lessonNames, chapterNo, index } }
+// what comes after the part open now: { address, name, chapter } (name: the part's, in English
+// for a step and in the player's language for a lesson; chapter: the chapter's name, in
+// English, only when it's the first part of a new chapter). null: nothing after it, or not
+// opened from the Guide
+export function whatsNext() {
+  if (!page || !reading) return null
+  const at = reading.chapters.findIndex((c) => c.no == reading.chapterNo)
+  if (at < 0) return null
+  let chapter = reading.chapters[at], index = reading.index + 1, isNew = false
+  if (index >= chapter.parts.length) { chapter = reading.chapters[at + 1]; index = 0; isNew = true }
+  if (!chapter) return null
+  const part = chapter.parts[index]
+  return { chapter, index, part, address : partAddress(part), isStep : !!part.step,
+           name : part.step ? part.label : reading.names[part.lesson], newChapter : isNew ? chapter.name : "" }
+}
+// go on to it: the address to open (null: nothing after this part)
+export function openNext() {
+  const next = whatsNext()
+  if (!next) return null
+  openPartOf(reading.chapters, reading.names, next.chapter, next.index)
+  return next.address
+}
+// a part is opened: Done there comes back to its chapter's page (a chapter of one part has no
+// page: the contents page)
+export function openPartOf(chapters, lessonNames, chapter, index) {
+  const part = chapter.parts[index]
+  readingFrom(chapter.of == 1 ? GUIDE_HOME : chapterAddress(chapter.no))
+  nowReading(chapters, lessonNames, chapter.no, index)
+  if (part.lesson) askForLesson(part.lesson)
+  return partAddress(part)
+}
 // a lesson asked for by the Guide: the book (LessonsView.vue) opens on it, not on its list
 let asked = ""
 export function askForLesson(id) { asked = id }

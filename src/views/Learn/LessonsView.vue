@@ -129,7 +129,7 @@
   import { markStep } from '@/composables/firstSteps.js'
   import { isInDrill, addOpening } from '@/lessons/toRepertoire.js'
   import { openedFrom, menuToReturnTo } from '@/composables/menuReturn.js'
-  import { guideReturn, takeLessonAsked } from '@/composables/beginnersGuide.js'
+  import { guideReturn, takeLessonAsked, whatsNext, openNext } from '@/composables/beginnersGuide.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -755,9 +755,17 @@
     markLessonDone(lesson.id)
     if (about.id == "first_steps" && book.chapters.flatMap((c) => c.sections.flatMap((x) => x.lessons)).every((id) => lessonsDone()[id])) markStep("lessons")      // (the tick in First Steps)
     question(lesson.end)
+    // from the Guide: what comes next, and Go On opens it (Henry, Dec 30: like a book, you keep reading)
+    const next = guidePage && whatsNext()
+    if (next) {
+      const name = next.isStep ? translatePhrase(next.name) : next.name
+      add("le-told", next.newChapter ? translatePhrase("Next chapter: X. It begins with: Y").replace(/\bX\b/, translatePhrase(next.newChapter)).replace(/\bY\b/, name)
+                                     : translatePhrase("Next: X").replace(/\bX\b/, name))
+    }
     setToolbar()
     openWaiting()
   }
+  const goOn = () => { const to = guidePage && openNext(); if (to) emit("where-next", to) }
 
   // Back: the question before, to answer again
   function back() {
@@ -866,7 +874,7 @@
   // ---- the buttons
   const toolbarElements = ref([])
   const toolbarTrigger = ref(0)
-  const T_BACK = 1, T_HINT = 2, T_SCORES = 4, T_OWN = 5, T_NEW = 6, T_REAL = 7, T_EXPLAIN = 8, T_GAME = 9, T_NEXT = 10, T_ADD = 11
+  const T_BACK = 1, T_HINT = 2, T_SCORES = 4, T_OWN = 5, T_NEW = 6, T_REAL = 7, T_EXPLAIN = 8, T_GAME = 9, T_NEXT = 10, T_ADD = 11, T_GO_ON = 12
   function setToolbar() {
     if (!lesson) return
     const playing = po.phase.value == po.PLAYING
@@ -886,11 +894,12 @@
       [T_NEW] : ["Try Similar", false],
       [T_REAL] : ["Real Games", false],
       [T_EXPLAIN] : ["Explain", false],
-      [T_ADD] : [about.repertoire && isInDrill(lesson) ? "Daily Drill" : "Add to Repertoire", false]
+      [T_ADD] : [about.repertoire && isInDrill(lesson) ? "Daily Drill" : "Add to Repertoire", false],
+      [T_GO_ON] : ["Go On", false]
     }
     const more = about.repertoire ? [T_ADD] : lesson.practice ? [T_NEW] : hasRealGames() ? [T_REAL] : []
     const list = mode.value == GUIDED ? [T_BACK, T_HINT, T_EXPLAIN]
-               : mode.value == FINISHED ? [T_OWN, ...more, T_EXPLAIN]
+               : mode.value == FINISHED ? [T_OWN, ...more, T_EXPLAIN, ...(guidePage && whatsNext() ? [T_GO_ON] : [])]
                : [...(lesson.practice ? [T_NEW] : [T_OWN]), T_BACK, T_HINT, T_SCORES]
     toolbarElements.value = list.map((i) => ({ index : i, label : translatePhrase(buttons[i][0]), disabled : buttons[i][1] }))
     toolbarTrigger.value++
@@ -906,6 +915,7 @@
     else if (i == T_NEW) alone(anotherPosition(), false)
     else if (i == T_REAL) realGames()
     else if (i == T_ADD) addOrDrill()
+    else if (i == T_GO_ON) goOn()
     else if (i == T_EXPLAIN) explainTourInitialize()
   }
   // an opening, at the end of its lesson: into the repertoires, and then on to the drill
@@ -949,6 +959,7 @@
         if (has("back")) { lineBack(); return }
         if (has("hint")) { lineHint(); return }
       }
+      if (has("next") && mode.value == FINISHED && guidePage) { goOn(); return }      // (the Guide: its next part)
       if (has("hint")) { hint(); return }
       if (has("say") || has("repeat")) { sayScreen(); return }
       if (has("read")) {
