@@ -51,8 +51,20 @@ function read() {
 function write(state) {
   try { localStorage.setItem(KEY, JSON.stringify(state)) } catch (e) {}
 }
+// Henry's own devices (Dec 30): opened once with ?isme=yes, a device sends "henry" as its
+// number, so his testing can be told from everyone else's use and left out of the counts
+// (where install_id like 'henry%'). All his devices share it, so they are one row a day in
+// app_usage. ?isme=no undoes it. The server wants 16 to 32 letters and digits, so the name
+// is filled out with zeros. Kept on the device, outside the profiles.
+const ME_KEY = "isMe"
+const ME_NUMBER = "henry00000000000"
+export function setIsMe(yes) {
+  try { if (yes) localStorage.setItem(ME_KEY, "yes"); else localStorage.removeItem(ME_KEY) } catch (e) {}
+}
+const isMe = () => { try { return localStorage.getItem(ME_KEY) == "yes" } catch (e) { return false } }
 // a random number, as the server wants it (16 to 32 letters and digits)
 export function pingNumber() {
+  if (isMe()) return ME_NUMBER
   const bytes = new Uint8Array(12)
   crypto.getRandomValues(bytes)
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")
