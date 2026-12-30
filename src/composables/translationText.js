@@ -17899,12 +17899,12 @@ const phraseJson =
         "pt": "Jogar online: Lichess"
     },
     {
-        "en": "More Learning and My Games",
+        "en": "More Learning & My Games",
         "es": "Más aprendizaje y mis partidas",
-        "fr": "Plus d'apprentissage et mes parties",
-        "de": "Mehr lernen und meine Partien",
-        "it": "Altro da imparare e le mie partite",
-        "pt": "Mais aprendizagem e as minhas partidas"
+        "fr": "Plus d'apprentissage & mes parties",
+        "de": "Mehr lernen & meine Partien",
+        "it": "Altro da imparare & le mie partite",
+        "pt": "Mais aprendizagem & as minhas partidas"
     },
     {
         "en": "Teaching a child? There are two versions for ages 6 to 9.",

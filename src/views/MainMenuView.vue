@@ -259,7 +259,7 @@ const showLandingPageString = ref(translateEnglishWords("Show Landing Page"))
 const guideIsOn = connectionStore.getPreview && !isEyeGaze()
 const guideString = translatePhrase("Beginner's Guide to Chess")
 const guideShortString = translatePhrase("Beginner's Guide")
-const moreLearningString = translatePhrase("More Learning and My Games")
+const moreLearningString = translatePhrase("More Learning & My Games")      // (with "&", as "Play Engines & Friends": Henry, Dec 30)
 
 // touch only: no "Say 'Command Explain'" line
 const voiceOn = connectionStore.getUseVoice != "no"
@@ -596,7 +596,7 @@ const mainTiles = computed(() => {
     tiles.push({ label : playEnginesString.value, sub : translatePhrase("Play Stockfish and Maia"), go : "/enginemenu" })
     tiles.push({ label : puzzlesString.value, sub : translatePhrase("5M Puzzles From Lichess"), go : "/puzzlemenu" })
     tiles.push({ label : visualizationString.value, sub : translatePhrase("Who's Guarding Whom"), go : "/visualizationmenu" })
-    tiles.push({ label : openingsString.value, sub : translatePhrase("Explore and Build Repertoires"), go : "/openingsmenu" })
+    tiles.push({ label : translatePhrase("Openings & Repertoires"), sub : translatePhrase("Explore and Build Repertoires"), go : "/openingsmenu" })
     tiles.push({ label : guideShortString, sub : translatePhrase("New to chess? Start here"), go : "/guide" })
     tiles.push({ label : moreLearningString, sub : translatePhrase("Exercises, endgames and your own games"), go : "/learnmenu" })
     // (What's New: in Preferences; the button at the bottom flags news not seen yet)
