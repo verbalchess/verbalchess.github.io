@@ -72,6 +72,14 @@
           </ion-label>
         </ion-item>
 
+        <!-- What's New (Henry, Dec 30: it moves here from the main menu), with the newest
+             headline not seen yet, or the date of the latest -->
+        <ion-item>
+          <ion-label class="ion-text-wrap" @click="openWhatsNew">
+            {{ whatsNewString }}<span v-if="unseenTitle">: <b>{{ unseenTitle }}</b></span><span v-else-if="lastNewsDate"> ({{ lastNewsDate }})</span>
+          </ion-label>
+        </ion-item>
+
         <!-- here with voice on too (Henry, Dec 30: it moves off the main menu) -->
         <ion-item>
           <ion-label @click="onClick('route','/landingpage')">
@@ -104,6 +112,8 @@
   import SingleOption from '@/components/SingleOption.vue'
   import MenuTiles from '@/components/MenuTiles.vue'
   import { profileLabel } from '@/composables/profiles.js'
+  import { readNews, unseenNews } from '@/composables/news.js'
+  import { openedFrom } from '@/composables/menuReturn.js'
   import { LOOKS, kidsLook, kidsOffered } from '@/kids/look.js'
   import { setKidsWords } from '@/kids/kidsText.js'
 
@@ -198,6 +208,19 @@
     }
   }
 
+  // What's New, here since Dec 30 (it was on the main menu): its line shows the newest headline
+  // not seen yet (composables/news.js), or else the date of the latest
+  const whatsNewString = translatePhrase("What's New")
+  const unseenTitle = ref(""), lastNewsDate = ref("")
+  readNews().then((items) => {
+    const unseen = unseenNews()
+    unseenTitle.value = unseen.length > 0 ? unseen[0].title : ""
+    lastNewsDate.value = items.length > 0 ? (items[0].date || "") : ""
+  })
+  function openWhatsNew() {
+    openedFrom("/whatsnew", "/accountmenu")
+    emit("where-next", "/whatsnew")
+  }
   const accountTiles = computed(() => {
     const list = []
     // EyeGaze Chess: only the two that work by eye (Henry, Dec 26). Board & Pieces has the
@@ -222,13 +245,14 @@
     if (installOffered.value)
       list.push({ label : translateEnglishWords("Install App"), type : "install", go : "" })
     list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
+    list.push({ label : whatsNewString, sub : unseenTitle.value || lastNewsDate.value, subBold : !!unseenTitle.value, type : "news", go : "" })
     // here rather than on the main menu (voice off), which keeps to 8 tiles (the ChessVis
     // build shows its own landing page)
     list.push({ label : translateEnglishWords("Show Landing Page"), type : "route", go : "/landingpage" })
     return list
   })
   const wordlistMenu =
-        "command stay terms board language your data sync connections player profiles kids install show landing page explain ignore done mute listen scroll down up";
+        "command stay terms board language your data sync connections player profiles kids install show landing page new news explain ignore done mute listen scroll down up";
   
   const wordlist = ref(wordlistMenu)
   emit("word-list",wordlist.value)
@@ -278,6 +302,7 @@
   function onClick(clickType,option) {
     //console.log("################### Click ",clickType,option)
 
+    if (clickType == 'news') { openWhatsNew(); return }
     if (clickType == 'install') {
       if (iosInstallNote)
         explainTourInitialize("install_ios",null)
@@ -412,6 +437,9 @@ function processWords(text) {
         case "landing" :
           emit("where-next","/landingpage")
           break
+        case "news" :
+          openWhatsNew()
+          break
         case "kids" :
           if (kidsHere)
             openKidsVersion()
@@ -465,6 +493,8 @@ function parseMenuCommands(words,currentWordIndex) {
         return ["kids",""]
       if (currentWord == "show" || currentWord == "landing")
         return ["landing",""]
+      if (currentWord == "new" || currentWord == "news")
+        return ["news",""]
       if (currentWord == "stay")
         return ["stay",""]
       if (currentWord == "install")

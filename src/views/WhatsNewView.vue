@@ -45,6 +45,7 @@
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { newsInLanguage, readNews, unseenNews, markNewsSeen, SUBSTACK_URL } from '@/composables/news.js'
+  import { menuToReturnTo } from '@/composables/menuReturn.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
@@ -109,7 +110,7 @@
   }
 
   function toplineClick(what) {
-    if (what == "done") emit("where-next", "/")
+    if (what == "done") emit("where-next", menuToReturnTo("/whatsnew", "/"))      // (opened from Preferences: back there)
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
 
@@ -119,7 +120,7 @@
     if (at < 0)
       return
     const said = words.slice(at + 1)
-    if (said.includes("done")) emit("where-next", "/")
+    if (said.includes("done")) emit("where-next", menuToReturnTo("/whatsnew", "/"))
     // (no speech model has "substack": "news", from its line, works too)
     else if (said.includes("substack") || said.includes("news")) openSubstack()
     else if (said.includes("mute")) setMuted(true)

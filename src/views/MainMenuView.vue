@@ -76,7 +76,7 @@
             {{ guideIsOn ? moreLearningString : learnString }}
           </ion-label>
         </ion-item>
-        <ion-item v-if="preview">
+        <ion-item v-if="preview && !guideIsOn">
         <ion-label class="ion-text-wrap" @click="onClick('/whatsnew')">
           {{ whatsNewString }}<span v-if="unseenTitle">: <b>{{ unseenTitle }}</b></span><span v-else-if="lastNewsDate"> ({{ lastNewsDate }})</span>
         </ion-label>
@@ -149,6 +149,7 @@ import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHei
 import ExplainTour from '@/components/ExplainTour.vue'
 import MenuTiles from '@/components/MenuTiles.vue'
 import { readNews, unseenNews } from '@/composables/news.js'
+import { openedFrom } from '@/composables/menuReturn.js'
 import { storage } from '@/composables/profileStorage.js'
 import { profileLabel, playingAsText } from '@/composables/profiles.js'
 
@@ -298,6 +299,14 @@ const TOOLBAR_EXPLAIN = 0
 const toolbarElements = ref([
   { index : TOOLBAR_EXPLAIN, label : explainString.value + " V(" + verbalVersion + ")" ,disabled : false},
   ])
+// News not seen yet: a flag after the version number (Henry, Dec 30), now that What's New is
+// in Preferences. With the flag up, the button opens What's New, which takes the flag down;
+// after that it explains again. ("command explain" always explains.) With ?preview=on for now.
+const newsFlag = computed(() => guideIsOn && !!unseenTitle.value)
+watch(newsFlag, (up) => {
+  toolbarElements.value = [{ index : TOOLBAR_EXPLAIN, label : explainString.value + " V(" + verbalVersion + ")" + (up ? " ★ " + translateEnglishWords("New") : ""), disabled : false }]
+  toolbarTrigger.value++
+})
 
 const toolbarTrigger = ref(0)
 
@@ -581,7 +590,7 @@ const mainTiles = computed(() => {
     tiles.push({ label : openingsString.value, sub : translatePhrase("Explore and Build Repertoires"), go : "/openingsmenu" })
     tiles.push({ label : guideShortString, sub : translatePhrase("New to chess? Start here"), go : "/guide" })
     tiles.push({ label : moreLearningString, sub : translatePhrase("Exercises, endgames and your own games"), go : "/learnmenu" })
-    tiles.push({ label : whatsNewString.value, sub : unseenTitle.value || lastNewsDate.value, subBold : !!unseenTitle.value, go : "/whatsnew" })
+    // (What's New: in Preferences; the button at the bottom flags news not seen yet)
     if (isUrlFromAndroid.value)
       tiles.push({ label : translatePhrase("Return To Android Version"), go : "android" })
     if (isUrlFromIOS.value)
@@ -732,7 +741,8 @@ function toplineClick(whatClicked) {
 function toolbarClick(arrayIndex) {
   switch (arrayIndex) {
     case TOOLBAR_EXPLAIN :
-      processWords("command explain")
+      if (newsFlag.value) { openedFrom("/whatsnew", "/"); emit("where-next", "/whatsnew") }
+      else processWords("command explain")
       break
   }
 }
