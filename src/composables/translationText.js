@@ -17873,6 +17873,78 @@ const phraseJson =
         "de": "Ganze Partien",
         "it": "Partite intere",
         "pt": "Partidas inteiras"
+    },
+    {
+        "en": "Right!",
+        "es": "¡Bien!",
+        "fr": "Juste !",
+        "de": "Richtig!",
+        "it": "Giusto!",
+        "pt": "Certo!"
+    },
+    {
+        "en": "Excellent!",
+        "es": "¡Excelente!",
+        "fr": "Excellent !",
+        "de": "Ausgezeichnet!",
+        "it": "Eccellente!",
+        "pt": "Excelente!"
+    },
+    {
+        "en": "Well done!",
+        "es": "¡Bien hecho!",
+        "fr": "Bien joué !",
+        "de": "Gut gemacht!",
+        "it": "Ben fatto!",
+        "pt": "Muito bem!"
+    },
+    {
+        "en": "That's it!",
+        "es": "¡Eso es!",
+        "fr": "C'est ça !",
+        "de": "Genau!",
+        "it": "Proprio così!",
+        "pt": "É isso!"
+    },
+    {
+        "en": "You've got it!",
+        "es": "¡Lo tienes!",
+        "fr": "Vous l'avez !",
+        "de": "Du hast es!",
+        "it": "Ci sei!",
+        "pt": "Você conseguiu!"
+    },
+    {
+        "en": "Good!",
+        "es": "¡Bueno!",
+        "fr": "Bien !",
+        "de": "Gut!",
+        "it": "Bene!",
+        "pt": "Bom!"
+    },
+    {
+        "en": "That's X.",
+        "es": "Es X.",
+        "fr": "C'est X.",
+        "de": "Das ist X.",
+        "it": "È X.",
+        "pt": "É X."
+    },
+    {
+        "en": "Why learn the names of the squares? It's how everyone describes moves.",
+        "es": "¿Por qué aprender los nombres de las casillas? Así es como todo el mundo describe las jugadas.",
+        "fr": "Pourquoi apprendre les noms des cases ? C'est ainsi que tout le monde décrit les coups.",
+        "de": "Warum die Namen der Felder lernen? So beschreiben alle die Züge.",
+        "it": "Perché imparare i nomi delle case? È così che tutti descrivono le mosse.",
+        "pt": "Por que aprender os nomes das casas? É assim que todo mundo descreve os lances."
+    },
+    {
+        "en": "Why learn notation? It's how everyone describes moves.",
+        "es": "¿Por qué aprender la notación? Así es como todo el mundo describe las jugadas.",
+        "fr": "Pourquoi apprendre la notation ? C'est ainsi que tout le monde décrit les coups.",
+        "de": "Warum die Notation lernen? So beschreiben alle die Züge.",
+        "it": "Perché imparare la notazione? È così che tutti descrivono le mosse.",
+        "pt": "Por que aprender a notação? É assim que todo mundo descreve os lances."
     }
 ]
 

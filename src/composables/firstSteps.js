@@ -234,5 +234,26 @@ export function stepsDone() {
 export function markStep(step) {
   try { storage.setItem(DONE_KEY, JSON.stringify({ ...stepsDone(), [step] : Date.now() })) } catch (error) {}
 }
+// Where the player is in a step not finished yet, { part, round }: coming back to the step
+// begins there (Henry, Dec 30). With the profile, on this device.
+const AT_KEY = "firstStepsAt"
+const stepsAt = () => { try { return JSON.parse(storage.getItem(AT_KEY)) || {} } catch (error) { return {} } }
+export const placeIn = (step) => stepsAt()[step] || null
+export function keepPlace(step, place) {       // (place null: at the start again)
+  try {
+    const all = stepsAt()
+    if (place) all[step] = place; else delete all[step]
+    storage.setItem(AT_KEY, JSON.stringify(all))
+  } catch (error) {}
+}
+// "Yes!" in more than one way (Henry, Dec 30: the same word every time is very repetitive).
+// In English; translated where it's shown. Not the same twice in a row.
+export const PRAISE = ["Yes!", "Correct!", "Right!", "Excellent!", "Well done!", "That's it!", "You've got it!", "Good!"]
+let lastPraise = ""
+export function praise() {
+  let now
+  do { now = PRAISE[Math.floor(Math.random() * PRAISE.length)] } while (now == lastPraise)
+  return lastPraise = now
+}
 // the step after this one (withLessons: First Lessons is there in the player's language)
 export const stepAfter = (step, withLessons) => PATH.slice(PATH.indexOf(step) + 1).find((s) => s != "lessons" || withLessons) || null

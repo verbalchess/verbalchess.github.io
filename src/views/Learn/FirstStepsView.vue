@@ -70,7 +70,7 @@
   import { positionToFen, fenToPosition, positionWords, sentenceWords, pieceWords } from '@/composables/boardRebuild.js'
   import { SQUARES, reach, kingReach, linesOf, wayTo, wayToTakeAll, reachPosition, starPosition, takePosition,
            kingPosition, PLACES, VALUES, worth, pairToCompare, tradeToJudge,
-           SETUP, WHITE_PAWNS, FULL_BOARD, WRITTEN, TO_NAME, ENDS, PIECES, addressOf, markStep, stepAfter } from '@/composables/firstSteps.js'
+           SETUP, WHITE_PAWNS, FULL_BOARD, WRITTEN, TO_NAME, ENDS, PIECES, addressOf, markStep, stepAfter, praise, placeIn, keepPlace } from '@/composables/firstSteps.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -85,9 +85,10 @@
   const microphoneIsMuted = ref(connectionStore.getMicrophoneIsMuted)
   emit("mic-is-muted", microphoneIsMuted.value)
 
-  const wordlistBoard = "command done explain mute listen hint next again say repeat rook bishop knight queen king pawn yes no same even white black draw over castle short long takes to on file check mate promotes " + SQUARE_WORD_LIST
+  const wordlistBoard = "command done explain mute listen hint next back again say repeat rook bishop knight queen king pawn yes no same even white black draw over castle short long takes to on file check mate promotes " + SQUARE_WORD_LIST
   emit("word-list", wordlistBoard)
   const phrase = (text, parts = {}) => translatePhrase(text).replace(/\b[XY]\b/g, (x) => parts[x] ?? x)
+  const yes = () => translatePhrase(praise())      // "Yes!", "Correct!", "Well done!", ...: not the same every time
   const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
 
   // ---- the texts
@@ -256,7 +257,8 @@
     written = null
     told.value = ""
     if (k == "file") {
-      if (round == 0) told.value = translatePhrase("Files go up and down the board. Each one has a letter, from a to h.")
+      if (round == 0) told.value = translatePhrase("Why learn the names of the squares? It's how everyone describes moves.") + " " +      // (Henry, Dec 30: say why)
+                                   translatePhrase("Files go up and down the board. Each one has a letter, from a to h.")
       another([..."abcdefgh"])
       ask.value = phrase("Tap any square on the X file.", { X : target })
     }
@@ -322,8 +324,12 @@
     setMarks(k == "name" ? { [target] : "blue" } : {})
     showPiece()
     setToolbar()
-    if (speak) say()
+    keepPlace(props.what, part || round ? { part, round } : null)
+    // spoken a moment later, and only if he is still on it: stepping through with Next or Back
+    // doesn't leave every round passed waiting to be read out (Henry, Dec 30)
+    if (speak) { const mine = run; setTimeout(() => { if (mine == run) say() }, SAY_AFTER_MS) }
   }
+  const SAY_AFTER_MS = 600
   // Piece Values: the pieces stand on the board, yours below and Black's above
   const nameOf = (p) => pieceWords("w" + p, false)
   const upper = (text) => text.charAt(0).toUpperCase() + text.slice(1)
@@ -331,7 +337,7 @@
   // first a few pages to read, with nothing to answer (Henry, Dec 24): each waits for Next
   const PAGES = {
     notation : [         // (Henry, Dec 24: say how it is built, piece by piece)
-      [translatePhrase("Books and apps write down every move. The system is called algebraic notation. Each piece has a letter: K king, Q queen, R rook, B bishop, N knight. The knight is N because the king already has the K."), FULL_BOARD],
+      [translatePhrase("Why learn notation? It's how everyone describes moves.") + " " + translatePhrase("Books and apps write down every move. The system is called algebraic notation. Each piece has a letter: K king, Q queen, R rook, B bishop, N knight. The knight is N because the king already has the K."), FULL_BOARD],
       [translatePhrase("When a piece moves, you write its letter and then the square it goes to: first the file, then the rank. Bc4 means: the bishop moves to c4."),
        fenToPosition("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"), "f1-c4-yellow"],
       [translatePhrase("When it takes something, an x goes between the piece and the square. Bxc4 means: the bishop takes the piece on c4."),
@@ -445,6 +451,15 @@
     if (!await pause(wait)) return
     advance()
   }
+  // Back: the round before this one (Henry, Dec 30)
+  const atStart = () => part == 0 && round == 0
+  function goBack() {
+    if (over) { over = false; round = PARTS[part].rounds - 1; startRound(); return }
+    if (atStart()) return
+    round--
+    if (round < 0) { part--; round = PARTS[part].rounds - 1 }
+    startRound()
+  }
   function advance() {
     round++
     if (round >= PARTS[part].rounds) { part++; round = 0 }
@@ -459,6 +474,7 @@
     piece = written = null
     shown = props.what == "setup" ? FULL_BOARD : {}
     markStep(props.what)
+    keepPlace(props.what, null)
     arrows.value = []
     moving.value = false
     choices.value = []
@@ -496,7 +512,7 @@
       if (!wrong) firstTries++
       choices.value = []
       setMarks({ [square] : "green" })
-      show(true, k == "file" || k == "rank" ? phrase("Yes! That's X.", { X : square }) : translatePhrase("Yes!"))
+      show(true, k == "file" || k == "rank" ? yes() + " " + phrase("That's X.", { X : square }) : yes())
       tell(feedback.value.slice(2))
       nextRound()
       return
@@ -527,7 +543,7 @@
     showPiece()
     if (found.length < x.find.length) { feedback.value = ""; return }
     if (!wrong) { asked++; firstTries++ }
-    show(true, translatePhrase("Yes!"))
+    show(true, yes())
     tell(feedback.value.slice(2))
     nextRound()
   }
@@ -548,7 +564,7 @@
     setMarks({ [m.to] : "green" })
     showPiece()
     show(true, san)
-    tell(translatePhrase("Yes!"))
+    tell(yes())
     nextRound()
   }
   function chooseAnswer(k, value) {
@@ -564,7 +580,7 @@
               : ENDS[round].why == "few" ? translatePhrase("A king and a bishop can never give checkmate alone. It's a draw.")
               : target == "on" ? translatePhrase("It's only check. The king can go to h7.") : translatePhrase("It's checkmate: he's in check, and there is no way out.")
     show(true, why)
-    tell(k == "which" ? translatePhrase("Yes!") : why)
+    tell(k == "which" ? yes() : why)
     nextRound(k == "which" ? 1500 : 3500)
   }
   function canReach() { return letter == "k" ? kingReach(piece.at, piece.foes) : reach(letter, piece.at, piece.own, piece.theirs) }
@@ -680,21 +696,23 @@
   }
 
   // ---- toolbar
-  const T_HINT = 0, T_NEXT = 1, T_EXPLAIN = 2, T_AGAIN = 3, T_GO_ON = 4
+  const T_HINT = 0, T_NEXT = 1, T_EXPLAIN = 2, T_AGAIN = 3, T_GO_ON = 4, T_BACK = 5
   // what comes after this in First Steps
   const after = stepAfter(props.what, bookIsIn("first_steps", connectionStore.getLanguageInUse))
   // opened from the Beginner's Guide (GuideView.vue): Done and Go On go back to its page
   const guidePage = guideReturn()
   const toolbarElements = ref([]), toolbarTrigger = ref(0)
   function setToolbar() {
-    const buttons = over ? [[T_AGAIN, "Again"], [T_EXPLAIN, "Explain"], ...(after || guidePage ? [[T_GO_ON, "Go On"]] : [])] : [[T_HINT, "Hint"], [T_NEXT, "Next"], [T_EXPLAIN, "Explain"]]
-    toolbarElements.value = buttons.map(([index, label]) => ({ index, label : translatePhrase(label), disabled : index == T_HINT && ["read", "which", "end"].includes(kind()) }))
+    const buttons = over ? [[T_AGAIN, "Again"], [T_EXPLAIN, "Explain"], ...(after || guidePage ? [[T_GO_ON, "Go On"]] : [])] : [[T_BACK, "Back"], [T_HINT, "Hint"], [T_NEXT, "Next"], [T_EXPLAIN, "Explain"]]
+    toolbarElements.value = buttons.map(([index, label]) => ({ index, label : translatePhrase(label),
+                                          disabled : index == T_BACK ? atStart() : index == T_HINT && ["read", "which", "end"].includes(kind()) }))
     toolbarTrigger.value++
   }
   const goOn = () => { if (guidePage) emit("where-next", guidePage); else if (after) emit("where-next", addressOf(after)) }
   function toolbarClick(i) {
     if (i == T_HINT) hint()
     else if (i == T_NEXT && !over) advance()
+    else if (i == T_BACK) goBack()
     else if (i == T_AGAIN) again()
     else if (i == T_GO_ON) goOn()
     else if (i == T_EXPLAIN) explainTourInitialize()
@@ -715,6 +733,7 @@
       else if (has("listen")) setMuted(false)
       else if (has("hint")) hint()
       else if (has("next")) { if (!over) advance(); else goOn() }
+      else if (has("back")) goBack()
       else if (has("again")) again()
       else if (has("say") || has("repeat")) say()
       return
@@ -825,6 +844,9 @@
   watch(() => windowSizeStore.getWindowSize, () => updateWidthHeights())
   onBeforeUnmount(() => run++)
   // (the board only takes a position once it's mounted)
+  // coming back to a step left unfinished begins where it was left (Henry, Dec 30)
+  const leftAt = placeIn(props.what)
+  if (leftAt && PARTS[leftAt.part] && leftAt.round >= 0 && leftAt.round < PARTS[leftAt.part].rounds) { part = leftAt.part; round = leftAt.round }
   onMounted(() => nextTick(() => startRound()))
   doStartupCheck(false, () => updateWidthHeights())
 </script>
