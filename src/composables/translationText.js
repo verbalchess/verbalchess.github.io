@@ -1043,6 +1043,14 @@ const rawJson = [
         "pt": "lichess"
     },
     {
+        "en": "online",
+        "es": "online",
+        "fr": "online",
+        "de": "online",
+        "it": "online",
+        "pt": "online"
+    },
+    {
         "en": "verbal",
         "es": "verbal",
         "fr": "verbal",
@@ -17873,6 +17881,14 @@ const phraseJson =
         "de": "Ganze Partien",
         "it": "Partite intere",
         "pt": "Partidas inteiras"
+    },
+    {
+        "en": "Play Online: Lichess",
+        "es": "Jugar online: Lichess",
+        "fr": "Jouer en ligne : Lichess",
+        "de": "Online spielen: Lichess",
+        "it": "Gioca online: Lichess",
+        "pt": "Jogar online: Lichess"
     },
     {
         "en": "More Learning and My Games",

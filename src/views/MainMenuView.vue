@@ -202,7 +202,7 @@ const audioCanBeHeard = ref(connectionStore.audioCanBeHeard)
 const enableSpeechButton = ref(translatePhrase("For this device, you must click this button to allow program to speak"))
 
 const wordlistMainMenu = (connectionStore.getPreview ? "beginner " : "") +      // ("command beginner": the Beginner's Guide, with ?preview=on)
-  "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done"
+  "command scroll up down my account preferences explain play lee chess on line online engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done"
 const wordlistTrigger = ref(0)
 
 const disableAudioCanBeHeard = ref(false)
@@ -228,7 +228,10 @@ function dismissSafariTip() {
   showSafariTip.value = false
 }
 
-const playLichessString = ref(translateEnglishWords("Play on line - Lichess"))
+// A real phrase in each language (it was "Play on line - Lichess" word by word: "spielen ein
+// linie" in German). Said as "play online", "play on line", "play on" (Henry, Dec 30), or
+// "lee chess"; French "en ligne" is heard by its "ligne".
+const playLichessString = ref(translatePhrase("Play Online: Lichess"))
 const playEnginesString = ref(translateEnglishWords("Play Engines & Friends"))
 // Everything that was behind ?preview=on is public from 4.0; the switch itself
 // (connectionStore getPreview) stays for features to come.
@@ -897,7 +900,7 @@ function parseCommands(words,currentWordIndex) {
       if (currentWord == "lee" && nextWord == "chess") {
           return ["lichess",""]
       }
-      if (currentWord == "on" && nextWord == "line") {
+      if (currentWord == "online" || currentWord == "on" || currentWord == "line") {
           return ["lichess",""]
       }
       if (currentWord == "engine" || currentWord == "engines") {
