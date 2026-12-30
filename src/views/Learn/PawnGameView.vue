@@ -61,6 +61,7 @@
   import * as pawnGame from '@/composables/pawnGame.js'
   import * as firstGame from '@/composables/firstGame.js'
   import { addressOf, markStep, stepAfter } from '@/composables/firstSteps.js'
+  import { guideReturn } from '@/composables/beginnersGuide.js'
   import { bookIsIn } from '@/lessons/translate.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -225,7 +226,9 @@
   const T_HINT = 0, T_BACK = 1, T_EXPLAIN = 2, T_AGAIN = 3, T_GO_ON = 4
   const after = stepAfter(props.full ? "firstgame" : "game", bookIsIn("first_steps", connectionStore.getLanguageInUse))
   // (after Your First Game, First Steps is over: on to Free Pieces, among the Exercises)
-  const next = after ? addressOf(after) : "/freepieces"
+  // opened from the Beginner's Guide (GuideView.vue): Done and Go On go back to its page
+  const guidePage = guideReturn()
+  const next = guidePage || (after ? addressOf(after) : "/freepieces")
   const goOn = () => emit("where-next", next)
   const toolbarElements = ref([]), toolbarTrigger = ref(0)
   function setToolbar() {
@@ -278,7 +281,7 @@
   })
   function topline(what) {
     if (what == "microphone") setMuted(!microphoneIsMuted.value)
-    else if (what == "done") emit("where-next", "/firststepsmenu")
+    else if (what == "done") emit("where-next", guidePage || "/firststepsmenu")
   }
   function setMuted(muted) {
     microphoneIsMuted.value = muted

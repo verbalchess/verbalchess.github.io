@@ -45,10 +45,12 @@
   import { bookIsIn } from '@/lessons/translate.js'
   import { PIECES, stepsDone, addressOf } from '@/composables/firstSteps.js'
   import { openedFrom } from '@/composables/menuReturn.js'
+  import { readingFrom } from '@/composables/beginnersGuide.js'
   import { isEyeGaze } from '@/composables/eyegaze.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted'])
+  readingFrom("")          // what's opened from these menus comes back to them, not to the Beginner's Guide
   const props = defineProps({
     wordsSaid : { type : String, default : "" },
     wordsSaidTrigger : { type : Number, default : 0 },

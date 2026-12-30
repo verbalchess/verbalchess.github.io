@@ -129,6 +129,7 @@
   import { markStep } from '@/composables/firstSteps.js'
   import { isInDrill, addOpening } from '@/lessons/toRepertoire.js'
   import { openedFrom, menuToReturnTo } from '@/composables/menuReturn.js'
+  import { guideReturn, takeLessonAsked } from '@/composables/beginnersGuide.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
   const props = defineProps({
@@ -221,7 +222,12 @@
     toggle("c" + chapter.no, true)
     toggle("s" + no, shown ? undefined : true)
   }
+  // one lesson, asked for by the Beginner's Guide (GuideView.vue): the book opens on it, and
+  // leaving it goes back to the Guide's page, not to the book's list
+  const askedLesson = takeLessonAsked()
+  const guidePage = askedLesson ? guideReturn() : ""
   function showList() {
+    if (guidePage) { emit("where-next", guidePage); return }
     clearLesson()
     buildTree()
     showState.value = SHOW_LIST
@@ -1005,7 +1011,7 @@
 
   function topline(what) {
     if (what == "microphone") setMuted(!microphoneIsMuted.value)
-    else if (what == "done" && showState.value == SHOW_LIST) emit("where-next", menuToReturnTo(about.where, about.beginner && !about.own ? "/firststepsmenu" : "/learnmenu"))
+    else if (what == "done" && showState.value == SHOW_LIST) emit("where-next", guideReturn() || menuToReturnTo(about.where, about.beginner && !about.own ? "/firststepsmenu" : "/learnmenu"))      // (the Guide: back from a lesson's practice)
     else if (what == "done") showList()
   }
   function setMuted(muted) {
@@ -1070,7 +1076,9 @@
     bookTitle.value = book.title
     bookBy.value = book.by
     if (book.chapters.length == 1) open.add("c" + book.chapters[0].no)       // (Fun Text has only the first)
-    if (showState.value == SHOW_LIST) buildTree()
+    const asked = book.lessons.findIndex((l) => l.id == askedLesson)
+    if (asked >= 0) openLesson(asked)
+    else if (showState.value == SHOW_LIST) buildTree()
   })
   onBeforeUnmount(clearLesson)
   onMounted(() => matchLessonsWithLog().then((more) => { if (more) buildTree() }))

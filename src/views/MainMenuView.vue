@@ -31,6 +31,12 @@
         <!-- voice off: big tiles to tap, as Chessvis AI; voice on: the list -->
         <MenuTiles remember="main" fit v-if="!voiceOn" :items="mainTiles" tone="red" @pick="mainTilePicked" />
         <template v-if="voiceOn">
+        <!-- the Beginner's Guide to Chess: only with ?preview=on, until it's turned on -->
+        <ion-item v-if="guideIsOn">
+          <ion-label @click="onClick('/guide')">
+            {{ guideString }}
+          </ion-label>
+        </ion-item>
         <ion-item>
           <ion-label @click="onClick('/accountmenu')">
             {{ youLoginRegisterText }}
@@ -192,7 +198,7 @@ const welcomeMp3URL = connectionStore.getWelcomeMp3URL
 const audioCanBeHeard = ref(connectionStore.audioCanBeHeard)
 const enableSpeechButton = ref(translatePhrase("For this device, you must click this button to allow program to speak"))
 
-const wordlistMainMenu =
+const wordlistMainMenu = (connectionStore.getPreview ? "beginner " : "") +      // ("command beginner": the Beginner's Guide, with ?preview=on)
   "command scroll up down my account preferences explain play lee chess on line engine engines visualization puzzle puzzles opening openings explorer repertoire repertoires learn coach lesson new ignore mute listen show landing return done"
 const wordlistTrigger = ref(0)
 
@@ -241,6 +247,11 @@ const openingsString = ref(translatePhrase("Openings and Repertoires"))
 // Learn & My Games: My Games and Study With Your Coach (LearnMenuView.vue)
 const learnString = ref(connectionStore.getUseVoice != "no" ? translatePhrase("Learn and My Games") : translatePhrase("Learn & My Games"))
 const showLandingPageString = ref(translateEnglishWords("Show Landing Page"))
+// The Beginner's Guide to Chess (GuideView.vue), first in the menu. Not public yet: it shows
+// only on a device where ?preview=on was opened (Henry, Dec 30: on after the January 18 rollout).
+// Not in EyeGaze Chess until it has been tried by eye.
+const guideIsOn = connectionStore.getPreview && !isEyeGaze()
+const guideString = translatePhrase("Beginner's Guide to Chess")
 
 // touch only: no "Say 'Command Explain'" line
 const voiceOn = connectionStore.getUseVoice != "no"
@@ -555,6 +566,8 @@ const mainTiles = computed(() => {
       { label : translateEnglishWords("Preferences"), sub : profileLabel(), go : "/accountmenu" },
       { label : translatePhrase("EyeGaze Overview"), sub : translatePhrase("What it is and how it works"), go : "/eyegazelanding" }
     ]
+  if (guideIsOn)
+    tiles.push({ label : guideString, sub : translatePhrase("New to chess? Start here"), go : "/guide" })
   // Puzzles and Visualization first
   if (preview) {
     if (preview) {
@@ -745,6 +758,9 @@ function mainMenuProcessWord(returnArray) {
       if (preview)
         emit("where-next","/whatsnew")
       break
+    case "guide" :
+      emit("where-next","/guide")
+      break
     case "explorer" :
     case "learn" :
       if (preview)
@@ -854,6 +870,9 @@ function parseCommands(words,currentWordIndex) {
       if (currentWord == "opening" || currentWord == "openings" || currentWord == "explorer" ||
           currentWord == "repertoire" || currentWord == "repertoires")
           return ["explorer",""]
+      if (currentWord == "beginner" && guideIsOn) {
+          return ["guide",""]
+      }
       if (currentWord == "learn" || currentWord == "coach" || currentWord == "lesson") {
           return ["learn",""]
       }

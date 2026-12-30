@@ -57,6 +57,7 @@
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
   import ReadAloudButton from '@/kids/ReadAloudButton.vue'
+  import { guideReturn } from '@/composables/beginnersGuide.js'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
   import { doStartupCheck } from '@/composables/startupCheck.js'
@@ -682,13 +683,15 @@
   const T_HINT = 0, T_NEXT = 1, T_EXPLAIN = 2, T_AGAIN = 3, T_GO_ON = 4
   // what comes after this in First Steps
   const after = stepAfter(props.what, bookIsIn("first_steps", connectionStore.getLanguageInUse))
+  // opened from the Beginner's Guide (GuideView.vue): Done and Go On go back to its page
+  const guidePage = guideReturn()
   const toolbarElements = ref([]), toolbarTrigger = ref(0)
   function setToolbar() {
-    const buttons = over ? [[T_AGAIN, "Again"], [T_EXPLAIN, "Explain"], ...(after ? [[T_GO_ON, "Go On"]] : [])] : [[T_HINT, "Hint"], [T_NEXT, "Next"], [T_EXPLAIN, "Explain"]]
+    const buttons = over ? [[T_AGAIN, "Again"], [T_EXPLAIN, "Explain"], ...(after || guidePage ? [[T_GO_ON, "Go On"]] : [])] : [[T_HINT, "Hint"], [T_NEXT, "Next"], [T_EXPLAIN, "Explain"]]
     toolbarElements.value = buttons.map(([index, label]) => ({ index, label : translatePhrase(label), disabled : index == T_HINT && ["read", "which", "end"].includes(kind()) }))
     toolbarTrigger.value++
   }
-  const goOn = () => { if (after) emit("where-next", addressOf(after)) }
+  const goOn = () => { if (guidePage) emit("where-next", guidePage); else if (after) emit("where-next", addressOf(after)) }
   function toolbarClick(i) {
     if (i == T_HINT) hint()
     else if (i == T_NEXT && !over) advance()
@@ -764,7 +767,7 @@
   }
   function topline(what) {
     if (what == "microphone") setMuted(!microphoneIsMuted.value)
-    else if (what == "done") emit("where-next", PIECES.includes(props.what) ? "/piecesmenu" : "/firststepsmenu")
+    else if (what == "done") emit("where-next", guidePage || (PIECES.includes(props.what) ? "/piecesmenu" : "/firststepsmenu"))
   }
   function setMuted(muted) {
     microphoneIsMuted.value = muted

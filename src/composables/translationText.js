@@ -17777,6 +17777,110 @@ const phraseJson =
         "de": "Was es ist und wie es funktioniert",
         "it": "Cos'è e come funziona",
         "pt": "O que é e como funciona"
+    },
+    {
+        "en": "Beginner's Guide to Chess",
+        "es": "Guía de ajedrez para principiantes",
+        "fr": "Guide d'échecs pour débutants",
+        "de": "Schach für Anfänger: der Leitfaden",
+        "it": "Guida agli scacchi per principianti",
+        "pt": "Guia de xadrez para iniciantes"
+    },
+    {
+        "en": "Beginner's Guide",
+        "es": "Guía para principiantes",
+        "fr": "Guide du débutant",
+        "de": "Leitfaden für Anfänger",
+        "it": "Guida per principianti",
+        "pt": "Guia para iniciantes"
+    },
+    {
+        "en": "New to chess? Start here",
+        "es": "¿Nuevo en el ajedrez? Empieza aquí",
+        "fr": "Vous débutez aux échecs ? Commencez ici",
+        "de": "Neu beim Schach? Hier anfangen",
+        "it": "Nuovo agli scacchi? Inizia qui",
+        "pt": "Novo no xadrez? Comece aqui"
+    },
+    {
+        "en": "This interactive guide will take you from only being able to recognize a chessboard to winning games against your fellow beginners. Analysis of millions of beginner games has informed this beginner's guide.",
+        "es": "Esta guía interactiva te llevará de saber solo reconocer un tablero de ajedrez a ganar partidas contra otros principiantes. Está basada en el análisis de millones de partidas de principiantes.",
+        "fr": "Ce guide interactif vous mènera du simple fait de reconnaître un échiquier à des parties gagnées contre d'autres débutants. Il s'appuie sur l'analyse de millions de parties de débutants.",
+        "de": "Dieser interaktive Leitfaden bringt dich von dem Punkt, an dem du gerade einmal ein Schachbrett erkennst, zu gewonnenen Partien gegen andere Anfänger. Er beruht auf der Auswertung von Millionen Anfängerpartien.",
+        "it": "Questa guida interattiva ti porterà dal saper solo riconoscere una scacchiera al vincere partite contro altri principianti. Si basa sull'analisi di milioni di partite di principianti.",
+        "pt": "Este guia interativo vai levar você de só saber reconhecer um tabuleiro de xadrez a ganhar partidas contra outros iniciantes. Ele se baseia na análise de milhões de partidas de iniciantes."
+    },
+    {
+        "en": "You are here",
+        "es": "Estás aquí",
+        "fr": "Vous êtes ici",
+        "de": "Du bist hier",
+        "it": "Sei qui",
+        "pt": "Você está aqui"
+    },
+    {
+        "en": "Play First",
+        "es": "Primero, a jugar",
+        "fr": "Jouez d'abord",
+        "de": "Zuerst spielen",
+        "it": "Prima si gioca",
+        "pt": "Primeiro, jogue"
+    },
+    {
+        "en": "The Board",
+        "es": "El tablero",
+        "fr": "L'échiquier",
+        "de": "Das Brett",
+        "it": "La scacchiera",
+        "pt": "O tabuleiro"
+    },
+    {
+        "en": "Check and Checkmate",
+        "es": "Jaque y jaque mate",
+        "fr": "Échec et échec et mat",
+        "de": "Schach und Schachmatt",
+        "it": "Scacco e scacco matto",
+        "pt": "Xeque e xeque-mate"
+    },
+    {
+        "en": "First Checkmates",
+        "es": "Primeros jaques mate",
+        "fr": "Premiers mats",
+        "de": "Erste Mattbilder",
+        "it": "Primi scacchi matti",
+        "pt": "Primeiros xeques-mates"
+    },
+    {
+        "en": "Loose Pieces",
+        "es": "Piezas sueltas",
+        "fr": "Pièces sans défense",
+        "de": "Ungedeckte Figuren",
+        "it": "Pezzi indifesi",
+        "pt": "Peças soltas"
+    },
+    {
+        "en": "Starting a Game",
+        "es": "Empezar una partida",
+        "fr": "Commencer une partie",
+        "de": "Eine Partie beginnen",
+        "it": "Iniziare una partita",
+        "pt": "Começar uma partida"
+    },
+    {
+        "en": "Pins, Skewers and Forks",
+        "es": "Clavadas, enfiladas y horquillas",
+        "fr": "Clouages, enfilades et fourchettes",
+        "de": "Fesselungen, Spieße und Gabeln",
+        "it": "Inchiodature, infilate e forchette",
+        "pt": "Cravadas, espetos e garfos"
+    },
+    {
+        "en": "Whole Games",
+        "es": "Partidas enteras",
+        "fr": "Parties entières",
+        "de": "Ganze Partien",
+        "it": "Partite intere",
+        "pt": "Partidas inteiras"
     }
 ]
 
