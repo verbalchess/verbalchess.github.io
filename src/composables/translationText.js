@@ -17875,6 +17875,38 @@ const phraseJson =
         "pt": "Partidas inteiras"
     },
     {
+        "en": "Teaching a child? There are two versions for ages 6 to 9.",
+        "es": "¿Enseñas a un niño? Hay dos versiones para edades de 6 a 9 años.",
+        "fr": "Vous apprenez à un enfant ? Il y a deux versions pour les 6 à 9 ans.",
+        "de": "Du bringst es einem Kind bei? Es gibt zwei Versionen für 6- bis 9-Jährige.",
+        "it": "Insegni a un bambino? Ci sono due versioni per i 6-9 anni.",
+        "pt": "Ensinando uma criança? Há duas versões para idades de 6 a 9 anos."
+    },
+    {
+        "en": "a pond, all tapping",
+        "es": "un estanque, todo con toques",
+        "fr": "une mare, tout au toucher",
+        "de": "ein Teich, alles durch Tippen",
+        "it": "uno stagno, tutto a tocchi",
+        "pt": "um lago, tudo com toques"
+    },
+    {
+        "en": "these screens, with kids' words",
+        "es": "estas pantallas, con palabras para niños",
+        "fr": "ces écrans, avec des mots d'enfants",
+        "de": "diese Bildschirme, mit Kinderworten",
+        "it": "queste schermate, con parole per bambini",
+        "pt": "estes ecrãs, com palavras para crianças"
+    },
+    {
+        "en": "turn off",
+        "es": "desactivar",
+        "fr": "désactiver",
+        "de": "ausschalten",
+        "it": "disattiva",
+        "pt": "desativar"
+    },
+    {
         "en": "Next: X",
         "es": "Siguiente: X",
         "fr": "Ensuite : X",
