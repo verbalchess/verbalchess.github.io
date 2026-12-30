@@ -68,7 +68,8 @@
   emit("word-list", WORDS)
 
   const TOOLBAR_SUBSTACK = 0
-  const toolbarElements = [{ index : TOOLBAR_SUBSTACK, label : "Substack", disabled : false }]
+  // "Substack Archive" (Henry, Dec 30): the button opens the list of everything posted there
+  const toolbarElements = [{ index : TOOLBAR_SUBSTACK, label : translatePhrase("Substack Archive"), disabled : false }]
   const toolbarTrigger = ref(0)
 
   const styleToolbar = ref(buildStyleToolbar(availableWidthHeight()))
@@ -100,7 +101,7 @@
 
   function toolbarClick(index) {
     if (index == TOOLBAR_SUBSTACK)
-      openSubstack()
+      window.open(SUBSTACK_URL + "/archive", "_blank", "noopener")
   }
 
   function setMuted(muted) {
