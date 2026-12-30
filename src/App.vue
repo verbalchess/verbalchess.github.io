@@ -518,7 +518,7 @@
   import { doStartupCheck } from '@/composables/startupCheck.js'
   import { describeScreen, screenChanged } from '@/composables/appUpdate.js'
   import { rememberScreen, screenToResume } from '@/composables/resumeScreen.js'
-  import { noteScreen, pingIfNewDay } from '@/composables/usagePing.js'
+  import { noteScreen, pingIfNewDay, setIsMe } from '@/composables/usagePing.js'
   import { BOOKS, bookAt } from '@/lessons/books.js'
 
   import { translateEnglishWords, translateForeignWords, setTranslationLanguage, translatePhrase } from '@/composables/translation';
@@ -772,6 +772,9 @@ import { storage } from '@/composables/profileStorage.js'
     if (offByLink)
       connectionStore.setUseVoice("yes")
   }
+  // ?isme=yes / ?isme=no: this is one of Henry's own devices; its daily count goes out as "henry" (usagePing.js)
+  if (urlParams.get("isme") == "yes" || urlParams.get("isme") == "no")
+    setIsMe(urlParams.get("isme") == "yes")
   // ?preview=on / ?preview=off: show or hide the features not public yet (on this device)
   if (urlParams.get("preview") == "on" || urlParams.get("preview") == "off")
     connectionStore.setPreview(urlParams.get("preview") == "on")
