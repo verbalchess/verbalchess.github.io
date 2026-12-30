@@ -249,7 +249,7 @@ if (preview)
   })
 const visualizationString = ref(translateEnglishWords("Visualization"))
 const puzzlesString = ref(translateEnglishWords("Puzzles"))
-const openingsString = ref(translatePhrase("Openings and Repertoires"))
+const openingsString = ref(translatePhrase("Openings & Repertoires"))      // (with "&" in the list too: Henry, Dec 30)
 // Learn & My Games: My Games and Study With Your Coach (LearnMenuView.vue)
 const learnString = ref(connectionStore.getUseVoice != "no" ? translatePhrase("Learn and My Games") : translatePhrase("Learn & My Games"))
 const showLandingPageString = ref(translateEnglishWords("Show Landing Page"))
@@ -259,7 +259,7 @@ const showLandingPageString = ref(translateEnglishWords("Show Landing Page"))
 const guideIsOn = connectionStore.getPreview && !isEyeGaze()
 const guideString = translatePhrase("Beginner's Guide to Chess")
 const guideShortString = translatePhrase("Beginner's Guide")
-const moreLearningString = translatePhrase("More Learning and My Games")
+const moreLearningString = translatePhrase("More Learning & My Games")      // (with "&", as "Play Engines & Friends": Henry, Dec 30)
 
 // touch only: no "Say 'Command Explain'" line
 const voiceOn = connectionStore.getUseVoice != "no"
