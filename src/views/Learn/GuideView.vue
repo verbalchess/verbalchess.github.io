@@ -169,7 +169,7 @@
 
   function explainTourInitialize() {
     showState.value = SHOW_EXPLAINTOUR
-    explainTourScreen.value = "first_steps_board"      // (until the Guide has a help page of its own)
+    explainTourScreen.value = "beginners_guide"
     emit("word-list", connectionStore.getExplainTourWords)
   }
 
