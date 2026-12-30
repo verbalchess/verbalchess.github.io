@@ -1,6 +1,6 @@
 import { translateEnglishWords, translatePhrase } from '@/composables/translation';
 
-const lichessCommandWordList = "command explain abort resign draw take back done offer offered accept repeat listen mute describe claim";
+const lichessCommandWordList = "command explain abort resign draw take back done offer offered accept repeat listen mute describe claim clock";
 const computerCommandWordList = "command explain start game end new option options take back review replay reveal revert done repeat listen mute describe";
 const friendCommandWordList = "command explain start game end new option options take back replay reveal revert done repeat listen mute describe continue export flip";
 const describeWordList = "black white rank file square locate left right up down";
@@ -97,6 +97,10 @@ export function parseLichessCommands(words,currentWordIndex) {
         // have the word in them, so they mean the same.)
         if (currentWord == "draw") {
             return ["command","draw"];
+        }
+        // "command clock": both clocks are said, the player's first
+        if (currentWord == "clock") {
+            return ["command","clock"];
         }
         if (currentWord == "repeat") {
             return ["command","repeat",""];
