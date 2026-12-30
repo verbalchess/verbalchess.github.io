@@ -17875,6 +17875,22 @@ const phraseJson =
         "pt": "Partidas inteiras"
     },
     {
+        "en": "Next: X",
+        "es": "Siguiente: X",
+        "fr": "Ensuite : X",
+        "de": "Als Nächstes: X",
+        "it": "Poi: X",
+        "pt": "A seguir: X"
+    },
+    {
+        "en": "Next chapter: X. It begins with: Y",
+        "es": "Siguiente capítulo: X. Empieza con: Y",
+        "fr": "Chapitre suivant : X. Il commence par : Y",
+        "de": "Nächstes Kapitel: X. Es beginnt mit: Y",
+        "it": "Prossimo capitolo: X. Comincia con: Y",
+        "pt": "Próximo capítulo: X. Começa com: Y"
+    },
+    {
         "en": "Right!",
         "es": "¡Bien!",
         "fr": "Juste !",

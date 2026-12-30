@@ -57,7 +57,7 @@
   import TopLine from '@/components/TopLine.vue'
   import ExplainTour from '@/components/ExplainTour.vue'
   import ReadAloudButton from '@/kids/ReadAloudButton.vue'
-  import { guideReturn } from '@/composables/beginnersGuide.js'
+  import { guideReturn, whatsNext, openNext } from '@/composables/beginnersGuide.js'
   import { speechBusy } from '@/composables/speechState.js'
   import { useConnectionStore } from '@/stores/connectionStore'
   import { useWindowSizeStore } from '@/stores/windowSizeStore'
@@ -490,9 +490,10 @@
     progress.value = ""
     told.value = asked ? phrase("You got X of Y right the first time.", { X : firstTries, Y : asked }) : ""
     ask.value = T.done
-    feedback.value = ""
+    feedback.value = nextLine()
+    feedbackClass.value = ""
     setToolbar()
-    tell(ask.value)
+    tell([ask.value, feedback.value].filter(Boolean).join(" "))
   }
   function again() {
     part = round = firstTries = asked = 0
@@ -715,7 +716,16 @@
                                           disabled : index == T_BACK ? atStart() : index == T_HINT && ["read", "which", "end"].includes(kind()) }))
     toolbarTrigger.value++
   }
-  const goOn = () => { if (guidePage) emit("where-next", guidePage); else if (after) emit("where-next", addressOf(after)) }
+  // in the Guide, Go On is the next part, like turning the page (Henry, Dec 30); after the
+  // last part, the contents
+  const goOn = () => { if (guidePage) emit("where-next", openNext() || guidePage); else if (after) emit("where-next", addressOf(after)) }
+  // "Next: The Bishop", or with its chapter when a new one begins
+  function nextLine() {
+    const next = guidePage && whatsNext()
+    if (!next) return ""
+    const name = next.isStep ? translatePhrase(next.name) : next.name
+    return next.newChapter ? phrase("Next chapter: X. It begins with: Y", { X : translatePhrase(next.newChapter), Y : name }) : phrase("Next: X", { X : name })
+  }
   function toolbarClick(i) {
     if (i == T_HINT) hint()
     else if (i == T_NEXT && !over) advance()
