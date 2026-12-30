@@ -16731,7 +16731,7 @@ const phraseJson =
         "pt": "O tabuleiro está aberto. O bispo pode atravessá-lo inteiro, e o cavalo só vai perto."
     },
     {
-        "en": "The Pawn Game",
+        "en": "Pawn Wars",
         "es": "El juego de peones",
         "fr": "Le jeu des pions",
         "de": "Das Bauernspiel",

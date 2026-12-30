@@ -17,7 +17,7 @@ const PIECE_NAMES = { rook : "The Rook", bishop : "The Bishop", queen : "The Que
 export const GUIDE = [
   { name : "The Board", parts : [step("setup", "Set Up the Board"), step("squares", "Find the Square")] },
   { name : "The Pieces", parts : [...Object.keys(PIECE_NAMES).map((p) => step(p, PIECE_NAMES[p])), lesson("fs-castle"), lesson("fs-castle2"), lesson("fs-passing"),
-                                    step("game", "The Pawn Game")] },      // (the chapter's practice: a game with pawns only)
+                                    step("game", "Pawn Wars")] },      // (the chapter's practice: a game with pawns only)
   { name : "Check and Checkmate", parts : [lesson("fs-mate"), lesson("fs-stalemate"), step("ends", "How Games End")] },
   { name : "Move Notation", parts : [step("notation", "Move Notation")] },
   { name : "First Checkmates", parts : [lesson("fs-backrank"), lesson("fs-rooks"), lesson("fs-queen"), lesson("fs-helper"), lesson("fs-knight"), lesson("fs-smother")] },

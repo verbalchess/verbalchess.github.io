@@ -35,7 +35,7 @@
 
 <script setup>
   // Two games in First Steps (Learn), the player with White:
-  //   The Pawn Game    kings and pawns only, and the first pawn across wins (pawnGame.js)
+  //   Pawn Wars        kings and pawns only, and the first pawn across wins (pawnGame.js)
   //   Your First Game  all the pieces, by the usual rules (full; firstGame.js)
   // Each file has its own opponent, made for people who have just learned the moves.
   // They point out loose pieces, his and yours: a beginner wins and loses by what is left without
@@ -83,7 +83,7 @@
   const phrase = (text, parts = {}) => translatePhrase(text).replace(/\b[XY]\b/g, (x) => parts[x] ?? x)
   const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
 
-  const title = props.full ? translatePhrase("Your First Game") : translatePhrase("The Pawn Game")
+  const title = props.full ? translatePhrase("Your First Game") : translatePhrase("Pawn Wars")
   const CHOOSE = 0, YOURS = 1, HIS = 2, OVER = 3
   const phase = ref(CHOOSE)
   const told = ref(""), ask = ref(""), news = ref(""), newsClass = ref("")

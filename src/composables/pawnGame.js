@@ -1,4 +1,4 @@
-// The Pawn Game (Learn, First Steps): kings and pawns only, and the first pawn across wins.
+// Pawn Wars (Learn, First Steps; it was "The Pawn Game" until Henry, Dec 30): kings and pawns only, and the first pawn across wins.
 // The opponent is made here, not Stockfish: he should be beatable by someone on their first day.
 //   easy    looks only at his own move, and not very carefully: he leaves pawns loose
 //   medium  sees your answer and his next move, not very exactly, and now and then plays as easy
