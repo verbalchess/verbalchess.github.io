@@ -252,6 +252,14 @@
       >
     </LearnMenuView>
   </div>
+  <div v-if="showState == SHOW_GUIDE" :key="showTrigger">
+    <GuideView :chapter="guideChapter"
+                  @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
+                  @where-next="whereNext"
+                  :wordsSaid="wordsSaid" :wordsSaidTrigger="wordsSaidTrigger"
+      >
+    </GuideView>
+  </div>
   <div v-if="showState == SHOW_ENDGAMES" :key="showTrigger">
     <EndgameView
                   @word-list="newWordList"  @mic-is-muted="setMicrophoneIsMuted"
@@ -559,6 +567,8 @@
   import MyOtbGamesView from '@/views/Openings/MyOtbGamesView.vue';
   import LearnWithCoachView from '@/views/Learn/LearnWithCoachView.vue';
   import LearnMenuView from '@/views/Learn/LearnMenuView.vue';
+  import GuideView from '@/views/Learn/GuideView.vue';
+  import { GUIDE_HOME } from '@/composables/beginnersGuide.js'
   import FirstStepsView from '@/views/Learn/FirstStepsView.vue';
   import PawnGameView from '@/views/Learn/PawnGameView.vue';
   import ExercisesView from '@/views/Learn/ExercisesView.vue';
@@ -705,6 +715,8 @@ import { storage } from '@/composables/profileStorage.js'
   const accountMenuAtKids = ref(false)
   const exerciseStart = ref("")
   const learnMenu = ref("learn")     // (or one under it: "firststeps", "books")
+  const SHOW_GUIDE = 110             // the Beginner's Guide to Chess: its contents page and its chapters' pages
+  const guideChapter = ref(0)        // (0: the contents page)
   const firstStep = ref("squares")   // (or "rook", "values" ...: FirstStepsView.vue)
   const SHOW_ENDGAMES = 105          // Learn & My Games > Endgame Trainer
   const SHOW_EXPLORER = 84
@@ -1243,7 +1255,7 @@ import { storage } from '@/composables/profileStorage.js'
         SHOW_PUZZLES, SHOW_PUZZLE_MENU, SHOW_PUZZLE_HISTORY,
         SHOW_EXPLORER, SHOW_OPENINGS_MENU, SHOW_REPERTOIRES, SHOW_REPERTOIRE_BUILD, SHOW_REPERTOIRE_DRILL,
         SHOW_REPERTOIRE_PRACTICE, SHOW_REPERTOIRE_TREE, SHOW_REPERTOIRE_EXPORT, SHOW_REPERTOIRE_IMPORT, SHOW_MY_GAMES, SHOW_OTB_GAMES, SHOW_MY_GAMES_ANALYSIS,
-        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_GAME_REVIEW, SHOW_LEARN_MENU, SHOW_EXERCISES, SHOW_ENDGAMES, SHOW_LESSONS, SHOW_FIRST_STEPS, SHOW_KIDS]
+        SHOW_REPERTOIRE_CHECK, SHOW_REVIEW_GAMES, SHOW_GAME_REVIEW, SHOW_LEARN_MENU, SHOW_GUIDE, SHOW_EXERCISES, SHOW_ENDGAMES, SHOW_LESSONS, SHOW_FIRST_STEPS, SHOW_KIDS]
 
   function stringToSpeak(usePlayerVoice,whatToSay,asked) {
     console.log("********** STRING",usePlayerVoice,whatToSay,asked ? "(spoken on a quiet screen)" : "",audioContext?.state)
@@ -1875,6 +1887,10 @@ import { storage } from '@/composables/profileStorage.js'
     if (book) {                          // one of the interactive books (lessons/books.js)
       lessonsBook.value = book.id
       showState.value = SHOW_LESSONS
+    }
+    else if (destination == GUIDE_HOME || destination.startsWith(GUIDE_HOME + "_")) {      // the Beginner's Guide: "/guide", "/guide_3"
+      guideChapter.value = Number(destination.split("_")[1]) || 0
+      showState.value = SHOW_GUIDE
     }
     else switch (destination) {
       case "initAudio" :

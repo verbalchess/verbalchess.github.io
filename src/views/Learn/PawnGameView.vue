@@ -35,7 +35,7 @@
 
 <script setup>
   // Two games in First Steps (Learn), the player with White:
-  //   The Pawn Game    kings and pawns only, and the first pawn across wins (pawnGame.js)
+  //   Pawn Wars        kings and pawns only, and the first pawn across wins (pawnGame.js)
   //   Your First Game  all the pieces, by the usual rules (full; firstGame.js)
   // Each file has its own opponent, made for people who have just learned the moves.
   // They point out loose pieces, his and yours: a beginner wins and loses by what is left without
@@ -61,6 +61,7 @@
   import * as pawnGame from '@/composables/pawnGame.js'
   import * as firstGame from '@/composables/firstGame.js'
   import { addressOf, markStep, stepAfter } from '@/composables/firstSteps.js'
+  import { guideReturn } from '@/composables/beginnersGuide.js'
   import { bookIsIn } from '@/lessons/translate.js'
 
   const emit = defineEmits(['where-next', 'word-list', 'mic-is-muted', 'string-to-speak'])
@@ -82,7 +83,7 @@
   const phrase = (text, parts = {}) => translatePhrase(text).replace(/\b[XY]\b/g, (x) => parts[x] ?? x)
   const tell = (text) => { if (text) emit('string-to-speak', true, sentenceWords(text, fileWords), true) }
 
-  const title = props.full ? translatePhrase("Your First Game") : translatePhrase("The Pawn Game")
+  const title = props.full ? translatePhrase("Your First Game") : translatePhrase("Pawn Wars")
   const CHOOSE = 0, YOURS = 1, HIS = 2, OVER = 3
   const phase = ref(CHOOSE)
   const told = ref(""), ask = ref(""), news = ref(""), newsClass = ref("")
@@ -225,7 +226,9 @@
   const T_HINT = 0, T_BACK = 1, T_EXPLAIN = 2, T_AGAIN = 3, T_GO_ON = 4
   const after = stepAfter(props.full ? "firstgame" : "game", bookIsIn("first_steps", connectionStore.getLanguageInUse))
   // (after Your First Game, First Steps is over: on to Free Pieces, among the Exercises)
-  const next = after ? addressOf(after) : "/freepieces"
+  // opened from the Beginner's Guide (GuideView.vue): Done and Go On go back to its page
+  const guidePage = guideReturn()
+  const next = guidePage || (after ? addressOf(after) : "/freepieces")
   const goOn = () => emit("where-next", next)
   const toolbarElements = ref([]), toolbarTrigger = ref(0)
   function setToolbar() {
@@ -278,7 +281,7 @@
   })
   function topline(what) {
     if (what == "microphone") setMuted(!microphoneIsMuted.value)
-    else if (what == "done") emit("where-next", "/firststepsmenu")
+    else if (what == "done") emit("where-next", guidePage || "/firststepsmenu")
   }
   function setMuted(muted) {
     microphoneIsMuted.value = muted
