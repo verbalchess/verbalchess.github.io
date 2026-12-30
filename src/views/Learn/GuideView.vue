@@ -20,6 +20,13 @@
             <ion-label class="ion-text-wrap">{{ item.label }}{{ item.mark }}<p v-if="item.here" class="guide-here">{{ youAreHere }}</p></ion-label>
           </ion-item>
           </template>
+          <!-- for a parent: the two kids' versions, one tap from here and not under Preferences
+               (Henry, Dec 30). Where they're offered (kids/look.js): English, and not public yet -->
+          <div v-if="!chapterNo && kidsHere" class="guide-kids">
+            <p>{{ kidsAsk }}</p>
+            <ion-button id="guide-fun-screen" size="small" fill="outline" @click="pickLook('screen')">{{ funScreenLabel }}</ion-button>
+            <ion-button id="guide-fun-text" size="small" fill="outline" @click="pickLook(look == 'text' ? 'original' : 'text')">{{ funTextLabel }}</ion-button>
+          </div>
         </ion-list>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
       </div>
@@ -36,7 +43,9 @@
   // Chosen by tapping or by number ("command chapter three", "command three"), and
   // "command continue" opens what comes next.
 
-  import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
+  import { IonPage, IonContent, IonList, IonItem, IonLabel, IonButton } from '@ionic/vue'
+  import { kidsLook, kidsOffered } from '@/kids/look.js'
+  import { setKidsWords } from '@/kids/kidsText.js'
   import { ref, watch, computed } from 'vue'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
@@ -70,6 +79,23 @@
   const about = translatePhrase("This interactive guide will take you from only being able to recognize a chessboard to winning games against your fellow beginners. Analysis of millions of beginner games has informed this beginner's guide.")
   const youAreHere = translatePhrase("You are here")
 
+  // The kids' versions (kids/look.js), as Preferences > Kids' Version sets them: Fun Screen,
+  // the pond, takes the main menu's place; Fun Text is this program with kids' words, and its
+  // button turns it off again.
+  const kidsHere = kidsOffered(connectionStore.getLanguageInUse)
+  const look = kidsLook(connectionStore.getLanguageInUse)
+  const kidsAsk = translatePhrase("Teaching a child? There are two versions for ages 6 to 9.")
+  const funScreenLabel = translatePhrase("Fun Screen") + ": " + translatePhrase("a pond, all tapping")
+  const funTextLabel = look == "text" ? translatePhrase("Fun Text") + ": " + translatePhrase("turn off")
+                                      : translatePhrase("Fun Text") + ": " + translatePhrase("these screens, with kids' words")
+  function pickLook(to) {
+    connectionStore.setKidsLook(to)
+    setKidsWords(to != "original")
+    // Fun Screen doesn't listen: with voice on, the program starts again without the microphone
+    if (to == "screen" && connectionStore.getUseVoice != "no") { location.href = location.pathname; return }
+    emit("where-next", to == "screen" ? "/" : GUIDE_HOME)      // (the pond; or this page again, in its new words)
+  }
+
   // the Guide as it is for this player. The lessons' names come with the book, in the
   // player's language: until it has come, the pages are empty
   const chapters = ref([])
@@ -102,7 +128,7 @@
     return chapters.value.map((c) => row(c.no, translatePhrase(c.name), next.value?.chapter == c, c.done, c.count, c.of))
   })
 
-  const WORDS = "command done explain mute listen scroll up down chapter continue " + NUMBER_WORD_LIST
+  const WORDS = "command done explain mute listen scroll up down chapter continue " + (kidsHere && !chapterNo ? "kids " : "") + NUMBER_WORD_LIST
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1
@@ -199,6 +225,7 @@
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
     else if (has("continue")) goOn()
+    else if (has("kids") && kidsHere && !chapterNo) pickLook("screen")
     else {
       const number = numberFromWords(said)
       if (number >= 1) goTo(number)
@@ -209,4 +236,7 @@
 <style scoped>
   .guide-about { margin : 0; padding : 12px 16px; font-size : 1.05em; line-height : 1.4; text-align : center; }
   .guide-here { font-weight : 700; }
+  .guide-kids { padding : 8px 16px 12px; text-align : center; }
+  .guide-kids p { margin : 0 0 6px; }
+  .guide-kids ion-button { text-transform : none; white-space : normal; height : auto; --padding-top : 6px; --padding-bottom : 6px; }
 </style>
