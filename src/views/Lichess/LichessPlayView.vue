@@ -1460,6 +1460,9 @@ function calculateLandscapeWidthHeights(availableSpace) {
           case "draw" :
             drawCommand()
             break
+          case "clock" :
+            sayClocks()
+            break
           case "explain" :
             explainTourInitialize("verbalplay",null)
             break;
@@ -1664,6 +1667,44 @@ function calculateLandscapeWidthHeights(availableSpace) {
         minutesString = "";
     }
     return hoursString + minutesString + secondsString
+  }
+
+  // "command clock" (Henry, Dec 30, 2026; Lichess's own blind mode has the same): both
+  // clocks, the player's first. A player by voice had no way to hear the time left.
+  // Whole numbers, in the words a person would use: days and hours in a correspondence
+  // game, minutes (with seconds under ten minutes), then seconds alone.
+  function timeInWords(totalSeconds) {
+    const seconds = Math.max(0, Math.floor(totalSeconds))
+    const some = (n, one, many) => n + " " + translateEnglishWords(n == 1 ? one : many).toLowerCase()
+    const days = Math.floor(seconds / 86400)
+    const hours = Math.floor((seconds % 86400) / 3600)
+    const minutes = Math.floor((seconds % 3600) / 60)
+    const left = seconds % 60
+    if (days > 0)
+      return some(days, "day", "days") + (hours > 0 ? " " + some(hours, "hour", "hours") : "")
+    if (hours > 0)
+      return some(hours, "hour", "hours") + (minutes > 0 ? " " + some(minutes, "minute", "minutes") : "")
+    if (minutes >= 10)
+      return some(minutes, "minute", "minutes")
+    if (minutes > 0)
+      return some(minutes, "minute", "minutes") + (left > 0 ? " " + some(left, "second", "seconds") : "")
+    return some(left, "second", "seconds")
+  }
+
+  function sayClocks() {
+    if (playingColorString == "?")
+      return                                    // (the game hasn't arrived yet)
+    if (playerSecondsLeft == lichessNoTimerValue || opponentSecondsLeft == lichessNoTimerValue) {
+      saySomething(true, translateEnglishWords("Not Timed"))
+      return
+    }
+    // the side to move is counting down, a second at a time (timerAmount); the other
+    // side's clock stands where Lichess last put it
+    const running = gameTimerIsCountingDown && !timerCanStop
+    const player = (running && gameTimerAgainstPlayer) ? timerAmount : playerSecondsLeft / 1000
+    const opponent = (running && !gameTimerAgainstPlayer) ? timerAmount : opponentSecondsLeft / 1000
+    saySomething(true, translateEnglishWords("You") + ": " + timeInWords(player) + ". "
+                       + translateEnglishWords("Opponent") + ": " + timeInWords(opponent))
   }
 
   function updateTimerViews() {
