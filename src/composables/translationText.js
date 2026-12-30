@@ -17819,14 +17819,6 @@ const phraseJson =
         "pt": "Você está aqui"
     },
     {
-        "en": "Play First",
-        "es": "Primero, a jugar",
-        "fr": "Jouez d'abord",
-        "de": "Zuerst spielen",
-        "it": "Prima si gioca",
-        "pt": "Primeiro, jogue"
-    },
-    {
         "en": "The Board",
         "es": "El tablero",
         "fr": "L'échiquier",

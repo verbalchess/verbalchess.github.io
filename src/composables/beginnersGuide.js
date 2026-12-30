@@ -11,11 +11,12 @@ const step = (what, label) => ({ step : what, label })
 const lesson = (id) => ({ lesson : id })
 const PIECE_NAMES = { rook : "The Rook", bishop : "The Bishop", queen : "The Queen", king : "The King", knight : "The Knight", pawn : "The Pawn" }
 
-// the chapters, in order (Henry, Dec 30). name: in English, translated where it's shown
+// the chapters, in order (Henry, Dec 30: it starts with the board, then the pieces and how
+// they move; not with a game). name: in English, translated where it's shown
 export const GUIDE = [
-  { name : "Play First", parts : [step("game", "The Pawn Game")] },
   { name : "The Board", parts : [step("setup", "Set Up the Board"), step("squares", "Find the Square")] },
-  { name : "The Pieces", parts : [...PIECES.map((p) => step(p, PIECE_NAMES[p])), lesson("fs-castle"), lesson("fs-castle2"), lesson("fs-passing")] },
+  { name : "The Pieces", parts : [...PIECES.map((p) => step(p, PIECE_NAMES[p])), lesson("fs-castle"), lesson("fs-castle2"), lesson("fs-passing"),
+                                    step("game", "The Pawn Game")] },      // (the chapter's practice: a game with pawns only)
   { name : "Check and Checkmate", parts : [lesson("fs-mate"), lesson("fs-stalemate"), step("ends", "How Games End")] },
   { name : "Move Notation", parts : [step("notation", "Move Notation")] },
   { name : "First Checkmates", parts : [lesson("fs-backrank"), lesson("fs-rooks"), lesson("fs-queen"), lesson("fs-helper"), lesson("fs-knight"), lesson("fs-smother")] },
