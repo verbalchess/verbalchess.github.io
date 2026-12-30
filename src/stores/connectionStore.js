@@ -375,7 +375,10 @@ export const useConnectionStore = defineStore('connectionStore', {
       // recording is said by eSpeak (App.vue). The choice is kept, for if they come back.
       // Not one of our sites (CLOUD_VOICES_HOST): the system voices, whatever was kept.
       // In the Android app (nativeBridge.js): the app's own voices, which it speaks itself.
-      this.speechSource = (!CLOUD_VOICES_HOST || inNativeApp()) ? "system" : SYSTEM_VOICES_OFFERED ? source : "cloud"
+      // With ?preview=on: the system voices too, as it will be for everyone once the cloud
+      // voices come out of the web version (decisions.md, Dec 23 and 25: they need Henry's
+      // server; no eSpeak). What's kept isn't changed: ?preview=off brings the cloud voices back.
+      this.speechSource = (!CLOUD_VOICES_HOST || inNativeApp() || this.getPreview) ? "system" : SYSTEM_VOICES_OFFERED ? source : "cloud"
       return this.speechSource
     },
     getSystemPlayerName() {
@@ -610,6 +613,7 @@ export const useConnectionStore = defineStore('connectionStore', {
     },
     setPreview(on) {
       this.preview = on
+      this.speechSource = null               // (which voices speak depends on it: getSpeechSource)
       if (on) storage.setItem("preview", "on")
       else storage.removeItem("preview")
     },
