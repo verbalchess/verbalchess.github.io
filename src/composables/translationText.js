@@ -17907,6 +17907,22 @@ const phraseJson =
         "pt": "Partidas inteiras"
     },
     {
+        "en": "Ending the game",
+        "es": "Terminando la partida",
+        "fr": "Fin de la partie",
+        "de": "Die Partie wird beendet",
+        "it": "Fine della partita",
+        "pt": "Encerrando a partida"
+    },
+    {
+        "en": "Not ended. The game goes on.",
+        "es": "No ha terminado. La partida continúa.",
+        "fr": "Pas terminée. La partie continue.",
+        "de": "Nicht beendet. Die Partie geht weiter.",
+        "it": "Non terminata. La partita continua.",
+        "pt": "Não foi encerrada. A partida continua."
+    },
+    {
         "en": "Resigning",
         "es": "Abandonando",
         "fr": "Abandon",
