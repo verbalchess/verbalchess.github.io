@@ -9,7 +9,7 @@
           <KidsRace v-else-if="screen == 'race'" :rival="rival" @back="screen = 'play'" @done="markDone" />
           <KidsGame v-else-if="screen == 'big'" :rival="rival" @back="screen = 'play'" @done="markDone" />
           <KidsLesson v-else-if="screen == 'lesson'" :key="step" :step="step" @board="onBoard = true" @back="toPond" @done="markDone" @next="toPond" />
-          <KidsGrownups v-else @back="toPond" @preferences="emit('where-next', '/accountmenu')" @version="emit('where-next', '/kidsversion')" />
+          <KidsGrownups v-else @back="toPond" @preferences="emit('where-next', '/accountmenu')" @version="toKidsVersion" />
 
           <nav v-if="['pond', 'play', 'hop'].includes(screen)" class="kd-tabs" aria-label="Places">
             <button v-for="[id, label] in [['pond', 'Pond'], ['play', 'Play'], ['hop', 'My Hop']]" :key="id" :data-tab="id" :class="{ 'kd-on' : screen == id }" :aria-current="screen == id ? 'page' : null"
@@ -44,6 +44,9 @@
   import '@/kids/kids.css'
 
   const emit = defineEmits(['where-next'])
+  // (from the grown-ups' page: Done there goes to the pond or the main menu, not to the Beginner's Guide, which opens it too)
+  function toKidsVersion() { openedFrom("/kidsversion", "/"); emit("where-next", "/kidsversion") }
+  import { openedFrom } from '@/composables/menuReturn.js'
   const screen = ref("pond"), step = ref("penny"), rival = ref(0), game = ref("pawns"), from = ref(-1)
   // where Hop was when the lesson began: he jumps on from there
   let was = nextStep()
