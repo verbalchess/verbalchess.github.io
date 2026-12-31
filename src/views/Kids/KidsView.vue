@@ -44,9 +44,17 @@
   import '@/kids/kids.css'
 
   const emit = defineEmits(['where-next'])
-  // (from the grown-ups' page: Done there goes to the pond or the main menu, not to the Beginner's Guide, which opens it too)
-  function toKidsVersion() { openedFrom("/kidsversion", "/"); emit("where-next", "/kidsversion") }
+  // From the grown-ups' page to the choice of version. Changed to Regular Text or Fun Text, its
+  // Done goes to the Beginner's Guide's menu, not the main menu (Henry, Dec 30): that is where
+  // a parent chose the pond, and where the rest for a beginner is. (Where the Guide isn't shown
+  // yet, the main menu. Left on Fun Screen, the pond.)
+  function toKidsVersion() {
+    openedFrom("/kidsversion", useConnectionStore().getPreview ? GUIDE_HOME : "/")
+    emit("where-next", "/kidsversion")
+  }
   import { openedFrom } from '@/composables/menuReturn.js'
+  import { GUIDE_HOME } from '@/composables/beginnersGuide.js'
+  import { useConnectionStore } from '@/stores/connectionStore'
   const screen = ref("pond"), step = ref("penny"), rival = ref(0), game = ref("pawns"), from = ref(-1)
   // where Hop was when the lesson began: he jumps on from there
   let was = nextStep()
