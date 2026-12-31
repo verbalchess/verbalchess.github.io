@@ -17907,6 +17907,54 @@ const phraseJson =
         "pt": "Partidas inteiras"
     },
     {
+        "en": "A structured guide, from your first look at the board to winning games against other beginners.",
+        "es": "Una guía estructurada, desde tu primera mirada al tablero hasta ganar partidas contra otros principiantes.",
+        "fr": "Un guide structuré, de votre premier regard sur l'échiquier aux parties gagnées contre d'autres débutants.",
+        "de": "Ein Leitfaden mit Aufbau, vom ersten Blick aufs Brett bis zu gewonnenen Partien gegen andere Anfänger.",
+        "it": "Una guida strutturata, dal tuo primo sguardo alla scacchiera alle partite vinte contro altri principianti.",
+        "pt": "Um guia estruturado, do seu primeiro olhar para o tabuleiro até ganhar partidas contra outros iniciantes."
+    },
+    {
+        "en": "This guide is new and still growing. Your comments are welcome: see Stay in Touch on the Preferences menu.",
+        "es": "Esta guía es nueva y sigue creciendo. Tus comentarios son bienvenidos: mira Mantente en contacto en el menú Preferencias.",
+        "fr": "Ce guide est nouveau et continue de grandir. Vos commentaires sont les bienvenus : voyez Restons en contact dans le menu Préférences.",
+        "de": "Dieser Leitfaden ist neu und wächst noch. Deine Anmerkungen sind willkommen: siehe In Kontakt bleiben im Menü Einstellungen.",
+        "it": "Questa guida è nuova e sta ancora crescendo. I tuoi commenti sono benvenuti: vedi Restiamo in contatto nel menu Preferenze.",
+        "pt": "Este guia é novo e ainda está crescendo. Seus comentários são bem-vindos: veja Fique em contacto no menu Preferências."
+    },
+    {
+        "en": "This chapter is for discovering the idea. To practice it on positions from real games, More Learning has Free Pieces, under Exercises.",
+        "es": "Este capítulo es para descubrir la idea. Para practicarla con posiciones de partidas reales, Más aprendizaje tiene Piezas libres, en Ejercicios.",
+        "fr": "Ce chapitre sert à découvrir l'idée. Pour la pratiquer sur des positions de vraies parties, Plus d'apprentissage propose Pièces libres, dans Exercices.",
+        "de": "Dieses Kapitel ist dazu da, die Idee zu entdecken. Zum Üben an Stellungen aus echten Partien gibt es unter Mehr lernen die Freien Figuren, bei den Übungen.",
+        "it": "Questo capitolo serve a scoprire l'idea. Per esercitarti su posizioni di partite vere, Altro da imparare ha Pezzi liberi, negli Esercizi.",
+        "pt": "Este capítulo é para descobrir a ideia. Para praticá-la em posições de partidas reais, Mais aprendizagem tem Peças livres, em Exercícios."
+    },
+    {
+        "en": "Go to Free Pieces",
+        "es": "Ir a Piezas libres",
+        "fr": "Aller à Pièces libres",
+        "de": "Zu den Freien Figuren",
+        "it": "Vai a Pezzi liberi",
+        "pt": "Ir para Peças livres"
+    },
+    {
+        "en": "That is the end of the guide. More Learning is the place to practice: exercises, endgames, books and your own games.",
+        "es": "Ese es el final de la guía. Más aprendizaje es el lugar para practicar: ejercicios, finales, libros y tus propias partidas.",
+        "fr": "C'est la fin du guide. Plus d'apprentissage est l'endroit où s'exercer : exercices, finales, livres et vos propres parties.",
+        "de": "Das ist das Ende des Leitfadens. Mehr lernen ist der Ort zum Üben: Übungen, Endspiele, Bücher und deine eigenen Partien.",
+        "it": "Questa è la fine della guida. Altro da imparare è il posto per esercitarsi: esercizi, finali, libri e le tue partite.",
+        "pt": "Esse é o fim do guia. Mais aprendizagem é o lugar para praticar: exercícios, finais, livros e as suas partidas."
+    },
+    {
+        "en": "Go to More Learning",
+        "es": "Ir a Más aprendizaje",
+        "fr": "Aller à Plus d'apprentissage",
+        "de": "Zu Mehr lernen",
+        "it": "Vai ad Altro da imparare",
+        "pt": "Ir para Mais aprendizagem"
+    },
+    {
         "en": "Install App & Terms of Service",
         "es": "Instalar la app y condiciones del servicio",
         "fr": "Installer l'appli & conditions d'utilisation",
