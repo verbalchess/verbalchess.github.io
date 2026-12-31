@@ -777,12 +777,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
             if (oneEntry.hasOwnProperty('claimWinInSeconds'))
               claimWinInSeconds.value = oneEntry["claimWinInSeconds"]
 
-            toolbarElements.value[TOOLBAR_RESIGN].label = 
-                    (opponentIsGone.value && claimWinInSeconds.value == 0) 
-                    ? translateEnglishWords("Claim Win") 
-                    : (canAbortGame() ? translateEnglishWords("Abort") 
-                          : translateEnglishWords("Resign"))
-            toolbarTrigger.value++
+            showResignButton()
             break
         }
       }
@@ -1011,6 +1006,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
       sawGameInProgress = true
     // after the move has been said: a draw offer is heard with the position known
     updateDrawStatus(json, status == "started", plyCount != lastPlyHeard, plyCount)
+    showResignButton()
     lastPlyHeard = plyCount
     if (status != "started") {
       isDoneWithLichessStream = true
@@ -1382,7 +1378,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
   // A Yes/No list of its own, with No chosen: "Resign?", "Offer Draw?" or "Accept Draw?"
   function askYesNo(isFor) {
     yesNoListIsFor = isFor
-    singleOptionHeading.value = (isFor == "resign") ? "Resign?" : drawListHeading(isFor)
+    singleOptionHeading.value = (isFor == "resign") ? (canAbortGame() ? "Abort?" : "Resign?") : drawListHeading(isFor)      // (asks what the button says)
     singleOptionArray.value = []
     singleOptionDisplayWordsArray = []
     singleOptionDisplayWordsArray.push("yes")
@@ -1803,6 +1799,17 @@ function calculateLandscapeWidthHeights(availableSpace) {
   function canAbortGame() {
     return (moveStackChessJS.length < 2)
   }
+  // The first button: Abort until both have moved, then Resign; Claim Win when the opponent
+  // has gone and the wait is over. Worked out for every state Lichess sends (Dec 31: it was
+  // set only when the opponent moved, so a new game said Resign where it meant Abort, and as
+  // Black it went on saying Abort after the player's own first move).
+  function showResignButton() {
+    const label = (opponentIsGone.value && claimWinInSeconds.value == 0) ? translateEnglishWords("Claim Win")
+                  : canAbortGame() ? translateEnglishWords("Abort") : translateEnglishWords("Resign")
+    if (toolbarElements.value[TOOLBAR_RESIGN].label == label) return
+    toolbarElements.value[TOOLBAR_RESIGN].label = label
+    toolbarTrigger.value++
+  }
 
   function buildfirstMoveNote() {
     if (noVoiceWords) return ""                // (how to say a move)
@@ -1841,9 +1848,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
           
     // button text
     
-    toolbarElements.value[TOOLBAR_RESIGN].label = canAbortGame() ? translateEnglishWords("Abort") 
-                          : translateEnglishWords("Resign")
-    toolbarTrigger.value++
+    showResignButton()
 
     statusDisplay.value = translateEnglishWords("Make Move")
     var firstMoveNote = ""
