@@ -35,8 +35,8 @@
   // "command continue" opens what comes next.
 
   import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
-  import { kidsLook, kidsOffered } from '@/kids/look.js'
-  import { setKidsWords } from '@/kids/kidsText.js'
+  import { kidsOffered } from '@/kids/look.js'
+  import { openedFrom } from '@/composables/menuReturn.js'
   import { ref, watch, computed } from 'vue'
   import ToolBar from '@/components/ToolBar.vue'
   import TopLine from '@/components/TopLine.vue'
@@ -69,19 +69,9 @@
 
   const youAreHere = translatePhrase("You are here")
 
-  // The kids' versions (kids/look.js), as Preferences > Kids' Version sets them, as three
-  // buttons at the bottom of the contents page (Henry, Dec 30): Fun Screen, the pond, takes the
-  // main menu's place; Fun Text is this program with kids' words; Regular Text is the usual
-  // one. A tick on the one in use. Where they're offered: English, and not public yet.
+  // The kids' versions (kids/look.js: Fun Screen, Fun Text, Regular Text) are chosen from the
+  // Options button, where they're offered: English, and not public yet.
   const kidsHere = kidsOffered(connectionStore.getLanguageInUse)
-  const look = kidsLook(connectionStore.getLanguageInUse)
-  function pickLook(to) {
-    connectionStore.setKidsLook(to)
-    setKidsWords(to != "original")
-    // Fun Screen doesn't listen: with voice on, the program starts again without the microphone
-    if (to == "screen" && connectionStore.getUseVoice != "no") { location.href = location.pathname; return }
-    emit("where-next", to == "screen" ? "/" : GUIDE_HOME)      // (the pond; or this page again, in its new words)
-  }
 
   // the Guide as it is for this player. The lessons' names come with the book, in the
   // player's language: until it has come, the pages are empty
@@ -99,16 +89,16 @@
   const chapter = computed(() => chapters.value.find((c) => c.no == chapterNo) || null)
   const next = computed(() => bookmark(chapters.value))
   const narrow = windowSizeStore.getWindowSize.width < 500
-  const topLineTitle = computed(() => chapter.value ? translatePhrase(chapter.value.name)
+  const topLineTitle = computed(() => chapter.value ? chapter.value.no + ". " + translatePhrase(chapter.value.name)
                                       : narrow ? translatePhrase("Beginner's Guide") : translatePhrase("Beginner's Guide to Chess"))
   const partName = (part) => part.step ? translatePhrase(part.label) : lessonNames[part.lesson]
-  // label: its name (a chapter's part: its number too, for "command three"; the chapters are
-  // asked for by their words, Henry, Dec 30); mark: a tick, or how far along (the list); sub:
+  // label: its number and name (the numbers give the order, Henry, Dec 30; a chapter is asked
+  // for by a word of its name, or by its number); mark: a tick, or how far along (the list); sub:
   // the same, or "You are here" (the tiles)
   const items = computed(() => {
     const row = (no, name, here, done, count, of) => {
       const far = done ? "✓" : count ? count + "/" + of : ""
-      return { no, label : (chapter.value ? no + ". " : "") + name, here, mark : far ? (done ? " " : " (") + far + (done ? "" : ")") : "",
+      return { no, label : no + ". " + name, here, mark : far ? (done ? " " : " (") + far + (done ? "" : ")") : "",
                sub : here ? youAreHere : far, ...(here ? { highlight : true } : {}) }
     }
     if (chapter.value)
@@ -116,19 +106,17 @@
     return chapters.value.map((c) => row(c.no, translatePhrase(c.name), next.value?.chapter == c, c.done, c.count, c.of))
   })
 
-  const WORDS = "command done explain mute listen scroll up down chapter continue " + (chapterNo ? "" : CHAPTER_WORDS + " ") + (kidsHere && !chapterNo ? "kids " : "") + NUMBER_WORD_LIST
+  const WORDS = "command done explain mute listen scroll up down chapter continue " + (chapterNo ? "" : CHAPTER_WORDS + " ") + (kidsHere && !chapterNo ? "kids options " : "") + NUMBER_WORD_LIST
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1
   const showState = ref(SHOW_MENU)
   // No Continue button (Henry, Dec 30: the part that's next is lit up already; "command
-  // continue" still opens it). On the contents page, the three kids' buttons before Explain.
-  const T_EXPLAIN = 1, T_SCREEN = 2, T_TEXT = 3, T_REGULAR = 4
-  const tick = (which) => look == which ? "✓ " : ""
+  // continue" still opens it). On the contents page, Options: the kids' level, on the usual
+  // options screen (Preferences > Kids' Version), and back here from it.
+  const T_EXPLAIN = 1, T_OPTIONS = 2
   const toolbarElements = computed(() => [
-    ...(kidsHere && !chapterNo ? [{ index : T_SCREEN, label : tick("screen") + translatePhrase("Fun Screen"), disabled : false },
-                                  { index : T_TEXT, label : tick("text") + translatePhrase("Fun Text"), disabled : false },
-                                  { index : T_REGULAR, label : tick("original") + translatePhrase("Regular Text"), disabled : false }] : []),
+    ...(kidsHere && !chapterNo ? [{ index : T_OPTIONS, label : translateEnglishWords("Options"), disabled : false }] : []),
     { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false }])
   const toolbarTrigger = ref(0)
   watch(toolbarElements, () => toolbarTrigger.value++)
@@ -176,9 +164,12 @@
     if (what == "done") leave()
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
+  function openOptions() {
+    openedFrom("/kidsversion", GUIDE_HOME)
+    emit("where-next", "/kidsversion")
+  }
   function toolbarClick(i) {
-    const to = { [T_SCREEN] : "screen", [T_TEXT] : "text", [T_REGULAR] : "original" }[i]
-    if (to) { if (to != look) pickLook(to) }
+    if (i == T_OPTIONS) openOptions()
     else explainTourInitialize()
   }
 
@@ -220,7 +211,7 @@
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
     else if (has("continue")) goOn()
-    else if (has("kids") && kidsHere && !chapterNo) pickLook("screen")
+    else if ((has("kids") || has("options")) && kidsHere && !chapterNo) openOptions()
     else {
       // a chapter by its words ("command loose"); a part, or a chapter, by its number
       const name = chapterNo ? null : chapterSaid(said)

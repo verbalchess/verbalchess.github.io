@@ -113,7 +113,7 @@
   import MenuTiles from '@/components/MenuTiles.vue'
   import { profileLabel } from '@/composables/profiles.js'
   import { readNews, unseenNews } from '@/composables/news.js'
-  import { openedFrom } from '@/composables/menuReturn.js'
+  import { openedFrom, menuToReturnTo } from '@/composables/menuReturn.js'
   import { LOOKS, kidsLook, kidsOffered } from '@/kids/look.js'
   import { setKidsWords } from '@/kids/kidsText.js'
 
@@ -174,7 +174,7 @@
   // Only here, not in the address (Henry, Dec 24); kept with the profile
   const kidsHere = kidsOffered(connectionStore.getLanguageInUse)
   const look = ref(kidsLook(connectionStore.getLanguageInUse))
-  const lookName = (which) => translatePhrase({ original : "Original", text : "Fun Text", screen : "Fun Screen" }[which])
+  const lookName = (which) => translatePhrase({ original : "Regular Text", text : "Fun Text", screen : "Fun Screen" }[which])      // ("Regular Text": Henry, Dec 30; it was "Original")
   const LOOK_SAYS = { original : "", text : ": " + translatePhrase("the same screens, with kids' words (First Steps, First Lessons, First Openings, Chess Fundamentals and Exercises, for now)"), screen : ": " + translatePhrase("Hop's pond, for ages 6 to 9") }
   const kidsTitle = translatePhrase("Kids' Version")
   const kidsChoices = LOOKS.map((which, index) => ({ index, id : which, radio : which, name : index + 1 + " - " + lookName(which) + LOOK_SAYS[which], words : ["one", "two", "three"][index] }))
@@ -200,7 +200,8 @@
       connectionStore.setMicrophoneIsMuted(microphoneIsMuted.value)
     }
     else if (what == "explain") explainTourInitialize("options_single", null)
-    else if (look.value == "screen" || props.kidsVersion) emit("where-next", "/")        // (to the pond, or the main menu)
+    else if (look.value == "screen") emit("where-next", "/")                             // (to the pond)
+    else if (props.kidsVersion) emit("where-next", menuToReturnTo("/kidsversion", "/"))   // (opened at it: back to the Beginner's Guide, or the main menu)
     else {
       showState.value = SHOW_MENU
       wordlist.value = wordlistMenu
