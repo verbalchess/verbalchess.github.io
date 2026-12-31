@@ -39,11 +39,12 @@
           <div  :style="styleTextArea">
             <!-- Verify Move: the move waits here for Yes or No before it goes to Lichess -->
             <!-- (EyeGaze Chess: the question, Yes and No take the place of the move buttons, below) -->
-            <div v-if="pendingMove && !eyeGaze" class="send-ask" role="group" :aria-label="pendingQuestion">
-              <div class="send-question" role="status" aria-live="polite">{{ pendingQuestion }}</div>
+            <!-- "Resign?", "Offer Draw?" and "Accept Draw?" are asked the same way (Dec 31) -->
+            <div v-if="promptUp && !eyeGaze" class="send-ask" role="group" :aria-label="promptQuestion">
+              <div class="send-question" role="status" aria-live="polite">{{ promptQuestion }}</div>
               <div class="send-buttons">
-                <ion-button class="send-button" color="success" @click="sendPendingMove">{{ yesLabel }}</ion-button>
-                <ion-button class="send-button" color="medium" @click="dropPendingMove(true)">{{ noLabel }}</ion-button>
+                <ion-button class="send-button" color="success" data-answer="yes" @click="promptYes">{{ yesLabel }}</ion-button>
+                <ion-button class="send-button" color="medium" data-answer="no" @click="promptNo">{{ noLabel }}</ion-button>
               </div>
             </div>
             <div v-else v-html="textareaMessage"></div>
@@ -70,14 +71,14 @@
           </div>
           <div v-if="eyeGaze" :style="styleMoves">
             <!-- Verify Move: "Send Nf3?" right above Yes and No, as big as the move buttons they stand in for -->
-            <div v-if="pendingMove" class="send-gaze" :style="{ height : gazeHeight + 'px' }" role="group" :aria-label="pendingQuestion">
-              <div class="send-gaze-question" role="status" aria-live="polite">{{ pendingQuestion }}</div>
+            <div v-if="promptUp" class="send-gaze" :style="{ height : gazeHeight + 'px' }" role="group" :aria-label="promptQuestion">
+              <div class="send-gaze-question" role="status" aria-live="polite">{{ promptQuestion }}</div>
               <div class="send-gaze-buttons">
-                <button type="button" class="send-gaze-button send-gaze-yes" @click="sendPendingMove">{{ yesLabel }}</button>
-                <button type="button" class="send-gaze-button send-gaze-no" @click="dropPendingMove(true)">{{ noLabel }}</button>
+                <button type="button" class="send-gaze-button send-gaze-yes" data-answer="yes" @click="promptYes">{{ yesLabel }}</button>
+                <button type="button" class="send-gaze-button send-gaze-no" data-answer="no" @click="promptNo">{{ noLabel }}</button>
               </div>
             </div>
-            <EyeGazeMoves v-show="!pendingMove" :moves="gazeMoves" :height="gazeHeight" :trigger="gazeTrigger"
+            <EyeGazeMoves v-show="!promptUp" :moves="gazeMoves" :height="gazeHeight" :trigger="gazeTrigger"
                           @move="(index) => boardMove(index,0,0)" @choosing="gazeChoosing" @hover="gazeHover" />
           </div>
           <div  :style="styleOpponent">
@@ -1033,7 +1034,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
   var gameOverAtLichess = false
   var lastPlyHeard = -1             // how many moves the last gameState had
 
-  const drawListIsUp = () => showState.value == SHOW_SINGLE_OPTION && (yesNoListIsFor == "offer" || yesNoListIsFor == "accept")
+  const drawListIsUp = () => asked.value == "offer" || asked.value == "accept"
   const drawListHeading = (isFor) => translatePhrase(isFor == "accept" ? "Accept Draw?" : "Offer Draw?")
 
   function showDrawButton() {
@@ -1086,8 +1087,8 @@ function calculateLandscapeWidthHeights(availableSpace) {
 
     if (!gameIsOn) {
       drawNote.value = ""
-      if (drawListIsUp())               // the question is over: back to the board and "Game Over"
-        switchToPlay()
+      if (asked.value)                  // the question is over (Resign? too): the game has ended
+        closeQuestion()
     }
     else if (drawStatus != was)
       switch (drawStatus) {
@@ -1142,8 +1143,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
 
   // the list is up and what is on the table changed: the question changes with it
   function setDrawList(isFor) {
-    yesNoListIsFor = isFor
-    singleOptionHeading.value = drawListHeading(isFor)
+    asked.value = isFor
   }
 
   // Done on the "Offer Draw?" or "Accept Draw?" list
@@ -1308,24 +1308,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
         break
       case "done" :
         //console.log("in done for single" ,singleOptionSelected.value)
-        const saidYes = (singleOptionSelected.value == "1")
-        if (yesNoListIsFor == "resign") {
-          // said either way (Dec 31): a player who can't see the screen pressed Resign, then
-          // Done with No still chosen, heard nothing, and left a game that was still on
-          const aborting = canAbortGame()
-          if (saidYes) {
-            saySomething(true, translatePhrase(aborting ? "Aborting the game" : "Resigning"))
-            setResign()
-          }
-          else {
-            // (also on the screen, in the line a screen reader reads out by itself)
-            drawNote.value = translatePhrase(aborting ? "Not aborted. The game goes on." : "Not resigned. The game goes on.")
-            saySomething(true, drawNote.value)
-          }
-        }
-        else
-          answerDrawList(saidYes)
-        switchToPlay()
+        switchToPlay()                     // (no question uses this list any more: askYesNo)
         break
     }
   }
@@ -1393,43 +1376,66 @@ function calculateLandscapeWidthHeights(availableSpace) {
     askYesNo("resign")
   }
 
-  // A Yes/No list of its own, with No chosen: "Resign?", "Offer Draw?" or "Accept Draw?"
+  // "Resign?", "Offer Draw?" or "Accept Draw?": asked on the play screen with a big Yes and a
+  // big No, as Verify Move asks "Send Nf3?", and said aloud. Yes or No acts at once:
+  // "command yes", "command no", or a press. (Until Dec 31 it was a list with No chosen and a
+  // Done to press. Done with No still chosen did nothing and said nothing, and a player who
+  // couldn't see the screen took the game for resigned.)
+  const asked = ref("")                    // "resign", "offer", "accept", or "" (nothing asked)
+  const askedQuestion = computed(() => asked.value == "resign" ? translateEnglishWords(canAbortGame() ? "Abort" : "Resign") + "?"
+                                     : asked.value ? drawListHeading(asked.value) : "")
+  const promptUp = computed(() => pendingMove.value != null || asked.value != "")
+  const promptQuestion = computed(() => asked.value ? askedQuestion.value : pendingQuestion.value)
+  const promptYes = () => asked.value ? answerQuestion(true) : sendPendingMove()
+  const promptNo = () => asked.value ? answerQuestion(false) : dropPendingMove(true)
   function askYesNo(isFor) {
-    yesNoListIsFor = isFor
-    singleOptionHeading.value = (isFor == "resign") ? (canAbortGame() ? "Abort?" : "Resign?") : drawListHeading(isFor)      // (asks what the button says)
-    singleOptionArray.value = []
-    singleOptionDisplayWordsArray = []
-    singleOptionDisplayWordsArray.push("yes")
-    singleOptionDisplayWordsArray.push("no")
-    var oneDisplay = { index : 0, name : translateEnglishWords("Yes"), id : 1,radio : "1" , words : "yes"}
-    singleOptionArray.value.push(oneDisplay)
-    oneDisplay = { index : 1, name : translateEnglishWords("No"), id : 0,radio : "0" , words : "no"}
-    singleOptionArray.value.push(oneDisplay)
-    singleOptionSelected.value = "0"
-    singleOptionServerField = ""
-    useSingleOptionDisplayWords = buildWordListFromChoiceList(singleOptionDisplayWordsArray)
-    //console.log("****************** single option array",singleOptionArray.value)
-    //console.log("****************** single option word list",useSingleOptionDisplayWords)
-
-    wordlist.value = useSingleOptionDisplayWords
+    dropPendingMove(false)                 // (a move waiting for Yes or No gives way to the question)
+    asked.value = isFor
+    saySomething(true, askedQuestion.value + (noVoiceWords ? "" : " " + translateEnglishWords("command yes") + ", " + translateEnglishWords("command no")))
+    wordlist.value = wordlistVerify
     emit("word-list",wordlist.value)
     wordlistTrigger.value++
-    toolbarTrigger.value++
-    showState.value = SHOW_SINGLE_OPTION
+  }
+  function closeQuestion() {
+    asked.value = ""
+    if (showState.value == SHOW_PLAY) {
+      wordlist.value = wordlistPlay
+      emit("word-list",wordlist.value)
+      wordlistTrigger.value++
+    }
+  }
+  function answerQuestion(saidYes) {
+    const isFor = asked.value
+    closeQuestion()
+    if (isFor == "resign") {
+      // said either way: nobody is left wondering whether the game is over
+      const aborting = canAbortGame()
+      if (saidYes) {
+        saySomething(true, translatePhrase(aborting ? "Aborting the game" : "Resigning"))
+        setResign()
+      }
+      else {
+        // (also on the screen, in the line a screen reader reads out by itself)
+        drawNote.value = translatePhrase(aborting ? "Not aborted. The game goes on." : "Not resigned. The game goes on.")
+        saySomething(true, drawNote.value)
+      }
+    }
+    else
+      answerDrawList(saidYes)
   }
 
   function processWordsForPlay(text) {
     // a move is waiting for Yes or No: "command yes", "command no". Anything else is
     // taken as usual, so another move can be said instead.
-    if (pendingMove.value != null) {
+    if (promptUp.value) {
       const words = text.split(" ")
       const command = words.indexOf("command")
       if (command >= 0 && words.includes("yes", command + 1)) {
-        sendPendingMove()
+        promptYes()
         return
       }
       if (command >= 0 && words.includes("no", command + 1)) {
-        dropPendingMove(true)
+        promptNo()
         return
       }
     }
@@ -1921,6 +1927,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
 
   // player made a valid move from the list of valid moves. Send it to Lichess.org
   function processValidMove(index) {
+    if (asked.value) closeQuestion()        // (a move made instead of an answer: the question is dropped)
  
     const fileLetters = [ "a", "b", "c", "d", "e", "f", "g", "h"]
     const oneMove = availableMoves.value[index]
