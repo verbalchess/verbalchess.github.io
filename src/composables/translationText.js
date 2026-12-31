@@ -17907,6 +17907,46 @@ const phraseJson =
         "pt": "Partidas inteiras"
     },
     {
+        "en": "Resigning",
+        "es": "Abandonando",
+        "fr": "Abandon",
+        "de": "Aufgabe",
+        "it": "Abbandono",
+        "pt": "Desistindo"
+    },
+    {
+        "en": "Aborting the game",
+        "es": "Abortando la partida",
+        "fr": "Annulation de la partie",
+        "de": "Die Partie wird abgebrochen",
+        "it": "Partita interrotta",
+        "pt": "Abortando a partida"
+    },
+    {
+        "en": "Not resigned. The game goes on.",
+        "es": "No has abandonado. La partida continúa.",
+        "fr": "Pas d'abandon. La partie continue.",
+        "de": "Nicht aufgegeben. Die Partie geht weiter.",
+        "it": "Non hai abbandonato. La partita continua.",
+        "pt": "Você não desistiu. A partida continua."
+    },
+    {
+        "en": "Not aborted. The game goes on.",
+        "es": "No se ha abortado. La partida continúa.",
+        "fr": "Pas d'annulation. La partie continue.",
+        "de": "Nicht abgebrochen. Die Partie geht weiter.",
+        "it": "Non interrotta. La partita continua.",
+        "pt": "Não foi abortada. A partida continua."
+    },
+    {
+        "en": "That was not accepted. The game goes on.",
+        "es": "No fue aceptado. La partida continúa.",
+        "fr": "Cela n'a pas été accepté. La partie continue.",
+        "de": "Das wurde nicht angenommen. Die Partie geht weiter.",
+        "it": "Non è stato accettato. La partita continua.",
+        "pt": "Não foi aceito. A partida continua."
+    },
+    {
         "en": "Regular Text",
         "es": "Texto normal",
         "fr": "Texte normal",

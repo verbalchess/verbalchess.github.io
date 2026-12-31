@@ -1310,8 +1310,18 @@ function calculateLandscapeWidthHeights(availableSpace) {
         //console.log("in done for single" ,singleOptionSelected.value)
         const saidYes = (singleOptionSelected.value == "1")
         if (yesNoListIsFor == "resign") {
-          if (saidYes)
+          // said either way (Dec 31): a player who can't see the screen pressed Resign, then
+          // Done with No still chosen, heard nothing, and left a game that was still on
+          const aborting = canAbortGame()
+          if (saidYes) {
+            saySomething(true, translatePhrase(aborting ? "Aborting the game" : "Resigning"))
             setResign()
+          }
+          else {
+            // (also on the screen, in the line a screen reader reads out by itself)
+            drawNote.value = translatePhrase(aborting ? "Not aborted. The game goes on." : "Not resigned. The game goes on.")
+            saySomething(true, drawNote.value)
+          }
         }
         else
           answerDrawList(saidYes)
@@ -1322,6 +1332,14 @@ function calculateLandscapeWidthHeights(availableSpace) {
 
   function processLichessPlayerResignJson(json) {
     //console.log("**** RESPONSE BACK FROM LICHESS AFTER RESIGN",json)
+    // refused (an error comes back): the game is still on, and the player is told
+    if (json && Object.prototype.hasOwnProperty.call(json, 'error')) {
+      const refused = translatePhrase("That was not accepted. The game goes on.")
+      textareaMessage.value = refused + " (" + json['error'] + ")"
+      drawNote.value = refused
+      saySomething(true, refused)
+      return
+    }
     gameState = GAME_ENDED
   }
 
