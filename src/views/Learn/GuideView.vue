@@ -12,21 +12,12 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <ion-list id="guide-list" :style="styleMiddle">
-          <!-- the contents page opens with what the Guide is for (Henry, Dec 30) -->
-          <p v-if="!chapterNo" class="guide-about">{{ about }}</p>
           <MenuTiles :remember="'guide' + chapterNo" fit v-if="tiles" :items="items" :split="false" @pick="go" />
           <template v-if="!tiles">
           <ion-item v-for="(item, i) in items" :key="i" button @click="go(i)">
             <ion-label class="ion-text-wrap">{{ item.label }}{{ item.mark }}<p v-if="item.here" class="guide-here">{{ youAreHere }}</p></ion-label>
           </ion-item>
           </template>
-          <!-- for a parent: the two kids' versions, one tap from here and not under Preferences
-               (Henry, Dec 30). Where they're offered (kids/look.js): English, and not public yet -->
-          <div v-if="!chapterNo && kidsHere" class="guide-kids">
-            <p>{{ kidsAsk }}</p>
-            <ion-button id="guide-fun-screen" size="small" fill="outline" @click="pickLook('screen')">{{ funScreenLabel }}</ion-button>
-            <ion-button id="guide-fun-text" size="small" fill="outline" @click="pickLook(look == 'text' ? 'original' : 'text')">{{ funTextLabel }}</ion-button>
-          </div>
         </ion-list>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
       </div>
@@ -43,7 +34,7 @@
   // Chosen by tapping or by number ("command chapter three", "command three"), and
   // "command continue" opens what comes next.
 
-  import { IonPage, IonContent, IonList, IonItem, IonLabel, IonButton } from '@ionic/vue'
+  import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
   import { kidsLook, kidsOffered } from '@/kids/look.js'
   import { setKidsWords } from '@/kids/kidsText.js'
   import { ref, watch, computed } from 'vue'
@@ -56,7 +47,7 @@
   import { translateEnglishWords, translatePhrase } from '@/composables/translation'
   import { bookOf } from '@/lessons/books.js'
   import { bookIsIn, translatedBook } from '@/lessons/translate.js'
-  import { GUIDE_HOME, chapterAddress, guideNow, bookmark, readingFrom, openPartOf } from '@/composables/beginnersGuide.js'
+  import { GUIDE_HOME, chapterAddress, guideNow, bookmark, readingFrom, openPartOf, CHAPTER_WORDS, chapterSaid } from '@/composables/beginnersGuide.js'
   import { NUMBER_WORD_LIST, numberFromWords } from '@/composables/numberWords.js'
   import { buildStyleToolbar, buildStyleTopline, buildStyleMiddle, availableWidthHeight, scrollElement } from '@/composables/screenSize'
 
@@ -76,18 +67,14 @@
   emit("mic-is-muted", microphoneIsMuted.value)
   readingFrom("")                                      // (back on a page of the Guide)
 
-  const about = translatePhrase("This interactive guide will take you from only being able to recognize a chessboard to winning games against your fellow beginners. Analysis of millions of beginner games has informed this beginner's guide.")
   const youAreHere = translatePhrase("You are here")
 
-  // The kids' versions (kids/look.js), as Preferences > Kids' Version sets them: Fun Screen,
-  // the pond, takes the main menu's place; Fun Text is this program with kids' words, and its
-  // button turns it off again.
+  // The kids' versions (kids/look.js), as Preferences > Kids' Version sets them, as three
+  // buttons at the bottom of the contents page (Henry, Dec 30): Fun Screen, the pond, takes the
+  // main menu's place; Fun Text is this program with kids' words; Regular Text is the usual
+  // one. A tick on the one in use. Where they're offered: English, and not public yet.
   const kidsHere = kidsOffered(connectionStore.getLanguageInUse)
   const look = kidsLook(connectionStore.getLanguageInUse)
-  const kidsAsk = translatePhrase("Teaching a child? There are two versions for ages 6 to 9.")
-  const funScreenLabel = translatePhrase("Fun Screen") + ": " + translatePhrase("a pond, all tapping")
-  const funTextLabel = look == "text" ? translatePhrase("Fun Text") + ": " + translatePhrase("turn off")
-                                      : translatePhrase("Fun Text") + ": " + translatePhrase("these screens, with kids' words")
   function pickLook(to) {
     connectionStore.setKidsLook(to)
     setKidsWords(to != "original")
@@ -112,15 +99,16 @@
   const chapter = computed(() => chapters.value.find((c) => c.no == chapterNo) || null)
   const next = computed(() => bookmark(chapters.value))
   const narrow = windowSizeStore.getWindowSize.width < 500
-  const topLineTitle = computed(() => chapter.value ? chapter.value.no + ". " + translatePhrase(chapter.value.name)
+  const topLineTitle = computed(() => chapter.value ? translatePhrase(chapter.value.name)
                                       : narrow ? translatePhrase("Beginner's Guide") : translatePhrase("Beginner's Guide to Chess"))
   const partName = (part) => part.step ? translatePhrase(part.label) : lessonNames[part.lesson]
-  // label: its number and name; mark: a tick, or how far along (the list); sub: the same, or
-  // "You are here" (the tiles)
+  // label: its name (a chapter's part: its number too, for "command three"; the chapters are
+  // asked for by their words, Henry, Dec 30); mark: a tick, or how far along (the list); sub:
+  // the same, or "You are here" (the tiles)
   const items = computed(() => {
     const row = (no, name, here, done, count, of) => {
       const far = done ? "✓" : count ? count + "/" + of : ""
-      return { no, label : no + ". " + name, here, mark : far ? (done ? " " : " (") + far + (done ? "" : ")") : "",
+      return { no, label : (chapter.value ? no + ". " : "") + name, here, mark : far ? (done ? " " : " (") + far + (done ? "" : ")") : "",
                sub : here ? youAreHere : far, ...(here ? { highlight : true } : {}) }
     }
     if (chapter.value)
@@ -128,14 +116,20 @@
     return chapters.value.map((c) => row(c.no, translatePhrase(c.name), next.value?.chapter == c, c.done, c.count, c.of))
   })
 
-  const WORDS = "command done explain mute listen scroll up down chapter continue " + (kidsHere && !chapterNo ? "kids " : "") + NUMBER_WORD_LIST
+  const WORDS = "command done explain mute listen scroll up down chapter continue " + (chapterNo ? "" : CHAPTER_WORDS + " ") + (kidsHere && !chapterNo ? "kids " : "") + NUMBER_WORD_LIST
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1
   const showState = ref(SHOW_MENU)
-  const T_CONTINUE = 0, T_EXPLAIN = 1
-  const toolbarElements = computed(() => [{ index : T_CONTINUE, label : translateEnglishWords("Continue"), disabled : !next.value || (chapter.value && next.value.chapter != chapter.value) },
-                                          { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false }])
+  // No Continue button (Henry, Dec 30: the part that's next is lit up already; "command
+  // continue" still opens it). On the contents page, the three kids' buttons before Explain.
+  const T_EXPLAIN = 1, T_SCREEN = 2, T_TEXT = 3, T_REGULAR = 4
+  const tick = (which) => look == which ? "✓ " : ""
+  const toolbarElements = computed(() => [
+    ...(kidsHere && !chapterNo ? [{ index : T_SCREEN, label : tick("screen") + translatePhrase("Fun Screen"), disabled : false },
+                                  { index : T_TEXT, label : tick("text") + translatePhrase("Fun Text"), disabled : false },
+                                  { index : T_REGULAR, label : tick("original") + translatePhrase("Regular Text"), disabled : false }] : []),
+    { index : T_EXPLAIN, label : translateEnglishWords("Explain"), disabled : false }])
   const toolbarTrigger = ref(0)
   watch(toolbarElements, () => toolbarTrigger.value++)
 
@@ -183,7 +177,8 @@
     else if (what == "microphone") setMuted(!microphoneIsMuted.value)
   }
   function toolbarClick(i) {
-    if (i == T_CONTINUE) goOn()
+    const to = { [T_SCREEN] : "screen", [T_TEXT] : "text", [T_REGULAR] : "original" }[i]
+    if (to) { if (to != look) pickLook(to) }
     else explainTourInitialize()
   }
 
@@ -227,16 +222,15 @@
     else if (has("continue")) goOn()
     else if (has("kids") && kidsHere && !chapterNo) pickLook("screen")
     else {
+      // a chapter by its words ("command loose"); a part, or a chapter, by its number
+      const name = chapterNo ? null : chapterSaid(said)
       const number = numberFromWords(said)
-      if (number >= 1) goTo(number)
+      if (name) go(chapters.value.findIndex((c) => c.name == name))
+      else if (number >= 1) goTo(number)
     }
   })
 </script>
 
 <style scoped>
-  .guide-about { margin : 0; padding : 12px 16px; font-size : 1.05em; line-height : 1.4; text-align : center; }
   .guide-here { font-weight : 700; }
-  .guide-kids { padding : 8px 16px 12px; text-align : center; }
-  .guide-kids p { margin : 0 0 6px; }
-  .guide-kids ion-button { text-transform : none; white-space : normal; height : auto; --padding-top : 6px; --padding-bottom : 6px; }
 </style>

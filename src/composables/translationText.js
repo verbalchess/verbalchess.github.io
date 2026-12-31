@@ -1043,6 +1043,30 @@ const rawJson = [
         "pt": "lichess"
     },
     {
+        "en": "loose",
+        "es": "sueltas",
+        "fr": "défense",
+        "de": "ungedeckte",
+        "it": "indifesi",
+        "pt": "soltas"
+    },
+    {
+        "en": "forks",
+        "es": "horquillas",
+        "fr": "fourchettes",
+        "de": "Gabeln",
+        "it": "forchette",
+        "pt": "garfos"
+    },
+    {
+        "en": "whole",
+        "es": "enteras",
+        "fr": "entières",
+        "de": "ganze",
+        "it": "intere",
+        "pt": "inteiras"
+    },
+    {
         "en": "online",
         "es": "online",
         "fr": "online",
@@ -16420,11 +16444,11 @@ const phraseJson =
     },
     {
         "en": "Piece Values",
-        "es": "Valor de las piezas",
-        "fr": "Valeur des pièces",
-        "de": "Wert der Figuren",
-        "it": "Valore dei pezzi",
-        "pt": "Valor das peças"
+        "es": "Valores de las piezas",
+        "fr": "Valeurs des pièces",
+        "de": "Werte der Figuren",
+        "it": "Valori dei pezzi",
+        "pt": "Valores das peças"
     },
     {
         "en": "The queen moves like a rook and a bishop together: in a straight line or diagonally, any distance.",
@@ -17829,26 +17853,26 @@ const phraseJson =
     {
         "en": "The Board",
         "es": "El tablero",
-        "fr": "L'échiquier",
+        "fr": "Le plateau",
         "de": "Das Brett",
         "it": "La scacchiera",
         "pt": "O tabuleiro"
     },
     {
-        "en": "Check and Checkmate",
+        "en": "Check & Checkmate",
         "es": "Jaque y jaque mate",
-        "fr": "Échec et échec et mat",
-        "de": "Schach und Schachmatt",
-        "it": "Scacco e scacco matto",
-        "pt": "Xeque e xeque-mate"
+        "fr": "Échec & échec et mat",
+        "de": "Schach & Schachmatt",
+        "it": "Scacco & scacco matto",
+        "pt": "Xeque & xeque-mate"
     },
     {
         "en": "First Checkmates",
         "es": "Primeros jaques mate",
         "fr": "Premiers mats",
         "de": "Erste Mattbilder",
-        "it": "Primi scacchi matti",
-        "pt": "Primeiros xeques-mates"
+        "it": "Primo scacco matto",
+        "pt": "Primeiro xeque-mate"
     },
     {
         "en": "Loose Pieces",
@@ -17860,19 +17884,19 @@ const phraseJson =
     },
     {
         "en": "Starting a Game",
-        "es": "Empezar una partida",
+        "es": "Iniciar una partida",
         "fr": "Commencer une partie",
-        "de": "Eine Partie beginnen",
-        "it": "Iniziare una partita",
-        "pt": "Começar uma partida"
+        "de": "Eine Partie starten",
+        "it": "Inizia una partita",
+        "pt": "Iniciar uma partida"
     },
     {
-        "en": "Pins, Skewers and Forks",
+        "en": "Pins, Skewers & Forks",
         "es": "Clavadas, enfiladas y horquillas",
-        "fr": "Clouages, enfilades et fourchettes",
-        "de": "Fesselungen, Spieße und Gabeln",
-        "it": "Inchiodature, infilate e forchette",
-        "pt": "Cravadas, espetos e garfos"
+        "fr": "Clouages, enfilades & fourchettes",
+        "de": "Fesselungen, Spieße & Gabeln",
+        "it": "Inchiodature, infilate & forchette",
+        "pt": "Cravadas, espetos & garfos"
     },
     {
         "en": "Whole Games",
@@ -17881,6 +17905,14 @@ const phraseJson =
         "de": "Ganze Partien",
         "it": "Partite intere",
         "pt": "Partidas inteiras"
+    },
+    {
+        "en": "Regular Text",
+        "es": "Texto normal",
+        "fr": "Texte normal",
+        "de": "Normaler Text",
+        "it": "Testo normale",
+        "pt": "Texto normal"
     },
     {
         "en": "Substack Archive",
