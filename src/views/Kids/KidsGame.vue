@@ -7,9 +7,15 @@
       <div v-if="end == 'won'" class="kd-stars"><KidsIcon name="star" :size="30" /><KidsIcon name="star" :size="40" /><KidsIcon name="star" :size="30" /></div>
       <button v-else-if="played > 1 && !end" class="kd-new" @click="again">{{ sure ? "Sure?" : "New" }}</button>
     </div>
-    <KidsBubble :say="say"><KidsFigure :name="him.kind" :width="98" /></KidsBubble>
+    <!-- the animal he plays against, or Hop, who coaches (and is read out by himself) -->
+    <KidsBubble :say="say"><KidsFigure :name="who" :width="98" /></KidsBubble>
     <KidsBoard :cells="cells" :mover="mover" :shake="shake" :shout="shout" @tap="tap" />
-    <div v-if="!end" class="kd-under-board kd-two">
+    <!-- he left a piece that can be taken for nothing: back, or play on -->
+    <div v-if="loose" class="kd-under-board kd-two">
+      <button class="kd-go" data-coach="back" @click="takeBack">Take it back</button>
+      <button class="kd-plain" data-coach="keep" @click="keep">Keep it</button>
+    </div>
+    <div v-else-if="!end" class="kd-under-board kd-two">
       <button class="kd-plain" @click="showWay"><KidsIcon name="bulb" :size="36" />Show me</button>
       <button class="kd-plain" @click="oops"><KidsIcon name="undo" />Oops!</button>
     </div>
@@ -24,14 +30,15 @@
 <script setup>
   // The Big Game of Fun Screen: a whole game of chess (kids/bigGame.js). The child is White. A game
   // that's left goes on the next time.
-  import { ref, computed } from 'vue'
+  import { ref, computed, watch } from 'vue'
   import { Chess } from 'chess.js'
   import KidsBoard from './KidsBoard.vue'
   import KidsBubble from './KidsBubble.vue'
   import KidsFigure from './KidsFigure.vue'
   import KidsIcon from './KidsIcon.vue'
   import KidsWater from './KidsWater.vue'
-  import { START, PLAYERS, NO_WAY, choose, goodMove } from '@/kids/bigGame.js'
+  import { START, PLAYERS, choose, goodMove, freeToTake, leftLoose, whyNot } from '@/kids/bigGame.js'
+  import { readAloud } from '@/kids/readAloud.js'
   import { WORDS } from '@/kids/stories.js'
   import { savedGame, saveGame } from '@/kids/progress.js'
   import { ORDER, isDark, colour, HINT, smooth, between, useMotion } from '@/kids/board.js'
@@ -47,6 +54,22 @@
   const men = ref({}), mine = ref([]), played = ref(0)      // the pieces { e2 : "wp" }, White's moves, how many moves so far
   const from = ref(""), move = ref(null), t = ref(1), last = ref([]), end = ref(""), checked = ref("")
   const say = ref(him.hi), shout = ref(""), shown = ref([]), bonk = ref(1), sure = ref(false)
+
+  // ---- Hop, the coach (Henry, Dec 30: as an older brother or sister teaches, at the board).
+  // What the animal says is his to say; what Hop says is said aloud by itself, since a child
+  // of six can't read it: why a move can't be made, a piece left to be taken, one left for
+  // him, check. One remark a move.
+  const who = ref(him.kind)                      // whose picture is by the words
+  const loose = ref(null)                        // the take he has left open: { from, to, captured }
+  let unlocked = false                           // (an iPhone speaks later only if it has spoken within a tap)
+  function hop(text) {
+    who.value = "hop"
+    say.value = text
+    readAloud(text)
+  }
+  watch(say, () => { if (say.value != lastHop) who.value = him.kind })
+  let lastHop = ""
+  const coach = (text) => { lastHop = text; hop(text) }
 
   // the board as chess.js has it
   function look() {
@@ -66,6 +89,7 @@
     chess.load(START)
     last.value = []
     shout.value = end.value = ""
+    loose.value = null
     say.value = him.hi
     look()
     save()
@@ -83,7 +107,7 @@
     if (word) later(ms, () => shout.value = "", "shout")
   }
   function refuse(why, word = "") {
-    say.value = why
+    coach(why)
     if (!word) return
     shouting(word, 900)
     run(420, (x) => bonk.value = x, () => bonk.value = 1)
@@ -95,7 +119,8 @@
     return reach(men.value[square][1], square, of("w"), of("b"))
   }
   function tap(square) {
-    if (end.value || chess.turn() != "w" || move.value) return
+    if (!unlocked) { unlocked = true; readAloud(" ") }
+    if (end.value || chess.turn() != "w" || move.value || loose.value) return
     const go = mine.value.find((m) => m.from == from.value && m.to == square), man = men.value[square]
     if (go) { slide(go); return }
     if (man?.[0] == "w") {
@@ -118,7 +143,7 @@
     const piece = men.value[from.value][1]
     if (ways(from.value).includes(square))
       refuse(piece == "k" ? "Not there! He'd get your king!" : checked.value ? "CHECK! Save your king first!" : "Then he could get your king!", "EEK!")
-    else say.value = NO_WAY[piece]
+    else coach(whyNot(piece, from.value, square, men.value, reach(piece, from.value, [from.value], [])))
   }
   function slide(m) {
     from.value = ""
@@ -148,14 +173,43 @@
       shouting(chess.inCheck() ? "CHECK!" : m.promotion ? "TA-DA!" : m.captured ? "MUNCH!" : "", 1000)
       const castled = m.san.startsWith("O-O")
       if (white) say.value = chess.inCheck() ? "Eek! My king has to run!" : m.promotion ? "Uh-oh! A brand new queen!" : castled ? "Zip! Two pieces in one move!" : m.captured ? him.ouch : any(him.think)
-      else say.value = chess.inCheck() ? "CHECK! Quick, save your king!" : m.promotion ? "Look! My pawn is a queen now." : m.captured ? him.munch : any(him.move)
-      if (white) later(m.captured || chess.inCheck() ? 1500 : 1100, () => slide(choose(chess, props.rival)), "his")
+      else say.value = chess.inCheck() ? "" : m.promotion ? "Look! My pawn is a queen now." : m.captured ? him.munch : any(him.move)
+      if (white) {
+        // a piece of his can now be taken for nothing: say so first, and let him take it back
+        const take = chess.inCheck() ? null : leftLoose(chess, m)
+        if (take) later(700, () => warn(take), "his")
+        else later(m.captured || chess.inCheck() ? 1500 : 1100, () => slide(choose(chess, props.rival)), "his")
+      }
+      // his turn again: check comes first; or something was left for him to take
+      else if (chess.inCheck()) coach("CHECK! Quick, save your king!")
+      else if (freeToTake(chess).length) later(1300, () => { if (chess.turn() == "w" && !move.value && !end.value) coach("Psst! " + him.name + " left you a snack. Can you find it?") }, "gift")
     }
     save()
+  }
+  function warn(take) {
+    loose.value = take
+    shown.value = [take.to, take.from]
+    coach("Careful! " + him.name + " can take your " + WORDS[take.captured] + " for free. Take it back?")
+  }
+  function takeBack() {
+    stop()
+    loose.value = null
+    chess.undo()
+    last.value = []
+    look()
+    save()
+    coach("Good! Try another move.")
+  }
+  function keep() {
+    loose.value = null
+    shown.value = []
+    say.value = any(him.think)
+    later(900, () => slide(choose(chess, props.rival)), "his")
   }
   function oops() {
     if (!played.value) { say.value = "Nothing to take back yet!"; return }
     stop()
+    loose.value = null
     chess.undo()
     if (chess.turn() == "b") chess.undo()
     last.value = []
@@ -169,7 +223,7 @@
     say.value = "Hmm... let me look."
     later(40, () => {
       if (chess.turn() != "w" || move.value || end.value) return
-      const m = goodMove(chess)
+      const m = chess.inCheck() ? goodMove(chess) : freeToTake(chess)[0] || goodMove(chess)      // (the snack Hop spoke of, if there is one)
       from.value = m.from
       shown.value = [m.from, m.to]
       say.value = m.san.endsWith("#") ? "Psst! You can catch the king NOW!" : m.captured ? "Psst! There is a snack!" : "Psst! Try this one."
