@@ -75,18 +75,6 @@
           </ion-label>
         </ion-item>
 
-        <!-- one line for the two (Henry, Dec 31: eight items; the apps do all an installed
-             web page did, and few read the terms). Nothing to install: the terms alone -->
-        <ion-item v-if="installOffered">
-          <ion-label @click="onClick('more','')">
-            {{ installAndTermsString }}
-          </ion-label>
-        </ion-item>
-        <ion-item v-else>
-          <ion-label @click="onClick('list','terms')">
-            {{ translatePhrase("Terms of Service") }}
-          </ion-label>
-        </ion-item>
 
         <!-- What's New (Henry, Dec 30: it moves here from the main menu), with the newest
              headline not seen yet, or the date of the latest -->
@@ -100,6 +88,19 @@
         <ion-item>
           <ion-label @click="onClick('route','/landingpage')">
             {{ translateEnglishWords("Show Landing Page") }}
+          </ion-label>
+        </ion-item>
+
+        <!-- one line for the two (Henry, Dec 31: eight items; the apps do all an installed
+             web page did, and few read the terms). Last in the list. Nothing to install: the terms alone -->
+        <ion-item v-if="installOffered">
+          <ion-label @click="onClick('more','')">
+            {{ installAndTermsString }}
+          </ion-label>
+        </ion-item>
+        <ion-item v-else>
+          <ion-label @click="onClick('list','terms')">
+            {{ translatePhrase("Terms of Service") }}
           </ion-label>
         </ion-item>
         </template>
@@ -265,14 +266,15 @@
       list.push({ label : translatePhrase("Kids' Version"), sub : lookName(look.value), type : "list", go : "kids" })
     // the Lichess team, the newsletter and email
     list.push({ label : translatePhrase("Stay in Touch"), type : "route", go : "/stayintouch" })
-    if (installOffered.value)
-      list.push({ label : installAndTermsString, type : "more", go : "" })
-    else
-      list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
     list.push({ label : whatsNewString, sub : unseenTitle.value || lastNewsDate.value, subBold : !!unseenTitle.value, type : "news", go : "" })
     // here rather than on the main menu (voice off), which keeps to 8 tiles (the ChessVis
     // build shows its own landing page)
     list.push({ label : translateEnglishWords("Show Landing Page"), type : "route", go : "/landingpage" })
+    // last (Henry, Dec 31): the least used
+    if (installOffered.value)
+      list.push({ label : installAndTermsString, type : "more", go : "" })
+    else
+      list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
     return list
   })
   // Install App and Terms of Service share one line of Preferences, which opens the two
