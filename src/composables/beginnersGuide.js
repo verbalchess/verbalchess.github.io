@@ -12,23 +12,39 @@ const lesson = (id) => ({ lesson : id })
 // (PIECES in firstSteps.js has Piece Values too: here that's a chapter of its own)
 const PIECE_NAMES = { rook : "The Rook", bishop : "The Bishop", queen : "The Queen", king : "The King", knight : "The Knight", pawn : "The Pawn" }
 
+// words: what opens the chapter by voice, "command loose" (Henry, Dec 30: by its words, not
+// by a number). In English; each is a word of the chapter's name in every language, and one
+// the six speech models know (checked Dec 30). Where two chapters share a word ("pieces" is in
+// three names), the ones further down in VOICE_ORDER are tried first.
 // the chapters, in order (Henry, Dec 30: it starts with the board, then the pieces and how
 // they move; not with a game). name: in English, translated where it's shown
 export const GUIDE = [
-  { name : "The Board", parts : [step("setup", "Set Up the Board"), step("squares", "Find the Square")] },
-  { name : "The Pieces", parts : [...Object.keys(PIECE_NAMES).map((p) => step(p, PIECE_NAMES[p])), lesson("fs-castle"), lesson("fs-castle2"), lesson("fs-passing"),
+  { name : "The Board", words : ["board"], parts : [step("setup", "Set Up the Board"), step("squares", "Find the Square")] },
+  { name : "The Pieces", words : ["pieces"], parts : [...Object.keys(PIECE_NAMES).map((p) => step(p, PIECE_NAMES[p])), lesson("fs-castle"), lesson("fs-castle2"), lesson("fs-passing"),
                                     step("game", "Pawn Wars")] },      // (the chapter's practice: a game with pawns only)
-  { name : "Check and Checkmate", parts : [lesson("fs-mate"), lesson("fs-stalemate"), step("ends", "How Games End")] },
-  { name : "Move Notation", parts : [step("notation", "Move Notation")] },
-  { name : "First Checkmates", parts : [lesson("fs-backrank"), lesson("fs-rooks"), lesson("fs-queen"), lesson("fs-helper"), lesson("fs-knight"), lesson("fs-smother")] },
-  { name : "Piece Values", parts : [step("values", "Piece Values")] },
+  { name : "Check & Checkmate", words : ["check"], parts : [lesson("fs-mate"), lesson("fs-stalemate"), step("ends", "How Games End")] },
+  { name : "Move Notation", words : ["notation", "player"], parts : [step("notation", "Move Notation")] },
+  { name : "First Checkmates", words : ["first", "mate"], parts : [lesson("fs-backrank"), lesson("fs-rooks"), lesson("fs-queen"), lesson("fs-helper"), lesson("fs-knight"), lesson("fs-smother")] },
+  { name : "Piece Values", words : ["values"], parts : [step("values", "Piece Values")] },
   // (flat out, underdefended, the surprise: handoffs/beginner-book.md)
-  { name : "Loose Pieces", parts : [lesson("fs-free"), lesson("fs-loose"), lesson("fs-count"), lesson("fs-discover"), lesson("fs-guard"), lesson("fs-between")] },
-  { name : "Starting a Game", parts : [lesson("fs-start"), lesson("fs-scholar"), lesson("fs-early"), lesson("fs-fool")] },
-  { name : "Pins, Skewers and Forks", parts : [lesson("fs-pin"), lesson("fs-skewer"), lesson("fs-fork")] },
-  { name : "Whole Games", parts : [lesson("fs-trap"), lesson("fs-opera"), step("firstgame", "Your First Game")] }
+  { name : "Loose Pieces", words : ["loose"], parts : [lesson("fs-free"), lesson("fs-loose"), lesson("fs-count"), lesson("fs-discover"), lesson("fs-guard"), lesson("fs-between")] },
+  { name : "Starting a Game", words : ["start", "starting"], parts : [lesson("fs-start"), lesson("fs-scholar"), lesson("fs-early"), lesson("fs-fool")] },
+  { name : "Pins, Skewers & Forks", words : ["forks"], parts : [lesson("fs-pin"), lesson("fs-skewer"), lesson("fs-fork")] },
+  { name : "Whole Games", words : ["whole", "games"], parts : [lesson("fs-trap"), lesson("fs-opera"), step("firstgame", "Your First Game")] }
 ]
 
+// tried in this order: a chapter's own word before a word it shares with another
+const VOICE_ORDER = ["Loose Pieces", "Piece Values", "First Checkmates", "Starting a Game", "Pins, Skewers & Forks", "Move Notation", "Whole Games",
+                     "Check & Checkmate", "The Pieces", "The Board"]
+export const CHAPTER_WORDS = [...new Set(GUIDE.flatMap((c) => c.words))].join(" ")
+// the chapter these words ask for: its name (null: none)
+export function chapterSaid(said) {
+  for (const name of VOICE_ORDER) {
+    const chapter = GUIDE.find((c) => c.name == name)
+    if (chapter && chapter.words.some((w) => said.includes(w))) return name
+  }
+  return null
+}
 export const GUIDE_HOME = "/guide"
 export const chapterAddress = (no) => GUIDE_HOME + "_" + no             // (chapters count from 1)
 export const partAddress = (part) => part.step ? addressOf(part.step) : "/firststeps"

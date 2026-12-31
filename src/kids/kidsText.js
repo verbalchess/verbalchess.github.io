@@ -287,6 +287,7 @@ const KIDS = {
   "The Bishop" : "Slink the Bishop",
   "The King" : "The Scaredy King",
   "The Pawn" : "Penny the Pawn",
-  "Piece Values" : "Good Swap?",
-  "Move Notation" : "The Secret Code"
+  // (Henry, Dec 30: say what it is. "Piece Values" keeps its own name; it was "Good Swap?",
+  // and this one "The Secret Code")
+  "Move Notation" : "Talk Like a Player"
 }
