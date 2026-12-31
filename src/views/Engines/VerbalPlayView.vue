@@ -48,11 +48,28 @@
                         @board-move="boardMove" />
           </div>
           <div :style="styleTextArea" :class="{ 'text-dark' : isDark,'text-light' : !isDark }">
-                <div v-html="textareaMessage"></div>
+                <!-- "End Game?" with a big Yes and No, as the Lichess screen asks "Resign?" (Dec 31).
+                     (EyeGaze Chess: they take the place of the move buttons, below) -->
+                <div v-if="endAsked && !eyeGaze" class="send-ask" role="group" :aria-label="endQuestion">
+                  <div class="send-question" role="status" aria-live="polite">{{ endQuestion }}</div>
+                  <div class="send-buttons">
+                    <ion-button class="send-button" color="success" data-answer="yes" @click="answerEndGame(true)">{{ yesLabel }}</ion-button>
+                    <ion-button class="send-button" color="medium" data-answer="no" @click="answerEndGame(false)">{{ noLabel }}</ion-button>
+                  </div>
+                </div>
+                <div v-else v-html="textareaMessage"></div>
+                <div v-if="endNote" class="end-note" role="status" aria-live="polite">{{ endNote }}</div>
                 <div v-if="maiaDownloading != null" role="status">{{ maiaDownloadingText }} {{ maiaDownloading }}%</div>
           </div>
           <div v-if="eyeGaze" :style="styleMoves">
-            <EyeGazeMoves :moves="gazeMoves" :height="gazeHeight" :trigger="gazeTrigger"
+            <div v-if="endAsked" class="send-gaze" :style="{ height : gazeHeight + 'px' }" role="group" :aria-label="endQuestion">
+              <div class="send-gaze-question" role="status" aria-live="polite">{{ endQuestion }}</div>
+              <div class="send-gaze-buttons">
+                <button type="button" class="send-gaze-button send-gaze-yes" data-answer="yes" @click="answerEndGame(true)">{{ yesLabel }}</button>
+                <button type="button" class="send-gaze-button send-gaze-no" data-answer="no" @click="answerEndGame(false)">{{ noLabel }}</button>
+              </div>
+            </div>
+            <EyeGazeMoves v-show="!endAsked" :moves="gazeMoves" :height="gazeHeight" :trigger="gazeTrigger"
                           @move="(index) => boardMove(index,0,0)" @choosing="gazeChoosing" @hover="gazeHover" />
           </div>
         </div>
@@ -68,7 +85,7 @@
 <script setup>
 
   import { IS_CHESSVIS } from '@/composables/appFlavour.js'
-  import { IonPage, IonContent  } from '@ionic/vue';
+  import { IonPage, IonContent, IonButton } from '@ionic/vue';
   import { showConfetti } from '@/composables/celebrate.js'
 
   import CMChessboard from '@/components/CMChessboard.vue'
@@ -849,6 +866,8 @@ function calculateLandscapeWidthHeights(availableSpace) {
 
   function boardMove(arrayIndex,from,to) {
     const oneMove = availableMoves.value[arrayIndex]
+    closeEndQuestion()                     // (a move made instead of an answer: the question is dropped)
+    endNote.value = ""
     forceFen.value = oneMove.fen
     fenOfCurrentBoard = oneMove.fen
     
@@ -925,30 +944,57 @@ function calculateLandscapeWidthHeights(availableSpace) {
     }
   }
 
+  // "End Game?": asked on the play screen with a big Yes and a big No, and said aloud. Yes or
+  // No acts at once ("command yes", "command no", or a press), and the player is told which it
+  // was. (Until Dec 31 it was a list with No chosen and a Done to press, as "Resign?" was on
+  // the Lichess screen: Done with No still chosen did nothing and said nothing.)
+  const endAsked = ref(false)
+  const endNote = ref("")                  // what became of the question, for a screen reader too
+  const endQuestion = translatePhrase("End Game?")
+  const yesLabel = translateEnglishWords("Yes")
+  const noLabel = translateEnglishWords("No")
   function verifyEndGame() {
-    singleOptionHeading.value = translatePhrase("End Game?")
-    singleOptionArray.value = []
-    singleOptionDisplayWordsArray = []
-    singleOptionDisplayWordsArray.push("yes")
-    singleOptionDisplayWordsArray.push("no")
-    var oneDisplay = { index : 0, name : translateEnglishWords("Yes"), id : 0,radio : "0" , words : "yes"}
-    singleOptionArray.value.push(oneDisplay)
-    oneDisplay = { index : 1, name : translateEnglishWords("No"), id : 1,radio : "1" , words : "no"}
-    singleOptionArray.value.push(oneDisplay)
-    singleOptionSelected.value = "1"
-    singleOptionServerField = ""
-    useSingleOptionDisplayWords = buildWordListFromChoiceList(singleOptionDisplayWordsArray)
-    //console.log("****************** single option array",singleOptionArray.value)
-    //console.log("****************** single option word list",useSingleOptionDisplayWords)
-
-    singleOptionForEndGame = true
-    wordlist.value = useSingleOptionDisplayWords
+    endAsked.value = true
+    endNote.value = ""
+    saySomething(true, endQuestion + (noVoiceWords ? "" : " " + translateEnglishWords("command yes") + ", " + translateEnglishWords("command no")))
+    wordlist.value = wordlistPlay + " yes no"
     emit("word-list",wordlist.value)
     wordlistTrigger.value++
-    showState.value = SHOW_SINGLE_OPTION
   }
-  
+  // no longer asked: answered, a move was made instead, or the game ended by itself
+  function closeEndQuestion() {
+    if (!endAsked.value)
+      return
+    endAsked.value = false
+    if (showState.value == SHOW_PLAY) {
+      wordlist.value = wordlistPlay
+      emit("word-list",wordlist.value)
+      wordlistTrigger.value++
+    }
+  }
+  function answerEndGame(saidYes) {
+    if (!endAsked.value)
+      return
+    closeEndQuestion()
+    if (saidYes && gameState == IN_GAME) {
+      saySomething(true, translatePhrase("Ending the game"))
+      setEndGame()
+    }
+    else {
+      endNote.value = translatePhrase("Not ended. The game goes on.")
+      saySomething(true, endNote.value)
+    }
+  }
+
   function processWordsForPlay(text) {
+    // "End Game?" is waiting for an answer: "command yes", "command no". Anything else is
+    // taken as usual, so a move can be said instead.
+    if (endAsked.value) {
+      const words = text.split(" ")
+      const command = words.indexOf("command")
+      if (command >= 0 && words.includes("yes", command + 1)) { answerEndGame(true); return }
+      if (command >= 0 && words.includes("no", command + 1)) { answerEndGame(false); return }
+    }
     const returnArray = parseGameWordsSaid(text,gameState == IN_GAME,false,availableMoves,
                     playKeywordRequired)
     //console.log("raw speech text",text)
@@ -1237,6 +1283,7 @@ function calculateLandscapeWidthHeights(availableSpace) {
                 translatePhrase("fifty moves without a capture or a pawn move"))
 
     // after the move (its own line is already there, and said first)
+    closeEndQuestion()                     // (the game ended by itself while "End Game?" was up)
     textareaMessage.value += "<br><b>" + result + "</b>"
     saySomething(false, result)
 
@@ -1722,6 +1769,19 @@ function calculateLandscapeWidthHeights(availableSpace) {
 </script>
 
 <style scoped>
+
+/* "End Game?" with Yes and No (the same look as the Lichess screen's "Send Nf3?" and "Resign?") */
+.send-ask { text-align : center; }
+.send-question { font-size : 1.3em; font-weight : 600; margin : 4px 0 6px 0; }
+.send-buttons { display : flex; gap : 12px; justify-content : center; }
+.send-button { flex : 1 1 0; max-width : 220px; min-height : 48px; font-size : 1.1em; margin : 0; }
+.send-gaze { display : flex; flex-direction : column; justify-content : center; padding : 0 2%; }
+.send-gaze-question { text-align : center; font-size : 40px; font-weight : 700; line-height : 1.2; margin-bottom : 10px; }
+.send-gaze-buttons { display : flex; gap : 2%; height : 60%; }
+.send-gaze-button { flex : 1 1 0; border : none; border-radius : 6px; font-size : 40px; font-weight : 700; color : #000; }
+.send-gaze-yes { background : #66b266; }
+.send-gaze-no { background : #b8bcc4; }
+.end-note { margin-top : 4px; font-weight : 600; }
 
 /* EyeGaze Chess: the board takes no clicks */
 .eg-board {
