@@ -47,7 +47,7 @@
           </ion-label>
         </ion-item>
 
-        <ion-item v-if="kidsHere">
+        <ion-item v-if="kidsInPreferences">
           <ion-label @click="onClick('list','kids')">
             {{ translatePhrase("Kids' Version") }}
           </ion-label>
@@ -173,6 +173,11 @@
   // Kids' Version (kids/look.js): the usual program, the usual look with kids' words, or the pond.
   // Only here, not in the address (Henry, Dec 24); kept with the profile
   const kidsHere = kidsOffered(connectionStore.getLanguageInUse)
+  // Not a line of Preferences any more where the Beginner's Guide is shown (Henry, Dec 30): its
+  // Options button is the way in, and the pond's grown-ups' page. Where the Guide isn't shown
+  // yet (no ?preview=on, the kids' versions reached by a ?ui= link), it stays here, or there
+  // would be no way to change back. This screen itself is still opened by both ("/kidsversion").
+  const kidsInPreferences = kidsHere && !connectionStore.getPreview
   const look = ref(kidsLook(connectionStore.getLanguageInUse))
   const lookName = (which) => translatePhrase({ original : "Regular Text", text : "Fun Text", screen : "Fun Screen" }[which])      // ("Regular Text": Henry, Dec 30; it was "Original")
   const LOOK_SAYS = { original : "", text : ": " + translatePhrase("the same screens, with kids' words (First Steps, First Lessons, First Openings, Chess Fundamentals and Exercises, for now)"), screen : ": " + translatePhrase("Hop's pond, for ages 6 to 9") }
@@ -239,7 +244,7 @@
       list.push({ label : translatePhrase("Language & Toggle Speech Recognition"), type : "route", go : "/voicesmenu" })
     list.push({ label : translatePhrase("Your Data, Sync & Connections"), type : "route", go : "/datamenu" })
     list.push({ label : translatePhrase("Player Profiles"), sub : profileLabel(), type : "route", go : "/profiles" })
-    if (kidsHere)
+    if (kidsInPreferences)
       list.push({ label : translatePhrase("Kids' Version"), sub : lookName(look.value), type : "list", go : "kids" })
     // the Lichess team, the newsletter and email
     list.push({ label : translatePhrase("Stay in Touch"), type : "route", go : "/stayintouch" })
@@ -442,7 +447,7 @@ function processWords(text) {
           openWhatsNew()
           break
         case "kids" :
-          if (kidsHere)
+          if (kidsInPreferences)
             openKidsVersion()
           break
         case "stay" :

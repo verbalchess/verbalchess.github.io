@@ -9,7 +9,7 @@
         <p v-for="v in RIVALS" :key="'big_' + v.kind"><span>The Big Game: beat {{ v.name }}</span><b>{{ done["big_" + v.kind] ? "✓" : "–" }}</b></p>
       </section>
       <section>
-        <button @click="emit('version')">Change to the original or Fun Text</button>
+        <button @click="emit('version')">Change to Regular Text or Fun Text</button>
         <button @click="emit('preferences')">Preferences and player profiles</button>
         <button @click="again">{{ sure ? "Tap again to erase the stars" : "Start over" }}</button>
       </section>
