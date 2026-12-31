@@ -16,6 +16,9 @@ const PIECE_NAMES = { rook : "The Rook", bishop : "The Bishop", queen : "The Que
 // by a number). In English; each is a word of the chapter's name in every language, and one
 // the six speech models know (checked Dec 30). Where two chapters share a word ("pieces" is in
 // three names), the ones further down in VOICE_ORDER are tried first.
+// practice: a chapter's last word on its page (Henry, Dec 31): the Guide is for discovering
+// an idea, and More Learning is where it's practiced; the two aren't merged. text and label
+// in English; where: the screen the button opens.
 // the chapters, in order (Henry, Dec 30: it starts with the board, then the pieces and how
 // they move; not with a game). name: in English, translated where it's shown
 export const GUIDE = [
@@ -27,10 +30,14 @@ export const GUIDE = [
   { name : "First Checkmates", words : ["first", "mate"], parts : [lesson("fs-backrank"), lesson("fs-rooks"), lesson("fs-queen"), lesson("fs-helper"), lesson("fs-knight"), lesson("fs-smother")] },
   { name : "Piece Values", words : ["values"], parts : [step("values", "Piece Values")] },
   // (flat out, underdefended, the surprise: handoffs/beginner-book.md)
-  { name : "Loose Pieces", words : ["loose"], parts : [lesson("fs-free"), lesson("fs-loose"), lesson("fs-count"), lesson("fs-discover"), lesson("fs-guard"), lesson("fs-between")] },
+  { name : "Loose Pieces", words : ["loose"],
+    practice : { text : "This chapter is for discovering the idea. To practice it on positions from real games, More Learning has Free Pieces, under Exercises.", label : "Go to Free Pieces", where : "/freepieces" },
+    parts : [lesson("fs-free"), lesson("fs-loose"), lesson("fs-count"), lesson("fs-discover"), lesson("fs-guard"), lesson("fs-between")] },
   { name : "Starting a Game", words : ["start", "starting"], parts : [lesson("fs-start"), lesson("fs-scholar"), lesson("fs-early"), lesson("fs-fool")] },
   { name : "Pins, Skewers & Forks", words : ["forks"], parts : [lesson("fs-pin"), lesson("fs-skewer"), lesson("fs-fork")] },
-  { name : "Whole Games", words : ["whole", "games"], parts : [lesson("fs-trap"), lesson("fs-opera"), step("firstgame", "Your First Game")] }
+  { name : "Whole Games", words : ["whole", "games"],
+    practice : { text : "That is the end of the guide. More Learning is the place to practice: exercises, endgames, books and your own games.", label : "Go to More Learning", where : "/learnmenu" },
+    parts : [lesson("fs-trap"), lesson("fs-opera"), step("firstgame", "Your First Game")] }
 ]
 
 // tried in this order: a chapter's own word before a word it shares with another
@@ -58,7 +65,7 @@ export function guideNow(lessonNames) {
     const parts = chapter.parts.filter((p) => p.step || lessonNames[p.lesson])
                                .map((p) => ({ ...p, done : !!(p.step ? steps[p.step] : lessons[p.lesson]) }))
     const count = parts.filter((p) => p.done).length
-    return { no : i + 1, name : chapter.name, parts, count, of : parts.length, done : parts.length > 0 && count == parts.length }
+    return { no : i + 1, name : chapter.name, practice : chapter.practice || null, parts, count, of : parts.length, done : parts.length > 0 && count == parts.length }
   }).filter((chapter) => chapter.of > 0)
 }
 // the bookmark: the first part not done yet, { chapter, part } (null: the whole Guide is done)

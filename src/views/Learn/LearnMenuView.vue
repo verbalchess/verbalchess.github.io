@@ -85,6 +85,7 @@
   const books = BOOKS.filter((b) => bookIsIn(b.id, language)).map((b) => ({ label : translatePhrase(b.menu), words : b.words, where : b.where, beginner : !!b.beginner, own : !!b.own }))
   // Learn, with two menus of its own under it (Henry, Dec 24): First Steps (FirstStepsView.vue)
   // and Interactive Books
+ const guideIsShown = !!connectionStore.getPreview && !isEyeGaze()
   const done = stepsDone()                         // (a tick for what's been finished)
   const step = (what, label, words) => ({ label : translatePhrase(label) + (done[what] ? " ✓" : ""), words, where : addressOf(what) })
   const pieces = [step("rook", "The Rook", ["rook"]), step("bishop", "The Bishop", ["bishop"]), step("queen", "The Queen", ["queen"]),
@@ -92,7 +93,9 @@
                   step("values", "Piece Values", ["values"])]
   const MENUS = {
     learn : { here : "/learnmenu", back : "/", remember : "learn", items : [
-      { label : translatePhrase("First Steps"), words : ["first", "steps"], where : "/firststepsmenu" },
+      // (not where the Beginner's Guide is shown, ?preview=on for now: it is all of First
+      // Steps in the order of a book, and this menu is then "More Learning". Henry, Dec 31)
+      ...(guideIsShown ? [] : [{ label : translatePhrase("First Steps"), words : ["first", "steps"], where : "/firststepsmenu" }]),
       ...books.filter((b) => b.own),
       // (not in a language that has none of them yet)
       ...(books.some((b) => !b.beginner) ? [{ label : translatePhrase("Interactive Books"), words : ["books"], where : "/booksmenu" }] : []),

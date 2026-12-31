@@ -12,12 +12,22 @@
       <div v-show="showState == SHOW_MENU">
         <TopLine :style="styleTopline" :title="topLineTitle" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
         <ion-list id="guide-list" :style="styleMiddle">
+          <!-- what the Guide is, in a line (Henry, Dec 31) -->
+          <p v-if="!chapterNo" class="guide-about">{{ about }}</p>
           <MenuTiles :remember="'guide' + chapterNo" fit v-if="tiles" :items="items" :split="false" @pick="go" />
           <template v-if="!tiles">
           <ion-item v-for="(item, i) in items" :key="i" button @click="go(i)">
             <ion-label class="ion-text-wrap">{{ item.label }}{{ item.mark }}<p v-if="item.here" class="guide-here">{{ youAreHere }}</p></ion-label>
           </ion-item>
           </template>
+          <!-- The Guide is for discovering an idea; the place to practice it is More Learning
+               (Henry, Dec 31: the two aren't merged). A chapter can end by pointing there. -->
+          <div v-if="chapter && chapter.practice" class="guide-practice">
+            <p>{{ practiceText }}</p>
+            <ion-button id="guide-practice" size="small" fill="outline" @click="goPractice">{{ practiceLabel }}</ion-button>
+          </div>
+          <!-- new and still growing: comments are asked for (plain words, nothing to press) -->
+          <p v-if="!chapterNo" class="guide-note">{{ growingNote }}</p>
         </ion-list>
         <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
       </div>
@@ -34,7 +44,7 @@
   // Chosen by tapping or by number ("command chapter three", "command three"), and
   // "command continue" opens what comes next.
 
-  import { IonPage, IonContent, IonList, IonItem, IonLabel } from '@ionic/vue'
+  import { IonPage, IonContent, IonList, IonItem, IonLabel, IonButton } from '@ionic/vue'
   import { kidsOffered } from '@/kids/look.js'
   import { openedFrom } from '@/composables/menuReturn.js'
   import { ref, watch, computed } from 'vue'
@@ -68,6 +78,8 @@
   readingFrom("")                                      // (back on a page of the Guide)
 
   const youAreHere = translatePhrase("You are here")
+  const about = translatePhrase("A structured guide, from your first look at the board to winning games against other beginners.")
+  const growingNote = translatePhrase("This guide is new and still growing. Your comments are welcome: see Stay in Touch on the Preferences menu.")
 
   // The kids' versions (kids/look.js: Fun Screen, Fun Text, Regular Text) are chosen from the
   // Options button, where they're offered: English, and not public yet.
@@ -106,7 +118,7 @@
     return chapters.value.map((c) => row(c.no, translatePhrase(c.name), next.value?.chapter == c, c.done, c.count, c.of))
   })
 
-  const WORDS = "command done explain mute listen scroll up down chapter continue " + (chapterNo ? "" : CHAPTER_WORDS + " ") + (kidsHere && !chapterNo ? "kids options " : "") + NUMBER_WORD_LIST
+  const WORDS = "command done explain mute listen scroll up down chapter continue practice " + (chapterNo ? "" : CHAPTER_WORDS + " ") + (kidsHere && !chapterNo ? "kids options " : "") + NUMBER_WORD_LIST
   emit("word-list", WORDS)
 
   const SHOW_MENU = 0, SHOW_EXPLAINTOUR = 1
@@ -153,6 +165,12 @@
     if (to && (!chapter.value || to.chapter == chapter.value)) openPart(to.chapter, to.part)
   }
   const leave = () => emit("where-next", chapterNo ? GUIDE_HOME : "/")
+  // a chapter's last word: where to practice what it showed (More Learning), and a button there
+  const practiceText = computed(() => chapter.value?.practice ? translatePhrase(chapter.value.practice.text) : "")
+  const practiceLabel = computed(() => chapter.value?.practice ? translatePhrase(chapter.value.practice.label) : "")
+  function goPractice() {
+    if (chapter.value?.practice) emit("where-next", chapter.value.practice.where)
+  }
 
   function setMuted(muted) {
     microphoneIsMuted.value = muted
@@ -211,6 +229,7 @@
     else if (has("mute")) setMuted(true)
     else if (has("listen")) setMuted(false)
     else if (has("continue")) goOn()
+    else if (has("practice") && chapter.value?.practice) goPractice()
     else if ((has("kids") || has("options")) && kidsHere && !chapterNo) openOptions()
     else {
       // a chapter by its words ("command loose"); a part, or a chapter, by its number
@@ -224,4 +243,9 @@
 
 <style scoped>
   .guide-here { font-weight : 700; }
+  .guide-about { margin : 0; padding : 10px 16px 8px; font-size : 1.05em; line-height : 1.35; text-align : center; }
+  .guide-note { margin : 0; padding : 8px 16px 10px; font-size : 0.9em; line-height : 1.35; text-align : center; opacity : 0.8; }
+  .guide-practice { padding : 10px 16px 12px; text-align : center; }
+  .guide-practice p { margin : 0 0 8px; line-height : 1.35; }
+  .guide-practice ion-button { text-transform : none; white-space : normal; height : auto; --padding-top : 6px; --padding-bottom : 6px; }
 </style>
