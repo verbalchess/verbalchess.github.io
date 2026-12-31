@@ -16,12 +16,27 @@
       </div>
 
       <div v-show="showState == SHOW_MENU">
-        <TopLine :style="styleTopline" :title="accountMenuString" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
+        <TopLine :style="styleTopline" :title="inMore ? installAndTermsString : accountMenuString" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
 
         <!-- voice off: tiles to tap; voice on: the list -->
-        <MenuTiles remember="account" fit v-if="tiles" id="account-menu" :style="styleMiddle" :split="false" :items="accountTiles"
-                   @pick="(i) => onClick(accountTiles[i].type, accountTiles[i].go)" />
+        <MenuTiles :remember="inMore ? 'accountmore' : 'account'" fit v-if="tiles" id="account-menu" :style="styleMiddle" :split="false" :items="shownTiles"
+                   @pick="(i) => onClick(shownTiles[i].type, shownTiles[i].go)" />
         <ion-list v-else id="account-menu" :style="styleMiddle">
+
+        <!-- Install App and Terms of Service, the two under one line of Preferences (Dec 31) -->
+        <template v-if="inMore">
+        <ion-item>
+          <ion-label @click="onClick('install','')">
+            {{ translateEnglishWords("Install App") }}
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label @click="onClick('list','terms')">
+            {{ translatePhrase("Terms of Service") }}
+          </ion-label>
+        </ion-item>
+        </template>
+        <template v-else>
 
         <ion-item>
           <ion-label @click="onClick('route','/boardpreferences')">
@@ -60,13 +75,14 @@
           </ion-label>
         </ion-item>
 
+        <!-- one line for the two (Henry, Dec 31: eight items; the apps do all an installed
+             web page did, and few read the terms). Nothing to install: the terms alone -->
         <ion-item v-if="installOffered">
-          <ion-label @click="onClick('install','')">
-            {{ translateEnglishWords("Install App") }}
+          <ion-label @click="onClick('more','')">
+            {{ installAndTermsString }}
           </ion-label>
         </ion-item>
-
-        <ion-item>
+        <ion-item v-else>
           <ion-label @click="onClick('list','terms')">
             {{ translatePhrase("Terms of Service") }}
           </ion-label>
@@ -86,6 +102,7 @@
             {{ translateEnglishWords("Show Landing Page") }}
           </ion-label>
         </ion-item>
+        </template>
       </ion-list>
       <ToolBar :style="styleToolbar" :elements="toolbarElements" :trigger="toolbarTrigger" @toolbar-click="toolbarClick" />
     </div>
@@ -249,14 +266,23 @@
     // the Lichess team, the newsletter and email
     list.push({ label : translatePhrase("Stay in Touch"), type : "route", go : "/stayintouch" })
     if (installOffered.value)
-      list.push({ label : translateEnglishWords("Install App"), type : "install", go : "" })
-    list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
+      list.push({ label : installAndTermsString, type : "more", go : "" })
+    else
+      list.push({ label : translatePhrase("Terms of Service"), type : "list", go : "terms" })
     list.push({ label : whatsNewString, sub : unseenTitle.value || lastNewsDate.value, subBold : !!unseenTitle.value, type : "news", go : "" })
     // here rather than on the main menu (voice off), which keeps to 8 tiles (the ChessVis
     // build shows its own landing page)
     list.push({ label : translateEnglishWords("Show Landing Page"), type : "route", go : "/landingpage" })
     return list
   })
+  // Install App and Terms of Service share one line of Preferences, which opens the two
+  // (Henry, Dec 31: Preferences down to eight items). inMore: the two are showing
+  const inMore = ref(false)
+  const installAndTermsString = translatePhrase("Install App & Terms of Service")
+  const moreTiles = computed(() => [
+    { label : translateEnglishWords("Install App"), type : "install", go : "" },
+    { label : translatePhrase("Terms of Service"), type : "list", go : "terms" }])
+  const shownTiles = computed(() => inMore.value ? moreTiles.value : accountTiles.value)
   const wordlistMenu =
         "command stay terms board language your data sync connections player profiles kids install show landing page new news explain ignore done mute listen scroll down up";
   
@@ -309,6 +335,7 @@
     //console.log("################### Click ",clickType,option)
 
     if (clickType == 'news') { openWhatsNew(); return }
+    if (clickType == 'more') { inMore.value = true; return }
     if (clickType == 'install') {
       if (iosInstallNote)
         explainTourInitialize("install_ios",null)
@@ -425,8 +452,8 @@ function processWords(text) {
           connectionStore.setMicrophoneIsMuted(false)
           break
         case "terms" :
-          explainTourInitialize(termsPage,null)
-          break
+          if (installOffered.value && !inMore.value) onClick("more","")
+          else explainTourInitialize(termsPage,null)
           break
        case "language" :
           emit("where-next","/voicesmenu")
@@ -454,10 +481,12 @@ function processWords(text) {
           emit("where-next","/stayintouch")
           break
         case "install" :
+          // (the line that holds the two opens them; said again there, it installs)
           if (installOffered.value)
-            onClick("install","")
+            onClick(inMore.value ? "install" : "more","")
           break
         case "done" :
+          if (inMore.value) { inMore.value = false; break }      // (from the two, back to Preferences)
           emit("where-next","/")
           //router.replace({ path: "/"})
           break
