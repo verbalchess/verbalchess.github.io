@@ -17907,6 +17907,14 @@ const phraseJson =
         "pt": "Partidas inteiras"
     },
     {
+        "en": "Install App & Terms of Service",
+        "es": "Instalar la app y condiciones del servicio",
+        "fr": "Installer l'appli & conditions d'utilisation",
+        "de": "App installieren & Nutzungsbedingungen",
+        "it": "Installa l'app & termini di servizio",
+        "pt": "Instalar o app & termos de serviço"
+    },
+    {
         "en": "Ending the game",
         "es": "Terminando la partida",
         "fr": "Fin de la partie",
