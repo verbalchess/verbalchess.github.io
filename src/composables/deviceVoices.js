@@ -13,6 +13,7 @@
 import { voiceAddMicrophoneSupport } from '@/composables/voicesSupport.js'
 import { guessVoiceGender } from '@/composables/deviceVoiceGenders.js'
 import { inNativeApp, nativeVoiceList, nativeSpeak } from '@/composables/nativeBridge.js'
+import { storage } from '@/composables/profileStorage.js'
 
 export const DEVICE_VENDOR = "device"
 
@@ -131,11 +132,93 @@ function reportSpeech(allowed) {
   watchers.forEach((callback) => callback(allowed))
 }
 
+// ---- Sentence pauses (Henry, Dec 31: "Resign? command yes, command no" and the Beginner's
+// Guide's lines ran together). A device voice given a whole line makes little of its sentence
+// ends, and nothing of one followed by a small letter. So a line is spoken a sentence at a
+// time, with a pause we choose in between, and lines keep their order while one is part-way
+// through. With ?preview=on for now. ?pause=600 sets the length on this device, in
+// thousandths of a second, to tune by ear (?pause=0: the default again).
+const SENTENCE_PAUSE_MS = 450
+const PAUSE_KEY = "sentencePause"
+const saved = (key) => { try { return storage.getItem(key) } catch (e) { return null } }
+const sentencePausesOn = () => saved("preview") == "on"
+export function setSentencePause(ms) {
+  try {
+    if (ms > 0) storage.setItem(PAUSE_KEY, String(Math.min(3000, Math.round(ms))))
+    else storage.removeItem(PAUSE_KEY)
+  } catch (e) {}
+}
+const sentencePause = () => Number(saved(PAUSE_KEY)) > 0 ? Number(saved(PAUSE_KEY)) : SENTENCE_PAUSE_MS
+
+// "Resign? command yes, command no" -> ["Resign?", "command yes, command no"]. A full stop
+// after a number or a single letter is not an end ("1. e4", "3. Kapitel", "z. B.").
+export function sentences(text) {
+  const out = []
+  const end = /[.!?\u3002]+["'\u201d\u00bb)\]]*\s+/g
+  let from = 0, found
+  while ((found = end.exec(text)) != null) {
+    const last = text.slice(from, found.index).trim().split(/\s+/).pop() || ""
+    if (/^\d+$/.test(last) || /^\p{L}$/u.test(last) || last.includes("."))
+      continue
+    out.push(text.slice(from, found.index + found[0].length).trim())
+    from = found.index + found[0].length
+  }
+  const rest = text.slice(from).trim()
+  if (rest)
+    out.push(rest)
+  return out
+}
+
+let lineQueue = Promise.resolve()      // lines in turn, each a sentence at a time
+let linesWaiting = 0
+let stopCount = 0                      // forgetQueuedSpeech: what's waiting is dropped
+// a line is waiting or part-way through, also in the pause between two sentences (speechState.js)
+export const deviceSpeechWaiting = () => linesWaiting > 0
+// with whatever stops the voice itself (speechSynthesis.cancel, nativeStopSpeaking)
+export function forgetQueuedSpeech() {
+  stopCount++
+}
+const wait = (ms) => new Promise((done) => setTimeout(done, ms))
+// iOS doesn't always report that a sentence has ended: the browser no longer speaking, seen
+// twice running, is taken as the end too (or the next sentence would wait for seconds)
+function whenBrowserIsQuiet(done) {
+  let quiet = 0
+  const look = () => {
+    quiet = (speechSynthesis.speaking || speechSynthesis.pending) ? 0 : quiet + 1
+    if (quiet >= 2) done()
+    else setTimeout(look, 150)
+  }
+  setTimeout(look, 600)
+}
+
 // Says `text`. `name` is a device voice's name, or "" to choose one for
 // `lang`; `forOpponent` chooses the opponent's voice rather than the player's.
 // onFinished (optional) is called once, when the speech ends, fails, or
 // never reports back (iOS sometimes doesn't): App.vue reopens the microphone then.
 export async function speakWithDeviceVoice(text, lang, name, forOpponent, onFinished) {
+  if (!sentencePausesOn() || !deviceVoicesAvailable())
+    return speakLine(text, lang, name, forOpponent, onFinished)
+  const parts = sentences(text || "")
+  const mine = stopCount
+  linesWaiting++
+  lineQueue = lineQueue.then(async () => {
+    for (let i = 0; i < parts.length && mine == stopCount; i++) {
+      await new Promise((done) => {
+        speakLine(parts[i], lang, name, forOpponent, done)
+        if (!inNativeApp())
+          whenBrowserIsQuiet(done)
+      })
+      if (i < parts.length - 1 && mine == stopCount)
+        await wait(sentencePause())
+    }
+  }).catch(() => {}).then(() => {
+    linesWaiting--
+    if (onFinished)
+      onFinished()
+  })
+}
+
+async function speakLine(text, lang, name, forOpponent, onFinished) {
   let finished = false
   const finish = () => {
     if (finished)
