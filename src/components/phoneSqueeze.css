@@ -2,7 +2,8 @@
    a couple of pixels. Let's really squeeze"). On a phone-width screen the board takes most of
    the height, and what is under it was scrolling out of sight: more than half of a lesson's
    text, and all of Show Scores. Here the same things are drawn tighter; nothing is removed.
-   body.squeeze is set by phoneSqueeze.js: narrower than 500, and ?preview=on for now. */
+   body.squeeze is set by phoneSqueeze.js: the short side under 500 (a phone, upright or on its
+   side), and ?preview=on for now. */
 
 /* the shaded text boxes of the lessons, First Steps, Exercises and the Endgame Trainer */
 body.squeeze .le-told, body.squeeze .le-feedback, body.squeeze .le-ask, body.squeeze .le-hint,
