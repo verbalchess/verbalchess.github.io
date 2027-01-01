@@ -9,7 +9,7 @@ body.squeeze .le-told, body.squeeze .le-feedback, body.squeeze .le-ask, body.squ
 body.squeeze .fs-told, body.squeeze .fs-ask, body.squeeze .fs-feedback,
 body.squeeze .pg-told, body.squeeze .pg-ask, body.squeeze .pg-news,
 body.squeeze .sb-box {
-  margin: 3px; padding: 2px 6px; border-radius: 5px; border-left-width: 3px;
+  margin: 2px 3px; padding: 2px 6px; border-radius: 5px; border-left-width: 3px;
   font-size: 16px; font-weight: 400; line-height: 1.25; }
 /* the question a little larger than what is told: size does what bold did */
 body.squeeze .le-told, body.squeeze .fs-told, body.squeeze .pg-told { font-size: 15px; }
@@ -20,7 +20,8 @@ body.squeeze .vb-all { margin: 3px; padding: 2px 8px; border-radius: 5px; font-s
 body.squeeze .sb-details { font-size: 14px; }
 
 /* lessons: the title line, "Your move", the Extra line, the moves so far */
-body.squeeze .le-top { padding-bottom: 1px; }
+body.squeeze .le-top { padding-bottom: 0; }
+body.squeeze #lesson-text > div:not(.le-top) > :first-child { margin-top: 1px; }
 body.squeeze .le-heading { display: none; }                 /* (in the top line: LessonsView) */
 body.squeeze .le-tomove { font-size: 12px; font-weight: 400; margin-bottom: 0; }
 body.squeeze .le-whatif { margin: 1px 6px 1px 12px; min-height: 26px; font-size: 14px; --padding-top: 1px; --padding-bottom: 1px; }
