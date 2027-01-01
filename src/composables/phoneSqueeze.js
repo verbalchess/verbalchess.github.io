@@ -8,15 +8,30 @@ import { storage } from '@/composables/profileStorage.js'
 export const squeezed = ref(false)
 
 const PHONE_WIDTH = 500
-const ROOM_WANTED = 300
+const ROOM_WANTED = 300          // under the board; with less, the text is squeezed
+const ROOM_ON_BIG = 380          // what a big upright screen leaves under its board ...
+const BOARD_ENOUGH = 480         // ... as long as the board keeps this much
+const BARS = 106                 // the top line and the toolbar
 const previewOn = () => { try { return storage.getItem("preview") == "on" } catch (e) { return false } }
+
+// Room for the text under the board on an upright screen (Henry, Jan 1: "agreed on leaving
+// room for the text"). A screen asks for `base` (150 in Exercises, 246 in First Steps ...).
+// A phone gets just that: its board needs the width. A big screen, an iPad upright, gets up
+// to ROOM_ON_BIG, and the board is still BOARD_ENOUGH or more: before, its board took the
+// whole width and left less under it than a phone does. free: the height between the top
+// line and the toolbar. With ?preview=on for now.
+export function roomUnderBoard(base, free) {
+  if (!previewOn())
+    return base
+  return Math.max(base, Math.min(ROOM_ON_BIG, free - BOARD_ENOUGH))
+}
+
 export function setPhoneSqueeze() {
-  // a phone held either way: its short side is under 500 (Henry, Jan 1: landscape too).
-  // And any upright screen where the board, as wide as the screen, leaves little under it:
-  // an 11 inch iPad upright has less room there than a phone (Henry, Jan 1: the verdict box
-  // ran under the toolbar). 106: the top line and the toolbar.
+  // Squeezed: a phone held either way (its short side is under 500: Henry, Jan 1, landscape
+  // too), and any upright screen that still has little under its board.
   const w = window.innerWidth, h = window.innerHeight
-  const underBoard = h - 106 - w
+  const free = h - BARS
+  const underBoard = Math.max(free - w, roomUnderBoard(150, free))
   squeezed.value = previewOn() && (Math.min(w, h) < PHONE_WIDTH || (h > w && underBoard < ROOM_WANTED))
   document.body.classList.toggle("squeeze", squeezed.value)
 }

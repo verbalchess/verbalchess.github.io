@@ -114,6 +114,7 @@
 </template>
 
 <script setup>
+  import { roomUnderBoard } from '@/composables/phoneSqueeze.js'
   // Endgame Trainer (Learn & My Games), from "Endgame Trainer: harvesting positions from
   // Lichess games" (Dec 17): real endgames from rapid and classical games, near the player's
   // endgame rating, each with a task: win it, or hold the draw. The rating moves with each one,
@@ -1437,7 +1438,7 @@
     styleMiddle.value = buildStyleMiddle(space)
     const portrait = isScreenPortraitOrientation(space)
     const boardSpace = portrait
-      ? { width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }
+      ? { width : space.width, height : space.height - space.topIndent - 56 - roomUnderBoard(BELOW_BOARD, space.height - space.topIndent - 56), isPortrait : true }
       : { width : space.width * 0.55, height : space.height - space.topIndent - 56, isPortrait : false }
     const rect = calculateChessBoardRect(boardSpace, 1.0)
     boardSize.value = rect.height

@@ -80,7 +80,7 @@
 </template>
 
 <script setup>
-  import { squeezed } from '@/composables/phoneSqueeze.js'
+  import { squeezed, roomUnderBoard } from '@/composables/phoneSqueeze.js'
   // Chess Fundamentals (Learn & My Games): Capablanca's book as lessons where the
   // player makes every move (Henry, Dec 22: "as interactive as possible"), with the whole book
   // as a tree: chapters, sections and examples with the book's numbers, any without lessons
@@ -1068,7 +1068,7 @@
     styleMiddle.value = buildStyleMiddle(space)
     const portrait = isScreenPortraitOrientation(space)
     const boardSpace = portrait
-      ? { width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }
+      ? { width : space.width, height : space.height - space.topIndent - 56 - roomUnderBoard(BELOW_BOARD, space.height - space.topIndent - 56), isPortrait : true }
       : { width : space.width * 0.55, height : space.height - space.topIndent - 56, isPortrait : false }
     const rect = calculateChessBoardRect(boardSpace, 1.0)
     boardSize.value = rect.height
