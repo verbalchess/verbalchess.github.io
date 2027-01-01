@@ -38,7 +38,7 @@
   import { translatePhrase } from '@/composables/translation';
   import { modelMegabytes } from '@/composables/speechModels.mjs'
   import { requestNativeLanguage, languageDeclined, setLanguageDeclined, nativeLanguageError } from '@/composables/nativeLanguage.js'
-  import { speakWithDeviceVoice } from '@/composables/deviceVoices.js'
+  import { speakWithDeviceVoice, forgetQueuedSpeech } from '@/composables/deviceVoices.js'
   import { nativeStopSpeaking } from '@/composables/nativeBridge.js'
 
   const props = defineProps({ language : { type : String, required : true } })
@@ -64,6 +64,7 @@
     if (settled)
       return
     settled = true
+    forgetQueuedSpeech()
     nativeStopSpeaking()
     emit("settled", language)
   }
@@ -96,6 +97,7 @@
   }
 
   function download() {
+    forgetQueuedSpeech()
     nativeStopSpeaking()
     error.value = ""
     percent.value = 0

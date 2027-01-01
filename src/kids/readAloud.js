@@ -2,7 +2,7 @@
 // With the device's own voice, also when the program's voice is off. In a browser it speaks at once,
 // within the tap: an iPhone refuses speech that starts later.
 import { inNativeApp } from '@/composables/nativeBridge.js'
-import { speakWithDeviceVoice } from '@/composables/deviceVoices.js'
+import { speakWithDeviceVoice, forgetQueuedSpeech } from '@/composables/deviceVoices.js'
 
 //
 // The ChessVis app on Android: its web view can't speak, so the app does, with the TextToSpeech
@@ -17,7 +17,7 @@ export const canReadAloud = () => inNativeApp() || !!appVoice() || "speechSynthe
 
 export function readAloud(text) {
   if (!text) return
-  if (inNativeApp()) { speakWithDeviceVoice(text, "en-US", "", false); return }
+  if (inNativeApp()) { forgetQueuedSpeech(); speakWithDeviceVoice(text, "en-US", "", false); return }
   const voice = appVoice()
   if (voice) {                                  // (a new line stops the one before)
     try { voice.speak({ text, lang : "en-US", rate : RATE })?.catch?.(() => {}) } catch (e) {}
@@ -25,6 +25,7 @@ export function readAloud(text) {
   }
   if (!("speechSynthesis" in window)) return
   try {
+    forgetQueuedSpeech()
     speechSynthesis.cancel()
     const line = new SpeechSynthesisUtterance(text)
     line.lang = "en-US"
@@ -33,6 +34,7 @@ export function readAloud(text) {
   } catch (e) {}
 }
 export function stopReading() {
+  forgetQueuedSpeech()
   if (inNativeApp()) return
   const voice = appVoice()
   try {

@@ -492,7 +492,7 @@
 // https://stackoverflow.com/questions/61396466/how-to-disable-a-vuejs-router-link
 
 <script setup>
-  import { speakWithDeviceVoice, DEVICE_VENDOR } from '@/composables/deviceVoices.js'
+  import { speakWithDeviceVoice, DEVICE_VENDOR, deviceSpeechWaiting, setSentencePause } from '@/composables/deviceVoices.js'
   import { NATIVE_ACTIONS, inNativeApp, nativeListens, nativeListen, nativeStopListening,
            nativeResumeListening, onNativeHeard, nativeReload,
            nativeSwitchesLanguages, deviceLocale } from '@/composables/nativeBridge.js'
@@ -775,6 +775,10 @@ import { storage } from '@/composables/profileStorage.js'
   // ?isme=yes / ?isme=no: this is one of Henry's own devices; its daily count goes out as "henry" (usagePing.js)
   if (urlParams.get("isme") == "yes" || urlParams.get("isme") == "no")
     setIsMe(urlParams.get("isme") == "yes")
+  // ?pause=600: the pause between two spoken sentences on this device, in thousandths of a
+  // second (deviceVoices.js, to tune by ear); ?pause=0: the default again
+  if (/^\d+$/.test(urlParams.get("pause") || ""))
+    setSentencePause(Number(urlParams.get("pause")))
   // ?preview=on / ?preview=off: show or hide the features not public yet (on this device)
   if (urlParams.get("preview") == "on" || urlParams.get("preview") == "off")
     connectionStore.setPreview(urlParams.get("preview") == "on")
@@ -1196,7 +1200,7 @@ import { storage } from '@/composables/profileStorage.js'
   // Still speaking (speechState.js): a line asked for and not answered yet, clips waiting
   // or playing, or the device's voice at work
   var mp3RequestsWaiting = 0
-  setSpeechBusy(() => mp3RequestsWaiting > 0 || whatToSayStack.length > 0 || androidSpeechWaiting.size > 0 ||
+  setSpeechBusy(() => mp3RequestsWaiting > 0 || whatToSayStack.length > 0 || androidSpeechWaiting.size > 0 || deviceSpeechWaiting() ||
                       !!(window.speechSynthesis?.speaking || window.speechSynthesis?.pending))
   function requestMp3(formData, forOpponent) {
     mp3RequestsWaiting++
