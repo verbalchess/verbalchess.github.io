@@ -1043,6 +1043,14 @@ const rawJson = [
         "pt": "lichess"
     },
     {
+        "en": "combined",
+        "es": "combinado",
+        "fr": "combiné",
+        "de": "kombiniert",
+        "it": "combinato",
+        "pt": "combinado"
+    },
+    {
         "en": "loose",
         "es": "sueltas",
         "fr": "défense",
@@ -17905,6 +17913,54 @@ const phraseJson =
         "de": "Ganze Partien",
         "it": "Partite intere",
         "pt": "Partidas inteiras"
+    },
+    {
+        "en": "Combined: Middle Game & Final Result",
+        "es": "Combinado: medio juego y resultado final",
+        "fr": "Combiné : milieu de partie et résultat final",
+        "de": "Kombiniert: Mittelspiel & Endergebnis",
+        "it": "Combinato: mediogioco e risultato finale",
+        "pt": "Combinado: meio-jogo e resultado final"
+    },
+    {
+        "en": "Behind at move 15",
+        "es": "Por detrás en la jugada 15",
+        "fr": "En retard au coup 15",
+        "de": "Im Nachteil bei Zug 15",
+        "it": "In svantaggio alla mossa 15",
+        "pt": "Atrás no lance 15"
+    },
+    {
+        "en": "Level at move 15",
+        "es": "Igualado en la jugada 15",
+        "fr": "À égalité au coup 15",
+        "de": "Ausgeglichen bei Zug 15",
+        "it": "In parità alla mossa 15",
+        "pt": "Igual no lance 15"
+    },
+    {
+        "en": "Ahead at move 15",
+        "es": "Por delante en la jugada 15",
+        "fr": "En avance au coup 15",
+        "de": "Im Vorteil bei Zug 15",
+        "it": "In vantaggio alla mossa 15",
+        "pt": "À frente no lance 15"
+    },
+    {
+        "en": "Number: % then won",
+        "es": "Número: % ganado después",
+        "fr": "Nombre : % gagné ensuite",
+        "de": "Zahl: % danach gewonnen",
+        "it": "Numero: % poi vinto",
+        "pt": "Número: % ganho depois"
+    },
+    {
+        "en": "then won",
+        "es": "ganado después",
+        "fr": "gagné ensuite",
+        "de": "danach gewonnen",
+        "it": "poi vinto",
+        "pt": "ganho depois"
     },
     {
         "en": "A structured guide, from your first look at the board to winning games against other beginners.",

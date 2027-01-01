@@ -70,6 +70,12 @@
             <!-- as ChessVis: whose choice it is, in a bar over the list -->
             <div class="ex-whose" v-if="moves.length">{{ myGames ? (opponentsTurn ? opponentsChoiceMine : yourChoiceMine)
                                                           : (opponentsTurn ? opponentsChoice : yourChoice) }}</div>
+            <div class="ex-two-legend" v-if="combinedMode && moves.length" aria-hidden="true">
+              <span><i class="ex-two-behind"></i>{{ stepWords.behind }}</span>
+              <span><i class="ex-two-level"></i>{{ stepWords.level }}</span>
+              <span><i class="ex-two-ahead"></i>{{ stepWords.ahead }}</span>
+              <span>{{ stepLegend }}</span>
+            </div>
             <table class="ex-moves" v-if="moves.length">
               <tbody>
                <template v-for="(m, i) in moves" :key="m.uci">
@@ -89,7 +95,13 @@
                   <td class="ex-num" @click="playListed(i)">{{ m.noGames ? "–" : gamesText(m.games) }}</td>
                   <!-- Win / Loss Bars: White's share of the decided games, then Black's (draws aren't in the files) -->
                   <td v-if="barsMode && !m.engineScore" class="ex-bar-cell" @click="playListed(i)">
-                    <div class="ex-bar" v-if="!m.noGames && m.games > 0" role="img"
+                    <!-- Combined: Middle Game & Final Result (Henry, Jan 1): one bar in three pieces, behind,
+                         level and ahead at move 15 for the player to move. A piece is as wide as how often it
+                         happened, and the number in it is how often that was then won. -->
+                    <div class="ex-bar ex-two" v-if="combinedMode && m.steps" role="img" :aria-label="stepsLabel(m.steps)">
+                      <div v-for="g in STEP_GROUPS" :key="g" :class="'ex-two-' + g" :style="{ width : m.steps[g].share + '%' }">{{ stepText(m.steps[g]) }}</div>
+                    </div>
+                    <div class="ex-bar" v-else-if="!combinedMode && !m.noGames && m.games > 0" role="img"
                          :aria-label="barLabel(m)">
                       <div class="ex-bar-white" :style="{ width : m.whitePercent + '%' }">{{ barText(m.whitePercent) }}</div>
                       <div class="ex-bar-black" :style="{ width : (100 - m.whitePercent) + '%' }">{{ barText(100 - m.whitePercent) }}</div>
@@ -173,7 +185,7 @@
            calculateChessBoardRect, isScreenPortraitOrientation, scrollElement } from '@/composables/screenSize'
   import { buildAvailableMoves } from '@/composables/blindfoldSupport.js'
   import { parsePlay, SQUARE_WORD_LIST } from '@/composables/parsePlay.js'
-  import { positionRows, summarizeMoves, loadOpenings, loadExplorerIndex, positionKey, BIN_LABELS, BANDS, bandRange,
+  import { positionRows, summarizeMoves, twoStep, explorerHasGroups, loadOpenings, loadExplorerIndex, positionKey, BIN_LABELS, BANDS, bandRange,
            scoreSymbol, gamesText, linePercent } from '@/composables/explorerData.js'
   import { currentGames, myGamesMoves } from '@/composables/userGames.js'
   import { analyseLinesRemembered, stopSearch } from '@/composables/stockfishEngine.js'
@@ -262,7 +274,24 @@ import { storage } from '@/composables/profileStorage.js'
   // Show Outcomes As (Options): "standing", the move-15 chart; or "bars", each move's
   // Win / Loss bar beside it, the chart gone and the list as wide as the screen allows.
   // Not in My Games, whose rows are the player's own results.
-  const barsMode = computed(() => !myGames && settings.value.outcomes == "bars")
+  // or "combined" (Combined: Middle Game & Final Result): the same layout as the bars, with
+  // the two-step bar in the Win / Loss bar's place. Only when the files have the groups.
+  const groupsInFiles = ref(false)
+  explorerHasGroups().then((has) => {
+    groupsInFiles.value = has
+    if (has && settings.value.outcomes == "combined") {
+      updateWidthHeights()
+      buildChart()
+    }
+  })
+  const combinedMode = computed(() => !myGames && groupsInFiles.value && settings.value.outcomes == "combined")
+  const barsMode = computed(() => !myGames && (settings.value.outcomes == "bars" || combinedMode.value))
+  const STEP_GROUPS = ["behind", "level", "ahead"]
+  const stepWords = { behind : translatePhrase("Behind at move 15"), level : translatePhrase("Level at move 15"), ahead : translatePhrase("Ahead at move 15") }
+  const stepLegend = translatePhrase("Number: % then won")
+  const stepText = (step) => step.share >= 12 ? Math.round(step.won) + "" : ""
+  const stepsLabel = (steps) => STEP_GROUPS.map((g) => stepWords[g] + " " + Math.round(steps[g].share) + "%, " +
+                                                       translatePhrase("then won") + " " + Math.round(steps[g].won) + "%").join(". ")
   const narrowBars = ref(false)        // a phone held upright: the bars without the % column
   var treeOpen = false                 // the builder's tree is in the chart's place (showTree)
   // the list takes the chart's room: the bars, unless the builder's tree is showing
@@ -482,7 +511,7 @@ import { storage } from '@/composables/profileStorage.js'
     const picked = keepPicked || []
     const listed = found.slice(0, 30).map((m, i) => {
       const san = sanOf(m.uci)
-      return { ...m, san, selected : picked.length ? picked.includes(m.uci) : i < 2, ...coverage(m) }
+      return { ...m, san, steps : twoStep(m, chess.turn() == "w"), selected : picked.length ? picked.includes(m.uci) : i < 2, ...coverage(m) }
     })
     // then the moves played only at other levels (their games and score are
     // those levels'), after a heading; the repertoire's own moves with no
@@ -973,11 +1002,15 @@ import { storage } from '@/composables/profileStorage.js'
   var copiedNote = ["", "", "", "", "", "", ""]   // "Copied" under FEN / PGN once done
 
   // Show Outcomes As: the two ways, and the one chosen (explorer settings, so it follows the user)
-  const OUTCOME_CHOICES = [
+  const ALL_OUTCOME_CHOICES = [
     { value : "standing", label : "Standing at Move 15", words : "standing" },
     { value : "bars", label : "Win / Loss Bars", words : "win" },
+    // (Henry's name for it, Jan 1. Offered when the explorer's files have the groups.)
+    { value : "combined", label : "Combined: Middle Game & Final Result", words : "combined" },
   ]
-  const outcomesValue = () => settings.value.outcomes == "bars" ? "bars" : "standing"
+  const outcomeChoices = () => ALL_OUTCOME_CHOICES.filter((c) => c.value != "combined" || groupsInFiles.value)
+  const outcomesValue = () => settings.value.outcomes == "combined" && groupsInFiles.value ? "combined"
+                            : settings.value.outcomes == "bars" ? "bars" : "standing"
 
   // the builder's tree shows the % of games and the gaps (explorer settings, so it follows the user)
   const treeCoverage = () => settings.value.treeCoverage !== false
@@ -991,7 +1024,7 @@ import { storage } from '@/composables/profileStorage.js'
     const current = [levelName(), translatePhrase(personaOf(settings.value.persona).label), copiedNote[OPTION_FEN], copiedNote[OPTION_PGN],
                      last ? last.san : translatePhrase("The last move isn't in the repertoire."),
                      translateEnglishWords(treeCoverage() ? "Yes" : "No"),
-                     translatePhrase(OUTCOME_CHOICES.find((c) => c.value == outcomesValue()).label)]
+                     translatePhrase(ALL_OUTCOME_CHOICES.find((c) => c.value == outcomesValue()).label)]
     multipleOptionsArray.value = OPTIONS.map((o, i) => ({
       index : i, heading : translatePhrase(o.heading), headingWords : o.words, varname : "" + o.key,
       display : [], displayWords : [], values : [], current : "", currentString : current[o.key]
@@ -1020,11 +1053,11 @@ import { storage } from '@/composables/profileStorage.js'
     if (i == OPTION_OUTCOMES) {
       singleOptionWhich = shown
       singleOptionHeading.value = translatePhrase(OPTIONS[shown].heading)
-      singleOptionArray.value = OUTCOME_CHOICES.map((c, j) => ({ index : j, name : translatePhrase(c.label), id : c.value,
+      singleOptionArray.value = outcomeChoices().map((c, j) => ({ index : j, name : translatePhrase(c.label), id : c.value,
                                                                  words : c.words, radio : c.value }))
       singleOptionSelected.value = outcomesValue()
       showState.value = SHOW_SINGLE_OPTION
-      emit("word-list", buildWordListFromChoiceList(OUTCOME_CHOICES.map((c) => c.words)))
+      emit("word-list", buildWordListFromChoiceList(outcomeChoices().map((c) => c.words)))
       return
     }
     if (i == OPTION_FEN || i == OPTION_PGN) {
@@ -1265,6 +1298,14 @@ import { storage } from '@/composables/profileStorage.js'
 .ex-bar { display: flex; height: 1.35em; border-radius: 0.7em; overflow: hidden; border: 1px solid #777;
           font-size: 0.85em; line-height: 1.35em; }
 .ex-bar-white { background: #e8e8e8; color: #222; text-align: center; white-space: nowrap; overflow: hidden; }
+/* Combined: behind (orange), level (grey), ahead (blue): apart for eyes that mix red and green, on a light or a dark page */
+.ex-two > div { text-align: center; white-space: nowrap; overflow: hidden; color: #ffffff; font-weight: 600; }
+.ex-two > div + div { border-left: 1px solid #ffffff; }
+.ex-two-behind { background: #b9611f; }
+.ex-two-level { background: #7d7d7d; }
+.ex-two-ahead { background: #2a6fa8; }
+.ex-two-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.8em; padding: 2px 4px 4px; }
+.ex-two-legend i { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
 .ex-bar-black { background: #3a3a3a; color: #f2f2f2; text-align: center; white-space: nowrap; overflow: hidden; }
 .ex-move { font-weight: bold; }
 .ex-num { text-align: right; }
