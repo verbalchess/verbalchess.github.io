@@ -40,6 +40,16 @@ checks every capture that looks like it wins and keeps the board only if none st
 the taker --win-cp ahead; without --stockfish, only if those captures all take the poisoned
 piece itself.
 
+And something has to be free (Henry, Jan 1: "it looks just like a recapture"): a board is
+left out unless one of its right captures wins material by a straight exchange on its square.
+Before this, a board got in when Stockfish's best move was a capture that only traded (bishop
+takes a knight the queen guards: nothing is free, the trade is just the best move). The sample
+(--json-games) also leaves out a plain taking back: their move took something, and the best
+capture wins no more than that.
+--refilter applies this rule to boards already built, without Stockfish or the harvest:
+  python3 free_positions.py --refilter ~/free_all --out ~/free_strict
+then pack ~/free_strict in place of ~/free_all.
+
 Each record: bucket, fen (before their move), setup (their move, uci), rating, accept
 (the right captures, uci), target (the squares those captures take on), source.
 
@@ -92,6 +102,10 @@ def capture_gain(board, move):
 def winning_captures(board):
     return [m for m in board.legal_moves if board.is_capture(m) and capture_gain(board, m) > 0]
 
+def something_free(board, captures):
+    """One of these captures wins material by a straight exchange: a piece really is free."""
+    return any(m in board.legal_moves and capture_gain(board, m) > 0 for m in captures)
+
 def record(bucket, fen, setup, rating, accept, source):
     return { "bucket" : bucket, "fen" : fen, "setup" : setup, "rating" : int(rating),
              "accept" : [m.uci() for m in accept], "target" : sorted({chess.square_name(m.to_square) for m in accept}),
@@ -113,6 +127,9 @@ def from_harvest(r):
     out = record(bucket, r["fenBefore"], r["move"], r["moverElo"], [first], r.get("site", "") + "#" + str(r.get("ply", "")))
     # other captures that look like they win: Stockfish checks them (check_others), or they don't count
     out["candidates"] = [m.uci() for m in winning_captures(board) if m != first]
+    out["firstWins"] = capture_gain(board, first) > 0
+    if not out["firstWins"] and not out["candidates"]:
+        return None                          # the best move only trades, and nothing else wins: nothing is free
     out["fenAfter"] = r["fenAfter"]
     return out
 
@@ -153,6 +170,7 @@ def check_others(r):
     """Keep the other captures only if the taker is still win_cp ahead after them, or close to
     the punishing one. None (left out) when taking isn't min_gain better than not taking."""
     candidates = r.pop("candidates", [])
+    r.pop("firstWins", None)
     board = chess.Board(r.pop("fenAfter"))
     _, win_cp, close_cp, min_gain, deep = settings
     first = chess.Move.from_uci(r["accept"][0])
@@ -171,6 +189,8 @@ def check_others(r):
             return None
     except chess.engine.EngineError:
         return None
+    if not something_free(board, right):
+        return None                          # every right capture only trades: nothing is free
     r["accept"] = [m.uci() for m in right]
     r["target"] = sorted({u[2:4] for u in r["accept"]})
     return r
@@ -203,6 +223,8 @@ def drop_check_fields(r):
     candidates = r.pop("candidates", None)
     r.pop("fenAfter", None)
     bait = r.pop("bait", None)
+    if r.pop("firstWins", True) is False:
+        return None                          # only the punishing capture counts here, and it only trades
     if bait is not None and any(u[2:4] != bait for u in candidates or []):
         return None
     return r
@@ -225,6 +247,12 @@ def from_games(paths, per_game):
                 after.push(move)
                 if not after.is_game_over() and not after.is_check():
                     wins = winning_captures(after)
+                    # a plain taking back isn't a free piece: their move took something, and the best
+                    # capture wins no more than that
+                    took = VALUE[board.piece_at(move.to_square).piece_type] if board.piece_at(move.to_square) else (1 if board.is_en_passant(move) else 0)
+                    if wins and took and max(capture_gain(after, m) for m in wins) <= took:
+                        board.push(move)
+                        continue
                     rating = min(1800, 600 + 20 * (ply // 2))          # a placeholder
                     to = move.to_square
                     if wins:
@@ -258,11 +286,48 @@ def records(path):
             if line.strip():
                 yield json.loads(line)
 
+def refilter(source, out):
+    """Boards already built (the .jsonl files free_positions.py wrote): the ones with something
+    to take are kept only if a right capture wins material by exchange. The None boards are
+    copied as they are. No Stockfish, no harvest."""
+    os.makedirs(out, exist_ok=True)
+    for name in sorted(os.listdir(source)):
+        if not name.endswith(".jsonl"):
+            continue
+        kept, dropped, taking_back, bands = [], 0, 0, {}
+        with open(os.path.join(source, name)) as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                r = json.loads(line)
+                if r.get("accept"):
+                    board = chess.Board(r["fen"])
+                    setup = chess.Move.from_uci(r["setup"])
+                    took = VALUE[board.piece_at(setup.to_square).piece_type] if board.piece_at(setup.to_square) else 0
+                    board.push(setup)
+                    right = [chess.Move.from_uci(u) for u in r["accept"]]
+                    if not something_free(board, right):
+                        dropped += 1
+                        bands[r["rating"] // 100 * 100] = bands.get(r["rating"] // 100 * 100, 0) + 1
+                        continue
+                    if took and max(capture_gain(board, m) for m in right if m in board.legal_moves) <= took:
+                        taking_back += 1     # (counted, and kept: their capture was a mistake by the harvest's evals)
+                kept.append(line if line.endswith("\n") else line + "\n")
+        with open(os.path.join(out, name), "w") as f:
+            f.writelines(kept)
+        print(f"{name[:-6]:20} {len(kept):7} kept, {dropped:6} left out (only a trade)"
+              + (f", {taking_back} kept that take back no more than was taken" if taking_back else ""))
+        if bands:
+            print("      left out by band: " + "  ".join(f"{k}:{v}" for k, v in sorted(bands.items())))
+    print("written:", out)
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--harvest", help="harvest_patterns.py output folder")
     ap.add_argument("--safe", help="safe_positions.py output folder")
     ap.add_argument("--json-games", nargs="*", help="the app's games, for a sample")
+    ap.add_argument("--refilter", help="a folder of boards already built (.jsonl): keep the ones where something is "
+                                       "really free, and write them to --out")
     ap.add_argument("--out", required=True)
     ap.add_argument("--per-band", type=int, default=1500,
                     help="kept per bucket and 100-point rating band (a random sample): every band as well covered as the "
@@ -281,6 +346,8 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     a = ap.parse_args()
     random.seed(a.seed)
+    if a.refilter:
+        return refilter(a.refilter, a.out)
 
     # a random sample of each bucket and rating band, in one pass (reservoir sampling): the inputs
     # are millions of lines, most of them from the crowded middle ratings
