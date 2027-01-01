@@ -106,6 +106,7 @@
 </template>
 
 <script setup>
+  import { roomUnderBoard } from '@/composables/phoneSqueeze.js'
   // Puzzles, from ChessVis: Lichess puzzles chosen on the device by category and
   // rating (see puzzleData.js). The opponent's move is played, then the player
   // finds the solution, by tapping or dragging on the board or by voice ("knight
@@ -1513,7 +1514,7 @@
       return
     }
     const boardSpace = portrait
-      ? { width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }
+      ? { width : space.width, height : space.height - space.topIndent - 56 - roomUnderBoard(BELOW_BOARD, space.height - space.topIndent - 56), isPortrait : true }
       : { width : space.width * 0.55, height : space.height - space.topIndent - 56, isPortrait : false }
     const rect = calculateChessBoardRect(boardSpace, 1.0)
     boardSize.value = rect.height

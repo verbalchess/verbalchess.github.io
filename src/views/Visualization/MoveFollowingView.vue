@@ -65,6 +65,7 @@
 </template>
 
 <script setup>
+  import { roomUnderBoard } from '@/composables/phoneSqueeze.js'
   // Move Following, from ChessVis. A position is shown and the next few moves
   // are given, shown and read aloud, while the board stays as it is. The
   // player follows them in their head, then updates the board to match
@@ -785,7 +786,7 @@
     styleMiddle.value = buildStyleMiddle(space)
     const portrait = isScreenPortraitOrientation(space)
     const boardSpace = portrait
-      ? { width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }
+      ? { width : space.width, height : space.height - space.topIndent - 56 - roomUnderBoard(BELOW_BOARD, space.height - space.topIndent - 56), isPortrait : true }
       : { width : space.width * 0.55, height : space.height - space.topIndent - 56, isPortrait : false }
     const rect = calculateChessBoardRect(boardSpace, 1.0)
     boardSize.value = rect.height

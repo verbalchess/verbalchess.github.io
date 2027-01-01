@@ -86,6 +86,7 @@
 </template>
 
 <script setup>
+  import { roomUnderBoard } from '@/composables/phoneSqueeze.js'
   // Static Board, from ChessVis: a real position is shown (and read aloud);
   // when the player is ready the board is wiped and they put the pieces back,
   // by tapping or by voice ("white rook f one"). Then Check shows what was
@@ -703,7 +704,7 @@
     styleMiddle.value = buildStyleMiddle(space)
     const portrait = isScreenPortraitOrientation(space)
     const boardSpace = portrait
-      ? { width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }
+      ? { width : space.width, height : space.height - space.topIndent - 56 - roomUnderBoard(BELOW_BOARD, space.height - space.topIndent - 56), isPortrait : true }
       : { width : space.width * 0.55, height : space.height - space.topIndent - 56, isPortrait : false }
     const rect = calculateChessBoardRect(boardSpace, 1.0)
     boardSize.value = rect.height

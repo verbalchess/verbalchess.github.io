@@ -34,6 +34,7 @@
 </template>
 
 <script setup>
+  import { roomUnderBoard } from '@/composables/phoneSqueeze.js'
   // Two games in First Steps (Learn), the player with White:
   //   Pawn Wars        kings and pawns only, and the first pawn across wins (pawnGame.js)
   //   Your First Game  all the pieces, by the usual rules (full; firstGame.js)
@@ -323,7 +324,7 @@
     styleMiddle.value = buildStyleMiddle(space)
     const portrait = isScreenPortraitOrientation(space)
     const boardSpace = portrait
-      ? { width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }
+      ? { width : space.width, height : space.height - space.topIndent - 56 - roomUnderBoard(BELOW_BOARD, space.height - space.topIndent - 56), isPortrait : true }
       : { width : space.width * 0.55, height : space.height - space.topIndent - 56, isPortrait : false }
     const rect = calculateChessBoardRect(boardSpace, 1.0)
     boardSize.value = rect.height

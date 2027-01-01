@@ -34,7 +34,7 @@
 </template>
 
 <script setup>
-  import { squeezed } from '@/composables/phoneSqueeze.js'
+  import { squeezed, roomUnderBoard } from '@/composables/phoneSqueeze.js'
   // First Steps (Learn), for someone who has never played (Henry, Dec 24: "it starts off too
   // advanced"). No kings, no opponent, and nothing to lose:
   //   squares       Find the Square: a file, a rank, a square, then the name of a lit one
@@ -847,7 +847,7 @@
     styleMiddle.value = buildStyleMiddle(space)
     const portrait = isScreenPortraitOrientation(space)
     const boardSpace = portrait
-      ? { width : space.width, height : space.height - space.topIndent - 56 - BELOW_BOARD, isPortrait : true }
+      ? { width : space.width, height : space.height - space.topIndent - 56 - roomUnderBoard(BELOW_BOARD, space.height - space.topIndent - 56), isPortrait : true }
       : { width : space.width * 0.55, height : space.height - space.topIndent - 56, isPortrait : false }
     const rect = calculateChessBoardRect(boardSpace, 1.0)
     boardSize.value = rect.height
