@@ -132,7 +132,7 @@
   import { profileLabel } from '@/composables/profiles.js'
   import { readNews, unseenNews } from '@/composables/news.js'
   import { openedFrom, menuToReturnTo } from '@/composables/menuReturn.js'
-  import { LOOKS, kidsLook, kidsOffered } from '@/kids/look.js'
+  import { LOOKS, looksOffered, kidsLook, kidsOffered } from '@/kids/look.js'
   import { setKidsWords } from '@/kids/kidsText.js'
 
   import { buildStyleToolbar, buildStyleTopline,buildStyleMiddle,availableWidthHeight, scrollElement,
@@ -200,7 +200,8 @@
   const lookName = (which) => translatePhrase({ original : "Regular Text", text : "Fun Text", screen : "Fun Screen" }[which])      // ("Regular Text": Henry, Dec 30; it was "Original")
   const LOOK_SAYS = { original : "", text : ": " + translatePhrase("the same screens, with kids' words (First Steps, First Lessons, First Openings, Chess Fundamentals and Exercises, for now)"), screen : ": " + translatePhrase("Hop's pond, for ages 6 to 9") }
   const kidsTitle = translatePhrase("Kids' Version")
-  const kidsChoices = LOOKS.map((which, index) => ({ index, id : which, radio : which, name : index + 1 + " - " + lookName(which) + LOOK_SAYS[which], words : ["one", "two", "three"][index] }))
+  // (without Fun Screen, which is hidden for now: look.js. It is the last of LOOKS, so the numbers stay)
+  const kidsChoices = looksOffered().map((which, index) => ({ index, id : which, radio : which, name : index + 1 + " - " + lookName(which) + LOOK_SAYS[which], words : ["one", "two", "three"][index] }))
   const kidsWordsSpoken = ref(""), kidsWordsSpokenTrigger = ref(0)
   function openKidsVersion() {
     showState.value = SHOW_KIDS_VERSION

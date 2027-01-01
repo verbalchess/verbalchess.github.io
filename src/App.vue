@@ -579,7 +579,7 @@
   import { currentId } from '@/composables/repertoireData.js';
   import { startUserData } from '@/composables/dataRules.js';
   import { isReturnFromDropbox, DROPBOX_RETURN_ACTION, startAutoSync } from '@/composables/dropboxSync.js';
-  import { kidsLook, lookInLink } from '@/kids/look.js'
+  import { kidsLook, lookInLink, setPondShown } from '@/kids/look.js'
   import { setKidsWords } from '@/kids/kidsText.js'
   import SelectLanguageView from '@/views/Account/SelectLanguageView.vue';
   import StartASRView from '@/views/StartASRView.vue';
@@ -789,6 +789,9 @@ import { storage } from '@/composables/profileStorage.js'
   // opened in it, the program skips the microphone (changing to or from it with voice on starts
   // the program again, AccountMenuView)
   // ?ui=fun, ?ui=fun_text or ?ui=original picks one, and goes straight in (no landing page)
+  // ?pond=on / ?pond=off: Fun Screen is hidden (look.js); this shows it on this device, to work on it
+  if (urlParams.get("pond") == "on" || urlParams.get("pond") == "off")
+    setPondShown(urlParams.get("pond") == "on")
   const lookAsked = lookInLink(urlParams.get("ui"))
   if (lookAsked)
     connectionStore.setKidsLook(lookAsked)
