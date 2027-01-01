@@ -8,7 +8,8 @@
       </div>
 
       <div v-show="showState == SHOW_BOARD">
-        <TopLine :style="styleTopline" :title="title" :microphoneIsMuted="microphoneIsMuted" @topline-click="topline"/>
+        <!-- (squeezed, on a phone: "1 / 9" is up here, not on a line of its own) -->
+        <TopLine :style="styleTopline" :title="squeezed && progress ? title + '  ' + progress : title" :microphoneIsMuted="microphoneIsMuted" @topline-click="topline"/>
         <div :style="styleMiddle">
           <div id="firststeps-board" :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="validMoves" orientation="white" :boardSize="boardSize" :flagBadMove="validMoves.length > 0"
@@ -33,6 +34,7 @@
 </template>
 
 <script setup>
+  import { squeezed } from '@/composables/phoneSqueeze.js'
   // First Steps (Learn), for someone who has never played (Henry, Dec 24: "it starts off too
   // advanced"). No kings, no opponent, and nothing to lose:
   //   squares       Find the Square: a file, a rank, a square, then the name of a lit one

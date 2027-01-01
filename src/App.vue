@@ -493,6 +493,8 @@
 
 <script setup>
   import { speakWithDeviceVoice, DEVICE_VENDOR, deviceSpeechWaiting, setSentencePause } from '@/composables/deviceVoices.js'
+  import { watchPhoneSqueeze } from '@/composables/phoneSqueeze.js'
+  import '@/components/phoneSqueeze.css'
   import { NATIVE_ACTIONS, inNativeApp, nativeListens, nativeListen, nativeStopListening,
            nativeResumeListening, onNativeHeard, nativeReload,
            nativeSwitchesLanguages, deviceLocale } from '@/composables/nativeBridge.js'
@@ -782,6 +784,7 @@ import { storage } from '@/composables/profileStorage.js'
   // ?preview=on / ?preview=off: show or hide the features not public yet (on this device)
   if (urlParams.get("preview") == "on" || urlParams.get("preview") == "off")
     connectionStore.setPreview(urlParams.get("preview") == "on")
+  watchPhoneSqueeze()                      // (after ?preview= has been read: phoneSqueeze.js)
   // the kids' versions (kids/look.js). Fun Screen takes the main menu's place, and never listens:
   // opened in it, the program skips the microphone (changing to or from it with voice on starts
   // the program again, AccountMenuView)
