@@ -92,6 +92,36 @@ export function shardPath(key) {
   return "shards/" + hex(shard >> 8) + "/" + hex(shard & 0xff) + ".json"
 }
 
+// "The two step" (Henry, Jan 1, 2027): how a move came out of the opening, and how that then
+// ended. A row of the newer files has a sixth item, White's wins in three groups of the
+// move-15 bins: Black ahead, level, White ahead (build_explorer.py). Level is bins 6 to 8,
+// within a pawn and a half, unless index.json's groups.level says otherwise.
+let levelBins = [6, 8]
+// the three groups from the side of the player to move: how often (share, of the move's
+// games) and how often then won (won), both in percent; null when the files don't have it
+export function twoStep(move, whiteToMove) {
+  if (!move.groupWhite || !move.games)
+    return null
+  const games = [0, 0, 0]
+  move.bins.forEach((count, bin) => { games[bin < levelBins[0] ? 0 : bin <= levelBins[1] ? 1 : 2] += count })
+  const total = games[0] + games[1] + games[2]
+  if (!total)
+    return null
+  const step = (group) => {
+    const won = whiteToMove ? move.groupWhite[group] : games[group] - move.groupWhite[group]
+    return { share : 100 * games[group] / total, won : games[group] ? 100 * won / games[group] : 0, games : games[group] }
+  }
+  return whiteToMove ? { behind : step(0), level : step(1), ahead : step(2) }
+                     : { behind : step(2), level : step(1), ahead : step(0) }
+}
+// whether the published files have the groups (the explorer offers "Combined" only then)
+export async function explorerHasGroups() {
+  try {
+    const index = await loadExplorerIndex()
+    return !!(index && index.groups && Array.isArray(index.groups.level))
+  } catch (e) { return false }
+}
+
 let indexPromise = null
 let openingsPromise = null
 const shards = new Map()               // path -> promise of { key: rows }
@@ -107,7 +137,12 @@ async function getJson(path, version) {
 
 export function loadExplorerIndex() {
   if (!indexPromise)
-    indexPromise = getJson("index.json").catch((e) => { indexPromise = null; throw e })
+    indexPromise = getJson("index.json").then((index) => {
+      const level = index && index.groups && index.groups.level
+      if (Array.isArray(level) && level.length == 2)
+        levelBins = level
+      return index
+    }).catch((e) => { indexPromise = null; throw e })
   return indexPromise
 }
 
@@ -136,18 +171,24 @@ export async function positionRows(fen) {
 // The moves in rating bands low..high (neighbouring bands added together), as the
 // explorer shows them. Per move:
 //   { uci, games, white, black, percent (of the position's games), whitePercent,
-//     bins : [15 counts], binTotal, binPercents : [15], score (weighted, -6..6) }
+//     bins : [15 counts], binTotal, binPercents : [15], score (weighted, -6..6),
+//     groupWhite : [3] or null (twoStep, above) }
 // sorted by games.
 export function summarizeMoves(rows, low, high = low) {
   const byMove = new Map()
-  for (const [uci, rowBand, white, black, pairs] of rows) {
+  for (const [uci, rowBand, white, black, pairs, groups] of rows) {
     if (rowBand < low || rowBand > high)
       continue
     let move = byMove.get(uci)
     if (!move) {
-      move = { uci, white : 0, black : 0, bins : new Array(15).fill(0) }
+      move = { uci, white : 0, black : 0, bins : new Array(15).fill(0), groupWhite : [0, 0, 0] }
       byMove.set(uci, move)
     }
+    // (files from before the groups: none for the whole move, not a part of them)
+    if (!Array.isArray(groups) || groups.length != 3)
+      move.groupWhite = null
+    else if (move.groupWhite)
+      groups.forEach((wins, i) => { move.groupWhite[i] += wins })
     move.white += white
     move.black += black
     for (let i = 0; i + 1 < pairs.length; i += 2)
