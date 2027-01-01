@@ -1,0 +1,45 @@
+/* Phone squeeze (Henry, Jan 1: "the text doesn't need to be bold, the text box borders down to
+   a couple of pixels. Let's really squeeze"). On a phone-width screen the board takes most of
+   the height, and what is under it was scrolling out of sight: more than half of a lesson's
+   text, and all of Show Scores. Here the same things are drawn tighter; nothing is removed.
+   body.squeeze is set by phoneSqueeze.js: narrower than 500, and ?preview=on for now. */
+
+/* the shaded text boxes of the lessons, First Steps, Exercises and the Endgame Trainer */
+body.squeeze .le-told, body.squeeze .le-feedback, body.squeeze .le-ask, body.squeeze .le-hint,
+body.squeeze .fs-told, body.squeeze .fs-ask, body.squeeze .fs-feedback,
+body.squeeze .pg-told, body.squeeze .pg-ask, body.squeeze .pg-news,
+body.squeeze .sb-box {
+  margin: 3px; padding: 2px 6px; border-radius: 5px; border-left-width: 3px;
+  font-size: 16px; font-weight: 400; line-height: 1.25; }
+/* the question a little larger than what is told: size does what bold did */
+body.squeeze .le-told, body.squeeze .fs-told, body.squeeze .pg-told { font-size: 15px; }
+body.squeeze .le-ask, body.squeeze .fs-ask, body.squeeze .pg-ask, body.squeeze .sb-ask { font-size: 17px; }
+body.squeeze .pg-choices { margin: 3px; gap: 6px; }
+body.squeeze .fs-told.fs-page { font-size: 15px; margin: 2px 3px; padding: 2px 6px; }
+body.squeeze .vb-all { margin: 3px; padding: 2px 8px; border-radius: 5px; font-size: 16px; line-height: 1.25; }
+body.squeeze .sb-details { font-size: 14px; }
+
+/* lessons: the title line, "Your move", the Extra line, the moves so far */
+body.squeeze .le-top { padding-bottom: 1px; }
+body.squeeze .le-heading { display: none; }                 /* (in the top line: LessonsView) */
+body.squeeze .le-tomove { font-size: 12px; font-weight: 400; margin-bottom: 0; }
+body.squeeze .le-whatif { margin: 1px 6px 1px 12px; min-height: 26px; font-size: 14px; --padding-top: 1px; --padding-bottom: 1px; }
+body.squeeze .le-moves { margin: 3px 10px; font-size: 15px; line-height: 1.25; }
+body.squeeze .le-aside { margin: 3px 2px; padding: 2px 2px 4px; }
+body.squeeze .le-aside-title { font-size: 16px; margin: 2px 8px; }
+
+/* First Steps: the count and the buttons in the text */
+body.squeeze .fs-progress { display: none; }                /* (in the top line: FirstStepsView) */
+body.squeeze .fs-choices { margin: 2px; gap: 4px; }
+body.squeeze .fs-choices ion-button { min-height: 36px; margin: 1px; }
+
+/* Exercises and the Endgame Trainer: heading and rating on one line */
+body.squeeze .ex-heading, body.squeeze .eg-heading { display: inline-block; font-size: 15px; margin: 1px 6px 0 0; }
+body.squeeze .ex-rating { display: inline; font-size: 14px; padding: 1px 4px; }
+body.squeeze .eg-progress { display: inline-block; font-size: 14px; }
+
+/* Show Scores: "g5 -0.54   Be6 -0.52   Be7 -0.32   f6 -0.20" on a line, not a row each */
+body.squeeze .scores-panel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; padding: 2px 6px; }
+body.squeeze .scores-move { display: inline-flex; width: auto; gap: 5px; padding: 0; margin: 0; background: none; font-size: 16px; }
+body.squeeze .scores-thinking { flex-basis: 100%; margin: 0; }
+body.squeeze .scores-note { flex-basis: 100%; margin-top: 0; font-size: 11px; line-height: 1.25; }

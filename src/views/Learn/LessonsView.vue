@@ -27,7 +27,8 @@
 
       <!-- one lesson -->
       <div v-show="showState == SHOW_LESSON">
-        <TopLine :style="styleTopline" :title="title" :microphoneIsMuted="microphoneIsMuted" @topline-click="topline"/>
+        <!-- (squeezed, on a phone: the lesson's name is up here, not on a line of its own) -->
+        <TopLine :style="styleTopline" :title="squeezed && heading ? heading : title" :microphoneIsMuted="microphoneIsMuted" @topline-click="topline"/>
         <div :style="styleMiddle">
           <div :style="styleBoard" aria-hidden="true">
             <CMChessboard :fen="boardFen" :validMoves="availableMoves" :orientation="orientation" :boardSize="boardSize"
@@ -79,6 +80,7 @@
 </template>
 
 <script setup>
+  import { squeezed } from '@/composables/phoneSqueeze.js'
   // Chess Fundamentals (Learn & My Games): Capablanca's book as lessons where the
   // player makes every move (Henry, Dec 22: "as interactive as possible"), with the whole book
   // as a tree: chapters, sections and examples with the book's numbers, any without lessons
