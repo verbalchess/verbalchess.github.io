@@ -49,6 +49,10 @@ capture wins no more than that.
 --refilter applies this rule to boards already built, without Stockfish or the harvest:
   python3 free_positions.py --refilter ~/free_all --out ~/free_strict
 then pack ~/free_strict in place of ~/free_all.
+With --take-backs DIR it also moves out the boards that are only a taking back (their move took
+something, and the right capture wins no more than that: "he took, I take back"), and writes
+them to DIR, for an exercise of their own some day:
+  python3 free_positions.py --refilter ~/free --out ~/free_strict --take-backs ~/free_take_back
 
 Each record: bucket, fen (before their move), setup (their move, uci), rating, accept
 (the right captures, uci), target (the squares those captures take on), source.
@@ -286,15 +290,17 @@ def records(path):
             if line.strip():
                 yield json.loads(line)
 
-def refilter(source, out):
+def refilter(source, out, take_backs=None):
     """Boards already built (the .jsonl files free_positions.py wrote): the ones with something
     to take are kept only if a right capture wins material by exchange. The None boards are
     copied as they are. No Stockfish, no harvest."""
     os.makedirs(out, exist_ok=True)
+    if take_backs:
+        os.makedirs(take_backs, exist_ok=True)
     for name in sorted(os.listdir(source)):
         if not name.endswith(".jsonl"):
             continue
-        kept, dropped, taking_back, bands = [], 0, 0, {}
+        kept, dropped, taking_back, bands, aside = [], 0, 0, {}, []
         with open(os.path.join(source, name)) as f:
             for line in f:
                 if not line.strip():
@@ -311,15 +317,21 @@ def refilter(source, out):
                         bands[r["rating"] // 100 * 100] = bands.get(r["rating"] // 100 * 100, 0) + 1
                         continue
                     if took and max(capture_gain(board, m) for m in right if m in board.legal_moves) <= took:
-                        taking_back += 1     # (counted, and kept: their capture was a mistake by the harvest's evals)
+                        taking_back += 1     # their capture was a mistake by the harvest's evals, but to the
+                        if take_backs:       # player it is "he took, I take back"
+                            aside.append(line if line.endswith("\n") else line + "\n")
+                            continue
                 kept.append(line if line.endswith("\n") else line + "\n")
         with open(os.path.join(out, name), "w") as f:
             f.writelines(kept)
+        if take_backs and aside:
+            with open(os.path.join(take_backs, name), "w") as f:
+                f.writelines(aside)
         print(f"{name[:-6]:20} {len(kept):7} kept, {dropped:6} left out (only a trade)"
-              + (f", {taking_back} kept that take back no more than was taken" if taking_back else ""))
+              + (f", {taking_back} " + ("moved out (only taking back)" if take_backs else "kept that take back no more than was taken") if taking_back else ""))
         if bands:
             print("      left out by band: " + "  ".join(f"{k}:{v}" for k, v in sorted(bands.items())))
-    print("written:", out)
+    print("written:", out + (" and " + take_backs if take_backs else ""))
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -344,10 +356,11 @@ def main():
     ap.add_argument("--deep", type=int, default=20, help="the depth of the second look, when the gain isn't clear")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--take-backs", help="with --refilter: also move the boards that only take back into this folder")
     a = ap.parse_args()
     random.seed(a.seed)
     if a.refilter:
-        return refilter(a.refilter, a.out)
+        return refilter(a.refilter, a.out, a.take_backs)
 
     # a random sample of each bucket and rating band, in one pass (reservoir sampling): the inputs
     # are millions of lines, most of them from the crowded middle ratings
