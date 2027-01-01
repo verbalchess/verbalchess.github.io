@@ -44,3 +44,9 @@ body.squeeze .scores-panel { display: flex; flex-wrap: wrap; align-items: baseli
 body.squeeze .scores-move { display: inline-flex; width: auto; gap: 5px; padding: 0; margin: 0; background: none; font-size: 16px; }
 body.squeeze .scores-thinking { flex-basis: 100%; margin: 0; }
 body.squeeze .scores-note { flex-basis: 100%; margin-top: 0; font-size: 11px; line-height: 1.25; }
+
+/* the verdict of an exercise or endgame (Henry, Jan 1: "the big 'solved it' could be made
+   smaller"): one line for the word, one for why and what next */
+body.squeeze .vb-all .vb-word, body.squeeze .vb-small .vb-word { font-size: 17px; font-weight: 700; line-height: 1.2; }
+body.squeeze .vb-all > div:not(.vb-word) { display: inline; margin: 0; font-size: 14px; font-weight: 400; }
+body.squeeze .vb-all > div:not(.vb-word)::after { content: " "; }
