@@ -47,6 +47,7 @@ export class PromiseQueue {
         }
         const entry = this.queue.shift()
         if (!entry) {
+            this.idle()
             return
         }
         try {
@@ -66,6 +67,10 @@ export class PromiseQueue {
             this.dequeue()
         }
         return true
+    }
+
+    // nothing left to do (PositionAnimationsQueue: the board then shows its position, whatever went before)
+    idle() {
     }
 
     destroy() {
@@ -154,7 +159,12 @@ export class PositionsAnimation {
             switch (change.type) {
                 case CHANGE_TYPE.move:
                     animatedItem.element = this.view.getPieceElement(Position.indexToSquare(change.atIndex))
-                    animatedItem.element.parentNode.appendChild(animatedItem.element) // move element to top layer
+                    // (no such piece on the screen: passed over; the redraw at the end of the change puts it right)
+                    if (animatedItem.element && animatedItem.element.parentNode) {
+                        animatedItem.element.parentNode.appendChild(animatedItem.element) // move element to top layer
+                    } else {
+                        animatedItem.element = null
+                    }
                     animatedItem.atPoint = this.view.indexToPoint(change.atIndex)
                     animatedItem.toPoint = this.view.indexToPoint(change.toIndex)
                     break
@@ -185,7 +195,7 @@ export class PositionsAnimation {
         } else {
             cancelAnimationFrame(this.frameHandle)
             this.animatedElements.forEach((animatedItem) => {
-                if (animatedItem.type === CHANGE_TYPE.disappear) {
+                if (animatedItem.type === CHANGE_TYPE.disappear && animatedItem.element && animatedItem.element.parentNode) {
                     Svg.removeElement(animatedItem.element)
                 }
             })
@@ -219,8 +229,6 @@ export class PositionsAnimation {
                         animatedItem.element.style.opacity = Math.round((1 - progress) * 100) / 100
                         break
                 }
-            } else {
-                console.warn("animatedItem has no element", animatedItem)
             }
         })
         this.view.chessboard.state.invokeExtensionPoints(EXTENSION_POINT.animation, {
@@ -244,6 +252,29 @@ export class PositionAnimationsQueue extends PromiseQueue {
     constructor(chessboard) {
         super()
         this.chessboard = chessboard
+    }
+
+    // Verbal Chess (Jan 2, 2027): a lesson where you play Black opened with an empty board on an
+    // iPad and an iPhone in Safari (the pieces showed for a second, then went), with
+    // "null is not an object (evaluating 't.element.parentNode')". The pieces on the screen can
+    // differ from what a queued change expects: a resize redraws them outside the queue. A change
+    // then looked for a piece that wasn't there and threw; a move gave up without its final
+    // redraw, and a turn of the board never finished, leaving the empty board it passes through.
+    // Now a missing piece is passed over (PositionsAnimation), and when the queue is empty the
+    // pieces are drawn again from the board's position, so the board always ends up showing it.
+    idle() {
+        const board = this.chessboard
+        if (!board || !board.view || !board.state || !board.state.position) {
+            return
+        }
+        try {
+            if (board.view.visualMoveInput && board.view.visualMoveInput.isDragging()) {
+                return                       // (a piece in the hand: left alone)
+            }
+            board.view.redrawPieces(board.state.position.squares)
+        } catch (e) {
+            console.warn("redraw when idle", e)
+        }
     }
 
     async enqueuePositionChange(positionFrom, positionTo, animated) {
@@ -278,13 +309,19 @@ export class PositionAnimationsQueue extends PromiseQueue {
             new PositionsAnimation(this.chessboard.view,
                 position, emptyPosition, animated ? duration : 0,
                 () => {
+                    if (!this.chessboard.view) {             // destroyed meanwhile
+                        resolve()
+                        return
+                    }
                     this.chessboard.state.orientation = color
                     this.chessboard.view.redrawBoard()
                     this.chessboard.view.redrawPieces(emptyPosition.squares)
                     new PositionsAnimation(this.chessboard.view,
                         emptyPosition, position, animated ? duration : 0,
                         () => {
-                            this.chessboard.view.redrawPieces(position.squares)
+                            if (this.chessboard.view) {
+                                this.chessboard.view.redrawPieces(position.squares)
+                            }
                             resolve()
                         }
                     )
