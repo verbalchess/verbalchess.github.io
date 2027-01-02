@@ -14,7 +14,7 @@
         <ion-list id="guide-list" :style="styleMiddle">
           <!-- what the Guide is, in a line (Henry, Dec 31) -->
           <p v-if="!chapterNo" class="guide-about">{{ about }}</p>
-          <MenuTiles :remember="'guide' + chapterNo" fit v-if="tiles" :items="items" :split="false" @pick="go" />
+          <MenuTiles :remember="'guide' + chapterNo" fit v-if="tiles" :items="items" :split="false" :tone="chapterNo ? 'teal' : 'navy'" @pick="go" />
           <template v-if="!tiles">
           <ion-item v-for="(item, i) in items" :key="i" button @click="go(i)">
             <ion-label class="ion-text-wrap">{{ item.label }}{{ item.mark }}<p v-if="item.here" class="guide-here">{{ youAreHere }}</p></ion-label>

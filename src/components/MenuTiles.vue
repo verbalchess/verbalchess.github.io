@@ -35,7 +35,7 @@ import { storage } from '@/composables/profileStorage.js'
 
   const props = defineProps({
     items : { type : Array, default : () => [] },
-    tone : { type : String, default : "navy" },
+    tone : { type : String, default : "navy" },      // red: the main menu; navy: a menu under it; teal: a menu under that
     split : { type : Boolean, default : true },
     remember : { type : String, default : "" },
     fit : { type : Boolean, default : false }
@@ -156,6 +156,10 @@ import { storage } from '@/composables/profileStorage.js'
            padding: 12px; text-align: center; cursor: pointer; transition: filter 0.15s, transform 0.1s; }
 .mt-red .mt-tile { background: #74140e; }
 .mt-navy .mt-tile { background: #1b1b6b; }
+/* a menu under a menu (Henry, Jan 2: the main menu is red, the second level blue, and the third
+   should be told apart): a deep teal, a different hue from the navy and as dark, so the white
+   words read the same */
+.mt-teal .mt-tile { background: #0d5560; }
 .mt-tile:hover:not(:disabled), .mt-tile:focus-visible { filter: brightness(1.35); outline: none; }
 .mt-tile:active:not(:disabled) { transform: scale(0.98); }
 .mt-tile:disabled { opacity: 0.45; cursor: default; }

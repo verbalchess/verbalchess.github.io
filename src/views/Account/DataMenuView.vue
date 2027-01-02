@@ -36,7 +36,7 @@
 
         <!-- voice off: four tiles, each opening a page that explains it, with its buttons -->
         <div v-if="tiles && panel == null" :style="styleMiddle">
-          <MenuTiles remember="data" :split="false" :items="dataTiles" @pick="(i) => openPanel(dataTiles[i].go)" />
+          <MenuTiles tone="teal" remember="data" :split="false" :items="dataTiles" @pick="(i) => openPanel(dataTiles[i].go)" />
           <p class="data-summary">{{ summary }}</p>
         </div>
         <div v-else-if="tiles" :style="styleMiddle" class="data-panel">

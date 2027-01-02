@@ -19,7 +19,7 @@
         <TopLine :style="styleTopline" :title="inMore ? installAndTermsString : accountMenuString" :microphoneIsMuted="microphoneIsMuted" @topline-click="toplineClick"/>
 
         <!-- voice off: tiles to tap; voice on: the list -->
-        <MenuTiles :remember="inMore ? 'accountmore' : 'account'" fit v-if="tiles" id="account-menu" :style="styleMiddle" :split="false" :items="shownTiles"
+        <MenuTiles :remember="inMore ? 'accountmore' : 'account'" fit v-if="tiles" id="account-menu" :style="styleMiddle" :split="false" :items="shownTiles" :tone="inMore ? 'teal' : 'navy'"
                    @pick="(i) => onClick(shownTiles[i].type, shownTiles[i].go)" />
         <ion-list v-else id="account-menu" :style="styleMiddle">
 
