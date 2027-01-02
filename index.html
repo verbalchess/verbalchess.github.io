@@ -19,6 +19,47 @@
   <link rel="icon" href="/verbal_icon.png" />
   <link rel="apple-touch-icon" href="/verbal_chess_two_kings_black_web_192.png" />
 
+  <!-- A blank page (Henry, Jan 2, 2027: a refresh on an iPad in Safari sometimes gave one). The
+       page is this file plus the program's script, and the two can be from different versions: a
+       refresh while a new version is taking over gets the old file, whose script is by then gone
+       from the device and from the site, so nothing is drawn and nothing says why. So: when one
+       of the program's own files fails to load, the page is loaded again, which brings the new
+       version (not more than once a minute). And if nothing has been drawn 15 seconds after the
+       page loaded, whatever the reason, it is loaded again once. Not without a connection. -->
+  <script>
+    (function () {
+      var KEY = "blankPageReload"
+      function loadAgain(onceOnly) {
+        if (navigator.onLine === false)
+          return
+        try {
+          var last = Number(sessionStorage.getItem(KEY) || 0)
+          if (onceOnly ? last > 0 : Date.now() - last < 60000)
+            return
+          sessionStorage.setItem(KEY, String(Date.now()))
+        } catch (e) {
+          return                          // can't tell whether it has just been tried
+        }
+        location.reload()
+      }
+      window.addEventListener("error", function (event) {
+        var from = event.target
+        if (!from || (from.tagName != "SCRIPT" && from.tagName != "LINK"))
+          return
+        var address = from.src || from.href || ""
+        if (address.indexOf(location.origin + "/assets/") == 0)
+          loadAgain(false)
+      }, true)
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          var app = document.getElementById("app")
+          if (app && !app.firstElementChild)
+            loadAgain(true)
+        }, 15000)
+      })
+    })()
+  </script>
+
   <!-- Vosk speech recognizer (vosk-browser 0.0.8 plus setGrammar), served from
        this site so it's cached for offline use. Don't load it from another site. -->
   <script type="application/javascript" src="/vosk.js"></script>
