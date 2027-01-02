@@ -36,7 +36,7 @@
                           :earlyPick="replying || (mode == ALONE && po.phase.value == po.THINKING)" @early-pick="hurry"
                           :setSquareColor="squareMarks" :arrows="arrows" @board-move="(i) => boardMove(i)" />
           </div>
-          <div id="lesson-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }">
+          <div id="lesson-text" :style="styleTextArea" :class="{ 'text-dark' : isDark, 'text-light' : !isDark }" @scroll="noteMoreBelow">
             <!-- the moves so far stay at the top while the text scrolls (Henry, Dec 23) -->
             <div class="le-top">
               <ReadAloudButton :text="showState == SHOW_LESSON ? newWords : ''" />
@@ -56,8 +56,8 @@
             </div>
             <div v-else-if="mode != ALONE" role="log">
               <template v-for="(x, i) in record" :key="i">
-                <ion-button v-if="x.line" class="le-whatif eg-big" fill="outline" @click="openLine(x)"><span><small>{{ sideLine }}</small> {{ x.text }}{{ x.seen ? " ✓" : "" }}</span></ion-button>
-                <div v-else :class="[x.kind, { 'le-old' : isOld(x) }]"><div v-if="x.kind == 'le-ask' && mode == GUIDED && !choices.length && i == lastAsk(record)" class="le-tomove">{{ yourMove }}</div>{{ x.text }}</div>
+                <ion-button v-if="x.line" class="le-whatif eg-big" fill="outline" :data-box="i" @click="openLine(x)"><span><small>{{ sideLine }}</small> {{ x.text }}{{ x.seen ? " ✓" : "" }}</span></ion-button>
+                <div v-else :class="[x.kind, { 'le-old' : isOld(x) }]" :data-box="i"><div v-if="x.kind == 'le-ask' && mode == GUIDED && !choices.length && i == lastAsk(record)" class="le-tomove">{{ yourMove }}</div>{{ x.text }}</div>
               </template>
             </div>
             <template v-else>
@@ -65,6 +65,8 @@
               <div v-if="feedback" class="le-feedback" :class="feedbackClass" aria-live="polite">{{ feedback }}</div>
               <div v-if="hintText" class="le-hint">{{ hintText }}</div>
             </template>
+            <!-- there is more below (the question may be there): a tap brings it up -->
+            <button v-if="moreBelow" class="le-more" type="button" @click="showTheRest">▼ {{ moreWord }}</button>
             <!-- a question without a move: the answer is one of two -->
             <div v-if="choices.length && !aside" class="le-choices eg-big">
               <ion-button v-for="(c, i) in choices" :key="c" size="large" @click="choose(i)">{{ c }}</ion-button>
@@ -301,10 +303,38 @@
     if (!text || (last && last.kind == kind && last.text == text)) return
     record.value.push({ kind, text, n })
     nowAt.value = n
-    nextTick(() => {
-      const area = document.getElementById("lesson-text")
-      if (area) area.scrollTo({ top : area.scrollHeight, behavior : "smooth" })
-    })
+    nextTick(showWhatIsNew)
+  }
+  // New text comes in at the bottom, and the text scrolls down to show it, but never so far
+  // that the first new line leaves the top: the learner would only have to scroll back up to
+  // start reading (Henry, Jan 2). What is new begins with the answer to what the learner last
+  // did (a "Yes", a "No", a hint), or with the lesson's first line.
+  function showWhatIsNew() {
+    const area = document.getElementById("lesson-text")
+    if (!area) return
+    let first = 0
+    for (let i = record.value.length - 1; i > 0; i--)
+      if (record.value[i].kind.startsWith("le-feedback") || record.value[i].kind == "le-hint") { first = i; break }
+    const bottom = area.scrollHeight - area.clientHeight
+    const box = area.querySelector('[data-box="' + first + '"]')
+    const fixed = area.querySelector(".le-top")
+    let top = bottom
+    if (box)
+      top = area.scrollTop + box.getBoundingClientRect().top - area.getBoundingClientRect().top - (fixed ? fixed.offsetHeight : 0) - 2
+    area.scrollTo({ top : Math.max(0, Math.min(bottom, top)), behavior : "smooth" })
+    setTimeout(noteMoreBelow, 450)
+  }
+  // Keeping the top in view can leave the end of the text, and the question with it, below the
+  // fold. A mark at the bottom says so, and a tap on it scrolls down a screenful.
+  const moreBelow = ref(false)
+  const moreWord = translatePhrase("More below")
+  function noteMoreBelow() {
+    const area = document.getElementById("lesson-text")
+    moreBelow.value = !!area && area.scrollHeight - area.clientHeight - area.scrollTop > 8
+  }
+  function showTheRest() {
+    const area = document.getElementById("lesson-text")
+    if (area) area.scrollBy({ top : Math.max(60, area.clientHeight - 70), behavior : "smooth" })
   }
   // (paler: all before the last answer, and every question but the last)
   const isOld = (x) => x.n < nowAt.value - 1 || (x.kind == "le-ask" && x != record.value.findLast((y) => y.kind == "le-ask"))
@@ -1114,6 +1144,8 @@
 .le-count { font-weight: 400; opacity: 0.75; }
 .le-choices { display: flex; justify-content: center; gap: 14px; margin: 16px 8px; }
 .le-heading { font-weight: 600; font-size: 17px; margin: 6px 0; opacity: 0.9; }
+.le-more { position: sticky; bottom: 0; z-index: 3; display: block; width: 100%; margin: 0; padding: 3px 0 4px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.35);
+  background: var(--ion-background-color, #fff); color: var(--ion-color-primary, #3880ff); font-size: 14px; font-weight: 600; text-align: center; }
 .le-top { display: flow-root; position: sticky; top: 0; z-index: 3; padding-bottom: 6px; background: var(--ion-background-color, #fff); border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
 #lesson-moves { max-height: 96px; overflow-y: auto; margin: 0 12px; font-size: 16px; line-height: 24px; text-align: left; }
 @media (max-width: 600px) { #lesson-moves { max-height: 44px; font-size: 15px; line-height: 22px; } }

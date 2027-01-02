@@ -17915,6 +17915,14 @@ const phraseJson =
         "pt": "Partidas inteiras"
     },
     {
+        "en": "More below",
+        "es": "Más abajo",
+        "fr": "La suite plus bas",
+        "de": "Mehr weiter unten",
+        "it": "Altro più in basso",
+        "pt": "Mais abaixo"
+    },
+    {
         "en": "Combined: Middle Game & Final Result",
         "es": "Combinado: medio juego y resultado final",
         "fr": "Combiné : milieu de partie et résultat final",
